@@ -18614,7 +18614,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get irNotConfigured =>
-      'To check with the NTA, an application ID is needed (set in 自社情報 by the administrator)';
+      'Automatic checking is not available yet (no application ID). Apply for one free with the NTA\'s Web-API usage notification form (Qualified Invoice Issuer Publication System); once the administrator sets it in 自社情報, numbers are checked automatically. Until then, use the button below to look on the NTA site.';
 
   @override
   String irFailed(String why) {
@@ -18650,7 +18650,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get irKeyHelp =>
-      'With the application ID of the NTA\'s Qualified Invoice Issuer Publication System Web-API, invoices\' registration numbers are checked automatically: in force or not, and whose they are. The ID is applied for free on the NTA\'s site.';
+      'With the application ID of the NTA\'s Qualified Invoice Issuer Publication System Web-API, invoices\' registration numbers are checked automatically: in force or not, and whose they are. Apply for the ID free with the usage notification form on the NTA site (it can take a few weeks to arrive).';
 
   @override
   String irKeySet(String date, String name) {

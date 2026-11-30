@@ -18118,7 +18118,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get irNameMatches => '与发票上的公司名一致';
 
   @override
-  String get irNotConfigured => '要向国税厅确认，需要设置应用程序ID（由系统管理员在公司信息中设置）';
+  String get irNotConfigured =>
+      '尚无法自动确认（未设置应用程序ID）。请通过国税厅“合格发票开具事业者公示系统 Web-API”的使用申报表免费申请，收到ID后由系统管理员在公司信息中设置，即可自动确认。在此之前，请用下方按钮打开国税厅网站确认。';
 
   @override
   String irFailed(String why) {
@@ -18153,7 +18154,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get irKeyHelp =>
-      '填入国税厅“合格发票开具事业者公示系统”Web-API的应用程序ID后，可自动确认发票上的登记号码是否有效、属于哪家公司。ID可在国税厅网站免费申请。';
+      '填入国税厅“合格发票开具事业者公示系统 Web-API”的应用程序ID后，会自动确认发票上的登记号码是否有效、属于哪家公司。ID可通过国税厅网站的使用申报表免费申请（发放可能需要数周）。';
 
   @override
   String irKeySet(String date, String name) {

@@ -68,8 +68,9 @@ class InvoiceRegistrationBadge extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final small = theme.textTheme.bodySmall;
-    Widget line(IconData icon, Color color, String text, {Key? key}) => Row(key: key, children: [
-          Icon(icon, size: 16, color: color),
+    Widget line(IconData icon, Color color, String text, {Key? key}) =>
+        Row(key: key, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 16, color: color)),
           const SizedBox(width: AppSpacing.xs),
           Flexible(child: Text(text, style: small?.copyWith(color: color))),
         ]);

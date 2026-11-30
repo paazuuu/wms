@@ -18246,7 +18246,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get irNotConfigured =>
-      '国税庁で確認するには、アプリケーションIDの設定が必要です（自社情報でシステム管理者が設定）';
+      '自動確認はまだ使えません（アプリケーションID未設定）。国税庁の「適格請求書発行事業者公表システム Web-API」の利用届出フォームから無料で申し込み、届いたIDをシステム管理者が自社情報で設定すると自動で確認します。それまでは下のボタンで国税庁のサイトを開いて確認してください。';
 
   @override
   String irFailed(String why) {
@@ -18281,7 +18281,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get irKeyHelp =>
-      '国税庁「適格請求書発行事業者公表システム」のWeb-APIのアプリケーションIDを入れると、請求書の登録番号が有効か、どの会社の番号かを自動で確認できます。IDは国税庁のサイトから無料で申請できます。';
+      '国税庁の「適格請求書発行事業者公表システム Web-API」のアプリケーションIDを入れると、請求書の登録番号が有効か、どの会社の番号かを自動で確認します。IDは国税庁サイトの利用届出フォームから無料で申し込めます（発行まで数週間かかることがあります）。';
 
   @override
   String irKeySet(String date, String name) {
