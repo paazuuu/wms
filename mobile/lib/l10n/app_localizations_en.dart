@@ -72,7 +72,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navDashboard => 'Dashboard';
 
   @override
-  String get brandSubtitle => 'Warehouse';
+  String get brandSubtitle => 'WMS';
 
   @override
   String get welcomeBack => 'Welcome back';

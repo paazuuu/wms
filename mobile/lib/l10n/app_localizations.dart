@@ -223,7 +223,7 @@ abstract class AppLocalizations {
   /// No description provided for @brandSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'倉庫管理'**
+  /// **'WMS'**
   String get brandSubtitle;
 
   /// No description provided for @welcomeBack.

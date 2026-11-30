@@ -9970,7 +9970,7 @@ PC 向けの画面はそのままに、iPhone・iPad で開いたときに崩れ
 
 ## アプリ名を Chongko に
 
-- 表示名: アプリ内の名前（appTitle・ja/en/zh）、ブラウザのタブ名・説明・テーマ色（web/index.html、manifest.json）、Android のラベル、iPhone の表示名を「Chongko」に。
+- 表示名: アプリ内の名前（appTitle・ja/en/zh）。サブタイトル「WMS」（brandSubtitle）をログイン画面とサイドバーの名前の下に添え、ブラウザのタブ名・Web アプリ名は「Chongko WMS」。スマホのホーム画面は切れないよう「Chongko」のまま、ブラウザのタブ名・説明・テーマ色（web/index.html、manifest.json）、Android のラベル、iPhone の表示名を「Chongko」に。
 - ID: Android の applicationId と namespace、iPhone の bundle id を `com.warakutrade.chongko` に（まだどのストアにも出していないので今のうちに）。MainActivity も同じ package へ移動。
 - マーク: 「C」が荷物（四角）を抱える形。アプリ内の BrandMark（CustomPaint）、Android ランチャーアイコン、iPhone のアイコン一式、Web のアイコン・maskable・favicon を同じ図形から作成。Android の通知アイコン（白一色・ic_stat_chongko）も同じ図形。
 

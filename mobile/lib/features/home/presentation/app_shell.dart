@@ -1011,19 +1011,7 @@ class _Header extends StatelessWidget {
         children: [
           const BrandMark(size: 36),
           const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.appTitle, style: theme.textTheme.titleMedium),
-                Text(
-                  l10n.brandSubtitle,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
+          const Expanded(child: BrandWordmark()),
           if (toggle != null) toggle,
         ],
       ),

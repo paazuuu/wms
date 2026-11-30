@@ -26,7 +26,10 @@ class WmsApp extends ConsumerWidget {
 
     return MaterialApp.router(
       routerConfig: ref.watch(goRouterProvider),
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      onGenerateTitle: (context) {
+        final l10n = AppLocalizations.of(context);
+        return '${l10n.appTitle} ${l10n.brandSubtitle}';
+      },
       debugShowCheckedModeBanner: false,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -55,6 +58,35 @@ class WmsApp extends ConsumerWidget {
           child: MinimumLayoutSize(child: SelectableApp(child: child ?? const SizedBox.shrink())),
         );
       },
+    );
+  }
+}
+
+/// The name with its subtitle: "Chongko" over a small, spaced "WMS".
+class BrandWordmark extends StatelessWidget {
+  const BrandWordmark({super.key, this.titleStyle, this.crossAxisAlignment = CrossAxisAlignment.start});
+
+  final TextStyle? titleStyle;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: crossAxisAlignment,
+      children: [
+        Text(l10n.appTitle, style: titleStyle ?? theme.textTheme.titleMedium),
+        Text(
+          l10n.brandSubtitle,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            letterSpacing: 2.4,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

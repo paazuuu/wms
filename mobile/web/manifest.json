@@ -1,11 +1,11 @@
 {
-    "name": "Chongko",
+    "name": "Chongko WMS",
     "short_name": "Chongko",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F1F1F1",
     "theme_color": "#111111",
-    "description": "Chongko — 在庫・入出荷の管理",
+    "description": "Chongko WMS — 在庫・入出荷の管理",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

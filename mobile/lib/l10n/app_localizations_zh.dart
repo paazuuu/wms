@@ -70,7 +70,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navDashboard => '仪表盘';
 
   @override
-  String get brandSubtitle => '仓储管理';
+  String get brandSubtitle => 'WMS';
 
   @override
   String get welcomeBack => '欢迎回来';

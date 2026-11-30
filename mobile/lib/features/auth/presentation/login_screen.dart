@@ -65,12 +65,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: AppSpacing.xl),
                   const Center(child: BrandMark(size: 64)),
                   const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    l10n.appTitle,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall,
+                  BrandWordmark(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    titleStyle: theme.textTheme.headlineSmall,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.signInSubtitle,
                     textAlign: TextAlign.center,

@@ -71,7 +71,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navDashboard => 'ダッシュボード';
 
   @override
-  String get brandSubtitle => '倉庫管理';
+  String get brandSubtitle => 'WMS';
 
   @override
   String get welcomeBack => 'おかえりなさい';
