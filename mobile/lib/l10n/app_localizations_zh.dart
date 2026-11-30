@@ -18193,4 +18193,84 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get irOpenSite => '打开国税厅公示网站';
+
+  @override
+  String get ntfTitle => '通知';
+
+  @override
+  String get ntfEmpty => '暂无通知';
+
+  @override
+  String get ntfMarkAllRead => '全部标为已读';
+
+  @override
+  String get ntfSettings => '通知设置';
+
+  @override
+  String get ntfKindsHeading => '接收的通知';
+
+  @override
+  String get ntfKindInboundPlan => '入库预定登记';
+
+  @override
+  String get ntfKindInspectionWaiting => '待验货文件';
+
+  @override
+  String get ntfKindOutboundPlanned => '出库预定登记';
+
+  @override
+  String get ntfKindOutboundShipped => '出库完成';
+
+  @override
+  String get ntfKindAppError => '错误记录（管理员）';
+
+  @override
+  String get ntfInboundPlanTitle => '已登记入库预定';
+
+  @override
+  String get ntfInspectionWaitingTitle => '有待验货的文件';
+
+  @override
+  String get ntfOutboundPlannedTitle => '已登记出库预定';
+
+  @override
+  String get ntfOutboundShippedTitle => '已出库';
+
+  @override
+  String get ntfAppErrorTitle => '已记录错误';
+
+  @override
+  String ntfMore(int count) {
+    return '另有$count条';
+  }
+
+  @override
+  String ntfUnits(int count) {
+    return '$count件';
+  }
+
+  @override
+  String ntfLines(int count) {
+    return '$count行';
+  }
+
+  @override
+  String ntfShort(int count) {
+    return '缺$count';
+  }
+
+  @override
+  String get ntfDevice => '也在本设备上显示';
+
+  @override
+  String get ntfDeviceHelp => '应用打开期间，新通知也会以浏览器或手机通知显示。';
+
+  @override
+  String get ntfDeviceDenied => '本设备已阻止通知。请在浏览器或设备设置中允许。';
+
+  @override
+  String get ntfDeviceUnsupported => '此环境无法在应用外显示通知（铃铛中仍可查看）。';
+
+  @override
+  String get ntfOpenSettings => '打开通知设置';
 }

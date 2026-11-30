@@ -18321,4 +18321,84 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get irOpenSite => '国税庁の公表サイトを開く';
+
+  @override
+  String get ntfTitle => '通知';
+
+  @override
+  String get ntfEmpty => '新しい通知はありません';
+
+  @override
+  String get ntfMarkAllRead => 'すべて既読にする';
+
+  @override
+  String get ntfSettings => '通知の設定';
+
+  @override
+  String get ntfKindsHeading => '受け取る通知';
+
+  @override
+  String get ntfKindInboundPlan => '入荷予定の登録';
+
+  @override
+  String get ntfKindInspectionWaiting => '検品待ちのファイル';
+
+  @override
+  String get ntfKindOutboundPlanned => '出庫予定の登録';
+
+  @override
+  String get ntfKindOutboundShipped => '出庫完了';
+
+  @override
+  String get ntfKindAppError => 'エラーの記録（管理者向け）';
+
+  @override
+  String get ntfInboundPlanTitle => '入荷予定が登録されました';
+
+  @override
+  String get ntfInspectionWaitingTitle => '検品待ちのファイルがあります';
+
+  @override
+  String get ntfOutboundPlannedTitle => '出庫予定が登録されました';
+
+  @override
+  String get ntfOutboundShippedTitle => '出庫しました';
+
+  @override
+  String get ntfAppErrorTitle => 'エラーが記録されました';
+
+  @override
+  String ntfMore(int count) {
+    return '他$count件';
+  }
+
+  @override
+  String ntfUnits(int count) {
+    return '$count点';
+  }
+
+  @override
+  String ntfLines(int count) {
+    return '$count行';
+  }
+
+  @override
+  String ntfShort(int count) {
+    return '不足$count';
+  }
+
+  @override
+  String get ntfDevice => 'この端末にも通知を表示';
+
+  @override
+  String get ntfDeviceHelp => 'アプリを開いている間、新しい通知をブラウザやスマホの通知としても表示します。';
+
+  @override
+  String get ntfDeviceDenied => 'この端末で通知がブロックされています。ブラウザまたは端末の設定で許可してください。';
+
+  @override
+  String get ntfDeviceUnsupported => 'この環境では画面外の通知を表示できません（ベルには届きます）。';
+
+  @override
+  String get ntfOpenSettings => '通知の設定を開く';
 }

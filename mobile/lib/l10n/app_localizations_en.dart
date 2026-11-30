@@ -18690,4 +18690,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get irOpenSite => 'Open the NTA\'s publication site';
+
+  @override
+  String get ntfTitle => 'Notifications';
+
+  @override
+  String get ntfEmpty => 'No notifications';
+
+  @override
+  String get ntfMarkAllRead => 'Mark all as read';
+
+  @override
+  String get ntfSettings => 'Notification settings';
+
+  @override
+  String get ntfKindsHeading => 'Notify me about';
+
+  @override
+  String get ntfKindInboundPlan => 'New inbound plans';
+
+  @override
+  String get ntfKindInspectionWaiting => 'Files awaiting inspection';
+
+  @override
+  String get ntfKindOutboundPlanned => 'New outbound plans';
+
+  @override
+  String get ntfKindOutboundShipped => 'Shipments completed';
+
+  @override
+  String get ntfKindAppError => 'Errors recorded (for administrators)';
+
+  @override
+  String get ntfInboundPlanTitle => 'A new inbound plan was registered';
+
+  @override
+  String get ntfInspectionWaitingTitle => 'A file is waiting for inspection';
+
+  @override
+  String get ntfOutboundPlannedTitle => 'A new outbound plan was registered';
+
+  @override
+  String get ntfOutboundShippedTitle => 'Shipped';
+
+  @override
+  String get ntfAppErrorTitle => 'An error was recorded';
+
+  @override
+  String ntfMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String ntfUnits(int count) {
+    return '$count pcs';
+  }
+
+  @override
+  String ntfLines(int count) {
+    return '$count lines';
+  }
+
+  @override
+  String ntfShort(int count) {
+    return '$count short';
+  }
+
+  @override
+  String get ntfDevice => 'Also show on this device';
+
+  @override
+  String get ntfDeviceHelp =>
+      'While the app is open, new notifications also appear as browser or phone notifications.';
+
+  @override
+  String get ntfDeviceDenied =>
+      'Notifications are blocked on this device. Allow them in the browser or device settings.';
+
+  @override
+  String get ntfDeviceUnsupported =>
+      'This environment cannot show notifications outside the app (the bell still gets them).';
+
+  @override
+  String get ntfOpenSettings => 'Open notification settings';
 }

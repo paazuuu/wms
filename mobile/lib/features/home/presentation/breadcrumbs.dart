@@ -69,10 +69,34 @@ class Breadcrumbs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final crumbs = crumbsFor(l10n, selectedId);
+    final all = crumbsFor(l10n, selectedId);
+    return LayoutBuilder(builder: (context, box) {
+      // Where the ancestors (which never shrink) would leave the current
+      // title too little room, the trail gives way to the title alone.
+      var crumbs = all;
+      if (all.length > 1 && box.maxWidth.isFinite) {
+        final style = theme.textTheme.bodyMedium;
+        var ancestors = 0.0;
+        for (final c in all.take(all.length - 1)) {
+          final tp = TextPainter(
+            text: TextSpan(text: c.label, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          ancestors += tp.width + AppSpacing.xs * 2 + 18 + AppSpacing.xs * 2;
+          tp.dispose();
+        }
+        if (ancestors + 120 > box.maxWidth) crumbs = [all.last];
+      }
+      return _trail(context, crumbs);
+    });
+  }
 
+  Widget _trail(BuildContext context, List<Crumb> crumbs) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final children = <Widget>[];
     for (var i = 0; i < crumbs.length; i++) {
       final crumb = crumbs[i];

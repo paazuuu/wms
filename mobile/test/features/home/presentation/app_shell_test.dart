@@ -1,4 +1,8 @@
 import 'package:flutter/gestures.dart';
+import 'package:wms_mobile/features/notifications/application/notification_center.dart';
+import 'package:wms_mobile/features/notifications/application/system_notifier.dart';
+import 'package:wms_mobile/features/notifications/data/notification_repository.dart';
+import '../../../support/fake_notification_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,6 +71,7 @@ class _FakeAuthRepository implements AuthRepository {
 ({Widget widget, GoRouter router, ProviderContainer container}) _wrap({
   List<String> permissions = _allPermissions,
   TransitionBuilder? builder,
+  FakeNotificationRepository? notifications,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -75,6 +80,10 @@ class _FakeAuthRepository implements AuthRepository {
       // Empty fakes so navigating into the live Picking screen renders
       // without a network.
       shipmentRepositoryProvider.overrideWithValue(FakeShipmentRepository([])),
+      // 通知 (0230): from memory, no polling.
+      notificationRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationRepository()),
+      notificationPollIntervalProvider.overrideWithValue(Duration.zero),
+      systemNotifierProvider.overrideWithValue(FakeSystemNotifier()),
       pickingRepositoryProvider.overrideWithValue(
         FakePickingRepository(
           list: const PickList(id: 0, shipmentPlanId: 0),

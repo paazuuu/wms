@@ -22,6 +22,7 @@ import '../../../core/ui/responsive.dart';
 import '../../../core/ui/selectable_app.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../notifications/presentation/notification_bell.dart';
 import '../../warehouse_context/presentation/warehouse_picker.dart';
 import '../application/sidebar_controller.dart';
 import '../application/tabs_controller.dart';
@@ -77,6 +78,22 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// Flutter web reports the host platform here too, so this covers a browser
   /// on a Mac as well as the desktop build.
   bool get _isMac => defaultTargetPlatform == TargetPlatform.macOS;
+
+  /// What a notification is about (a feature-catalog id), opened when this
+  /// person may open it.
+  void _openFeatureId(String id) {
+    final user = ref.read(authControllerProvider).user;
+    final permissions = user?.permissions ?? const <String>[];
+    final hidden = ref.read(hiddenFeaturesProvider);
+    for (final g in buildFeatureCatalog()) {
+      for (final e in g.entries) {
+        if (e.id == id && e.visibleFor(permissions, hidden: hidden)) {
+          _go(e.path);
+          return;
+        }
+      }
+    }
+  }
 
   void _go(String location) {
     context.go(location);
@@ -202,6 +219,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
           onCamera: _cameraSupported ? _openCameraScan : null,
           onSearch: () => _go(AppRoutes.search),
+          onOpenFeature: _openFeatureId,
           // Only offered where there is a keyboard to press. A shortcut list
           // on a handheld is a button that teaches nothing.
           onShortcutsHelp: wide ? _showShortcutsHelp : null,
@@ -548,6 +566,7 @@ class _TopBar extends StatelessWidget {
     required this.onMenu,
     required this.onCamera,
     required this.onSearch,
+    required this.onOpenFeature,
     required this.onShortcutsHelp,
   });
 
@@ -558,6 +577,7 @@ class _TopBar extends StatelessWidget {
   final VoidCallback? onMenu;
   final Future<void> Function()? onCamera;
   final VoidCallback onSearch;
+  final void Function(String featureId) onOpenFeature;
   final VoidCallback? onShortcutsHelp;
 
   @override
@@ -615,6 +635,8 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
+          // 通知 (0230).
+          NotificationBell(onOpenFeature: onOpenFeature),
           IconButton(
             tooltip: l10n.searchTitle,
             icon: const Icon(Icons.search),

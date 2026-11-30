@@ -4,6 +4,8 @@
     <!-- Barcodes and delivery notes read with the camera. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- 通知 (Android 13+ asks the person first). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Chongko"
         android:name="${applicationName}"

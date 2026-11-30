@@ -190,6 +190,10 @@ import 'fake_requirements_repository.dart';
 import 'fake_product_category_repository.dart';
 import 'fake_supplier_answer_repository.dart';
 import 'fake_jan_by_code_repository.dart';
+import 'fake_notification_repository.dart';
+import 'package:wms_mobile/features/notifications/application/notification_center.dart';
+import 'package:wms_mobile/features/notifications/application/system_notifier.dart';
+import 'package:wms_mobile/features/notifications/data/notification_repository.dart';
 
 /// In-memory stand-in for the platform keychain/keystore. The real plugin has
 /// no test-harness implementation and its platform channel simply never
@@ -232,6 +236,10 @@ List<Override> _defaultOverrides() => [
       fakeScanModeOverride(),
       // 読み取り検査 (0224), in memory.
       readingAuditRepositoryProvider.overrideWithValue(FakeReadingAuditRepository()),
+      // 通知 (0230), in memory; no polling, nothing outside the app.
+      notificationRepositoryProvider.overrideWithValue(FakeNotificationRepository()),
+      notificationPollIntervalProvider.overrideWithValue(Duration.zero),
+      systemNotifierProvider.overrideWithValue(FakeSystemNotifier()),
       // エラーログ (0227), in memory.
       errorLogRepositoryProvider.overrideWithValue(FakeErrorLogRepository()),
       // Cards erased (0228), in memory.

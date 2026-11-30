@@ -16183,5 +16183,57 @@
       }
     }
   },
-  "irOpenSite": "国税庁の公表サイトを開く"
+  "irOpenSite": "国税庁の公表サイトを開く",
+  "ntfTitle": "通知",
+  "ntfEmpty": "新しい通知はありません",
+  "ntfMarkAllRead": "すべて既読にする",
+  "ntfSettings": "通知の設定",
+  "ntfKindsHeading": "受け取る通知",
+  "ntfKindInboundPlan": "入荷予定の登録",
+  "ntfKindInspectionWaiting": "検品待ちのファイル",
+  "ntfKindOutboundPlanned": "出庫予定の登録",
+  "ntfKindOutboundShipped": "出庫完了",
+  "ntfKindAppError": "エラーの記録（管理者向け）",
+  "ntfInboundPlanTitle": "入荷予定が登録されました",
+  "ntfInspectionWaitingTitle": "検品待ちのファイルがあります",
+  "ntfOutboundPlannedTitle": "出庫予定が登録されました",
+  "ntfOutboundShippedTitle": "出庫しました",
+  "ntfAppErrorTitle": "エラーが記録されました",
+  "ntfMore": "他{count}件",
+  "@ntfMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ntfUnits": "{count}点",
+  "@ntfUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ntfLines": "{count}行",
+  "@ntfLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ntfShort": "不足{count}",
+  "@ntfShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ntfDevice": "この端末にも通知を表示",
+  "ntfDeviceHelp": "アプリを開いている間、新しい通知をブラウザやスマホの通知としても表示します。",
+  "ntfDeviceDenied": "この端末で通知がブロックされています。ブラウザまたは端末の設定で許可してください。",
+  "ntfDeviceUnsupported": "この環境では画面外の通知を表示できません（ベルには届きます）。",
+  "ntfOpenSettings": "通知の設定を開く"
 }

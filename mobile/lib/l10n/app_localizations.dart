@@ -32047,6 +32047,150 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'国税庁の公表サイトを開く'**
   String get irOpenSite;
+
+  /// No description provided for @ntfTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'通知'**
+  String get ntfTitle;
+
+  /// No description provided for @ntfEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい通知はありません'**
+  String get ntfEmpty;
+
+  /// No description provided for @ntfMarkAllRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて既読にする'**
+  String get ntfMarkAllRead;
+
+  /// No description provided for @ntfSettings.
+  ///
+  /// In ja, this message translates to:
+  /// **'通知の設定'**
+  String get ntfSettings;
+
+  /// No description provided for @ntfKindsHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'受け取る通知'**
+  String get ntfKindsHeading;
+
+  /// No description provided for @ntfKindInboundPlan.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷予定の登録'**
+  String get ntfKindInboundPlan;
+
+  /// No description provided for @ntfKindInspectionWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'検品待ちのファイル'**
+  String get ntfKindInspectionWaiting;
+
+  /// No description provided for @ntfKindOutboundPlanned.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫予定の登録'**
+  String get ntfKindOutboundPlanned;
+
+  /// No description provided for @ntfKindOutboundShipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫完了'**
+  String get ntfKindOutboundShipped;
+
+  /// No description provided for @ntfKindAppError.
+  ///
+  /// In ja, this message translates to:
+  /// **'エラーの記録（管理者向け）'**
+  String get ntfKindAppError;
+
+  /// No description provided for @ntfInboundPlanTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷予定が登録されました'**
+  String get ntfInboundPlanTitle;
+
+  /// No description provided for @ntfInspectionWaitingTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'検品待ちのファイルがあります'**
+  String get ntfInspectionWaitingTitle;
+
+  /// No description provided for @ntfOutboundPlannedTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫予定が登録されました'**
+  String get ntfOutboundPlannedTitle;
+
+  /// No description provided for @ntfOutboundShippedTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫しました'**
+  String get ntfOutboundShippedTitle;
+
+  /// No description provided for @ntfAppErrorTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'エラーが記録されました'**
+  String get ntfAppErrorTitle;
+
+  /// No description provided for @ntfMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'他{count}件'**
+  String ntfMore(int count);
+
+  /// No description provided for @ntfUnits.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}点'**
+  String ntfUnits(int count);
+
+  /// No description provided for @ntfLines.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}行'**
+  String ntfLines(int count);
+
+  /// No description provided for @ntfShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'不足{count}'**
+  String ntfShort(int count);
+
+  /// No description provided for @ntfDevice.
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末にも通知を表示'**
+  String get ntfDevice;
+
+  /// No description provided for @ntfDeviceHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリを開いている間、新しい通知をブラウザやスマホの通知としても表示します。'**
+  String get ntfDeviceHelp;
+
+  /// No description provided for @ntfDeviceDenied.
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末で通知がブロックされています。ブラウザまたは端末の設定で許可してください。'**
+  String get ntfDeviceDenied;
+
+  /// No description provided for @ntfDeviceUnsupported.
+  ///
+  /// In ja, this message translates to:
+  /// **'この環境では画面外の通知を表示できません（ベルには届きます）。'**
+  String get ntfDeviceUnsupported;
+
+  /// No description provided for @ntfOpenSettings.
+  ///
+  /// In ja, this message translates to:
+  /// **'通知の設定を開く'**
+  String get ntfOpenSettings;
 }
 
 class _AppLocalizationsDelegate

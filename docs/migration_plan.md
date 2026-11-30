@@ -9968,6 +9968,24 @@ PC 向けの画面はそのままに、iPhone・iPad で開いたときに崩れ
   - iPhone: Mac で `flutter build ipa`
   - 配布用の署名鍵はまだ設定していません。今は開発用の鍵で署名されます。Google Play に出す前に、自社の鍵を作って設定します。
 
+## アプリ名を Chongko に
+
+- 表示名: アプリ内の名前（appTitle・ja/en/zh）、ブラウザのタブ名・説明・テーマ色（web/index.html、manifest.json）、Android のラベル、iPhone の表示名を「Chongko」に。
+- ID: Android の applicationId と namespace、iPhone の bundle id を `com.warakutrade.chongko` に（まだどのストアにも出していないので今のうちに）。MainActivity も同じ package へ移動。
+- マーク: 「C」が荷物（四角）を抱える形。アプリ内の BrandMark（CustomPaint）、Android ランチャーアイコン、iPhone のアイコン一式、Web のアイコン・maskable・favicon を同じ図形から作成。Android の通知アイコン（白一色・ic_stat_chongko）も同じ図形。
+
+## 通知（0230）
+
+- 何を: 入荷予定の登録、検品待ちのファイル、出庫予定の登録、出庫完了、エラーの記録（管理者向け）。
+- 誰に: その種類に関わる権限（例: 入荷予定 → receiving.view / receiving.confirm / inspection.confirm）を持ち、その倉庫を見られる人（システム管理者・会社管理者は全倉庫）。やった本人には出さない。エラーはエラーログを見られる人とシステム管理者に。
+- まとめ: 同じ種類が未読のまま 10 分以内（エラーは 1 時間）に続いたら 1 件にまとめ「他N件」。
+- 仕組み: notifications / notification_prefs テーブル（RLS、関数経由のみ）。delivery_plans・master_imports（awaiting_inspection になったとき）・outbound_files（planned で登録 / shipped になったとき）・app_error_logs のトリガーで作成。通知が作れなくても元の作業は止めない（例外は握りつぶす）。文言はアプリ側（言語に合わせる）、行には種類と事実（params）だけ。
+- RPC: notifications_list（直近 30 日・未読数）、notifications_mark_read（id 指定 / 全部）、notification_prefs_get / set（受け取らない種類）。システムの初期化で通知も空に。
+- アプリ: 上部バーにベル（未読バッジ）。開くと一覧、タップで該当画面へ、すべて既読。歯車で通知の設定（種類ごとのオン・オフ、この端末にも表示）。60 秒ごとに確認。
+- 画面の外へ: 「この端末にも通知を表示」をオンにすると、PC はブラウザの通知（Notification API）、iPhone・Android は端末の通知（flutter_local_notifications）で表示。許可はその時に端末へ確認。アプリを開いている間だけ。
+- Android: POST_NOTIFICATIONS 権限、desugaring、compileSdk 37 以上。iPhone: AppDelegate で前面でも表示。
+- 次の段階: アプリを閉じていても届けるには FCM（Android・Web）／APNs（iPhone）のプッシュが必要。Firebase プロジェクトと Apple の Push 用キーを用意してもらえれば、サーバー側（Edge Function）から送る形で追加できる。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).
