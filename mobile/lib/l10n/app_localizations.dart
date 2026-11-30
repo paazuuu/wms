@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ja, this message translates to:
-  /// **'WMS'**
+  /// **'Chongko'**
   String get appTitle;
 
   /// No description provided for @search.

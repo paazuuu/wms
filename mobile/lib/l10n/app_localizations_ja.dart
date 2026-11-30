@@ -9,7 +9,7 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'WMS';
+  String get appTitle => 'Chongko';
 
   @override
   String get search => '検索';

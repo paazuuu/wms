@@ -1,4 +1,4 @@
-package com.example.wms_mobile
+package com.warakutrade.chongko
 
 import io.flutter.embedding.android.FlutterActivity
 

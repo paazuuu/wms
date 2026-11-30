@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,8 +59,9 @@ class WmsApp extends ConsumerWidget {
   }
 }
 
-/// App brand mark: a rounded tile in the accent (black on light, near-white
-/// on dark — Astryx Neutral) with a warehouse glyph.
+/// Chongko's mark: a rounded tile in the accent (black on light, near-white
+/// on dark — Astryx Neutral) with a "C" holding a parcel — the same drawing
+/// as the app icon.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 56});
 
@@ -72,13 +75,36 @@ class BrandMark extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: scheme.primary,
-        borderRadius: BorderRadius.circular(size * 0.28),
+        borderRadius: BorderRadius.circular(size * 0.22),
       ),
-      child: Icon(
-        Icons.inventory_2_outlined,
-        color: scheme.onPrimary,
-        size: size * 0.55,
-      ),
+      child: CustomPaint(painter: _ChongkoGlyph(scheme.onPrimary)),
     );
   }
+}
+
+class _ChongkoGlyph extends CustomPainter {
+  const _ChongkoGlyph(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final c = Offset(size.width / 2, size.height / 2);
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.10
+      ..strokeCap = StrokeCap.round;
+    // The "C": open on the right, between 45° and 315°.
+    canvas.drawArc(Rect.fromCircle(center: c, radius: s * 0.25), math.pi / 4, math.pi * 1.5, false, stroke);
+    // The parcel it holds.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: s * 0.15, height: s * 0.15), Radius.circular(s * 0.025)),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChongkoGlyph old) => old.color != color;
 }

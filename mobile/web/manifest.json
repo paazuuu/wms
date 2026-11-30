@@ -1,12 +1,12 @@
 {
-    "name": "wms_mobile",
-    "short_name": "wms_mobile",
+    "name": "Chongko",
+    "short_name": "Chongko",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F1F1F1",
+    "theme_color": "#111111",
+    "description": "Chongko — 在庫・入出荷の管理",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.wms_mobile"
+    namespace = "com.warakutrade.chongko"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // The app's own ID, as the phone and Google Play know it.
-        applicationId = "com.warakutrade.wms"
+        applicationId = "com.warakutrade.chongko"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
