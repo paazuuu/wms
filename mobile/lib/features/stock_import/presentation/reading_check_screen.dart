@@ -9,6 +9,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/ui/open_window.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../jan_catalog/data/jan_catalog_repository.dart';
+import '../../product/data/market_names.dart' show FoundName, NameAsk, sameCode;
+import '../../product/data/product_category_repository.dart' show CategoryAsk;
 import '../../product/presentation/product_labels.dart' show gramsText;
 import '../../notation/presentation/notation_labels.dart';
 import '../domain/stock_file.dart';
@@ -61,6 +63,9 @@ const _catalogCol = (key: 'catalog', width: 150.0);
 
 /// Its weight as it stands (0155): a person's, the catalog's, or the AI's.
 const _weightCol = (key: 'weight', width: 140.0);
+
+/// Its place in the category tree (0218), as the AI gave it: 上位 › 下位.
+const _categoryCol = (key: 'category', width: 200.0);
 
 /// Looked back at: what became of the row (0165).
 const _resultCol = (key: 'result', width: 260.0);
@@ -124,6 +129,19 @@ class _EditRow {
   final Map<String, TextEditingController> cells;
   bool removed;
 
+  /// The 商品名 found on the web for a row the file gave none (0164), put in
+  /// its cell; and where it was found.
+  String? aiName;
+  String? aiNameUrl;
+
+  /// A 商品名 more than the 品番 or the JAN again.
+  bool get hasName {
+    final n = this['name'];
+    return n.isNotEmpty && n != this['jan'] && !sameCode(n, this['code']);
+  }
+
+  bool get nameFromWeb => aiName != null && this['name'] == aiName;
+
   String operator [](String key) => cells[key]!.text.trim();
 
   bool get blank => cells.values.every((c) => c.text.trim().isEmpty);
@@ -136,7 +154,8 @@ class _EditRow {
     cells['amount']!.text = v == v.roundToDouble() ? v.toInt().toString() : v.toString();
   }
 
-  bool changed(String key) => this[key] != _value(original, key).trim();
+  bool changed(String key) =>
+      this[key] != (key == 'name' && aiName != null ? aiName! : _value(original, key).trim());
 
   bool get anyChange => added || cells.keys.any(changed);
 
@@ -187,6 +206,8 @@ class ReadingCheckScreen extends StatefulWidget {
       this.readOnly = false,
       this.catalogLookup,
       this.weightLookup,
+      this.nameLookup,
+      this.categoryLookup,
       this.results,
       this.leftOut = const {},
       this.actions = const []});
@@ -206,6 +227,16 @@ class ReadingCheckScreen extends StatefulWidget {
   /// Asks the AI for the weights nothing else gives (see [findWeightsWithAi]);
   /// none (looked back at, or not permitted), only the weights already known.
   final Future<({List<AiWeight> found, bool stopped})> Function(List<WeightAsk> asks)? weightLookup;
+
+  /// Finds on the web the 商品名 of rows the file gave none (by JAN, maker
+  /// and 品番); what is found is put in, marked Web, to check. None: not
+  /// looked up.
+  final Future<Map<String, FoundName>> Function(List<NameAsk> asks, void Function(int done, int total) progress)?
+      nameLookup;
+
+  /// Places each JAN in the category tree (上位 › 下位); none, no column.
+  final Future<Map<String, List<String>>> Function(
+      List<CategoryAsk> asks, void Function(int done, int total) progress)? categoryLookup;
 
   /// Looked back at (0165): what became of each row, by its line number —
   /// shown as a last column, 反映.
@@ -233,10 +264,89 @@ class _ReadingCheckScreenState extends State<ReadingCheckScreen> {
   final _weighed = <String>{};
   bool _weightStopped = false;
 
+  /// 商品名 from the web, and the categories, as they come (0164, 0218).
+  bool _naming = false;
+  int _namesDone = 0, _namesTotal = 0;
+  Map<String, List<String>> _cats = const {};
+  final _classAsked = <String>{};
+  bool _classing = false;
+  int _catDone = 0, _catTotal = 0;
+
   @override
   void initState() {
     super.initState();
     _lookup();
+    _findNames();
+  }
+
+  /// The rows with no 商品名: looked up on the web, each found one put in.
+  /// Then the categories, with the names known.
+  Future<void> _findNames() async {
+    final ask = widget.nameLookup;
+    if (ask == null || widget.readOnly) return _classify();
+    final asks = <NameAsk>[];
+    for (final r in _rows) {
+      final jan = r['jan'];
+      if (!_jan13.hasMatch(jan) || r.removed || r.hasName || asks.any((a) => a.jan == jan)) continue;
+      asks.add(NameAsk(
+        jan: jan,
+        maker: r['maker'].isEmpty ? null : r['maker'],
+        code: r['code'].isEmpty ? null : r['code'],
+      ));
+    }
+    if (asks.isEmpty) return _classify();
+    setState(() {
+      _naming = true;
+      _namesDone = 0;
+      _namesTotal = asks.length;
+    });
+    final found = await ask(asks, (d, _) {
+      if (mounted) setState(() => _namesDone = d);
+    });
+    if (!mounted) return;
+    setState(() {
+      _naming = false;
+      for (final r in _rows) {
+        final f = found[r['jan']];
+        if (f == null || !f.usable || r.hasName) continue;
+        r
+          ..aiName = f.name!.trim()
+          ..aiNameUrl = f.sourceUrl
+          ..cells['name']!.text = f.name!.trim();
+      }
+    });
+    await _classify();
+  }
+
+  Future<void> _classify() async {
+    final ask = widget.categoryLookup;
+    if (ask == null || widget.readOnly) return;
+    final asks = <CategoryAsk>[];
+    for (final r in _rows) {
+      final jan = r['jan'];
+      if (!_jan13.hasMatch(jan) || r.removed || _classAsked.contains(jan) || asks.any((a) => a.jan == jan)) continue;
+      asks.add(CategoryAsk(
+        jan: jan,
+        name: r.hasName ? r['name'] : null,
+        maker: r['maker'].isEmpty ? null : r['maker'],
+        code: r['code'].isEmpty ? null : r['code'],
+      ));
+    }
+    if (asks.isEmpty) return;
+    _classAsked.addAll(asks.map((a) => a.jan!));
+    setState(() {
+      _classing = true;
+      _catDone = 0;
+      _catTotal = asks.length;
+    });
+    final out = await ask(asks, (d, _) {
+      if (mounted) setState(() => _catDone = d);
+    });
+    if (!mounted) return;
+    setState(() {
+      _classing = false;
+      _cats = {..._cats, ...out};
+    });
   }
 
   /// The catalogs asked about each JAN not yet asked: as read, and as typed.
@@ -309,7 +419,10 @@ class _ReadingCheckScreenState extends State<ReadingCheckScreen> {
   List<_Col> get _cols => [
         ..._core.take(1),
         if (widget.catalogLookup != null) ...[_catalogCol, _weightCol],
-        ..._core.skip(1),
+        for (final c in _core.skip(1)) ...[
+          c,
+          if (c.key == 'name' && widget.categoryLookup != null) _categoryCol,
+        ],
         for (final c in _ledger)
           if (c.key == 'class_code' ||
               _allColumns ||
@@ -325,6 +438,7 @@ class _ReadingCheckScreenState extends State<ReadingCheckScreen> {
         'catalog' => l10n.rcCatalog,
         'result' => l10n.rcResult,
         'weight' => l10n.rcWeight,
+        'category' => l10n.rcCategory,
         'code' => l10n.ntFieldCode,
         'quantity' => l10n.ntFieldQuantity,
         'unit' => l10n.lgUnit,
@@ -426,6 +540,8 @@ class _ReadingCheckScreenState extends State<ReadingCheckScreen> {
           hits: _hits,
           weighing: _weighing,
           weighed: _weighed,
+          categories: _cats,
+          classifying: _classing ? _classAsked : const {},
           results: widget.results ?? const {},
           onChanged: () {
             _lookup();
@@ -454,6 +570,10 @@ class _ReadingCheckScreenState extends State<ReadingCheckScreen> {
                     key: const ValueKey('rc-catalog-missing'), style: TextStyle(color: theme.colorScheme.error)),
               if (_weightStopped)
                 Text(l10n.rcWeightLimit, key: const ValueKey('rc-weight-stopped'), style: theme.textTheme.bodySmall),
+              if (_naming)
+                _Working(key: const ValueKey('rc-names-finding'), text: l10n.rcNamesFinding(_namesDone, _namesTotal)),
+              if (_classing)
+                _Working(key: const ValueKey('rc-classifying'), text: l10n.rcClassifying(_catDone, _catTotal)),
               if (!widget.readOnly)
                 FilledButton.icon(
                   key: const ValueKey('rc-ok'),
@@ -532,9 +652,13 @@ class _Table extends StatefulWidget {
     this.hits = const {},
     this.weighing = const {},
     this.weighed = const {},
+    this.categories = const {},
+    this.classifying = const {},
     this.results = const {},
   });
 
+  final Map<String, List<String>> categories;
+  final Set<String> classifying;
   final Map<String, JanCatalogHit> hits;
   final Set<String> weighing;
   final Set<String> weighed;
@@ -633,6 +757,8 @@ class _TableState extends State<_Table> {
                       hit: widget.hits[rows[i]['jan']],
                       weighing: widget.weighing.contains(rows[i]['jan']),
                       weighed: widget.weighed.contains(rows[i]['jan']),
+                      category: widget.categories[rows[i]['jan']],
+                      classifying: widget.classifying.contains(rows[i]['jan']),
                       result: widget.results[rows[i].original.lineNo]),
                 ),
               ),
@@ -653,9 +779,13 @@ class _RowView extends StatelessWidget {
     this.hit,
     this.weighing = false,
     this.weighed = false,
+    this.category,
+    this.classifying = false,
     this.result,
   });
 
+  final List<String>? category;
+  final bool classifying;
   final JanCatalogHit? hit;
   final String? result;
   final bool weighing;
@@ -747,6 +877,12 @@ class _RowView extends StatelessWidget {
               margin: const EdgeInsets.only(right: 4),
               child: _CatalogCell(key: ValueKey('rc-$no-catalog'), hit: _jan13.hasMatch(row['jan']) ? hit : null),
             )
+          else if (col.key == 'category')
+            Container(
+              width: col.width,
+              margin: const EdgeInsets.only(right: 4),
+              child: _CategoryCell(key: ValueKey('rc-$no-category'), levels: category, working: classifying),
+            )
           else if (col.key == 'weight')
             Container(
               width: col.width,
@@ -794,7 +930,13 @@ class _RowView extends StatelessWidget {
                           padding: const EdgeInsets.only(right: 4),
                           child: Center(widthFactor: 1, child: JanSourceBadge(source: janSource)),
                         )
-                      : null,
+                      // A 商品名 found on the web (0164), until a person writes another.
+                      : col.key == 'name' && row.nameFromWeb
+                          ? Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: Center(widthFactor: 1, child: _WebNameBadge(key: ValueKey('rc-$no-name-web'), url: row.aiNameUrl)),
+                            )
+                          : null,
                   suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
                 ),
                 onChanged: (_) {
@@ -957,6 +1099,89 @@ class _WeightCell extends StatelessWidget {
               ),
             ),
           ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Work under way, beside the totals: a small spinner and what it is.
+class _Working extends StatelessWidget {
+  const _Working({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2)),
+      const SizedBox(width: 6),
+      Text(text, style: theme.textTheme.bodySmall),
+    ]);
+  }
+}
+
+/// 上位 › 下位 of a row's category (the whole path on hover).
+class _CategoryCell extends StatelessWidget {
+  const _CategoryCell({super.key, this.levels, this.working = false});
+
+  final List<String>? levels;
+  final bool working;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    const pad = EdgeInsets.symmetric(horizontal: 6, vertical: 8);
+    final l = levels;
+    if (l == null || l.isEmpty) {
+      return Padding(
+        padding: pad,
+        child: Text(working ? l10n.rcClassifyingCell : '—',
+            style: small?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      );
+    }
+    return Tooltip(
+      message: l.join(' > '),
+      child: Padding(
+        padding: pad,
+        child: Text.rich(
+          TextSpan(children: [
+            TextSpan(text: l.first, style: const TextStyle(fontWeight: FontWeight.w600)),
+            if (l.length > 1) TextSpan(text: ' › ${l.last}'),
+          ]),
+          style: small,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+}
+
+/// "Web": the 商品名 was found on the web; the page opens on a click.
+class _WebNameBadge extends StatelessWidget {
+  const _WebNameBadge({super.key, this.url});
+
+  final String? url;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final color = Colors.deepPurple.shade300;
+    final u = url;
+    return Tooltip(
+      message: l10n.rcNameWebHint(u ?? ''),
+      child: InkWell(
+        onTap: u == null || !u.startsWith('http') ? null : () => openExternalUrl(u),
+        borderRadius: BorderRadius.circular(4),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          decoration: BoxDecoration(border: Border.all(color: color), borderRadius: BorderRadius.circular(4)),
+          child: Text(l10n.rcNameWeb,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color, fontSize: 10)),
         ),
       ),
     );

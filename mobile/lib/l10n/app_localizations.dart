@@ -32359,6 +32359,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'読み取りが終わりました：{count}行'**
   String awDone(int count);
+
+  /// No description provided for @rcCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリー（上位 › 下位）'**
+  String get rcCategory;
+
+  /// No description provided for @rcNamesFinding.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品名をWebで探しています {done}/{total}'**
+  String rcNamesFinding(int done, int total);
+
+  /// No description provided for @rcClassifying.
+  ///
+  /// In ja, this message translates to:
+  /// **'上位・下位カテゴリーをAIで分類しています {done}/{total}'**
+  String rcClassifying(int done, int total);
+
+  /// No description provided for @rcClassifyingCell.
+  ///
+  /// In ja, this message translates to:
+  /// **'分類中…'**
+  String get rcClassifyingCell;
+
+  /// No description provided for @rcNameWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'Web'**
+  String get rcNameWeb;
+
+  /// No description provided for @rcNameWebHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webで見つけた商品名です（出典: {url}）。違っていれば書き直してください'**
+  String rcNameWebHint(String url);
 }
 
 class _AppLocalizationsDelegate

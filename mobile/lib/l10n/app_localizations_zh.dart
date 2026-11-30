@@ -18389,4 +18389,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String awDone(int count) {
     return '读取完成：$count行';
   }
+
+  @override
+  String get rcCategory => '类别（上级 › 下级）';
+
+  @override
+  String rcNamesFinding(int done, int total) {
+    return '正在网上查找商品名 $done/$total';
+  }
+
+  @override
+  String rcClassifying(int done, int total) {
+    return 'AI正在划分上级・下级类别 $done/$total';
+  }
+
+  @override
+  String get rcClassifyingCell => '分类中…';
+
+  @override
+  String get rcNameWeb => '网络';
+
+  @override
+  String rcNameWebHint(String url) {
+    return '网上找到的商品名（来源：$url）。如有误请改写';
+  }
 }

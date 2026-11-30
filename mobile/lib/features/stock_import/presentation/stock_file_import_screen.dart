@@ -28,6 +28,7 @@ import '../../notation/domain/notation.dart' show ColumnField;
 import '../../notation/presentation/notation_labels.dart';
 import '../../price_book/application/price_book_providers.dart';
 import '../../price_book/presentation/price_book_import_screen.dart';
+import '../../product/application/product_filter.dart' show categoryLevels;
 import '../../product/application/product_providers.dart';
 import '../../product/data/market_names.dart';
 import '../../product/data/web_photos.dart';
@@ -463,6 +464,10 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
             ? (asks) =>
                 findWeightsWithAi(ref.read(specLookupRepositoryProvider), ref.read(janCatalogRepositoryProvider), asks)
             : null,
+        // 商品名 the file does not give, found on the web (0164) while the
+        // table is checked; and each product's 上位 › 下位 category (0218).
+        nameLookup: ref.read(productLibraryCanManageProvider) ? _namesForTable : null,
+        categoryLookup: ref.read(productLibraryCanManageProvider) ? _categoriesForTable : null,
       ),
     ));
     if (rows == null || !mounted) return;
@@ -691,6 +696,45 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
       _categories = {..._categories, ...out.byJan};
     });
     if (out.applied > 0) ref.invalidate(productListProvider);
+  }
+
+  /// For the check table: the names found before, then the web for the
+  /// rest; kept here too, for the products registered after.
+  Future<Map<String, FoundName>> _namesForTable(List<NameAsk> asks, void Function(int, int) progress) async {
+    final repo = ref.read(marketNameRepositoryProvider);
+    final before = await repo.cached([for (final a in asks) a.jan]);
+    final known = before is ApiSuccess<Map<String, FoundName>> ? before.data : const <String, FoundName>{};
+    final rest = [for (final a in asks) if (!known.containsKey(a.jan)) a];
+    progress(asks.length - rest.length, asks.length);
+    final out = rest.isEmpty
+        ? null
+        : await findMarketNames(repo, rest, onProgress: (d, _) => progress(asks.length - rest.length + d, asks.length));
+    final all = {...known, ...?out?.answers};
+    if (mounted) {
+      setState(() {
+        _names = {..._names, ...all};
+        _namesStopped = out?.stoppedBy != null;
+      });
+    }
+    return all;
+  }
+
+  /// For the check table: each JAN's category (products already placed in
+  /// the library are left as they are); kept here for those registered after.
+  Future<Map<String, List<String>>> _categoriesForTable(List<CategoryAsk> asks, void Function(int, int) progress) async {
+    final placed = {
+      for (final p in ref.read(productListProvider).valueOrNull ?? const <Product>[])
+        if ((p.category ?? '').trim().isNotEmpty) p.janCode: categoryLevels(p.category!),
+    };
+    final rest = [for (final a in asks) if (!placed.containsKey(a.jan) && !_categories.containsKey(a.jan)) a];
+    final out = rest.isEmpty
+        ? null
+        : await classifyAndSave(ref.read(productCategoryRepositoryProvider), rest, onProgress: progress);
+    if (mounted && out != null) setState(() => _categories = {..._categories, ...out.byJan});
+    return {
+      for (final a in asks)
+        if ((placed[a.jan] ?? _categories[a.jan]) case final l?) a.jan!: l,
+    };
   }
 
   /// The categories found for [jans], onto their products (just registered).

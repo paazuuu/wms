@@ -18892,4 +18892,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String awDone(int count) {
     return 'Reading done: $count lines';
   }
+
+  @override
+  String get rcCategory => 'Category (upper › lower)';
+
+  @override
+  String rcNamesFinding(int done, int total) {
+    return 'Looking up product names on the web $done/$total';
+  }
+
+  @override
+  String rcClassifying(int done, int total) {
+    return 'The AI is placing products in categories $done/$total';
+  }
+
+  @override
+  String get rcClassifyingCell => 'Placing…';
+
+  @override
+  String get rcNameWeb => 'Web';
+
+  @override
+  String rcNameWebHint(String url) {
+    return 'Product name found on the web (source: $url). Rewrite it if it is wrong';
+  }
 }

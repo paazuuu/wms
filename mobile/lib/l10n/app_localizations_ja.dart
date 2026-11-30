@@ -18517,4 +18517,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String awDone(int count) {
     return '読み取りが終わりました：$count行';
   }
+
+  @override
+  String get rcCategory => 'カテゴリー（上位 › 下位）';
+
+  @override
+  String rcNamesFinding(int done, int total) {
+    return '商品名をWebで探しています $done/$total';
+  }
+
+  @override
+  String rcClassifying(int done, int total) {
+    return '上位・下位カテゴリーをAIで分類しています $done/$total';
+  }
+
+  @override
+  String get rcClassifyingCell => '分類中…';
+
+  @override
+  String get rcNameWeb => 'Web';
+
+  @override
+  String rcNameWebHint(String url) {
+    return 'Webで見つけた商品名です（出典: $url）。違っていれば書き直してください';
+  }
 }

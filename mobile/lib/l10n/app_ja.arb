@@ -16393,5 +16393,38 @@
         "type": "int"
       }
     }
+  },
+  "rcCategory": "カテゴリー（上位 › 下位）",
+  "rcNamesFinding": "商品名をWebで探しています {done}/{total}",
+  "@rcNamesFinding": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rcClassifying": "上位・下位カテゴリーをAIで分類しています {done}/{total}",
+  "@rcClassifying": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rcClassifyingCell": "分類中…",
+  "rcNameWeb": "Web",
+  "rcNameWebHint": "Webで見つけた商品名です（出典: {url}）。違っていれば書き直してください",
+  "@rcNameWebHint": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
   }
 }

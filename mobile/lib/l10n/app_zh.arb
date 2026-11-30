@@ -5735,5 +5735,11 @@
   "awJudgingHeadings": "正在让AI判断未知列标题的含义",
   "awJansByCode": "正在为无JAN的品号查找已记录的JAN",
   "awJansWeb": "AI正在网上查找无JAN品号的JAN {done}/{total}",
-  "awDone": "读取完成：{count}行"
+  "awDone": "读取完成：{count}行",
+  "rcCategory": "类别（上级 › 下级）",
+  "rcNamesFinding": "正在网上查找商品名 {done}/{total}",
+  "rcClassifying": "AI正在划分上级・下级类别 {done}/{total}",
+  "rcClassifyingCell": "分类中…",
+  "rcNameWeb": "网络",
+  "rcNameWebHint": "网上找到的商品名（来源：{url}）。如有误请改写"
 }

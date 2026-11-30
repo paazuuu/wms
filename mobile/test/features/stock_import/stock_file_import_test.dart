@@ -529,6 +529,38 @@ void main() {
     expect(tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('sf-pick'))).onPressed, isNotNull);
   });
 
+  testWidgets('an invoice with only maker and 品番: the check table finds the 商品名 on the web and the category', (tester) async {
+    final names = FakeMarketNameRepository(names: {_jan1: 'ゲルインクボールペン 0.5 赤'});
+    final cats = FakeProductCategoryRepository(paths: {
+      _jan1: ['文房具', '筆記具', 'ボールペン'],
+    });
+    final reader = FakeMasterImportRepository(
+      readResult: const MasterRead(lines: [
+        MasterLine(lineNo: 1, janCode: _jan1, supplierName: '', maker: 'テスト文具', productCode: 'BP1-RD', quantity: '20'),
+        MasterLine(lineNo: 2, janCode: _jan2, supplierName: 'ノート A5', maker: 'テスト文具', productCode: 'NB-A5', quantity: '5'),
+      ]),
+    );
+    await _pumpCsv(tester, '%PDF', reader: reader, name: '請求書.pdf', perms: const ['inventory.adjust', 'product.manage'], extra: [
+      marketNameRepositoryProvider.overrideWithValue(names),
+      productCategoryRepositoryProvider.overrideWithValue(cats),
+      productLibraryCanManageProvider.overrideWithValue(true),
+    ]);
+    // Only the row with no name was looked up, and its name put in, marked Web.
+    expect(names.asked.single.map((a) => (a.jan, a.maker, a.code)), [(_jan1, 'テスト文具', 'BP1-RD')]);
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('rc-1-name'))).controller!.text, 'ゲルインクボールペン 0.5 赤');
+    expect(find.byKey(const ValueKey('rc-1-name-web')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rc-2-name-web')), findsNothing);
+    // Then each row placed in the tree, the name found helping: 上位 › 下位.
+    expect(cats.asked.firstWhere((a) => a.jan == _jan1).name, 'ゲルインクボールペン 0.5 赤');
+    expect(find.descendant(of: find.byKey(const ValueKey('rc-1-category')), matching: find.textContaining('文房具 › ボールペン', findRichText: true)),
+        findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('rc-2-category')), matching: find.text('—')), findsOneWidget);
+    // A name found is not a change by a person (not blue), until one is written.
+    await tester.enterText(find.byKey(const ValueKey('rc-1-name')), 'ボールペン 赤');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('rc-1-name-web')), findsNothing);
+  });
+
   testWidgets('a PDF: the rows not read are sent to be framed, the result opened in a tab', (tester) async {
     final marker = _FakeMarker();
     final tab = _Tab();

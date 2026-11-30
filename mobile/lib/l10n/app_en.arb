@@ -5735,5 +5735,11 @@
   "awJudgingHeadings": "Asking the AI what unknown headings mean",
   "awJansByCode": "Looking up JANs already found for codes without one",
   "awJansWeb": "The AI is searching the web for JANs of codes without one {done}/{total}",
-  "awDone": "Reading done: {count} lines"
+  "awDone": "Reading done: {count} lines",
+  "rcCategory": "Category (upper › lower)",
+  "rcNamesFinding": "Looking up product names on the web {done}/{total}",
+  "rcClassifying": "The AI is placing products in categories {done}/{total}",
+  "rcClassifyingCell": "Placing…",
+  "rcNameWeb": "Web",
+  "rcNameWebHint": "Product name found on the web (source: {url}). Rewrite it if it is wrong"
 }
