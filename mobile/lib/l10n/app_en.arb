@@ -5663,7 +5663,7 @@
   "irExpired": "The registration has lapsed ({date})",
   "irNameDiffers": "The invoice names \"{doc}\", which differs from the registered name",
   "irNameMatches": "Matches the invoice's company",
-  "irNotConfigured": "Automatic checking is not available yet (no application ID). Apply for one free with the NTA's Web-API usage notification form (Qualified Invoice Issuer Publication System); once the administrator sets it in 自社情報, numbers are checked automatically. Until then, use the button below to look on the NTA site.",
+  "irNotConfigured": "Automatic check not set up (no application ID for the NTA Qualified Invoice Issuer Publication System Web-API)",
   "irFailed": "The NTA could not be asked ({why})",
   "irRefresh": "Ask the NTA again",
   "irCheckedAt": "Checked {date}",

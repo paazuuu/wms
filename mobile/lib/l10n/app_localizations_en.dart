@@ -18614,7 +18614,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get irNotConfigured =>
-      'Automatic checking is not available yet (no application ID). Apply for one free with the NTA\'s Web-API usage notification form (Qualified Invoice Issuer Publication System); once the administrator sets it in 自社情報, numbers are checked automatically. Until then, use the button below to look on the NTA site.';
+      'Automatic check not set up (no application ID for the NTA Qualified Invoice Issuer Publication System Web-API)';
 
   @override
   String irFailed(String why) {

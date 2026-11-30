@@ -31925,7 +31925,7 @@ abstract class AppLocalizations {
   /// No description provided for @irNotConfigured.
   ///
   /// In ja, this message translates to:
-  /// **'自動確認はまだ使えません（アプリケーションID未設定）。国税庁の「適格請求書発行事業者公表システム Web-API」の利用届出フォームから無料で申し込み、届いたIDをシステム管理者が自社情報で設定すると自動で確認します。それまでは下のボタンで国税庁のサイトを開いて確認してください。'**
+  /// **'自動確認は未設定（国税庁「適格請求書発行事業者公表システム Web-API」のアプリケーションID未設定）'**
   String get irNotConfigured;
 
   /// No description provided for @irFailed.
