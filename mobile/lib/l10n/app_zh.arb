@@ -5707,5 +5707,7 @@
   "ntfDeviceHelp": "应用打开期间，新通知也会以浏览器或手机通知显示。",
   "ntfDeviceDenied": "本设备已阻止通知。请在浏览器或设备设置中允许。",
   "ntfDeviceUnsupported": "此环境无法在应用外显示通知（铃铛中仍可查看）。",
-  "ntfOpenSettings": "打开通知设置"
+  "ntfOpenSettings": "打开通知设置",
+  "sfCancelReading": "取消（重新选择文件）",
+  "sfReadCancelled": "已取消读取。请重新选择文件。"
 }

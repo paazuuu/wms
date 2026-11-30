@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-/// While the AI reads a file: a crowd of named pointers flying all over the
-/// box and, between them, drawing the document's frame — the outer box,
+/// While the AI reads a file: a crowd of named pointers — each coming in a
+/// ripple and going in sparks, handing its unfinished line to another,
+/// now and then blinking across instead of flying, a comet tail behind it —
+/// drawing the document's frame — the outer box,
 /// the heading band, row and column lines, a box for each word — each
 /// pointer tracing its own piece in its own colour, then the next. When the
 /// page is done it fades and a new one is started. Only to look at: it
@@ -66,6 +68,8 @@ class _Shape {
   }
 }
 
+enum _Life { hidden, appearing, alive, vanishing }
+
 class _Cursor {
   _Cursor(this.pos, this.color, this.name);
 
@@ -76,6 +80,61 @@ class _Cursor {
   _Shape? task;
   bool drawing = false;
   Offset? wanderTo;
+
+  /// Coming and going: hidden, a ripple and a pop as it comes, sparks as it
+  /// goes ([vis] 0…1 is how present it is).
+  _Life life = _Life.hidden;
+  double lifeT = 0;
+
+  /// Seconds before it goes (while alive), or before it comes back (hidden).
+  double wait = 0;
+
+  /// Where it comes back: a blink straight to its work instead of a flight.
+  Offset? comeBackAt;
+
+  /// Its last positions, for the comet tail.
+  final List<Offset> trail = [];
+
+  /// Its place in the ring when a page is done.
+  double ringAngle = 0;
+
+  static const appearSecs = 0.55, vanishSecs = 0.35;
+
+  double get vis => switch (life) {
+        _Life.hidden => 0,
+        _Life.appearing => (lifeT / appearSecs).clamp(0.0, 1.0),
+        _Life.alive => 1,
+        _Life.vanishing => 1 - (lifeT / vanishSecs).clamp(0.0, 1.0),
+      };
+
+  /// Size while coming (a little past full, then back) and going.
+  double get scale {
+    final v = vis;
+    if (life == _Life.appearing) {
+      // easeOutBack
+      const c1 = 1.9, c3 = c1 + 1;
+      final x = v - 1;
+      return 1 + c3 * x * x * x + c1 * x * x;
+    }
+    if (life == _Life.vanishing) return 0.4 + 0.6 * v;
+    return v;
+  }
+
+  bool get working => life == _Life.alive || life == _Life.appearing;
+}
+
+/// A ripple where a pointer came, or sparks where one went.
+class _Burst {
+  _Burst(this.at, this.color, {required this.ripple, this.seed = 0});
+
+  final Offset at;
+  final Color color;
+  final bool ripple;
+  final int seed;
+  double t = 0;
+
+  static const secs = 0.7;
+  bool get over => t >= secs;
 }
 
 enum _Phase { build, hold, fade }
@@ -84,6 +143,7 @@ class _ReadingSwarmState extends State<ReadingSwarm> with SingleTickerProviderSt
   late final Ticker _ticker = createTicker(_tick);
   late final math.Random _rnd = math.Random(widget.seed);
   final List<_Cursor> _cursors = [];
+  final List<_Burst> _bursts = [];
   List<_Shape> _shapes = [];
   Duration _last = Duration.zero;
   double _t = 0;
@@ -97,6 +157,7 @@ class _ReadingSwarmState extends State<ReadingSwarm> with SingleTickerProviderSt
   ];
   static const _names = ['AI', 'JAN', '品番', '数量', '単価', '金額', 'メーカー', '識別', '日付', '合計', '品名', '確認'];
   static const _drawSpeed = 340.0, _flySpeed = 900.0;
+  static const _trailLength = 14;
 
   bool get _still => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
@@ -115,16 +176,18 @@ class _ReadingSwarmState extends State<ReadingSwarm> with SingleTickerProviderSt
 
   void _start(Size size) {
     _cursors.clear();
+    _bursts.clear();
     for (var i = 0; i < widget.cursors; i++) {
       _cursors.add(_Cursor(
         Offset(_rnd.nextDouble() * size.width, _rnd.nextDouble() * size.height),
         _palette[i % _palette.length],
         _names[i % _names.length],
-      ));
+      )..ringAngle = i * 2 * math.pi / widget.cursors);
     }
     _shapes = _layout(size);
     _phase = _Phase.build;
     _phaseT = 0;
+    _comeInTurn();
     if (_still) {
       for (final s in _shapes) {
         s
@@ -132,6 +195,20 @@ class _ReadingSwarmState extends State<ReadingSwarm> with SingleTickerProviderSt
           ..taken = true
           ..color = _palette[_rnd.nextInt(_palette.length)];
       }
+    }
+  }
+
+  /// A new page: every pointer comes, one after another, somewhere new.
+  void _comeInTurn() {
+    for (final (i, c) in _cursors.indexed) {
+      c
+        ..life = _Life.hidden
+        ..lifeT = 0
+        ..wait = 0.08 + i * 0.09 + _rnd.nextDouble() * 0.1
+        ..task = null
+        ..drawing = false
+        ..comeBackAt = _anywhere()
+        ..trail.clear();
     }
   }
 
@@ -176,7 +253,10 @@ class _ReadingSwarmState extends State<ReadingSwarm> with SingleTickerProviderSt
     return shapes;
   }
 
-  Offset _anywhere() => Offset(_rnd.nextDouble() * _size.width, _rnd.nextDouble() * _size.height);
+  Offset _anywhere() => Offset(
+        16 + _rnd.nextDouble() * math.max(1, _size.width - 32),
+        12 + _rnd.nextDouble() * math.max(1, _size.height - 30),
+      );
 
   /// Toward [target] at [speed], curving a little as it goes.
   void _fly(_Cursor c, Offset target, double speed, double dt, int i) {
@@ -191,29 +271,112 @@ class _ReadingSwarmState extends State<ReadingSwarm> with SingleTickerProviderSt
     c.pos += c.vel * dt;
   }
 
+  /// It goes, in sparks; its unfinished line is left for another to finish.
+  void _vanish(_Cursor c, {Offset? comeBackAt, double away = 0}) {
+    c.task?.taken = false;
+    c
+      ..task = null
+      ..drawing = false
+      ..life = _Life.vanishing
+      ..lifeT = 0
+      ..comeBackAt = comeBackAt
+      ..wait = away;
+    _bursts.add(_Burst(c.pos, c.color, ripple: false, seed: _rnd.nextInt(1 << 20)));
+  }
+
+  void _appear(_Cursor c) {
+    c
+      ..pos = c.comeBackAt ?? _anywhere()
+      ..vel = Offset.zero
+      ..comeBackAt = null
+      ..life = _Life.appearing
+      ..lifeT = 0
+      ..wait = 3.5 + _rnd.nextDouble() * 5.5
+      ..trail.clear();
+    _bursts.add(_Burst(c.pos, c.color, ripple: true));
+  }
+
+  int get _present => _cursors.where((c) => c.life != _Life.hidden).length;
+
+  void _live(_Cursor c, double dt) {
+    c.lifeT += dt;
+    switch (c.life) {
+      case _Life.hidden:
+        c.wait -= dt;
+        if (c.wait <= 0 && _phase == _Phase.build) _appear(c);
+      case _Life.appearing when c.lifeT >= _Cursor.appearSecs:
+        c
+          ..life = _Life.alive
+          ..lifeT = 0;
+      case _Life.vanishing when c.lifeT >= _Cursor.vanishSecs:
+        c
+          ..life = _Life.hidden
+          ..lifeT = 0;
+        if (c.comeBackAt == null) c.wait = c.wait > 0 ? c.wait : 0.4 + _rnd.nextDouble() * 1.2;
+      case _Life.alive when _phase == _Phase.build:
+        c.wait -= dt;
+        // Its turn over: it goes (even mid-line — another takes the line
+        // up), while most of the crowd stays.
+        if (c.wait <= 0 && _present > widget.cursors * 0.65) {
+          _vanish(c, away: 0.4 + _rnd.nextDouble() * 1.4);
+        } else if (c.wait <= 0) {
+          c.wait = 1 + _rnd.nextDouble() * 2;
+        }
+      default:
+        break;
+    }
+  }
+
   void _tick(Duration now) {
     final dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = now;
     if (_size.isEmpty) return;
     _t += dt;
     _phaseT += dt;
+    for (final b in _bursts) {
+      b.t += dt;
+    }
+    _bursts.removeWhere((b) => b.over);
     var next = 0;
+    final center = Offset(_size.width / 2, _size.height / 2);
+    final ring = Offset(_size.width * 0.34, _size.height * 0.34);
     for (final (i, c) in _cursors.indexed) {
-      if (_phase == _Phase.build && c.task == null) {
-        while (next < _shapes.length && _shapes[next].taken) {
+      _live(c, dt);
+      if (c.life == _Life.hidden) continue;
+      if (_phase == _Phase.build && c.working && c.task == null) {
+        while (next < _shapes.length && (_shapes[next].taken || _shapes[next].done)) {
           next++;
         }
         if (next < _shapes.length) {
-          c.task = _shapes[next]
+          final s = _shapes[next]
             ..taken = true
-            ..color = c.color;
-          c.drawing = false;
+            ..color ??= c.color;
+          c
+            ..task = s
+            ..drawing = false;
+          // Far away: now and then it blinks there instead of flying.
+          final to = s.at(s.drawn);
+          if (c.life == _Life.alive && (to - c.pos).distance > _size.width * 0.4 && _rnd.nextDouble() < 0.45) {
+            _vanish(c, comeBackAt: to);
+            c.task = s..taken = true;
+            continue;
+          }
         }
       }
       final s = c.task;
-      if (s != null && !c.drawing) {
-        _fly(c, s.at(0), _flySpeed, dt, i);
-        if ((c.pos - s.at(0)).distance < 6) c.drawing = true;
+      final from = c.pos;
+      if (c.life == _Life.vanishing) {
+        // Drifting as it goes.
+        c.pos += c.vel * dt * 0.4;
+      } else if (_phase != _Phase.build) {
+        // The page done: a slow ring round the middle, then out.
+        final a = c.ringAngle + _t * 0.7;
+        final grow = _phase == _Phase.fade ? 1 + _phaseT * 1.2 : 1.0;
+        _fly(c, center + Offset(math.cos(a) * ring.dx, math.sin(a) * ring.dy) * grow, _flySpeed * 0.8, dt, i);
+      } else if (s != null && !c.drawing) {
+        final to = s.at(s.drawn);
+        _fly(c, to, _flySpeed, dt, i);
+        if ((c.pos - to).distance < 6) c.drawing = true;
       } else if (s != null) {
         s.drawn += _drawSpeed * dt;
         c.pos = s.at(s.drawn);
@@ -225,18 +388,39 @@ class _ReadingSwarmState extends State<ReadingSwarm> with SingleTickerProviderSt
         _fly(c, to, _flySpeed * 0.6, dt, i);
         if ((c.pos - to).distance < 10) c.wanderTo = null;
       }
+      // The tail follows a flight, and shortens while it draws.
+      if (!c.drawing && (c.pos - from).distance > 0.6) {
+        c.trail.add(c.pos);
+        if (c.trail.length > _trailLength) c.trail.removeAt(0);
+      } else if (c.trail.isNotEmpty) {
+        c.trail.removeAt(0);
+      }
     }
     switch (_phase) {
       case _Phase.build when _shapes.every((s) => s.done):
         _phase = _Phase.hold;
         _phaseT = 0;
-      case _Phase.hold when _phaseT > 1.4:
+        // Everyone to the ring, those away come back for it.
+        for (final c in _cursors) {
+          c.task = null;
+          if (c.life == _Life.hidden) {
+            c.comeBackAt = _anywhere();
+            _appear(c);
+          }
+        }
+      case _Phase.hold when _phaseT > 2.2:
         _phase = _Phase.fade;
         _phaseT = 0;
-      case _Phase.fade when _phaseT > 0.8:
+      case _Phase.fade when _phaseT > 0.35 && _cursors.any((c) => c.life == _Life.alive):
+        // Out of the ring in sparks, one after another.
+        for (final (i, c) in _cursors.indexed) {
+          if (c.life == _Life.alive && _phaseT > 0.35 + i * 0.03) _vanish(c, away: 99);
+        }
+      case _Phase.fade when _phaseT > 1.1:
         _shapes = _layout(_size);
         _phase = _Phase.build;
         _phaseT = 0;
+        _comeInTurn();
       default:
         break;
     }
@@ -270,6 +454,7 @@ class _ReadingSwarmState extends State<ReadingSwarm> with SingleTickerProviderSt
                   painter: _SwarmPainter(
                     shapes: _shapes,
                     cursors: _still ? const [] : _cursors,
+                    bursts: _still ? const [] : _bursts,
                     fade: fade,
                     settled: _phase != _Phase.build,
                     ink: scheme.onSurfaceVariant,
@@ -300,6 +485,7 @@ class _SwarmPainter extends CustomPainter {
   _SwarmPainter({
     required this.shapes,
     required this.cursors,
+    required this.bursts,
     required this.fade,
     required this.settled,
     required this.ink,
@@ -310,6 +496,7 @@ class _SwarmPainter extends CustomPainter {
 
   final List<_Shape> shapes;
   final List<_Cursor> cursors;
+  final List<_Burst> bursts;
   final double fade;
 
   /// The page is finished: its lines settle into one quiet colour.
@@ -337,38 +524,120 @@ class _SwarmPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round,
       );
     }
+    for (final b in bursts) {
+      _burst(canvas, b);
+    }
     for (final c in cursors) {
+      if (c.life == _Life.hidden) continue;
+      _tail(canvas, c);
+    }
+    for (final c in cursors) {
+      if (c.life == _Life.hidden) continue;
       _cursor(canvas, c);
+    }
+  }
+
+  /// A comet tail: thin and clear at the end, fuller near the pointer.
+  void _tail(Canvas canvas, _Cursor c) {
+    final pts = [...c.trail, c.pos];
+    if (pts.length < 3) return;
+    for (var i = 1; i < pts.length; i++) {
+      final k = i / (pts.length - 1);
+      canvas.drawLine(
+        pts[i - 1],
+        pts[i],
+        Paint()
+          ..color = c.color.withValues(alpha: 0.42 * k * k * c.vis)
+          ..strokeWidth = 0.6 + 3.2 * k
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  /// A ripple where a pointer comes; sparks where one goes.
+  void _burst(Canvas canvas, _Burst b) {
+    final e = 1 - math.pow(1 - b.t / _Burst.secs, 3).toDouble();
+    final a = (1 - b.t / _Burst.secs).clamp(0.0, 1.0);
+    if (b.ripple) {
+      for (final (k, lag) in [(1.0, 0.0), (0.65, 0.18)]) {
+        final f = ((b.t - lag) / (_Burst.secs - lag)).clamp(0.0, 1.0);
+        if (f <= 0) continue;
+        final r = 3 + 26 * (1 - math.pow(1 - f, 3).toDouble());
+        canvas.drawCircle(
+          b.at,
+          r * k + 4 * (1 - k),
+          Paint()
+            ..color = b.color.withValues(alpha: 0.7 * (1 - f))
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6 * k + 0.4,
+        );
+      }
+      canvas.drawCircle(b.at, 5 * a, Paint()..color = b.color.withValues(alpha: 0.25 * a));
+      return;
+    }
+    final rnd = math.Random(b.seed);
+    for (var i = 0; i < 9; i++) {
+      final ang = i * 2 * math.pi / 9 + rnd.nextDouble() * 0.5;
+      final reach = 10 + rnd.nextDouble() * 16;
+      final at = b.at + Offset(math.cos(ang), math.sin(ang)) * reach * e;
+      final paint = Paint()..color = (i.isEven ? b.color : Colors.white).withValues(alpha: 0.9 * a);
+      if (i % 3 == 0) {
+        // A little four-pointed star.
+        final r = 3.2 * a + 0.4;
+        final star = Path()
+          ..moveTo(at.dx, at.dy - r)
+          ..lineTo(at.dx + r * 0.28, at.dy - r * 0.28)
+          ..lineTo(at.dx + r, at.dy)
+          ..lineTo(at.dx + r * 0.28, at.dy + r * 0.28)
+          ..lineTo(at.dx, at.dy + r)
+          ..lineTo(at.dx - r * 0.28, at.dy + r * 0.28)
+          ..lineTo(at.dx - r, at.dy)
+          ..lineTo(at.dx - r * 0.28, at.dy - r * 0.28)
+          ..close();
+        canvas.drawPath(star, paint..color = b.color.withValues(alpha: 0.95 * a));
+      } else {
+        canvas.drawCircle(at, 1.8 * a + 0.3, paint);
+      }
     }
   }
 
   /// A pointer, tip at its position, with its name beside it.
   void _cursor(Canvas canvas, _Cursor c) {
-    final at = c.pos;
+    final vis = c.vis;
+    if (vis <= 0) return;
+    canvas.save();
+    canvas.translate(c.pos.dx, c.pos.dy);
+    canvas.scale(math.max(0.01, c.scale));
     final p = Path()
-      ..moveTo(at.dx, at.dy)
-      ..lineTo(at.dx, at.dy + 16)
-      ..lineTo(at.dx + 4.2, at.dy + 12.2)
-      ..lineTo(at.dx + 7.4, at.dy + 18.6)
-      ..lineTo(at.dx + 9.8, at.dy + 17.4)
-      ..lineTo(at.dx + 6.8, at.dy + 11.2)
-      ..lineTo(at.dx + 12, at.dy + 11.2)
+      ..moveTo(0, 0)
+      ..lineTo(0, 16)
+      ..lineTo(4.2, 12.2)
+      ..lineTo(7.4, 18.6)
+      ..lineTo(9.8, 17.4)
+      ..lineTo(6.8, 11.2)
+      ..lineTo(12, 11.2)
       ..close();
-    canvas.drawPath(p.shift(const Offset(0.8, 1.2)), Paint()..color = const Color(0x40000000));
-    canvas.drawPath(p, Paint()..color = c.color);
+    canvas.drawPath(p.shift(const Offset(0.8, 1.2)), Paint()..color = Color.fromRGBO(0, 0, 0, 0.25 * vis));
+    canvas.drawPath(p, Paint()..color = c.color.withValues(alpha: vis));
     canvas.drawPath(
         p,
         Paint()
-          ..color = Colors.white
+          ..color = Colors.white.withValues(alpha: vis)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2);
-    final label = TextPainter(
-      text: TextSpan(text: c.name, style: labelStyle),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final box = Rect.fromLTWH(at.dx + 11, at.dy + 15, label.width + 10, label.height + 4);
-    canvas.drawRRect(RRect.fromRectAndRadius(box, const Radius.circular(5)), Paint()..color = c.color);
-    label.paint(canvas, Offset(box.left + 5, box.top + 2));
+    // The name follows a moment after the pointer.
+    final named = c.life == _Life.appearing ? ((c.lifeT / _Cursor.appearSecs) - 0.45).clamp(0.0, 1.0) / 0.55 : vis;
+    if (named > 0) {
+      final label = TextPainter(
+        text: TextSpan(text: c.name, style: labelStyle.copyWith(color: Colors.white.withValues(alpha: named))),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final box = Rect.fromLTWH(11, 15, label.width + 10, label.height + 4);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(box, const Radius.circular(5)), Paint()..color = c.color.withValues(alpha: named));
+      label.paint(canvas, Offset(box.left + 5, box.top + 2));
+    }
+    canvas.restore();
   }
 
   @override

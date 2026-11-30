@@ -16235,5 +16235,7 @@
   "ntfDeviceHelp": "アプリを開いている間、新しい通知をブラウザやスマホの通知としても表示します。",
   "ntfDeviceDenied": "この端末で通知がブロックされています。ブラウザまたは端末の設定で許可してください。",
   "ntfDeviceUnsupported": "この環境では画面外の通知を表示できません（ベルには届きます）。",
-  "ntfOpenSettings": "通知の設定を開く"
+  "ntfOpenSettings": "通知の設定を開く",
+  "sfCancelReading": "キャンセル（ファイルを選び直す）",
+  "sfReadCancelled": "読み取りを取り消しました。ファイルを選び直してください。"
 }

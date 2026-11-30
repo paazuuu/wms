@@ -5707,5 +5707,7 @@
   "ntfDeviceHelp": "While the app is open, new notifications also appear as browser or phone notifications.",
   "ntfDeviceDenied": "Notifications are blocked on this device. Allow them in the browser or device settings.",
   "ntfDeviceUnsupported": "This environment cannot show notifications outside the app (the bell still gets them).",
-  "ntfOpenSettings": "Open notification settings"
+  "ntfOpenSettings": "Open notification settings",
+  "sfCancelReading": "Cancel (choose another file)",
+  "sfReadCancelled": "Reading cancelled. Choose the file again."
 }

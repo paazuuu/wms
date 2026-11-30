@@ -9986,6 +9986,12 @@ PC 向けの画面はそのままに、iPhone・iPad で開いたときに崩れ
 - Android: POST_NOTIFICATIONS 権限、desugaring、compileSdk 37 以上。iPhone: AppDelegate で前面でも表示。
 - 次の段階: アプリを閉じていても届けるには FCM（Android・Web）／APNs（iPhone）のプッシュが必要。Firebase プロジェクトと Apple の Push 用キーを用意してもらえれば、サーバー側（Edge Function）から送る形で追加できる。
 
+## 読み取りのキャンセルと、読み取り中の演出
+
+- キャンセル: 仕入れファイルの取込で AI が読んでいる間（見出しの判定中も）「キャンセル（ファイルを選び直す）」を表示。押すとファイルを選ぶ前の状態に戻る。読み取りには番号を振り、取り消した読み取りが後から返ってきても使わない（この段階では何も登録していない）。
+- 時間切れ: 長い PDF で AI の読み取りが 125 秒を超えると、サーバーは read_timeout（500）を返す。画面には「長すぎて読み切れませんでした」と出る（これまで通り）。
+- 演出（ReadingSwarm）: ポインターは波紋とともに少し弾んで現れ、名前は一拍遅れて出る。消えるときは火花。線の途中で消えたら別のポインターが続きを引き継ぐ。遠い仕事へは時々瞬間移動。飛ぶ間は彗星の尾。1枚描き終えると楕円の輪になってゆっくり回り、広がりながら火花で消え、次の1枚では順番に現れる。動きを減らす設定では静止画のまま。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

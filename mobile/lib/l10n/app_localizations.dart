@@ -32191,6 +32191,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'通知の設定を開く'**
   String get ntfOpenSettings;
+
+  /// No description provided for @sfCancelReading.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル（ファイルを選び直す）'**
+  String get sfCancelReading;
+
+  /// No description provided for @sfReadCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りを取り消しました。ファイルを選び直してください。'**
+  String get sfReadCancelled;
 }
 
 class _AppLocalizationsDelegate

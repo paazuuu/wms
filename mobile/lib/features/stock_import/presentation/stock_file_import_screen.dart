@@ -107,6 +107,9 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
   bool _badFile = false;
   bool _busy = false;
 
+  /// The reading under way (see [_cancelReading]).
+  int _readSeq = 0;
+
   /// The AI is reading the file (it can take a minute for a long PDF).
   bool _aiReading = false;
 
@@ -184,9 +187,34 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
           if (!_known.containsKey(l.janCode)) l,
       ];
 
+  /// A wrong file, or one taking too long: the reading is let go and the
+  /// screen is as before the file was chosen.
+  void _cancelReading() {
+    _readSeq++;
+    setState(() {
+      _busy = false;
+      _aiReading = false;
+      _judgingHeadings = false;
+      _webJans = null;
+      _fileName = null;
+      _bytes = null;
+      _sheet = null;
+      _documentId = null;
+      _docSupplier = null;
+      _docRegistration = null;
+      _error = null;
+      _badFile = false;
+    });
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).sfReadCancelled)));
+  }
+
   Future<void> _pick() async {
     final f = await ref.read(stockFilePickerProvider)();
     if (f == null || !mounted) return;
+    // This reading's number: キャンセル moves it on, and whatever this
+    // reading still brings back is let go (nothing is booked yet).
+    final seq = ++_readSeq;
     setState(() {
       _busy = true;
       _done = null;
@@ -236,7 +264,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
       if (sheet != null && sheet.header && sheet.unplaced.isNotEmpty && rows != null) {
         setState(() => _judgingHeadings = true);
         final m = await ref.read(masterImportRepositoryProvider).mapColumns(sheet.headings, sheet.samplesFrom(rows));
-        if (!mounted) return;
+        if (!mounted || seq != _readSeq) return;
         if (m case ApiSuccess(:final data) when data.isNotEmpty) sheet = parseStockRows(rows, meanings: data);
         setState(() => _judgingHeadings = false);
       }
@@ -248,7 +276,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
       setState(() => _aiReading = true);
       // Row by row as the file has them, so a ledger (明細) keeps each 注番.
       final r = await ref.read(masterImportRepositoryProvider).read(f.name, f.bytes, keepRows: true);
-      if (!mounted) return;
+      if (!mounted || seq != _readSeq) return;
       final l10n = AppLocalizations.of(context);
       switch (r) {
         case ApiSuccess(:final data):
@@ -275,7 +303,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
           // An invoice with a maker and a 品番 but no JAN: the JAN found by
           // the 品番 (0221), to be checked beside the original.
           final read = await fillJansByCode(ref.read(janByCodeRepositoryProvider), web: true, onWebProgress: (d, t) {
-            if (mounted) setState(() => _webJans = (d, t));
+            if (mounted && seq == _readSeq) setState(() => _webJans = (d, t));
           }, [
             for (final l in data.lines)
               ReadRow(
@@ -289,7 +317,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
                 ledger: LedgerFields.fromJson(l.ledger),
               ),
           ]);
-          if (!mounted) return;
+          if (!mounted || seq != _readSeq) return;
           sheet = stockSheetFromRead(read);
         case ApiFailure(:final message):
           setState(() {
@@ -318,7 +346,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
     if (sheet.byAi) {
       // What the library has is looked up first, for the 確認用Excel meanwhile.
       await _lookup();
-      if (!mounted) return;
+      if (!mounted || seq != _readSeq) return;
       await _openTable();
       return;
     }
@@ -1148,6 +1176,16 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
                 if (_judgingHeadings) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(l10n.sfJudgingHeadings, key: const ValueKey('sf-judging-headings'), style: muted),
+                ],
+                // A wrong file chosen: let it go.
+                if (_aiReading || _judgingHeadings) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  OutlinedButton.icon(
+                    key: const ValueKey('sf-cancel-reading'),
+                    onPressed: _cancelReading,
+                    icon: const Icon(Icons.close),
+                    label: Text(l10n.sfCancelReading),
+                  ),
                 ],
               ]),
             ),

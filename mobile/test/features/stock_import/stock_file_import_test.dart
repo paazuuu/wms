@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -222,7 +223,7 @@ Override _receiptPriceRule() =>
 Future<_FakeStock> _pumpCsv(WidgetTester tester, String csv,
     {Map<String, String> products = const {}, Map<String, int> stock = const {}, List<String> perms = const ['inventory.adjust'],
     List<(String, Uint8List)>? saved, MasterImportRepository? reader, String name = 'a.csv',
-    List<UnplannedLine> unplanned = const [], List<Override> extra = const []}) async {
+    List<UnplannedLine> unplanned = const [], List<Override> extra = const [], bool settle = true}) async {
   await tester.binding.setSurfaceSize(const Size(1000, 2000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final repo = _FakeStock(products, stock: stock)..unplanned = unplanned;
@@ -240,7 +241,11 @@ Future<_FakeStock> _pumpCsv(WidgetTester tester, String csv,
     ...extra,
   ]);
   await tester.tap(find.byKey(const ValueKey('sf-pick')));
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
   return repo;
 }
 
@@ -485,6 +490,27 @@ void main() {
     expect(rows[2], ['', 'XB-1', '200', '3行目: JANがありません（品番 XB-1 · 数量 200）']);
     expect(rows[3].last, '4行目: 数量が読めません（x）');
     expect(find.textContaining('到着_読めなかった行.xlsx を保存しました'), findsOneWidget);
+  });
+
+  testWidgets('a wrong file: the AI reading is cancelled, and what it brings back later is let go', (tester) async {
+    final gate = Completer<void>();
+    final reader = FakeMasterImportRepository(
+      readResult: const MasterRead(lines: [MasterLine(lineNo: 1, janCode: _jan1, supplierName: 'ﾃｽﾄﾍﾟﾝ', quantity: '10')]),
+    )..readGate = gate;
+    await _pumpCsv(tester, '%PDF', products: {_jan1: 'テストペン 青'}, reader: reader, name: '違う.pdf', settle: false);
+    expect(find.byKey(const ValueKey('sf-ai-reading')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sf-cancel-reading')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('reading-swarm')), findsNothing);
+    expect(find.byKey(const ValueKey('sf-cancel-reading')), findsNothing);
+    expect(find.textContaining('読み取りを取り消しました'), findsOneWidget);
+    // The reading comes back after all: nothing of it is shown.
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('rc-ok')), findsNothing);
+    expect(find.text('違う.pdf'), findsNothing);
+    // A file can be chosen again.
+    expect(tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('sf-pick'))).onPressed, isNotNull);
   });
 
   testWidgets('a PDF: the rows not read are sent to be framed, the result opened in a tab', (tester) async {

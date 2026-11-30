@@ -18401,4 +18401,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ntfOpenSettings => '通知の設定を開く';
+
+  @override
+  String get sfCancelReading => 'キャンセル（ファイルを選び直す）';
+
+  @override
+  String get sfReadCancelled => '読み取りを取り消しました。ファイルを選び直してください。';
 }

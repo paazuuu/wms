@@ -18773,4 +18773,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ntfOpenSettings => 'Open notification settings';
+
+  @override
+  String get sfCancelReading => 'Cancel (choose another file)';
+
+  @override
+  String get sfReadCancelled => 'Reading cancelled. Choose the file again.';
 }

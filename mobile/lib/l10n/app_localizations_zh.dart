@@ -18273,4 +18273,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ntfOpenSettings => '打开通知设置';
+
+  @override
+  String get sfCancelReading => '取消（重新选择文件）';
+
+  @override
+  String get sfReadCancelled => '已取消读取。请重新选择文件。';
 }

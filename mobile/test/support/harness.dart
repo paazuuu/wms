@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -5501,6 +5502,9 @@ class FakeMasterImportRepository implements MasterImportRepository {
 
   MasterRead? readResult;
   String? readFailure;
+
+  /// When set, a reading waits for it (a slow AI reading, to cancel).
+  Completer<void>? readGate;
   final Map<String, int> onHandByJan;
   List<MasterImport> imports;
 
@@ -5522,6 +5526,7 @@ class FakeMasterImportRepository implements MasterImportRepository {
     reads++;
     readKeptRows = keepRows;
     readPurpose = purpose;
+    if (readGate case final g?) await g.future;
     if (readFailure != null) return ApiFailure(message: readFailure!);
     return ApiSuccess(readResult ?? const MasterRead(lines: []));
   }
