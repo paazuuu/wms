@@ -624,6 +624,8 @@ class _TopBar extends StatelessWidget {
                   dense: true,
                   hintText: l10n.topbarScanHint,
                   onSubmitted: onScan,
+                  // A phone's bar keeps the camera and room to type.
+                  showSearchButton: !phone,
                   trailing: onCamera != null
                       ? [
                           IconButton(

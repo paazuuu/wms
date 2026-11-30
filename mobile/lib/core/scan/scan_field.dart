@@ -21,6 +21,7 @@ class ScanField extends StatefulWidget {
     this.autofocus = false,
     this.autofocusOnWide = false,
     this.clearOnSubmit = true,
+    this.showSearchButton = true,
     this.trailing,
     this.dense = false,
   });
@@ -47,6 +48,10 @@ class ScanField extends StatefulWidget {
 
   /// Clear the text and keep focus after a submit, ready for the next scan.
   final bool clearOnSubmit;
+
+  /// False where room is short (a phone's top bar): Enter, or the
+  /// keyboard's search key, still searches.
+  final bool showSearchButton;
 
   /// Extra actions rendered inside the field (e.g. a camera button).
   final List<Widget>? trailing;
@@ -106,20 +111,6 @@ class _ScanFieldState extends State<ScanField> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // A narrow field (the top bar on a phone, beside the bell and the
-    // warehouse) keeps its typing room: the extra buttons go first, then the
-    // search button (Enter still searches).
-    return LayoutBuilder(builder: (context, box) {
-      final room = box.maxWidth;
-      final hasTrailing = widget.trailing?.isNotEmpty ?? false;
-      // The camera matters more on a phone than the search button.
-      final showTrailing = !room.isFinite || room >= 150;
-      final showSearch = !room.isFinite || room >= (hasTrailing ? 210 : 150);
-      return _field(l10n, showTrailing: showTrailing, showSearch: showSearch);
-    });
-  }
-
-  Widget _field(AppLocalizations l10n, {required bool showTrailing, required bool showSearch}) {
     return TextField(
       controller: _controller,
       focusNode: _focusNode,
@@ -141,13 +132,13 @@ class _ScanFieldState extends State<ScanField> {
             ? const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md, vertical: AppSpacing.md)
             : null,
-        suffixIcon: !showTrailing && !showSearch
+        suffixIcon: !widget.showSearchButton && (widget.trailing?.isEmpty ?? true)
             ? null
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (showTrailing) ...?widget.trailing,
-                  if (showSearch)
+                  ...?widget.trailing,
+                  if (widget.showSearchButton)
                     IconButton(
                       tooltip: l10n.search,
                       icon: const Icon(Icons.search),
