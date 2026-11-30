@@ -18279,4 +18279,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sfReadCancelled => '已取消读取。请重新选择文件。';
+
+  @override
+  String get irOpenResult => '在国税厅网站查看此号码';
+
+  @override
+  String irCopiedNumber(String number) {
+    return '已复制 $number（也可粘贴到网站的搜索框）';
+  }
 }

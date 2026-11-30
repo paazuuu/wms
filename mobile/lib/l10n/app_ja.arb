@@ -16237,5 +16237,14 @@
   "ntfDeviceUnsupported": "この環境では画面外の通知を表示できません（ベルには届きます）。",
   "ntfOpenSettings": "通知の設定を開く",
   "sfCancelReading": "キャンセル（ファイルを選び直す）",
-  "sfReadCancelled": "読み取りを取り消しました。ファイルを選び直してください。"
+  "sfReadCancelled": "読み取りを取り消しました。ファイルを選び直してください。",
+  "irOpenResult": "国税庁のサイトでこの番号を見る",
+  "irCopiedNumber": "{number} をコピーしました（サイトの検索欄に貼り付けもできます）",
+  "@irCopiedNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

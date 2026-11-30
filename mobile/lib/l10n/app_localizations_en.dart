@@ -18779,4 +18779,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sfReadCancelled => 'Reading cancelled. Choose the file again.';
+
+  @override
+  String get irOpenResult => 'See this number on the NTA site';
+
+  @override
+  String irCopiedNumber(String number) {
+    return '$number copied (you can also paste it into the site\'s search box)';
+  }
 }

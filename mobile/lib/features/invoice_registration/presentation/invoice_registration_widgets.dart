@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -12,6 +13,21 @@ import '../domain/invoice_registration.dart';
 
 /// 国税庁の公表サイト, for a person to look by hand.
 const ntaPublicationSite = 'https://www.invoice-kohyo.nta.go.jp/';
+
+/// The site's own page for [number] (T + 13 digits): opened at its result,
+/// nothing to type.
+String ntaResultUrl(String number) =>
+    '${ntaPublicationSite}regno-search/detail?selRegNo=${number.replaceAll(RegExp(r'[^0-9]'), '')}';
+
+/// [number]'s page on the site, the number copied as well (should the site
+/// ask for it again, it is pasted in).
+Future<void> openNtaResult(BuildContext context, String number) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  await Clipboard.setData(ClipboardData(text: number.replaceAll(RegExp(r'[^0-9]'), '')));
+  messenger?.showSnackBar(SnackBar(content: Text(l10n.irCopiedNumber(number))));
+  openExternalUrl(ntaResultUrl(number));
+}
 
 final _day = DateFormat('y/MM/dd');
 
@@ -91,8 +107,8 @@ class InvoiceRegistrationBadge extends ConsumerWidget {
                 TextButton(
                   key: ValueKey('ir-site-$n'),
                   style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                  onPressed: () => openExternalUrl(ntaPublicationSite),
-                  child: Text(l10n.irOpenSite),
+                  onPressed: () => openNtaResult(context, n),
+                  child: Text(l10n.irOpenResult),
                 ),
             ]),
           ]);
@@ -200,7 +216,16 @@ class _InvoiceCheckDialogState extends ConsumerState<_InvoiceCheckDialog> {
       ),
       actions: [
         TextButton(
-            onPressed: () => openExternalUrl(ntaPublicationSite), child: Text(l10n.irOpenSite)),
+            key: const ValueKey('ir-dialog-site'),
+            onPressed: () {
+              // One number written: its page; otherwise the site.
+              final ns = {
+                for (final t in _text.text.split(RegExp(r'[,、，\n]')))
+                  if (normalizeRegNo(t) case final x?) x,
+              };
+              ns.length == 1 ? openNtaResult(context, ns.single) : openExternalUrl(ntaPublicationSite);
+            },
+            child: Text(l10n.irOpenSite)),
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(MaterialLocalizations.of(context).closeButtonLabel)),
         FilledButton(
           key: const ValueKey('ir-check'),

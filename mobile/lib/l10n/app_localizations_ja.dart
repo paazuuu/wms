@@ -18407,4 +18407,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sfReadCancelled => '読み取りを取り消しました。ファイルを選び直してください。';
+
+  @override
+  String get irOpenResult => '国税庁のサイトでこの番号を見る';
+
+  @override
+  String irCopiedNumber(String number) {
+    return '$number をコピーしました（サイトの検索欄に貼り付けもできます）';
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/invoice_registration/data/invoice_registration_repository.dart';
 import 'package:wms_mobile/features/invoice_registration/domain/invoice_registration.dart';
@@ -72,6 +73,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('ir-unset-$_valid')), findsOneWidget);
     expect(find.byKey(const ValueKey('ir-site-$_valid')), findsOneWidget);
+    // The site opened at this number's own page, the number copied too.
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.tap(find.byKey(const ValueKey('ir-site-$_valid')));
+    await tester.pumpAndSettle();
+    expect(copied, [_valid.substring(1)]);
+    expect(find.textContaining('をコピーしました'), findsOneWidget);
+  });
+
+  test('the site page of a number', () {
+    expect(ntaResultUrl('T1234567890123'),
+        'https://www.invoice-kohyo.nta.go.jp/regno-search/detail?selRegNo=1234567890123');
   });
 
   testWidgets('by hand: several numbers, each answered; what is not one is said', (tester) async {

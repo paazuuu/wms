@@ -32203,6 +32203,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'読み取りを取り消しました。ファイルを選び直してください。'**
   String get sfReadCancelled;
+
+  /// No description provided for @irOpenResult.
+  ///
+  /// In ja, this message translates to:
+  /// **'国税庁のサイトでこの番号を見る'**
+  String get irOpenResult;
+
+  /// No description provided for @irCopiedNumber.
+  ///
+  /// In ja, this message translates to:
+  /// **'{number} をコピーしました（サイトの検索欄に貼り付けもできます）'**
+  String irCopiedNumber(String number);
 }
 
 class _AppLocalizationsDelegate

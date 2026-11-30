@@ -5709,5 +5709,7 @@
   "ntfDeviceUnsupported": "This environment cannot show notifications outside the app (the bell still gets them).",
   "ntfOpenSettings": "Open notification settings",
   "sfCancelReading": "Cancel (choose another file)",
-  "sfReadCancelled": "Reading cancelled. Choose the file again."
+  "sfReadCancelled": "Reading cancelled. Choose the file again.",
+  "irOpenResult": "See this number on the NTA site",
+  "irCopiedNumber": "{number} copied (you can also paste it into the site's search box)"
 }

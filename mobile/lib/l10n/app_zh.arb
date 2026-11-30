@@ -5709,5 +5709,7 @@
   "ntfDeviceUnsupported": "此环境无法在应用外显示通知（铃铛中仍可查看）。",
   "ntfOpenSettings": "打开通知设置",
   "sfCancelReading": "取消（重新选择文件）",
-  "sfReadCancelled": "已取消读取。请重新选择文件。"
+  "sfReadCancelled": "已取消读取。请重新选择文件。",
+  "irOpenResult": "在国税厅网站查看此号码",
+  "irCopiedNumber": "已复制 {number}（也可粘贴到网站的搜索框）"
 }
