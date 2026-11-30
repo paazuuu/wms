@@ -11076,7 +11076,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sfNeedManage => '登録には「商品管理」の権限が必要です';
 
   @override
-  String get sfAiReading => 'AIでファイルを読み取っています（長いPDFは1分ほどかかります）…';
+  String get sfAiReading => 'AIでファイルを読み取っています（PDFは2分以上かかることがあります）…';
 
   @override
   String sfAiRead(int n) {
@@ -18414,5 +18414,107 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String irCopiedNumber(String number) {
     return '$number をコピーしました（サイトの検索欄に貼り付けもできます）';
+  }
+
+  @override
+  String get awTitle => 'AIの作業ログ';
+
+  @override
+  String awSending(int kb) {
+    return 'ファイルを送信しています（${kb}KB）';
+  }
+
+  @override
+  String awReceived(String name) {
+    return 'サーバーがファイルを受け取りました：$name';
+  }
+
+  @override
+  String get awKept => '原本を証拠として保存しました';
+
+  @override
+  String awHeadingsKnown(int count) {
+    return '学習済みの見出し・表記を読み込みました（$count件）';
+  }
+
+  @override
+  String get awPdfTextTry => 'PDFに文字情報があるか確認しています';
+
+  @override
+  String awPdfTextDone(int count) {
+    return 'PDFの文字から$count行を読み取りました';
+  }
+
+  @override
+  String get awPdfTextNone => '文字情報のないPDF（スキャン）です。AIが画像として読み取ります';
+
+  @override
+  String awSheetRead(int count) {
+    return '表から$count行を読み取りました';
+  }
+
+  @override
+  String get awExtractStart => 'AI（1回目）：明細を読み取っています…';
+
+  @override
+  String awExtractDone(int count, int secs) {
+    return 'AI（1回目）：$count行を読み取りました（$secs秒）';
+  }
+
+  @override
+  String awVerifyStart(int count) {
+    return 'AI（2回目）：$count行を原本と照らして確認しています…';
+  }
+
+  @override
+  String awVerifyDone(int secs) {
+    return 'AI（2回目）：確認が終わりました（$secs秒）';
+  }
+
+  @override
+  String get awVerifySkipped => '時間が足りないため2回目の確認を省きました（全行を要確認にします）';
+
+  @override
+  String awCompareDone(int disagree, int added, int dropped) {
+    return '1回目と2回目を比べました：食い違い$disagree行・追加$added行・欠落$dropped行';
+  }
+
+  @override
+  String awSupplier(String name) {
+    return '仕入先：$name';
+  }
+
+  @override
+  String awMatching(int count) {
+    return '$count行を商品ライブラリーと照合しています';
+  }
+
+  @override
+  String awMatched(int known, int count, int secs) {
+    return '照合しました：登録済みの商品 $known/$count行（ここまで$secs秒）';
+  }
+
+  @override
+  String get awNothingRead => '明細を読み取れませんでした';
+
+  @override
+  String awFailed(String message) {
+    return '止まりました：$message';
+  }
+
+  @override
+  String get awJudgingHeadings => '知らない列見出しの意味をAIに判定させています';
+
+  @override
+  String get awJansByCode => 'JANのない品番について、記録済みのJANを探しています';
+
+  @override
+  String awJansWeb(int done, int total) {
+    return 'JANが印字されていない品番を、AIがネットで探しています $done/$total';
+  }
+
+  @override
+  String awDone(int count) {
+    return '読み取りが終わりました：$count行';
   }
 }

@@ -61,7 +61,7 @@ class _Reader implements MasterImportRepository {
 
   @override
   Future<ApiResult<MasterRead>> read(String fileName, Uint8List bytes,
-      {bool keepRows = false, String purpose = 'library'}) async {
+      {bool keepRows = false, String purpose = 'library', String? job}) async {
     notePurpose = purpose;
     return ApiSuccess(note ?? const MasterRead(lines: []));
   }

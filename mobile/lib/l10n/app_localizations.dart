@@ -19859,7 +19859,7 @@ abstract class AppLocalizations {
   /// No description provided for @sfAiReading.
   ///
   /// In ja, this message translates to:
-  /// **'AIでファイルを読み取っています（長いPDFは1分ほどかかります）…'**
+  /// **'AIでファイルを読み取っています（PDFは2分以上かかることがあります）…'**
   String get sfAiReading;
 
   /// No description provided for @sfAiRead.
@@ -32215,6 +32215,150 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{number} をコピーしました（サイトの検索欄に貼り付けもできます）'**
   String irCopiedNumber(String number);
+
+  /// No description provided for @awTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの作業ログ'**
+  String get awTitle;
+
+  /// No description provided for @awSending.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを送信しています（{kb}KB）'**
+  String awSending(int kb);
+
+  /// No description provided for @awReceived.
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバーがファイルを受け取りました：{name}'**
+  String awReceived(String name);
+
+  /// No description provided for @awKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'原本を証拠として保存しました'**
+  String get awKept;
+
+  /// No description provided for @awHeadingsKnown.
+  ///
+  /// In ja, this message translates to:
+  /// **'学習済みの見出し・表記を読み込みました（{count}件）'**
+  String awHeadingsKnown(int count);
+
+  /// No description provided for @awPdfTextTry.
+  ///
+  /// In ja, this message translates to:
+  /// **'PDFに文字情報があるか確認しています'**
+  String get awPdfTextTry;
+
+  /// No description provided for @awPdfTextDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'PDFの文字から{count}行を読み取りました'**
+  String awPdfTextDone(int count);
+
+  /// No description provided for @awPdfTextNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'文字情報のないPDF（スキャン）です。AIが画像として読み取ります'**
+  String get awPdfTextNone;
+
+  /// No description provided for @awSheetRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'表から{count}行を読み取りました'**
+  String awSheetRead(int count);
+
+  /// No description provided for @awExtractStart.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI（1回目）：明細を読み取っています…'**
+  String get awExtractStart;
+
+  /// No description provided for @awExtractDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI（1回目）：{count}行を読み取りました（{secs}秒）'**
+  String awExtractDone(int count, int secs);
+
+  /// No description provided for @awVerifyStart.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI（2回目）：{count}行を原本と照らして確認しています…'**
+  String awVerifyStart(int count);
+
+  /// No description provided for @awVerifyDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI（2回目）：確認が終わりました（{secs}秒）'**
+  String awVerifyDone(int secs);
+
+  /// No description provided for @awVerifySkipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'時間が足りないため2回目の確認を省きました（全行を要確認にします）'**
+  String get awVerifySkipped;
+
+  /// No description provided for @awCompareDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'1回目と2回目を比べました：食い違い{disagree}行・追加{added}行・欠落{dropped}行'**
+  String awCompareDone(int disagree, int added, int dropped);
+
+  /// No description provided for @awSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先：{name}'**
+  String awSupplier(String name);
+
+  /// No description provided for @awMatching.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}行を商品ライブラリーと照合しています'**
+  String awMatching(int count);
+
+  /// No description provided for @awMatched.
+  ///
+  /// In ja, this message translates to:
+  /// **'照合しました：登録済みの商品 {known}/{count}行（ここまで{secs}秒）'**
+  String awMatched(int known, int count, int secs);
+
+  /// No description provided for @awNothingRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'明細を読み取れませんでした'**
+  String get awNothingRead;
+
+  /// No description provided for @awFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'止まりました：{message}'**
+  String awFailed(String message);
+
+  /// No description provided for @awJudgingHeadings.
+  ///
+  /// In ja, this message translates to:
+  /// **'知らない列見出しの意味をAIに判定させています'**
+  String get awJudgingHeadings;
+
+  /// No description provided for @awJansByCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANのない品番について、記録済みのJANを探しています'**
+  String get awJansByCode;
+
+  /// No description provided for @awJansWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが印字されていない品番を、AIがネットで探しています {done}/{total}'**
+  String awJansWeb(int done, int total);
+
+  /// No description provided for @awDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りが終わりました：{count}行'**
+  String awDone(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -11302,7 +11302,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sfAiReading =>
-      'The AI is reading the file (a long PDF can take a minute)…';
+      'The AI is reading the file (a PDF can take 2 minutes or more)…';
 
   @override
   String sfAiRead(int n) {
@@ -18786,5 +18786,110 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String irCopiedNumber(String number) {
     return '$number copied (you can also paste it into the site\'s search box)';
+  }
+
+  @override
+  String get awTitle => 'AI work log';
+
+  @override
+  String awSending(int kb) {
+    return 'Sending the file ($kb KB)';
+  }
+
+  @override
+  String awReceived(String name) {
+    return 'The server received the file: $name';
+  }
+
+  @override
+  String get awKept => 'Original kept as evidence';
+
+  @override
+  String awHeadingsKnown(int count) {
+    return 'Learned headings and notations loaded ($count)';
+  }
+
+  @override
+  String get awPdfTextTry => 'Checking whether the PDF carries text';
+
+  @override
+  String awPdfTextDone(int count) {
+    return 'Read $count lines from the PDF\'s text';
+  }
+
+  @override
+  String get awPdfTextNone =>
+      'A scanned PDF with no text: the AI reads it as an image';
+
+  @override
+  String awSheetRead(int count) {
+    return 'Read $count lines from the sheet';
+  }
+
+  @override
+  String get awExtractStart => 'AI (1st pass): reading the lines…';
+
+  @override
+  String awExtractDone(int count, int secs) {
+    return 'AI (1st pass): $count lines read (${secs}s)';
+  }
+
+  @override
+  String awVerifyStart(int count) {
+    return 'AI (2nd pass): checking $count lines against the original…';
+  }
+
+  @override
+  String awVerifyDone(int secs) {
+    return 'AI (2nd pass): check done (${secs}s)';
+  }
+
+  @override
+  String get awVerifySkipped =>
+      'No time left for the 2nd pass: every line is marked to check';
+
+  @override
+  String awCompareDone(int disagree, int added, int dropped) {
+    return 'Compared the two passes: $disagree differ, $added added, $dropped missing';
+  }
+
+  @override
+  String awSupplier(String name) {
+    return 'Supplier: $name';
+  }
+
+  @override
+  String awMatching(int count) {
+    return 'Matching $count lines with the product library';
+  }
+
+  @override
+  String awMatched(int known, int count, int secs) {
+    return 'Matched: $known/$count lines already in the library (${secs}s so far)';
+  }
+
+  @override
+  String get awNothingRead => 'No lines could be read';
+
+  @override
+  String awFailed(String message) {
+    return 'Stopped: $message';
+  }
+
+  @override
+  String get awJudgingHeadings => 'Asking the AI what unknown headings mean';
+
+  @override
+  String get awJansByCode =>
+      'Looking up JANs already found for codes without one';
+
+  @override
+  String awJansWeb(int done, int total) {
+    return 'The AI is searching the web for JANs of codes without one $done/$total';
+  }
+
+  @override
+  String awDone(int count) {
+    return 'Reading done: $count lines';
   }
 }

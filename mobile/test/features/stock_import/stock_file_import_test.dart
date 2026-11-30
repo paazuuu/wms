@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:wms_mobile/features/stock_import/data/ai_job_steps_repository.dart';
+import '../../support/fake_ai_job_steps_repository.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -497,8 +499,22 @@ void main() {
     final reader = FakeMasterImportRepository(
       readResult: const MasterRead(lines: [MasterLine(lineNo: 1, janCode: _jan1, supplierName: 'ﾃｽﾄﾍﾟﾝ', quantity: '10')]),
     )..readGate = gate;
-    await _pumpCsv(tester, '%PDF', products: {_jan1: 'テストペン 青'}, reader: reader, name: '違う.pdf', settle: false);
+    final steps = FakeAiJobStepsRepository([
+      AiJobStep(id: 1, at: DateTime.now(), step: 'received', detail: const {'name': '違う.pdf', 'kb': 3}),
+      AiJobStep(id: 2, at: DateTime.now(), step: 'extract_start'),
+    ]);
+    await _pumpCsv(tester, '%PDF', products: {_jan1: 'テストペン 青'}, reader: reader, name: '違う.pdf', settle: false,
+        extra: [aiJobStepsRepositoryProvider.overrideWithValue(steps)]);
     expect(find.byKey(const ValueKey('sf-ai-reading')), findsOneWidget);
+    // The work log (0231): what is sent, then the server's steps as they come.
+    expect(find.byKey(const ValueKey('ai-work-log')), findsOneWidget);
+    expect(find.textContaining('ファイルを送信しています'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('サーバーがファイルを受け取りました：違う.pdf'), findsOneWidget);
+    expect(find.textContaining('AI（1回目）：明細を読み取っています'), findsOneWidget);
+    expect(steps.asked.first, reader.readJob);
+    expect(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$').hasMatch(reader.readJob!), isTrue);
     await tester.tap(find.byKey(const ValueKey('sf-cancel-reading')));
     await tester.pump();
     expect(find.byKey(const ValueKey('reading-swarm')), findsNothing);

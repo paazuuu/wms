@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/ui/ai_work_log.dart';
 import '../../../core/ui/help_tab.dart';
 import '../../../core/api/api_error_text.dart';
 import '../../../core/api/api_result.dart';
@@ -34,12 +35,14 @@ import '../../product/data/spec_lookup.dart';
 import '../../product_library/application/product_library_providers.dart';
 import '../../warehouse_context/application/warehouse_providers.dart';
 import '../../warehouse_context/domain/warehouse.dart';
+import '../data/ai_job_steps_repository.dart';
 import '../data/marked_file_repository.dart';
 import '../data/stock_import_repository.dart';
 import '../../jan_catalog/data/jan_catalog_repository.dart';
 import '../domain/stock_file.dart';
 import '../domain/stock_ledger.dart';
 import 'import_view_screen.dart';
+import 'ai_step_text.dart';
 import 'reading_check_screen.dart';
 import 'stock_import_calendar_screen.dart';
 import 'stock_inspection_screen.dart';
@@ -110,6 +113,67 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
   /// The reading under way (see [_cancelReading]).
   int _readSeq = 0;
 
+  /// AIの作業ログ (0231): what is being done, the server's steps among it.
+  List<WorkLogLine> _log = const [];
+  DateTime? _logStarted;
+  Timer? _stepTimer;
+  String? _stepJob;
+  int _stepAfter = 0;
+  bool _stepBusy = false;
+
+  void _logAdd(WorkLogLine line) {
+    if (mounted) setState(() => _log = addWorkLogLine(_log, line));
+  }
+
+  void _logDone(String key) {
+    final i = _log.indexWhere((l) => l.key == key);
+    if (i >= 0 && _log[i].state == WorkLogState.running) {
+      _logAdd(_log[i].copyWith(state: WorkLogState.done));
+    }
+  }
+
+  /// The server's steps for [job], asked every second and a half.
+  void _followSteps(String job) {
+    _stepTimer?.cancel();
+    _stepJob = job;
+    _stepAfter = 0;
+    _stepTimer = Timer.periodic(const Duration(milliseconds: 1500), (_) => _pollSteps());
+  }
+
+  Future<void> _pollSteps() async {
+    final job = _stepJob;
+    if (job == null || _stepBusy || !mounted) return;
+    _stepBusy = true;
+    try {
+      final r = await ref.read(aiJobStepsRepositoryProvider).list(job, after: _stepAfter);
+      if (!mounted || job != _stepJob) return;
+      if (r case ApiSuccess(:final data) when data.isNotEmpty) {
+        final l10n = AppLocalizations.of(context);
+        _logDone('sending');
+        for (final st in data) {
+          _stepAfter = st.id > _stepAfter ? st.id : _stepAfter;
+          if (aiStepLine(l10n, st) case final line?) _logAdd(line);
+        }
+      }
+    } finally {
+      _stepBusy = false;
+    }
+  }
+
+  /// No more asking; [lastLook]: the steps written since, once more.
+  Future<void> _stopSteps({bool lastLook = false}) async {
+    _stepTimer?.cancel();
+    _stepTimer = null;
+    if (lastLook) {
+      while (_stepBusy) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      await _pollSteps();
+      _logDone('sending');
+    }
+    _stepJob = null;
+  }
+
   /// The AI is reading the file (it can take a minute for a long PDF).
   bool _aiReading = false;
 
@@ -174,6 +238,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
 
   @override
   void dispose() {
+    _stepTimer?.cancel();
     _note.dispose();
     super.dispose();
   }
@@ -191,6 +256,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
   /// screen is as before the file was chosen.
   void _cancelReading() {
     _readSeq++;
+    unawaited(_stopSteps());
     setState(() {
       _busy = false;
       _aiReading = false;
@@ -215,7 +281,10 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
     // This reading's number: キャンセル moves it on, and whatever this
     // reading still brings back is let go (nothing is booked yet).
     final seq = ++_readSeq;
+    unawaited(_stopSteps());
     setState(() {
+      _log = const [];
+      _logStarted = DateTime.now();
       _busy = true;
       _done = null;
       _namesNote = null;
@@ -263,9 +332,12 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
       // sheet stands as read.
       if (sheet != null && sheet.header && sheet.unplaced.isNotEmpty && rows != null) {
         setState(() => _judgingHeadings = true);
+        _logAdd(WorkLogLine(DateTime.now(), AppLocalizations.of(context).awJudgingHeadings,
+            state: WorkLogState.running, key: 'headings'));
         final m = await ref.read(masterImportRepositoryProvider).mapColumns(sheet.headings, sheet.samplesFrom(rows));
         if (!mounted || seq != _readSeq) return;
         if (m case ApiSuccess(:final data) when data.isNotEmpty) sheet = parseStockRows(rows, meanings: data);
+        _logDone('headings');
         setState(() => _judgingHeadings = false);
       }
     }
@@ -274,8 +346,15 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
     // line it gives is to be checked here before it goes in.
     if (sheet == null || !sheet.header) {
       setState(() => _aiReading = true);
+      // AIの作業ログ (0231): what the server does, step by step, as it does it.
+      final job = newAiJobId();
+      _logAdd(WorkLogLine(DateTime.now(), AppLocalizations.of(context).awSending((f.bytes.length / 1024).ceil()),
+          state: WorkLogState.running, key: 'sending'));
+      _followSteps(job);
       // Row by row as the file has them, so a ledger (明細) keeps each 注番.
-      final r = await ref.read(masterImportRepositoryProvider).read(f.name, f.bytes, keepRows: true);
+      final r = await ref.read(masterImportRepositoryProvider).read(f.name, f.bytes, keepRows: true, job: job);
+      if (!mounted || seq != _readSeq) return;
+      await _stopSteps(lastLook: true);
       if (!mounted || seq != _readSeq) return;
       final l10n = AppLocalizations.of(context);
       switch (r) {
@@ -288,6 +367,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
                   ? masterProblemText(l10n, MasterProblem('ai_unavailable', value: data.aiFailure))
                   : l10n.sfAiNothing;
             });
+            _logAdd(WorkLogLine(DateTime.now(), _error!, state: WorkLogState.failed));
             _auditFailure(_error!);
             return;
           }
@@ -302,8 +382,13 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
           readDate = data.docDate;
           // An invoice with a maker and a 品番 but no JAN: the JAN found by
           // the 品番 (0221), to be checked beside the original.
+          _logAdd(WorkLogLine(DateTime.now(), l10n.awJansByCode, state: WorkLogState.running, key: 'jans'));
           final read = await fillJansByCode(ref.read(janByCodeRepositoryProvider), web: true, onWebProgress: (d, t) {
-            if (mounted && seq == _readSeq) setState(() => _webJans = (d, t));
+            if (mounted && seq == _readSeq) {
+              setState(() => _webJans = (d, t));
+              _logAdd(WorkLogLine(DateTime.now(), l10n.awJansWeb(d, t),
+                  state: d >= t ? WorkLogState.done : WorkLogState.running, key: 'jans-web'));
+            }
           }, [
             for (final l in data.lines)
               ReadRow(
@@ -318,6 +403,8 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
               ),
           ]);
           if (!mounted || seq != _readSeq) return;
+          _logDone('jans');
+          _logAdd(WorkLogLine(DateTime.now(), l10n.awDone(read.length)));
           sheet = stockSheetFromRead(read);
         case ApiFailure(:final message):
           setState(() {
@@ -329,6 +416,7 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
                 ? l10n.sfTooLong
                 : humanizeApiErrorMessage(l10n, message);
           });
+          _logAdd(WorkLogLine(DateTime.now(), _error!, state: WorkLogState.failed));
           _auditFailure(_error!);
           return;
       }
@@ -1169,6 +1257,10 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
                   const ReadingSwarm(),
                   const SizedBox(height: AppSpacing.xs),
                   Text(l10n.sfAiReading, key: const ValueKey('sf-ai-reading'), style: muted),
+                  if (_log.isNotEmpty && _logStarted != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    AiWorkLog(lines: _log, started: _logStarted!, title: l10n.awTitle),
+                  ],
                   if (_webJans case (final done, final total) when total > 0)
                     Text(l10n.sfJanOnWeb(done, total), key: const ValueKey('sf-jan-web'), style: muted),
                 ] else
@@ -1176,6 +1268,10 @@ class _StockFileImportScreenState extends ConsumerState<StockFileImportScreen> {
                 if (_judgingHeadings) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(l10n.sfJudgingHeadings, key: const ValueKey('sf-judging-headings'), style: muted),
+                  if (!_aiReading && _log.isNotEmpty && _logStarted != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    AiWorkLog(lines: _log, started: _logStarted!, title: l10n.awTitle, height: 96),
+                  ],
                 ],
                 // A wrong file chosen: let it go.
                 if (_aiReading || _judgingHeadings) ...[

@@ -192,6 +192,8 @@ import 'fake_product_category_repository.dart';
 import 'fake_supplier_answer_repository.dart';
 import 'fake_jan_by_code_repository.dart';
 import 'fake_notification_repository.dart';
+import 'fake_ai_job_steps_repository.dart';
+import 'package:wms_mobile/features/stock_import/data/ai_job_steps_repository.dart';
 import 'package:wms_mobile/features/notifications/application/notification_center.dart';
 import 'package:wms_mobile/features/notifications/application/system_notifier.dart';
 import 'package:wms_mobile/features/notifications/data/notification_repository.dart';
@@ -237,6 +239,8 @@ List<Override> _defaultOverrides() => [
       fakeScanModeOverride(),
       // 読み取り検査 (0224), in memory.
       readingAuditRepositoryProvider.overrideWithValue(FakeReadingAuditRepository()),
+      // AIの作業ログ (0231): no steps.
+      aiJobStepsRepositoryProvider.overrideWithValue(FakeAiJobStepsRepository()),
       // 通知 (0230), in memory; no polling, nothing outside the app.
       notificationRepositoryProvider.overrideWithValue(FakeNotificationRepository()),
       notificationPollIntervalProvider.overrideWithValue(Duration.zero),
@@ -5505,6 +5509,9 @@ class FakeMasterImportRepository implements MasterImportRepository {
 
   /// When set, a reading waits for it (a slow AI reading, to cancel).
   Completer<void>? readGate;
+
+  /// The work log's id the last reading was sent with (0231).
+  String? readJob;
   final Map<String, int> onHandByJan;
   List<MasterImport> imports;
 
@@ -5522,9 +5529,10 @@ class FakeMasterImportRepository implements MasterImportRepository {
 
   @override
   Future<ApiResult<MasterRead>> read(String fileName, Uint8List bytes,
-      {bool keepRows = false, String purpose = 'library'}) async {
+      {bool keepRows = false, String purpose = 'library', String? job}) async {
     reads++;
     readKeptRows = keepRows;
+    readJob = job;
     readPurpose = purpose;
     if (readGate case final g?) await g.future;
     if (readFailure != null) return ApiFailure(message: readFailure!);

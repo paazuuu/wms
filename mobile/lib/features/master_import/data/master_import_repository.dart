@@ -19,7 +19,10 @@ abstract class MasterImportRepository {
   /// With [keepRows], each row of the file comes back on its own, not summed
   /// by JAN (0150). [purpose] names why it is kept as evidence (0132):
   /// library by default; ocr for a delivery note photographed to check goods.
-  Future<ApiResult<MasterRead>> read(String fileName, Uint8List bytes, {bool keepRows = false, String purpose = 'library'});
+  ///
+  /// [job]: an id (see newAiJobId) the server writes its steps under, for
+  /// the work log (0231).
+  Future<ApiResult<MasterRead>> read(String fileName, Uint8List bytes, {bool keepRows = false, String purpose = 'library', String? job});
 
   /// What [headers] mean (0163): the headings learned for the company first,
   /// then the AI, from the headings and a few [samples] rows. Nothing kept.
@@ -79,7 +82,7 @@ class MasterImportRepositoryImpl implements MasterImportRepository {
 
   @override
   Future<ApiResult<MasterRead>> read(String fileName, Uint8List bytes,
-      {bool keepRows = false, String purpose = 'library'}) async {
+      {bool keepRows = false, String purpose = 'library', String? job}) async {
     try {
       final form = FormData()
         ..files.add(MapEntry('file', MultipartFile.fromBytes(bytes, filename: fileName)))
@@ -87,6 +90,8 @@ class MasterImportRepositoryImpl implements MasterImportRepository {
           const MapEntry('dry_run', '1'),
           MapEntry('purpose', purpose),
           if (keepRows) const MapEntry('keep_rows', '1'),
+          // AIの作業ログ (0231): the steps written under this id.
+          if (job != null) MapEntry('job', job),
         ]);
       final r = await _functions.post('/import-plan',
           data: form, options: Options(receiveTimeout: const Duration(seconds: 180)));

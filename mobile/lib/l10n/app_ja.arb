@@ -9839,7 +9839,7 @@
     }
   },
   "sfNeedManage": "登録には「商品管理」の権限が必要です",
-  "sfAiReading": "AIでファイルを読み取っています（長いPDFは1分ほどかかります）…",
+  "sfAiReading": "AIでファイルを読み取っています（PDFは2分以上かかることがあります）…",
   "sfAiRead": "AIで読み取りました。JANコードと数量を確かめてください（行をタップすると数量を直す・外すことができます）。要確認 {n}行",
   "@sfAiRead": {
     "placeholders": {
@@ -16244,6 +16244,153 @@
     "placeholders": {
       "number": {
         "type": "String"
+      }
+    }
+  },
+  "awTitle": "AIの作業ログ",
+  "awSending": "ファイルを送信しています（{kb}KB）",
+  "@awSending": {
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "awReceived": "サーバーがファイルを受け取りました：{name}",
+  "@awReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "awKept": "原本を証拠として保存しました",
+  "awHeadingsKnown": "学習済みの見出し・表記を読み込みました（{count}件）",
+  "@awHeadingsKnown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "awPdfTextTry": "PDFに文字情報があるか確認しています",
+  "awPdfTextDone": "PDFの文字から{count}行を読み取りました",
+  "@awPdfTextDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "awPdfTextNone": "文字情報のないPDF（スキャン）です。AIが画像として読み取ります",
+  "awSheetRead": "表から{count}行を読み取りました",
+  "@awSheetRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "awExtractStart": "AI（1回目）：明細を読み取っています…",
+  "awExtractDone": "AI（1回目）：{count}行を読み取りました（{secs}秒）",
+  "@awExtractDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "secs": {
+        "type": "int"
+      }
+    }
+  },
+  "awVerifyStart": "AI（2回目）：{count}行を原本と照らして確認しています…",
+  "@awVerifyStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "awVerifyDone": "AI（2回目）：確認が終わりました（{secs}秒）",
+  "@awVerifyDone": {
+    "placeholders": {
+      "secs": {
+        "type": "int"
+      }
+    }
+  },
+  "awVerifySkipped": "時間が足りないため2回目の確認を省きました（全行を要確認にします）",
+  "awCompareDone": "1回目と2回目を比べました：食い違い{disagree}行・追加{added}行・欠落{dropped}行",
+  "@awCompareDone": {
+    "placeholders": {
+      "disagree": {
+        "type": "int"
+      },
+      "added": {
+        "type": "int"
+      },
+      "dropped": {
+        "type": "int"
+      }
+    }
+  },
+  "awSupplier": "仕入先：{name}",
+  "@awSupplier": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "awMatching": "{count}行を商品ライブラリーと照合しています",
+  "@awMatching": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "awMatched": "照合しました：登録済みの商品 {known}/{count}行（ここまで{secs}秒）",
+  "@awMatched": {
+    "placeholders": {
+      "known": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "secs": {
+        "type": "int"
+      }
+    }
+  },
+  "awNothingRead": "明細を読み取れませんでした",
+  "awFailed": "止まりました：{message}",
+  "@awFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "awJudgingHeadings": "知らない列見出しの意味をAIに判定させています",
+  "awJansByCode": "JANのない品番について、記録済みのJANを探しています",
+  "awJansWeb": "JANが印字されていない品番を、AIがネットで探しています {done}/{total}",
+  "@awJansWeb": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "awDone": "読み取りが終わりました：{count}行",
+  "@awDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

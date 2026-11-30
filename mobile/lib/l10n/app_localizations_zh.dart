@@ -11015,7 +11015,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sfNeedManage => '登记需要“商品管理”权限';
 
   @override
-  String get sfAiReading => 'AI正在读取文件（较长的PDF约需1分钟）…';
+  String get sfAiReading => 'AI正在读取文件（PDF可能需要2分钟以上）…';
 
   @override
   String sfAiRead(int n) {
@@ -18286,5 +18286,107 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String irCopiedNumber(String number) {
     return '已复制 $number（也可粘贴到网站的搜索框）';
+  }
+
+  @override
+  String get awTitle => 'AI工作日志';
+
+  @override
+  String awSending(int kb) {
+    return '正在发送文件（${kb}KB）';
+  }
+
+  @override
+  String awReceived(String name) {
+    return '服务器已收到文件：$name';
+  }
+
+  @override
+  String get awKept => '已将原件作为凭证保存';
+
+  @override
+  String awHeadingsKnown(int count) {
+    return '已载入已学习的标题与写法（$count条）';
+  }
+
+  @override
+  String get awPdfTextTry => '正在确认PDF是否含文字信息';
+
+  @override
+  String awPdfTextDone(int count) {
+    return '已从PDF文字读取$count行';
+  }
+
+  @override
+  String get awPdfTextNone => '这是没有文字信息的PDF（扫描件），由AI按图像读取';
+
+  @override
+  String awSheetRead(int count) {
+    return '已从表格读取$count行';
+  }
+
+  @override
+  String get awExtractStart => 'AI（第1次）：正在读取明细…';
+
+  @override
+  String awExtractDone(int count, int secs) {
+    return 'AI（第1次）：已读取$count行（$secs秒）';
+  }
+
+  @override
+  String awVerifyStart(int count) {
+    return 'AI（第2次）：正在对照原件确认$count行…';
+  }
+
+  @override
+  String awVerifyDone(int secs) {
+    return 'AI（第2次）：确认完成（$secs秒）';
+  }
+
+  @override
+  String get awVerifySkipped => '时间不足，省略第2次确认（所有行标为需确认）';
+
+  @override
+  String awCompareDone(int disagree, int added, int dropped) {
+    return '已比较两次读取：不一致$disagree行・新增$added行・缺失$dropped行';
+  }
+
+  @override
+  String awSupplier(String name) {
+    return '供应商：$name';
+  }
+
+  @override
+  String awMatching(int count) {
+    return '正在将$count行与商品库对照';
+  }
+
+  @override
+  String awMatched(int known, int count, int secs) {
+    return '对照完成：已登记商品 $known/$count行（至此$secs秒）';
+  }
+
+  @override
+  String get awNothingRead => '未能读取明细';
+
+  @override
+  String awFailed(String message) {
+    return '已停止：$message';
+  }
+
+  @override
+  String get awJudgingHeadings => '正在让AI判断未知列标题的含义';
+
+  @override
+  String get awJansByCode => '正在为无JAN的品号查找已记录的JAN';
+
+  @override
+  String awJansWeb(int done, int total) {
+    return 'AI正在网上查找无JAN品号的JAN $done/$total';
+  }
+
+  @override
+  String awDone(int count) {
+    return '读取完成：$count行';
   }
 }
