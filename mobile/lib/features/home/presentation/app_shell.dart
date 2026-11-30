@@ -588,6 +588,9 @@ class _TopBar extends StatelessWidget {
     // A phone held upright: the text size and language live in the menu's
     // foot instead, and the brand gives way, so the bar fits.
     final phone = MediaQuery.sizeOf(context).width < 600;
+    // The smallest phones: the scan box (which searches too) takes the
+    // search button's place.
+    final tiny = MediaQuery.sizeOf(context).width < 400;
 
     return Container(
       height: 72,
@@ -637,11 +640,12 @@ class _TopBar extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           // 通知 (0230).
           NotificationBell(onOpenFeature: onOpenFeature),
-          IconButton(
-            tooltip: l10n.searchTitle,
-            icon: const Icon(Icons.search),
-            onPressed: onSearch,
-          ),
+          if (!tiny)
+            IconButton(
+              tooltip: l10n.searchTitle,
+              icon: const Icon(Icons.search),
+              onPressed: onSearch,
+            ),
           if (onShortcutsHelp != null)
             IconButton(
               tooltip: l10n.shortcutsHelp,
@@ -649,7 +653,7 @@ class _TopBar extends StatelessWidget {
               onPressed: onShortcutsHelp,
             ),
           const SizedBox(width: AppSpacing.xs),
-          const WarehousePicker(),
+          WarehousePicker(compact: phone),
           if (!phone) ...[
             const SizedBox(width: AppSpacing.xs),
             const TextScaleMenuButton(),

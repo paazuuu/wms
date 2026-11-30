@@ -1,4 +1,7 @@
 import 'package:flutter/gestures.dart';
+import 'package:wms_mobile/features/warehouse_context/application/warehouse_providers.dart';
+import 'package:wms_mobile/features/warehouse_context/domain/warehouse.dart';
+import 'package:wms_mobile/features/warehouse_context/presentation/warehouse_picker.dart';
 import 'package:wms_mobile/features/notifications/application/notification_center.dart';
 import 'package:wms_mobile/features/notifications/application/system_notifier.dart';
 import 'package:wms_mobile/features/notifications/data/notification_repository.dart';
@@ -72,6 +75,7 @@ class _FakeAuthRepository implements AuthRepository {
   List<String> permissions = _allPermissions,
   TransitionBuilder? builder,
   FakeNotificationRepository? notifications,
+  List<Override> extra = const [],
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -142,6 +146,31 @@ void main() {
     // Every catalog feature is now built, so no "Soon" badges remain.
     expect(find.text('Soon'), findsNothing);
   });
+
+  // The bell (0230) took room beside the scan box: each width must still lay
+  // out with no overflow, and the scan box keep room to type.
+  for (final w in const [320.0, 360.0, 390.0, 430.0, 600.0, 700.0, 900.0, 1024.0, 1280.0]) {
+    testWidgets('the top bar fits at ${w.toInt()} px', (tester) async {
+      tester.view
+        ..devicePixelRatio = 1.0
+        ..physicalSize = Size(w, 900);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_wrap(extra: [
+        // Two warehouses, one with a long name: the picker is on the bar.
+        warehouseRepositoryProvider.overrideWithValue(FakeWarehouseRepository(const WarehouseOverview(
+          warehouses: [
+            Warehouse(id: 1, code: 'MAIN', name: '東京ロジスティクスセンター第二倉庫', skuCount: 1, onHand: 1),
+            Warehouse(id: 2, code: 'OSAKA', name: '大阪倉庫', skuCount: 1, onHand: 1),
+          ],
+          totals: WarehouseTotals(warehouseCount: 2, skuCount: 2, onHand: 2),
+        ))),
+      ]).widget);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(WarehousePicker), findsOneWidget);
+      expect(tester.getSize(find.byType(ScanField).first).width, greaterThanOrEqualTo(120));
+    });
+  }
 
   testWidgets('tapping a ready feature opens its live screen', (tester) async {
     await tester.binding.setSurfaceSize(const Size(900, 2000));

@@ -339,12 +339,14 @@ class _GreetingCard extends StatelessWidget {
                 ],
               ),
             ),
-            StatusPill(
-              tone: StatusTone.success,
-              label: l10n.scannerReady,
-              icon: Icons.qr_code_scanner_outlined,
-              dense: true,
-            ),
+            // The smallest phones keep the name readable instead.
+            if (MediaQuery.sizeOf(context).width >= 400)
+              StatusPill(
+                tone: StatusTone.success,
+                label: l10n.scannerReady,
+                icon: Icons.qr_code_scanner_outlined,
+                dense: true,
+              ),
           ],
         ),
       ),

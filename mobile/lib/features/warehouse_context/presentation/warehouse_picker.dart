@@ -15,7 +15,11 @@ import 'warehouse_overview_screen.dart';
 /// choose (spec §4.1). From two warehouses up it becomes a real picker with an
 /// "all warehouses" option and a top-level "add warehouse" action (spec §4.2).
 class WarehousePicker extends ConsumerWidget {
-  const WarehousePicker({super.key});
+  const WarehousePicker({super.key, this.compact = false});
+
+  /// A phone's top bar: the warehouse icon alone (its name in the tooltip
+  /// and the menu), so the scan box keeps room to type.
+  final bool compact;
 
   static const _allValue = -1;
   static const _addValue = -2;
@@ -58,7 +62,7 @@ class WarehousePicker extends ConsumerWidget {
             : overview.preferred?.name ?? l10n.whAllWarehouses);
 
     return PopupMenuButton<int>(
-      tooltip: l10n.whSwitch,
+      tooltip: compact ? '${l10n.whSwitch}: $label' : l10n.whSwitch,
       position: PopupMenuPosition.under,
       onSelected: (v) => _handle(context, ref, v),
       itemBuilder: (context) => [
@@ -116,8 +120,8 @@ class WarehousePicker extends ConsumerWidget {
         ),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        padding: EdgeInsets.symmetric(
+            horizontal: compact ? AppSpacing.sm : AppSpacing.md, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -126,16 +130,18 @@ class WarehousePicker extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.warehouse_outlined, size: 18),
-            const SizedBox(width: AppSpacing.sm),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 160),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+            if (!compact) ...[
+              const SizedBox(width: AppSpacing.sm),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
-            ),
+            ],
             const SizedBox(width: AppSpacing.xs),
             const Icon(Icons.expand_more, size: 18),
           ],
