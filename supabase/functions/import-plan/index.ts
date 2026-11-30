@@ -46,6 +46,7 @@
 // The writes themselves stay on the service role: there are no INSERT policies
 // for `authenticated` on delivery_plans / shipment_plans or their line tables,
 // which is exactly why the check above has to be explicit.
+import { forgetOldSteps, jobId, stepWriter } from "../_shared/job_steps.ts";
 import {
   accessibleWarehouseIds,
   adminClient,
@@ -695,6 +696,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ message: "Not found" }, 404);
   resetAiFailures();
+  // The reading's log (0231), once a file is being read: told when it fails.
+  let onFail: ((message: string) => Promise<void>) | null = null;
 
   try {
     const supabase = callerClient(req, supabaseUrl);
@@ -967,6 +970,20 @@ Deno.serve(async (req) => {
 
     const name = file.name.toLowerCase();
     const bytes = new Uint8Array(await file.arrayBuffer());
+    // AIの作業ログ (0231): each step written for the app to show.
+    const job = jobId(form.get("job"));
+    const who = job ? (await supabase.auth.getUser()).data.user?.id ?? null : null;
+    const step = stepWriter(admin, job, who);
+    const jobStarted = Date.now();
+    if (job) forgetOldSteps(admin);
+    onFail = (message) => {
+      step("failed", { message: message.slice(0, 300), secs: Math.round((Date.now() - jobStarted) / 1000) });
+      return step.flush();
+    };
+    step("received", {
+      name: file.name, kb: Math.max(1, Math.round(bytes.length / 1024)),
+      kind: /\.(xlsx|xlsm|xls|csv)$/.test(name) ? "sheet" : (file.type || name).includes("pdf") ? "pdf" : "image",
+    });
     let lines: ReadLine[];
     let columns: Column[];
     let header: Header = {
@@ -988,6 +1005,7 @@ Deno.serve(async (req) => {
       ? askedPurpose
       : training ? "training" : target === "shipment" ? "shipment" : "plan";
     const documentId = await keepEvidence(admin, supabase, file, bytes, purpose, warehouseId);
+    step("kept", { document_id: documentId });
     let partnerId = Number.isFinite(formPartner) && formPartner > 0
       ? formPartner
       : await findPartner(supplier, supplierCode, null);
@@ -995,6 +1013,7 @@ Deno.serve(async (req) => {
     // attributes (0110), so attribute columns land on the right attribute.
     const { data: aliasData } = await supabase.rpc("column_alias_map", { p_partner_id: partnerId });
     const aliases = (aliasData ?? []) as AliasRow[];
+    step("headings_known", { count: aliases.length, partner: partnerId != null });
     const { data: attrData } = await supabase.rpc("list_product_attributes");
     const attributes = ((attrData ?? []) as { key: string; name: string; status?: string }[])
       .filter((a) => a.status !== "inactive")
@@ -1012,11 +1031,14 @@ Deno.serve(async (req) => {
     const mime = file.type || (name.endsWith(".pdf") ? "application/pdf" : "image/jpeg");
     // A PDF that carries its text is read where the words stand, exactly;
     // a scan or photo is read by the AI (0114).
+    if (mime === "application/pdf") step("pdf_text_try");
     const asText = mime === "application/pdf"
       ? await readPdfText(bytes, aliases, overrides, true, attributes, own)
       : null;
+    if (mime === "application/pdf") step(asText ? "pdf_text_done" : "pdf_text_none", { lines: asText?.lines.length ?? 0 });
     if (/\.(xlsx|xlsm|xls|csv)$/.test(name)) {
       ({ header, columns, lines, totals } = await readSpreadsheet(bytes, aliases, overrides, true, attributes, own));
+      step("sheet_read", { lines: lines.length });
       header.registration_number = normalizeRegNo(header.registration_number);
       source = name.endsWith(".csv") ? "csv" : "xlsx";
       partnerId ??= await settleSupplier();
@@ -1027,7 +1049,7 @@ Deno.serve(async (req) => {
       partnerId ??= await settleSupplier({ bytes, mime });
     } else {
       const hints = await readingHints(partnerId, aliases, overrides, overrideHeaders);
-      ({ header, columns, lines, verified, totals } = await readDocument(bytes, mime, aliases, hints, own));
+      ({ header, columns, lines, verified, totals } = await readDocument(bytes, mime, aliases, hints, own, step));
       // What the AI was told stands for the columns too, so a correction made
       // on this reading is what gets learned (0114).
       columns = withHints(columns, hints, overrides, overrideHeaders);
@@ -1036,6 +1058,7 @@ Deno.serve(async (req) => {
       partnerId ??= await settleSupplier();
     }
 
+    step("supplier", { name: header.supplier_name ?? supplier ?? null, registration: header.registration_number ?? null });
     // The 振込先 and 登録番号 printed beside the table are not goods: out of
     // the lines, and the 振込先 kept with the document (0171).
     header.payee = settlePayee(header.payee, dropNonItemLines(lines));
@@ -1058,13 +1081,22 @@ Deno.serve(async (req) => {
     if (merged.length === 0) {
       // Nothing read because the AI could not be used: say that, not "no rows".
       const failed = aiFailure();
+      step("nothing_read", { ai_failed: !!failed });
+      await step.flush();
       return json({
         message: failed ? `Gemini error ${failed.status ?? "?"}: ${failed.message}` : "No JAN rows found.",
         ai_failure: failed,
         document_id: documentId,
       }, 422);
     }
+    step("matching", { lines: merged.length });
     const withProducts = await resolveLines(supabase, partnerId, merged);
+    step("matched", {
+      lines: withProducts.length,
+      known: withProducts.filter((l) => l.product_id).length,
+      secs: Math.round((Date.now() - jobStarted) / 1000),
+    });
+    await step.flush();
     const totalQty = merged.reduce((s, l) => s + (l.planned_quantity || 0), 0);
     const orderDate = merged.find((l) => l.order_date)?.order_date ?? null;
 
@@ -1128,6 +1160,7 @@ Deno.serve(async (req) => {
       documentId,
     });
   } catch (e) {
+    if (onFail) await onFail(String(e));
     return json({ message: String(e) }, 500);
   }
 });

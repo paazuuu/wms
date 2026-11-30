@@ -2671,16 +2671,19 @@ export async function readDocument(
   aliases: AliasRow[] = [],
   hints: ReadingHints = {},
   own: OwnCompany | null = null,
+  onStep: (step: string, detail?: Record<string, unknown>) => void = () => {},
 ): Promise<{ header: Header; columns: Column[]; lines: ReadLine[]; verified: boolean; totals: Totals }> {
   const doc = { inline_data: { mime_type: mime, data: encodeBase64(bytes) } };
   const known = hintText(hints);
   const started = Date.now();
+  onStep("extract_start", { known_columns: (hints.columns ?? []).length });
   const a = await withinTime(
     gemini([{ text: EXTRACT_PROMPT + ownText(own) + known }, doc], EXTRACT_SCHEMA, "extract"),
     READ_BUDGET_MS,
     "read_timeout",
   );
   const aLines = (Array.isArray(a.lines) ? a.lines : []) as RawLine[];
+  onStep("extract_done", { lines: aLines.length, secs: Math.round((Date.now() - started) / 1000) });
 
   // The check reads the whole document again. The function is cut off at
   // 150 s, so when the first reading took most of that the check is not
@@ -2688,7 +2691,10 @@ export async function readDocument(
   // not_verified for a person to look at — a reading rather than nothing.
   let bLines: RawLine[] | null = null;
   const left = READ_BUDGET_MS - (Date.now() - started);
+  if (left < 15_000) onStep("verify_skipped", { secs_left: Math.round(left / 1000) });
   if (left >= 15_000) {
+    onStep("verify_start", { lines: aLines.length });
+    const checkStarted = Date.now();
     try {
       const b = await withinTime(
         gemini(
@@ -2713,8 +2719,10 @@ export async function readDocument(
         "verify_timeout",
       );
       bLines = (Array.isArray(b.lines) ? b.lines : []) as RawLine[];
+      onStep("verify_done", { lines: bLines.length, secs: Math.round((Date.now() - checkStarted) / 1000) });
     } catch (_) {
       bLines = null;
+      onStep("verify_skipped", { timeout: true });
     }
   }
 
@@ -2750,6 +2758,12 @@ export async function readDocument(
       const line = rawToLine(al, lines.length + 1, aliases);
       line.flags.push("dropped_by_check");
       lines.push(line);
+    });
+    onStep("compare_done", {
+      lines: lines.length,
+      disagree: lines.filter((l) => l.flags.some((f) => f.startsWith("ai_disagree"))).length,
+      added: lines.filter((l) => l.flags.includes("added_by_check")).length,
+      dropped: lines.filter((l) => l.flags.includes("dropped_by_check")).length,
     });
   }
 
