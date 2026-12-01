@@ -18546,4 +18546,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String aiUsageToday(int calls, int documents) {
     return '今日の利用：AI $calls回・PDF/画像 $documents件';
   }
+
+  @override
+  String awExtractRetry(int count) {
+    return 'AI：読めた行が少なすぎるため（$count行）、全行を読み直しています…';
+  }
+
+  @override
+  String awExtractRetryExpected(int expected) {
+    return 'AI：確認で約$expected行あると分かったため、全項目を読み直しています…';
+  }
 }

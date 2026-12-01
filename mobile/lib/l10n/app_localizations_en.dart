@@ -18921,4 +18921,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiUsageToday(int calls, int documents) {
     return 'Today: $calls AI calls, $documents PDFs/pictures';
   }
+
+  @override
+  String awExtractRetry(int count) {
+    return 'AI: too few lines read ($count); reading every line again…';
+  }
+
+  @override
+  String awExtractRetryExpected(int expected) {
+    return 'AI: the check found about $expected lines; reading every field again…';
+  }
 }

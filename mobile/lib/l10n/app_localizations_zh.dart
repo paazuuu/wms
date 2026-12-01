@@ -18418,4 +18418,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String aiUsageToday(int calls, int documents) {
     return '今日用量：AI $calls次・PDF/图片 $documents件';
   }
+
+  @override
+  String awExtractRetry(int count) {
+    return 'AI：读取的行太少（$count行），正在重新读取所有行…';
+  }
+
+  @override
+  String awExtractRetryExpected(int expected) {
+    return 'AI：确认发现约$expected行，正在重新读取所有项目…';
+  }
 }

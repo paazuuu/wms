@@ -5742,5 +5742,7 @@
   "rcClassifyingCell": "Placing…",
   "rcNameWeb": "Web",
   "rcNameWebHint": "Product name found on the web (source: {url}). Rewrite it if it is wrong",
-  "aiUsageToday": "Today: {calls} AI calls, {documents} PDFs/pictures"
+  "aiUsageToday": "Today: {calls} AI calls, {documents} PDFs/pictures",
+  "awExtractRetry": "AI: too few lines read ({count}); reading every line again…",
+  "awExtractRetryExpected": "AI: the check found about {expected} lines; reading every field again…"
 }

@@ -2481,7 +2481,15 @@ const VERIFY_PROMPT =
   "品名と品番がまとめて書かれた欄は name_code にそのまま、分けた値を product_name/product_code に。" +
   MAKER_ONLY_RULE +
   "縦に結合されたセルの数量・単価・金額は、その結合範囲の商品の行のもの。数量が 金額÷単価 と合うかも確かめる。" +
+  "追加した行も、JAN・メーカー・品名・品番・数量・単価・金額など読み取れるすべての項目を埋めてください（数字だけにしない）。" +
   "各行に確認済みの印として index(元の行番号、追加した行は -1) を付けてください。\n読み取り結果:\n";
+
+/** Told to the reading when the last one missed rows: read them all
+ * (about [count], when the check counted them). */
+const EXTRACT_ALL_ROWS = (count: number | null) =>
+  "\n重要: 前回の読み取りでは明細の行がほとんど読めていませんでした。" +
+  (count ? `この書類の明細は約${count}行あります。` : "") +
+  "明細表のすべての行を1行も漏らさず、各行のJAN・メーカー・品名・品番・数量・単価・金額を読んでください。";
 
 type RawLine = Record<string, unknown> & { index?: number };
 
@@ -2677,22 +2685,43 @@ export async function readDocument(
   const known = hintText(hints);
   const started = Date.now();
   onStep("extract_start", { known_columns: (hints.columns ?? []).length });
-  const a = await withinTime(
-    gemini([{ text: EXTRACT_PROMPT + ownText(own) + known }, doc], EXTRACT_SCHEMA, "extract"),
-    READ_BUDGET_MS,
-    "read_timeout",
-  );
-  const aLines = (Array.isArray(a.lines) ? a.lines : []) as RawLine[];
-  onStep("extract_done", { lines: aLines.length, secs: Math.round((Date.now() - started) / 1000) });
+  const secs = (from: number) => Math.round((Date.now() - from) / 1000);
+  const timeLeft = () => READ_BUDGET_MS - (Date.now() - started);
+  // A reading; [extra] tells it what the last one missed.
+  const extract = (extra: string, ms: number) =>
+    withinTime(gemini([{ text: EXTRACT_PROMPT + ownText(own) + known + extra }, doc], EXTRACT_SCHEMA, "extract"), ms, "read_timeout");
+  let a = await extract("", READ_BUDGET_MS);
+  let aLines = (Array.isArray(a.lines) ? a.lines : []) as RawLine[];
+  onStep("extract_done", { lines: aLines.length, secs: secs(started) });
+
+  // A reading that gave next to nothing (now and then the AI stops after a
+  // line or two): read once more before it is checked.
+  if (aLines.length <= 2 && timeLeft() > 45_000) {
+    const again = Date.now();
+    onStep("extract_retry", { lines: aLines.length });
+    try {
+      const a2 = await extract(EXTRACT_ALL_ROWS(null), timeLeft() - 30_000);
+      const l2 = (Array.isArray(a2.lines) ? a2.lines : []) as RawLine[];
+      if (l2.length > aLines.length) {
+        a = a2;
+        aLines = l2;
+      }
+    } catch (_) {
+      // The first reading stands.
+    }
+    onStep("extract_done", { lines: aLines.length, secs: secs(again) });
+  }
 
   // The check reads the whole document again. The function is cut off at
   // 150 s, so when the first reading took most of that the check is not
   // started (or is given up on), and every line comes back flagged
   // not_verified for a person to look at — a reading rather than nothing.
-  let bLines: RawLine[] | null = null;
-  const left = READ_BUDGET_MS - (Date.now() - started);
-  if (left < 15_000) onStep("verify_skipped", { secs_left: Math.round(left / 1000) });
-  if (left >= 15_000) {
+  const check = async (): Promise<RawLine[] | null> => {
+    const left = timeLeft();
+    if (left < 15_000) {
+      onStep("verify_skipped", { secs_left: Math.round(left / 1000) });
+      return null;
+    }
     onStep("verify_start", { lines: aLines.length });
     const checkStarted = Date.now();
     try {
@@ -2718,11 +2747,36 @@ export async function readDocument(
         left,
         "verify_timeout",
       );
-      bLines = (Array.isArray(b.lines) ? b.lines : []) as RawLine[];
-      onStep("verify_done", { lines: bLines.length, secs: Math.round((Date.now() - checkStarted) / 1000) });
+      const out = (Array.isArray(b.lines) ? b.lines : []) as RawLine[];
+      onStep("verify_done", { lines: out.length, secs: secs(checkStarted) });
+      return out;
     } catch (_) {
-      bLines = null;
       onStep("verify_skipped", { timeout: true });
+      return null;
+    }
+  };
+  let bLines = await check();
+
+  // The check found most of the rows the reading missed: what it adds has
+  // little more than numbers, so the document is read again, told how many
+  // rows it has; checked again when there is time, else each row is for a
+  // person to look at.
+  const added = bLines?.filter((l) => typeof l.index !== "number" || l.index < 0).length ?? 0;
+  if (bLines !== null && added > aLines.length && timeLeft() > 25_000) {
+    const again = Date.now();
+    onStep("extract_retry", { lines: aLines.length, expected: bLines.length });
+    try {
+      const a2 = await extract(EXTRACT_ALL_ROWS(bLines.length), timeLeft() - 5_000);
+      const l2 = (Array.isArray(a2.lines) ? a2.lines : []) as RawLine[];
+      onStep("extract_done", { lines: l2.length, secs: secs(again) });
+      if (l2.length > aLines.length) {
+        a = a2;
+        aLines = l2;
+        bLines = timeLeft() >= 30_000 ? await check() : null;
+        if (bLines === null) onStep("verify_skipped", { secs_left: Math.round(timeLeft() / 1000) });
+      }
+    } catch (_) {
+      onStep("extract_done", { lines: aLines.length, secs: secs(again) });
     }
   }
 

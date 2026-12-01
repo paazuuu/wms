@@ -5742,5 +5742,7 @@
   "rcClassifyingCell": "分类中…",
   "rcNameWeb": "网络",
   "rcNameWebHint": "网上找到的商品名（来源：{url}）。如有误请改写",
-  "aiUsageToday": "今日用量：AI {calls}次・PDF/图片 {documents}件"
+  "aiUsageToday": "今日用量：AI {calls}次・PDF/图片 {documents}件",
+  "awExtractRetry": "AI：读取的行太少（{count}行），正在重新读取所有行…",
+  "awExtractRetryExpected": "AI：确认发现约{expected}行，正在重新读取所有项目…"
 }

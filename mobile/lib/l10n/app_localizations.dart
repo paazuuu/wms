@@ -32401,6 +32401,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'今日の利用：AI {calls}回・PDF/画像 {documents}件'**
   String aiUsageToday(int calls, int documents);
+
+  /// No description provided for @awExtractRetry.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI：読めた行が少なすぎるため（{count}行）、全行を読み直しています…'**
+  String awExtractRetry(int count);
+
+  /// No description provided for @awExtractRetryExpected.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI：確認で約{expected}行あると分かったため、全項目を読み直しています…'**
+  String awExtractRetryExpected(int expected);
 }
 
 class _AppLocalizationsDelegate

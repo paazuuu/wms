@@ -16,6 +16,10 @@ WorkLogLine? aiStepLine(AppLocalizations l10n, AiJobStep s) {
     'sheet_read' => (l10n.awSheetRead(n('lines')), WorkLogState.done),
     'extract_start' => (l10n.awExtractStart, WorkLogState.running),
     'extract_done' => (l10n.awExtractDone(n('lines'), n('secs')), WorkLogState.done),
+    'extract_retry' => (
+        s.n('expected') != null ? l10n.awExtractRetryExpected(n('expected')) : l10n.awExtractRetry(n('lines')),
+        WorkLogState.running
+      ),
     'verify_start' => (l10n.awVerifyStart(n('lines')), WorkLogState.running),
     'verify_done' => (l10n.awVerifyDone(n('secs')), WorkLogState.done),
     'verify_skipped' => (l10n.awVerifySkipped, WorkLogState.info),

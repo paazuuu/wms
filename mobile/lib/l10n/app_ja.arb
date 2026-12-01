@@ -16437,5 +16437,21 @@
         "type": "int"
       }
     }
+  },
+  "awExtractRetry": "AI：読めた行が少なすぎるため（{count}行）、全行を読み直しています…",
+  "@awExtractRetry": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "awExtractRetryExpected": "AI：確認で約{expected}行あると分かったため、全項目を読み直しています…",
+  "@awExtractRetryExpected": {
+    "placeholders": {
+      "expected": {
+        "type": "int"
+      }
+    }
   }
 }
