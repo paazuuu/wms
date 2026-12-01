@@ -11753,11 +11753,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ahKindLimit => '今日上限';
 
   @override
-  String get aiLimitsTitle => '模型与每日上限';
+  String get aiLimitsTitle => '模型与今日用量';
 
   @override
   String get aiLimitsIntro =>
-      'PDF・扫描件・照片用高精度模型读取，Excel・CSV的标题等用便宜的模型。可设定每天的使用次数，避免费用过高（日本时间0点重置）。';
+      'PDF、扫描件和照片用精度高的模型读取，Excel・CSV的标题等用便宜的模型。本系统不设每日上限，请在Google（Gemini API）的计费与预算设置中控制用量。';
 
   @override
   String get aiDocumentModel => 'PDF・图片读取';
@@ -11786,7 +11786,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiNoLimit => '留空表示无上限';
 
   @override
-  String get aiLimitsHint => '达到上限后，当天不再使用AI并显示原因。读取一份PDF・图片计为2次（读取与复核）。';
+  String get aiLimitsHint => '读取一张PDF或图片按读取和复核计2次。商品名的网络搜索和类别划分也各计1次。';
 
   @override
   String aiModelStrong(String m) {
@@ -18412,5 +18412,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String rcNameWebHint(String url) {
     return '网上找到的商品名（来源：$url）。如有误请改写';
+  }
+
+  @override
+  String aiUsageToday(int calls, int documents) {
+    return '今日用量：AI $calls次・PDF/图片 $documents件';
   }
 }

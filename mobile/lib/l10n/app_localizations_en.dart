@@ -12070,11 +12070,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ahKindLimit => 'Daily limit';
 
   @override
-  String get aiLimitsTitle => 'Models and daily limits';
+  String get aiLimitsTitle => 'Models and today\'s use';
 
   @override
   String get aiLimitsIntro =>
-      'PDFs, scans and photos are read with an accurate model; a sheet\'s headings and the like with a cheap one. Set how many calls a day may be made, so the bill stays in check (reset at midnight, Japan time).';
+      'PDFs, scans and photos are read with the more accurate model; spreadsheet headings and the like with the cheaper one. This system sets no daily limit of its own: control spending with Google\'s billing and budget settings for the Gemini API.';
 
   @override
   String get aiDocumentModel => 'PDFs and pictures';
@@ -12106,7 +12106,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiLimitsHint =>
-      'When a limit is reached, the AI is not used for the rest of the day and the reason is shown. Reading one PDF or picture counts as two calls (the reading and its check).';
+      'Reading one PDF or picture counts as two calls (the reading and its check). Each web name lookup and category placing also counts.';
 
   @override
   String aiModelStrong(String m) {
@@ -18915,5 +18915,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String rcNameWebHint(String url) {
     return 'Product name found on the web (source: $url). Rewrite it if it is wrong';
+  }
+
+  @override
+  String aiUsageToday(int calls, int documents) {
+    return 'Today: $calls AI calls, $documents PDFs/pictures';
   }
 }

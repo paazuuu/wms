@@ -30,25 +30,24 @@ void main() {
     expect([l.callsToday, l.documentsToday], [7, 2]);
   });
 
-  testWidgets('the models and the daily limits are set, with today\'s use beside them', (tester) async {
+  testWidgets('the models are set, today\'s use shown, and no daily limit of our own (0232)', (tester) async {
     await tester.binding.setSurfaceSize(const Size(900, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final repo = _Repo();
+    final repo = _Repo()..now = const AiLimits(dailyLimit: 50, dailyDocumentLimit: 50, callsToday: 12, documentsToday: 3);
     await pumpApp(tester, const Scaffold(body: SingleChildScrollView(child: AiLimitsSection())),
         overrides: [aiLimitsRepositoryProvider.overrideWithValue(repo)]);
 
     expect(find.text('gemini-3.8-flash（高精度）'), findsOneWidget);
-    expect(find.text('今日 12回'), findsOneWidget);
-    expect(find.text('今日 3回'), findsOneWidget);
+    expect(find.text('今日の利用：AI 12回・PDF/画像 3件'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-daily-limit')), findsNothing);
+    expect(find.byKey(const ValueKey('ai-document-limit')), findsNothing);
 
-    await tester.enterText(find.byKey(const ValueKey('ai-daily-limit')), '100');
-    // Empty: no limit for documents.
-    await tester.enterText(find.byKey(const ValueKey('ai-document-limit')), '');
     await tester.tap(find.byKey(const ValueKey('ai-limits-save')));
     await tester.pumpAndSettle();
     final s = repo.saved.single;
     expect([s.documentModel, s.lightModel], ['gemini-3.8-flash', 'gemini-3.1-flash-lite']);
-    expect(s.dailyLimit, 100);
+    // A limit left from before is cleared on saving.
+    expect(s.dailyLimit, isNull);
     expect(s.dailyDocumentLimit, isNull);
   });
 }

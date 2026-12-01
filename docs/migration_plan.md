@@ -10005,6 +10005,13 @@ PC 向けの画面はそのままに、iPhone・iPad で開いたときに崩れ
   - どちらも商品を管理できる人（product.manage）のときだけ。
 - カタログの自動収集は今回はしていない（Web検索で名前を補う形）。
 
+## AIの1日の上限をなくす（0232）
+
+- このシステム側の1日の上限（AIを使える回数・PDF/画像を読める数）をなくした。使いすぎの防止は Google（Gemini API）の請求・予算設定で行う。
+- ai_settings の上限を空（上限なし）にし、既定値も空に。サーバーの判定は空なら止めない（0151 のまま）。
+- AI設定の画面から上限の欄を外し、今日の利用回数だけを表示。保存すると、前に残っていた上限も消える。
+- 回数の数え方は変わらない（PDF・画像1枚＝読み取りと見直しで2回、商品名のWeb検索・カテゴリー分類も1回ずつ）。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

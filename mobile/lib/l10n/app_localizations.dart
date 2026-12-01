@@ -21065,13 +21065,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiLimitsTitle.
   ///
   /// In ja, this message translates to:
-  /// **'モデルと1日の上限'**
+  /// **'モデルと今日の利用'**
   String get aiLimitsTitle;
 
   /// No description provided for @aiLimitsIntro.
   ///
   /// In ja, this message translates to:
-  /// **'PDF・スキャン・写真は精度の高いモデルで、Excel・CSVの見出しなどは安いモデルで読みます。料金が増えすぎないよう、1日に使える回数を決められます（日本時間で0時に戻ります）。'**
+  /// **'PDF・スキャン・写真は精度の高いモデルで、Excel・CSVの見出しなどは安いモデルで読みます。このシステム側に1日の上限はありません。使いすぎの防止は、Google（Gemini API）の請求・予算設定で行ってください。'**
   String get aiLimitsIntro;
 
   /// No description provided for @aiDocumentModel.
@@ -21125,7 +21125,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiLimitsHint.
   ///
   /// In ja, this message translates to:
-  /// **'上限に達すると、その日はAIを使わずに止まり、理由が表示されます。PDF・画像1枚の読み取りは、読み取りと見直しで2回と数えます。'**
+  /// **'PDF・画像1枚の読み取りは、読み取りと見直しで2回と数えます。商品名のWeb検索やカテゴリー分類も1回ずつ数えます。'**
   String get aiLimitsHint;
 
   /// No description provided for @aiModelStrong.
@@ -32395,6 +32395,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'Webで見つけた商品名です（出典: {url}）。違っていれば書き直してください'**
   String rcNameWebHint(String url);
+
+  /// No description provided for @aiUsageToday.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の利用：AI {calls}回・PDF/画像 {documents}件'**
+  String aiUsageToday(int calls, int documents);
 }
 
 class _AppLocalizationsDelegate

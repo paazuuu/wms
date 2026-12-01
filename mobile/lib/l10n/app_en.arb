@@ -3854,8 +3854,8 @@
   "rcKeyChanged": "Blue: corrected",
   "miPbAiLimit": "Today's AI limit is reached. Raise it in AI settings, or read the file again tomorrow.",
   "ahKindLimit": "Daily limit",
-  "aiLimitsTitle": "Models and daily limits",
-  "aiLimitsIntro": "PDFs, scans and photos are read with an accurate model; a sheet's headings and the like with a cheap one. Set how many calls a day may be made, so the bill stays in check (reset at midnight, Japan time).",
+  "aiLimitsTitle": "Models and today's use",
+  "aiLimitsIntro": "PDFs, scans and photos are read with the more accurate model; spreadsheet headings and the like with the cheaper one. This system sets no daily limit of its own: control spending with Google's billing and budget settings for the Gemini API.",
   "aiDocumentModel": "PDFs and pictures",
   "aiDocumentModelHint": "An accurate model is recommended, so a JAN in a 備考 column or under a name is found (a few yen a page).",
   "aiLightModel": "Sheet headings and the rest",
@@ -3864,7 +3864,7 @@
   "aiDocumentLimit": "Documents read a day",
   "aiUsedToday": "{n} today",
   "aiNoLimit": "Empty: no limit",
-  "aiLimitsHint": "When a limit is reached, the AI is not used for the rest of the day and the reason is shown. Reading one PDF or picture counts as two calls (the reading and its check).",
+  "aiLimitsHint": "Reading one PDF or picture counts as two calls (the reading and its check). Each web name lookup and category placing also counts.",
   "aiModelStrong": "{m} (accurate)",
   "aiModelMiddle": "{m} (standard)",
   "aiModelLight": "{m} (cheapest)",
@@ -5741,5 +5741,6 @@
   "rcClassifying": "The AI is placing products in categories {done}/{total}",
   "rcClassifyingCell": "Placing…",
   "rcNameWeb": "Web",
-  "rcNameWebHint": "Product name found on the web (source: {url}). Rewrite it if it is wrong"
+  "rcNameWebHint": "Product name found on the web (source: {url}). Rewrite it if it is wrong",
+  "aiUsageToday": "Today: {calls} AI calls, {documents} PDFs/pictures"
 }

@@ -10610,8 +10610,8 @@
   "rcKeyChanged": "青：直した欄",
   "miPbAiLimit": "今日のAIの利用上限に達しました。「AI設定」で上限を変えるか、明日もう一度読み取ってください。",
   "ahKindLimit": "今日の上限",
-  "aiLimitsTitle": "モデルと1日の上限",
-  "aiLimitsIntro": "PDF・スキャン・写真は精度の高いモデルで、Excel・CSVの見出しなどは安いモデルで読みます。料金が増えすぎないよう、1日に使える回数を決められます（日本時間で0時に戻ります）。",
+  "aiLimitsTitle": "モデルと今日の利用",
+  "aiLimitsIntro": "PDF・スキャン・写真は精度の高いモデルで、Excel・CSVの見出しなどは安いモデルで読みます。このシステム側に1日の上限はありません。使いすぎの防止は、Google（Gemini API）の請求・予算設定で行ってください。",
   "aiDocumentModel": "PDF・画像の読み取り",
   "aiDocumentModelHint": "JANが備考欄や商品名の下にある書類も読めるよう、精度の高いモデルをおすすめします（1枚 数円程度）。",
   "aiLightModel": "Excel・CSVの見出し、そのほか",
@@ -10627,7 +10627,7 @@
     }
   },
   "aiNoLimit": "空欄で上限なし",
-  "aiLimitsHint": "上限に達すると、その日はAIを使わずに止まり、理由が表示されます。PDF・画像1枚の読み取りは、読み取りと見直しで2回と数えます。",
+  "aiLimitsHint": "PDF・画像1枚の読み取りは、読み取りと見直しで2回と数えます。商品名のWeb検索やカテゴリー分類も1回ずつ数えます。",
   "aiModelStrong": "{m}（高精度）",
   "@aiModelStrong": {
     "placeholders": {
@@ -16424,6 +16424,17 @@
     "placeholders": {
       "url": {
         "type": "String"
+      }
+    }
+  },
+  "aiUsageToday": "今日の利用：AI {calls}回・PDF/画像 {documents}件",
+  "@aiUsageToday": {
+    "placeholders": {
+      "calls": {
+        "type": "int"
+      },
+      "documents": {
+        "type": "int"
       }
     }
   }

@@ -15,8 +15,8 @@ class AiLimits extends Equatable {
   const AiLimits({
     this.documentModel = 'gemini-3.8-flash',
     this.lightModel = 'gemini-3.1-flash-lite',
-    this.dailyLimit = 50,
-    this.dailyDocumentLimit = 50,
+    this.dailyLimit,
+    this.dailyDocumentLimit,
     this.callsToday = 0,
     this.documentsToday = 0,
   });
@@ -94,7 +94,7 @@ final aiLimitsProvider = FutureProvider.autoDispose<AiLimits>((ref) async {
   return r.when(success: (d) => d, failure: (f) => throw Exception(f.message));
 });
 
-/// AI設定's models and daily limits, with today's use beside them.
+/// AI設定's models, with today's use (no daily limit of our own, 0232).
 class AiLimitsSection extends ConsumerStatefulWidget {
   const AiLimitsSection({super.key});
 
@@ -105,19 +105,7 @@ class AiLimitsSection extends ConsumerStatefulWidget {
 class _AiLimitsSectionState extends ConsumerState<AiLimitsSection> {
   String? _doc;
   String? _light;
-  final _daily = TextEditingController();
-  final _docs = TextEditingController();
-  bool _filled = false;
   bool _busy = false;
-
-  @override
-  void dispose() {
-    _daily.dispose();
-    _docs.dispose();
-    super.dispose();
-  }
-
-  int? _limit(TextEditingController c) => c.text.trim().isEmpty ? null : int.tryParse(c.text.trim());
 
   Future<void> _save(AiLimits now) async {
     final l10n = AppLocalizations.of(context);
@@ -126,8 +114,9 @@ class _AiLimitsSectionState extends ConsumerState<AiLimitsSection> {
     final r = await ref.read(aiLimitsRepositoryProvider).save(AiLimits(
           documentModel: _doc ?? now.documentModel,
           lightModel: _light ?? now.lightModel,
-          dailyLimit: _limit(_daily),
-          dailyDocumentLimit: _limit(_docs),
+          // No daily limit of our own (0232): Google's billing sets it.
+          dailyLimit: null,
+          dailyDocumentLimit: null,
         ));
     if (!mounted) return;
     setState(() => _busy = false);
@@ -151,11 +140,6 @@ class _AiLimitsSectionState extends ConsumerState<AiLimitsSection> {
       return async.hasError
           ? Text(humanizeApiErrorMessage(l10n, '${async.error}'), style: TextStyle(color: theme.colorScheme.error))
           : const LinearProgressIndicator();
-    }
-    if (!_filled) {
-      _filled = true;
-      _daily.text = now.dailyLimit?.toString() ?? '';
-      _docs.text = now.dailyDocumentLimit?.toString() ?? '';
     }
     Widget model(String key, String label, String hint, String value, ValueChanged<String> onChanged) {
       final choices = {...aiModelChoices, value}.toList();
@@ -182,34 +166,9 @@ class _AiLimitsSectionState extends ConsumerState<AiLimitsSection> {
           const SizedBox(height: AppSpacing.md),
           model('ai-light-model', l10n.aiLightModel, l10n.aiLightModelHint, _light ?? now.lightModel, (v) => _light = v),
           const SizedBox(height: AppSpacing.md),
-          Wrap(spacing: AppSpacing.md, runSpacing: AppSpacing.md, children: [
-            SizedBox(
-              width: 260,
-              child: TextField(
-                key: const ValueKey('ai-daily-limit'),
-                controller: _daily,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.aiDailyLimit,
-                  helperText: l10n.aiUsedToday(now.callsToday),
-                  hintText: l10n.aiNoLimit,
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 260,
-              child: TextField(
-                key: const ValueKey('ai-document-limit'),
-                controller: _docs,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.aiDocumentLimit,
-                  helperText: l10n.aiUsedToday(now.documentsToday),
-                  hintText: l10n.aiNoLimit,
-                ),
-              ),
-            ),
-          ]),
+          // No limit of our own (0232): today's use, to see.
+          Text(l10n.aiUsageToday(now.callsToday, now.documentsToday),
+              key: const ValueKey('ai-usage-today'), style: theme.textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.xs),
           Text(l10n.aiLimitsHint, style: muted),
           const SizedBox(height: AppSpacing.md),
