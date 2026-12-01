@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../product/domain/product.dart' show Product;
+import '../../product/application/product_filter.dart' show categoryCounts, inChosenCategories;
+import '../../product/presentation/category_filter.dart';
 import '../../../core/api/api_error_text.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -66,6 +69,9 @@ class _OutboundProposalScreenState extends ConsumerState<OutboundProposalScreen>
   String? _anchor;
   bool _rangeMode = false;
   String? _maker;
+
+  /// 上位・下位カテゴリー chosen (0218), by the library's products.
+  Set<String> _cats = {};
   bool _onlyStock = false;
   bool _onlyInList = false;
   int _limit = 200;
@@ -405,11 +411,15 @@ class _OutboundProposalScreenState extends ConsumerState<OutboundProposalScreen>
     final items = stockAsync?.valueOrNull ?? const <OutboundStockItem>[];
     final q = _search.text.trim().toLowerCase();
     final makers = {for (final i in items) if ((i.maker ?? '').isNotEmpty) i.maker!}.toList()..sort();
+    final catOf = {
+      for (final p in ref.watch(productListProvider).valueOrNull ?? const <Product>[]) p.janCode: p.category,
+    };
     final shown = [
       for (final i in items)
         if ((q.isEmpty ||
                 '${i.name} ${i.janCode} ${i.nameEn ?? ''} ${i.maker ?? ''} ${i.sku ?? ''}'.toLowerCase().contains(q)) &&
             (_maker == null || i.maker == _maker) &&
+            inChosenCategories(catOf[i.janCode], _cats) &&
             (!_onlyStock || i.onHand > 0) &&
             (!_onlyInList || _inList.contains(i.janCode)))
           i,
@@ -745,6 +755,12 @@ class _OutboundProposalScreenState extends ConsumerState<OutboundProposalScreen>
                 for (final m in makers) DropdownMenuItem<String?>(value: m, child: Text(m)),
               ],
               onChanged: (v) => setState(() => _maker = v),
+            ),
+            CategoryFilterChip(
+              keyPrefix: 'ob-cat',
+              counts: categoryCounts([for (final i in items) catOf[i.janCode]]),
+              chosen: _cats,
+              onChanged: (v) => setState(() => _cats = v),
             ),
             FilterChip(
               key: const ValueKey('ob-only-stock'),

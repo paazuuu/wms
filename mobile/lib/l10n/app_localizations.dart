@@ -32413,6 +32413,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'AI：確認で約{expected}行あると分かったため、全項目を読み直しています…'**
   String awExtractRetryExpected(int expected);
+
+  /// No description provided for @cfCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリー'**
+  String get cfCategory;
+
+  /// No description provided for @cfAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリー: すべて'**
+  String get cfAll;
+
+  /// No description provided for @cfChosen.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリー: {names}'**
+  String cfChosen(String names);
+
+  /// No description provided for @cfSearchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'上位・下位カテゴリー名で探す（例: 筆記具、ボールペン）'**
+  String get cfSearchHint;
+
+  /// No description provided for @cfClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて解除'**
+  String get cfClear;
+
+  /// No description provided for @cfNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'一致するカテゴリーはありません'**
+  String get cfNone;
+
+  /// No description provided for @cfHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'選ぶと、その下のカテゴリーもすべて含みます'**
+  String get cfHelp;
+
+  /// No description provided for @cfUnplaced.
+  ///
+  /// In ja, this message translates to:
+  /// **'カテゴリーなし'**
+  String get cfUnplaced;
 }
 
 class _AppLocalizationsDelegate

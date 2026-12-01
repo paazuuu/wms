@@ -9,6 +9,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../admin/data/menu_visibility_repository.dart' show showPricesProvider;
 import '../../warehouse_context/application/warehouse_providers.dart';
+import '../../product/application/product_filter.dart' show anyInChosenCategories, categoryCountsOfGroups, unplacedCategory;
+import '../../product/presentation/category_filter.dart';
 import '../data/work_log_repository.dart';
 import '../domain/report_table.dart';
 import 'report_period.dart';
@@ -106,6 +108,9 @@ class _WorkLogScreenState extends ConsumerState<WorkLogScreen> {
   ReportPeriod _period = ReportPeriod.month(DateTime.now());
   int? _warehouseId;
   final Set<String> _kinds = {...workLogKinds};
+
+  /// 上位・下位カテゴリー chosen (0233).
+  Set<String> _cats = {};
   bool _amounts = false;
   bool _loading = false;
   List<WorkLogEntry>? _entries;
@@ -168,7 +173,9 @@ class _WorkLogScreenState extends ConsumerState<WorkLogScreen> {
     final scheme = theme.colorScheme;
     final warehouses = ref.watch(warehouseOverviewProvider).valueOrNull?.warehouses ?? const [];
     final prices = ref.watch(showPricesProvider);
-    final shown = [for (final e in _entries ?? const <WorkLogEntry>[]) if (_kinds.contains(e.kind)) e];
+    final ofKinds = [for (final e in _entries ?? const <WorkLogEntry>[]) if (_kinds.contains(e.kind)) e];
+    // 上位・下位カテゴリー (0233): the files with a product in one chosen.
+    final shown = [for (final e in ofKinds) if (anyInChosenCategories(e.categories, _cats)) e];
     int count(String k) => shown.where((e) => e.kind == k).length;
     final monthLabel = _period.label;
 
@@ -220,6 +227,13 @@ class _WorkLogScreenState extends ConsumerState<WorkLogScreen> {
                 label: Text(l10n.wlAmounts),
                 onDeleted: () => _change(() => _amounts = false),
               ),
+            // The categories of the products on them (0233).
+            CategoryFilterChip(
+              keyPrefix: 'wl-cat',
+              counts: categoryCountsOfGroups([for (final e in ofKinds) if (e.kind != 'memo') e.categories]),
+              chosen: _cats,
+              onChanged: (v) => setState(() => _cats = v),
+            ),
             // Which kinds of work are in it.
             for (final k in workLogKinds)
               FilterChip(
@@ -250,7 +264,7 @@ class _WorkLogScreenState extends ConsumerState<WorkLogScreen> {
           else ...[
             if (_loading) const LinearProgressIndicator(),
             ReportView(
-              key: ValueKey('wl-$_run-${_kinds.join()}'),
+              key: ValueKey('wl-$_run-${_kinds.join()}-${_cats.join('|')}'),
               table: workLogTable(l10n, shown, amounts: _amounts && prices),
               title: l10n.wlDocTitle(monthLabel),
               conditions: [
@@ -260,6 +274,9 @@ class _WorkLogScreenState extends ConsumerState<WorkLogScreen> {
                     _warehouseId == null
                         ? l10n.reportAllWarehouses
                         : warehouses.where((w) => w.id == _warehouseId).map((w) => w.name).firstOrNull ?? ''),
+                if (_cats.isNotEmpty)
+                  l10n.reportCondItem(l10n.cfCategory,
+                      [for (final c in _cats) c == unplacedCategory ? l10n.cfUnplaced : c].join('、')),
                 if (_kinds.length < workLogKinds.length)
                   l10n.reportCondItem(l10n.wlKinds, [for (final k in workLogKinds) if (_kinds.contains(k)) workLogKindLabel(l10n, k)].join('、')),
                 l10n.wlSummary(count('receipt') + count('unplanned'), count('outbound'), count('proxy'), count('memo')),

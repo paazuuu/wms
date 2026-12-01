@@ -17,6 +17,8 @@ import '../../evidence/domain/import_document.dart';
 import '../../evidence/presentation/evidence_screen.dart' show downloadEvidence;
 import '../../master_import/data/master_import_repository.dart';
 import '../../master_import/domain/master_import.dart';
+import '../../product/application/product_filter.dart' show categoryCounts, inChosenCategories;
+import '../../product/presentation/category_filter.dart';
 import '../../product/application/product_providers.dart';
 import '../../product/data/web_photos.dart';
 import '../../product/data/market_names.dart';
@@ -161,6 +163,9 @@ class _StockInspectionDetailScreenState extends ConsumerState<StockInspectionDet
   /// marks, and which lines (to check / checked / all).
   final _query = TextEditingController();
   final Set<String> _makers = {};
+
+  /// 上位・下位カテゴリー chosen (0218).
+  Set<String> _cats = {};
   final Set<String> _marks = {};
   String _which = 'all';
 
@@ -510,10 +515,11 @@ class _StockInspectionDetailScreenState extends ConsumerState<StockInspectionDet
       if (_which == 'done' && (!l.inspected || l.notDelivered)) return false;
       if (_which == 'closed' && !l.notDelivered) return false;
       if (_makers.isNotEmpty && !_makers.contains(p?.maker?.trim() ?? '')) return false;
+      if (!inChosenCategories(p?.category, _cats)) return false;
       if (_marks.isNotEmpty && !(p?.marks.any(_marks.contains) ?? false)) return false;
       final q = _query.text.trim().toLowerCase();
       if (q.isEmpty) return true;
-      return [l.name ?? '', l.janCode, p?.name ?? '', p?.baseName ?? '', p?.sku ?? '', p?.maker ?? '']
+      return [l.name ?? '', l.janCode, p?.name ?? '', p?.baseName ?? '', p?.sku ?? '', p?.maker ?? '', p?.category ?? '']
           .any((t) => t.toLowerCase().contains(q));
     }
 
@@ -713,6 +719,12 @@ class _StockInspectionDetailScreenState extends ConsumerState<StockInspectionDet
                     query: _query,
                     makers: makers,
                     chosenMakers: _makers,
+                    categories: categoryCounts([
+                      for (final l in m.lines)
+                        if (products[l.janCode] case final p?) p.category,
+                    ]),
+                    chosenCategories: _cats,
+                    onCategories: (v) => setState(() => _cats = v),
                     marks: _marks,
                     which: _which,
                     shown: visible.length,
@@ -819,8 +831,16 @@ class _Filters extends StatelessWidget {
     required this.total,
     required this.onChanged,
     required this.onWhich,
+    this.categories = const {},
+    this.chosenCategories = const {},
+    this.onCategories,
     this.anyClosed = false,
   });
+
+  /// 上位・下位カテゴリー of the lines' products, and those chosen (0218).
+  final Map<String, int> categories;
+  final Set<String> chosenCategories;
+  final ValueChanged<Set<String>>? onCategories;
 
   /// Lines closed as not delivered (0182): a chip of their own.
   final bool anyClosed;
@@ -892,6 +912,13 @@ class _Filters extends StatelessWidget {
                   onChanged();
                 },
               ),
+              if (categories.isNotEmpty && onCategories != null)
+                CategoryFilterChip(
+                  keyPrefix: 'si-cat',
+                  counts: categories,
+                  chosen: chosenCategories,
+                  onChanged: onCategories!,
+                ),
               if (makers.length > 1)
                 for (final mk in makers)
                   FilterChip(

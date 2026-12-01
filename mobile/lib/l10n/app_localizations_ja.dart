@@ -18556,4 +18556,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String awExtractRetryExpected(int expected) {
     return 'AI：確認で約$expected行あると分かったため、全項目を読み直しています…';
   }
+
+  @override
+  String get cfCategory => 'カテゴリー';
+
+  @override
+  String get cfAll => 'カテゴリー: すべて';
+
+  @override
+  String cfChosen(String names) {
+    return 'カテゴリー: $names';
+  }
+
+  @override
+  String get cfSearchHint => '上位・下位カテゴリー名で探す（例: 筆記具、ボールペン）';
+
+  @override
+  String get cfClear => 'すべて解除';
+
+  @override
+  String get cfNone => '一致するカテゴリーはありません';
+
+  @override
+  String get cfHelp => '選ぶと、その下のカテゴリーもすべて含みます';
+
+  @override
+  String get cfUnplaced => 'カテゴリーなし';
 }

@@ -793,7 +793,7 @@
   "reportAllCountries": "所有国家（每行显示国家）",
   "reportFilterStatus": "状态（可选）",
   "reportFilterJan": "JAN 码（可选）",
-  "reportFilterCategory": "分类（可选）",
+  "reportFilterCategory": "类别（可选・可填上级/下级名称）",
   "reportDateFrom": "起始日期",
   "reportDateTo": "结束日期",
   "reportRun": "运行",
@@ -5744,5 +5744,13 @@
   "rcNameWebHint": "网上找到的商品名（来源：{url}）。如有误请改写",
   "aiUsageToday": "今日用量：AI {calls}次・PDF/图片 {documents}件",
   "awExtractRetry": "AI：读取的行太少（{count}行），正在重新读取所有行…",
-  "awExtractRetryExpected": "AI：确认发现约{expected}行，正在重新读取所有项目…"
+  "awExtractRetryExpected": "AI：确认发现约{expected}行，正在重新读取所有项目…",
+  "cfCategory": "类别",
+  "cfAll": "类别：全部",
+  "cfChosen": "类别：{names}",
+  "cfSearchHint": "按上级・下级类别名查找（例：笔类、圆珠笔）",
+  "cfClear": "全部取消",
+  "cfNone": "没有匹配的类别",
+  "cfHelp": "选择后包含其下所有类别",
+  "cfUnplaced": "无类别"
 }

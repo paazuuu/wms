@@ -18931,4 +18931,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String awExtractRetryExpected(int expected) {
     return 'AI: the check found about $expected lines; reading every field again…';
   }
+
+  @override
+  String get cfCategory => 'Category';
+
+  @override
+  String get cfAll => 'Category: all';
+
+  @override
+  String cfChosen(String names) {
+    return 'Category: $names';
+  }
+
+  @override
+  String get cfSearchHint => 'Find an upper or lower category (e.g. pens)';
+
+  @override
+  String get cfClear => 'Clear all';
+
+  @override
+  String get cfNone => 'No category matches';
+
+  @override
+  String get cfHelp => 'Choosing one takes in everything under it';
+
+  @override
+  String get cfUnplaced => 'No category';
 }

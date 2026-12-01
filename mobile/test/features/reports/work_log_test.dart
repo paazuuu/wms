@@ -117,6 +117,34 @@ void main() {
     expect(find.text('金額'), findsWidgets);
   });
 
+  testWidgets('入出荷実績 by category: the files with a product under the level chosen (0233)', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1100, 2600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = FakeWorkLogRepository([
+      WorkLogEntry(kind: 'receipt', day: DateTime(2026, 11, 2), partner: 'テスト商事', fileName: 'ペン.pdf',
+          categories: const ['文房具 > 筆記具 > ボールペン > ゲル', '文房具 > 消しゴム']),
+      WorkLogEntry(kind: 'receipt', day: DateTime(2026, 11, 3), partner: 'テスト文具', fileName: 'シャープ.pdf',
+          categories: const ['文房具 > 筆記具 > シャープペン']),
+      WorkLogEntry(kind: 'memo', day: DateTime(2026, 11, 4), note: 'メモ'),
+    ]);
+    await pumpApp(tester, const WorkLogScreen(), overrides: [workLogRepositoryProvider.overrideWithValue(repo)]);
+    await tester.pumpAndSettle();
+    expect(find.text('ペン.pdf'), findsOneWidget);
+    expect(find.text('シャープ.pdf'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('wl-cat-chip')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('wl-cat-search')), 'ボールペン');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('wl-cat-opt-文房具 > 筆記具 > ボールペン')));
+    await tester.tap(find.byKey(const ValueKey('wl-cat-done')));
+    await tester.pumpAndSettle();
+    expect(find.text('ペン.pdf'), findsOneWidget);
+    expect(find.text('シャープ.pdf'), findsNothing);
+    expect(find.text('メモ'), findsNothing, reason: 'a memo has no products');
+    expect(find.textContaining('カテゴリー: 文房具 > 筆記具 > ボールペン'), findsOneWidget, reason: 'in the conditions');
+  });
+
   testWidgets('without prices shown there is no amounts switch', (tester) async {
     final repo = FakeWorkLogRepository(_entries);
     await pumpApp(tester, const WorkLogScreen(), overrides: [

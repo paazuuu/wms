@@ -850,7 +850,7 @@
   "reportAllCountries": "すべての国（行ごとに国を表示）",
   "reportFilterStatus": "ステータス（任意）",
   "reportFilterJan": "JANコード（任意）",
-  "reportFilterCategory": "カテゴリ（任意）",
+  "reportFilterCategory": "カテゴリー（任意・上位/下位の名前で可。例: 筆記具、ボールペン）",
   "reportDateFrom": "開始日",
   "reportDateTo": "終了日",
   "reportRun": "実行",
@@ -16453,5 +16453,20 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cfCategory": "カテゴリー",
+  "cfAll": "カテゴリー: すべて",
+  "cfChosen": "カテゴリー: {names}",
+  "@cfChosen": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "cfSearchHint": "上位・下位カテゴリー名で探す（例: 筆記具、ボールペン）",
+  "cfClear": "すべて解除",
+  "cfNone": "一致するカテゴリーはありません",
+  "cfHelp": "選ぶと、その下のカテゴリーもすべて含みます",
+  "cfUnplaced": "カテゴリーなし"
 }

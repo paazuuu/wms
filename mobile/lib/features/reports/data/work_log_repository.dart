@@ -27,6 +27,7 @@ class WorkLogEntry {
     this.fee,
     this.freight,
     this.by,
+    this.categories = const [],
   });
 
   /// receipt, unplanned (予定外の入荷), outbound, proxy (在庫外出荷), memo.
@@ -55,6 +56,9 @@ class WorkLogEntry {
   final double? freight;
   final String? by;
 
+  /// The categories of the products on it (0233).
+  final List<String> categories;
+
   static int? _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
   static double? _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
   static String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v';
@@ -78,6 +82,7 @@ class WorkLogEntry {
         fee: _d(j['fee']),
         freight: _d(j['freight']),
         by: _s(j['by']),
+        categories: [for (final c in (j['categories'] is List ? j['categories'] as List : const [])) '$c'],
       );
 }
 

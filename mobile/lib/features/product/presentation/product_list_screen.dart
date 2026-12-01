@@ -41,6 +41,7 @@ import '../../stock_history/presentation/stock_history_views.dart';
 import '../../outbound/presentation/outbound_downloads.dart';
 import '../../outbound_file/data/shipping_list_export.dart';
 import '../../../core/ui/popconfirm.dart';
+import 'category_filter.dart';
 import 'product_categories_screen.dart';
 
 /// 商品マスタ: what each product is — its names, codes, attributes, size and
@@ -1247,23 +1248,19 @@ class _FilterBar extends ConsumerWidget {
                     supplierIds: on ? {...filter.supplierIds, id} : ({...filter.supplierIds}..remove(id))));
               },
             ),
+          // 上位・下位カテゴリー (0218): found by name, each with what is under it.
           if (facets.categories.isNotEmpty)
-            _FacetChip(
-              key: const ValueKey('pf-category'),
-              label: summary(l10n.pfCategory, filter.categories),
-              active: filter.categories.isNotEmpty,
-              // As a tree: each level under the one above it, indented.
-              options: [
-                for (final e in (facets.categories.entries.toList()..sort((a, b) => a.key.compareTo(b.key))))
-                  (
-                    e.key,
-                    '${'　' * (categoryLevels(e.key).length - 1)}${e.key.split(' > ').last}',
-                    e.value,
-                    filter.categories.contains(e.key)
-                  ),
-              ],
-              onChanged: (v, on) => set(
-                  filter.copyWith(categories: on ? {...filter.categories, v} : ({...filter.categories}..remove(v)))),
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: CategoryFilterChip(
+                key: const ValueKey('pf-category'),
+                keyPrefix: 'pf-cat',
+                counts: categoryCounts([
+                  for (final p in ref.watch(productListProvider).valueOrNull ?? const <Product>[]) p.category
+                ]),
+                chosen: filter.categories,
+                onChanged: (v) => set(filter.copyWith(categories: v)),
+              ),
             ),
           // ★ and ⚠ (0167).
           Padding(

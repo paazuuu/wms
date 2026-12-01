@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../product/application/product_filter.dart' show categoryCounts, inChosenCategories;
+import '../../product/presentation/category_filter.dart';
 import '../../../core/ui/help_tab.dart';
 import '../../../core/api/api_error_text.dart';
 import '../../../core/scan/barcode_scan_screen.dart';
@@ -47,8 +49,9 @@ String adjustSearchKey(String s) {
 /// Whether [p] matches every word of [query] — in its name (any language),
 /// maker, JAN or 品番 — and is [maker]'s (null: any maker).
 bool adjustProductMatches(Product p, String query,
-    {String? maker, bool inStockOnly = false, int? warehouseId}) {
+    {String? maker, bool inStockOnly = false, int? warehouseId, Set<String> categories = const {}}) {
   if (maker != null && (p.maker ?? '').trim() != maker) return false;
+  if (!inChosenCategories(p.category, categories)) return false;
   if (inStockOnly && adjustOnHand(p, warehouseId) <= 0) return false;
   final words =
       adjustSearchKey(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
@@ -60,6 +63,7 @@ bool adjustProductMatches(Product p, String query,
     p.maker ?? '',
     p.janCode,
     p.sku ?? '',
+    p.category ?? '',
   ].join('\n'));
   return words.every(hay.contains);
 }
@@ -97,6 +101,9 @@ class _StockAdjustmentScreenState extends ConsumerState<StockAdjustmentScreen> {
   bool _busy = false;
   String _query = '';
   String? _maker;
+
+  /// 上位・下位カテゴリー chosen (0218).
+  Set<String> _cats = {};
   bool _inStockOnly = false;
 
   @override
@@ -197,12 +204,13 @@ class _StockAdjustmentScreenState extends ConsumerState<StockAdjustmentScreen> {
     setState(() {
       _query = '';
       _maker = null;
+      _cats = {};
       _inStockOnly = false;
     });
   }
 
   bool get _filtered =>
-      _query.trim().isNotEmpty || _maker != null || _inStockOnly;
+      _query.trim().isNotEmpty || _maker != null || _inStockOnly || _cats.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +256,9 @@ class _StockAdjustmentScreenState extends ConsumerState<StockAdjustmentScreen> {
               filtered: _filtered,
               onQuery: (v) => setState(() => _query = v),
               onMaker: (v) => setState(() => _maker = v),
+              categories: categoryCounts([for (final p in products) p.category]),
+              chosenCategories: _cats,
+              onCategories: (v) => setState(() => _cats = v),
               onInStockOnly: (v) => setState(() => _inStockOnly = v),
               onClear: _clearFilters,
             ),
@@ -280,6 +291,7 @@ class _StockAdjustmentScreenState extends ConsumerState<StockAdjustmentScreen> {
               for (final p in all)
                 if (adjustProductMatches(p, _query,
                     maker: _maker,
+                    categories: _cats,
                     inStockOnly: _inStockOnly,
                     warehouseId: warehouseId))
                   p,
@@ -334,6 +346,9 @@ class _StockAdjustmentScreenState extends ConsumerState<StockAdjustmentScreen> {
             bool matches(StockAdjustment a) {
               final p = byJan[a.janCode];
               if (_maker != null && (p?.maker ?? '').trim() != _maker) {
+                return false;
+              }
+              if (_cats.isNotEmpty && !inChosenCategories(p?.category, _cats)) {
                 return false;
               }
               final words = adjustSearchKey(_query)
@@ -403,7 +418,14 @@ class _FilterBar extends StatelessWidget {
     required this.onMaker,
     required this.onInStockOnly,
     required this.onClear,
+    this.categories = const {},
+    this.chosenCategories = const {},
+    this.onCategories,
   });
+
+  final Map<String, int> categories;
+  final Set<String> chosenCategories;
+  final ValueChanged<Set<String>>? onCategories;
 
   final TextEditingController controller;
   final List<String> makers;
@@ -480,6 +502,13 @@ class _FilterBar extends StatelessWidget {
                   ),
                 ),
               ),
+              if (categories.isNotEmpty && onCategories != null)
+                CategoryFilterChip(
+                  keyPrefix: 'adj-cat',
+                  counts: categories,
+                  chosen: chosenCategories,
+                  onChanged: onCategories!,
+                ),
               FilterChip(
                 key: const Key('adj-in-stock'),
                 label: Text(l10n.adjInStockOnly),

@@ -793,7 +793,7 @@
   "reportAllCountries": "All countries (each row shows its country)",
   "reportFilterStatus": "Status (optional)",
   "reportFilterJan": "JAN code (optional)",
-  "reportFilterCategory": "Category (optional)",
+  "reportFilterCategory": "Category (optional; an upper or lower name, e.g. pens)",
   "reportDateFrom": "From",
   "reportDateTo": "To",
   "reportRun": "Run",
@@ -5744,5 +5744,13 @@
   "rcNameWebHint": "Product name found on the web (source: {url}). Rewrite it if it is wrong",
   "aiUsageToday": "Today: {calls} AI calls, {documents} PDFs/pictures",
   "awExtractRetry": "AI: too few lines read ({count}); reading every line again…",
-  "awExtractRetryExpected": "AI: the check found about {expected} lines; reading every field again…"
+  "awExtractRetryExpected": "AI: the check found about {expected} lines; reading every field again…",
+  "cfCategory": "Category",
+  "cfAll": "Category: all",
+  "cfChosen": "Category: {names}",
+  "cfSearchHint": "Find an upper or lower category (e.g. pens)",
+  "cfClear": "Clear all",
+  "cfNone": "No category matches",
+  "cfHelp": "Choosing one takes in everything under it",
+  "cfUnplaced": "No category"
 }

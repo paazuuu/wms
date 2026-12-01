@@ -49,7 +49,7 @@ class ProductFilter extends Equatable {
     if (makers.isNotEmpty && !makers.contains(p.maker ?? '')) return false;
     // A category takes in everything under it (0218): 文房具 > ペン holds
     // 文房具 > ペン > ボールペン.
-    if (categories.isNotEmpty && !categories.any((c) => inCategory(p.category, c))) return false;
+    if (!inChosenCategories(p.category, categories)) return false;
     if (supplierIds.isNotEmpty && !p.suppliers.any((s) => supplierIds.contains(s.id))) return false;
     if (withoutImages && p.imageCount > 0) return false;
     if (marks.isNotEmpty && !marks.any(p.marks.contains)) return false;
@@ -206,3 +206,55 @@ bool inCategory(String? path, String level) {
   }
   return true;
 }
+
+/// The choice standing for "no category at all".
+const unplacedCategory = '\u0000none';
+
+/// How many of [paths] are at or under each level: 文房具 3, 文房具 > 筆記具 2 …
+/// (and [unplacedCategory] for those with none).
+Map<String, int> categoryCounts(Iterable<String?> paths) {
+  final out = <String, int>{};
+  for (final p in paths) {
+    final levels = categoryLevels(p);
+    if (levels.isEmpty) {
+      out[unplacedCategory] = (out[unplacedCategory] ?? 0) + 1;
+      continue;
+    }
+    for (final l in levels) {
+      out[l] = (out[l] ?? 0) + 1;
+    }
+  }
+  return out;
+}
+
+/// Whether [path] is in one of [chosen] (or under it); everything when none
+/// is chosen.
+bool inChosenCategories(String? path, Set<String> chosen) {
+  if (chosen.isEmpty) return true;
+  for (final c in chosen) {
+    if (c == unplacedCategory ? categoryLevels(path).isEmpty : inCategory(path, c)) return true;
+  }
+  return false;
+}
+
+/// Like [categoryCounts], for things holding several products each (a
+/// file): each counted once at every level any of its products is at.
+Map<String, int> categoryCountsOfGroups(Iterable<Iterable<String?>> groups) {
+  final out = <String, int>{};
+  for (final g in groups) {
+    final levels = {for (final p in g) ...categoryLevels(p)};
+    for (final l in levels.isEmpty ? const [unplacedCategory] : levels) {
+      out[l] = (out[l] ?? 0) + 1;
+    }
+  }
+  return out;
+}
+
+/// Whether any of [paths] is in [chosen] (none: in "no category").
+bool anyInChosenCategories(Iterable<String?> paths, Set<String> chosen) {
+  if (chosen.isEmpty) return true;
+  final real = [for (final p in paths) if (categoryLevels(p).isNotEmpty) p];
+  if (real.isEmpty) return chosen.contains(unplacedCategory);
+  return real.any((p) => inChosenCategories(p, chosen));
+}
+

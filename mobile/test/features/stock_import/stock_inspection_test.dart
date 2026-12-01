@@ -514,6 +514,38 @@ void main() {
     expect(products.setWeights.single.source, 'measured');
   });
 
+  testWidgets('narrowed by an upper or lower category of the lines\' products (0218)', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(900, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    const penIn = Product(id: 7, janCode: _jan1, name: 'テストペン', maker: 'テスト文具', category: '文房具 > 筆記具 > ボールペン');
+    const noteIn = Product(id: 8, janCode: _jan2, name: 'テストノート', maker: '別メーカー', category: '文房具 > 紙製品 > ノート');
+    await pumpApp(tester, const StockInspectionScreen(openImportId: 21), overrides: [
+      _signedIn(['inspection.confirm']),
+      stockImportRepositoryProvider.overrideWithValue(_Stock()),
+      masterImportRepositoryProvider.overrideWithValue(_Reader(_awaiting())),
+      productRepositoryProvider.overrideWithValue(FakeProductRepository(products: const [penIn, noteIn])),
+    ]);
+    await tester.tap(find.byKey(const ValueKey('si-cat-chip')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('si-cat-search')), '筆記具');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('si-cat-opt-文房具 > 筆記具')));
+    await tester.tap(find.byKey(const ValueKey('si-cat-done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('si-line-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('si-line-3')), findsNothing);
+    expect(find.text('1 / 2行を表示'), findsOneWidget);
+    // The words find a category too.
+    await tester.tap(find.byKey(const ValueKey('si-cat-chip')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('si-cat-clear')));
+    await tester.tap(find.byKey(const ValueKey('si-cat-done')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('si-filter')), 'ノート');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('si-line-3')), findsOneWidget);
+  });
+
   testWidgets('on a PC every line is one row under a heading (0167)', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1600, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));

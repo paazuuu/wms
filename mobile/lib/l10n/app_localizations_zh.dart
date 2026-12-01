@@ -18428,4 +18428,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String awExtractRetryExpected(int expected) {
     return 'AI：确认发现约$expected行，正在重新读取所有项目…';
   }
+
+  @override
+  String get cfCategory => '类别';
+
+  @override
+  String get cfAll => '类别：全部';
+
+  @override
+  String cfChosen(String names) {
+    return '类别：$names';
+  }
+
+  @override
+  String get cfSearchHint => '按上级・下级类别名查找（例：笔类、圆珠笔）';
+
+  @override
+  String get cfClear => '全部取消';
+
+  @override
+  String get cfNone => '没有匹配的类别';
+
+  @override
+  String get cfHelp => '选择后包含其下所有类别';
+
+  @override
+  String get cfUnplaced => '无类别';
 }

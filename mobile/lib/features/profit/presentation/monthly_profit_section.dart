@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../product/application/product_filter.dart' show categoryCounts, inChosenCategories;
+import '../../product/application/product_providers.dart' show productListProvider;
+import '../../product/domain/product.dart' show Product;
+import '../../product/presentation/category_filter.dart';
 import '../../../core/api/api_error_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -33,6 +37,13 @@ class _MonthlyProfitSectionState extends ConsumerState<MonthlyProfitSection> {
   String? _maker;
   String? _product; // ProfitRow.key
 
+  /// 上位・下位カテゴリー chosen (0218), and each product's category.
+  Set<String> _cats = {};
+  Map<String, String?> _catOf = const {};
+
+  String? _categoryOf(ProfitRow r) =>
+      _catOf['id:${r.productId}'] ?? (r.jan == null ? null : _catOf['jan:${r.jan}']);
+
   /// One month picked ('YYYY-MM'): the totals and the products are that
   /// month's; null for the whole period.
   String? _month;
@@ -51,6 +62,7 @@ class _MonthlyProfitSectionState extends ConsumerState<MonthlyProfitSection> {
   bool _keep(ProfitRow r) {
     if (_kind != null && r.kind != _kind) return false;
     if (_maker != null && (r.maker ?? '') != _maker) return false;
+    if (!inChosenCategories(_categoryOf(r), _cats)) return false;
     if (_product != null && r.key != _product) return false;
     final q = _search.text.trim().toLowerCase();
     if (q.isNotEmpty && !'${r.name} ${r.jan ?? ''}'.toLowerCase().contains(q)) return false;
@@ -109,6 +121,12 @@ class _MonthlyProfitSectionState extends ConsumerState<MonthlyProfitSection> {
     final scheme = theme.colorScheme;
     final muted = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     final makers = {for (final r in rows) if (r.maker != null) r.maker!}.toList()..sort();
+    _catOf = {
+      for (final p in ref.watch(productListProvider).valueOrNull ?? const <Product>[]) ...{
+        'id:${p.id}': p.category,
+        'jan:${p.janCode}': p.category,
+      },
+    };
     final byMonth = profitByMonth(months, rows, _keep);
     final month = months.contains(_month) ? _month : null;
     bool inMonth(ProfitRow r) => month == null || r.month == month;
@@ -117,7 +135,12 @@ class _MonthlyProfitSectionState extends ConsumerState<MonthlyProfitSection> {
       total.add(r);
     }
     final products = profitByProduct(
-        rows, (r) => inMonth(r) && (_kind == null || r.kind == _kind) && (_maker == null || (r.maker ?? '') == _maker));
+        rows,
+        (r) =>
+            inMonth(r) &&
+            (_kind == null || r.kind == _kind) &&
+            (_maker == null || (r.maker ?? '') == _maker) &&
+            inChosenCategories(_categoryOf(r), _cats));
     // Months with something shipped, newest first, to pick from.
     final shippedMonths = [for (final m in byMonth.reversed) if (m.quantity > 0) m.month];
     void pick(String? m) => setState(() => _month = m == null || m == month ? null : m);
@@ -195,6 +218,18 @@ class _MonthlyProfitSectionState extends ConsumerState<MonthlyProfitSection> {
             }),
           ),
         ),
+        // 上位・下位カテゴリー (0218): the products under it.
+        CategoryFilterChip(
+          keyPrefix: 'pf-cat',
+          counts: categoryCounts({
+            for (final r in rows) r.key: _categoryOf(r),
+          }.values),
+          chosen: _cats,
+          onChanged: (v) => setState(() {
+            _cats = v;
+            _product = null;
+          }),
+        ),
         SizedBox(
           width: 280,
           child: TextField(
@@ -204,10 +239,11 @@ class _MonthlyProfitSectionState extends ConsumerState<MonthlyProfitSection> {
             decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l10n.pfSearch, isDense: true),
           ),
         ),
-        if (_maker != null || _product != null || _search.text.isNotEmpty)
+        if (_maker != null || _product != null || _search.text.isNotEmpty || _cats.isNotEmpty)
           TextButton.icon(
             key: const ValueKey('pf-clear'),
             onPressed: () => setState(() {
+              _cats = {};
               _maker = null;
               _product = null;
               _search.clear();
