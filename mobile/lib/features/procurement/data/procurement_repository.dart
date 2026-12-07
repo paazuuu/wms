@@ -1,0 +1,299 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/api_error_mapper.dart';
+import '../../../core/api/api_result.dart';
+import '../../../core/api/clients.dart';
+import '../domain/procurement.dart';
+import 'file_rows.dart';
+
+/// Which cases to list.
+class PcFilter {
+  const PcFilter({this.status = 'open', this.classCode, this.deliveredFrom, this.deliveredTo, this.q, this.supplierId});
+
+  /// 'open' (all but closed), a status name, or null for all.
+  final String? status;
+  final String? classCode;
+  final DateTime? deliveredFrom;
+  final DateTime? deliveredTo;
+  final String? q;
+  final int? supplierId;
+
+  Map<String, dynamic> toJson() => {
+        'status': status,
+        'class_code': classCode,
+        'delivered_from': deliveredFrom == null ? null : _day(deliveredFrom!),
+        'delivered_to': deliveredTo == null ? null : _day(deliveredTo!),
+        'q': q,
+        'supplier_id': supplierId,
+      };
+
+  @override
+  bool operator ==(Object other) => other is PcFilter && jsonEncode(other.toJson()) == jsonEncode(toJson());
+
+  @override
+  int get hashCode => jsonEncode(toJson()).hashCode;
+}
+
+String _day(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// A new inquiry: to whom, for where, its 識別コード and first wish's day.
+class PcDraft {
+  const PcDraft({
+    required this.lines,
+    this.supplierId,
+    this.supplierName,
+    this.warehouseId,
+    this.classCode,
+    this.wishDate,
+    this.title,
+    this.note,
+    this.fileName,
+    this.at,
+  });
+
+  final List<PcLine> lines;
+
+  /// When the inquiry went out (now when not given).
+  final DateTime? at;
+  final int? supplierId;
+  final String? supplierName;
+  final int? warehouseId;
+  final String? classCode;
+  final DateTime? wishDate;
+  final String? title;
+  final String? note;
+  final String? fileName;
+
+  Map<String, dynamic> toJson() => {
+        'supplier_id': supplierId,
+        'supplier_name': supplierName,
+        'warehouse_id': warehouseId,
+        'class_code': classCode,
+        'wish_date': wishDate == null ? null : _day(wishDate!),
+        'title': title,
+        'note': note,
+        'file_name': fileName,
+        if (at != null) 'happened_at': at!.toUtc().toIso8601String(),
+        'lines': [for (final l in lines) l.toStepJson(PcStepKind.inquiry)],
+      };
+}
+
+abstract class ProcurementRepository {
+  Future<ApiResult<PcDashboard>> dashboard();
+  Future<ApiResult<List<PcAlert>>> alerts({int days = 35});
+  Future<ApiResult<List<PcCase>>> list(PcFilter filter);
+  Future<ApiResult<PcCase>> get(int id);
+  Future<ApiResult<int>> create(PcDraft draft);
+  Future<ApiResult<bool>> update(int id, PcDraft header);
+
+  /// A step (answer, reply, confirm, delivery, note) with its lines. Its id.
+  Future<ApiResult<int>> recordStep(int caseId, PcStepKind kind, List<PcLine> lines,
+      {DateTime? at, String? note, String? fileName});
+
+  /// The file a step came in, kept with it.
+  Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes);
+  Future<ApiResult<Uint8List>> fileBytes(String path);
+  Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false});
+  Future<ApiResult<bool>> setClosed(int id, bool closed);
+  Future<ApiResult<int>> reorder(int id, {DateTime? wishDate});
+
+  /// A step's document read into lines (Excel rows here, a PDF by the AI).
+  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes);
+
+  Future<ApiResult<List<PcStockLine>>> stock({int? warehouseId, String? classCode, int? except});
+  Future<ApiResult<List<PcShipment>>> shipments();
+  Future<ApiResult<PcShipment>> shipment(int id);
+  Future<ApiResult<int>> saveShipment(Map<String, dynamic> shipment);
+  Future<ApiResult<bool>> ship(int id, {DateTime? day});
+  Future<ApiResult<bool>> cancelShipment(int id);
+}
+
+class ProcurementRepositoryImpl implements ProcurementRepository {
+  ProcurementRepositoryImpl(this._rest, this._functions, this._storage);
+
+  final Dio _rest;
+  final Dio _functions;
+  final Dio _storage;
+
+  Future<ApiResult<T>> _rpc<T>(String name, Map<String, dynamic> body, T Function(Object? data) read) async {
+    try {
+      final r = await _rest.post('/rpc/$name', data: body);
+      return ApiSuccess(read(r.data));
+    } on DioException catch (e) {
+      return mapDioError<T>(e);
+    }
+  }
+
+  static List<Map<String, dynamic>> _list(Object? d) =>
+      [for (final e in (d is List ? d : const []).whereType<Map>()) e.cast<String, dynamic>()];
+
+  @override
+  Future<ApiResult<PcDashboard>> dashboard() =>
+      _rpc('pc_dashboard', {'p_days': 35}, (d) => PcDashboard.fromJson((d as Map).cast()));
+
+  @override
+  Future<ApiResult<List<PcAlert>>> alerts({int days = 35}) =>
+      _rpc('pc_alerts', {'p_days': days}, (d) => [for (final e in _list(d)) PcAlert.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcCase>>> list(PcFilter filter) =>
+      _rpc('pc_cases_list', {'p': filter.toJson()}, (d) => [for (final e in _list(d)) PcCase.fromJson(e)]);
+
+  @override
+  Future<ApiResult<PcCase>> get(int id) => _rpc('pc_case_get', {'p_id': id}, (d) => PcCase.fromJson((d as Map).cast()));
+
+  @override
+  Future<ApiResult<int>> create(PcDraft draft) =>
+      _rpc('pc_case_create', {'p': draft.toJson()}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> update(int id, PcDraft header) =>
+      _rpc('pc_case_update', {'p': {...header.toJson(), 'id': id}..remove('lines')}, (d) => d == true);
+
+  @override
+  Future<ApiResult<int>> recordStep(int caseId, PcStepKind kind, List<PcLine> lines,
+          {DateTime? at, String? note, String? fileName}) =>
+      _rpc(
+          'pc_step_record',
+          {
+            'p': {
+              'case_id': caseId,
+              'kind': kind.name,
+              'happened_at': at?.toUtc().toIso8601String(),
+              'note': note,
+              'file_name': fileName,
+              'lines': [for (final l in lines) l.toStepJson(kind)],
+            }
+          },
+          (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes) async {
+    final safe = fileName.replaceAll(RegExp(r'[^\w.\-]'), '_');
+    final path = '$caseId/${stepId}_${DateTime.now().millisecondsSinceEpoch}_$safe';
+    try {
+      await _storage.post('/object/procurement-files/$path',
+          data: Stream.fromIterable([bytes]),
+          options: Options(headers: {
+            Headers.contentLengthHeader: bytes.length,
+            'Content-Type': documentMime(fileName) ?? 'application/octet-stream',
+            'x-upsert': 'true',
+          }));
+    } on DioException catch (e) {
+      return mapDioError<bool>(e);
+    }
+    return _rpc('pc_step_file', {'p_step': stepId, 'p_path': path, 'p_name': fileName}, (d) => d == true);
+  }
+
+  @override
+  Future<ApiResult<Uint8List>> fileBytes(String path) async {
+    try {
+      final r = await _storage.get<List<int>>('/object/procurement-files/$path',
+          options: Options(responseType: ResponseType.bytes));
+      return ApiSuccess(Uint8List.fromList(r.data ?? const []));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false}) => _rpc(
+      'pc_line_save',
+      {
+        'p': {
+          'id': line.id,
+          'case_id': caseId,
+          'jan_code': line.janCode,
+          'maker': line.maker,
+          'product_code': line.productCode,
+          'name': line.name,
+          'class_code': line.classCode,
+          'wished_qty': line.wished,
+          'available': line.available,
+          'available_qty': line.availableQty,
+          'reply_qty': line.reply,
+          'confirmed_qty': line.confirmed,
+          'delivered_qty': line.delivered,
+          'unit_price': line.unitPrice,
+          'note': line.note,
+          'removed': removed,
+        }
+      },
+      (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> setClosed(int id, bool closed) =>
+      _rpc('pc_case_set_closed', {'p_id': id, 'p_closed': closed}, (d) => d == true);
+
+  @override
+  Future<ApiResult<int>> reorder(int id, {DateTime? wishDate}) => _rpc(
+      'pc_case_reorder', {'p_id': id, 'p_wish_date': wishDate == null ? null : _day(wishDate)}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes) async {
+    final rows = readSheetRows(fileName, bytes);
+    final mime = documentMime(fileName);
+    if (rows == null && mime == null) return const ApiFailure(message: 'pc_file_kind');
+    try {
+      final r = await _functions.post('/procurement-read',
+          data: {
+            'kind': kind.name,
+            'file_name': fileName,
+            if (rows != null) 'rows': rows.take(400).toList() else ...{'mime': mime, 'file_base64': base64Encode(bytes)},
+          },
+          options: Options(receiveTimeout: const Duration(seconds: 180)));
+      return ApiSuccess(PcRead.fromJson(((r.data as Map)['data'] as Map).cast()));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<List<PcStockLine>>> stock({int? warehouseId, String? classCode, int? except}) => _rpc(
+      'pc_stock',
+      {'p_warehouse_id': warehouseId, 'p_class_code': classCode, 'p_except': except},
+      (d) => [for (final e in _list(d)) PcStockLine.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcShipment>>> shipments() =>
+      _rpc('pc_shipments_list', {'p_with_cancelled': false}, (d) => [for (final e in _list(d)) PcShipment.fromJson(e)]);
+
+  @override
+  Future<ApiResult<PcShipment>> shipment(int id) =>
+      _rpc('pc_shipment_get', {'p_id': id}, (d) => PcShipment.fromJson((d as Map).cast()));
+
+  @override
+  Future<ApiResult<int>> saveShipment(Map<String, dynamic> shipment) =>
+      _rpc('pc_shipment_save', {'p': shipment}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> ship(int id, {DateTime? day}) =>
+      _rpc('pc_shipment_ship', {'p_id': id, 'p_day': day == null ? null : _day(day)}, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> cancelShipment(int id) => _rpc('pc_shipment_cancel', {'p_id': id}, (d) => d == true);
+}
+
+final procurementRepositoryProvider = Provider<ProcurementRepository>((ref) => ProcurementRepositoryImpl(
+    ref.watch(restDioProvider), ref.watch(functionsDioProvider), ref.watch(storageDioProvider)));
+
+T _or<T>(ApiResult<T> r) => r.when(success: (d) => d, failure: (f) => throw Exception(f.message));
+
+final pcDashboardProvider =
+    FutureProvider.autoDispose<PcDashboard>((ref) async => _or(await ref.watch(procurementRepositoryProvider).dashboard()));
+
+final pcAlertsProvider =
+    FutureProvider.autoDispose<List<PcAlert>>((ref) async => _or(await ref.watch(procurementRepositoryProvider).alerts()));
+
+final pcCasesProvider = FutureProvider.autoDispose.family<List<PcCase>, PcFilter>(
+    (ref, f) async => _or(await ref.watch(procurementRepositoryProvider).list(f)));
+
+final pcCaseProvider =
+    FutureProvider.autoDispose.family<PcCase, int>((ref, id) async => _or(await ref.watch(procurementRepositoryProvider).get(id)));
+
+final pcShipmentsProvider =
+    FutureProvider.autoDispose<List<PcShipment>>((ref) async => _or(await ref.watch(procurementRepositoryProvider).shipments()));

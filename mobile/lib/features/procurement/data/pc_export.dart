@@ -1,0 +1,124 @@
+import 'dart:typed_data';
+
+import '../../../core/export/xlsx.dart';
+import '../../../l10n/app_localizations.dart';
+import '../domain/procurement.dart';
+import '../presentation/pc_ui.dart';
+
+String _d(DateTime? d) => d == null ? '' : fmtDay(d);
+
+/// The inquiry to send to the supplier: for whom, the 識別コード, and per
+/// line what is wished — with empty columns for 有無 and 提供可能数, so the
+/// answer can come back on the same sheet (and be read in again).
+Uint8List buildInquiryXlsx(AppLocalizations l, PcCase c) => buildXlsx(
+      sheetName: l.pcStepInquiry,
+      top: [
+        [l.pcInquiryHeading],
+        [l.pcCaseNo, c.caseNo],
+        [l.pcSupplier, c.supplierName ?? ''],
+        [l.pcWarehouse, c.warehouseName ?? ''],
+        [l.pcClassCode, c.classCode ?? ''],
+        [l.pcWishDate, _d(c.wishDate)],
+        [],
+      ],
+      headers: [
+        l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode,
+        l.pcColWished, l.pcColAvailable, l.pcColAvailableQty, l.pcColNote,
+      ],
+      rows: [
+        for (final x in c.lines)
+          [x.lineNo, x.janCode ?? '', x.maker ?? '', x.productCode ?? '', x.name ?? '', x.classCode ?? c.classCode ?? '',
+            x.wished, '', '', x.note ?? ''],
+      ],
+      bottom: [
+        ['', '', '', '', l.pcTotal, '', c.lines.fold<int>(0, (a, x) => a + (x.wished ?? 0))],
+      ],
+      widths: const [6, 16, 14, 16, 36, 12, 10, 10, 12, 24],
+      landscape: true,
+    );
+
+/// Every count side by side: 希望, 有無, 提供可能, 差, 返答, 確定, 納品, 差,
+/// 出庫, 在庫 — the short and the over filled yellow.
+Uint8List buildComparisonXlsx(AppLocalizations l, PcCase c) {
+  final flagged = <(int, int)>{};
+  final rows = <List<Object?>>[];
+  for (final x in c.lines) {
+    final r = rows.length;
+    if ((x.offerGap ?? 0) != 0) flagged.add((r, 9));
+    if ((x.deliveryGap ?? 0) != 0) flagged.add((r, 13));
+    rows.add([
+      x.lineNo, x.janCode ?? '', x.maker ?? '', x.productCode ?? '', x.name ?? '', x.classCode ?? c.classCode ?? '',
+      x.wished, pcAvailableLabel(l, x.available), x.availableQty, x.offerGap, x.reply, x.confirmed, x.delivered,
+      x.deliveryGap, x.shipped, x.stock,
+    ]);
+  }
+  int sum(int? Function(PcLine) f) => c.lines.fold(0, (a, x) => a + (f(x) ?? 0));
+  return buildXlsx(
+    sheetName: c.caseNo,
+    top: [
+      [l.pcComparisonHeading],
+      [l.pcCaseNo, c.caseNo],
+      [l.pcSupplier, c.supplierName ?? ''],
+      [l.pcWarehouse, c.warehouseName ?? ''],
+      [l.pcClassCode, c.classCode ?? ''],
+      [l.pcWishDate, _d(c.wishDate)],
+      [l.pcStatus, pcStatusLabel(l, c.status)],
+      [],
+    ],
+    headers: [
+      l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode,
+      l.pcColWished, l.pcColAvailable, l.pcColAvailableQty, l.pcColOfferGap, l.pcColReply, l.pcColConfirmed,
+      l.pcColDelivered, l.pcColDeliveryGap, l.pcColShipped, l.pcColStock,
+    ],
+    rows: rows,
+    flagged: flagged,
+    bottom: [
+      ['', '', '', '', l.pcTotal, '', sum((x) => x.wished), '', sum((x) => x.availableQty), '', sum((x) => x.reply),
+        sum((x) => x.confirmed), sum((x) => x.delivered), '', sum((x) => x.shipped), sum((x) => x.stock)],
+    ],
+    widths: const [6, 16, 12, 14, 32, 10, 8, 8, 10, 8, 8, 8, 8, 8, 8, 8],
+    landscape: true,
+  );
+}
+
+/// The packing list: per pallet, what is on it (品名, 品番, JAN, 数量,
+/// 識別コード, 案件), each pallet closed with its total, and the whole.
+Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s) {
+  final rows = <List<Object?>>[];
+  final pallets = {for (final p in s.pallets) p.no: p};
+  final nos = {...pallets.keys, ...s.lines.map((e) => e.pallet)}.toList()..sort();
+  for (final no in nos) {
+    final on = s.lines.where((e) => e.pallet == no).toList();
+    final p = pallets[no];
+    for (final (i, x) in on.indexed) {
+      rows.add([
+        i == 0 ? no : '', x.label, x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.qty, x.classCode ?? '',
+        x.caseNo, i == 0 ? (p?.size ?? '') : '', i == 0 ? (p?.weightKg ?? '') : '',
+      ]);
+    }
+    rows.add(['', l.pcPalletTotal(no), '', '', '', on.fold<int>(0, (a, x) => a + x.qty), '', '', '', '']);
+  }
+  return buildXlsx(
+    sheetName: l.pcPackingList,
+    top: [
+      [l.pcPackingList],
+      [l.pcShipNo, s.shipNo],
+      [l.pcShipDate, _d(s.shippedOn)],
+      [l.pcDestination, s.destination ?? ''],
+      [l.pcWarehouse, s.warehouseName ?? ''],
+      [l.pcClassCode, s.classCode ?? ''],
+      [l.pcPalletCount, nos.length],
+      [],
+    ],
+    headers: [
+      l.pcColPallet, l.pcColName, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode,
+      l.pcCaseNo, l.pcColPalletSize, l.pcColWeight,
+    ],
+    rows: rows,
+    bottom: [
+      ['', l.pcTotal, '', '', '', s.lines.fold<int>(0, (a, x) => a + x.qty), '', '', '', ''],
+    ],
+    widths: const [8, 36, 14, 16, 16, 10, 12, 12, 12, 10],
+    landscape: true,
+  );
+}

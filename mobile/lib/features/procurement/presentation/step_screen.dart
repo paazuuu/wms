@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../data/procurement_repository.dart';
+import '../domain/procurement.dart';
+import 'lines_editor.dart';
+import 'pc_file_read.dart';
+import 'pc_ui.dart';
+
+/// One step of a case recorded: the supplier's answer (有無 and 提供可能数),
+/// our reply, the settled counts, or a delivery — with its day and time,
+/// read from the document that came (Excel, PDF) or typed. Lines the file
+/// names that the case lacks are added to it (marked).
+class StepScreen extends ConsumerStatefulWidget {
+  const StepScreen({super.key, required this.pcCase, required this.kind});
+
+  final PcCase pcCase;
+  final PcStepKind kind;
+
+  @override
+  ConsumerState<StepScreen> createState() => _StepScreenState();
+}
+
+class _StepScreenState extends ConsumerState<StepScreen> {
+  late final List<PcEditRow> _rows = [for (final x in widget.pcCase.lines) PcEditRow(x)];
+  final _note = TextEditingController();
+  DateTime _at = DateTime.now();
+  PcPicked? _file;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    for (final r in _rows) {
+      r.dispose();
+    }
+    _note.dispose();
+    super.dispose();
+  }
+
+  /// What the step before said, to start from.
+  int? _previous(PcLine x) => switch (widget.kind) {
+        PcStepKind.answer => x.wished,
+        PcStepKind.reply => x.availableQty ?? x.wished,
+        PcStepKind.confirm => x.reply ?? x.availableQty ?? x.wished,
+        PcStepKind.delivery =>
+          (x.confirmed ?? x.reply ?? x.availableQty ?? x.wished) == null
+              ? null
+              : ((x.confirmed ?? x.reply ?? x.availableQty ?? x.wished)! - (x.delivered ?? 0)).clamp(0, 1 << 30),
+        _ => null,
+      };
+
+  void _fillFromPrevious() {
+    setState(() {
+      for (final r in _rows.where((r) => r.fixed)) {
+        if (widget.kind == PcStepKind.answer && r.base.available == 'no') continue;
+        final v = _previous(r.base);
+        r.qty.text = v?.toString() ?? '';
+        if (widget.kind == PcStepKind.answer && v != null) r.available = v > 0 ? 'yes' : 'no';
+      }
+    });
+  }
+
+  Future<void> _read() async {
+    final got = await pcPickAndRead(context, ref, widget.kind);
+    if (got == null || !mounted) return;
+    var matched = 0, added = 0;
+    setState(() {
+      _file = got;
+      for (final x in got.read.lines) {
+        final count = x.countOf(widget.kind);
+        final line = pcMatchLine(widget.pcCase.lines, x);
+        final row = line == null ? null : _rows.where((r) => r.base.id == line.id).firstOrNull;
+        if (row != null) {
+          matched++;
+          if (count != null) row.qty.text = '$count';
+          if (widget.kind == PcStepKind.answer) row.available = x.available ?? (count == null ? row.available : (count > 0 ? 'yes' : 'no'));
+        } else {
+          added++;
+          _rows.add(PcEditRow(x, count: count, available: x.available, fromFile: true));
+        }
+      }
+    });
+    final l = AppLocalizations.of(context);
+    pcToast(context, l.pcReadMatched(matched, added) + (got.read.aiFailure == null ? '' : ' (${got.read.aiFailure})'));
+  }
+
+  Future<void> _save() async {
+    final l = AppLocalizations.of(context);
+    final lines = [
+      for (final r in _rows)
+        if ((r.fixed && (r.count != null || (widget.kind == PcStepKind.answer && r.available != null))) ||
+            (!r.fixed && !r.isBlank))
+          r.toLine(widget.kind),
+    ];
+    if (lines.isEmpty && widget.kind != PcStepKind.note) return pcToast(context, l.pcErrNoLines);
+    setState(() => _saving = true);
+    final repo = ref.read(procurementRepositoryProvider);
+    final id = await pcRun(
+        context,
+        repo.recordStep(widget.pcCase.id, widget.kind, lines,
+            at: _at, note: _note.text.trim().isEmpty ? null : _note.text.trim(), fileName: _file?.name));
+    if (id != null && _file != null) {
+      await repo.attachFile(widget.pcCase.id, id, _file!.name, _file!.bytes);
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (id != null) Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final total = _rows.fold<int>(0, (a, r) => a + (r.count ?? 0));
+    final noLines = widget.kind == PcStepKind.note;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${widget.pcCase.caseNo} · ${pcStepLabel(l, widget.kind)}'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.icon(
+              key: const ValueKey('step-save'),
+              onPressed: _saving ? null : _save,
+              icon: _saving
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.check),
+              label: Text(l.pcRecord),
+            ),
+          ),
+        ],
+      ),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        PcSection(
+          title: l.pcStepWhen,
+          child: Wrap(spacing: 12, runSpacing: 12, children: [
+            SizedBox(
+              width: 220,
+              child: InputDecorator(
+                decoration: InputDecoration(labelText: l.pcHappenedAt, border: const OutlineInputBorder()),
+                child: InkWell(
+                  key: const ValueKey('step-at'),
+                  onTap: () async {
+                    final d = await pickDayTime(context, _at);
+                    if (d != null) setState(() => _at = d);
+                  },
+                  child: Text(fmtAt(_at)),
+                ),
+              ),
+            ),
+            SizedBox(
+              width: 480,
+              child: TextField(
+                key: const ValueKey('step-note'),
+                controller: _note,
+                decoration: InputDecoration(labelText: l.pcNote, border: const OutlineInputBorder()),
+              ),
+            ),
+          ]),
+        ),
+        if (!noLines) ...[
+          const SizedBox(height: 16),
+          PcSection(
+            title: '${l.pcLines} · ${pcCountLabel(l, widget.kind)} ${fmtQty(total)}',
+            trailing: Wrap(spacing: 8, runSpacing: 8, children: [
+              OutlinedButton.icon(
+                key: const ValueKey('step-read'),
+                onPressed: _read,
+                icon: const Icon(Icons.upload_file),
+                label: Text(l.pcReadFile),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('step-fill'),
+                onPressed: _fillFromPrevious,
+                icon: const Icon(Icons.content_copy_outlined),
+                label: Text(widget.kind == PcStepKind.delivery ? l.pcFillRemaining : l.pcFillPrevious),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
+                icon: const Icon(Icons.add),
+                label: Text(l.pcAddRow),
+              ),
+            ]),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(widget.kind == PcStepKind.delivery ? l.pcDeliveryHint : l.pcStepHint,
+                  style: Theme.of(context).textTheme.bodySmall),
+              if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 8),
+              PcLinesEditor(rows: _rows, kind: widget.kind, onChanged: () => setState(() {})),
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+}

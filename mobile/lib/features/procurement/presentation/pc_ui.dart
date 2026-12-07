@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/api_result.dart';
+import '../../../core/ui/status_pill.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../auth/application/auth_controller.dart';
+import '../domain/procurement.dart';
+
+String pcStatusLabel(AppLocalizations l, PcStatus s) => switch (s) {
+      PcStatus.inquiry => l.pcStatusInquiry,
+      PcStatus.answered => l.pcStatusAnswered,
+      PcStatus.replied => l.pcStatusReplied,
+      PcStatus.confirmed => l.pcStatusConfirmed,
+      PcStatus.delivered => l.pcStatusDelivered,
+      PcStatus.closed => l.pcStatusClosed,
+    };
+
+StatusTone pcStatusTone(PcStatus s) => switch (s) {
+      PcStatus.inquiry => StatusTone.neutral,
+      PcStatus.answered || PcStatus.replied => StatusTone.info,
+      PcStatus.confirmed => StatusTone.warning,
+      PcStatus.delivered => StatusTone.success,
+      PcStatus.closed => StatusTone.neutral,
+    };
+
+String pcStepLabel(AppLocalizations l, PcStepKind k) => switch (k) {
+      PcStepKind.inquiry => l.pcStepInquiry,
+      PcStepKind.answer => l.pcStepAnswer,
+      PcStepKind.reply => l.pcStepReply,
+      PcStepKind.confirm => l.pcStepConfirm,
+      PcStepKind.delivery => l.pcStepDelivery,
+      PcStepKind.shipment => l.pcStepShipment,
+      PcStepKind.note => l.pcStepNote,
+    };
+
+IconData pcStepIcon(PcStepKind k) => switch (k) {
+      PcStepKind.inquiry => Icons.outgoing_mail,
+      PcStepKind.answer => Icons.mark_email_read_outlined,
+      PcStepKind.reply => Icons.reply_outlined,
+      PcStepKind.confirm => Icons.verified_outlined,
+      PcStepKind.delivery => Icons.inventory_2_outlined,
+      PcStepKind.shipment => Icons.local_shipping_outlined,
+      PcStepKind.note => Icons.sticky_note_2_outlined,
+    };
+
+/// The column a step fills, as its heading.
+String pcCountLabel(AppLocalizations l, PcStepKind k) => switch (k) {
+      PcStepKind.inquiry => l.pcColWished,
+      PcStepKind.answer => l.pcColAvailableQty,
+      PcStepKind.reply => l.pcColReply,
+      PcStepKind.confirm => l.pcColConfirmed,
+      PcStepKind.delivery => l.pcColDelivered,
+      PcStepKind.shipment => l.pcColShipped,
+      PcStepKind.note => '',
+    };
+
+String pcAvailableLabel(AppLocalizations l, String? a) => switch (a) {
+      'yes' => l.pcAvailYes,
+      'no' => l.pcAvailNo,
+      'partial' => l.pcAvailPartial,
+      _ => '—',
+    };
+
+String _two(int v) => v.toString().padLeft(2, '0');
+
+/// 2026/11/13.
+String fmtDay(DateTime? d) => d == null ? '—' : '${d.year}/${_two(d.month)}/${_two(d.day)}';
+
+/// 2026/11/13 14:05.
+String fmtAt(DateTime? d) => d == null ? '—' : '${fmtDay(d)} ${_two(d.hour)}:${_two(d.minute)}';
+
+/// 1,234; '—' for nothing.
+String fmtQty(int? v) {
+  if (v == null) return '—';
+  final s = v.abs().toString();
+  final b = StringBuffer(v < 0 ? '-' : '');
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
+    b.write(s[i]);
+  }
+  return b.toString();
+}
+
+/// +12 / -3 / ±0; '—' for nothing.
+String fmtGap(int? v) => v == null ? '—' : (v > 0 ? '+${fmtQty(v)}' : (v == 0 ? '±0' : fmtQty(v)));
+
+class PcStatusPill extends StatelessWidget {
+  const PcStatusPill(this.status, {super.key});
+
+  final PcStatus status;
+
+  @override
+  Widget build(BuildContext context) =>
+      StatusPill(tone: pcStatusTone(status), label: pcStatusLabel(AppLocalizations.of(context), status), dense: true);
+}
+
+/// A gap shown in color: short in red, over in blue, even in grey.
+class GapText extends StatelessWidget {
+  const GapText(this.gap, {super.key});
+
+  final int? gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    final g = gap;
+    return Text(fmtGap(g),
+        style: TextStyle(
+            fontWeight: g != null && g != 0 ? FontWeight.w600 : null,
+            color: g == null || g == 0 ? s.onSurfaceVariant : (g < 0 ? s.error : s.primary)));
+  }
+}
+
+/// Who may do what (the server checks too).
+class PcRights {
+  const PcRights({this.edit = false, this.receive = false, this.ship = false});
+
+  final bool edit;
+  final bool receive;
+  final bool ship;
+}
+
+final pcRightsProvider = Provider<PcRights>((ref) {
+  final u = ref.watch(authControllerProvider).user;
+  if (u == null) return const PcRights();
+  final admin = u.roles.contains('system_admin');
+  bool has(String p) => admin || u.permissions.contains(p);
+  return PcRights(
+    edit: has('purchase_order.manage'),
+    receive: has('purchase_order.manage') || has('receiving.confirm'),
+    ship: has('purchase_order.manage') || has('ship.complete'),
+  );
+});
+
+/// The server's word for what went wrong, in the reader's language.
+String pcErrorText(AppLocalizations l, String message) {
+  if (message.contains('pc_over_stock')) return l.pcErrOverStock;
+  if (message.contains('pc_case_closed')) return l.pcErrCaseClosed;
+  if (message.contains('pc_no_lines')) return l.pcErrNoLines;
+  if (message.contains('pc_shipment_empty')) return l.pcErrShipmentEmpty;
+  if (message.contains('pc_shipment_not_planned')) return l.pcErrShipmentNotPlanned;
+  if (message.contains('pc_file_kind')) return l.pcErrFileKind;
+  if (message.contains('not permitted')) return l.pcErrNotPermitted;
+  return message;
+}
+
+/// Runs [call]; on failure tells the person (a snack bar) and gives null.
+Future<T?> pcRun<T>(BuildContext context, Future<ApiResult<T>> call) async {
+  final r = await call;
+  return r.when(
+    success: (d) => d,
+    failure: (f) {
+      if (context.mounted) {
+        final l = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pcErrorText(l, f.message))));
+      }
+      return null;
+    },
+  );
+}
+
+void pcToast(BuildContext context, String text) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+/// A card with a heading, for sections of a screen.
+class PcSection extends StatelessWidget {
+  const PcSection({super.key, required this.title, required this.child, this.trailing, this.padding = true});
+
+  final String title;
+  final Widget child;
+  final Widget? trailing;
+  final bool padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+          child: Row(children: [
+            Expanded(child: Text(title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+            if (trailing != null) trailing!,
+          ]),
+        ),
+        if (padding) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: child) else child,
+      ]),
+    );
+  }
+}
+
+/// Picks a day (a date dialog).
+Future<DateTime?> pickDay(BuildContext context, DateTime? initial) => showDatePicker(
+      context: context,
+      initialDate: initial ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+
+/// Picks a day and a time.
+Future<DateTime?> pickDayTime(BuildContext context, DateTime initial) async {
+  final d = await pickDay(context, initial);
+  if (d == null || !context.mounted) return null;
+  final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(initial));
+  return DateTime(d.year, d.month, d.day, t?.hour ?? initial.hour, t?.minute ?? initial.minute);
+}

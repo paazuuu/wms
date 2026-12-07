@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/supabase_auth_interceptor.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/providers.dart';
-import '../../delivery/application/delivery_providers.dart' show restDioProvider;
+import '../../../core/api/clients.dart' show restDioProvider;
 import '../data/auth_repository.dart';
 import '../domain/auth_user.dart';
 

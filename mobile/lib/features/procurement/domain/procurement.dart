@@ -1,0 +1,550 @@
+import 'package:equatable/equatable.dart';
+
+/// The steps of a 仕入れ案件 (0235), in their order.
+enum PcStepKind { inquiry, answer, reply, confirm, delivery, shipment, note }
+
+PcStepKind pcStepKindFrom(String? s) =>
+    PcStepKind.values.firstWhere((k) => k.name == s, orElse: () => PcStepKind.note);
+
+/// Where a case stands.
+enum PcStatus { inquiry, answered, replied, confirmed, delivered, closed }
+
+PcStatus pcStatusFrom(String? s) =>
+    PcStatus.values.firstWhere((k) => k.name == s, orElse: () => PcStatus.inquiry);
+
+int? _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
+double? _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
+String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
+DateTime? _day(Object? v) => v == null ? null : DateTime.tryParse('$v');
+DateTime? _at(Object? v) => v == null ? null : DateTime.tryParse('$v')?.toLocal();
+
+/// One product of a case, with what each step said of it.
+class PcLine extends Equatable {
+  const PcLine({
+    this.id,
+    this.lineNo = 0,
+    this.janCode,
+    this.maker,
+    this.productCode,
+    this.name,
+    this.classCode,
+    this.wished,
+    this.available,
+    this.availableQty,
+    this.reply,
+    this.confirmed,
+    this.delivered,
+    this.shipped = 0,
+    this.planned = 0,
+    this.unitPrice,
+    this.addedAtStep,
+    this.note,
+  });
+
+  final int? id;
+  final int lineNo;
+  final String? janCode;
+  final String? maker;
+  final String? productCode;
+  final String? name;
+  final String? classCode;
+
+  /// 希望 (inquiry), 有無 and 提供可能数 (answer), 返答, 確定, 納品, 出庫.
+  final int? wished;
+  final String? available; // yes / no / partial
+  final int? availableQty;
+  final int? reply;
+  final int? confirmed;
+  final int? delivered;
+  final int shipped;
+
+  /// On packing lists not shipped yet.
+  final int planned;
+  final double? unitPrice;
+
+  /// The step that added it (answer: the supplier offered it unasked).
+  final String? addedAtStep;
+  final String? note;
+
+  /// This order's own stock: what came in less what left.
+  int get stock => (delivered ?? 0) - shipped;
+
+  /// Free to put on a packing list.
+  int get free => stock - planned;
+
+  /// What the supplier can give against the wish (提供可能 − 希望).
+  int? get offerGap => availableQty == null || wished == null ? null : availableQty! - wished!;
+
+  /// What came in against what was settled (納品 − 確定).
+  int? get deliveryGap => confirmed == null ? null : (delivered ?? 0) - confirmed!;
+
+  /// A name to show: the name, else maker and 品番, else the JAN.
+  String get label => [
+        if ((name ?? '').isNotEmpty) name!,
+        if ((name ?? '').isEmpty && (productCode ?? '').isNotEmpty) [maker, productCode].whereType<String>().join(' '),
+        if ((name ?? '').isEmpty && (productCode ?? '').isEmpty) janCode ?? '—',
+      ].join();
+
+  factory PcLine.fromJson(Map<String, dynamic> j) => PcLine(
+        id: _i(j['id']),
+        lineNo: _i(j['line_no']) ?? 0,
+        janCode: _s(j['jan_code']),
+        maker: _s(j['maker']),
+        productCode: _s(j['product_code']),
+        name: _s(j['name']) ?? _s(j['product_name']),
+        classCode: _s(j['class_code']),
+        wished: _i(j['wished_qty']),
+        available: _s(j['available']),
+        availableQty: _i(j['available_qty']),
+        reply: _i(j['reply_qty']),
+        confirmed: _i(j['confirmed_qty']),
+        delivered: _i(j['delivered_qty']),
+        shipped: _i(j['shipped_qty']) ?? 0,
+        planned: _i(j['planned_qty']) ?? 0,
+        unitPrice: _d(j['unit_price']),
+        addedAtStep: _s(j['added_at_step']),
+        note: _s(j['note']),
+      );
+
+  /// As a step sends it: what identifies it, and the count of [kind].
+  Map<String, dynamic> toStepJson(PcStepKind kind) => {
+        if (id != null) 'line_id': id,
+        'jan_code': janCode,
+        'maker': maker,
+        'product_code': productCode,
+        'name': name,
+        'class_code': classCode,
+        'note': note,
+        if (unitPrice != null) 'unit_price': unitPrice,
+        ...switch (kind) {
+          PcStepKind.inquiry => {'wished_qty': wished},
+          PcStepKind.answer => {'available': available, 'available_qty': availableQty},
+          PcStepKind.reply => {'reply_qty': reply},
+          PcStepKind.confirm => {'confirmed_qty': confirmed},
+          PcStepKind.delivery => {'delivered_qty': delivered},
+          _ => <String, dynamic>{},
+        },
+      };
+
+  /// The count a step of [kind] speaks of.
+  int? countOf(PcStepKind kind) => switch (kind) {
+        PcStepKind.inquiry => wished,
+        PcStepKind.answer => availableQty,
+        PcStepKind.reply => reply,
+        PcStepKind.confirm => confirmed,
+        PcStepKind.delivery => delivered,
+        PcStepKind.shipment => shipped,
+        PcStepKind.note => null,
+      };
+
+  PcLine withCount(PcStepKind kind, int? v) => PcLine(
+        id: id, lineNo: lineNo, janCode: janCode, maker: maker, productCode: productCode, name: name,
+        classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
+        planned: planned,
+        wished: kind == PcStepKind.inquiry ? v : wished,
+        availableQty: kind == PcStepKind.answer ? v : availableQty,
+        available: kind == PcStepKind.answer && v != null
+            ? (v <= 0 ? 'no' : (wished == null || v >= wished! ? 'yes' : 'partial'))
+            : available,
+        reply: kind == PcStepKind.reply ? v : reply,
+        confirmed: kind == PcStepKind.confirm ? v : confirmed,
+        delivered: kind == PcStepKind.delivery ? v : delivered,
+      );
+
+  @override
+  List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, classCode, wished, available,
+        availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note];
+}
+
+/// One step on a case's timeline.
+class PcStep extends Equatable {
+  const PcStep({required this.id, required this.kind, required this.at, this.fileName, this.storagePath, this.note, this.by, this.lines = 0});
+
+  final int id;
+  final PcStepKind kind;
+  final DateTime at;
+  final String? fileName;
+  final String? storagePath;
+  final String? note;
+  final String? by;
+
+  /// How many lines it spoke of.
+  final int lines;
+
+  factory PcStep.fromJson(Map<String, dynamic> j) => PcStep(
+        id: _i(j['id']) ?? 0,
+        kind: pcStepKindFrom(j['kind'] as String?),
+        at: _at(j['happened_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+        fileName: _s(j['file_name']),
+        storagePath: _s(j['storage_path']),
+        note: _s(j['note']),
+        by: _s(j['by']),
+        lines: (j['snapshot'] is List) ? (j['snapshot'] as List).length : 0,
+      );
+
+  @override
+  List<Object?> get props => [id, kind, at, fileName, storagePath, note, by, lines];
+}
+
+/// A 仕入れ案件: to whom, for where, under which 識別コード, since when.
+class PcCase extends Equatable {
+  const PcCase({
+    required this.id,
+    required this.caseNo,
+    required this.status,
+    this.supplierId,
+    this.supplierName,
+    this.warehouseId,
+    this.warehouseName,
+    this.classCode,
+    this.wishDate,
+    this.title,
+    this.note,
+    this.sourceCaseNo,
+    this.sourceCaseId,
+    this.lines = const [],
+    this.steps = const [],
+    this.lineCount = 0,
+    this.wishedTotal,
+    this.availableTotal,
+    this.confirmedTotal,
+    this.deliveredTotal,
+    this.shippedTotal,
+    this.deliveredOn,
+    this.days,
+  });
+
+  final int id;
+  final String caseNo;
+  final PcStatus status;
+  final int? supplierId;
+  final String? supplierName;
+  final int? warehouseId;
+  final String? warehouseName;
+  final String? classCode;
+
+  /// The first wish's day (from the inquiry file's name).
+  final DateTime? wishDate;
+  final String? title;
+  final String? note;
+  final String? sourceCaseNo;
+  final int? sourceCaseId;
+  final List<PcLine> lines;
+  final List<PcStep> steps;
+
+  /// The list's sums.
+  final int lineCount;
+  final int? wishedTotal;
+  final int? availableTotal;
+  final int? confirmedTotal;
+  final int? deliveredTotal;
+  final int? shippedTotal;
+
+  /// The last 納品's day.
+  final DateTime? deliveredOn;
+
+  /// Days since the first wish.
+  final int? days;
+
+  factory PcCase.fromJson(Map<String, dynamic> j) => PcCase(
+        id: _i(j['id']) ?? 0,
+        caseNo: _s(j['case_no']) ?? '',
+        status: pcStatusFrom(j['status'] as String?),
+        supplierId: _i(j['supplier_id']),
+        supplierName: _s(j['supplier_name']),
+        warehouseId: _i(j['warehouse_id']),
+        warehouseName: _s(j['warehouse_name']),
+        classCode: _s(j['class_code']),
+        wishDate: _day(j['wish_date']),
+        title: _s(j['title']),
+        note: _s(j['note']),
+        sourceCaseNo: _s(j['source_case_no']),
+        sourceCaseId: _i(j['source_case_id']),
+        lines: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) PcLine.fromJson(e.cast())],
+        steps: [for (final e in (j['steps'] is List ? j['steps'] as List : const []).whereType<Map>()) PcStep.fromJson(e.cast())],
+        lineCount: j['lines'] is num ? (j['lines'] as num).toInt() : (j['lines'] is List ? (j['lines'] as List).length : 0),
+        wishedTotal: _i(j['wished']),
+        availableTotal: _i(j['available']),
+        confirmedTotal: _i(j['confirmed']),
+        deliveredTotal: _i(j['delivered']),
+        shippedTotal: _i(j['shipped']),
+        deliveredOn: _day(j['delivered_on']),
+        days: _i(j['days']),
+      );
+
+  @override
+  List<Object?> get props => [id, caseNo, status, supplierId, supplierName, warehouseId, warehouseName, classCode,
+        wishDate, title, note, sourceCaseNo, lines, steps, lineCount, wishedTotal, availableTotal, confirmedTotal,
+        deliveredTotal, shippedTotal, deliveredOn, days];
+}
+
+/// A line 35 days or more past the first wish and not yet all out.
+class PcAlert extends Equatable {
+  const PcAlert({
+    required this.caseId,
+    required this.caseNo,
+    required this.days,
+    required this.label,
+    required this.target,
+    required this.shipped,
+    this.supplierName,
+    this.classCode,
+    this.wishDate,
+    this.delivered = 0,
+  });
+
+  final int caseId;
+  final String caseNo;
+  final int days;
+  final String label;
+  final int target;
+  final int shipped;
+  final int delivered;
+  final String? supplierName;
+  final String? classCode;
+  final DateTime? wishDate;
+
+  factory PcAlert.fromJson(Map<String, dynamic> j) {
+    final line = PcLine.fromJson(j);
+    return PcAlert(
+      caseId: _i(j['case_id']) ?? 0,
+      caseNo: _s(j['case_no']) ?? '',
+      days: _i(j['days']) ?? 0,
+      label: line.label,
+      target: _i(j['target']) ?? 0,
+      shipped: _i(j['shipped']) ?? 0,
+      delivered: _i(j['delivered']) ?? 0,
+      supplierName: _s(j['supplier_name']),
+      classCode: _s(j['class_code']),
+      wishDate: _day(j['wish_date']),
+    );
+  }
+
+  @override
+  List<Object?> get props => [caseId, caseNo, days, label, target, shipped, delivered, supplierName, classCode, wishDate];
+}
+
+/// The dashboard's numbers.
+class PcDashboard extends Equatable {
+  const PcDashboard({this.byStatus = const {}, this.alerts = 0, this.plannedShipments = 0, this.stockLines = 0});
+
+  final Map<PcStatus, int> byStatus;
+  final int alerts;
+  final int plannedShipments;
+  final int stockLines;
+
+  factory PcDashboard.fromJson(Map<String, dynamic> j) => PcDashboard(
+        byStatus: {
+          for (final e in (j['by_status'] is Map ? (j['by_status'] as Map) : const {}).entries)
+            pcStatusFrom('${e.key}'): _i(e.value) ?? 0,
+        },
+        alerts: _i(j['alerts']) ?? 0,
+        plannedShipments: _i(j['planned_shipments']) ?? 0,
+        stockLines: _i(j['stock_lines']) ?? 0,
+      );
+
+  @override
+  List<Object?> get props => [byStatus, alerts, plannedShipments, stockLines];
+}
+
+/// A line held in stock, to be put on a packing list.
+class PcStockLine extends Equatable {
+  const PcStockLine({required this.line, required this.caseNo, required this.free, this.classCode, this.supplierName, this.warehouseId});
+
+  final PcLine line;
+  final String caseNo;
+  final int free;
+  final String? classCode;
+  final String? supplierName;
+  final int? warehouseId;
+
+  factory PcStockLine.fromJson(Map<String, dynamic> j) => PcStockLine(
+        line: PcLine.fromJson(j),
+        caseNo: _s(j['case_no']) ?? '',
+        free: _i(j['free_qty']) ?? 0,
+        classCode: _s(j['class_code']) ?? _s(j['case_class_code']),
+        supplierName: _s(j['supplier_name']),
+        warehouseId: _i(j['warehouse_id']),
+      );
+
+  @override
+  List<Object?> get props => [line, caseNo, free, classCode, supplierName, warehouseId];
+}
+
+/// A pallet of a packing list.
+class PcPallet extends Equatable {
+  const PcPallet({required this.no, this.size, this.weightKg, this.note});
+
+  final int no;
+  final String? size;
+  final double? weightKg;
+  final String? note;
+
+  factory PcPallet.fromJson(Map<String, dynamic> j) =>
+      PcPallet(no: _i(j['pallet_no']) ?? 1, size: _s(j['size']), weightKg: _d(j['weight_kg']), note: _s(j['note']));
+
+  Map<String, dynamic> toJson() => {'pallet_no': no, 'size': size, 'weight_kg': weightKg, 'note': note};
+
+  PcPallet copyWith({String? size, double? weightKg, String? note}) =>
+      PcPallet(no: no, size: size ?? this.size, weightKg: weightKg ?? this.weightKg, note: note ?? this.note);
+
+  @override
+  List<Object?> get props => [no, size, weightKg, note];
+}
+
+/// What goes on one pallet from one line.
+class PcPackLine extends Equatable {
+  const PcPackLine({required this.lineId, required this.pallet, required this.qty, this.caseNo = '', this.label = '',
+      this.janCode, this.productCode, this.maker, this.classCode});
+
+  final int lineId;
+  final int pallet;
+  final int qty;
+  final String caseNo;
+  final String label;
+  final String? janCode;
+  final String? productCode;
+  final String? maker;
+  final String? classCode;
+
+  factory PcPackLine.fromJson(Map<String, dynamic> j) => PcPackLine(
+        lineId: _i(j['line_id']) ?? 0,
+        pallet: _i(j['pallet_no']) ?? 1,
+        qty: _i(j['qty']) ?? 0,
+        caseNo: _s(j['case_no']) ?? '',
+        label: PcLine.fromJson(j).label,
+        janCode: _s(j['jan_code']),
+        productCode: _s(j['product_code']),
+        maker: _s(j['maker']),
+        classCode: _s(j['class_code']),
+      );
+
+  Map<String, dynamic> toJson() => {'line_id': lineId, 'pallet_no': pallet, 'qty': qty};
+
+  PcPackLine copyWith({int? pallet, int? qty}) => PcPackLine(
+      lineId: lineId, pallet: pallet ?? this.pallet, qty: qty ?? this.qty, caseNo: caseNo, label: label,
+      janCode: janCode, productCode: productCode, maker: maker, classCode: classCode);
+
+  @override
+  List<Object?> get props => [lineId, pallet, qty, caseNo, label, janCode, productCode, maker, classCode];
+}
+
+/// A packing list: planned, then shipped.
+class PcShipment extends Equatable {
+  const PcShipment({
+    required this.id,
+    required this.shipNo,
+    required this.status,
+    this.warehouseId,
+    this.warehouseName,
+    this.shippedOn,
+    this.destination,
+    this.classCode,
+    this.note,
+    this.pallets = const [],
+    this.lines = const [],
+    this.totalQty = 0,
+  });
+
+  final int id;
+  final String shipNo;
+  final String status; // planned / shipped / cancelled
+  final int? warehouseId;
+  final String? warehouseName;
+  final DateTime? shippedOn;
+  final String? destination;
+  final String? classCode;
+  final String? note;
+  final List<PcPallet> pallets;
+  final List<PcPackLine> lines;
+  final int totalQty;
+
+  bool get planned => status == 'planned';
+
+  factory PcShipment.fromJson(Map<String, dynamic> j) => PcShipment(
+        id: _i(j['id']) ?? 0,
+        shipNo: _s(j['ship_no']) ?? '',
+        status: _s(j['status']) ?? 'planned',
+        warehouseId: _i(j['warehouse_id']),
+        warehouseName: _s(j['warehouse_name']),
+        shippedOn: _day(j['shipped_on']),
+        destination: _s(j['destination']),
+        classCode: _s(j['class_code']),
+        note: _s(j['note']),
+        pallets: [for (final e in (j['pallets'] is List ? j['pallets'] as List : const []).whereType<Map>()) PcPallet.fromJson(e.cast())],
+        lines: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) PcPackLine.fromJson(e.cast())],
+        totalQty: _i(j['total_qty']) ?? 0,
+      );
+
+  @override
+  List<Object?> get props => [id, shipNo, status, warehouseId, warehouseName, shippedOn, destination, classCode, note,
+        pallets, lines, totalQty];
+}
+
+/// What a document of a step was read into (procurement-read).
+class PcRead {
+  const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure});
+
+  final List<PcLine> lines;
+  final String? supplier;
+  final DateTime? docDate;
+  final String? classCode;
+  final String? title;
+
+  /// From the file's name (its 8 digits).
+  final DateTime? wishDate;
+  final String? aiFailure;
+
+  factory PcRead.fromJson(Map<String, dynamic> j) {
+    final h = (j['header'] is Map ? j['header'] as Map : const {}).cast<String, dynamic>();
+    final f = j['ai_failure'];
+    return PcRead(
+      lines: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) PcLine.fromJson(e.cast())],
+      supplier: _s(h['supplier']),
+      docDate: _day(h['doc_date']),
+      classCode: _s(h['class_code']),
+      title: _s(h['title']),
+      wishDate: _day(j['wish_date']),
+      aiFailure: f is Map ? _s(f['message']) ?? _s(f['kind']) : null,
+    );
+  }
+}
+
+/// The first wish's day from a file name: its first 8 digits that make a
+/// date (20261113_… → 2026-11-13).
+DateTime? wishDateFromFileName(String name) {
+  for (final m in RegExp(r'(?<!\d)(\d{8})(?!\d)').allMatches(name)) {
+    final t = m.group(1)!;
+    final y = int.parse(t.substring(0, 4)), mo = int.parse(t.substring(4, 6)), d = int.parse(t.substring(6, 8));
+    final dt = DateTime(y, mo, d);
+    if (y >= 2000 && y <= 2100 && dt.month == mo && dt.day == d) return dt;
+  }
+  return null;
+}
+
+/// 品番 as compared (pc_code_key): no spaces, hyphens, dots; upper case.
+String? pcCodeKey(String? s) {
+  final k = (s ?? '').replaceAll(RegExp(r'[\s\-‐－_.・]'), '').toUpperCase();
+  return k.isEmpty ? null : k;
+}
+
+/// The line of [lines] a read line speaks of (as pc_line_for): the same
+/// JAN, else the same 品番 (and maker, when both have one).
+PcLine? pcMatchLine(List<PcLine> lines, PcLine read) {
+  final jan = read.janCode?.trim();
+  if (jan != null && jan.isNotEmpty) {
+    for (final l in lines) {
+      if (l.janCode == jan) return l;
+    }
+  }
+  final key = pcCodeKey(read.productCode);
+  if (key == null) return null;
+  String? mk(String? m) => m?.replaceAll(' ', '').trim();
+  for (final l in lines) {
+    if (pcCodeKey(l.productCode) == key &&
+        ((read.maker ?? '').trim().isEmpty || l.maker == null || mk(l.maker) == mk(read.maker))) {
+      return l;
+    }
+  }
+  return null;
+}

@@ -1,0 +1,650 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/export/save_bytes.dart';
+import '../../../core/router/app_router.dart';
+import '../../../core/ui/state_views.dart';
+import '../../../core/ui/status_pill.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../masters/data/masters_repository.dart';
+import '../../procurement/data/pc_export.dart';
+import '../../procurement/data/procurement_repository.dart';
+import '../../procurement/domain/procurement.dart';
+import '../../procurement/presentation/pc_ui.dart';
+import '../data/packing_pdf.dart';
+import 'shipments_screen.dart';
+
+/// A packing list: what this order's stock sends where, sorted onto
+/// pallets (each with its size and weight), then shipped — which takes it
+/// out of each case's stock and puts a 出庫 step on each case's timeline.
+class ShipmentScreen extends ConsumerStatefulWidget {
+  const ShipmentScreen({super.key, this.id});
+
+  /// Null for a new one.
+  final int? id;
+
+  @override
+  ConsumerState<ShipmentScreen> createState() => _ShipmentScreenState();
+}
+
+class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
+  PcShipment? _loaded;
+  bool _loading = true;
+  String? _error;
+
+  int? _warehouseId;
+  DateTime _day = DateTime.now();
+  final _dest = TextEditingController();
+  final _cls = TextEditingController();
+  final _note = TextEditingController();
+  List<PcPallet> _pallets = [const PcPallet(no: 1)];
+  List<PcPackLine> _lines = [];
+  int _pallet = 1;
+  List<PcStockLine> _stock = [];
+  bool _busy = false;
+  final _stockQ = TextEditingController();
+
+  bool get _editable => _loaded == null || _loaded!.planned;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_dest, _cls, _note, _stockQ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final repo = ref.read(procurementRepositoryProvider);
+    if (widget.id != null) {
+      final r = await repo.shipment(widget.id!);
+      if (!mounted) return;
+      r.when(
+        success: (s) {
+          _loaded = s;
+          _warehouseId = s.warehouseId;
+          _day = s.shippedOn ?? DateTime.now();
+          _dest.text = s.destination ?? '';
+          _cls.text = s.classCode ?? '';
+          _note.text = s.note ?? '';
+          _pallets = s.pallets.isEmpty ? [const PcPallet(no: 1)] : [...s.pallets];
+          _lines = [...s.lines];
+          _pallet = _pallets.first.no;
+        },
+        failure: (f) => _error = f.message,
+      );
+    }
+    await _loadStock();
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _loadStock() async {
+    if (!_editable) return;
+    final r = await ref.read(procurementRepositoryProvider).stock(
+        warehouseId: _warehouseId, classCode: _cls.text.trim().isEmpty ? null : _cls.text.trim(), except: widget.id);
+    if (!mounted) return;
+    setState(() => _stock = r.when(success: (d) => d, failure: (_) => const []));
+  }
+
+  int _packed(int lineId) => _lines.where((e) => e.lineId == lineId).fold(0, (a, e) => a + e.qty);
+
+  void _add(PcStockLine s, int qty) {
+    if (qty <= 0) return;
+    setState(() {
+      final i = _lines.indexWhere((e) => e.lineId == s.line.id && e.pallet == _pallet);
+      if (i >= 0) {
+        _lines[i] = _lines[i].copyWith(qty: _lines[i].qty + qty);
+      } else {
+        _lines.add(PcPackLine(
+          lineId: s.line.id!,
+          pallet: _pallet,
+          qty: qty,
+          caseNo: s.caseNo,
+          label: s.line.label,
+          janCode: s.line.janCode,
+          productCode: s.line.productCode,
+          maker: s.line.maker,
+          classCode: s.line.classCode ?? s.classCode,
+        ));
+      }
+      _warehouseId ??= s.warehouseId;
+    });
+  }
+
+  Map<String, dynamic> _payload() => {
+        if (widget.id != null) 'id': widget.id,
+        'warehouse_id': _warehouseId,
+        'shipped_on': '${_day.year}-${_day.month.toString().padLeft(2, '0')}-${_day.day.toString().padLeft(2, '0')}',
+        'destination': _dest.text.trim().isEmpty ? null : _dest.text.trim(),
+        'class_code': _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
+        'note': _note.text.trim().isEmpty ? null : _note.text.trim(),
+        'pallets': [
+          for (final p in _pallets)
+            if (_lines.any((e) => e.pallet == p.no) || p.size != null || p.weightKg != null) p.toJson(),
+        ],
+        'lines': [for (final e in _lines) e.toJson()],
+      };
+
+  void _refreshLists() {
+    ref.invalidate(pcShipmentsProvider);
+    ref.invalidate(pcDashboardProvider);
+    ref.invalidate(pcAlertsProvider);
+    ref.invalidate(pcCasesProvider);
+  }
+
+  Future<int?> _save() async {
+    final l = AppLocalizations.of(context);
+    if (_lines.isEmpty) {
+      pcToast(context, l.pcErrShipmentEmpty);
+      return null;
+    }
+    setState(() => _busy = true);
+    final id = await pcRun(context, ref.read(procurementRepositoryProvider).saveShipment(_payload()));
+    if (mounted) setState(() => _busy = false);
+    if (id != null) _refreshLists();
+    return id;
+  }
+
+  Future<void> _ship() async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(l.pcShipConfirmTitle),
+        content: Text(l.pcShipConfirmBody(fmtDay(_day), fmtQty(_lines.fold<int>(0, (a, e) => a + e.qty)))),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.pcCancel)),
+          FilledButton(key: const ValueKey('ship-confirm'), onPressed: () => Navigator.of(context).pop(true), child: Text(l.pcShipNow)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final id = await _save();
+    if (id == null || !mounted) return;
+    final done = await pcRun(context, ref.read(procurementRepositoryProvider).ship(id, day: _day));
+    if (done != null && mounted) {
+      _refreshLists();
+      pcToast(context, l.pcShippedToast);
+      context.go(AppRoutes.shipment(id));
+      if (widget.id == id) {
+        setState(() => _loading = true);
+        await _load();
+      }
+    }
+  }
+
+  PcShipment _current() => PcShipment(
+        id: widget.id ?? 0,
+        shipNo: _loaded?.shipNo ?? '—',
+        status: _loaded?.status ?? 'planned',
+        warehouseId: _warehouseId,
+        warehouseName: (ref.read(warehousesProvider).valueOrNull ?? const <Named>[])
+                .where((w) => w.id == _warehouseId)
+                .firstOrNull
+                ?.name ??
+            _loaded?.warehouseName,
+        shippedOn: _day,
+        destination: _dest.text.trim().isEmpty ? null : _dest.text.trim(),
+        classCode: _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
+        pallets: _pallets,
+        lines: [..._lines]..sort((a, b) => a.pallet.compareTo(b.pallet)),
+        totalQty: _lines.fold(0, (a, e) => a + e.qty),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) return ErrorStateView(message: _error!, onRetry: () => setState(() { _error = null; _loading = true; _load(); }));
+    final rights = ref.watch(pcRightsProvider);
+    final can = rights.ship && _editable;
+    final warehouses = ref.watch(warehousesProvider).valueOrNull ?? const <Named>[];
+    final total = _lines.fold<int>(0, (a, e) => a + e.qty);
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.shipments)),
+        title: Row(children: [
+          Text(_loaded?.shipNo ?? l.pcNewShipment),
+          const SizedBox(width: 8),
+          StatusPill(
+              tone: shipmentTone(_loaded?.status ?? 'planned'),
+              label: shipmentStatusLabel(l, _loaded?.status ?? 'planned'),
+              dense: true),
+        ]),
+        actions: [
+          IconButton(
+            key: const ValueKey('packing-xlsx'),
+            tooltip: l.pcExportPackingXlsx,
+            icon: const Icon(Icons.grid_on),
+            onPressed: _lines.isEmpty
+                ? null
+                : () => saveBytes('${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current())),
+          ),
+          IconButton(
+            key: const ValueKey('packing-pdf'),
+            tooltip: l.pcExportPackingPdf,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: _lines.isEmpty
+                ? null
+                : () async => saveBytes(
+                    '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
+          ),
+          if (can && _loaded != null)
+            IconButton(
+              tooltip: l.pcCancelShipment,
+              icon: const Icon(Icons.block),
+              onPressed: () async {
+                final ok = await pcRun(context, ref.read(procurementRepositoryProvider).cancelShipment(_loaded!.id));
+                if (ok != null && context.mounted) {
+                  _refreshLists();
+                  context.go(AppRoutes.shipments);
+                }
+              },
+            ),
+          if (can) ...[
+            OutlinedButton(
+              key: const ValueKey('shipment-save'),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      final id = await _save();
+                      if (id != null && context.mounted) {
+                        pcToast(context, l.pcSavedToast);
+                        if (widget.id == null) context.go(AppRoutes.shipment(id));
+                      }
+                    },
+              child: Text(l.pcSavePlan),
+            ),
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              key: const ValueKey('shipment-ship'),
+              onPressed: _busy || _lines.isEmpty ? null : _ship,
+              icon: const Icon(Icons.local_shipping),
+              label: Text(l.pcShipNow),
+            ),
+          ],
+          const SizedBox(width: 12),
+        ],
+      ),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        PcSection(
+          title: l.pcShipmentHeader,
+          child: Wrap(spacing: 12, runSpacing: 12, children: [
+            SizedBox(
+              width: 240,
+              child: DropdownButtonFormField<int>(
+                key: ValueKey('shipment-warehouse-$_warehouseId-${warehouses.length}'),
+                initialValue: warehouses.any((w) => w.id == _warehouseId) ? _warehouseId : null,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.pcWarehouse, border: const OutlineInputBorder()),
+                items: [for (final w in warehouses) DropdownMenuItem(value: w.id, child: Text(w.name))],
+                onChanged: can
+                    ? (v) {
+                        setState(() => _warehouseId = v);
+                        _loadStock();
+                      }
+                    : null,
+              ),
+            ),
+            SizedBox(
+              width: 160,
+              child: TextField(
+                key: const ValueKey('shipment-class'),
+                controller: _cls,
+                enabled: can,
+                decoration: InputDecoration(labelText: l.pcClassCode, border: const OutlineInputBorder()),
+                onSubmitted: (_) => _loadStock(),
+              ),
+            ),
+            SizedBox(
+              width: 180,
+              child: InputDecorator(
+                decoration: InputDecoration(labelText: l.pcShipDate, border: const OutlineInputBorder()),
+                child: InkWell(
+                  onTap: can
+                      ? () async {
+                          final d = await pickDay(context, _day);
+                          if (d != null) setState(() => _day = d);
+                        }
+                      : null,
+                  child: Text(fmtDay(_day)),
+                ),
+              ),
+            ),
+            SizedBox(
+              width: 300,
+              child: TextField(
+                key: const ValueKey('shipment-dest'),
+                controller: _dest,
+                enabled: can,
+                decoration: InputDecoration(labelText: l.pcDestination, border: const OutlineInputBorder()),
+              ),
+            ),
+            SizedBox(
+              width: 360,
+              child: TextField(
+                controller: _note,
+                enabled: can,
+                decoration: InputDecoration(labelText: l.pcNote, border: const OutlineInputBorder()),
+              ),
+            ),
+          ]),
+        ),
+        if (can) ...[
+          const SizedBox(height: 16),
+          _StockSection(
+            stock: _stock,
+            packed: _packed,
+            pallet: _pallet,
+            query: _stockQ,
+            onAdd: _add,
+            onReload: _loadStock,
+            onQuery: () => setState(() {}),
+          ),
+        ],
+        const SizedBox(height: 16),
+        PcSection(
+          title: '${l.pcPackingList} · ${l.pcPalletCountN(_pallets.length)} · ${l.pcColQty} ${fmtQty(total)}',
+          trailing: can
+              ? OutlinedButton.icon(
+                  key: const ValueKey('pallet-add'),
+                  onPressed: () => setState(() {
+                    final no = (_pallets.map((p) => p.no).fold(0, (a, b) => a > b ? a : b)) + 1;
+                    _pallets = [..._pallets, PcPallet(no: no)];
+                    _pallet = no;
+                  }),
+                  icon: const Icon(Icons.add),
+                  label: Text(l.pcAddPallet),
+                )
+              : null,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final p in _pallets)
+              _PalletCard(
+                key: ValueKey('pallet-${p.no}'),
+                pallet: p,
+                lines: _lines.where((e) => e.pallet == p.no).toList(),
+                current: can && p.no == _pallet,
+                editable: can,
+                pallets: _pallets.map((e) => e.no).toList(),
+                onSelect: () => setState(() => _pallet = p.no),
+                onPallet: (np) => setState(() => _pallets = [for (final x in _pallets) x.no == p.no ? np : x]),
+                onRemovePallet: _pallets.length > 1 && !_lines.any((e) => e.pallet == p.no)
+                    ? () => setState(() {
+                          _pallets = _pallets.where((x) => x.no != p.no).toList();
+                          if (_pallet == p.no) _pallet = _pallets.first.no;
+                        })
+                    : null,
+                onLine: (old, nw) => setState(() {
+                  final i = _lines.indexOf(old);
+                  if (i < 0) return;
+                  if (nw == null || nw.qty <= 0) {
+                    _lines.removeAt(i);
+                    return;
+                  }
+                  // Moved onto a pallet that already holds the line: one row.
+                  final j = _lines.indexWhere((x) => x != old && x.lineId == nw.lineId && x.pallet == nw.pallet);
+                  if (j >= 0) {
+                    _lines[j] = _lines[j].copyWith(qty: _lines[j].qty + nw.qty);
+                    _lines.removeAt(i);
+                  } else {
+                    _lines[i] = nw;
+                  }
+                }),
+              ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _StockSection extends StatelessWidget {
+  const _StockSection({
+    required this.stock,
+    required this.packed,
+    required this.pallet,
+    required this.query,
+    required this.onAdd,
+    required this.onReload,
+    required this.onQuery,
+  });
+
+  final List<PcStockLine> stock;
+  final int Function(int lineId) packed;
+  final int pallet;
+  final TextEditingController query;
+  final void Function(PcStockLine, int) onAdd;
+  final VoidCallback onReload;
+  final VoidCallback onQuery;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final q = query.text.trim().toLowerCase();
+    final shown = [
+      for (final s in stock)
+        if (q.isEmpty ||
+            [s.caseNo, s.line.label, s.line.janCode, s.line.productCode, s.line.maker, s.classCode, s.supplierName]
+                .whereType<String>()
+                .any((v) => v.toLowerCase().contains(q)))
+          s,
+    ];
+    return PcSection(
+      title: l.pcStockToShip(stock.length),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          width: 200,
+          child: TextField(
+            controller: query,
+            onChanged: (_) => onQuery(),
+            decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: l.pcSearchHint),
+          ),
+        ),
+        IconButton(tooltip: l.retry, onPressed: onReload, icon: const Icon(Icons.refresh)),
+      ]),
+      padding: false,
+      child: shown.isEmpty
+          ? Padding(padding: const EdgeInsets.all(16), child: Text(l.pcNoStock))
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 360),
+              child: ListView(shrinkWrap: true, children: [
+                for (final s in shown) _StockRow(s: s, left: s.free - packed(s.line.id!), pallet: pallet, onAdd: onAdd),
+              ]),
+            ),
+    );
+  }
+}
+
+class _StockRow extends StatefulWidget {
+  const _StockRow({required this.s, required this.left, required this.pallet, required this.onAdd});
+
+  final PcStockLine s;
+  final int left;
+  final int pallet;
+  final void Function(PcStockLine, int) onAdd;
+
+  @override
+  State<_StockRow> createState() => _StockRowState();
+}
+
+class _StockRowState extends State<_StockRow> {
+  final _qty = TextEditingController();
+
+  @override
+  void dispose() {
+    _qty.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = widget.s;
+    final left = widget.left;
+    return ListTile(
+      key: ValueKey('stock-${s.line.id}'),
+      dense: true,
+      title: Text(s.line.label),
+      subtitle: Text([
+        s.caseNo,
+        if (s.classCode != null) s.classCode!,
+        if (s.line.productCode != null) s.line.productCode!,
+        if (s.line.janCode != null) s.line.janCode!,
+        if (s.supplierName != null) s.supplierName!,
+      ].join(' · ')),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(l.pcLeft(fmtQty(left))),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 72,
+          child: TextField(
+            key: ValueKey('stock-qty-${s.line.id}'),
+            controller: _qty,
+            textAlign: TextAlign.end,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(isDense: true, hintText: '$left'),
+          ),
+        ),
+        IconButton(
+          key: ValueKey('stock-add-${s.line.id}'),
+          tooltip: l.pcAddToPallet(widget.pallet),
+          onPressed: left <= 0
+              ? null
+              : () {
+                  final n = int.tryParse(_qty.text) ?? left;
+                  widget.onAdd(s, n.clamp(0, left));
+                  _qty.clear();
+                },
+          icon: const Icon(Icons.add_box_outlined),
+        ),
+      ]),
+    );
+  }
+}
+
+class _PalletCard extends StatelessWidget {
+  const _PalletCard({
+    super.key,
+    required this.pallet,
+    required this.lines,
+    required this.current,
+    required this.editable,
+    required this.pallets,
+    required this.onSelect,
+    required this.onPallet,
+    required this.onRemovePallet,
+    required this.onLine,
+  });
+
+  final PcPallet pallet;
+  final List<PcPackLine> lines;
+  final bool current;
+  final bool editable;
+  final List<int> pallets;
+  final VoidCallback onSelect;
+  final ValueChanged<PcPallet> onPallet;
+  final VoidCallback? onRemovePallet;
+  final void Function(PcPackLine old, PcPackLine? nw) onLine;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final total = lines.fold<int>(0, (a, e) => a + e.qty);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        border: Border.all(color: current ? t.colorScheme.primary : t.colorScheme.outlineVariant, width: current ? 2 : 1),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          onTap: editable ? onSelect : null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+            child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(l.pcPalletNo(pallet.no), style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              if (current) StatusPill(tone: StatusTone.info, label: l.pcPalletCurrent, dense: true),
+              Text('${l.pcColQty} ${fmtQty(total)}'),
+              if (editable) ...[
+                SizedBox(
+                  width: 140,
+                  child: TextFormField(
+                    initialValue: pallet.size ?? '',
+                    decoration: InputDecoration(isDense: true, labelText: l.pcColPalletSize),
+                    onChanged: (v) => onPallet(PcPallet(no: pallet.no, size: v.trim().isEmpty ? null : v.trim(),
+                        weightKg: pallet.weightKg, note: pallet.note)),
+                  ),
+                ),
+                SizedBox(
+                  width: 100,
+                  child: TextFormField(
+                    initialValue: pallet.weightKg?.toString() ?? '',
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(isDense: true, labelText: l.pcColWeight),
+                    onChanged: (v) => onPallet(PcPallet(no: pallet.no, size: pallet.size,
+                        weightKg: double.tryParse(v.trim()), note: pallet.note)),
+                  ),
+                ),
+                if (onRemovePallet != null)
+                  IconButton(tooltip: l.pcRemovePallet, onPressed: onRemovePallet, icon: const Icon(Icons.delete_outline)),
+              ] else ...[
+                if (pallet.size != null) Text(pallet.size!),
+                if (pallet.weightKg != null) Text('${pallet.weightKg} kg'),
+              ],
+            ]),
+          ),
+        ),
+        if (lines.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Text(editable ? l.pcPalletEmptyHint : '—', style: t.textTheme.bodySmall),
+          ),
+        for (final e in lines)
+          ListTile(
+            dense: true,
+            title: Text(e.label),
+            subtitle: Text([e.caseNo, if (e.classCode != null) e.classCode!, if (e.productCode != null) e.productCode!, if (e.janCode != null) e.janCode!]
+                .join(' · ')),
+            trailing: editable
+                ? Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (pallets.length > 1)
+                      DropdownButton<int>(
+                        value: e.pallet,
+                        underline: const SizedBox(),
+                        items: [for (final n in pallets) DropdownMenuItem(value: n, child: Text(l.pcPalletNo(n)))],
+                        onChanged: (n) => onLine(e, e.copyWith(pallet: n)),
+                      ),
+                    SizedBox(
+                      width: 72,
+                      child: TextFormField(
+                        key: ValueKey('pack-qty-${e.lineId}-${e.pallet}'),
+                        initialValue: '${e.qty}',
+                        textAlign: TextAlign.end,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: const InputDecoration(isDense: true),
+                        onFieldSubmitted: (v) => onLine(e, e.copyWith(qty: int.tryParse(v) ?? e.qty)),
+                        onChanged: (v) {
+                          final n = int.tryParse(v);
+                          if (n != null && n > 0) onLine(e, e.copyWith(qty: n));
+                        },
+                      ),
+                    ),
+                    IconButton(tooltip: l.pcRemoveRow, onPressed: () => onLine(e, null), icon: const Icon(Icons.close, size: 18)),
+                  ])
+                : Text(fmtQty(e.qty), style: const TextStyle(fontWeight: FontWeight.w600)),
+          ),
+      ]),
+    );
+  }
+}

@@ -5,7 +5,7 @@ import 'app.dart';
 import 'core/errors/error_reporter.dart';
 import 'core/router/app_router.dart' show goRouterProvider;
 import 'core/ui/local_prefs.dart' show initLocalPrefs;
-import 'features/delivery/application/delivery_providers.dart' show restDioProvider;
+import 'core/api/clients.dart' show restDioProvider;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

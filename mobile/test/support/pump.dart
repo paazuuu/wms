@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wms_mobile/features/masters/data/masters_repository.dart';
+import 'package:wms_mobile/features/procurement/data/procurement_repository.dart';
+import 'package:wms_mobile/features/procurement/presentation/pc_ui.dart';
+import 'package:wms_mobile/l10n/app_localizations.dart';
+
+import 'fake_procurement_repository.dart';
+
+/// [child] on a screen of its own, in Japanese, with every right, against
+/// [repo]; any route it goes to shows the location (so a test can see where).
+Future<void> pumpPc(WidgetTester tester, Widget child, FakeProcurementRepository repo, {Size size = const Size(1400, 1000)}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(routes: [
+    GoRoute(path: '/', builder: (_, __) => child),
+    GoRoute(path: '/:a', builder: (_, s) => Text('at ${s.uri}')),
+    GoRoute(path: '/:a/:b', builder: (_, s) => Text('at ${s.uri}')),
+  ]);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      procurementRepositoryProvider.overrideWithValue(repo),
+      pcRightsProvider.overrideWithValue(const PcRights(edit: true, receive: true, ship: true)),
+      warehousesProvider.overrideWith((ref) async => const [Named(1, '東京倉庫', code: 'TK')]),
+      suppliersProvider.overrideWith((ref) async => const [Named(5, 'テスト商事')]),
+    ],
+    child: MaterialApp.router(
+      routerConfig: router,
+      locale: const Locale('ja'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+    ),
+  ));
+  await tester.pumpAndSettle();
+}
