@@ -6,6 +6,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/pc_export.dart';
 import '../data/procurement_repository.dart';
@@ -31,7 +32,9 @@ class OrderDetailScreen extends ConsumerWidget {
     return o.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcOrderProvider(id))),
-      data: (o) => Scaffold(
+      data: (o) {
+        nameTab(ref, AppRoutes.order(id), o.orderNo);
+        return Scaffold(
         appBar: AppBar(
           leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
           title: Row(children: [
@@ -73,7 +76,8 @@ class OrderDetailScreen extends ConsumerWidget {
             ),
           ]),
         ),
-      ),
+      );
+      },
     );
   }
 }

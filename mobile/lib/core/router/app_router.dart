@@ -8,6 +8,7 @@ import '../../features/catalog/presentation/catalog_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/home/presentation/dashboard_screen.dart';
 import '../../features/procurement/presentation/case_detail_screen.dart';
+import '../../features/procurement/presentation/documents_screen.dart';
 import '../../features/procurement/presentation/order_detail_screen.dart';
 import '../../features/procurement/presentation/order_new_screen.dart';
 import '../../features/procurement/presentation/orders_screen.dart';
@@ -30,6 +31,7 @@ class AppRoutes {
   static const shipmentNew = '/shipments/new';
   static String shipment(int id) => '/shipments/$id';
   static const catalogs = '/catalogs';
+  static const documents = '/documents';
 }
 
 /// The app's router: the sign-in screens, then the shell with the
@@ -51,10 +53,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       ShellRoute(
-        builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
+        builder: (context, state, child) => AppShell(location: state.uri.toString(), child: child),
         routes: [
           GoRoute(path: AppRoutes.dashboard, builder: (_, __) => const DashboardScreen()),
-          GoRoute(path: AppRoutes.orders, builder: (_, __) => const OrdersScreen()),
+          GoRoute(
+            path: AppRoutes.orders,
+            builder: (_, s) => OrdersScreen(
+              key: ValueKey('orders-${s.uri.queryParameters['waiting'] ?? ''}'),
+              waiting: s.uri.queryParameters['waiting'],
+              q: s.uri.queryParameters['q'],
+            ),
+          ),
           GoRoute(path: AppRoutes.orderNew, builder: (_, __) => const OrderNewScreen()),
           GoRoute(
             path: '/orders/:id',
@@ -66,6 +75,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: AppRoutes.shipments, builder: (_, __) => const ShipmentsScreen()),
           GoRoute(path: AppRoutes.catalogs, builder: (_, __) => const CatalogScreen()),
+          GoRoute(path: AppRoutes.documents, builder: (_, __) => const DocumentsScreen()),
           GoRoute(path: AppRoutes.shipmentNew, builder: (_, __) => const ShipmentScreen()),
           GoRoute(
             path: '/shipments/:id',

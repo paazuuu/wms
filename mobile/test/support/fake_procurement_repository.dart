@@ -220,6 +220,21 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess(docs.length);
   }
 
+  /// What the 書類 list gives back, and what it was asked.
+  List<PcDocRow> docRows = const [];
+  final docsAsked = <(String?, String?, bool)>[];
+
+  @override
+  Future<ApiResult<List<PcDocRow>>> docsList({String? kind, String? q, bool latest = true}) async {
+    docsAsked.add((kind, q, latest));
+    return ApiSuccess([
+      for (final r in docRows)
+        if ((kind == null || r.doc.kind == kind) &&
+            (q == null || '${r.doc.fileName} ${r.orderNo} ${r.supplierName}'.toLowerCase().contains(q.toLowerCase())))
+          r
+    ]);
+  }
+
   /// What office-editor gives back (null: not set up).
   (String, Map<String, dynamic>)? office;
   final officeAsked = <int>[];

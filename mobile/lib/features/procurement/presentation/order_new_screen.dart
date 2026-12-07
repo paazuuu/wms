@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
@@ -28,7 +29,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   final _title = TextEditingController();
   final _note = TextEditingController();
   final List<Named> _suppliers = [];
-  int? _warehouseId;
+  late int? _warehouseId = ref.read(selectedWarehouseProvider);
   DateTime? _wish;
   DateTime _at = DateTime.now();
   PcPicked? _file;
@@ -136,6 +137,13 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         ],
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        PcStepChips(key: const ValueKey('order-new-steps'), steps: [
+          (l.orderStepFile, _file != null || _rows.isNotEmpty),
+          (l.orderStepCheck, _rows.isNotEmpty),
+          (l.orderStepSuppliers, _suppliers.isNotEmpty && _warehouseId != null),
+          (l.orderStepSave, false),
+        ]),
+        const SizedBox(height: 12),
         PcSection(
           title: l.pcCaseHeader,
           child: Wrap(spacing: 12, runSpacing: 12, children: [

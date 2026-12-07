@@ -1289,4 +1289,131 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get catWebHint => '从厂商网站目录读取（每月重新读取）';
+
+  @override
+  String get navGroupOrders => '订单';
+
+  @override
+  String get navOrders => '订单一览';
+
+  @override
+  String get navOrdersHelp => '每个订单从下单到出库的进度';
+
+  @override
+  String get navOrderNewHelp => '读取下单Excel并新建订单';
+
+  @override
+  String get navWaitAnswer => '等待回复';
+
+  @override
+  String get navWaitAnswerHelp => '供应商尚未回复的订单';
+
+  @override
+  String get navWaitConfirm => '等待正式下单';
+
+  @override
+  String get navWaitConfirmHelp => '已回复但尚未正式下单';
+
+  @override
+  String get navWaitPay => '等待付款';
+
+  @override
+  String get navWaitPayHelp => '已下单但尚未付款的订单';
+
+  @override
+  String get navGroupWarehouse => '仓库作业';
+
+  @override
+  String get navWaitDelivery => '等待到货';
+
+  @override
+  String get navWaitDeliveryHelp => '已下单但尚未到货';
+
+  @override
+  String get navPacking => '整理库存・装箱';
+
+  @override
+  String get navPackingHelp => '将到货商品装板并创建出库';
+
+  @override
+  String get navShipments => '出库・发票';
+
+  @override
+  String get navShipmentsHelp => '出库与国内配送发票';
+
+  @override
+  String get navGroupLibrary => '资料';
+
+  @override
+  String get navDocuments => '文件';
+
+  @override
+  String get navDocumentsHelp => '所有订单、回复、发票与装箱单';
+
+  @override
+  String get navCatalogsHelp => '网页与PDF目录';
+
+  @override
+  String get navDashboardHelp => '今日待办与35天提醒';
+
+  @override
+  String get navOrderDetail => '订单';
+
+  @override
+  String get navCaseDetail => '供应商';
+
+  @override
+  String get navShipmentDetail => '出库';
+
+  @override
+  String get navExpand => '展开菜单';
+
+  @override
+  String get navCollapse => '收起菜单';
+
+  @override
+  String get navFilter => '筛选菜单';
+
+  @override
+  String get navMenu => '菜单';
+
+  @override
+  String get navSearchHint => '按订单号、品番、JAN、供应商搜索';
+
+  @override
+  String get navAllAlerts => '查看全部提醒';
+
+  @override
+  String get navAllWarehouses => '全部仓库';
+
+  @override
+  String get docsSearchHint => '文件名、订单号、供应商、出库号';
+
+  @override
+  String get docsAllVersions => '显示旧版本';
+
+  @override
+  String get docsNone => '暂无文件';
+
+  @override
+  String docsVersions(int n) {
+    return '共$n版';
+  }
+
+  @override
+  String get orderStepFile => '下单文件';
+
+  @override
+  String get orderStepCheck => '核对内容与JAN';
+
+  @override
+  String get orderStepSuppliers => '供应商与仓库';
+
+  @override
+  String get orderStepSave => '保存';
+
+  @override
+  String stepNow(String step) {
+    return '当前: $step';
+  }
 }

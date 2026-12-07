@@ -1328,4 +1328,134 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get catWebHint =>
       'Read from the makers’ online catalogs (re-read monthly)';
+
+  @override
+  String get navGroupOrders => 'Orders';
+
+  @override
+  String get navOrders => 'All orders';
+
+  @override
+  String get navOrdersHelp =>
+      'Every order and how far it has come, from order to shipping';
+
+  @override
+  String get navOrderNewHelp => 'Read an order sheet and start an order';
+
+  @override
+  String get navWaitAnswer => 'Waiting for answers';
+
+  @override
+  String get navWaitAnswerHelp => 'Orders no supplier has answered yet';
+
+  @override
+  String get navWaitConfirm => 'Waiting to order';
+
+  @override
+  String get navWaitConfirmHelp => 'Answered, but not ordered yet';
+
+  @override
+  String get navWaitPay => 'Waiting for payment';
+
+  @override
+  String get navWaitPayHelp => 'Ordered from a supplier not paid yet';
+
+  @override
+  String get navGroupWarehouse => 'Warehouse';
+
+  @override
+  String get navWaitDelivery => 'Waiting for delivery';
+
+  @override
+  String get navWaitDeliveryHelp => 'Ordered, nothing delivered yet';
+
+  @override
+  String get navPacking => 'Packing';
+
+  @override
+  String get navPackingHelp =>
+      'Put delivered goods on pallets and make a shipment';
+
+  @override
+  String get navShipments => 'Shipments & invoices';
+
+  @override
+  String get navShipmentsHelp => 'Shipments and their invoices';
+
+  @override
+  String get navGroupLibrary => 'Library';
+
+  @override
+  String get navDocuments => 'Documents';
+
+  @override
+  String get navDocumentsHelp =>
+      'All order sheets, answers, invoices and packing lists';
+
+  @override
+  String get navCatalogsHelp => 'Web and PDF catalogs';
+
+  @override
+  String get navDashboardHelp => 'What to do today and the 35-day alerts';
+
+  @override
+  String get navOrderDetail => 'Order';
+
+  @override
+  String get navCaseDetail => 'Supplier';
+
+  @override
+  String get navShipmentDetail => 'Shipment';
+
+  @override
+  String get navExpand => 'Expand menu';
+
+  @override
+  String get navCollapse => 'Collapse menu';
+
+  @override
+  String get navFilter => 'Filter menu';
+
+  @override
+  String get navMenu => 'Menu';
+
+  @override
+  String get navSearchHint => 'Search by order no., item code, JAN, supplier';
+
+  @override
+  String get navAllAlerts => 'See all alerts';
+
+  @override
+  String get navAllWarehouses => 'All warehouses';
+
+  @override
+  String get docsSearchHint => 'File, order no., supplier, shipment no.';
+
+  @override
+  String get docsAllVersions => 'Show older versions';
+
+  @override
+  String get docsNone => 'No documents yet';
+
+  @override
+  String docsVersions(int n) {
+    return '$n versions';
+  }
+
+  @override
+  String get orderStepFile => 'Order file';
+
+  @override
+  String get orderStepCheck => 'Check lines & JAN';
+
+  @override
+  String get orderStepSuppliers => 'Suppliers & warehouse';
+
+  @override
+  String get orderStepSave => 'Save';
+
+  @override
+  String stepNow(String step) {
+    return 'Now: $step';
+  }
 }

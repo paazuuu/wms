@@ -1300,4 +1300,131 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get catWebHint => 'メーカーのサイトのカタログから読み取ったもの（毎月読み直し）';
+
+  @override
+  String get navGroupOrders => '注文';
+
+  @override
+  String get navOrders => '注文一覧';
+
+  @override
+  String get navOrdersHelp => '発注から支払・出庫まで、注文ごとの進み具合';
+
+  @override
+  String get navOrderNewHelp => '発注Excelを読み込み、注文を作る';
+
+  @override
+  String get navWaitAnswer => '回信待ち';
+
+  @override
+  String get navWaitAnswerHelp => '仕入先からの回信（Excel②）がまだの注文';
+
+  @override
+  String get navWaitConfirm => '正式発注待ち';
+
+  @override
+  String get navWaitConfirmHelp => '回信は来たが、まだ正式発注していない注文';
+
+  @override
+  String get navWaitPay => '支払待ち';
+
+  @override
+  String get navWaitPayHelp => '正式発注したが、まだ支払っていない仕入先のある注文';
+
+  @override
+  String get navGroupWarehouse => '倉庫作業';
+
+  @override
+  String get navWaitDelivery => '納品待ち';
+
+  @override
+  String get navWaitDeliveryHelp => '正式発注したが、まだ納品のない仕入先のある注文';
+
+  @override
+  String get navPacking => '在庫整理・パッキング';
+
+  @override
+  String get navPackingHelp => '納品された商品をパレットにまとめ、出庫を作る';
+
+  @override
+  String get navShipments => '出庫・インボイス';
+
+  @override
+  String get navShipmentsHelp => '出庫と国内配送のインボイス';
+
+  @override
+  String get navGroupLibrary => '資料';
+
+  @override
+  String get navDocuments => '書類';
+
+  @override
+  String get navDocumentsHelp => '注文書・回信・請求書・パッキングリストなど全ての書類';
+
+  @override
+  String get navCatalogsHelp => 'Webカタログと PDF カタログ';
+
+  @override
+  String get navDashboardHelp => '今日やること・35日アラート';
+
+  @override
+  String get navOrderDetail => '注文';
+
+  @override
+  String get navCaseDetail => '仕入先';
+
+  @override
+  String get navShipmentDetail => '出庫';
+
+  @override
+  String get navExpand => 'メニューを広げる';
+
+  @override
+  String get navCollapse => 'メニューを畳む';
+
+  @override
+  String get navFilter => 'メニューを絞り込む';
+
+  @override
+  String get navMenu => 'メニュー';
+
+  @override
+  String get navSearchHint => '注文番号・品番・JAN・仕入先で検索';
+
+  @override
+  String get navAllAlerts => 'すべてのアラートを見る';
+
+  @override
+  String get navAllWarehouses => 'すべての倉庫';
+
+  @override
+  String get docsSearchHint => 'ファイル名・注文番号・仕入先・出庫番号';
+
+  @override
+  String get docsAllVersions => '古い版も表示';
+
+  @override
+  String get docsNone => '書類はまだありません';
+
+  @override
+  String docsVersions(int n) {
+    return '全$n版';
+  }
+
+  @override
+  String get orderStepFile => '発注ファイル';
+
+  @override
+  String get orderStepCheck => '内容・JANの確認';
+
+  @override
+  String get orderStepSuppliers => '仕入先・倉庫';
+
+  @override
+  String get orderStepSave => '保存';
+
+  @override
+  String stepNow(String step) {
+    return '今: $step';
+  }
 }

@@ -7,6 +7,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
 import '../../procurement/data/pc_export.dart';
 import '../../procurement/data/procurement_repository.dart';
@@ -50,6 +51,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.id == null) _warehouseId = ref.read(selectedWarehouseProvider);
     _load();
   }
 
@@ -69,6 +71,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       r.when(
         success: (s) {
           _loaded = s;
+          nameTab(ref, AppRoutes.shipment(widget.id!), s.shipNo);
           _warehouseId = s.warehouseId;
           _day = s.shippedOn ?? DateTime.now();
           _dest.text = s.destination ?? '';

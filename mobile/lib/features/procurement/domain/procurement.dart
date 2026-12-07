@@ -823,3 +823,28 @@ class PcDoc extends Equatable {
   @override
   List<Object?> get props => [id, kind, version, fileName, path, at, title, by, orderId, caseId, shipmentId];
 }
+
+/// A document in the 書類 list, with what it belongs to by name and how many
+/// versions it has.
+class PcDocRow extends Equatable {
+  const PcDocRow(this.doc, {this.orderNo, this.caseNo, this.supplierName, this.shipNo, this.versions = 1});
+
+  final PcDoc doc;
+  final String? orderNo;
+  final String? caseNo;
+  final String? supplierName;
+  final String? shipNo;
+  final int versions;
+
+  factory PcDocRow.fromJson(Map<String, dynamic> j) => PcDocRow(
+        PcDoc.fromJson(j),
+        orderNo: _s(j['order_no']),
+        caseNo: _s(j['case_no']),
+        supplierName: _s(j['supplier_name']),
+        shipNo: _s(j['ship_no']),
+        versions: _i(j['versions']) ?? 1,
+      );
+
+  @override
+  List<Object?> get props => [doc, orderNo, caseNo, supplierName, shipNo, versions];
+}

@@ -851,5 +851,60 @@
       }
     }
   },
-  "catWebHint": "メーカーのサイトのカタログから読み取ったもの（毎月読み直し）"
+  "catWebHint": "メーカーのサイトのカタログから読み取ったもの（毎月読み直し）",
+  "navGroupOrders": "注文",
+  "navOrders": "注文一覧",
+  "navOrdersHelp": "発注から支払・出庫まで、注文ごとの進み具合",
+  "navOrderNewHelp": "発注Excelを読み込み、注文を作る",
+  "navWaitAnswer": "回信待ち",
+  "navWaitAnswerHelp": "仕入先からの回信（Excel②）がまだの注文",
+  "navWaitConfirm": "正式発注待ち",
+  "navWaitConfirmHelp": "回信は来たが、まだ正式発注していない注文",
+  "navWaitPay": "支払待ち",
+  "navWaitPayHelp": "正式発注したが、まだ支払っていない仕入先のある注文",
+  "navGroupWarehouse": "倉庫作業",
+  "navWaitDelivery": "納品待ち",
+  "navWaitDeliveryHelp": "正式発注したが、まだ納品のない仕入先のある注文",
+  "navPacking": "在庫整理・パッキング",
+  "navPackingHelp": "納品された商品をパレットにまとめ、出庫を作る",
+  "navShipments": "出庫・インボイス",
+  "navShipmentsHelp": "出庫と国内配送のインボイス",
+  "navGroupLibrary": "資料",
+  "navDocuments": "書類",
+  "navDocumentsHelp": "注文書・回信・請求書・パッキングリストなど全ての書類",
+  "navCatalogsHelp": "Webカタログと PDF カタログ",
+  "navDashboardHelp": "今日やること・35日アラート",
+  "navOrderDetail": "注文",
+  "navCaseDetail": "仕入先",
+  "navShipmentDetail": "出庫",
+  "navExpand": "メニューを広げる",
+  "navCollapse": "メニューを畳む",
+  "navFilter": "メニューを絞り込む",
+  "navMenu": "メニュー",
+  "navSearchHint": "注文番号・品番・JAN・仕入先で検索",
+  "navAllAlerts": "すべてのアラートを見る",
+  "navAllWarehouses": "すべての倉庫",
+  "docsSearchHint": "ファイル名・注文番号・仕入先・出庫番号",
+  "docsAllVersions": "古い版も表示",
+  "docsNone": "書類はまだありません",
+  "docsVersions": "全{n}版",
+  "@docsVersions": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "orderStepFile": "発注ファイル",
+  "orderStepCheck": "内容・JANの確認",
+  "orderStepSuppliers": "仕入先・倉庫",
+  "orderStepSave": "保存",
+  "stepNow": "今: {step}",
+  "@stepNow": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  }
 }

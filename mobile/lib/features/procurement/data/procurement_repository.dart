@@ -142,6 +142,10 @@ abstract class ProcurementRepository {
   /// The ONLYOFFICE editor's signed settings for a document: (server, config).
   Future<ApiResult<(String, Map<String, dynamic>)>> officeConfig(int docId, {String lang = 'ja'});
 
+  /// The documents: of one kind or all, narrowed by a word, only the newest
+  /// version of each or every one.
+  Future<ApiResult<List<PcDocRow>>> docsList({String? kind, String? q, bool latest = true});
+
   /// A document kept (uploaded, then recorded with its next version).
   Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title});
 
@@ -260,6 +264,10 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       return mapDioError(e);
     }
   }
+
+  @override
+  Future<ApiResult<List<PcDocRow>>> docsList({String? kind, String? q, bool latest = true}) => _rpc(
+      'pc_docs_list', {'p': {'kind': kind, 'q': q, 'latest': latest}}, (d) => [for (final e in _list(d)) PcDocRow.fromJson(e)]);
 
   @override
   Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
@@ -520,6 +528,10 @@ final pcShipmentsProvider =
 
 final pcOrdersProvider = FutureProvider.autoDispose.family<List<PcOrderRow>, PcFilter>(
     (ref, f) async => _or(await ref.watch(procurementRepositoryProvider).orders(f)));
+
+/// The 書類 list: (kind, word, newest only).
+final pcDocsProvider = FutureProvider.autoDispose.family<List<PcDocRow>, (String?, String?, bool)>(
+    (ref, k) async => _or(await ref.watch(procurementRepositoryProvider).docsList(kind: k.$1, q: k.$2, latest: k.$3)));
 
 final pcOrderProvider =
     FutureProvider.autoDispose.family<PcOrder, int>((ref, id) async => _or(await ref.watch(procurementRepositoryProvider).order(id)));

@@ -6,6 +6,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/pc_export.dart';
 import '../data/procurement_repository.dart';
@@ -32,7 +33,9 @@ class CaseDetailScreen extends ConsumerWidget {
     return c.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcCaseProvider(id))),
-      data: (c) => Scaffold(
+      data: (c) {
+        nameTab(ref, AppRoutes.caseDetail(id), [c.caseNo, if (c.supplierName != null) c.supplierName!].join(' '));
+        return Scaffold(
         appBar: AppBar(
           leading: IconButton(
               icon: const Icon(Icons.arrow_back),
@@ -63,7 +66,8 @@ class CaseDetailScreen extends ConsumerWidget {
             PcSection(title: l.pcTimeline, child: _Timeline(c)),
           ]),
         ),
-      ),
+      );
+      },
     );
   }
 }

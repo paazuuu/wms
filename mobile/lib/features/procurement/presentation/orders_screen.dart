@@ -6,24 +6,42 @@ import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/application/shell_state.dart';
+import '../../home/domain/nav.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
 import 'pc_ui.dart';
 
 /// The 注文: each with its suppliers and how far it has come (発注 → … →
 /// インボイス), filtered by open/closed, 識別コード, the days goods came in
-/// and a word (注文番号, 仕入先, JAN, 品番, 品名).
+/// and a word (注文番号, 仕入先, JAN, 品番, 品名). [waiting] narrows it to the
+/// orders waiting at one step (answer, confirm, pay, delivery); the warehouse
+/// picked at the top narrows it to that warehouse.
 class OrdersScreen extends ConsumerStatefulWidget {
-  const OrdersScreen({super.key});
+  const OrdersScreen({super.key, this.waiting, this.q});
+
+  final String? waiting;
+  final String? q;
 
   @override
   ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
 }
 
 class _OrdersScreenState extends ConsumerState<OrdersScreen> {
-  PcFilter _f = const PcFilter();
-  final _q = TextEditingController();
+  late PcFilter _f = PcFilter(q: _blank(widget.q));
+  late final _q = TextEditingController(text: widget.q ?? '');
   final _cls = TextEditingController();
+
+  static String? _blank(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
+
+  @override
+  void didUpdateWidget(OrdersScreen old) {
+    super.didUpdateWidget(old);
+    if (old.q != widget.q) {
+      _q.text = widget.q ?? '';
+      _apply();
+    }
+  }
 
   @override
   void dispose() {
@@ -45,7 +63,12 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final list = ref.watch(pcOrdersProvider(_f));
+    final warehouse = ref.watch(selectedWarehouseProvider);
+    final list = ref.watch(pcOrdersProvider(_f)).whenData((all) => [
+          for (final o in all)
+            if ((warehouse == null || o.warehouseId == warehouse) && (widget.waiting == null || o.waitingAt(widget.waiting!))) o
+        ]);
+    final entry = widget.waiting == null ? null : navFor('/orders?waiting=${widget.waiting}').$2;
     final rights = ref.watch(pcRightsProvider);
     final statuses = <(String?, String)>[('open', l.pcFilterOpen), ('closed', l.pcStatusClosed), (null, l.pcFilterAll)];
     return Scaffold(
@@ -60,7 +83,12 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(l.pcNavCases, style: Theme.of(context).textTheme.headlineSmall),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(entry?.label(l) ?? l.pcNavCases, style: Theme.of(context).textTheme.headlineSmall),
+            if (entry?.help != null)
+              Text(entry!.help!(l),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ]),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

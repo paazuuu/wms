@@ -237,11 +237,13 @@ class PcOrderRow extends Equatable {
     this.lastAt,
     this.days,
     this.reached = const {},
+    this.warehouseId,
   });
 
   final int id;
   final String orderNo;
   final String? classCode;
+  final int? warehouseId;
   final String? warehouseName;
   final DateTime? wishDate;
   final String? title;
@@ -299,12 +301,28 @@ class PcOrderRow extends Equatable {
       lastAt: _at(j['last_at']),
       days: _i(j['days']),
       reached: {for (final e in _keys.entries) if (r[e.key] == true) e.value},
+      warehouseId: _i(j['warehouse_id']),
     );
   }
 
   @override
   List<Object?> get props => [id, orderNo, classCode, warehouseName, wishDate, title, closed, suppliers, lineCount, wished,
-        confirmed, delivered, shipped, deliveredOn, lastAt, days, reached];
+        confirmed, delivered, shipped, deliveredOn, lastAt, days, reached, warehouseId];
+
+  /// Waiting at [step]: answer (no supplier has answered), confirm (answered,
+  /// not ordered yet), pay (ordered from a supplier not yet paid), delivery
+  /// (ordered from a supplier nothing has come from yet).
+  bool waitingAt(String step) {
+    if (closed) return false;
+    final ordered = suppliers.where((s) => s.$3 == PcStatus.confirmed || s.$3 == PcStatus.delivered);
+    return switch (step) {
+      'answer' => !reached.contains(PcStage.answer),
+      'confirm' => reached.contains(PcStage.answer) && !reached.contains(PcStage.confirm),
+      'pay' => ordered.any((s) => !s.$5),
+      'delivery' => suppliers.any((s) => s.$3 == PcStatus.confirmed),
+      _ => true,
+    };
+  }
 }
 
 DateTime? _min(Iterable<DateTime> xs) => xs.isEmpty ? null : xs.reduce((a, b) => a.isBefore(b) ? a : b);

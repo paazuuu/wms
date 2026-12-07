@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/app_localizations.dart';
+
+/// What a menu entry needs the person to be allowed: nothing more than seeing
+/// orders, managing them, or shipping.
+enum NavRight { view, edit, ship }
+
+/// One place in the menu.
+class NavEntry {
+  const NavEntry(this.id, this.path, this.icon, this.label, {this.help, this.right = NavRight.view, this.waiting});
+
+  final String id;
+
+  /// Where it goes (with its query, for the "waiting" views of orders).
+  final String path;
+  final IconData icon;
+  final String Function(AppLocalizations) label;
+  final String Function(AppLocalizations)? help;
+  final NavRight right;
+
+  /// For a view of the orders waiting at one step: which.
+  final String? waiting;
+}
+
+/// A heading of the menu and its entries, in the order the work goes.
+class NavGroup {
+  const NavGroup(this.id, this.title, this.entries);
+
+  final String id;
+  final String Function(AppLocalizations) title;
+  final List<NavEntry> entries;
+}
+
+/// The menu: 注文（発注 → 回信 → 正式発注 → 請求・支払）, 倉庫作業（納品 →
+/// 在庫整理・パッキング → 出庫・インボイス）, 資料（書類・カタログ）.
+final List<NavGroup> navGroups = [
+  NavGroup('orders', (l) => l.navGroupOrders, [
+    NavEntry('orders', '/orders', Icons.request_quote_outlined, (l) => l.navOrders, help: (l) => l.navOrdersHelp),
+    NavEntry('order_new', '/orders/new', Icons.note_add_outlined, (l) => l.pcNewInquiry,
+        help: (l) => l.navOrderNewHelp, right: NavRight.edit),
+    NavEntry('wait_answer', '/orders?waiting=answer', Icons.mark_email_unread_outlined, (l) => l.navWaitAnswer,
+        help: (l) => l.navWaitAnswerHelp, waiting: 'answer'),
+    NavEntry('wait_confirm', '/orders?waiting=confirm', Icons.rule_outlined, (l) => l.navWaitConfirm,
+        help: (l) => l.navWaitConfirmHelp, waiting: 'confirm'),
+    NavEntry('wait_pay', '/orders?waiting=pay', Icons.receipt_long_outlined, (l) => l.navWaitPay,
+        help: (l) => l.navWaitPayHelp, waiting: 'pay'),
+  ]),
+  NavGroup('warehouse', (l) => l.navGroupWarehouse, [
+    NavEntry('wait_delivery', '/orders?waiting=delivery', Icons.inventory_2_outlined, (l) => l.navWaitDelivery,
+        help: (l) => l.navWaitDeliveryHelp, waiting: 'delivery'),
+    NavEntry('packing', '/shipments/new', Icons.pallet, (l) => l.navPacking, help: (l) => l.navPackingHelp, right: NavRight.ship),
+    NavEntry('shipments', '/shipments', Icons.local_shipping_outlined, (l) => l.navShipments, help: (l) => l.navShipmentsHelp),
+  ]),
+  NavGroup('library', (l) => l.navGroupLibrary, [
+    NavEntry('documents', '/documents', Icons.folder_copy_outlined, (l) => l.navDocuments, help: (l) => l.navDocumentsHelp),
+    NavEntry('catalogs', '/catalogs', Icons.menu_book_outlined, (l) => l.catNav, help: (l) => l.navCatalogsHelp),
+  ]),
+];
+
+/// The menu entry [location] (path and query) belongs to, and its group;
+/// (null, null) for the dashboard. A detail screen belongs to its list.
+(NavGroup?, NavEntry?) navFor(String location) {
+  final uri = Uri.parse(location);
+  NavEntry? hit;
+  for (final g in navGroups) {
+    for (final e in g.entries) {
+      if (e.path == location || (e.waiting != null && uri.path == '/orders' && uri.queryParameters['waiting'] == e.waiting)) {
+        return (g, e);
+      }
+    }
+  }
+  final p = uri.path;
+  String? id;
+  if (p == '/orders/new') {
+    id = 'order_new';
+  } else if (p.startsWith('/orders') || p.startsWith('/cases')) {
+    id = 'orders';
+  } else if (p == '/shipments/new') {
+    id = 'packing';
+  } else if (p.startsWith('/shipments')) {
+    id = 'shipments';
+  } else if (p.startsWith('/documents')) {
+    id = 'documents';
+  } else if (p.startsWith('/catalogs')) {
+    id = 'catalogs';
+  }
+  if (id == null) return (null, null);
+  for (final g in navGroups) {
+    for (final e in g.entries) {
+      if (e.id == id) hit = e;
+    }
+    if (hit != null) return (g, hit);
+  }
+  return (null, null);
+}
+
+/// Whether [location] is a detail screen (one order, one case, one
+/// shipment), shown under its list in the trail.
+bool isDetailLocation(String location) =>
+    RegExp(r'^/(orders|cases|shipments)/\d+').hasMatch(Uri.parse(location).path);

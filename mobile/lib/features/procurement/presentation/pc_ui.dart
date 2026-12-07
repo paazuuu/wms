@@ -566,3 +566,41 @@ class PcDocTile extends ConsumerWidget {
     );
   }
 }
+
+/// The steps of a piece of work as chips — done ones ticked, the first not
+/// done marked as where one is now (今: …).
+class PcStepChips extends StatelessWidget {
+  const PcStepChips({super.key, required this.steps});
+
+  final List<(String, bool)> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = Theme.of(context).colorScheme;
+    final now = steps.indexWhere((e) => !e.$2);
+    return Wrap(spacing: 4, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      if (now >= 0)
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Text(l.stepNow(steps[now].$1),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(color: s.primary, fontWeight: FontWeight.w700)),
+        ),
+      for (final (i, (label, done)) in steps.indexed) ...[
+        if (i > 0) Icon(Icons.chevron_right, size: 18, color: s.onSurfaceVariant),
+        Chip(
+          visualDensity: VisualDensity.compact,
+          avatar: CircleAvatar(
+            radius: 10,
+            backgroundColor: done ? s.primary : (i == now ? s.primaryContainer : s.surfaceContainerHighest),
+            child: done
+                ? Icon(Icons.check, size: 13, color: s.onPrimary)
+                : Text('${i + 1}', style: TextStyle(fontSize: 11, color: i == now ? s.onPrimaryContainer : s.onSurfaceVariant)),
+          ),
+          label: Text(label, style: TextStyle(fontWeight: i == now ? FontWeight.w700 : FontWeight.w500)),
+          side: BorderSide(color: i == now ? s.primary : s.outlineVariant),
+        ),
+      ],
+    ]);
+  }
+}

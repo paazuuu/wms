@@ -6,6 +6,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/application/shell_state.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_ui.dart';
@@ -29,7 +30,9 @@ class ShipmentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final list = ref.watch(pcShipmentsProvider);
+    final warehouse = ref.watch(selectedWarehouseProvider);
+    final list = ref.watch(pcShipmentsProvider)
+        .whenData((all) => [for (final s in all) if (warehouse == null || s.warehouseId == warehouse) s]);
     final rights = ref.watch(pcRightsProvider);
     return Scaffold(
       floatingActionButton: rights.ship

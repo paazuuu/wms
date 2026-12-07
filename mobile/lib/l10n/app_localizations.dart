@@ -2421,6 +2421,252 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'メーカーのサイトのカタログから読み取ったもの（毎月読み直し）'**
   String get catWebHint;
+
+  /// No description provided for @navGroupOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get navGroupOrders;
+
+  /// No description provided for @navOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文一覧'**
+  String get navOrders;
+
+  /// No description provided for @navOrdersHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注から支払・出庫まで、注文ごとの進み具合'**
+  String get navOrdersHelp;
+
+  /// No description provided for @navOrderNewHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注Excelを読み込み、注文を作る'**
+  String get navOrderNewHelp;
+
+  /// No description provided for @navWaitAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信待ち'**
+  String get navWaitAnswer;
+
+  /// No description provided for @navWaitAnswerHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先からの回信（Excel②）がまだの注文'**
+  String get navWaitAnswerHelp;
+
+  /// No description provided for @navWaitConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注待ち'**
+  String get navWaitConfirm;
+
+  /// No description provided for @navWaitConfirmHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信は来たが、まだ正式発注していない注文'**
+  String get navWaitConfirmHelp;
+
+  /// No description provided for @navWaitPay.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払待ち'**
+  String get navWaitPay;
+
+  /// No description provided for @navWaitPayHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注したが、まだ支払っていない仕入先のある注文'**
+  String get navWaitPayHelp;
+
+  /// No description provided for @navGroupWarehouse.
+  ///
+  /// In ja, this message translates to:
+  /// **'倉庫作業'**
+  String get navGroupWarehouse;
+
+  /// No description provided for @navWaitDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品待ち'**
+  String get navWaitDelivery;
+
+  /// No description provided for @navWaitDeliveryHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注したが、まだ納品のない仕入先のある注文'**
+  String get navWaitDeliveryHelp;
+
+  /// No description provided for @navPacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫整理・パッキング'**
+  String get navPacking;
+
+  /// No description provided for @navPackingHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品された商品をパレットにまとめ、出庫を作る'**
+  String get navPackingHelp;
+
+  /// No description provided for @navShipments.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫・インボイス'**
+  String get navShipments;
+
+  /// No description provided for @navShipmentsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫と国内配送のインボイス'**
+  String get navShipmentsHelp;
+
+  /// No description provided for @navGroupLibrary.
+  ///
+  /// In ja, this message translates to:
+  /// **'資料'**
+  String get navGroupLibrary;
+
+  /// No description provided for @navDocuments.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類'**
+  String get navDocuments;
+
+  /// No description provided for @navDocumentsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文書・回信・請求書・パッキングリストなど全ての書類'**
+  String get navDocumentsHelp;
+
+  /// No description provided for @navCatalogsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webカタログと PDF カタログ'**
+  String get navCatalogsHelp;
+
+  /// No description provided for @navDashboardHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日やること・35日アラート'**
+  String get navDashboardHelp;
+
+  /// No description provided for @navOrderDetail.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get navOrderDetail;
+
+  /// No description provided for @navCaseDetail.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get navCaseDetail;
+
+  /// No description provided for @navShipmentDetail.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫'**
+  String get navShipmentDetail;
+
+  /// No description provided for @navExpand.
+  ///
+  /// In ja, this message translates to:
+  /// **'メニューを広げる'**
+  String get navExpand;
+
+  /// No description provided for @navCollapse.
+  ///
+  /// In ja, this message translates to:
+  /// **'メニューを畳む'**
+  String get navCollapse;
+
+  /// No description provided for @navFilter.
+  ///
+  /// In ja, this message translates to:
+  /// **'メニューを絞り込む'**
+  String get navFilter;
+
+  /// No description provided for @navMenu.
+  ///
+  /// In ja, this message translates to:
+  /// **'メニュー'**
+  String get navMenu;
+
+  /// No description provided for @navSearchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文番号・品番・JAN・仕入先で検索'**
+  String get navSearchHint;
+
+  /// No description provided for @navAllAlerts.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのアラートを見る'**
+  String get navAllAlerts;
+
+  /// No description provided for @navAllWarehouses.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての倉庫'**
+  String get navAllWarehouses;
+
+  /// No description provided for @docsSearchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名・注文番号・仕入先・出庫番号'**
+  String get docsSearchHint;
+
+  /// No description provided for @docsAllVersions.
+  ///
+  /// In ja, this message translates to:
+  /// **'古い版も表示'**
+  String get docsAllVersions;
+
+  /// No description provided for @docsNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類はまだありません'**
+  String get docsNone;
+
+  /// No description provided for @docsVersions.
+  ///
+  /// In ja, this message translates to:
+  /// **'全{n}版'**
+  String docsVersions(int n);
+
+  /// No description provided for @orderStepFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注ファイル'**
+  String get orderStepFile;
+
+  /// No description provided for @orderStepCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'内容・JANの確認'**
+  String get orderStepCheck;
+
+  /// No description provided for @orderStepSuppliers.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先・倉庫'**
+  String get orderStepSuppliers;
+
+  /// No description provided for @orderStepSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get orderStepSave;
+
+  /// No description provided for @stepNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'今: {step}'**
+  String stepNow(String step);
 }
 
 class _AppLocalizationsDelegate
