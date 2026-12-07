@@ -30,6 +30,15 @@ class PcEditRow {
   /// Something to look at before saving (a JAN that is not the 品番's).
   String? warning;
 
+  /// What was found for its 品番 (0238): the JAN and where from, or why none.
+  PcFoundJan? found;
+
+  /// The JAN shown for it: typed (a new row) or the case's.
+  String? get janNow => fixed ? base.janCode : _t(jan);
+
+  /// The JAN it has and the one its 品番 has differ.
+  bool get janMismatch => found?.jan != null && janNow != null && janNow != found!.jan;
+
   bool get fixed => base.id != null;
 
   int? get count => int.tryParse(qty.text.replaceAll(RegExp(r'[,，\s]'), ''));
@@ -48,6 +57,9 @@ class PcEditRow {
       productCode: fixed ? base.productCode : _t(code),
       name: fixed ? base.name : _t(name),
       nameEn: base.nameEn ?? read?.nameEn,
+      janFound: found?.jan,
+      janFoundSource: found?.jan == null ? null : found?.source,
+      janFoundUrl: found?.jan == null ? null : found?.url,
       classCode: fixed ? base.classCode : _t(cls)?.toUpperCase(),
       wished: base.wished,
       available: base.available,
@@ -61,7 +73,7 @@ class PcEditRow {
     if (kind != PcStepKind.answer || available == null) return l;
     return PcLine(
       id: l.id, lineNo: l.lineNo, janCode: l.janCode, maker: l.maker, productCode: l.productCode, name: l.name,
-      nameEn: l.nameEn, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
+      nameEn: l.nameEn, janFound: l.janFound, janFoundSource: l.janFoundSource, janFoundUrl: l.janFoundUrl, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
       reply: l.reply, confirmed: l.confirmed, delivered: l.delivered, unitPrice: l.unitPrice, note: l.note,
     );
   }
@@ -123,9 +135,10 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
           style: t.textTheme.bodyMedium,
           decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8)),
         );
+    const wFound = 190.0;
     const wNo = 40.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wName = 240.0, wCls = 90.0, wRef = 76.0,
         wAvail = 110.0, wQty = 96.0, wGap = 64.0, wDel = 44.0;
-    final width = wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
+    final width = wFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
         (widget.kind == PcStepKind.inquiry ? 0 : wGap) + wDel;
     final gapRef = switch (widget.kind) {
       PcStepKind.answer || PcStepKind.reply || PcStepKind.confirm => (PcLine x) => x.wished,
@@ -146,6 +159,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
               child: Row(children: [
                 cell(wNo, Text(l.pcColNo, style: head)),
                 cell(wJan, Text(l.pcColJan, style: head)),
+                cell(wFound, Text(l.pcColJanFound, style: head)),
                 cell(wMaker, Text(l.pcColMaker, style: head)),
                 cell(wCode, Text(l.pcColProductCode, style: head)),
                 cell(wName, Text(l.pcColName, style: head)),
@@ -182,6 +196,11 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                             Expanded(child: field(r.jan, enabled: !r.fixed)),
                           ]),
                   ),
+                  cell(wFound, PcFoundJanCell(r, onTake: r.fixed ? null : () {
+                    setState(() => r.jan.text = r.found!.jan!);
+                    r.warning = null;
+                    widget.onChanged();
+                  }, key: ValueKey('found-$i'))),
                   cell(wMaker, field(r.maker, enabled: !r.fixed)),
                   cell(wCode, field(r.code, enabled: !r.fixed)),
                   cell(wName, r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name)),
@@ -237,6 +256,50 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// The JAN found for a row's 品番, beside the JAN it has: the same (a tick),
+/// different (red, with a button to take it), or none found (and why).
+class PcFoundJanCell extends StatelessWidget {
+  const PcFoundJanCell(this.row, {super.key, this.onTake});
+
+  final PcEditRow row;
+  final VoidCallback? onTake;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final f = row.found;
+    if (f == null) return Text('', style: t.textTheme.bodySmall);
+    if (f.jan == null) {
+      return Text(pcMissLabel(l, f.miss), style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant));
+    }
+    final bad = row.janMismatch;
+    final same = !bad && row.janNow != null;
+    return Tooltip(
+      message: [pcJanSourceLabel(l, f.source), if (f.note != null) f.note!, if (f.url != null) f.url!].join('\n'),
+      child: Row(children: [
+        Icon(bad ? Icons.error : (same ? Icons.check_circle : Icons.search), size: 16,
+            color: bad ? t.colorScheme.error : (same ? t.colorScheme.primary : t.colorScheme.onSurfaceVariant)),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(f.jan!, style: t.textTheme.bodyMedium?.copyWith(
+                color: bad ? t.colorScheme.error : null, fontWeight: bad ? FontWeight.w700 : null)),
+            Text(pcJanSourceLabel(l, f.source), style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+          ]),
+        ),
+        if (onTake != null && (bad || row.janNow == null))
+          IconButton(
+            tooltip: l.pcTakeFoundJan,
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.keyboard_double_arrow_left, size: 18),
+            onPressed: onTake,
+          ),
+      ]),
     );
   }
 }

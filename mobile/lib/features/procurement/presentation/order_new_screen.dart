@@ -67,7 +67,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
       }
     });
     final l = AppLocalizations.of(context);
-    final warned = await pcCheckReadRows(ref.read(procurementRepositoryProvider), _rows, l);
+    final warned = await pcFindJansWithProgress(context, ref.read(procurementRepositoryProvider), _rows);
     if (!mounted) return;
     setState(() {});
     pcToast(

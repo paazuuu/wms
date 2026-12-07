@@ -12,6 +12,7 @@ import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'pc_ui.dart';
 import 'invoice_screen.dart';
+import 'lines_editor.dart';
 import 'pc_timeline.dart';
 import 'step_screen.dart';
 
@@ -93,6 +94,7 @@ class _Actions extends ConsumerWidget {
         PopupMenuItem(value: 'compare', child: ListTile(leading: const Icon(Icons.table_view), title: Text(l.pcExportComparison))),
         if (rights.edit) ...[
           PopupMenuItem(value: 'english', child: ListTile(leading: const Icon(Icons.translate), title: Text(l.pcFillEnglish))),
+          PopupMenuItem(value: 'jans', child: ListTile(leading: const Icon(Icons.qr_code_2), title: Text(l.pcCheckJans))),
           PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.pcEditHeader))),
           PopupMenuItem(value: 'reorder', child: ListTile(leading: const Icon(Icons.replay), title: Text(l.pcReorder))),
           PopupMenuItem(
@@ -120,6 +122,19 @@ class _Actions extends ConsumerWidget {
               _refresh(ref, c.id);
               if (context.mounted) pcToast(context, l.pcEnglishFilled(n));
             }
+          case 'jans':
+            // Each line's 品番 looked up again; what was found kept on the lines.
+            final rows = [for (final x in c.lines) PcEditRow(x, read: x)];
+            final bad = await pcFindJansWithProgress(context, repo, rows);
+            final found = [for (final r in rows) if (r.found?.jan != null) r.toLine(PcStepKind.note)];
+            for (final r in rows) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => r.dispose());
+            }
+            if (found.isNotEmpty && context.mounted) {
+              await pcRun(context, repo.recordStep(c.id, PcStepKind.note, found, note: l.pcCheckedJansNote(found.length, bad)));
+            }
+            _refresh(ref, c.id);
+            if (context.mounted) pcToast(context, l.pcCheckedJansNote(found.length, bad));
           case 'edit':
             final ok = await showDialog<bool>(context: context, builder: (_) => _EditHeaderDialog(c));
             if (ok == true) _refresh(ref, c.id);
@@ -275,6 +290,45 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
     DataCell b(String s) => DataCell(Text(s, style: bold));
     const blank = DataCell(SizedBox());
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (c.lines.any((x) => x.janMismatch))
+        Container(
+          key: const ValueKey('jan-mismatch-banner'),
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: t.colorScheme.errorContainer, borderRadius: BorderRadius.circular(8)),
+          child: Row(children: [
+            Icon(Icons.error_outline, color: t.colorScheme.onErrorContainer),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(l.pcJanMismatchBanner(c.lines.where((x) => x.janMismatch).length),
+                  style: TextStyle(color: t.colorScheme.onErrorContainer)),
+            ),
+            if (canCorrect)
+              TextButton(
+                key: const ValueKey('take-all-found'),
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => AlertDialog(
+                      content: Text(l.pcTakeAllFoundConfirm(c.lines.where((x) => x.janMismatch).length)),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.pcCancel)),
+                        FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l.pcTakeAllFound)),
+                      ],
+                    ),
+                  );
+                  if (ok != true || !context.mounted) return;
+                  final repo = ref.read(procurementRepositoryProvider);
+                  for (final x in c.lines.where((x) => x.janMismatch && x.id != null)) {
+                    await pcRun(context, repo.takeFoundJan(x.id!));
+                    if (!context.mounted) return;
+                  }
+                  _refresh(ref, c.id);
+                },
+                child: Text(l.pcTakeAllFound),
+              ),
+          ]),
+        ),
       if (canCorrect)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -296,6 +350,7 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
             columns: [
               col(l.pcColNo),
               col(l.pcColJan, n: false),
+              col(l.pcColJanFound, n: false),
               col(l.pcColMaker, n: false),
               col(l.pcColProductCode, n: false),
               col(l.pcColName, n: false),
@@ -318,9 +373,11 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
                 DataRow(
                   key: ValueKey('line-${x.id}'),
                   onSelectChanged: canCorrect ? (_) => _correct(x) : null,
-                  color: x.addedAtStep != null && x.addedAtStep != 'inquiry'
-                      ? WidgetStatePropertyAll(t.colorScheme.tertiaryContainer.withValues(alpha: 0.3))
-                      : null,
+                  color: x.janMismatch
+                      ? WidgetStatePropertyAll(t.colorScheme.errorContainer.withValues(alpha: 0.4))
+                      : (x.addedAtStep != null && x.addedAtStep != 'inquiry'
+                          ? WidgetStatePropertyAll(t.colorScheme.tertiaryContainer.withValues(alpha: 0.3))
+                          : null),
                   cells: [
                     DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
                       Text('${x.lineNo}'),
@@ -330,7 +387,9 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
                           child: Tooltip(message: l.pcCorrected, child: Icon(Icons.edit_note, size: 16, color: t.colorScheme.primary)),
                         ),
                     ])),
-                    DataCell(Text(x.janCode ?? '')),
+                    DataCell(Text(x.janCode ?? '',
+                        style: x.janMismatch ? TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w700) : null)),
+                    DataCell(PcFoundJanText(x)),
                     DataCell(Text(x.maker ?? '')),
                     DataCell(Text(x.productCode ?? '')),
                     DataCell(ConstrainedBox(
@@ -357,6 +416,7 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
                   ],
                 ),
               DataRow(cells: [
+                blank,
                 blank,
                 blank,
                 blank,
@@ -461,6 +521,23 @@ class _LineCorrectionDialogState extends ConsumerState<LineCorrectionDialog> {
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l.pcCorrectHint, style: Theme.of(context).textTheme.bodySmall),
+            if (x.janFound != null) ...[
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text('${l.pcColJanFound}: ${x.janFound}  (${pcJanSourceLabel(l, x.janFoundSource)})',
+                    style: TextStyle(color: x.janMismatch ? Theme.of(context).colorScheme.error : null)),
+                if (x.janFound != _f['jan']!.text.trim())
+                  OutlinedButton.icon(
+                    key: const ValueKey('fix-take-found'),
+                    onPressed: () => setState(() {
+                      _f['jan']!.text = x.janFound!;
+                      if (_f['why']!.text.trim().isEmpty) _f['why']!.text = l.pcTookFoundJanNote;
+                    }),
+                    icon: const Icon(Icons.keyboard_double_arrow_left, size: 18),
+                    label: Text(l.pcTakeFoundJan),
+                  ),
+              ]),
+            ],
             const SizedBox(height: 12),
             Wrap(spacing: 10, runSpacing: 10, children: [
               f('jan', l.pcColJan, w: 180),

@@ -901,11 +901,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String pcJanDiffersMaster(String a, String b) {
-    return '该货号在商品主数据中的JAN为 $b（文件为 $a），可能是厂商错误';
-  }
-
-  @override
   String pcJanWarnings(int n) {
     return '请确认 $n 处JAN不一致（红色行）';
   }
@@ -1072,4 +1067,80 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcShipmentOrdersDocs => '订单和文件';
+
+  @override
+  String get pcColJanFound => 'JAN（按货号）';
+
+  @override
+  String get pcTakeFoundJan => '改为此JAN';
+
+  @override
+  String get pcTookFoundJanNote => '改为按货号找到的JAN';
+
+  @override
+  String get pcJanSrcLibrary => '商品主数据';
+
+  @override
+  String get pcJanSrcSupplier => '供应商编码';
+
+  @override
+  String get pcJanSrcHistory => '以往确认';
+
+  @override
+  String get pcJanSrcCatalog => '厂商目录';
+
+  @override
+  String get pcJanSrcWeb => 'AI网络搜索';
+
+  @override
+  String get pcJanMissNotFound => '未找到';
+
+  @override
+  String get pcJanMissRecent => '近期查找未找到';
+
+  @override
+  String get pcJanMissNoCode => '无货号';
+
+  @override
+  String get pcJanMissError => '无法搜索';
+
+  @override
+  String pcJanMismatch(String jan, String found, String src) {
+    return 'JAN $jan 与货号的JAN $found（$src）不一致';
+  }
+
+  @override
+  String pcJanMismatchBanner(int n) {
+    return '有$n个商品的JAN与货号的JAN不一致（红色行）。请点击该行确认并修正。';
+  }
+
+  @override
+  String get pcFindingJans => '正在按货号确认JAN';
+
+  @override
+  String get pcFindingJansHint => '先查商品主数据・供应商编码・目录，剩下的由AI上网搜索（每件约10〜20秒）。';
+
+  @override
+  String pcFindingJansCount(int a, int b) {
+    return '$a / $b 件';
+  }
+
+  @override
+  String get pcStopHere => '到此停止';
+
+  @override
+  String get pcCheckJans => '按货号确认JAN';
+
+  @override
+  String pcCheckedJansNote(int n, int bad) {
+    return '按货号确认JAN：找到$n件，不一致$bad件';
+  }
+
+  @override
+  String get pcTakeAllFound => '统一为货号的JAN';
+
+  @override
+  String pcTakeAllFoundConfirm(int n) {
+    return '将$n个JAN修正为按货号找到的JAN（会记录在修正历史中）。';
+  }
 }

@@ -540,17 +540,6 @@
       }
     }
   },
-  "pcJanDiffersMaster": "この品番の商品マスターのJANは {b} です（ファイルは {a}）。メーカーの誤りの可能性があります",
-  "@pcJanDiffersMaster": {
-    "placeholders": {
-      "a": {
-        "type": "String"
-      },
-      "b": {
-        "type": "String"
-      }
-    }
-  },
   "pcJanWarnings": "JANの不一致 {n}件（赤い行）を確認してください",
   "@pcJanWarnings": {
     "placeholders": {
@@ -675,5 +664,74 @@
   "pcExtrasTitle": "仕入先からの追加提案（発注になかった商品）",
   "pcWishListFile": "発注リスト（元ファイル）",
   "pcOpenOrders": "進行中の注文",
-  "pcShipmentOrdersDocs": "注文と書類"
+  "pcShipmentOrdersDocs": "注文と書類",
+  "pcColJanFound": "JAN（品番から）",
+  "pcTakeFoundJan": "このJANにする",
+  "pcTookFoundJanNote": "品番から見つけたJANに修正",
+  "pcJanSrcLibrary": "商品マスター",
+  "pcJanSrcSupplier": "仕入先コード",
+  "pcJanSrcHistory": "過去の確認",
+  "pcJanSrcCatalog": "メーカーカタログ",
+  "pcJanSrcWeb": "AI検索（ネット）",
+  "pcJanMissNotFound": "見つからず",
+  "pcJanMissRecent": "最近探して見つからず",
+  "pcJanMissNoCode": "品番なし",
+  "pcJanMissError": "検索できず",
+  "pcJanMismatch": "JAN {jan} は品番のJAN {found}（{src}）と違います",
+  "@pcJanMismatch": {
+    "placeholders": {
+      "jan": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      },
+      "src": {
+        "type": "String"
+      }
+    }
+  },
+  "pcJanMismatchBanner": "JANが品番のJANと違う商品が{n}件あります（赤い行）。行をタップして確認・修正してください。",
+  "@pcJanMismatchBanner": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcFindingJans": "品番からJANを確認中",
+  "pcFindingJansHint": "商品マスター・仕入先コード・カタログを見たあと、残りをAIがネットで探します（1件10〜20秒ほど）。",
+  "pcFindingJansCount": "{a} / {b} 件",
+  "@pcFindingJansCount": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "pcStopHere": "ここで止める",
+  "pcCheckJans": "品番からJANを確認",
+  "pcCheckedJansNote": "品番からJANを確認: {n}件見つかり、不一致 {bad}件",
+  "@pcCheckedJansNote": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "bad": {
+        "type": "int"
+      }
+    }
+  },
+  "pcTakeAllFound": "品番のJANにそろえる",
+  "pcTakeAllFoundConfirm": "{n}件のJANを品番から見つけたJANに修正します（修正履歴に残ります）。",
+  "@pcTakeAllFoundConfirm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -81,11 +81,19 @@ class PcOrderLine extends Equatable {
     this.delivered = 0,
     this.shipped = 0,
     this.per = const [],
+    this.janFound,
+    this.janFoundSource,
   });
 
   final int id;
   final int lineNo;
   final String? janCode;
+
+  /// The JAN its 品番 has (0238), beside the one the file gave.
+  final String? janFound;
+  final String? janFoundSource;
+
+  bool get janMismatch => janCode != null && janFound != null && janCode != janFound;
   final String? maker;
   final String? productCode;
   final String? name;
@@ -127,11 +135,13 @@ class PcOrderLine extends Equatable {
         delivered: _i(j['delivered_qty']) ?? 0,
         shipped: _i(j['shipped_qty']) ?? 0,
         per: [for (final e in _list(j['per'])) PcOrderPer.fromJson(e)],
+        janFound: _s(j['jan_found']),
+        janFoundSource: _s(j['jan_found_source']),
       );
 
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, availableQty,
-        confirmed, delivered, shipped, per];
+        confirmed, delivered, shipped, per, janFound, janFoundSource];
 }
 
 /// An order whole: its wish, the cases sent for it (one per supplier), the

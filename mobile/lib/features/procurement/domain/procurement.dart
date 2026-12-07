@@ -40,11 +40,23 @@ class PcLine extends Equatable {
     this.unitPrice,
     this.addedAtStep,
     this.note,
+    this.janFound,
+    this.janFoundSource,
+    this.janFoundUrl,
   });
 
   final int? id;
   final int lineNo;
   final String? janCode;
+
+  /// The JAN its 品番 has (our products, supplier codes, catalogs, the web),
+  /// set beside the JAN the file gave (0238).
+  final String? janFound;
+  final String? janFoundSource;
+  final String? janFoundUrl;
+
+  /// The file's JAN is not the one its 品番 has.
+  bool get janMismatch => janCode != null && janFound != null && janCode != janFound;
   final String? maker;
   final String? productCode;
   final String? name;
@@ -109,6 +121,9 @@ class PcLine extends Equatable {
         unitPrice: _d(j['unit_price']),
         addedAtStep: _s(j['added_at_step']),
         note: _s(j['note']),
+        janFound: _s(j['jan_found']),
+        janFoundSource: _s(j['jan_found_source']),
+        janFoundUrl: _s(j['jan_found_url']),
       );
 
   /// As a step sends it: what identifies it, and the count of [kind].
@@ -119,6 +134,7 @@ class PcLine extends Equatable {
         'product_code': productCode,
         'name': name,
         if (nameEn != null) 'name_en': nameEn,
+        if (janFound != null) ...{'jan_found': janFound, 'jan_found_source': janFoundSource, 'jan_found_url': janFoundUrl},
         'class_code': classCode,
         'note': note,
         if (unitPrice != null) 'unit_price': unitPrice,
@@ -147,7 +163,7 @@ class PcLine extends Equatable {
   PcLine withCount(PcStepKind kind, int? v) => PcLine(
         id: id, lineNo: lineNo, janCode: janCode, maker: maker, productCode: productCode, name: name,
         nameEn: nameEn, classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
-        planned: planned,
+        planned: planned, janFound: janFound, janFoundSource: janFoundSource, janFoundUrl: janFoundUrl,
         wished: kind == PcStepKind.inquiry ? v : wished,
         availableQty: kind == PcStepKind.answer ? v : availableQty,
         available: kind == PcStepKind.answer && v != null
@@ -160,7 +176,8 @@ class PcLine extends Equatable {
 
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available,
-        availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note];
+        availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
+        janFoundUrl];
 }
 
 /// One step on a case's timeline.
@@ -750,28 +767,25 @@ class PcChange extends Equatable {
   List<Object?> get props => [id, lineId, at, by, note, fields];
 }
 
-/// What the product master says of a 品番 and the JAN given with it.
-enum PcCodeStatus { ok, janMismatch, notFound, noCode }
+/// What was found for one 品番: its JAN and where from, or why none.
+class PcFoundJan extends Equatable {
+  const PcFoundJan({this.jan, this.source, this.url, this.note, this.miss});
 
-class PcCodeCheck {
-  const PcCodeCheck({required this.status, this.masterJans = const [], this.name, this.nameEn});
+  final String? jan;
 
-  final PcCodeStatus status;
-  final List<String> masterJans;
-  final String? name;
-  final String? nameEn;
+  /// library / supplier / history / catalog / web.
+  final String? source;
+  final String? url;
+  final String? note;
 
-  factory PcCodeCheck.fromJson(Map<String, dynamic> j) => PcCodeCheck(
-        status: switch (j['status']) {
-          'ok' => PcCodeStatus.ok,
-          'jan_mismatch' => PcCodeStatus.janMismatch,
-          'not_found' => PcCodeStatus.notFound,
-          _ => PcCodeStatus.noCode,
-        },
-        masterJans: [for (final v in (j['master_jans'] is List ? j['master_jans'] as List : const [])) '$v'],
-        name: _s(j['name']),
-        nameEn: _s(j['name_en']),
-      );
+  /// not_found / recent_miss / no_code / error.
+  final String? miss;
+
+  factory PcFoundJan.fromJson(Map<String, dynamic> j) =>
+      PcFoundJan(jan: _s(j['jan']), source: _s(j['source']), url: _s(j['url']), note: _s(j['note']), miss: _s(j['miss']));
+
+  @override
+  List<Object?> get props => [jan, source, url, note, miss];
 }
 
 /// A document made along the way (発注書, 比較表, パッキングリスト,

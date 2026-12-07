@@ -44,8 +44,13 @@ class FakeProcurementRepository implements ProcurementRepository {
   final askedEnglish = <String>[];
   final namesEn = <int, String?>{};
 
-  /// 品番 → what the product master says.
-  Map<String?, PcCodeCheck> codeChecks = {};
+  /// 品番 → what is found for it.
+  Map<String, PcFoundJan> found = {};
+
+  /// How many items each findJans round answers (the rest come back pending).
+  int perRound = 1000;
+  final findRounds = <List<String>>[];
+  final takenJans = <int>[];
 
   @override
   Future<ApiResult<PcDashboard>> dashboard() async => ApiSuccess(dash);
@@ -106,8 +111,20 @@ class FakeProcurementRepository implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<List<PcCodeCheck>>> checkCodes(List<PcLine> lines) async =>
-      ApiSuccess([for (final l in lines) codeChecks[l.productCode] ?? const PcCodeCheck(status: PcCodeStatus.notFound)]);
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items) async {
+    findRounds.add([for (final i in items) i.$2]);
+    final now = items.take(perRound).toList();
+    return ApiSuccess((
+      {for (final (i, code, _, _) in now) i: found[code] ?? const PcFoundJan(miss: 'not_found')},
+      [for (final (i, _, _, _) in items.skip(perRound)) i],
+    ));
+  }
+
+  @override
+  Future<ApiResult<int>> takeFoundJan(int lineId) async {
+    takenJans.add(lineId);
+    return ApiSuccess(lineId);
+  }
 
   @override
   Future<ApiResult<List<String?>>> englishNames(List<String> names) async {

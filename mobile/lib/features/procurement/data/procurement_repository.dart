@@ -171,8 +171,12 @@ abstract class ProcurementRepository {
   /// The invoice's file (role 'invoice') or the transfer slip ('payment').
   Future<ApiResult<bool>> attachInvoiceFile(int caseId, int invoiceId, String role, String fileName, Uint8List bytes);
 
-  /// 品番 → the master's JAN, for each line (in the order given).
-  Future<ApiResult<List<PcCodeCheck>>> checkCodes(List<PcLine> lines);
+  /// The JAN each 品番 has (index → found), known ones first, then the web a
+  /// few at a time: those not reached yet come back [pending] to ask again.
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items);
+
+  /// A line's JAN set to the one found for its 品番 (kept as a correction).
+  Future<ApiResult<int>> takeFoundJan(int lineId);
 
   /// English general names for [names] (the AI), in their order.
   Future<ApiResult<List<String?>>> englishNames(List<String> names);
@@ -412,14 +416,31 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<List<PcCodeCheck>>> checkCodes(List<PcLine> lines) => _rpc(
-      'pc_check_codes',
-      {
-        'p': [
-          for (final l in lines) {'product_code': l.productCode, 'maker': l.maker, 'jan_code': l.janCode},
-        ]
-      },
-      (d) => [for (final e in _list(d)) PcCodeCheck.fromJson(e)]);
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items) async {
+    try {
+      final r = await _functions.post('/procurement-read',
+          data: {
+            'mode': 'find_jans',
+            'items': [
+              for (final (index, code, maker, name) in items) {'index': index, 'code': code, 'maker': maker, 'name': name},
+            ],
+          },
+          options: Options(receiveTimeout: const Duration(seconds: 180)));
+      final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
+      return ApiSuccess((
+        {
+          for (final e in _list(d['results'])) (e['index'] as num).toInt(): PcFoundJan.fromJson(e),
+        },
+        [for (final v in (d['pending'] is List ? d['pending'] as List : const [])) (v as num).toInt()],
+      ));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<int>> takeFoundJan(int lineId) =>
+      _rpc('pc_line_take_found_jan', {'p_id': lineId}, (d) => (d as num).toInt());
 
   @override
   Future<ApiResult<List<String?>>> englishNames(List<String> names) async {

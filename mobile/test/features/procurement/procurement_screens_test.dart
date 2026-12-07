@@ -226,25 +226,96 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
 
-  test("rows read from a file: a JAN not the 品番's is marked (case, then master)", () async {
+  test("rows read from a file: each 品番's JAN found (in rounds), and a JAN not the 品番's marked", () async {
     final l = AppLocalizationsJa();
     final repo = FakeProcurementRepository()
-      ..codeChecks = {
-        'XY-9': const PcCodeCheck(status: PcCodeStatus.janMismatch, masterJans: ['4909999000038']),
+      ..perRound = 2
+      ..found = {
+        'TN-1': const PcFoundJan(jan: '4909999000014', source: 'library'),
+        'XY-9': const PcFoundJan(jan: '4909999000038', source: 'web', url: 'https://e.example/xy9'),
+        'OK-1': const PcFoundJan(jan: '4909999000021', source: 'catalog'),
       };
     final rows = [
+      // A line of the case, its JAN the 品番's, the file's JAN not the case's.
       PcEditRow(const PcLine(id: 11, lineNo: 1, janCode: '4909999000014', productCode: 'TN-1'),
           read: const PcLine(productCode: 'TN-1', janCode: '4909999000021')),
+      // New, its JAN not the 品番's.
       PcEditRow(const PcLine(productCode: 'XY-9', janCode: '4909999000014'),
           fromFile: true, read: const PcLine(productCode: 'XY-9', janCode: '4909999000014')),
-      PcEditRow(const PcLine(id: 13, lineNo: 3, productCode: 'OK-1')),
+      // New, no JAN in the file: the 品番's is offered, nothing is wrong.
+      PcEditRow(const PcLine(productCode: 'OK-1'), fromFile: true, read: const PcLine(productCode: 'OK-1')),
+      // Typed by hand: not looked up.
+      PcEditRow(const PcLine(productCode: 'HAND-1')),
     ];
-    expect(await pcCheckReadRows(repo, rows, l), 2);
+    final rounds = <(int, int)>[];
+    expect(await pcApplyFoundJans(repo, rows, l, progress: (a, b) => rounds.add((a, b))), 2);
+    expect(repo.findRounds, [['TN-1', 'XY-9', 'OK-1'], ['OK-1']]);
+    expect(rounds, [(2, 3), (3, 3)]);
     expect(rows[0].warning, contains('4909999000021'));
-    expect(rows[1].warning, contains('4909999000038'));
+    expect(rows[1].warning, allOf(contains('4909999000014'), contains('4909999000038'), contains('AI検索')));
+    expect(rows[1].janMismatch, isTrue);
     expect(rows[2].warning, isNull);
+    expect(rows[2].found?.jan, '4909999000021');
+    expect(rows[3].found, isNull);
+    // What was found goes with the line.
+    final sent = rows[1].toLine(PcStepKind.inquiry).toStepJson(PcStepKind.inquiry);
+    expect([sent['jan_found'], sent['jan_found_source'], sent['jan_found_url']],
+        ['4909999000038', 'web', 'https://e.example/xy9']);
     for (final r in rows) {
       r.dispose();
     }
+  });
+
+  testWidgets('the editor: the JAN found beside the file\'s, red when it differs, taken with one tap', (tester) async {
+    final row = PcEditRow(const PcLine(productCode: 'XY-9', janCode: '4909999000014'), fromFile: true)
+      ..found = const PcFoundJan(jan: '4909999000038', source: 'web');
+    final ok = PcEditRow(const PcLine(productCode: 'TN-1', janCode: '4909999000021'), fromFile: true)
+      ..found = const PcFoundJan(jan: '4909999000021', source: 'library');
+    await pumpPc(
+        tester,
+        Scaffold(
+          body: StatefulBuilder(
+            builder: (_, set) => PcLinesEditor(rows: [row, ok], kind: PcStepKind.inquiry, onChanged: () => set(() {})),
+          ),
+        ),
+        FakeProcurementRepository());
+    expect(find.text('JAN（品番から）'), findsOneWidget);
+    expect(find.text('AI検索（ネット）'), findsOneWidget);
+    expect(find.byIcon(Icons.error), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    await tester.tap(find.byTooltip('このJANにする'));
+    await tester.pump();
+    expect(row.jan.text, '4909999000038');
+    expect(row.janMismatch, isFalse);
+    expect(find.byIcon(Icons.error), findsNothing);
+  });
+
+  testWidgets('a case: lines whose JAN is not their 品番\'s are red, and corrected to it', (tester) async {
+    final repo = FakeProcurementRepository(cases: [
+      const PcCase(id: 1, caseNo: 'PC-000001', status: PcStatus.answered, lines: [
+        PcLine(id: 11, lineNo: 1, name: '商品A', productCode: 'TN-1', janCode: '4909999000014', janFound: '4909999000021',
+            janFoundSource: 'web', wished: 10),
+        PcLine(id: 12, lineNo: 2, name: '商品B', productCode: 'TN-2', janCode: '4909999000038', janFound: '4909999000038',
+            janFoundSource: 'library', wished: 5),
+      ]),
+    ]);
+    await pumpPc(tester, const CaseDetailScreen(id: 1), repo);
+    expect(find.byKey(const ValueKey('jan-mismatch-banner')), findsOneWidget);
+    expect(find.textContaining('1件あります'), findsOneWidget);
+    await tester.tap(find.text('商品A'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('fix-take-found')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('fix-save')));
+    await tester.pumpAndSettle();
+    final (line, _, why) = repo.savedLines.single;
+    expect(line.janCode, '4909999000021');
+    expect(why, '品番から見つけたJANに修正');
+    // Or all at once, from the banner.
+    await tester.tap(find.byKey(const ValueKey('take-all-found')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '品番のJANにそろえる'));
+    await tester.pumpAndSettle();
+    expect(repo.takenJans, [11]);
   });
 }

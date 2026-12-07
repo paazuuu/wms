@@ -340,6 +340,7 @@ class _Products extends StatelessWidget {
             col(l.pcColNo),
             col(l.pcColProductCode, n: false),
             col(l.pcColJan, n: false),
+            col(l.pcColJanFound, n: false),
             col(l.pcColName, n: false),
             col(l.pcColWished),
             for (final c in cases) col(c.supplierName ?? c.caseNo),
@@ -356,7 +357,9 @@ class _Products extends StatelessWidget {
               DataRow(key: ValueKey('oline-${x.id}'), cells: [
                 DataCell(Text('${x.lineNo}')),
                 DataCell(Text(x.productCode ?? '')),
-                DataCell(Text(x.janCode ?? '')),
+                DataCell(Text(x.janCode ?? '',
+                    style: x.janMismatch ? TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w700) : null)),
+                DataCell(PcFoundJanText(PcLine(janCode: x.janCode, janFound: x.janFound, janFoundSource: x.janFoundSource))),
                 DataCell(ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 240),
                   child: Text(x.label, maxLines: 2, overflow: TextOverflow.ellipsis),

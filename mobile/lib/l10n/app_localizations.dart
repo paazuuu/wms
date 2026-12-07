@@ -1738,12 +1738,6 @@ abstract class AppLocalizations {
   /// **'品番で照合しましたが、ファイルのJAN {a} が案件のJAN {b} と違います'**
   String pcJanDiffersCase(String a, String b);
 
-  /// No description provided for @pcJanDiffersMaster.
-  ///
-  /// In ja, this message translates to:
-  /// **'この品番の商品マスターのJANは {b} です（ファイルは {a}）。メーカーの誤りの可能性があります'**
-  String pcJanDiffersMaster(String a, String b);
-
   /// No description provided for @pcJanWarnings.
   ///
   /// In ja, this message translates to:
@@ -2043,6 +2037,138 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'注文と書類'**
   String get pcShipmentOrdersDocs;
+
+  /// No description provided for @pcColJanFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN（品番から）'**
+  String get pcColJanFound;
+
+  /// No description provided for @pcTakeFoundJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'このJANにする'**
+  String get pcTakeFoundJan;
+
+  /// No description provided for @pcTookFoundJanNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番から見つけたJANに修正'**
+  String get pcTookFoundJanNote;
+
+  /// No description provided for @pcJanSrcLibrary.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品マスター'**
+  String get pcJanSrcLibrary;
+
+  /// No description provided for @pcJanSrcSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先コード'**
+  String get pcJanSrcSupplier;
+
+  /// No description provided for @pcJanSrcHistory.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の確認'**
+  String get pcJanSrcHistory;
+
+  /// No description provided for @pcJanSrcCatalog.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカーカタログ'**
+  String get pcJanSrcCatalog;
+
+  /// No description provided for @pcJanSrcWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI検索（ネット）'**
+  String get pcJanSrcWeb;
+
+  /// No description provided for @pcJanMissNotFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'見つからず'**
+  String get pcJanMissNotFound;
+
+  /// No description provided for @pcJanMissRecent.
+  ///
+  /// In ja, this message translates to:
+  /// **'最近探して見つからず'**
+  String get pcJanMissRecent;
+
+  /// No description provided for @pcJanMissNoCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番なし'**
+  String get pcJanMissNoCode;
+
+  /// No description provided for @pcJanMissError.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索できず'**
+  String get pcJanMissError;
+
+  /// No description provided for @pcJanMismatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN {jan} は品番のJAN {found}（{src}）と違います'**
+  String pcJanMismatch(String jan, String found, String src);
+
+  /// No description provided for @pcJanMismatchBanner.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが品番のJANと違う商品が{n}件あります（赤い行）。行をタップして確認・修正してください。'**
+  String pcJanMismatchBanner(int n);
+
+  /// No description provided for @pcFindingJans.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番からJANを確認中'**
+  String get pcFindingJans;
+
+  /// No description provided for @pcFindingJansHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品マスター・仕入先コード・カタログを見たあと、残りをAIがネットで探します（1件10〜20秒ほど）。'**
+  String get pcFindingJansHint;
+
+  /// No description provided for @pcFindingJansCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{a} / {b} 件'**
+  String pcFindingJansCount(int a, int b);
+
+  /// No description provided for @pcStopHere.
+  ///
+  /// In ja, this message translates to:
+  /// **'ここで止める'**
+  String get pcStopHere;
+
+  /// No description provided for @pcCheckJans.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番からJANを確認'**
+  String get pcCheckJans;
+
+  /// No description provided for @pcCheckedJansNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番からJANを確認: {n}件見つかり、不一致 {bad}件'**
+  String pcCheckedJansNote(int n, int bad);
+
+  /// No description provided for @pcTakeAllFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番のJANにそろえる'**
+  String get pcTakeAllFound;
+
+  /// No description provided for @pcTakeAllFoundConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}件のJANを品番から見つけたJANに修正します（修正履歴に残ります）。'**
+  String pcTakeAllFoundConfirm(int n);
 }
 
 class _AppLocalizationsDelegate

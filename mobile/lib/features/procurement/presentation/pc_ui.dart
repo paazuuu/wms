@@ -225,36 +225,109 @@ String fmtMoney(double? v) {
   return cents == 0 ? fmtQty(whole) : '${fmtQty(whole)}.${cents.toString().padLeft(2, '0')}';
 }
 
-/// Marks the rows read from a file whose JAN is not the one their 品番
-/// has — in the case (found by 品番, the JAN differing) or in the product
-/// master (pc_check_codes). How many were marked.
-Future<int> pcCheckReadRows(ProcurementRepository repo, List<PcEditRow> rows, AppLocalizations l) async {
-  final checked = [for (final r in rows) if (r.read != null && (r.read!.productCode ?? '').trim().isNotEmpty) r];
+String pcJanSourceLabel(AppLocalizations l, String? source) => switch (source) {
+      'library' => l.pcJanSrcLibrary,
+      'supplier' => l.pcJanSrcSupplier,
+      'history' => l.pcJanSrcHistory,
+      'catalog' => l.pcJanSrcCatalog,
+      'web' => l.pcJanSrcWeb,
+      _ => '',
+    };
+
+String pcMissLabel(AppLocalizations l, String? miss) => switch (miss) {
+      'recent_miss' => l.pcJanMissRecent,
+      'no_code' => l.pcJanMissNoCode,
+      'error' => l.pcJanMissError,
+      _ => l.pcJanMissNotFound,
+    };
+
+/// The JAN each row read from a file has for its 品番 (0238), asked of the
+/// server in rounds (the web a few at a time) — [progress] told after each
+/// round, stopped when [cancelled] says so. Each row gets what was found,
+/// and a warning where its JAN is not the 品番's (or, for a line of the
+/// case, the file's JAN is not the case's). How many were marked.
+Future<int> pcApplyFoundJans(ProcurementRepository repo, List<PcEditRow> rows, AppLocalizations l,
+    {void Function(int done, int total)? progress, bool Function()? cancelled}) async {
+  final ask = <int, PcEditRow>{
+    for (final (i, r) in rows.indexed)
+      if (r.read != null && ((r.read!.productCode ?? r.base.productCode) ?? '').trim().isNotEmpty) i: r,
+  };
+  var todo = ask.keys.toList();
+  final total = todo.length;
+  var rounds = 0;
+  while (todo.isNotEmpty && rounds < 30 && !(cancelled?.call() ?? false)) {
+    rounds++;
+    final res = await repo.findJans([
+      for (final i in todo)
+        (i, (ask[i]!.read!.productCode ?? ask[i]!.base.productCode)!, ask[i]!.read!.maker ?? ask[i]!.base.maker,
+          ask[i]!.read!.name ?? ask[i]!.base.name),
+    ]);
+    final next = switch (res) {
+      ApiSuccess(:final data) => () {
+          for (final e in data.$1.entries) {
+            ask[e.key]?.found = e.value;
+          }
+          return data.$2;
+        }(),
+      ApiFailure() => const <int>[],
+    };
+    if (next.length >= todo.length) break;
+    todo = next;
+    progress?.call(total - todo.length, total);
+  }
   var marked = 0;
   for (final r in rows) {
-    final read = r.read;
-    if (read == null) continue;
-    final fileJan = read.janCode;
-    if (r.fixed && fileJan != null && r.base.janCode != null && fileJan != r.base.janCode) {
+    r.warning = null;
+    final fileJan = r.read?.janCode;
+    if (r.janMismatch) {
+      r.warning = l.pcJanMismatch(r.janNow!, r.found!.jan!, pcJanSourceLabel(l, r.found!.source));
+    } else if (r.fixed && fileJan != null && r.base.janCode != null && fileJan != r.base.janCode) {
       r.warning = l.pcJanDiffersCase(fileJan, r.base.janCode!);
-      marked++;
+    } else if (!r.fixed && fileJan != null && r.found?.jan != null && fileJan != r.found!.jan) {
+      r.warning = l.pcJanMismatch(fileJan, r.found!.jan!, pcJanSourceLabel(l, r.found!.source));
     }
+    if (r.warning != null) marked++;
   }
-  if (checked.isEmpty) return marked;
-  final res = await repo.checkCodes([for (final r in checked) r.read!]);
-  res.when(
-    success: (list) {
-      for (var i = 0; i < checked.length && i < list.length; i++) {
-        final c = list[i];
-        if (c.status == PcCodeStatus.janMismatch && checked[i].warning == null) {
-          checked[i].warning = l.pcJanDiffersMaster(checked[i].read!.janCode ?? '', c.masterJans.join(', '));
-          marked++;
-        }
-      }
-    },
-    failure: (_) {},
-  );
   return marked;
+}
+
+/// [pcApplyFoundJans] with a dialog showing how far it has come, which can
+/// be cancelled (what was found so far is kept).
+Future<int> pcFindJansWithProgress(BuildContext context, ProcurementRepository repo, List<PcEditRow> rows) async {
+  final l = AppLocalizations.of(context);
+  final done = ValueNotifier<(int, int)>((0, 0));
+  var stop = false;
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      title: Text(l.pcFindingJans),
+      content: ValueListenableBuilder<(int, int)>(
+        valueListenable: done,
+        builder: (_, v, __) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l.pcFindingJansHint),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(value: v.$2 == 0 ? null : v.$1 / v.$2),
+          const SizedBox(height: 6),
+          if (v.$2 > 0) Text(l.pcFindingJansCount(v.$1, v.$2)),
+        ]),
+      ),
+      actions: [
+        TextButton(
+          key: const ValueKey('find-jans-stop'),
+          onPressed: () {
+            stop = true;
+            Navigator.of(ctx).pop();
+          },
+          child: Text(l.pcStopHere),
+        ),
+      ],
+    ),
+  );
+  final n = await pcApplyFoundJans(repo, rows, l, progress: (a, b) => done.value = (a, b), cancelled: () => stop);
+  if (!stop && context.mounted) Navigator.of(context).pop();
+  done.dispose();
+  return n;
 }
 
 /// A line's field, as a correction names it.
@@ -353,3 +426,27 @@ class PcStageDot extends StatelessWidget {
 
 /// A file saved for the person only (a download).
 Future<void> pcSaveOnly(String fileName, Uint8List bytes) => saveBytes(fileName, bytes);
+
+/// A line's JAN found for its 品番, in red when it is not the line's JAN.
+class PcFoundJanText extends StatelessWidget {
+  const PcFoundJanText(this.line, {super.key});
+
+  final PcLine line;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    if (line.janFound == null) return const Text('—');
+    return Tooltip(
+      message: [pcJanSourceLabel(l, line.janFoundSource), if (line.janFoundUrl != null) line.janFoundUrl!].join('\n'),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(line.janMismatch ? Icons.error : Icons.check_circle, size: 14,
+            color: line.janMismatch ? t.colorScheme.error : t.colorScheme.primary),
+        const SizedBox(width: 4),
+        Text(line.janFound!,
+            style: TextStyle(color: line.janMismatch ? t.colorScheme.error : null, fontWeight: line.janMismatch ? FontWeight.w700 : null)),
+      ]),
+    );
+  }
+}

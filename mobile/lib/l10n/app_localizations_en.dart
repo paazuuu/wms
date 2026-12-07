@@ -930,11 +930,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String pcJanDiffersMaster(String a, String b) {
-    return 'The product master has JAN $b for this item code (the file says $a): possibly the maker’s mistake';
-  }
-
-  @override
   String pcJanWarnings(int n) {
     return 'Check $n JAN mismatches (red rows)';
   }
@@ -1103,4 +1098,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcShipmentOrdersDocs => 'Orders and documents';
+
+  @override
+  String get pcColJanFound => 'JAN (from item code)';
+
+  @override
+  String get pcTakeFoundJan => 'Use this JAN';
+
+  @override
+  String get pcTookFoundJanNote =>
+      'Corrected to the JAN found from the item code';
+
+  @override
+  String get pcJanSrcLibrary => 'Product master';
+
+  @override
+  String get pcJanSrcSupplier => 'Supplier code';
+
+  @override
+  String get pcJanSrcHistory => 'Confirmed before';
+
+  @override
+  String get pcJanSrcCatalog => 'Maker catalog';
+
+  @override
+  String get pcJanSrcWeb => 'AI web search';
+
+  @override
+  String get pcJanMissNotFound => 'Not found';
+
+  @override
+  String get pcJanMissRecent => 'Not found lately';
+
+  @override
+  String get pcJanMissNoCode => 'No item code';
+
+  @override
+  String get pcJanMissError => 'Search failed';
+
+  @override
+  String pcJanMismatch(String jan, String found, String src) {
+    return 'JAN $jan is not the item code’s JAN $found ($src)';
+  }
+
+  @override
+  String pcJanMismatchBanner(int n) {
+    return '$n lines have a JAN that is not their item code’s (red). Tap a line to check and correct.';
+  }
+
+  @override
+  String get pcFindingJans => 'Checking JANs by item code';
+
+  @override
+  String get pcFindingJansHint =>
+      'Our records and catalogs first, then the AI searches the web for the rest (10–20 s each).';
+
+  @override
+  String pcFindingJansCount(int a, int b) {
+    return '$a / $b';
+  }
+
+  @override
+  String get pcStopHere => 'Stop here';
+
+  @override
+  String get pcCheckJans => 'Check JANs by item code';
+
+  @override
+  String pcCheckedJansNote(int n, int bad) {
+    return 'Checked JANs by item code: $n found, $bad mismatched';
+  }
+
+  @override
+  String get pcTakeAllFound => 'Use the item codes’ JANs';
+
+  @override
+  String pcTakeAllFoundConfirm(int n) {
+    return 'Correct $n JANs to the ones found from their item codes (kept in the history).';
+  }
 }

@@ -6,12 +6,17 @@
 //        (a spreadsheet the app has read) or {kind, file_name, mime,
 //        file_base64} (a PDF or a picture)
 //     → {data: {header, lines, wish_date, ai_failure}}
+//   POST /procurement-read {mode: "find_jans", items: [{index, code, maker, name}]}
+//     → {data: {results: [{index, jan, source, url, note, miss}], pending}} —
+//        the JAN each 品番 has (0238), to set beside the JAN the file gave;
+//        what is left [pending] is asked for again.
 //   POST /procurement-read {mode: "english", names: string[]}
 //     → {data: {names: (string | null)[]}} — English general names for the
 //        invoice that goes with a shipment.
 //
 // Nothing is kept: the app shows the lines to check, then records the step.
-import { callerMay, geminiLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
+import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
+import { findJans } from "../_shared/pc_jan_find.ts";
 import {
   ENGLISH_SCHEMA, englishPrompt, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName,
 } from "../_shared/procurement_read.ts";
@@ -33,6 +38,22 @@ Deno.serve(async (req) => {
   try {
     if (!(await callerMay(req, "pc_can_view"))) return json({ message: "not permitted: purchase_order.view required" }, 403);
     const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+    if (body.mode === "find_jans") {
+      const items = (Array.isArray(body.items) ? body.items : [])
+        .filter((i): i is Record<string, unknown> => !!i && typeof i === "object")
+        .map((i, n) => ({
+          index: Number.isFinite(Number(i.index)) ? Number(i.index) : n,
+          code: String(i.code ?? "").slice(0, 80),
+          maker: i.maker ? String(i.maker).slice(0, 80) : null,
+          name: i.name ? String(i.name).slice(0, 200) : null,
+        }))
+        .slice(0, 200);
+      const out = await findJans(items, {
+        rpc: (name, b) => callerRpc(req, name, b),
+        search: (prompt) => geminiSearchLight(prompt, "pc_jan_lookup"),
+      });
+      return json({ data: { ...out, ai_failure: lightFailure() } });
+    }
     if (body.mode === "english") {
       const names = (Array.isArray(body.names) ? body.names : []).map((v) => String(v ?? "")).slice(0, 300);
       if (names.length === 0) return json({ data: { names: [] } });

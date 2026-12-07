@@ -10104,6 +10104,29 @@ PC 向けの画面はそのままに、iPhone・iPad で開いたときに崩れ
   o<注文>/、<案件>/、s<出庫>/ に保存し、版（v1, v2…）を記録。ONLYOFFICE 連携ではここに新しい版として保存する。
 * 一覧は注文単位（進んだ段階のドット表示）。納品日と識別コードで絞り込み、表示中の注文をまとめて再注文（pc_order_reorder）。
 
+## 品番を基準にしたJANの確認（0238）
+
+ファイルのJANは間違っていることがあるため、照合の基準は品番。読み取った各行について、
+品番から見つけたJANを「JAN（品番から）」の列に並べ、ファイルのJANと比べる。
+
+* 探す順（procurement-read の find_jans モード）:
+  1. 商品マスター（products.sku）
+  2. 仕入先コード
+  3. 過去に人が確認したもの
+  4. メーカーカタログ
+  5. 以前のネット検索結果（jans_by_code）
+  6. 残りは AI が Google 検索でメーカー公式・カタログ・大手通販を探す（1回8件・4件ずつ並行、残りは次の回に）
+* AI の答えはチェックデジットとメーカーの JAN の番号（先頭7桁）で確かめる。見つからなかった品番は30日間探し直さない（code_jan_save / code_jan_recent_misses）。
+* 結果は pc_lines / pc_order_lines の jan_found・jan_found_source・jan_found_url に保存。
+  ファイルの JAN と違えば赤く表示し、理由（どこで見つけた JAN か）を出す。
+  新しい行は「このJANにする」で置き換えられる。
+* 案件画面:
+  - 列「JAN（品番から）」。不一致の行は赤く、上に件数の案内を出す。
+  - 「品番のJANにそろえる」でまとめて修正できる（pc_line_take_found_jan。修正履歴に残る）。
+  - メニュー「品番からJANを確認」で既存の行を探し直せる（結果はメモの段階として残る）。
+* 比較表 Excel（案件・注文）にも「JAN（品番から）」の列。不一致は黄色。
+* jans_by_code と code_jan_save は、発注の閲覧・管理の権限でも使えるようにした。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

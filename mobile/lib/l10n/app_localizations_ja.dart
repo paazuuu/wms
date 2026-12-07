@@ -909,11 +909,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String pcJanDiffersMaster(String a, String b) {
-    return 'この品番の商品マスターのJANは $b です（ファイルは $a）。メーカーの誤りの可能性があります';
-  }
-
-  @override
   String pcJanWarnings(int n) {
     return 'JANの不一致 $n件（赤い行）を確認してください';
   }
@@ -1080,4 +1075,81 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcShipmentOrdersDocs => '注文と書類';
+
+  @override
+  String get pcColJanFound => 'JAN（品番から）';
+
+  @override
+  String get pcTakeFoundJan => 'このJANにする';
+
+  @override
+  String get pcTookFoundJanNote => '品番から見つけたJANに修正';
+
+  @override
+  String get pcJanSrcLibrary => '商品マスター';
+
+  @override
+  String get pcJanSrcSupplier => '仕入先コード';
+
+  @override
+  String get pcJanSrcHistory => '過去の確認';
+
+  @override
+  String get pcJanSrcCatalog => 'メーカーカタログ';
+
+  @override
+  String get pcJanSrcWeb => 'AI検索（ネット）';
+
+  @override
+  String get pcJanMissNotFound => '見つからず';
+
+  @override
+  String get pcJanMissRecent => '最近探して見つからず';
+
+  @override
+  String get pcJanMissNoCode => '品番なし';
+
+  @override
+  String get pcJanMissError => '検索できず';
+
+  @override
+  String pcJanMismatch(String jan, String found, String src) {
+    return 'JAN $jan は品番のJAN $found（$src）と違います';
+  }
+
+  @override
+  String pcJanMismatchBanner(int n) {
+    return 'JANが品番のJANと違う商品が$n件あります（赤い行）。行をタップして確認・修正してください。';
+  }
+
+  @override
+  String get pcFindingJans => '品番からJANを確認中';
+
+  @override
+  String get pcFindingJansHint =>
+      '商品マスター・仕入先コード・カタログを見たあと、残りをAIがネットで探します（1件10〜20秒ほど）。';
+
+  @override
+  String pcFindingJansCount(int a, int b) {
+    return '$a / $b 件';
+  }
+
+  @override
+  String get pcStopHere => 'ここで止める';
+
+  @override
+  String get pcCheckJans => '品番からJANを確認';
+
+  @override
+  String pcCheckedJansNote(int n, int bad) {
+    return '品番からJANを確認: $n件見つかり、不一致 $bad件';
+  }
+
+  @override
+  String get pcTakeAllFound => '品番のJANにそろえる';
+
+  @override
+  String pcTakeAllFoundConfirm(int n) {
+    return '$n件のJANを品番から見つけたJANに修正します（修正履歴に残ります）。';
+  }
 }

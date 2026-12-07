@@ -45,10 +45,11 @@ Uint8List buildComparisonXlsx(AppLocalizations l, PcCase c) {
   final rows = <List<Object?>>[];
   for (final x in c.lines) {
     final r = rows.length;
-    if ((x.offerGap ?? 0) != 0) flagged.add((r, 9));
-    if ((x.deliveryGap ?? 0) != 0) flagged.add((r, 13));
+    if (x.janMismatch) flagged.addAll({(r, 1), (r, 2)});
+    if ((x.offerGap ?? 0) != 0) flagged.add((r, 10));
+    if ((x.deliveryGap ?? 0) != 0) flagged.add((r, 14));
     rows.add([
-      x.lineNo, x.janCode ?? '', x.maker ?? '', x.productCode ?? '', x.name ?? '', x.classCode ?? c.classCode ?? '',
+      x.lineNo, x.janCode ?? '', x.janFound ?? '', x.maker ?? '', x.productCode ?? '', x.name ?? '', x.classCode ?? c.classCode ?? '',
       x.wished, pcAvailableLabel(l, x.available), x.availableQty, x.offerGap, x.reply, x.confirmed, x.delivered,
       x.deliveryGap, x.shipped, x.stock,
     ]);
@@ -67,17 +68,17 @@ Uint8List buildComparisonXlsx(AppLocalizations l, PcCase c) {
       [],
     ],
     headers: [
-      l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode,
+      l.pcColNo, l.pcColJan, l.pcColJanFound, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode,
       l.pcColWished, l.pcColAvailable, l.pcColAvailableQty, l.pcColOfferGap, l.pcColReply, l.pcColConfirmed,
       l.pcColDelivered, l.pcColDeliveryGap, l.pcColShipped, l.pcColStock,
     ],
     rows: rows,
     flagged: flagged,
     bottom: [
-      ['', '', '', '', l.pcTotal, '', sum((x) => x.wished), '', sum((x) => x.availableQty), '', sum((x) => x.reply),
+      ['', '', '', '', '', l.pcTotal, '', sum((x) => x.wished), '', sum((x) => x.availableQty), '', sum((x) => x.reply),
         sum((x) => x.confirmed), sum((x) => x.delivered), '', sum((x) => x.shipped), sum((x) => x.stock)],
     ],
-    widths: const [6, 16, 12, 14, 32, 10, 8, 8, 10, 8, 8, 8, 8, 8, 8, 8],
+    widths: const [6, 16, 16, 12, 14, 32, 10, 8, 8, 10, 8, 8, 8, 8, 8, 8, 8],
     landscape: true,
   );
 }
@@ -183,10 +184,11 @@ Uint8List buildOrderComparisonXlsx(AppLocalizations l, PcOrder o) {
   final n = o.cases.length;
   for (final x in o.lines) {
     final r = rows.length;
-    if ((x.offerGap ?? 0) < 0) flagged.add((r, 7 + 2 * n));
-    if ((x.orderGap ?? 0) != 0) flagged.add((r, 9 + 2 * n));
+    if (x.janMismatch) flagged.addAll({(r, 2), (r, 3)});
+    if ((x.offerGap ?? 0) < 0) flagged.add((r, 8 + 2 * n));
+    if ((x.orderGap ?? 0) != 0) flagged.add((r, 10 + 2 * n));
     rows.add([
-      x.lineNo, x.productCode ?? '', x.janCode ?? '', x.maker ?? '', x.label, x.nameEn ?? '', x.wished,
+      x.lineNo, x.productCode ?? '', x.janCode ?? '', x.janFound ?? '', x.maker ?? '', x.label, x.nameEn ?? '', x.wished,
       for (final c in o.cases) ...[
         x.per.where((p) => p.caseId == c.id).firstOrNull?.availableQty,
         x.per.where((p) => p.caseId == c.id).firstOrNull?.confirmed,
@@ -206,13 +208,13 @@ Uint8List buildOrderComparisonXlsx(AppLocalizations l, PcOrder o) {
       [],
     ],
     headers: [
-      l.pcColNo, l.pcColProductCode, l.pcColJan, l.pcColMaker, l.pcColName, l.pcColNameEn, l.pcColWished,
+      l.pcColNo, l.pcColProductCode, l.pcColJan, l.pcColJanFound, l.pcColMaker, l.pcColName, l.pcColNameEn, l.pcColWished,
       for (final c in o.cases) ...['${c.supplierName ?? c.caseNo} ${l.pcColAvailableQty}', '${c.supplierName ?? c.caseNo} ${l.pcColConfirmed}'],
       l.pcColAvailableQty, l.pcColOfferGap, l.pcColConfirmed, l.pcColOrderGap, l.pcColDelivered, l.pcColShipped, l.pcColStock,
     ],
     rows: rows,
     flagged: flagged,
-    widths: [6, 14, 16, 12, 30, 20, 8, for (var i = 0; i < 2 * n; i++) 12, 10, 10, 10, 10, 8, 8, 8],
+    widths: [6, 14, 16, 16, 12, 30, 20, 8, for (var i = 0; i < 2 * n; i++) 12, 10, 10, 10, 10, 8, 8, 8],
     landscape: true,
   );
 }
