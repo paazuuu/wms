@@ -739,5 +739,117 @@
   "pcOfficeNotConfigured": "ONLYOFFICEがまだ設定されていません（サーバーの場所と合言葉）",
   "pcOfficeFileKind": "この形式はONLYOFFICEで開けません",
   "pcOfficeCannotOpen": "ブラウザを開けませんでした",
-  "pcUploadVersion": "新しい版をアップロード"
+  "pcUploadVersion": "新しい版をアップロード",
+  "catNav": "カタログ",
+  "catTitle": "カタログ",
+  "catHint": "メーカーのカタログ（PDF・価格表など）を年度とメーカーごとに置く場所です。PDFはJANを読み取り、品番からのJAN確認に使います。",
+  "catUpload": "カタログを追加",
+  "catUploadTitle": "カタログを追加（{n}件）",
+  "@catUploadTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catYear": "{n}年",
+  "@catYear": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catYearLabel": "年度",
+  "catMaker": "メーカー",
+  "catAllMakers": "すべてのメーカー",
+  "catName": "カタログ名",
+  "catFilterHint": "カタログ名・メーカーで絞り込み",
+  "catShowHidden": "しまったものも表示",
+  "catNoFiles": "まだカタログはありません。「カタログを追加」から入れてください。",
+  "catJans": "JAN {n}件",
+  "@catJans": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catNotRead": "JAN未読み取り",
+  "catHidden": "しまったもの",
+  "catOpen": "開く",
+  "catReadJans": "JANを読み取る",
+  "catReadAgain": "JANを読み取り直す",
+  "catEdit": "カタログの情報を編集",
+  "catHide": "しまう（一覧から外す）",
+  "catUnhide": "一覧に戻す",
+  "catKept": "{s} を保存しました",
+  "@catKept": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "catReadOnPc": "JANの読み取りはパソコンのブラウザ版で行います",
+  "catReading": "{s} を読み取り中",
+  "@catReading": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "catReadingPages": "{page} / {pages} ページ · JAN {entries}件",
+  "@catReadingPages": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      },
+      "entries": {
+        "type": "int"
+      }
+    }
+  },
+  "catReadDone": "JANを{n}件読み取りました。品番からのJAN確認に使われます。",
+  "@catReadDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catReadNotPermitted": "JANの読み取りには商品管理の権限が必要です（ファイルは保存済み）",
+  "catReadJansOnUpload": "PDFのJANを読み取る",
+  "catReadJansOnUploadHint": "品番とJANの組を取り出し、品番からのJAN確認に使います（数分かかることがあります）",
+  "catSearchTitle": "カタログの中を探す",
+  "catSearchHint": "品番・JAN・商品名",
+  "catHits": "{n}件",
+  "@catHits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catPage": "{s}ページ",
+  "@catPage": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "catWebTitle": "メーカーのWebカタログ（{n}件）",
+  "@catWebTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catWebHint": "メーカーのサイトのカタログから読み取ったもの（毎月読み直し）"
 }

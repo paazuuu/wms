@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/catalog/presentation/catalog_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/home/presentation/dashboard_screen.dart';
 import '../../features/procurement/presentation/case_detail_screen.dart';
@@ -28,6 +29,7 @@ class AppRoutes {
   static const shipments = '/shipments';
   static const shipmentNew = '/shipments/new';
   static String shipment(int id) => '/shipments/$id';
+  static const catalogs = '/catalogs';
 }
 
 /// The app's router: the sign-in screens, then the shell with the
@@ -63,6 +65,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, s) => CaseDetailScreen(id: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
           ),
           GoRoute(path: AppRoutes.shipments, builder: (_, __) => const ShipmentsScreen()),
+          GoRoute(path: AppRoutes.catalogs, builder: (_, __) => const CatalogScreen()),
           GoRoute(path: AppRoutes.shipmentNew, builder: (_, __) => const ShipmentScreen()),
           GoRoute(
             path: '/shipments/:id',

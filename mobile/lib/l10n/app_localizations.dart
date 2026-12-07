@@ -2205,6 +2205,222 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'新しい版をアップロード'**
   String get pcUploadVersion;
+
+  /// No description provided for @catNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログ'**
+  String get catNav;
+
+  /// No description provided for @catTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログ'**
+  String get catTitle;
+
+  /// No description provided for @catHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカーのカタログ（PDF・価格表など）を年度とメーカーごとに置く場所です。PDFはJANを読み取り、品番からのJAN確認に使います。'**
+  String get catHint;
+
+  /// No description provided for @catUpload.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログを追加'**
+  String get catUpload;
+
+  /// No description provided for @catUploadTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログを追加（{n}件）'**
+  String catUploadTitle(int n);
+
+  /// No description provided for @catYear.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}年'**
+  String catYear(int n);
+
+  /// No description provided for @catYearLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'年度'**
+  String get catYearLabel;
+
+  /// No description provided for @catMaker.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカー'**
+  String get catMaker;
+
+  /// No description provided for @catAllMakers.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのメーカー'**
+  String get catAllMakers;
+
+  /// No description provided for @catName.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログ名'**
+  String get catName;
+
+  /// No description provided for @catFilterHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログ名・メーカーで絞り込み'**
+  String get catFilterHint;
+
+  /// No description provided for @catShowHidden.
+  ///
+  /// In ja, this message translates to:
+  /// **'しまったものも表示'**
+  String get catShowHidden;
+
+  /// No description provided for @catNoFiles.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだカタログはありません。「カタログを追加」から入れてください。'**
+  String get catNoFiles;
+
+  /// No description provided for @catJans.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN {n}件'**
+  String catJans(int n);
+
+  /// No description provided for @catNotRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN未読み取り'**
+  String get catNotRead;
+
+  /// No description provided for @catHidden.
+  ///
+  /// In ja, this message translates to:
+  /// **'しまったもの'**
+  String get catHidden;
+
+  /// No description provided for @catOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get catOpen;
+
+  /// No description provided for @catReadJans.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANを読み取る'**
+  String get catReadJans;
+
+  /// No description provided for @catReadAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANを読み取り直す'**
+  String get catReadAgain;
+
+  /// No description provided for @catEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログの情報を編集'**
+  String get catEdit;
+
+  /// No description provided for @catHide.
+  ///
+  /// In ja, this message translates to:
+  /// **'しまう（一覧から外す）'**
+  String get catHide;
+
+  /// No description provided for @catUnhide.
+  ///
+  /// In ja, this message translates to:
+  /// **'一覧に戻す'**
+  String get catUnhide;
+
+  /// No description provided for @catKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'{s} を保存しました'**
+  String catKept(String s);
+
+  /// No description provided for @catReadOnPc.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANの読み取りはパソコンのブラウザ版で行います'**
+  String get catReadOnPc;
+
+  /// No description provided for @catReading.
+  ///
+  /// In ja, this message translates to:
+  /// **'{s} を読み取り中'**
+  String catReading(String s);
+
+  /// No description provided for @catReadingPages.
+  ///
+  /// In ja, this message translates to:
+  /// **'{page} / {pages} ページ · JAN {entries}件'**
+  String catReadingPages(int page, int pages, int entries);
+
+  /// No description provided for @catReadDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANを{n}件読み取りました。品番からのJAN確認に使われます。'**
+  String catReadDone(int n);
+
+  /// No description provided for @catReadNotPermitted.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANの読み取りには商品管理の権限が必要です（ファイルは保存済み）'**
+  String get catReadNotPermitted;
+
+  /// No description provided for @catReadJansOnUpload.
+  ///
+  /// In ja, this message translates to:
+  /// **'PDFのJANを読み取る'**
+  String get catReadJansOnUpload;
+
+  /// No description provided for @catReadJansOnUploadHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番とJANの組を取り出し、品番からのJAN確認に使います（数分かかることがあります）'**
+  String get catReadJansOnUploadHint;
+
+  /// No description provided for @catSearchTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログの中を探す'**
+  String get catSearchTitle;
+
+  /// No description provided for @catSearchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JAN・商品名'**
+  String get catSearchHint;
+
+  /// No description provided for @catHits.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}件'**
+  String catHits(int n);
+
+  /// No description provided for @catPage.
+  ///
+  /// In ja, this message translates to:
+  /// **'{s}ページ'**
+  String catPage(String s);
+
+  /// No description provided for @catWebTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカーのWebカタログ（{n}件）'**
+  String catWebTitle(int n);
+
+  /// No description provided for @catWebHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカーのサイトのカタログから読み取ったもの（毎月読み直し）'**
+  String get catWebHint;
 }
 
 class _AppLocalizationsDelegate

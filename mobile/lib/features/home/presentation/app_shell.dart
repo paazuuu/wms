@@ -18,9 +18,10 @@ class AppShell extends ConsumerWidget {
   final String location;
   final Widget child;
 
-  static const _paths = [AppRoutes.dashboard, AppRoutes.orders, AppRoutes.shipments];
+  static const _paths = [AppRoutes.dashboard, AppRoutes.orders, AppRoutes.shipments, AppRoutes.catalogs];
 
   int get _index {
+    if (location.startsWith(AppRoutes.catalogs)) return 3;
     if (location.startsWith(AppRoutes.shipments)) return 2;
     if (location.startsWith(AppRoutes.orders) || location.startsWith('/cases')) return 1;
     return 0;
@@ -35,6 +36,7 @@ class AppShell extends ConsumerWidget {
       (Icons.space_dashboard_outlined, Icons.space_dashboard, l.pcNavDashboard),
       (Icons.request_quote_outlined, Icons.request_quote, l.pcNavCases),
       (Icons.local_shipping_outlined, Icons.local_shipping, l.pcNavShipments),
+      (Icons.menu_book_outlined, Icons.menu_book, l.catNav),
     ];
     void go(int i) => context.go(_paths[i]);
     final actions = [

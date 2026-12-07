@@ -1170,4 +1170,134 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcUploadVersion => '新しい版をアップロード';
+
+  @override
+  String get catNav => 'カタログ';
+
+  @override
+  String get catTitle => 'カタログ';
+
+  @override
+  String get catHint =>
+      'メーカーのカタログ（PDF・価格表など）を年度とメーカーごとに置く場所です。PDFはJANを読み取り、品番からのJAN確認に使います。';
+
+  @override
+  String get catUpload => 'カタログを追加';
+
+  @override
+  String catUploadTitle(int n) {
+    return 'カタログを追加（$n件）';
+  }
+
+  @override
+  String catYear(int n) {
+    return '$n年';
+  }
+
+  @override
+  String get catYearLabel => '年度';
+
+  @override
+  String get catMaker => 'メーカー';
+
+  @override
+  String get catAllMakers => 'すべてのメーカー';
+
+  @override
+  String get catName => 'カタログ名';
+
+  @override
+  String get catFilterHint => 'カタログ名・メーカーで絞り込み';
+
+  @override
+  String get catShowHidden => 'しまったものも表示';
+
+  @override
+  String get catNoFiles => 'まだカタログはありません。「カタログを追加」から入れてください。';
+
+  @override
+  String catJans(int n) {
+    return 'JAN $n件';
+  }
+
+  @override
+  String get catNotRead => 'JAN未読み取り';
+
+  @override
+  String get catHidden => 'しまったもの';
+
+  @override
+  String get catOpen => '開く';
+
+  @override
+  String get catReadJans => 'JANを読み取る';
+
+  @override
+  String get catReadAgain => 'JANを読み取り直す';
+
+  @override
+  String get catEdit => 'カタログの情報を編集';
+
+  @override
+  String get catHide => 'しまう（一覧から外す）';
+
+  @override
+  String get catUnhide => '一覧に戻す';
+
+  @override
+  String catKept(String s) {
+    return '$s を保存しました';
+  }
+
+  @override
+  String get catReadOnPc => 'JANの読み取りはパソコンのブラウザ版で行います';
+
+  @override
+  String catReading(String s) {
+    return '$s を読み取り中';
+  }
+
+  @override
+  String catReadingPages(int page, int pages, int entries) {
+    return '$page / $pages ページ · JAN $entries件';
+  }
+
+  @override
+  String catReadDone(int n) {
+    return 'JANを$n件読み取りました。品番からのJAN確認に使われます。';
+  }
+
+  @override
+  String get catReadNotPermitted => 'JANの読み取りには商品管理の権限が必要です（ファイルは保存済み）';
+
+  @override
+  String get catReadJansOnUpload => 'PDFのJANを読み取る';
+
+  @override
+  String get catReadJansOnUploadHint =>
+      '品番とJANの組を取り出し、品番からのJAN確認に使います（数分かかることがあります）';
+
+  @override
+  String get catSearchTitle => 'カタログの中を探す';
+
+  @override
+  String get catSearchHint => '品番・JAN・商品名';
+
+  @override
+  String catHits(int n) {
+    return '$n件';
+  }
+
+  @override
+  String catPage(String s) {
+    return '$sページ';
+  }
+
+  @override
+  String catWebTitle(int n) {
+    return 'メーカーのWebカタログ（$n件）';
+  }
+
+  @override
+  String get catWebHint => 'メーカーのサイトのカタログから読み取ったもの（毎月読み直し）';
 }

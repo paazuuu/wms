@@ -1161,4 +1161,132 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcUploadVersion => '上传新版本';
+
+  @override
+  String get catNav => '目录';
+
+  @override
+  String get catTitle => '目录';
+
+  @override
+  String get catHint => '按年度和厂商存放的厂商目录（PDF、价格表等）。PDF会读取JAN，用于按货号确认JAN。';
+
+  @override
+  String get catUpload => '添加目录';
+
+  @override
+  String catUploadTitle(int n) {
+    return '添加目录（$n件）';
+  }
+
+  @override
+  String catYear(int n) {
+    return '$n年';
+  }
+
+  @override
+  String get catYearLabel => '年度';
+
+  @override
+  String get catMaker => '厂商';
+
+  @override
+  String get catAllMakers => '全部厂商';
+
+  @override
+  String get catName => '目录名称';
+
+  @override
+  String get catFilterHint => '按目录名・厂商筛选';
+
+  @override
+  String get catShowHidden => '显示已收起的';
+
+  @override
+  String get catNoFiles => '尚无目录。请点击“添加目录”。';
+
+  @override
+  String catJans(int n) {
+    return 'JAN $n件';
+  }
+
+  @override
+  String get catNotRead => '未读取JAN';
+
+  @override
+  String get catHidden => '已收起';
+
+  @override
+  String get catOpen => '打开';
+
+  @override
+  String get catReadJans => '读取JAN';
+
+  @override
+  String get catReadAgain => '重新读取JAN';
+
+  @override
+  String get catEdit => '编辑目录信息';
+
+  @override
+  String get catHide => '收起（从列表移除）';
+
+  @override
+  String get catUnhide => '恢复到列表';
+
+  @override
+  String catKept(String s) {
+    return '已保存 $s';
+  }
+
+  @override
+  String get catReadOnPc => '请在电脑浏览器版读取JAN';
+
+  @override
+  String catReading(String s) {
+    return '正在读取 $s';
+  }
+
+  @override
+  String catReadingPages(int page, int pages, int entries) {
+    return '$page / $pages 页 · JAN $entries件';
+  }
+
+  @override
+  String catReadDone(int n) {
+    return '已读取$n个JAN，将用于按货号确认JAN。';
+  }
+
+  @override
+  String get catReadNotPermitted => '读取JAN需要商品管理权限（文件已保存）';
+
+  @override
+  String get catReadJansOnUpload => '读取PDF中的JAN';
+
+  @override
+  String get catReadJansOnUploadHint => '提取货号与JAN的对应，用于JAN确认（可能需要数分钟）';
+
+  @override
+  String get catSearchTitle => '在目录中搜索';
+
+  @override
+  String get catSearchHint => '货号・JAN・商品名';
+
+  @override
+  String catHits(int n) {
+    return '$n件';
+  }
+
+  @override
+  String catPage(String s) {
+    return '第$s页';
+  }
+
+  @override
+  String catWebTitle(int n) {
+    return '厂商网络目录（$n件）';
+  }
+
+  @override
+  String get catWebHint => '从厂商网站目录读取（每月重新读取）';
 }

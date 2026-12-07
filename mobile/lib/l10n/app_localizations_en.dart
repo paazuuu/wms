@@ -1196,4 +1196,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcUploadVersion => 'Upload a new version';
+
+  @override
+  String get catNav => 'Catalogs';
+
+  @override
+  String get catTitle => 'Catalogs';
+
+  @override
+  String get catHint =>
+      'Makers’ catalogs (PDF, price lists…) kept by year and maker. A PDF is read for its JANs, used when checking JANs by item code.';
+
+  @override
+  String get catUpload => 'Add catalogs';
+
+  @override
+  String catUploadTitle(int n) {
+    return 'Add catalogs ($n)';
+  }
+
+  @override
+  String catYear(int n) {
+    return '$n';
+  }
+
+  @override
+  String get catYearLabel => 'Year';
+
+  @override
+  String get catMaker => 'Maker';
+
+  @override
+  String get catAllMakers => 'All makers';
+
+  @override
+  String get catName => 'Catalog name';
+
+  @override
+  String get catFilterHint => 'Filter by name or maker';
+
+  @override
+  String get catShowHidden => 'Show put-away ones';
+
+  @override
+  String get catNoFiles => 'No catalogs yet. Use “Add catalogs”.';
+
+  @override
+  String catJans(int n) {
+    return '$n JANs';
+  }
+
+  @override
+  String get catNotRead => 'JANs not read';
+
+  @override
+  String get catHidden => 'Put away';
+
+  @override
+  String get catOpen => 'Open';
+
+  @override
+  String get catReadJans => 'Read JANs';
+
+  @override
+  String get catReadAgain => 'Read JANs again';
+
+  @override
+  String get catEdit => 'Edit details';
+
+  @override
+  String get catHide => 'Put away';
+
+  @override
+  String get catUnhide => 'Bring back';
+
+  @override
+  String catKept(String s) {
+    return '$s kept';
+  }
+
+  @override
+  String get catReadOnPc => 'Read JANs in the browser on a PC';
+
+  @override
+  String catReading(String s) {
+    return 'Reading $s';
+  }
+
+  @override
+  String catReadingPages(int page, int pages, int entries) {
+    return 'Page $page / $pages · $entries JANs';
+  }
+
+  @override
+  String catReadDone(int n) {
+    return '$n JANs read; used when checking JANs by item code.';
+  }
+
+  @override
+  String get catReadNotPermitted =>
+      'Reading JANs needs the product management right (the file is kept)';
+
+  @override
+  String get catReadJansOnUpload => 'Read the PDFs’ JANs';
+
+  @override
+  String get catReadJansOnUploadHint =>
+      'Takes out item code–JAN pairs for the JAN checks (may take minutes)';
+
+  @override
+  String get catSearchTitle => 'Search inside the catalogs';
+
+  @override
+  String get catSearchHint => 'Item code, JAN, product name';
+
+  @override
+  String catHits(int n) {
+    return '$n found';
+  }
+
+  @override
+  String catPage(String s) {
+    return 'p. $s';
+  }
+
+  @override
+  String catWebTitle(int n) {
+    return 'Makers’ web catalogs ($n)';
+  }
+
+  @override
+  String get catWebHint =>
+      'Read from the makers’ online catalogs (re-read monthly)';
 }

@@ -10144,6 +10144,21 @@ PC 向けの画面はそのままに、iPhone・iPad で開いたときに崩れ
   - wms.warakutrade.com → Chongko の Web 版、office.warakutrade.com → ONLYOFFICE。
   - 日本語・中国語フォント入り。
 
+## カタログの置き場（0240）
+
+* メーカーのカタログ（今年の PDF 総合カタログ、価格表、チラシなど）を WMS に保存する専用の置き場。
+  - バケット `catalog-files`（1ファイル100MBまで）。`<年度>/…` に保存する。
+  - 記録は catalog_files（年度・メーカー・名前・メモ）。
+  - 消さずに「しまう」（hidden_at）。
+* PDF はブラウザ（pdf.js）でページごとに文字を取り出し、jan-catalog の pdf 手順で品番と JAN の組を読み取る。
+  - 読み取った結果は jan_catalogs / jan_catalog_entries に入る。
+  - 品番からの JAN 確認（jans_by_code）の「メーカーカタログ」として、そのまま使われる。
+  - 読み取りには商品管理（product.manage）の権限が要る。ファイルの保存だけなら発注管理の権限でもできる。
+* 「カタログの中を探す」（catalog_search）:
+  - 品番・JAN・商品名で、保存した PDF とメーカーの Web カタログ（icata/meclib、既存の80件）をまとめて検索する。
+  - 結果からそのカタログ（PDF、または Web のページ）を開ける。
+* 画面: 下のメニュー「カタログ」。年度・メーカーで絞り込み、まとめて追加でき、Web カタログの一覧も見られる。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).
