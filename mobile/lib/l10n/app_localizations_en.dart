@@ -1176,4 +1176,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String pcTakeAllFoundConfirm(int n) {
     return 'Correct $n JANs to the ones found from their item codes (kept in the history).';
   }
+
+  @override
+  String get pcOpenInOffice => 'Open in ONLYOFFICE';
+
+  @override
+  String get pcOfficeOpened =>
+      'Opened in ONLYOFFICE. Saving brings it back as a new version.';
+
+  @override
+  String get pcOfficeNotConfigured =>
+      'ONLYOFFICE is not set up yet (its address and secret)';
+
+  @override
+  String get pcOfficeFileKind => 'ONLYOFFICE cannot open this kind of file';
+
+  @override
+  String get pcOfficeCannotOpen => 'Could not open the browser';
+
+  @override
+  String get pcUploadVersion => 'Upload a new version';
 }

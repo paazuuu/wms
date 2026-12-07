@@ -9,6 +9,7 @@
 | Android 版 | 社員の端末 | `flutter build apk` で作って社内配布 |
 
 - **Cloudflare は不要**です。HTTPS 証明書は Caddy が Let's Encrypt から自動で取得・更新します。
+- Cloudflare Tunnel で公開し、ONLYOFFICE（書類の編集）も一緒に動かす場合は [`cloudflare/README.md`](cloudflare/README.md) の構成を使います（ポートを開けずに済みます）。
 - **Stripe（決済）も使いません**。社内システムなので課金まわりはありません。
 - VPS にはデータを置きません。VPS が止まっても在庫データは Supabase 側に残り、Android 版はそのまま使えます。
 - 画面に必要なもの（CanvasKit、日本語・中国語フォント）はすべて VPS から配信するので、**中国の倉庫など Google につながらない環境でも文字化けせずに表示されます**。

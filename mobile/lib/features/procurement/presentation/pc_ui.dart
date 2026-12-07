@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_result.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/ui/open_window.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
@@ -12,6 +15,7 @@ import '../../../core/export/save_bytes.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'lines_editor.dart';
+import 'pc_file_read.dart' show pcPickFile;
 
 String pcStatusLabel(AppLocalizations l, PcStatus s) => switch (s) {
       PcStatus.inquiry => l.pcStatusInquiry,
@@ -150,6 +154,8 @@ String pcErrorText(AppLocalizations l, String message) {
   if (message.contains('pc_shipment_empty')) return l.pcErrShipmentEmpty;
   if (message.contains('pc_shipment_not_planned')) return l.pcErrShipmentNotPlanned;
   if (message.contains('pc_file_kind')) return l.pcErrFileKind;
+  if (message.contains('office_not_configured')) return l.pcOfficeNotConfigured;
+  if (message.contains('office_file_kind')) return l.pcOfficeFileKind;
   if (message.contains('not permitted')) return l.pcErrNotPermitted;
   return message;
 }
@@ -446,6 +452,116 @@ class PcFoundJanText extends StatelessWidget {
         const SizedBox(width: 4),
         Text(line.janFound!,
             style: TextStyle(color: line.janMismatch ? t.colorScheme.error : null, fontWeight: line.janMismatch ? FontWeight.w700 : null)),
+      ]),
+    );
+  }
+}
+
+/// The page that opens one document in ONLYOFFICE: the server's editor,
+/// given its signed settings.
+String pcOfficeHtml(String server, Map<String, dynamic> config) {
+  final b = base64Encode(utf8.encode(jsonEncode({'server': server, 'config': config})));
+  final title = const HtmlEscape().convert('${(config['document'] as Map?)?['title'] ?? ''} · Chongko');
+  return '<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>$title</title>'
+      '<style>html,body{margin:0;height:100%}#ed{height:100%}#msg{padding:24px;font-family:sans-serif}</style></head>'
+      '<body><div id="ed"><p id="msg">…</p></div><script>(function(){'
+      'var c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("$b"),function(x){return x.charCodeAt(0)})));'
+      'var s=document.createElement("script");s.src=c.server+"/web-apps/apps/api/documents/api.js";'
+      's.onload=function(){new DocsAPI.DocEditor("ed",Object.assign({width:"100%",height:"100%"},c.config))};'
+      's.onerror=function(){document.getElementById("msg").textContent="ONLYOFFICE ("+c.server+") に接続できません"};'
+      'document.head.appendChild(s)})()</script></body></html>';
+}
+
+/// The address of office.html with a document's settings after the # (for
+/// the phone and desktop apps, which open it in the browser).
+String pcOfficeUrl(String server, Map<String, dynamic> config) {
+  final b = base64Url.encode(utf8.encode(jsonEncode({'server': server, 'config': config}))).replaceAll('=', '');
+  return '${AppConfig.webAppUrl}/office.html#c=$b';
+}
+
+/// Opens [doc] in ONLYOFFICE: in a new tab of the browser (opened now, from
+/// the click, so it is not blocked), or the phone's browser. What is saved
+/// there comes back as the document's next version.
+Future<void> pcOpenInOffice(BuildContext context, ProcurementRepository repo, PcDoc doc) async {
+  final tab = openHtmlTab();
+  final lang = Localizations.localeOf(context).languageCode;
+  final r = await pcRun(context, repo.officeConfig(doc.id, lang: lang));
+  if (r == null) {
+    tab?.close();
+    return;
+  }
+  final (server, config) = r;
+  if (tab != null) {
+    tab.show(pcOfficeHtml(server, config));
+  } else if (!openExternalUrl(pcOfficeUrl(server, config)) && context.mounted) {
+    pcToast(context, AppLocalizations.of(context).pcOfficeCannotOpen);
+  }
+  if (context.mounted) pcToast(context, AppLocalizations.of(context).pcOfficeOpened);
+}
+
+/// A new version of [doc] from a file (edited elsewhere: Excel, the
+/// ONLYOFFICE desktop app). Its version, or null.
+Future<int?> pcUploadVersion(BuildContext context, ProcurementRepository repo, PcDoc doc, String fileName, Uint8List bytes) {
+  final owner = doc.caseId != null
+      ? PcDocOwner.pcCase(doc.caseId!)
+      : (doc.shipmentId != null ? PcDocOwner.shipment(doc.shipmentId!) : PcDocOwner.order(doc.orderId!));
+  return pcRun(context, repo.addDoc(owner, doc.kind, fileName, bytes, title: doc.title));
+}
+
+/// One document in a list: its kind and version, and what can be done with it
+/// — open in ONLYOFFICE, download, upload a new version.
+class PcDocTile extends ConsumerWidget {
+  const PcDocTile(this.doc, {super.key, this.who, this.onChanged});
+
+  final PcDoc doc;
+  final String? who;
+  final VoidCallback? onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(procurementRepositoryProvider);
+    final rights = ref.watch(pcRightsProvider);
+    final ext = doc.fileName.split('.').last.toLowerCase();
+    final office = const ['xlsx', 'xlsm', 'csv', 'docx', 'pptx', 'pdf'].contains(ext);
+    return ListTile(
+      key: ValueKey('doc-${doc.id}'),
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.description_outlined),
+      title: Text('${pcDocLabel(l, doc.kind)}  v${doc.version}${who == null ? '' : '  · $who'}'),
+      subtitle: Text([doc.fileName, fmtAt(doc.at), if (doc.by != null) doc.by!].join(' · ')),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (office)
+          IconButton(
+            key: ValueKey('doc-office-${doc.id}'),
+            tooltip: l.pcOpenInOffice,
+            icon: const Icon(Icons.edit_document),
+            onPressed: () => pcOpenInOffice(context, repo, doc),
+          ),
+        IconButton(
+          tooltip: l.pcDownload,
+          icon: const Icon(Icons.download),
+          onPressed: () async {
+            final b = await pcRun(context, repo.fileBytes(doc.path));
+            if (b != null) await pcSaveOnly(doc.fileName, b);
+          },
+        ),
+        if (rights.edit || rights.ship || rights.receive)
+          IconButton(
+            key: ValueKey('doc-upload-${doc.id}'),
+            tooltip: l.pcUploadVersion,
+            icon: const Icon(Icons.upload_file),
+            onPressed: () async {
+              final f = await pcPickFile();
+              if (f == null || !context.mounted) return;
+              final v = await pcUploadVersion(context, repo, doc, f.$1, f.$2);
+              if (v != null && context.mounted) {
+                pcToast(context, l.pcDocKept(pcDocLabel(l, doc.kind), v));
+                onChanged?.call();
+              }
+            },
+          ),
       ]),
     );
   }

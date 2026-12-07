@@ -733,5 +733,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "pcOpenInOffice": "ONLYOFFICEで開く（編集）",
+  "pcOfficeOpened": "ONLYOFFICEで開きました。保存すると新しい版として戻ります。",
+  "pcOfficeNotConfigured": "ONLYOFFICEがまだ設定されていません（サーバーの場所と合言葉）",
+  "pcOfficeFileKind": "この形式はONLYOFFICEで開けません",
+  "pcOfficeCannotOpen": "ブラウザを開けませんでした",
+  "pcUploadVersion": "新しい版をアップロード"
 }

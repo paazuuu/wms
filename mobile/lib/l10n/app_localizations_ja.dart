@@ -1152,4 +1152,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String pcTakeAllFoundConfirm(int n) {
     return '$n件のJANを品番から見つけたJANに修正します（修正履歴に残ります）。';
   }
+
+  @override
+  String get pcOpenInOffice => 'ONLYOFFICEで開く（編集）';
+
+  @override
+  String get pcOfficeOpened => 'ONLYOFFICEで開きました。保存すると新しい版として戻ります。';
+
+  @override
+  String get pcOfficeNotConfigured => 'ONLYOFFICEがまだ設定されていません（サーバーの場所と合言葉）';
+
+  @override
+  String get pcOfficeFileKind => 'この形式はONLYOFFICEで開けません';
+
+  @override
+  String get pcOfficeCannotOpen => 'ブラウザを開けませんでした';
+
+  @override
+  String get pcUploadVersion => '新しい版をアップロード';
 }

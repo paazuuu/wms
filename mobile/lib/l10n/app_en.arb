@@ -347,5 +347,11 @@
   "pcCheckJans": "Check JANs by item code",
   "pcCheckedJansNote": "Checked JANs by item code: {n} found, {bad} mismatched",
   "pcTakeAllFound": "Use the item codes’ JANs",
-  "pcTakeAllFoundConfirm": "Correct {n} JANs to the ones found from their item codes (kept in the history)."
+  "pcTakeAllFoundConfirm": "Correct {n} JANs to the ones found from their item codes (kept in the history).",
+  "pcOpenInOffice": "Open in ONLYOFFICE",
+  "pcOfficeOpened": "Opened in ONLYOFFICE. Saving brings it back as a new version.",
+  "pcOfficeNotConfigured": "ONLYOFFICE is not set up yet (its address and secret)",
+  "pcOfficeFileKind": "ONLYOFFICE cannot open this kind of file",
+  "pcOfficeCannotOpen": "Could not open the browser",
+  "pcUploadVersion": "Upload a new version"
 }

@@ -438,21 +438,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                   ),
               ]),
               for (final d in _loaded!.docs.reversed)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.description_outlined),
-                  title: Text('${pcDocLabel(l, d.kind)}  v${d.version}'),
-                  subtitle: Text([d.fileName, fmtAt(d.at), if (d.by != null) d.by!].join(' · ')),
-                  trailing: IconButton(
-                    tooltip: l.pcDownload,
-                    icon: const Icon(Icons.download),
-                    onPressed: () async {
-                      final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(d.path));
-                      if (b != null) await pcSaveOnly(d.fileName, b);
-                    },
-                  ),
-                ),
+                PcDocTile(d, onChanged: () async {
+                  final r = await ref.read(procurementRepositoryProvider).shipment(_loaded!.id);
+                  if (mounted) r.when(success: (s) => setState(() => _loaded = s), failure: (_) {});
+                }),
             ]),
           ),
         ],

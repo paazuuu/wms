@@ -347,5 +347,11 @@
   "pcCheckJans": "按货号确认JAN",
   "pcCheckedJansNote": "按货号确认JAN：找到{n}件，不一致{bad}件",
   "pcTakeAllFound": "统一为货号的JAN",
-  "pcTakeAllFoundConfirm": "将{n}个JAN修正为按货号找到的JAN（会记录在修正历史中）。"
+  "pcTakeAllFoundConfirm": "将{n}个JAN修正为按货号找到的JAN（会记录在修正历史中）。",
+  "pcOpenInOffice": "用ONLYOFFICE打开（编辑）",
+  "pcOfficeOpened": "已用ONLYOFFICE打开。保存后会作为新版本返回。",
+  "pcOfficeNotConfigured": "尚未设置ONLYOFFICE（服务器地址和密钥）",
+  "pcOfficeFileKind": "ONLYOFFICE无法打开此格式",
+  "pcOfficeCannotOpen": "无法打开浏览器",
+  "pcUploadVersion": "上传新版本"
 }

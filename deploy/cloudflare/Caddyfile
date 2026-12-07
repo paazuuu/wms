@@ -1,0 +1,18 @@
+# Chongko の画面（Flutter Web 版）を配信する。HTTPS は Cloudflare が受け持つので
+# ここは VPS の中だけの HTTP（cloudflared からだけ届く）。
+:80 {
+	root * /srv/wms
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# 起動ファイルは毎回最新を確認させる（更新直後に古い画面が残らないように）。
+	@entry path / /index.html /office.html /flutter_bootstrap.js /flutter_service_worker.js /version.json /manifest.json
+	header @entry Cache-Control "no-cache"
+
+	try_files {path} /index.html
+	file_server
+}

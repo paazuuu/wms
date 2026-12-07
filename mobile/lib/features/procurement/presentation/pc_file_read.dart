@@ -102,3 +102,10 @@ class _ReadingDialogState extends State<_ReadingDialog> {
     );
   }
 }
+
+/// A file chosen (any of the kinds a document may be): its name and bytes.
+Future<(String, Uint8List)?> pcPickFile() async {
+  final r = await FilePicker.platform.pickFiles(withData: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
+  final f = r?.files.firstOrNull;
+  return f?.bytes == null ? null : (f!.name, f.bytes!);
+}

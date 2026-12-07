@@ -139,6 +139,9 @@ abstract class ProcurementRepository {
   Future<ApiResult<bool>> setOrderClosed(int id, bool closed);
   Future<ApiResult<int>> reorderOrder(int id, {DateTime? wishDate});
 
+  /// The ONLYOFFICE editor's signed settings for a document: (server, config).
+  Future<ApiResult<(String, Map<String, dynamic>)>> officeConfig(int docId, {String lang = 'ja'});
+
   /// A document kept (uploaded, then recorded with its next version).
   Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title});
 
@@ -246,6 +249,17 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<int>> reorderOrder(int id, {DateTime? wishDate}) => _rpc(
       'pc_order_reorder', {'p_id': id, 'p_wish_date': wishDate == null ? null : _day(wishDate)}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<(String, Map<String, dynamic>)>> officeConfig(int docId, {String lang = 'ja'}) async {
+    try {
+      final r = await _functions.post('/office-editor', data: {'doc_id': docId, 'lang': lang});
+      final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
+      return ApiSuccess(('${d['server']}', (d['config'] as Map).cast<String, dynamic>()));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
 
   @override
   Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {

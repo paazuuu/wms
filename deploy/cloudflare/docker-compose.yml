@@ -1,0 +1,45 @@
+# Chongko を VPS から Cloudflare Tunnel で公開する構成。
+#   wms.warakutrade.com    → web（Chongko の画面: Flutter Web 版）
+#   office.warakutrade.com → onlyoffice（ONLYOFFICE Docs: 書類の編集）
+# VPS のポートは 1 つも開けない（cloudflared が外向きに Cloudflare へつなぐ）。
+# HTTPS の証明書は Cloudflare が受け持つ。データ・ログインは Supabase のまま。
+services:
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/wms:ro
+
+  onlyoffice:
+    image: ${ONLYOFFICE_IMAGE:-onlyoffice/documentserver:latest}
+    restart: unless-stopped
+    environment:
+      # Chongko（Supabase）と同じ合言葉。署名のない要求は受け付けない。
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:?set ONLYOFFICE_JWT_SECRET in .env}
+      JWT_HEADER: Authorization
+      JWT_IN_BODY: "true"
+    volumes:
+      - onlyoffice_data:/var/www/onlyoffice/Data
+      - onlyoffice_logs:/var/log/onlyoffice
+      - onlyoffice_cache:/var/lib/onlyoffice
+      - onlyoffice_db:/var/lib/postgresql
+      # 日本語・中国語フォント（setup.sh が用意する）。印刷や PDF の文字化けを防ぐ。
+      - ./fonts:/usr/share/fonts/truetype/custom:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on:
+      - web
+      - onlyoffice
+
+volumes:
+  onlyoffice_data:
+  onlyoffice_logs:
+  onlyoffice_cache:
+  onlyoffice_db:

@@ -2169,6 +2169,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{n}件のJANを品番から見つけたJANに修正します（修正履歴に残ります）。'**
   String pcTakeAllFoundConfirm(int n);
+
+  /// No description provided for @pcOpenInOffice.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICEで開く（編集）'**
+  String get pcOpenInOffice;
+
+  /// No description provided for @pcOfficeOpened.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICEで開きました。保存すると新しい版として戻ります。'**
+  String get pcOfficeOpened;
+
+  /// No description provided for @pcOfficeNotConfigured.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICEがまだ設定されていません（サーバーの場所と合言葉）'**
+  String get pcOfficeNotConfigured;
+
+  /// No description provided for @pcOfficeFileKind.
+  ///
+  /// In ja, this message translates to:
+  /// **'この形式はONLYOFFICEで開けません'**
+  String get pcOfficeFileKind;
+
+  /// No description provided for @pcOfficeCannotOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブラウザを開けませんでした'**
+  String get pcOfficeCannotOpen;
+
+  /// No description provided for @pcUploadVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい版をアップロード'**
+  String get pcUploadVersion;
 }
 
 class _AppLocalizationsDelegate

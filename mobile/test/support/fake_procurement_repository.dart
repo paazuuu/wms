@@ -219,4 +219,14 @@ class FakeProcurementRepository implements ProcurementRepository {
     docs.add((owner, kind, fileName));
     return ApiSuccess(docs.length);
   }
+
+  /// What office-editor gives back (null: not set up).
+  (String, Map<String, dynamic>)? office;
+  final officeAsked = <int>[];
+
+  @override
+  Future<ApiResult<(String, Map<String, dynamic>)>> officeConfig(int docId, {String lang = 'ja'}) async {
+    officeAsked.add(docId);
+    return office == null ? const ApiFailure(message: 'office_not_configured', statusCode: 503) : ApiSuccess(office!);
+  }
 }

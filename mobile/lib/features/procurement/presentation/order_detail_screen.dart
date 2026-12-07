@@ -444,23 +444,7 @@ class _Docs extends ConsumerWidget {
     ]..sort((a, b) => b.$1.at.compareTo(a.$1.at));
     if (all.isEmpty) return Text(l.pcNoDocs);
     return Column(children: [
-      for (final (d, who) in all)
-        ListTile(
-          key: ValueKey('doc-${d.id}'),
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.description_outlined),
-          title: Text('${pcDocLabel(l, d.kind)}  v${d.version}${who == null ? '' : '  · $who'}'),
-          subtitle: Text([d.fileName, fmtAt(d.at), if (d.by != null) d.by!].join(' · ')),
-          trailing: IconButton(
-            tooltip: l.pcDownload,
-            icon: const Icon(Icons.download),
-            onPressed: () async {
-              final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(d.path));
-              if (b != null) await pcSaveOnly(d.fileName, b);
-            },
-          ),
-        ),
+      for (final (d, who) in all) PcDocTile(d, who: who, onChanged: () => ref.invalidate(pcOrderProvider(o.id))),
     ]);
   }
 }

@@ -10127,6 +10127,23 @@ PC 向けの画面はそのままに、iPhone・iPad で開いたときに崩れ
 * 比較表 Excel（案件・注文）にも「JAN（品番から）」の列。不一致は黄色。
 * jans_by_code と code_jan_save は、発注の閲覧・管理の権限でも使えるようにした。
 
+## ONLYOFFICE 連携（0239）
+
+* 書類（pc_docs）を ONLYOFFICE Docs で開いて編集する。
+  - office-editor（ログイン必須）が、署名付きの編集設定（HS256 JWT）を返す。設定には、Supabase Storage の半日有効なリンクとコールバック先が入る。
+  - アプリは Web 版なら新しいタブに、スマホ・PC 版なら `WEB_APP_URL/office.html#c=…` で編集画面を開く。設定は # の後ろにあり、サーバーには送られない。
+* 保存すると ONLYOFFICE が office-callback（Supabase のログインなし）を呼ぶ。
+  - office-callback は ONLYOFFICE の合言葉の署名を確かめる。
+  - ONLYOFFICE のサーバー上のファイルだけを取りに行き、元の版と同じフォルダに置く。
+  - pc_doc_from_office で次の版として記録する（編集した人つき）。
+* 編集できるのは、発注管理・入荷・出荷の権限がある人。閲覧だけの人は表示のみ。PDF は表示のみ。
+* 他のソフトで直したファイルは「新しい版をアップロード」で戻せる。
+* Supabase の Edge Function Secrets に `ONLYOFFICE_URL` と `ONLYOFFICE_JWT_SECRET` を入れるまでは「未設定」と表示する。
+* VPS の構成は `deploy/cloudflare/`:
+  - Cloudflare Tunnel を使い、ポートは開けない。
+  - wms.warakutrade.com → Chongko の Web 版、office.warakutrade.com → ONLYOFFICE。
+  - 日本語・中国語フォント入り。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

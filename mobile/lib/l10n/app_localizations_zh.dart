@@ -1143,4 +1143,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String pcTakeAllFoundConfirm(int n) {
     return '将$n个JAN修正为按货号找到的JAN（会记录在修正历史中）。';
   }
+
+  @override
+  String get pcOpenInOffice => '用ONLYOFFICE打开（编辑）';
+
+  @override
+  String get pcOfficeOpened => '已用ONLYOFFICE打开。保存后会作为新版本返回。';
+
+  @override
+  String get pcOfficeNotConfigured => '尚未设置ONLYOFFICE（服务器地址和密钥）';
+
+  @override
+  String get pcOfficeFileKind => 'ONLYOFFICE无法打开此格式';
+
+  @override
+  String get pcOfficeCannotOpen => '无法打开浏览器';
+
+  @override
+  String get pcUploadVersion => '上传新版本';
 }
