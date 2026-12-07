@@ -290,7 +290,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcNavDashboard => 'ダッシュボード';
 
   @override
-  String get pcNavCases => '仕入れ案件';
+  String get pcNavCases => '注文';
 
   @override
   String get pcNavShipments => '出庫・パッキング';
@@ -583,7 +583,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcClearDates => '日付を解除';
 
   @override
-  String get pcNoCases => '案件はありません';
+  String get pcNoCases => '注文はありません';
 
   @override
   String get pcNewInquiry => '新しい発注';
@@ -603,12 +603,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String pcReorderAllConfirm(int n, String s) {
-    return '$n件の案件を、納品された数で再注文します（発注希望日 $s）。';
+    return '$n件の注文を、納品された数で再注文します（発注日 $s）。';
   }
 
   @override
   String pcReorderedN(int n) {
-    return '$n件の問い合わせを作成しました';
+    return '$n件の注文を作成しました';
   }
 
   @override
@@ -936,4 +936,148 @@ class AppLocalizationsJa extends AppLocalizations {
   String pcPickedToPallet(String name, String qty, int n) {
     return '$name を $qty パレット $n に積みました';
   }
+
+  @override
+  String get pcStageOrder => '発注';
+
+  @override
+  String get pcStageAnswer => '回信';
+
+  @override
+  String get pcStageReply => '回信修正';
+
+  @override
+  String get pcStageConfirm => '正式発注';
+
+  @override
+  String get pcStageInvoice => '請求・支払';
+
+  @override
+  String get pcStageDelivery => '納品';
+
+  @override
+  String get pcStagePacking => '在庫整理（パレット）';
+
+  @override
+  String get pcStageShipment => '出庫';
+
+  @override
+  String get pcStageShipmentInvoice => 'インボイス作成';
+
+  @override
+  String get pcStageDone => '済';
+
+  @override
+  String get pcStagePartial => '進行中';
+
+  @override
+  String get pcStageNone => '未';
+
+  @override
+  String get pcOrderFlow => '注文の流れ';
+
+  @override
+  String get pcOrderHeader => '注文';
+
+  @override
+  String get pcOrderNo => '注文番号';
+
+  @override
+  String pcSuppliersSection(int n) {
+    return '仕入先（$n社）';
+  }
+
+  @override
+  String get pcAddSupplier => '仕入先を追加';
+
+  @override
+  String get pcSuppliersAsked => '問い合わせる仕入先';
+
+  @override
+  String get pcSuppliersAskedHelp => '選んだ仕入先それぞれに同じ発注リストを送ります';
+
+  @override
+  String get pcAskForLines => '問い合わせる商品';
+
+  @override
+  String get pcSendInquiry => '発注（問い合わせ）を作成';
+
+  @override
+  String get pcShipmentsSection => '出庫・パッキング';
+
+  @override
+  String get pcNoShipmentsForOrder => 'まだ出庫はありません';
+
+  @override
+  String pcWithOtherOrders(int n) {
+    return '他$n件の注文と同梱';
+  }
+
+  @override
+  String get pcDocsSection => '書類';
+
+  @override
+  String get pcNoDocs => '書類はまだありません';
+
+  @override
+  String get pcDownload => 'ダウンロード';
+
+  @override
+  String get pcDocOrderSheet => '発注書';
+
+  @override
+  String get pcDocComparison => '比較表';
+
+  @override
+  String get pcDocPackingList => 'パッキングリスト';
+
+  @override
+  String get pcDocInvoice => 'インボイス';
+
+  @override
+  String get pcDocOther => '書類';
+
+  @override
+  String pcDocKept(String kind, int v) {
+    return '$kindを保存しました（v$v）';
+  }
+
+  @override
+  String pcEventDoc(String kind, int v) {
+    return '$kind 作成（v$v）';
+  }
+
+  @override
+  String pcEventPacking(String s) {
+    return '在庫整理（パレット） $s';
+  }
+
+  @override
+  String pcEventShipped(String s) {
+    return '出庫 $s';
+  }
+
+  @override
+  String get pcEditOrder => '注文を編集';
+
+  @override
+  String get pcEditOrderHint => '識別コード・倉庫・発注日は各仕入先の案件にも反映されます';
+
+  @override
+  String get pcColOrderGap => '差(正式発注−発注)';
+
+  @override
+  String get pcPerSupplierHint => '仕入先の列: 提供可能 / 正式発注';
+
+  @override
+  String get pcExtrasTitle => '仕入先からの追加提案（発注になかった商品）';
+
+  @override
+  String get pcWishListFile => '発注リスト（元ファイル）';
+
+  @override
+  String get pcOpenOrders => '進行中の注文';
+
+  @override
+  String get pcShipmentOrdersDocs => '注文と書類';
 }

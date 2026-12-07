@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../../../core/export/xlsx.dart';
 import '../../../l10n/app_localizations.dart';
+import '../domain/order.dart';
 import '../domain/procurement.dart';
 import '../presentation/pc_ui.dart';
 
@@ -170,6 +171,48 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s) {
       ['', l.pcTotal, '', '', '', count, '', total, '', '', ''],
     ],
     widths: const [6, 30, 34, 16, 16, 8, 12, 14, 10, 10, 12],
+    landscape: true,
+  );
+}
+
+/// An order's products side by side with every supplier: 発注, then per
+/// supplier 提供可能 and 正式発注, the sums and gaps, 納品, 出庫, 在庫.
+Uint8List buildOrderComparisonXlsx(AppLocalizations l, PcOrder o) {
+  final flagged = <(int, int)>{};
+  final rows = <List<Object?>>[];
+  final n = o.cases.length;
+  for (final x in o.lines) {
+    final r = rows.length;
+    if ((x.offerGap ?? 0) < 0) flagged.add((r, 7 + 2 * n));
+    if ((x.orderGap ?? 0) != 0) flagged.add((r, 9 + 2 * n));
+    rows.add([
+      x.lineNo, x.productCode ?? '', x.janCode ?? '', x.maker ?? '', x.label, x.nameEn ?? '', x.wished,
+      for (final c in o.cases) ...[
+        x.per.where((p) => p.caseId == c.id).firstOrNull?.availableQty,
+        x.per.where((p) => p.caseId == c.id).firstOrNull?.confirmed,
+      ],
+      x.availableQty, x.offerGap, x.confirmed, x.orderGap, x.delivered, x.shipped, x.stock,
+    ]);
+  }
+  return buildXlsx(
+    sheetName: o.orderNo,
+    top: [
+      [l.pcComparisonHeading],
+      [l.pcOrderNo, o.orderNo],
+      [l.pcWishDate, _d(o.wishDate)],
+      [l.pcClassCode, o.classCode ?? ''],
+      [l.pcWarehouse, o.warehouseName ?? ''],
+      [l.pcSupplier, o.cases.map((c) => c.supplierName ?? c.caseNo).join('・')],
+      [],
+    ],
+    headers: [
+      l.pcColNo, l.pcColProductCode, l.pcColJan, l.pcColMaker, l.pcColName, l.pcColNameEn, l.pcColWished,
+      for (final c in o.cases) ...['${c.supplierName ?? c.caseNo} ${l.pcColAvailableQty}', '${c.supplierName ?? c.caseNo} ${l.pcColConfirmed}'],
+      l.pcColAvailableQty, l.pcColOfferGap, l.pcColConfirmed, l.pcColOrderGap, l.pcColDelivered, l.pcColShipped, l.pcColStock,
+    ],
+    rows: rows,
+    flagged: flagged,
+    widths: [6, 14, 16, 12, 30, 20, 8, for (var i = 0; i < 2 * n; i++) 12, 10, 10, 10, 10, 8, 8, 8],
     landscape: true,
   );
 }

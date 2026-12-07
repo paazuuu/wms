@@ -619,7 +619,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcNavCases.
   ///
   /// In ja, this message translates to:
-  /// **'仕入れ案件'**
+  /// **'注文'**
   String get pcNavCases;
 
   /// No description provided for @pcNavShipments.
@@ -1165,7 +1165,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcNoCases.
   ///
   /// In ja, this message translates to:
-  /// **'案件はありません'**
+  /// **'注文はありません'**
   String get pcNoCases;
 
   /// No description provided for @pcNewInquiry.
@@ -1195,13 +1195,13 @@ abstract class AppLocalizations {
   /// No description provided for @pcReorderAllConfirm.
   ///
   /// In ja, this message translates to:
-  /// **'{n}件の案件を、納品された数で再注文します（発注希望日 {s}）。'**
+  /// **'{n}件の注文を、納品された数で再注文します（発注日 {s}）。'**
   String pcReorderAllConfirm(int n, String s);
 
   /// No description provided for @pcReorderedN.
   ///
   /// In ja, this message translates to:
-  /// **'{n}件の問い合わせを作成しました'**
+  /// **'{n}件の注文を作成しました'**
   String pcReorderedN(int n);
 
   /// No description provided for @pcReorderOf.
@@ -1779,6 +1779,270 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name} を {qty} パレット {n} に積みました'**
   String pcPickedToPallet(String name, String qty, int n);
+
+  /// No description provided for @pcStageOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注'**
+  String get pcStageOrder;
+
+  /// No description provided for @pcStageAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信'**
+  String get pcStageAnswer;
+
+  /// No description provided for @pcStageReply.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信修正'**
+  String get pcStageReply;
+
+  /// No description provided for @pcStageConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注'**
+  String get pcStageConfirm;
+
+  /// No description provided for @pcStageInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求・支払'**
+  String get pcStageInvoice;
+
+  /// No description provided for @pcStageDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品'**
+  String get pcStageDelivery;
+
+  /// No description provided for @pcStagePacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫整理（パレット）'**
+  String get pcStagePacking;
+
+  /// No description provided for @pcStageShipment.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫'**
+  String get pcStageShipment;
+
+  /// No description provided for @pcStageShipmentInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス作成'**
+  String get pcStageShipmentInvoice;
+
+  /// No description provided for @pcStageDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'済'**
+  String get pcStageDone;
+
+  /// No description provided for @pcStagePartial.
+  ///
+  /// In ja, this message translates to:
+  /// **'進行中'**
+  String get pcStagePartial;
+
+  /// No description provided for @pcStageNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'未'**
+  String get pcStageNone;
+
+  /// No description provided for @pcOrderFlow.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文の流れ'**
+  String get pcOrderFlow;
+
+  /// No description provided for @pcOrderHeader.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get pcOrderHeader;
+
+  /// No description provided for @pcOrderNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文番号'**
+  String get pcOrderNo;
+
+  /// No description provided for @pcSuppliersSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先（{n}社）'**
+  String pcSuppliersSection(int n);
+
+  /// No description provided for @pcAddSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先を追加'**
+  String get pcAddSupplier;
+
+  /// No description provided for @pcSuppliersAsked.
+  ///
+  /// In ja, this message translates to:
+  /// **'問い合わせる仕入先'**
+  String get pcSuppliersAsked;
+
+  /// No description provided for @pcSuppliersAskedHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ仕入先それぞれに同じ発注リストを送ります'**
+  String get pcSuppliersAskedHelp;
+
+  /// No description provided for @pcAskForLines.
+  ///
+  /// In ja, this message translates to:
+  /// **'問い合わせる商品'**
+  String get pcAskForLines;
+
+  /// No description provided for @pcSendInquiry.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注（問い合わせ）を作成'**
+  String get pcSendInquiry;
+
+  /// No description provided for @pcShipmentsSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫・パッキング'**
+  String get pcShipmentsSection;
+
+  /// No description provided for @pcNoShipmentsForOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ出庫はありません'**
+  String get pcNoShipmentsForOrder;
+
+  /// No description provided for @pcWithOtherOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'他{n}件の注文と同梱'**
+  String pcWithOtherOrders(int n);
+
+  /// No description provided for @pcDocsSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類'**
+  String get pcDocsSection;
+
+  /// No description provided for @pcNoDocs.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類はまだありません'**
+  String get pcNoDocs;
+
+  /// No description provided for @pcDownload.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロード'**
+  String get pcDownload;
+
+  /// No description provided for @pcDocOrderSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注書'**
+  String get pcDocOrderSheet;
+
+  /// No description provided for @pcDocComparison.
+  ///
+  /// In ja, this message translates to:
+  /// **'比較表'**
+  String get pcDocComparison;
+
+  /// No description provided for @pcDocPackingList.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリスト'**
+  String get pcDocPackingList;
+
+  /// No description provided for @pcDocInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス'**
+  String get pcDocInvoice;
+
+  /// No description provided for @pcDocOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類'**
+  String get pcDocOther;
+
+  /// No description provided for @pcDocKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'{kind}を保存しました（v{v}）'**
+  String pcDocKept(String kind, int v);
+
+  /// No description provided for @pcEventDoc.
+  ///
+  /// In ja, this message translates to:
+  /// **'{kind} 作成（v{v}）'**
+  String pcEventDoc(String kind, int v);
+
+  /// No description provided for @pcEventPacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫整理（パレット） {s}'**
+  String pcEventPacking(String s);
+
+  /// No description provided for @pcEventShipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫 {s}'**
+  String pcEventShipped(String s);
+
+  /// No description provided for @pcEditOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文を編集'**
+  String get pcEditOrder;
+
+  /// No description provided for @pcEditOrderHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コード・倉庫・発注日は各仕入先の案件にも反映されます'**
+  String get pcEditOrderHint;
+
+  /// No description provided for @pcColOrderGap.
+  ///
+  /// In ja, this message translates to:
+  /// **'差(正式発注−発注)'**
+  String get pcColOrderGap;
+
+  /// No description provided for @pcPerSupplierHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の列: 提供可能 / 正式発注'**
+  String get pcPerSupplierHint;
+
+  /// No description provided for @pcExtrasTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先からの追加提案（発注になかった商品）'**
+  String get pcExtrasTitle;
+
+  /// No description provided for @pcWishListFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注リスト（元ファイル）'**
+  String get pcWishListFile;
+
+  /// No description provided for @pcOpenOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'進行中の注文'**
+  String get pcOpenOrders;
+
+  /// No description provided for @pcShipmentOrdersDocs.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文と書類'**
+  String get pcShipmentOrdersDocs;
 }
 
 class _AppLocalizationsDelegate

@@ -7,19 +7,20 @@ import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
-import '../domain/procurement.dart';
+import '../domain/order.dart';
 import 'pc_ui.dart';
 
-/// The 仕入れ案件: filtered by where they stand, the 識別コード, the days
-/// goods came in (納品日 from–to) and a word (案件番号, 仕入先, JAN, 品番, 品名).
-class CasesScreen extends ConsumerStatefulWidget {
-  const CasesScreen({super.key});
+/// The 注文: each with its suppliers and how far it has come (発注 → … →
+/// インボイス), filtered by open/closed, 識別コード, the days goods came in
+/// and a word (注文番号, 仕入先, JAN, 品番, 品名).
+class OrdersScreen extends ConsumerStatefulWidget {
+  const OrdersScreen({super.key});
 
   @override
-  ConsumerState<CasesScreen> createState() => _CasesScreenState();
+  ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
 }
 
-class _CasesScreenState extends ConsumerState<CasesScreen> {
+class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   PcFilter _f = const PcFilter();
   final _q = TextEditingController();
   final _cls = TextEditingController();
@@ -44,18 +45,14 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final list = ref.watch(pcCasesProvider(_f));
+    final list = ref.watch(pcOrdersProvider(_f));
     final rights = ref.watch(pcRightsProvider);
-    final statuses = <(String?, String)>[
-      ('open', l.pcFilterOpen),
-      (null, l.pcFilterAll),
-      for (final s in PcStatus.values) (s.name, pcStatusLabel(l, s)),
-    ];
+    final statuses = <(String?, String)>[('open', l.pcFilterOpen), ('closed', l.pcStatusClosed), (null, l.pcFilterAll)];
     return Scaffold(
       floatingActionButton: rights.edit
           ? FloatingActionButton.extended(
-              key: const ValueKey('case-new'),
-              onPressed: () => context.go(AppRoutes.caseNew),
+              key: const ValueKey('order-new'),
+              onPressed: () => context.go(AppRoutes.orderNew),
               icon: const Icon(Icons.add),
               label: Text(l.pcNewInquiry),
             )
@@ -71,7 +68,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
             SizedBox(
               width: 260,
               child: TextField(
-                key: const ValueKey('cases-q'),
+                key: const ValueKey('orders-q'),
                 controller: _q,
                 decoration: InputDecoration(
                     isDense: true, prefixIcon: const Icon(Icons.search), hintText: l.pcSearchHint, border: const OutlineInputBorder()),
@@ -81,7 +78,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
             SizedBox(
               width: 150,
               child: TextField(
-                key: const ValueKey('cases-class'),
+                key: const ValueKey('orders-class'),
                 controller: _cls,
                 decoration: InputDecoration(isDense: true, labelText: l.pcClassCode, border: const OutlineInputBorder()),
                 onSubmitted: (_) => _apply(),
@@ -119,16 +116,16 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
         Expanded(
           child: list.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcCasesProvider(_f))),
-            data: (cases) => cases.isEmpty
+            error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcOrdersProvider(_f))),
+            data: (orders) => orders.isEmpty
                 ? EmptyStateView(icon: Icons.request_quote_outlined, title: l.pcNoCases)
                 : RefreshIndicator(
-                    onRefresh: () async => ref.invalidate(pcCasesProvider(_f)),
+                    onRefresh: () async => ref.invalidate(pcOrdersProvider(_f)),
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(8, 0, 8, 96),
-                      itemCount: cases.length + 1,
+                      itemCount: orders.length + 1,
                       separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (_, i) => i == 0 ? _ListHead(cases, filter: _f) : _CaseTile(cases[i - 1]),
+                      itemBuilder: (_, i) => i == 0 ? _ListHead(orders, filter: _f) : _OrderTile(orders[i - 1]),
                     ),
                   ),
           ),
@@ -139,12 +136,11 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
 }
 
 /// How many are shown, and — when they are picked by the day goods came
-/// in or by 識別コード — a re-order of them all (one new inquiry per case,
-/// each with what came in).
+/// in or by 識別コード — a re-order of them all.
 class _ListHead extends ConsumerWidget {
-  const _ListHead(this.cases, {required this.filter});
+  const _ListHead(this.orders, {required this.filter});
 
-  final List<PcCase> cases;
+  final List<PcOrderRow> orders;
   final PcFilter filter;
 
   @override
@@ -155,17 +151,17 @@ class _ListHead extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
       child: Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        Text(l.pcCasesShown(cases.length), style: Theme.of(context).textTheme.bodySmall),
+        Text(l.pcCasesShown(orders.length), style: Theme.of(context).textTheme.bodySmall),
         if (picked && rights.edit)
           OutlinedButton.icon(
-            key: const ValueKey('cases-reorder'),
+            key: const ValueKey('orders-reorder'),
             onPressed: () async {
               final day = await pickDay(context, DateTime.now());
               if (day == null || !context.mounted) return;
               final ok = await showDialog<bool>(
                 context: context,
                 builder: (_) => AlertDialog(
-                  content: Text(l.pcReorderAllConfirm(cases.length, fmtDay(day))),
+                  content: Text(l.pcReorderAllConfirm(orders.length, fmtDay(day))),
                   actions: [
                     TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.pcCancel)),
                     FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l.pcReorder)),
@@ -175,63 +171,95 @@ class _ListHead extends ConsumerWidget {
               if (ok != true || !context.mounted) return;
               final repo = ref.read(procurementRepositoryProvider);
               var n = 0;
-              for (final c in cases) {
-                final id = await pcRun(context, repo.reorder(c.id, wishDate: day));
+              for (final o in orders) {
+                final id = await pcRun(context, repo.reorderOrder(o.id, wishDate: day));
                 if (id != null) n++;
                 if (!context.mounted) return;
               }
-              ref.invalidate(pcCasesProvider);
+              ref.invalidate(pcOrdersProvider);
               ref.invalidate(pcDashboardProvider);
               pcToast(context, l.pcReorderedN(n));
             },
             icon: const Icon(Icons.replay),
-            label: Text(l.pcReorderAll(cases.length)),
+            label: Text(l.pcReorderAll(orders.length)),
           ),
       ]),
     );
   }
 }
 
-class _CaseTile extends StatelessWidget {
-  const _CaseTile(this.c);
+/// The nine steps in a row of small dots: reached (filled) or not.
+class PcStageStrip extends StatelessWidget {
+  const PcStageStrip(this.reached, {super.key});
 
-  final PcCase c;
+  final Set<PcStage> reached;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = Theme.of(context).colorScheme;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      for (final (i, st) in PcStage.values.indexed) ...[
+        if (i > 0) Container(width: 8, height: 2, color: s.outlineVariant),
+        Tooltip(
+          message: pcStageLabel(l, st),
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: st == PcStage.order || reached.contains(st) ? s.primary : s.surfaceContainerHighest,
+              border: Border.all(color: s.outline, width: 0.5),
+            ),
+          ),
+        ),
+      ],
+    ]);
+  }
+}
+
+class _OrderTile extends StatelessWidget {
+  const _OrderTile(this.o);
+
+  final PcOrderRow o;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
-    final gap = c.availableTotal == null || c.wishedTotal == null ? null : c.availableTotal! - c.wishedTotal!;
+    final gap = o.confirmed == null || o.wished == null ? null : o.confirmed! - o.wished!;
     return ListTile(
-      key: ValueKey('case-${c.id}'),
-      onTap: () => context.go(AppRoutes.caseDetail(c.id)),
-      title: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        Text(c.caseNo, style: const TextStyle(fontWeight: FontWeight.w700)),
-        PcStatusPill(c.status),
-        if (c.paid)
-          StatusPill(tone: StatusTone.success, label: l.pcPaid, dense: true)
-        else if (c.invoiced)
-          StatusPill(tone: StatusTone.info, label: l.pcInvoiced, dense: true),
-        if (c.classCode != null) Chip(label: Text(c.classCode!), visualDensity: VisualDensity.compact),
-        Text(c.supplierName ?? '—'),
-        if (c.title != null) Text(c.title!, style: t.textTheme.bodySmall),
+      key: ValueKey('order-${o.id}'),
+      onTap: () => context.go(AppRoutes.order(o.id)),
+      title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text(o.orderNo, style: const TextStyle(fontWeight: FontWeight.w700)),
+        StatusPill(
+          tone: o.closed ? StatusTone.neutral : StatusTone.info,
+          label: o.closed ? l.pcStatusClosed : pcStageLabel(l, o.furthest),
+          dense: true,
+        ),
+        if (o.classCode != null) Chip(label: Text(o.classCode!), visualDensity: VisualDensity.compact),
+        if (o.title != null) Text(o.title!, style: t.textTheme.bodySmall),
       ]),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Wrap(spacing: 14, runSpacing: 2, children: [
-          Text(l.pcWishDateShort(fmtDay(c.wishDate))),
-          if (c.days != null) Text(l.pcDaysSince(c.days!)),
-          Text(l.pcLinesCount(c.lineCount)),
-          Text('${l.pcColWished} ${fmtQty(c.wishedTotal)}'),
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('${l.pcColAvailableQty} ${fmtQty(c.availableTotal)} '),
-            if (gap != null) GapText(gap),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          PcStageStrip(o.reached),
+          const SizedBox(height: 4),
+          Wrap(spacing: 14, runSpacing: 2, children: [
+            Text(l.pcWishDateShort(fmtDay(o.wishDate))),
+            if (o.days != null) Text(l.pcDaysSince(o.days!)),
+            Text([for (final s in o.suppliers) s.$2].join('・')),
+            Text(l.pcLinesCount(o.lineCount)),
+            Text('${l.pcColWished} ${fmtQty(o.wished)}'),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('${l.pcColConfirmed} ${fmtQty(o.confirmed)} '),
+              if (gap != null) GapText(gap),
+            ]),
+            Text('${l.pcColDelivered} ${fmtQty(o.delivered)}'),
+            Text('${l.pcColShipped} ${fmtQty(o.shipped)}'),
+            if (o.deliveredOn != null) Text(l.pcDeliveredOn(fmtDay(o.deliveredOn))),
           ]),
-          Text('${l.pcColConfirmed} ${fmtQty(c.confirmedTotal)}'),
-          Text('${l.pcColDelivered} ${fmtQty(c.deliveredTotal)}'),
-          Text('${l.pcColShipped} ${fmtQty(c.shippedTotal)}'),
-          if (c.deliveredOn != null) Text(l.pcDeliveredOn(fmtDay(c.deliveredOn))),
-          if (c.warehouseName != null) Text(c.warehouseName!),
         ]),
       ),
       trailing: const Icon(Icons.chevron_right),

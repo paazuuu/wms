@@ -18,11 +18,11 @@ class AppShell extends ConsumerWidget {
   final String location;
   final Widget child;
 
-  static const _paths = [AppRoutes.dashboard, AppRoutes.cases, AppRoutes.shipments];
+  static const _paths = [AppRoutes.dashboard, AppRoutes.orders, AppRoutes.shipments];
 
   int get _index {
     if (location.startsWith(AppRoutes.shipments)) return 2;
-    if (location.startsWith(AppRoutes.cases)) return 1;
+    if (location.startsWith(AppRoutes.orders) || location.startsWith('/cases')) return 1;
     return 0;
   }
 

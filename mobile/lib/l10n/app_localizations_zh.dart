@@ -282,7 +282,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcNavDashboard => '仪表板';
 
   @override
-  String get pcNavCases => '采购案件';
+  String get pcNavCases => '订单';
 
   @override
   String get pcNavShipments => '出库・装箱';
@@ -575,7 +575,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcClearDates => '清除日期';
 
   @override
-  String get pcNoCases => '没有案件';
+  String get pcNoCases => '没有订单';
 
   @override
   String get pcNewInquiry => '新建发注';
@@ -595,12 +595,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcReorderAllConfirm(int n, String s) {
-    return '将按到货数量再次订购$n个案件（希望订货日 $s）。';
+    return '将按到货数量再次订购$n个订单（发注日 $s）。';
   }
 
   @override
   String pcReorderedN(int n) {
-    return '已创建$n个询价';
+    return '已创建$n个订单';
   }
 
   @override
@@ -928,4 +928,148 @@ class AppLocalizationsZh extends AppLocalizations {
   String pcPickedToPallet(String name, String qty, int n) {
     return '已将 $name $qty 装到托盘 $n';
   }
+
+  @override
+  String get pcStageOrder => '发注';
+
+  @override
+  String get pcStageAnswer => '回信';
+
+  @override
+  String get pcStageReply => '回信修正';
+
+  @override
+  String get pcStageConfirm => '正式发注';
+
+  @override
+  String get pcStageInvoice => '请求・支付';
+
+  @override
+  String get pcStageDelivery => '纳品';
+
+  @override
+  String get pcStagePacking => '库存整理（托盘）';
+
+  @override
+  String get pcStageShipment => '出库';
+
+  @override
+  String get pcStageShipmentInvoice => '制作发票';
+
+  @override
+  String get pcStageDone => '完成';
+
+  @override
+  String get pcStagePartial => '进行中';
+
+  @override
+  String get pcStageNone => '未开始';
+
+  @override
+  String get pcOrderFlow => '订单流程';
+
+  @override
+  String get pcOrderHeader => '订单';
+
+  @override
+  String get pcOrderNo => '订单编号';
+
+  @override
+  String pcSuppliersSection(int n) {
+    return '供应商（$n家）';
+  }
+
+  @override
+  String get pcAddSupplier => '添加供应商';
+
+  @override
+  String get pcSuppliersAsked => '询价的供应商';
+
+  @override
+  String get pcSuppliersAskedHelp => '向每个所选供应商发送同一发注清单';
+
+  @override
+  String get pcAskForLines => '询价的商品';
+
+  @override
+  String get pcSendInquiry => '创建发注（询价）';
+
+  @override
+  String get pcShipmentsSection => '出库・装箱';
+
+  @override
+  String get pcNoShipmentsForOrder => '尚无出库';
+
+  @override
+  String pcWithOtherOrders(int n) {
+    return '与其他$n个订单合并';
+  }
+
+  @override
+  String get pcDocsSection => '文件';
+
+  @override
+  String get pcNoDocs => '尚无文件';
+
+  @override
+  String get pcDownload => '下载';
+
+  @override
+  String get pcDocOrderSheet => '发注书';
+
+  @override
+  String get pcDocComparison => '对比表';
+
+  @override
+  String get pcDocPackingList => '装箱单';
+
+  @override
+  String get pcDocInvoice => '发票';
+
+  @override
+  String get pcDocOther => '文件';
+
+  @override
+  String pcDocKept(String kind, int v) {
+    return '已保存$kind（v$v）';
+  }
+
+  @override
+  String pcEventDoc(String kind, int v) {
+    return '制作$kind（v$v）';
+  }
+
+  @override
+  String pcEventPacking(String s) {
+    return '库存整理（托盘） $s';
+  }
+
+  @override
+  String pcEventShipped(String s) {
+    return '出库 $s';
+  }
+
+  @override
+  String get pcEditOrder => '编辑订单';
+
+  @override
+  String get pcEditOrderHint => '识别码・仓库・发注日也会同步到各供应商的案件';
+
+  @override
+  String get pcColOrderGap => '差(正式发注−发注)';
+
+  @override
+  String get pcPerSupplierHint => '供应商列：可供 / 正式发注';
+
+  @override
+  String get pcExtrasTitle => '供应商追加提案（发注中没有的商品）';
+
+  @override
+  String get pcWishListFile => '发注清单（原文件）';
+
+  @override
+  String get pcOpenOrders => '进行中的订单';
+
+  @override
+  String get pcShipmentOrdersDocs => '订单和文件';
 }

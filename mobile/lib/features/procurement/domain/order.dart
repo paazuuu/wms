@@ -1,0 +1,398 @@
+import 'package:equatable/equatable.dart';
+
+import 'procurement.dart';
+
+int? _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
+String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
+DateTime? _day(Object? v) => v == null ? null : DateTime.tryParse('$v');
+DateTime? _at(Object? v) => v == null ? null : DateTime.tryParse('$v')?.toLocal();
+List<Map<String, dynamic>> _list(Object? v) =>
+    [for (final e in (v is List ? v : const []).whereType<Map>()) e.cast<String, dynamic>()];
+
+/// The steps of an order, from 発注 to the invoice that goes with the goods.
+enum PcStage { order, answer, reply, confirm, invoice, delivery, packing, shipment, shipmentInvoice }
+
+enum PcStageState { none, partial, done }
+
+/// Where an order stands at one stage: not begun, under way (some
+/// suppliers, some of the goods), or done — and when it happened.
+class PcStageInfo extends Equatable {
+  const PcStageInfo(this.stage, this.state, {this.first, this.last});
+
+  final PcStage stage;
+  final PcStageState state;
+  final DateTime? first;
+  final DateTime? last;
+
+  @override
+  List<Object?> get props => [stage, state, first, last];
+}
+
+/// What one supplier said of one of the order's lines.
+class PcOrderPer extends Equatable {
+  const PcOrderPer({required this.caseId, required this.lineId, this.supplierName, this.status, this.available,
+      this.availableQty, this.reply, this.confirmed, this.delivered, this.shipped = 0, this.unitPrice});
+
+  final int caseId;
+  final int lineId;
+  final String? supplierName;
+  final PcStatus? status;
+  final String? available;
+  final int? availableQty;
+  final int? reply;
+  final int? confirmed;
+  final int? delivered;
+  final int shipped;
+  final double? unitPrice;
+
+  factory PcOrderPer.fromJson(Map<String, dynamic> j) => PcOrderPer(
+        caseId: _i(j['case_id']) ?? 0,
+        lineId: _i(j['line_id']) ?? 0,
+        supplierName: _s(j['supplier_name']),
+        status: j['status'] == null ? null : pcStatusFrom(j['status'] as String?),
+        available: _s(j['available']),
+        availableQty: _i(j['available_qty']),
+        reply: _i(j['reply_qty']),
+        confirmed: _i(j['confirmed_qty']),
+        delivered: _i(j['delivered_qty']),
+        shipped: _i(j['shipped_qty']) ?? 0,
+        unitPrice: j['unit_price'] is num ? (j['unit_price'] as num).toDouble() : double.tryParse('${j['unit_price'] ?? ''}'),
+      );
+
+  @override
+  List<Object?> get props => [caseId, lineId, supplierName, status, available, availableQty, reply, confirmed, delivered,
+        shipped, unitPrice];
+}
+
+/// One line of what the order wished, with what all its suppliers said.
+class PcOrderLine extends Equatable {
+  const PcOrderLine({
+    required this.id,
+    required this.lineNo,
+    this.janCode,
+    this.maker,
+    this.productCode,
+    this.name,
+    this.nameEn,
+    this.classCode,
+    this.wished,
+    this.availableQty,
+    this.confirmed,
+    this.delivered = 0,
+    this.shipped = 0,
+    this.per = const [],
+  });
+
+  final int id;
+  final int lineNo;
+  final String? janCode;
+  final String? maker;
+  final String? productCode;
+  final String? name;
+  final String? nameEn;
+  final String? classCode;
+  final int? wished;
+
+  /// Summed over the suppliers (提供可能: those still asked or ordered).
+  final int? availableQty;
+  final int? confirmed;
+  final int delivered;
+  final int shipped;
+  final List<PcOrderPer> per;
+
+  int get stock => delivered - shipped;
+
+  /// What can be had against the wish (提供可能 − 発注).
+  int? get offerGap => availableQty == null || wished == null ? null : availableQty! - wished!;
+
+  /// What was ordered against the wish (正式発注 − 発注).
+  int? get orderGap => confirmed == null || wished == null ? null : confirmed! - wished!;
+
+  String get label => (name ?? '').isNotEmpty
+      ? name!
+      : ((productCode ?? '').isNotEmpty ? [maker, productCode].whereType<String>().join(' ') : (janCode ?? '—'));
+
+  factory PcOrderLine.fromJson(Map<String, dynamic> j) => PcOrderLine(
+        id: _i(j['id']) ?? 0,
+        lineNo: _i(j['line_no']) ?? 0,
+        janCode: _s(j['jan_code']),
+        maker: _s(j['maker']),
+        productCode: _s(j['product_code']),
+        name: _s(j['name']),
+        nameEn: _s(j['name_en']),
+        classCode: _s(j['class_code']),
+        wished: _i(j['wished_qty']),
+        availableQty: _i(j['available_qty']),
+        confirmed: _i(j['confirmed_qty']),
+        delivered: _i(j['delivered_qty']) ?? 0,
+        shipped: _i(j['shipped_qty']) ?? 0,
+        per: [for (final e in _list(j['per'])) PcOrderPer.fromJson(e)],
+      );
+
+  @override
+  List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, availableQty,
+        confirmed, delivered, shipped, per];
+}
+
+/// An order whole: its wish, the cases sent for it (one per supplier), the
+/// shipments that hold its goods, and its documents.
+class PcOrder extends Equatable {
+  const PcOrder({
+    required this.id,
+    required this.orderNo,
+    this.classCode,
+    this.warehouseId,
+    this.warehouseName,
+    this.wishDate,
+    this.title,
+    this.note,
+    this.fileName,
+    this.sourceOrderNo,
+    this.sourceOrderId,
+    this.createdAt,
+    this.closedAt,
+    this.lines = const [],
+    this.extras = const [],
+    this.cases = const [],
+    this.shipments = const [],
+    this.docs = const [],
+  });
+
+  final int id;
+  final String orderNo;
+  final String? classCode;
+  final int? warehouseId;
+  final String? warehouseName;
+  final DateTime? wishDate;
+  final String? title;
+  final String? note;
+  final String? fileName;
+  final String? sourceOrderNo;
+  final int? sourceOrderId;
+  final DateTime? createdAt;
+  final DateTime? closedAt;
+  final List<PcOrderLine> lines;
+
+  /// Offered by a supplier, not asked for (each with its supplier).
+  final List<(PcLine, String?)> extras;
+  final List<PcCase> cases;
+  final List<PcShipment> shipments;
+  final List<PcDoc> docs;
+
+  bool get closed => closedAt != null;
+
+  factory PcOrder.fromJson(Map<String, dynamic> j) => PcOrder(
+        id: _i(j['id']) ?? 0,
+        orderNo: _s(j['order_no']) ?? '',
+        classCode: _s(j['class_code']),
+        warehouseId: _i(j['warehouse_id']),
+        warehouseName: _s(j['warehouse_name']),
+        wishDate: _day(j['wish_date']),
+        title: _s(j['title']),
+        note: _s(j['note']),
+        fileName: _s(j['file_name']),
+        sourceOrderNo: _s(j['source_order_no']),
+        sourceOrderId: _i(j['source_order_id']),
+        createdAt: _at(j['created_at']),
+        closedAt: _at(j['closed_at']),
+        lines: [for (final e in _list(j['lines'])) PcOrderLine.fromJson(e)],
+        extras: [for (final e in _list(j['extras'])) (PcLine.fromJson(e), _s(e['supplier_name']))],
+        cases: [for (final e in _list(j['cases'])) PcCase.fromJson(e)],
+        shipments: [for (final e in _list(j['shipments'])) PcShipment.fromJson(e)],
+        docs: [for (final e in _list(j['docs'])) PcDoc.fromJson(e)],
+      );
+
+  @override
+  List<Object?> get props => [id, orderNo, classCode, warehouseId, warehouseName, wishDate, title, note, fileName,
+        sourceOrderNo, sourceOrderId, createdAt, closedAt, lines, extras, cases, shipments, docs];
+}
+
+/// An order as the list shows it.
+class PcOrderRow extends Equatable {
+  const PcOrderRow({
+    required this.id,
+    required this.orderNo,
+    this.classCode,
+    this.warehouseName,
+    this.wishDate,
+    this.title,
+    this.closed = false,
+    this.suppliers = const [],
+    this.lineCount = 0,
+    this.wished,
+    this.confirmed,
+    this.delivered,
+    this.shipped,
+    this.deliveredOn,
+    this.lastAt,
+    this.days,
+    this.reached = const {},
+  });
+
+  final int id;
+  final String orderNo;
+  final String? classCode;
+  final String? warehouseName;
+  final DateTime? wishDate;
+  final String? title;
+  final bool closed;
+
+  /// (case id, supplier, where it stands, invoiced, paid).
+  final List<(int, String, PcStatus, bool, bool)> suppliers;
+  final int lineCount;
+  final int? wished;
+  final int? confirmed;
+  final int? delivered;
+  final int? shipped;
+  final DateTime? deliveredOn;
+  final DateTime? lastAt;
+  final int? days;
+
+  /// The stages it has reached at all.
+  final Set<PcStage> reached;
+
+  /// The furthest stage reached.
+  PcStage get furthest => PcStage.values.lastWhere((s) => s == PcStage.order || reached.contains(s));
+
+  static const _keys = {
+    'answer': PcStage.answer,
+    'reply': PcStage.reply,
+    'confirm': PcStage.confirm,
+    'invoice': PcStage.invoice,
+    'delivery': PcStage.delivery,
+    'packing': PcStage.packing,
+    'shipment': PcStage.shipment,
+    'shipment_invoice': PcStage.shipmentInvoice,
+  };
+
+  factory PcOrderRow.fromJson(Map<String, dynamic> j) {
+    final r = j['reached'] is Map ? (j['reached'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
+    return PcOrderRow(
+      id: _i(j['id']) ?? 0,
+      orderNo: _s(j['order_no']) ?? '',
+      classCode: _s(j['class_code']),
+      warehouseName: _s(j['warehouse_name']),
+      wishDate: _day(j['wish_date']),
+      title: _s(j['title']),
+      closed: j['closed_at'] != null,
+      suppliers: [
+        for (final e in _list(j['suppliers']))
+          (_i(e['case_id']) ?? 0, _s(e['supplier_name']) ?? '—', pcStatusFrom(e['status'] as String?), e['invoiced'] == true,
+            e['paid'] == true),
+      ],
+      lineCount: _i(j['lines']) ?? 0,
+      wished: _i(j['wished']),
+      confirmed: _i(j['confirmed']),
+      delivered: _i(j['delivered']),
+      shipped: _i(j['shipped']),
+      deliveredOn: _day(j['delivered_on']),
+      lastAt: _at(j['last_at']),
+      days: _i(j['days']),
+      reached: {for (final e in _keys.entries) if (r[e.key] == true) e.value},
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, orderNo, classCode, warehouseName, wishDate, title, closed, suppliers, lineCount, wished,
+        confirmed, delivered, shipped, deliveredOn, lastAt, days, reached];
+}
+
+DateTime? _min(Iterable<DateTime> xs) => xs.isEmpty ? null : xs.reduce((a, b) => a.isBefore(b) ? a : b);
+DateTime? _max(Iterable<DateTime> xs) => xs.isEmpty ? null : xs.reduce((a, b) => a.isAfter(b) ? a : b);
+
+/// Each stage of [o]: done, under way or not begun, and when.
+///
+/// * 発注: always done (when the inquiries went).
+/// * 回信 / 回信修正 / 正式発注: per supplier still in play (not closed, or
+///   closed after it was ordered from); a supplier further on counts as past
+///   the earlier steps.
+/// * 請求・支払, 納品: over the suppliers ordered from — paid; all that was
+///   ordered come in.
+/// * 在庫整理 (packing lists), 出庫, インボイス: over the goods that came in —
+///   all of them on a packing list, all shipped, and an invoice made for
+///   every shipment.
+List<PcStageInfo> pcOrderStages(PcOrder o) {
+  final cases = o.cases;
+  final rank = {
+    for (final c in cases)
+      c.id: c.steps.fold<int>(0, (a, s) => switch (s.kind) {
+            PcStepKind.answer => a < 1 ? 1 : a,
+            PcStepKind.reply => a < 2 ? 2 : a,
+            PcStepKind.confirm => a < 3 ? 3 : a,
+            PcStepKind.delivery => a < 3 ? 3 : a,
+            _ => a,
+          }),
+  };
+  // A supplier let go before it was ordered from no longer holds a step back.
+  final inPlay = [for (final c in cases) if (c.status != PcStatus.closed || rank[c.id]! >= 3) c];
+  List<DateTime> at(PcStepKind k) => [for (final c in cases) for (final s in c.steps) if (s.kind == k) s.at];
+
+  PcStageInfo upTo(PcStage stage, PcStepKind kind, int need) {
+    final times = at(kind);
+    final done = inPlay.isNotEmpty && inPlay.every((c) => rank[c.id]! >= need);
+    final some = inPlay.any((c) => rank[c.id]! >= need) || times.isNotEmpty;
+    return PcStageInfo(stage, done ? PcStageState.done : (some ? PcStageState.partial : PcStageState.none),
+        first: _min(times), last: _max(times));
+  }
+
+  final ordered = [for (final c in cases) if (rank[c.id]! >= 3) c];
+  final invTimes = [for (final c in cases) for (final i in c.invoices) ...[if (i.invoicedAt != null) i.invoicedAt!, if (i.paidAt != null) i.paidAt!]];
+  final invoice = PcStageInfo(
+    PcStage.invoice,
+    ordered.isNotEmpty && ordered.every((c) => c.isPaid)
+        ? PcStageState.done
+        : (invTimes.isNotEmpty ? PcStageState.partial : PcStageState.none),
+    first: _min(invTimes),
+    last: _max(invTimes),
+  );
+
+  final deliveredSum = [for (final c in cases) for (final l in c.lines) l.delivered ?? 0].fold<int>(0, (a, b) => a + b);
+  final shippedSum = [for (final c in cases) for (final l in c.lines) l.shipped].fold<int>(0, (a, b) => a + b);
+  final delTimes = at(PcStepKind.delivery);
+  final deliveryDone = ordered.isNotEmpty &&
+      ordered.every((c) => c.lines.every((l) => (l.delivered ?? 0) >= (l.confirmed ?? 0)));
+  final delivery = PcStageInfo(
+      PcStage.delivery, deliveryDone && deliveredSum > 0 ? PcStageState.done : (delTimes.isNotEmpty ? PcStageState.partial : PcStageState.none),
+      first: _min(delTimes), last: _max(delTimes));
+
+  final ships = o.shipments.where((s) => s.status != 'cancelled').toList();
+  final packedQty = ships.fold<int>(0, (a, s) => a + (s.orderQty ?? 0));
+  final packTimes = [for (final s in ships) if (s.createdAt != null) s.createdAt!];
+  final packing = PcStageInfo(
+      PcStage.packing,
+      ships.isEmpty
+          ? PcStageState.none
+          : (deliveryDone && packedQty >= deliveredSum && deliveredSum > 0 ? PcStageState.done : PcStageState.partial),
+      first: _min(packTimes), last: _max(packTimes));
+
+  final shipped = ships.where((s) => s.status == 'shipped').toList();
+  final shipTimes = [for (final s in shipped) s.shippedAt ?? s.shippedOn].whereType<DateTime>().toList();
+  final shipment = PcStageInfo(
+      PcStage.shipment,
+      shipped.isEmpty
+          ? PcStageState.none
+          : (deliveryDone && shippedSum >= deliveredSum && deliveredSum > 0 ? PcStageState.done : PcStageState.partial),
+      first: _min(shipTimes), last: _max(shipTimes));
+
+  final invDocs = [for (final s in ships) for (final d in s.docs) if (d.kind == 'invoice') d];
+  final withInvoice = ships.where((s) => s.docs.any((d) => d.kind == 'invoice')).length;
+  final shipmentInvoice = PcStageInfo(
+      PcStage.shipmentInvoice,
+      invDocs.isEmpty
+          ? PcStageState.none
+          : (shipment.state == PcStageState.done && withInvoice == ships.length ? PcStageState.done : PcStageState.partial),
+      first: _min([for (final d in invDocs) d.at]), last: _max([for (final d in invDocs) d.at]));
+
+  final sent = at(PcStepKind.inquiry);
+  return [
+    PcStageInfo(PcStage.order, PcStageState.done, first: _min(sent) ?? o.createdAt, last: _max(sent) ?? o.createdAt),
+    upTo(PcStage.answer, PcStepKind.answer, 1),
+    upTo(PcStage.reply, PcStepKind.reply, 2),
+    upTo(PcStage.confirm, PcStepKind.confirm, 3),
+    invoice,
+    delivery,
+    packing,
+    shipment,
+    shipmentInvoice,
+  ];
+}

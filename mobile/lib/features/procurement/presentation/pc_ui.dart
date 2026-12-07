@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +8,8 @@ import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
 import '../data/procurement_repository.dart';
+import '../../../core/export/save_bytes.dart';
+import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'lines_editor.dart';
 
@@ -272,3 +276,80 @@ String pcFieldLabel(AppLocalizations l, String field) => switch (field) {
       'removed' => l.pcRemoveLine,
       _ => field,
     };
+
+String pcStageLabel(AppLocalizations l, PcStage s) => switch (s) {
+      PcStage.order => l.pcStageOrder,
+      PcStage.answer => l.pcStageAnswer,
+      PcStage.reply => l.pcStageReply,
+      PcStage.confirm => l.pcStageConfirm,
+      PcStage.invoice => l.pcStageInvoice,
+      PcStage.delivery => l.pcStageDelivery,
+      PcStage.packing => l.pcStagePacking,
+      PcStage.shipment => l.pcStageShipment,
+      PcStage.shipmentInvoice => l.pcStageShipmentInvoice,
+    };
+
+IconData pcStageIcon(PcStage s) => switch (s) {
+      PcStage.order => Icons.outgoing_mail,
+      PcStage.answer => Icons.mark_email_read_outlined,
+      PcStage.reply => Icons.reply_outlined,
+      PcStage.confirm => Icons.verified_outlined,
+      PcStage.invoice => Icons.receipt_long_outlined,
+      PcStage.delivery => Icons.inventory_2_outlined,
+      PcStage.packing => Icons.pallet,
+      PcStage.shipment => Icons.local_shipping_outlined,
+      PcStage.shipmentInvoice => Icons.request_page_outlined,
+    };
+
+String pcDocLabel(AppLocalizations l, String kind) => switch (kind) {
+      'order_sheet' => l.pcDocOrderSheet,
+      'comparison' => l.pcDocComparison,
+      'packing_list' => l.pcDocPackingList,
+      'invoice' => l.pcDocInvoice,
+      _ => l.pcDocOther,
+    };
+
+/// A document made here: saved for the person (a download), and kept with
+/// what it belongs to as its next version (for the order's timeline, and
+/// for editing in the office later). Says which version it became.
+Future<void> pcKeepDoc(BuildContext context, ProcurementRepository repo, PcDocOwner? owner, String kind, String fileName,
+    Uint8List bytes) async {
+  await saveBytes(fileName, bytes);
+  if (owner == null || !context.mounted) return;
+  final v = await pcRun(context, repo.addDoc(owner, kind, fileName, bytes));
+  if (v != null && context.mounted) {
+    final l = AppLocalizations.of(context);
+    pcToast(context, l.pcDocKept(pcDocLabel(l, kind), v));
+  }
+}
+
+/// A row of a stage: its icon in the colour of how far it has gone.
+class PcStageDot extends StatelessWidget {
+  const PcStageDot(this.info, {super.key, this.size = 30});
+
+  final PcStageInfo info;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    final (bg, fg) = switch (info.state) {
+      PcStageState.done => (s.primary, s.onPrimary),
+      PcStageState.partial => (s.tertiaryContainer, s.onTertiaryContainer),
+      PcStageState.none => (s.surfaceContainerHighest, s.onSurfaceVariant),
+    };
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: bg,
+        shape: BoxShape.circle,
+        border: info.state == PcStageState.partial ? Border.all(color: s.tertiary, width: 2) : null,
+      ),
+      child: Icon(info.state == PcStageState.done ? Icons.check : pcStageIcon(info.stage), size: size * 0.55, color: fg),
+    );
+  }
+}
+
+/// A file saved for the person only (a download).
+Future<void> pcSaveOnly(String fileName, Uint8List bytes) => saveBytes(fileName, bytes);

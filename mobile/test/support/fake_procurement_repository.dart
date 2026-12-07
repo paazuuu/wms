@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:wms_mobile/core/api/api_result.dart';
 import 'package:wms_mobile/features/procurement/data/procurement_repository.dart';
+import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 
 /// 仕入れ案件 in memory: what is given back, and what was asked.
@@ -13,7 +14,16 @@ class FakeProcurementRepository implements ProcurementRepository {
     this.shipmentList = const [],
     this.dash = const PcDashboard(),
     this.readResult = const PcRead(),
+    this.orderRows = const [],
+    this.orderList = const [],
   });
+
+  List<PcOrderRow> orderRows;
+  List<PcOrder> orderList;
+  final createdOrders = <PcOrderDraft>[];
+  final addedSuppliers = <(int, int?, String, List<int>?)>[];
+  final orderReorders = <int>[];
+  final docs = <(PcDocOwner, String, String)>[];
 
   List<PcCase> cases;
   List<PcAlert> alertList;
@@ -150,4 +160,46 @@ class FakeProcurementRepository implements ProcurementRepository {
 
   @override
   Future<ApiResult<bool>> cancelShipment(int id) async => const ApiSuccess(true);
+
+  @override
+  Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter) async {
+    listed.add(filter);
+    return ApiSuccess(orderRows);
+  }
+
+  @override
+  Future<ApiResult<PcOrder>> order(int id) async {
+    final o = orderList.where((o) => o.id == id).firstOrNull;
+    return o == null ? const ApiFailure(message: 'not found') : ApiSuccess(o);
+  }
+
+  @override
+  Future<ApiResult<int>> createOrder(PcOrderDraft draft) async {
+    createdOrders.add(draft);
+    return const ApiSuccess(77);
+  }
+
+  @override
+  Future<ApiResult<int>> addSupplier(int orderId, int? supplierId, String supplierName, {List<int>? orderLineIds, DateTime? at}) async {
+    addedSuppliers.add((orderId, supplierId, supplierName, orderLineIds));
+    return const ApiSuccess(55);
+  }
+
+  @override
+  Future<ApiResult<bool>> updateOrder(int id, PcDraft header) async => const ApiSuccess(true);
+
+  @override
+  Future<ApiResult<bool>> setOrderClosed(int id, bool closed) async => const ApiSuccess(true);
+
+  @override
+  Future<ApiResult<int>> reorderOrder(int id, {DateTime? wishDate}) async {
+    orderReorders.add(id);
+    return const ApiSuccess(78);
+  }
+
+  @override
+  Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
+    docs.add((owner, kind, fileName));
+    return ApiSuccess(docs.length);
+  }
 }

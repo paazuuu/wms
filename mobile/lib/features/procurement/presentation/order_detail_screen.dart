@@ -1,0 +1,621 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/router/app_router.dart';
+import '../../../core/ui/state_views.dart';
+import '../../../core/ui/status_pill.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../masters/data/masters_repository.dart';
+import '../data/pc_export.dart';
+import '../data/procurement_repository.dart';
+import '../domain/order.dart';
+import '../domain/procurement.dart';
+import 'case_detail_screen.dart' show pcFillEnglishNames;
+import 'pc_timeline.dart';
+import 'pc_ui.dart';
+
+/// One order whole, from 発注 to the invoice that goes with the goods: the
+/// nine steps and how far each has come, each supplier's own progress, the
+/// products wished against what the suppliers can give and what came, the
+/// shipments, the documents, and everything on one line of time.
+class OrderDetailScreen extends ConsumerWidget {
+  const OrderDetailScreen({super.key, required this.id});
+
+  final int id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final o = ref.watch(pcOrderProvider(id));
+    return o.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcOrderProvider(id))),
+      data: (o) => Scaffold(
+        appBar: AppBar(
+          leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
+          title: Row(children: [
+            Text(o.orderNo),
+            if (o.closed) ...[const SizedBox(width: 8), StatusPill(tone: StatusTone.neutral, label: l.pcStatusClosed, dense: true)],
+          ]),
+          actions: [_Actions(o), const SizedBox(width: 8)],
+        ),
+        body: RefreshIndicator(
+          onRefresh: () async => ref.invalidate(pcOrderProvider(id)),
+          child: ListView(padding: const EdgeInsets.all(16), children: [
+            _Header(o),
+            const SizedBox(height: 16),
+            PcSection(title: l.pcOrderFlow, child: _Stages(pcOrderStages(o))),
+            const SizedBox(height: 16),
+            PcSection(
+              title: l.pcSuppliersSection(o.cases.length),
+              padding: false,
+              trailing: ref.watch(pcRightsProvider).edit && !o.closed
+                  ? TextButton.icon(
+                      key: const ValueKey('order-add-supplier'),
+                      onPressed: () => _addSupplier(context, ref, o),
+                      icon: const Icon(Icons.person_add_alt),
+                      label: Text(l.pcAddSupplier),
+                    )
+                  : null,
+              child: _Suppliers(o),
+            ),
+            const SizedBox(height: 16),
+            PcSection(title: '${l.pcLines} (${o.lines.length})', padding: false, child: _Products(o)),
+            const SizedBox(height: 16),
+            PcSection(title: l.pcShipmentsSection, child: _Shipments(o)),
+            const SizedBox(height: 16),
+            PcSection(title: l.pcDocsSection, child: _Docs(o)),
+            const SizedBox(height: 16),
+            PcSection(
+              title: l.pcTimeline,
+              child: PcTimeline(pcOrderEvents(l, o, openShipment: (sid) => context.go(AppRoutes.shipment(sid)))),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+void _refreshOrder(WidgetRef ref, int id) {
+  ref.invalidate(pcOrderProvider(id));
+  ref.invalidate(pcOrdersProvider);
+  ref.invalidate(pcDashboardProvider);
+  ref.invalidate(pcAlertsProvider);
+}
+
+Future<void> _addSupplier(BuildContext context, WidgetRef ref, PcOrder o) async {
+  final id = await showDialog<int>(context: context, builder: (_) => _AddSupplierDialog(o));
+  if (id != null) _refreshOrder(ref, o.id);
+}
+
+class _Actions extends ConsumerWidget {
+  const _Actions(this.o);
+
+  final PcOrder o;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final rights = ref.watch(pcRightsProvider);
+    final repo = ref.read(procurementRepositoryProvider);
+    return PopupMenuButton<String>(
+      key: const ValueKey('order-actions'),
+      icon: const Icon(Icons.more_vert),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'compare', child: ListTile(leading: const Icon(Icons.table_view), title: Text(l.pcExportComparison))),
+        if (rights.edit) ...[
+          PopupMenuItem(value: 'english', child: ListTile(leading: const Icon(Icons.translate), title: Text(l.pcFillEnglish))),
+          PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.pcEditOrder))),
+          PopupMenuItem(value: 'reorder', child: ListTile(leading: const Icon(Icons.replay), title: Text(l.pcReorder))),
+          PopupMenuItem(
+            value: 'close',
+            child: ListTile(
+              leading: Icon(o.closed ? Icons.lock_open : Icons.lock_outline),
+              title: Text(o.closed ? l.pcReopen : l.pcClose),
+            ),
+          ),
+        ],
+      ],
+      onSelected: (v) async {
+        switch (v) {
+          case 'compare':
+            await pcKeepDoc(context, repo, rights.edit || rights.receive ? PcDocOwner.order(o.id) : null, 'comparison',
+                '${o.orderNo}_${l.pcComparison}.xlsx', buildOrderComparisonXlsx(l, o));
+            _refreshOrder(ref, o.id);
+          case 'english':
+            final lines = [for (final c in o.cases) ...c.lines];
+            final n = await pcFillEnglishNames(context, ref, lines);
+            if (n != null) {
+              _refreshOrder(ref, o.id);
+              if (context.mounted) pcToast(context, l.pcEnglishFilled(n));
+            }
+          case 'edit':
+            final ok = await showDialog<bool>(context: context, builder: (_) => _EditOrderDialog(o));
+            if (ok == true) _refreshOrder(ref, o.id);
+          case 'reorder':
+            final day = await pickDay(context, DateTime.now());
+            if (day == null || !context.mounted) return;
+            final id = await pcRun(context, repo.reorderOrder(o.id, wishDate: day));
+            if (id != null && context.mounted) {
+              _refreshOrder(ref, o.id);
+              context.go(AppRoutes.order(id));
+            }
+          case 'close':
+            final ok = await pcRun(context, repo.setOrderClosed(o.id, !o.closed));
+            if (ok != null) _refreshOrder(ref, o.id);
+        }
+      },
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.o);
+
+  final PcOrder o;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    Widget kv(String k, String v) => SizedBox(
+          width: 220,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(k, style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            Text(v, style: t.textTheme.bodyLarge),
+          ]),
+        );
+    final days = o.wishDate == null ? null : DateTime.now().difference(o.wishDate!).inDays;
+    return PcSection(
+      title: o.title ?? l.pcOrderHeader,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(spacing: 16, runSpacing: 12, children: [
+          kv(l.pcWishDate, '${fmtDay(o.wishDate)}${days == null ? '' : '  (${l.pcDaysSince(days)})'}'),
+          kv(l.pcClassCode, o.classCode ?? '—'),
+          kv(l.pcWarehouse, o.warehouseName ?? '—'),
+          kv(l.pcSupplier, o.cases.map((c) => c.supplierName ?? c.caseNo).join('・')),
+          if (o.fileName != null) kv(l.pcFile, o.fileName!),
+        ]),
+        if (o.sourceOrderNo != null) ...[
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: o.sourceOrderId == null ? null : () => context.go(AppRoutes.order(o.sourceOrderId!)),
+            child: Text(l.pcReorderOf(o.sourceOrderNo!), style: TextStyle(color: t.colorScheme.primary)),
+          ),
+        ],
+        if (o.note != null) ...[const SizedBox(height: 8), Text(o.note!)],
+      ]),
+    );
+  }
+}
+
+/// The nine steps side by side: each done, under way or not begun, and
+/// when (the first time, and the last when it went on over days).
+class _Stages extends StatelessWidget {
+  const _Stages(this.stages);
+
+  final List<PcStageInfo> stages;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    String when(PcStageInfo s) {
+      if (s.first == null) return '—';
+      if (s.last == null || fmtDay(s.first) == fmtDay(s.last)) return fmtAt(s.first);
+      return '${fmtDay(s.first)} – ${fmtDay(s.last)}';
+    }
+
+    final state = {
+      PcStageState.done: l.pcStageDone,
+      PcStageState.partial: l.pcStagePartial,
+      PcStageState.none: l.pcStageNone,
+    };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final (i, s) in stages.indexed) ...[
+          if (i > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 15),
+              child: Container(
+                width: 20,
+                height: 2,
+                color: s.state == PcStageState.none ? t.colorScheme.outlineVariant : t.colorScheme.primary,
+              ),
+            ),
+          SizedBox(
+            key: ValueKey('stage-${s.stage.name}'),
+            width: 104,
+            child: Column(children: [
+              PcStageDot(s),
+              const SizedBox(height: 6),
+              Text('${i + 1}. ${pcStageLabel(l, s.stage)}',
+                  textAlign: TextAlign.center, style: t.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(state[s.state]!, style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+              Text(when(s), textAlign: TextAlign.center, style: t.textTheme.labelSmall),
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Each supplier asked: where it stands, and the day of each of its steps.
+class _Suppliers extends StatelessWidget {
+  const _Suppliers(this.o);
+
+  final PcOrder o;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    DateTime? last(PcCase c, PcStepKind k) {
+      final xs = [for (final s in c.steps) if (s.kind == k) s.at];
+      return xs.isEmpty ? null : xs.reduce((a, b) => a.isAfter(b) ? a : b);
+    }
+
+    DataCell day(DateTime? d) => DataCell(Text(d == null ? '—' : fmtDay(d)));
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: DataTable(
+        key: const ValueKey('order-suppliers'),
+        showCheckboxColumn: false,
+        columnSpacing: 18,
+        columns: [
+          DataColumn(label: Text(l.pcSupplier)),
+          DataColumn(label: Text(l.pcStatus)),
+          DataColumn(label: Text(l.pcStageOrder)),
+          DataColumn(label: Text(l.pcStageAnswer)),
+          DataColumn(label: Text(l.pcStageReply)),
+          DataColumn(label: Text(l.pcStageConfirm)),
+          DataColumn(label: Text(l.pcEventInvoice)),
+          DataColumn(label: Text(l.pcEventPayment)),
+          DataColumn(label: Text(l.pcStageDelivery)),
+          DataColumn(label: Text(l.pcColConfirmed), numeric: true),
+          DataColumn(label: Text(l.pcColDelivered), numeric: true),
+        ],
+        rows: [
+          for (final c in o.cases)
+            DataRow(
+              key: ValueKey('supplier-${c.id}'),
+              onSelectChanged: (_) => context.go(AppRoutes.caseDetail(c.id)),
+              cells: [
+                DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(c.supplierName ?? '—', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(width: 6),
+                  Text(c.caseNo, style: Theme.of(context).textTheme.bodySmall),
+                ])),
+                DataCell(PcStatusPill(c.status)),
+                day(last(c, PcStepKind.inquiry)),
+                day(last(c, PcStepKind.answer)),
+                day(last(c, PcStepKind.reply)),
+                day(last(c, PcStepKind.confirm)),
+                day(c.invoices.map((i) => i.invoicedAt).whereType<DateTime>().firstOrNull),
+                day(c.invoices.map((i) => i.paidAt).whereType<DateTime>().firstOrNull),
+                day(last(c, PcStepKind.delivery)),
+                DataCell(Text(fmtQty(c.lines.fold<int>(0, (a, x) => a + (x.confirmed ?? 0))))),
+                DataCell(Text(fmtQty(c.lines.fold<int>(0, (a, x) => a + (x.delivered ?? 0))))),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The products wished, each against what every supplier can give and was
+/// ordered, and what came, left and is held.
+class _Products extends StatelessWidget {
+  const _Products(this.o);
+
+  final PcOrder o;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final cases = o.cases;
+    DataColumn col(String s, {bool n = true}) => DataColumn(label: Text(s), numeric: n);
+    String perText(PcOrderPer? p) {
+      if (p == null) return '';
+      final a = p.available == 'no' ? l.pcAvailNo : fmtQty(p.availableQty);
+      return p.confirmed == null ? a : '$a / ${fmtQty(p.confirmed)}';
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+        child: Text(l.pcPerSupplierHint, style: t.textTheme.bodySmall),
+      ),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          key: const ValueKey('order-products'),
+          columnSpacing: 16,
+          columns: [
+            col(l.pcColNo),
+            col(l.pcColProductCode, n: false),
+            col(l.pcColJan, n: false),
+            col(l.pcColName, n: false),
+            col(l.pcColWished),
+            for (final c in cases) col(c.supplierName ?? c.caseNo),
+            col(l.pcColAvailableQty),
+            col(l.pcColOfferGap),
+            col(l.pcColConfirmed),
+            col(l.pcColOrderGap),
+            col(l.pcColDelivered),
+            col(l.pcColShipped),
+            col(l.pcColStock),
+          ],
+          rows: [
+            for (final x in o.lines)
+              DataRow(key: ValueKey('oline-${x.id}'), cells: [
+                DataCell(Text('${x.lineNo}')),
+                DataCell(Text(x.productCode ?? '')),
+                DataCell(Text(x.janCode ?? '')),
+                DataCell(ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 240),
+                  child: Text(x.label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                )),
+                DataCell(Text(fmtQty(x.wished))),
+                for (final c in cases) DataCell(Text(perText(x.per.where((p) => p.caseId == c.id).firstOrNull))),
+                DataCell(Text(fmtQty(x.availableQty))),
+                DataCell(GapText(x.offerGap)),
+                DataCell(Text(fmtQty(x.confirmed))),
+                DataCell(GapText(x.orderGap)),
+                DataCell(Text(fmtQty(x.delivered))),
+                DataCell(Text(fmtQty(x.shipped))),
+                DataCell(Text(fmtQty(x.stock), style: x.stock > 0 ? const TextStyle(fontWeight: FontWeight.w700) : null)),
+              ]),
+          ],
+        ),
+      ),
+      if (o.extras.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.pcExtrasTitle, style: t.textTheme.titleSmall),
+            for (final (x, who) in o.extras)
+              Text('${who ?? ''}: ${[x.productCode, x.janCode, x.label].whereType<String>().join(' · ')}  '
+                  '${l.pcColAvailableQty} ${fmtQty(x.availableQty)} / ${l.pcColConfirmed} ${fmtQty(x.confirmed)} / '
+                  '${l.pcColDelivered} ${fmtQty(x.delivered)}'),
+          ]),
+        ),
+    ]);
+  }
+}
+
+class _Shipments extends StatelessWidget {
+  const _Shipments(this.o);
+
+  final PcOrder o;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    if (o.shipments.isEmpty) return Text(l.pcNoShipmentsForOrder);
+    return Column(children: [
+      for (final s in o.shipments)
+        ListTile(
+          key: ValueKey('order-shipment-${s.id}'),
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(s.status == 'shipped' ? Icons.local_shipping : Icons.pallet),
+          title: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(s.shipNo, style: const TextStyle(fontWeight: FontWeight.w700)),
+            StatusPill(
+                tone: s.status == 'shipped' ? StatusTone.success : StatusTone.warning,
+                label: s.status == 'shipped' ? l.pcShipShipped : l.pcShipPlanned,
+                dense: true),
+            if (s.docs.any((d) => d.kind == 'invoice')) StatusPill(tone: StatusTone.info, label: l.pcDocInvoice, dense: true),
+            if (s.orders.length > 1) Text(l.pcWithOtherOrders(s.orders.length - 1)),
+          ]),
+          subtitle: Text([
+            fmtDay(s.shippedOn),
+            if (s.destination != null) s.destination!,
+            '${l.pcColQty} ${fmtQty(s.orderQty)} / ${fmtQty(s.totalQty)}',
+          ].join(' · ')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go(AppRoutes.shipment(s.id)),
+        ),
+    ]);
+  }
+}
+
+/// Every document made along the way, newest version of each first.
+class _Docs extends ConsumerWidget {
+  const _Docs(this.o);
+
+  final PcOrder o;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final all = <(PcDoc, String?)>[
+      for (final d in o.docs) (d, null),
+      for (final c in o.cases) for (final d in c.docs) (d, c.supplierName),
+      for (final s in o.shipments) for (final d in s.docs) (d, s.shipNo),
+    ]..sort((a, b) => b.$1.at.compareTo(a.$1.at));
+    if (all.isEmpty) return Text(l.pcNoDocs);
+    return Column(children: [
+      for (final (d, who) in all)
+        ListTile(
+          key: ValueKey('doc-${d.id}'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.description_outlined),
+          title: Text('${pcDocLabel(l, d.kind)}  v${d.version}${who == null ? '' : '  · $who'}'),
+          subtitle: Text([d.fileName, fmtAt(d.at), if (d.by != null) d.by!].join(' · ')),
+          trailing: IconButton(
+            tooltip: l.pcDownload,
+            icon: const Icon(Icons.download),
+            onPressed: () async {
+              final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(d.path));
+              if (b != null) await pcSaveOnly(d.fileName, b);
+            },
+          ),
+        ),
+    ]);
+  }
+}
+
+class _AddSupplierDialog extends ConsumerStatefulWidget {
+  const _AddSupplierDialog(this.o);
+
+  final PcOrder o;
+
+  @override
+  ConsumerState<_AddSupplierDialog> createState() => _AddSupplierDialogState();
+}
+
+class _AddSupplierDialogState extends ConsumerState<_AddSupplierDialog> {
+  Named? _supplier;
+  late final Set<int> _lines = {for (final x in widget.o.lines) x.id};
+  bool _saving = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final asked = {for (final c in widget.o.cases) c.supplierId};
+    final suppliers = [
+      for (final s in ref.watch(suppliersProvider).valueOrNull ?? const <Named>[])
+        if (!asked.contains(s.id)) s,
+    ];
+    return AlertDialog(
+      title: Text(l.pcAddSupplier),
+      content: SizedBox(
+        width: 520,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          DropdownButtonFormField<int>(
+            key: const ValueKey('add-supplier-pick'),
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.pcSupplier),
+            items: [for (final s in suppliers) DropdownMenuItem(value: s.id, child: Text(s.name))],
+            onChanged: (v) => setState(() => _supplier = suppliers.firstWhere((s) => s.id == v)),
+          ),
+          const SizedBox(height: 12),
+          Text(l.pcAskForLines, style: Theme.of(context).textTheme.labelLarge),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 320),
+            child: ListView(shrinkWrap: true, children: [
+              for (final x in widget.o.lines)
+                CheckboxListTile(
+                  dense: true,
+                  value: _lines.contains(x.id),
+                  onChanged: (v) => setState(() => v == true ? _lines.add(x.id) : _lines.remove(x.id)),
+                  title: Text('${x.lineNo}. ${x.label}'),
+                  subtitle: Text('${l.pcColWished} ${fmtQty(x.wished)}'),
+                ),
+            ]),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('add-supplier-save'),
+          onPressed: _supplier == null || _lines.isEmpty || _saving
+              ? null
+              : () async {
+                  setState(() => _saving = true);
+                  final id = await pcRun(
+                      context,
+                      ref.read(procurementRepositoryProvider).addSupplier(widget.o.id, _supplier!.id, _supplier!.name,
+                          orderLineIds: _lines.length == widget.o.lines.length ? null : _lines.toList()));
+                  if (!context.mounted) return;
+                  setState(() => _saving = false);
+                  if (id != null) Navigator.of(context).pop(id);
+                },
+          child: Text(l.pcSendInquiry),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditOrderDialog extends ConsumerStatefulWidget {
+  const _EditOrderDialog(this.o);
+
+  final PcOrder o;
+
+  @override
+  ConsumerState<_EditOrderDialog> createState() => _EditOrderDialogState();
+}
+
+class _EditOrderDialogState extends ConsumerState<_EditOrderDialog> {
+  late final _cls = TextEditingController(text: widget.o.classCode ?? '');
+  late final _title = TextEditingController(text: widget.o.title ?? '');
+  late final _note = TextEditingController(text: widget.o.note ?? '');
+  late int? _warehouseId = widget.o.warehouseId;
+  late DateTime? _wish = widget.o.wishDate;
+
+  @override
+  void dispose() {
+    _cls.dispose();
+    _title.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final warehouses = ref.watch(warehousesProvider).valueOrNull ?? const <Named>[];
+    return AlertDialog(
+      title: Text(l.pcEditOrder),
+      content: SizedBox(
+        width: 420,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<int>(
+            key: ValueKey('edit-order-warehouse-${warehouses.length}'),
+            initialValue: warehouses.any((w) => w.id == _warehouseId) ? _warehouseId : null,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.pcWarehouse),
+            items: [for (final w in warehouses) DropdownMenuItem(value: w.id, child: Text(w.name))],
+            onChanged: (v) => setState(() => _warehouseId = v),
+          ),
+          TextField(key: const ValueKey('edit-order-class'), controller: _cls, decoration: InputDecoration(labelText: l.pcClassCode)),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.pcWishDate),
+            subtitle: Text(fmtDay(_wish)),
+            trailing: const Icon(Icons.event),
+            onTap: () async {
+              final d = await pickDay(context, _wish);
+              if (d != null) setState(() => _wish = d);
+            },
+          ),
+          TextField(controller: _title, decoration: InputDecoration(labelText: l.pcTitle)),
+          TextField(controller: _note, decoration: InputDecoration(labelText: l.pcNote)),
+          const SizedBox(height: 8),
+          Text(l.pcEditOrderHint, style: Theme.of(context).textTheme.bodySmall),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('edit-order-save'),
+          onPressed: () async {
+            final ok = await pcRun(
+                context,
+                ref.read(procurementRepositoryProvider).updateOrder(
+                    widget.o.id,
+                    PcDraft(
+                      lines: const [],
+                      warehouseId: _warehouseId,
+                      classCode: _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
+                      wishDate: _wish,
+                      title: _title.text.trim().isEmpty ? null : _title.text.trim(),
+                      note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+                    )));
+            if (ok != null && context.mounted) Navigator.of(context).pop(true);
+          },
+          child: Text(l.pcSave),
+        ),
+      ],
+    );
+  }
+}

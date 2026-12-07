@@ -84,8 +84,10 @@ class _Tile extends StatelessWidget {
         StatusPill(tone: shipmentTone(s.status), label: shipmentStatusLabel(l, s.status), dense: true),
         if (s.classCode != null) Text(s.classCode!),
         if (s.destination != null) Text(s.destination!),
+        if (s.docs.any((d) => d.kind == 'invoice')) StatusPill(tone: StatusTone.info, label: l.pcDocInvoice, dense: true),
       ]),
       subtitle: Text([
+        if (s.orders.isNotEmpty) s.orders.map((o) => o.$2).join('・'),
         fmtDay(s.shippedOn),
         if (s.warehouseName != null) s.warehouseName!,
         l.pcPalletCountN(pallets),

@@ -132,7 +132,7 @@
   "umErrSelfAdmin": "ご自身のシステム管理者の権限は外せません",
   "umErrLastAdmin": "システム管理者が1人もいなくなるため、外せません",
   "pcNavDashboard": "ダッシュボード",
-  "pcNavCases": "仕入れ案件",
+  "pcNavCases": "注文",
   "pcNavShipments": "出庫・パッキング",
   "pcStatusInquiry": "回信待ち",
   "pcStatusAnswered": "回信あり",
@@ -299,7 +299,7 @@
   "pcSearchHint": "案件番号・仕入先・JAN・品番・商品名",
   "pcDeliveredRange": "納品日",
   "pcClearDates": "日付を解除",
-  "pcNoCases": "案件はありません",
+  "pcNoCases": "注文はありません",
   "pcNewInquiry": "新しい発注",
   "pcCasesShown": "{n}件",
   "@pcCasesShown": {
@@ -318,7 +318,7 @@
       }
     }
   },
-  "pcReorderAllConfirm": "{n}件の案件を、納品された数で再注文します（発注希望日 {s}）。",
+  "pcReorderAllConfirm": "{n}件の注文を、納品された数で再注文します（発注日 {s}）。",
   "@pcReorderAllConfirm": {
     "placeholders": {
       "n": {
@@ -329,7 +329,7 @@
       }
     }
   },
-  "pcReorderedN": "{n}件の問い合わせを作成しました",
+  "pcReorderedN": "{n}件の注文を作成しました",
   "@pcReorderedN": {
     "placeholders": {
       "n": {
@@ -583,5 +583,97 @@
         "type": "int"
       }
     }
-  }
+  },
+  "pcStageOrder": "発注",
+  "pcStageAnswer": "回信",
+  "pcStageReply": "回信修正",
+  "pcStageConfirm": "正式発注",
+  "pcStageInvoice": "請求・支払",
+  "pcStageDelivery": "納品",
+  "pcStagePacking": "在庫整理（パレット）",
+  "pcStageShipment": "出庫",
+  "pcStageShipmentInvoice": "インボイス作成",
+  "pcStageDone": "済",
+  "pcStagePartial": "進行中",
+  "pcStageNone": "未",
+  "pcOrderFlow": "注文の流れ",
+  "pcOrderHeader": "注文",
+  "pcOrderNo": "注文番号",
+  "pcSuppliersSection": "仕入先（{n}社）",
+  "@pcSuppliersSection": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcAddSupplier": "仕入先を追加",
+  "pcSuppliersAsked": "問い合わせる仕入先",
+  "pcSuppliersAskedHelp": "選んだ仕入先それぞれに同じ発注リストを送ります",
+  "pcAskForLines": "問い合わせる商品",
+  "pcSendInquiry": "発注（問い合わせ）を作成",
+  "pcShipmentsSection": "出庫・パッキング",
+  "pcNoShipmentsForOrder": "まだ出庫はありません",
+  "pcWithOtherOrders": "他{n}件の注文と同梱",
+  "@pcWithOtherOrders": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcDocsSection": "書類",
+  "pcNoDocs": "書類はまだありません",
+  "pcDownload": "ダウンロード",
+  "pcDocOrderSheet": "発注書",
+  "pcDocComparison": "比較表",
+  "pcDocPackingList": "パッキングリスト",
+  "pcDocInvoice": "インボイス",
+  "pcDocOther": "書類",
+  "pcDocKept": "{kind}を保存しました（v{v}）",
+  "@pcDocKept": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "pcEventDoc": "{kind} 作成（v{v}）",
+  "@pcEventDoc": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "pcEventPacking": "在庫整理（パレット） {s}",
+  "@pcEventPacking": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "pcEventShipped": "出庫 {s}",
+  "@pcEventShipped": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "pcEditOrder": "注文を編集",
+  "pcEditOrderHint": "識別コード・倉庫・発注日は各仕入先の案件にも反映されます",
+  "pcColOrderGap": "差(正式発注−発注)",
+  "pcPerSupplierHint": "仕入先の列: 提供可能 / 正式発注",
+  "pcExtrasTitle": "仕入先からの追加提案（発注になかった商品）",
+  "pcWishListFile": "発注リスト（元ファイル）",
+  "pcOpenOrders": "進行中の注文",
+  "pcShipmentOrdersDocs": "注文と書類"
 }

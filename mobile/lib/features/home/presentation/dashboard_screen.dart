@@ -74,7 +74,6 @@ class _Tiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final s = Theme.of(context).colorScheme;
-    final open = PcStatus.values.where((x) => x != PcStatus.closed).fold<int>(0, (a, x) => a + (d.byStatus[x] ?? 0));
     Widget tile(String label, int n, IconData icon, {Color? color, VoidCallback? onTap}) => SizedBox(
           width: 200,
           child: Card(
@@ -101,7 +100,7 @@ class _Tiles extends StatelessWidget {
         );
     return Wrap(spacing: 12, runSpacing: 12, children: [
       tile(l.pcAlertsTile, d.alerts, Icons.warning_amber_rounded, color: d.alerts > 0 ? s.error : null),
-      tile(l.pcOpenCases, open, Icons.request_quote_outlined, onTap: () => context.go(AppRoutes.cases)),
+      tile(l.pcOpenOrders, d.openOrders, Icons.request_quote_outlined, onTap: () => context.go(AppRoutes.orders)),
       for (final st in [PcStatus.inquiry, PcStatus.answered, PcStatus.replied, PcStatus.confirmed, PcStatus.delivered])
         tile(pcStatusLabel(l, st), d.byStatus[st] ?? 0, Icons.circle_outlined),
       tile(l.pcStockLines, d.stockLines, Icons.inventory_2_outlined, onTap: () => context.go(AppRoutes.shipmentNew)),
@@ -131,6 +130,7 @@ class _AlertList extends StatelessWidget {
           ),
           title: Text(a.label),
           subtitle: Text([
+            if (a.orderNo != null) a.orderNo!,
             a.caseNo,
             if (a.supplierName != null) a.supplierName!,
             if (a.classCode != null) a.classCode!,
@@ -138,7 +138,7 @@ class _AlertList extends StatelessWidget {
           ].join(' · ')),
           trailing: Text(l.pcAlertQty(fmtQty(a.shipped), fmtQty(a.target), fmtQty(a.delivered - a.shipped)),
               textAlign: TextAlign.end),
-          onTap: () => context.go(AppRoutes.caseDetail(a.caseId)),
+          onTap: () => context.go(a.orderId == null ? AppRoutes.caseDetail(a.caseId) : AppRoutes.order(a.orderId!)),
         ),
     ]);
   }

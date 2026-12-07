@@ -223,6 +223,9 @@ class PcCase extends Equatable {
     this.changes = const [],
     this.invoiced = false,
     this.paid = false,
+    this.orderId,
+    this.orderNo,
+    this.docs = const [],
   });
 
   final int id;
@@ -267,6 +270,13 @@ class PcCase extends Equatable {
   final bool invoiced;
   final bool paid;
 
+  /// The order it was sent for.
+  final int? orderId;
+  final String? orderNo;
+
+  /// Documents made for it (発注書, 比較表).
+  final List<PcDoc> docs;
+
   bool get isInvoiced => invoiced || invoices.any((i) => i.invoicedAt != null);
   bool get isPaid => paid || invoices.any((i) => i.paidAt != null);
 
@@ -298,10 +308,13 @@ class PcCase extends Equatable {
         changes: [for (final e in (j['changes'] is List ? j['changes'] as List : const []).whereType<Map>()) PcChange.fromJson(e.cast())],
         invoiced: j['invoiced'] == true,
         paid: j['paid'] == true,
+        orderId: _i(j['order_id']),
+        orderNo: _s(j['order_no']),
+        docs: [for (final e in (j['docs'] is List ? j['docs'] as List : const []).whereType<Map>()) PcDoc.fromJson(e.cast())],
       );
 
   @override
-  List<Object?> get props => [id, caseNo, status, invoices, changes, invoiced, paid, supplierId, supplierName, warehouseId, warehouseName, classCode,
+  List<Object?> get props => [id, caseNo, status, invoices, changes, invoiced, paid, orderId, orderNo, docs, supplierId, supplierName, warehouseId, warehouseName, classCode,
         wishDate, title, note, sourceCaseNo, lines, steps, lineCount, wishedTotal, availableTotal, confirmedTotal,
         deliveredTotal, shippedTotal, deliveredOn, days];
 }
@@ -319,9 +332,13 @@ class PcAlert extends Equatable {
     this.classCode,
     this.wishDate,
     this.delivered = 0,
+    this.orderId,
+    this.orderNo,
   });
 
   final int caseId;
+  final int? orderId;
+  final String? orderNo;
   final String caseNo;
   final int days;
   final String label;
@@ -345,16 +362,21 @@ class PcAlert extends Equatable {
       supplierName: _s(j['supplier_name']),
       classCode: _s(j['class_code']),
       wishDate: _day(j['wish_date']),
+      orderId: _i(j['order_id']),
+      orderNo: _s(j['order_no']),
     );
   }
 
   @override
-  List<Object?> get props => [caseId, caseNo, days, label, target, shipped, delivered, supplierName, classCode, wishDate];
+  List<Object?> get props => [caseId, orderId, orderNo, caseNo, days, label, target, shipped, delivered, supplierName, classCode, wishDate];
 }
 
 /// The dashboard's numbers.
 class PcDashboard extends Equatable {
-  const PcDashboard({this.byStatus = const {}, this.alerts = 0, this.plannedShipments = 0, this.stockLines = 0});
+  const PcDashboard({this.byStatus = const {}, this.alerts = 0, this.plannedShipments = 0, this.stockLines = 0, this.openOrders = 0});
+
+  /// Orders not closed.
+  final int openOrders;
 
   final Map<PcStatus, int> byStatus;
   final int alerts;
@@ -369,15 +391,20 @@ class PcDashboard extends Equatable {
         alerts: _i(j['alerts']) ?? 0,
         plannedShipments: _i(j['planned_shipments']) ?? 0,
         stockLines: _i(j['stock_lines']) ?? 0,
+        openOrders: _i(j['open_orders']) ?? 0,
       );
 
   @override
-  List<Object?> get props => [byStatus, alerts, plannedShipments, stockLines];
+  List<Object?> get props => [byStatus, alerts, plannedShipments, stockLines, openOrders];
 }
 
 /// A line held in stock, to be put on a packing list.
 class PcStockLine extends Equatable {
-  const PcStockLine({required this.line, required this.caseNo, required this.free, this.classCode, this.supplierName, this.warehouseId});
+  const PcStockLine({required this.line, required this.caseNo, required this.free, this.classCode, this.supplierName, this.warehouseId,
+      this.orderId, this.orderNo});
+
+  final int? orderId;
+  final String? orderNo;
 
   final PcLine line;
   final String caseNo;
@@ -393,10 +420,12 @@ class PcStockLine extends Equatable {
         classCode: _s(j['class_code']) ?? _s(j['case_class_code']),
         supplierName: _s(j['supplier_name']),
         warehouseId: _i(j['warehouse_id']),
+        orderId: _i(j['order_id']),
+        orderNo: _s(j['order_no']),
       );
 
   @override
-  List<Object?> get props => [line, caseNo, free, classCode, supplierName, warehouseId];
+  List<Object?> get props => [line, caseNo, free, classCode, supplierName, warehouseId, orderId, orderNo];
 }
 
 /// A pallet of a packing list.
@@ -423,7 +452,9 @@ class PcPallet extends Equatable {
 /// What goes on one pallet from one line.
 class PcPackLine extends Equatable {
   const PcPackLine({required this.lineId, required this.pallet, required this.qty, this.caseNo = '', this.label = '',
-      this.janCode, this.productCode, this.maker, this.classCode, this.nameEn, this.unitPrice});
+      this.janCode, this.productCode, this.maker, this.classCode, this.nameEn, this.unitPrice, this.orderNo});
+
+  final String? orderNo;
 
   final int lineId;
   final int pallet;
@@ -449,16 +480,18 @@ class PcPackLine extends Equatable {
         classCode: _s(j['class_code']),
         nameEn: _s(j['name_en']),
         unitPrice: _d(j['unit_price']),
+        orderNo: _s(j['order_no']),
       );
 
   Map<String, dynamic> toJson() => {'line_id': lineId, 'pallet_no': pallet, 'qty': qty};
 
   PcPackLine copyWith({int? pallet, int? qty}) => PcPackLine(
       lineId: lineId, pallet: pallet ?? this.pallet, qty: qty ?? this.qty, caseNo: caseNo, label: label,
-      janCode: janCode, productCode: productCode, maker: maker, classCode: classCode, nameEn: nameEn, unitPrice: unitPrice);
+      janCode: janCode, productCode: productCode, maker: maker, classCode: classCode, nameEn: nameEn, unitPrice: unitPrice,
+      orderNo: orderNo);
 
   @override
-  List<Object?> get props => [lineId, pallet, qty, caseNo, label, janCode, productCode, maker, classCode, nameEn, unitPrice];
+  List<Object?> get props => [lineId, pallet, qty, caseNo, label, janCode, productCode, maker, classCode, nameEn, unitPrice, orderNo];
 }
 
 /// A packing list: planned, then shipped.
@@ -476,7 +509,21 @@ class PcShipment extends Equatable {
     this.pallets = const [],
     this.lines = const [],
     this.totalQty = 0,
+    this.orders = const [],
+    this.docs = const [],
+    this.orderQty,
+    this.createdAt,
+    this.shippedAt,
   });
+
+  /// The orders whose goods it holds: (id, order no).
+  final List<(int, String)> orders;
+  final List<PcDoc> docs;
+
+  /// How much of one order's goods it holds (in that order's view).
+  final int? orderQty;
+  final DateTime? createdAt;
+  final DateTime? shippedAt;
 
   final int id;
   final String shipNo;
@@ -506,11 +553,19 @@ class PcShipment extends Equatable {
         pallets: [for (final e in (j['pallets'] is List ? j['pallets'] as List : const []).whereType<Map>()) PcPallet.fromJson(e.cast())],
         lines: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) PcPackLine.fromJson(e.cast())],
         totalQty: _i(j['total_qty']) ?? 0,
+        orders: [
+          for (final e in (j['orders'] is List ? j['orders'] as List : const []).whereType<Map>())
+            (_i(e['id']) ?? 0, _s(e['order_no']) ?? ''),
+        ],
+        docs: [for (final e in (j['docs'] is List ? j['docs'] as List : const []).whereType<Map>()) PcDoc.fromJson(e.cast())],
+        orderQty: _i(j['order_qty']),
+        createdAt: _at(j['created_at']),
+        shippedAt: _at(j['shipped_at']),
       );
 
   @override
   List<Object?> get props => [id, shipNo, status, warehouseId, warehouseName, shippedOn, destination, classCode, note,
-        pallets, lines, totalQty];
+        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt];
 }
 
 /// What a document of a step was read into (procurement-read).
@@ -717,4 +772,40 @@ class PcCodeCheck {
         name: _s(j['name']),
         nameEn: _s(j['name_en']),
       );
+}
+
+/// A document made along the way (発注書, 比較表, パッキングリスト,
+/// インボイス), with its version.
+class PcDoc extends Equatable {
+  const PcDoc({required this.id, required this.kind, required this.version, required this.fileName, required this.path,
+      required this.at, this.title, this.by, this.orderId, this.caseId, this.shipmentId});
+
+  final int id;
+  final String kind; // order_sheet / comparison / packing_list / invoice / other
+  final int version;
+  final String fileName;
+  final String path;
+  final DateTime at;
+  final String? title;
+  final String? by;
+  final int? orderId;
+  final int? caseId;
+  final int? shipmentId;
+
+  factory PcDoc.fromJson(Map<String, dynamic> j) => PcDoc(
+        id: _i(j['id']) ?? 0,
+        kind: _s(j['kind']) ?? 'other',
+        version: _i(j['version']) ?? 1,
+        fileName: _s(j['file_name']) ?? '',
+        path: _s(j['storage_path']) ?? '',
+        at: _at(j['created_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+        title: _s(j['title']),
+        by: _s(j['by']),
+        orderId: _i(j['order_id']),
+        caseId: _i(j['case_id']),
+        shipmentId: _i(j['shipment_id']),
+      );
+
+  @override
+  List<Object?> get props => [id, kind, version, fileName, path, at, title, by, orderId, caseId, shipmentId];
 }

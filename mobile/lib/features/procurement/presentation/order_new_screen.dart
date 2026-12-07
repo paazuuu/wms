@@ -11,22 +11,23 @@ import 'lines_editor.dart';
 import 'pc_file_read.dart';
 import 'pc_ui.dart';
 
-/// A new inquiry to a supplier: to whom, for which warehouse under which
-/// 識別コード, the first wish's day (from the file's name: its 8 digits), and
-/// the products wished — read from the wish list (Excel, CSV, PDF) or typed.
-class CaseNewScreen extends ConsumerStatefulWidget {
-  const CaseNewScreen({super.key});
+/// A new order (発注): for which warehouse under which 識別コード, the 発注日
+/// (from the file's name: its 8 digits), the products wished — read from the
+/// wish list (Excel, CSV, PDF) or typed — and the suppliers asked, each sent
+/// the whole list (one case each, under the one order).
+class OrderNewScreen extends ConsumerStatefulWidget {
+  const OrderNewScreen({super.key});
 
   @override
-  ConsumerState<CaseNewScreen> createState() => _CaseNewScreenState();
+  ConsumerState<OrderNewScreen> createState() => _OrderNewScreenState();
 }
 
-class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
+class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   final _rows = <PcEditRow>[];
   final _cls = TextEditingController();
   final _title = TextEditingController();
   final _note = TextEditingController();
-  Named? _supplier;
+  final List<Named> _suppliers = [];
   int? _warehouseId;
   DateTime? _wish;
   DateTime _at = DateTime.now();
@@ -60,8 +61,9 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
       if (_cls.text.trim().isEmpty && got.read.classCode != null) _cls.text = got.read.classCode!;
       if (_title.text.trim().isEmpty) _title.text = got.read.title ?? got.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
       final name = got.read.supplier?.replaceAll(' ', '');
-      if (_supplier == null && name != null && name.isNotEmpty) {
-        _supplier = suppliers.where((s) => s.name.replaceAll(' ', '').contains(name) || name.contains(s.name.replaceAll(' ', ''))).firstOrNull;
+      if (_suppliers.isEmpty && name != null && name.isNotEmpty) {
+        final hit = suppliers.where((s) => s.name.replaceAll(' ', '').contains(name) || name.contains(s.name.replaceAll(' ', ''))).firstOrNull;
+        if (hit != null) _suppliers.add(hit);
       }
     });
     final l = AppLocalizations.of(context);
@@ -81,15 +83,14 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
     final l = AppLocalizations.of(context);
     final lines = [for (final r in _rows) if (!r.isBlank) r.toLine(PcStepKind.inquiry)];
     if (lines.isEmpty) return pcToast(context, l.pcErrNoLines);
-    if (_supplier == null) return pcToast(context, l.pcNeedSupplier);
+    if (_suppliers.isEmpty) return pcToast(context, l.pcNeedSupplier);
     setState(() => _saving = true);
     final repo = ref.read(procurementRepositoryProvider);
     final id = await pcRun(
         context,
-        repo.create(PcDraft(
+        repo.createOrder(PcOrderDraft(
           lines: lines,
-          supplierId: _supplier!.id,
-          supplierName: _supplier!.name,
+          suppliers: [for (final s in _suppliers) (s.id, s.name, null)],
           warehouseId: _warehouseId,
           classCode: _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
           wishDate: _wish ?? DateTime.now(),
@@ -99,17 +100,15 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
           at: _at,
         )));
     if (id != null && _file != null) {
-      // The wish list kept with the inquiry step.
-      final c = await repo.get(id);
-      final step = c.when(success: (c) => c.steps.where((s) => s.kind == PcStepKind.inquiry).firstOrNull, failure: (_) => null);
-      if (step != null) await repo.attachFile(id, step.id, _file!.name, _file!.bytes);
+      // The wish list kept with the order (its 発注書, version 1).
+      await repo.addDoc(PcDocOwner.order(id), 'order_sheet', _file!.name, _file!.bytes, title: l.pcWishListFile);
     }
     if (!mounted) return;
     setState(() => _saving = false);
     if (id == null) return;
-    ref.invalidate(pcCasesProvider);
+    ref.invalidate(pcOrdersProvider);
     ref.invalidate(pcDashboardProvider);
-    context.go(AppRoutes.caseDetail(id));
+    context.go(AppRoutes.order(id));
   }
 
   @override
@@ -121,12 +120,12 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.pcNewInquiry),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.cases)),
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.icon(
-              key: const ValueKey('case-save'),
+              key: const ValueKey('order-save'),
               onPressed: _saving ? null : _save,
               icon: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
@@ -141,20 +140,33 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
           title: l.pcCaseHeader,
           child: Wrap(spacing: 12, runSpacing: 12, children: [
             SizedBox(
-              width: 280,
-              child: DropdownButtonFormField<int>(
-                key: ValueKey('case-supplier-${_supplier?.id}'),
-                initialValue: _supplier?.id,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l.pcSupplier, border: const OutlineInputBorder()),
-                items: [for (final s in suppliers) DropdownMenuItem(value: s.id, child: Text(s.name, overflow: TextOverflow.ellipsis))],
-                onChanged: (v) => setState(() => _supplier = suppliers.firstWhere((s) => s.id == v)),
+              width: 560,
+              child: InputDecorator(
+                decoration: InputDecoration(
+                    labelText: l.pcSuppliersAsked, helperText: l.pcSuppliersAskedHelp, border: const OutlineInputBorder()),
+                child: Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  for (final s in _suppliers)
+                    InputChip(
+                      label: Text(s.name),
+                      onDeleted: () => setState(() => _suppliers.remove(s)),
+                    ),
+                  PopupMenuButton<Named>(
+                    key: const ValueKey('order-supplier-add'),
+                    tooltip: l.pcAddSupplier,
+                    itemBuilder: (_) => [
+                      for (final s in suppliers)
+                        if (!_suppliers.contains(s)) PopupMenuItem(value: s, child: Text(s.name)),
+                    ],
+                    onSelected: (s) => setState(() => _suppliers.add(s)),
+                    child: Chip(avatar: const Icon(Icons.add, size: 18), label: Text(l.pcAddSupplier)),
+                  ),
+                ]),
               ),
             ),
             SizedBox(
               width: 240,
               child: DropdownButtonFormField<int>(
-                key: ValueKey('case-warehouse-$_warehouseId'),
+                key: ValueKey('order-warehouse-$_warehouseId'),
                 initialValue: _warehouseId,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l.pcWarehouse, border: const OutlineInputBorder()),
@@ -165,7 +177,7 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
             SizedBox(
               width: 160,
               child: TextField(
-                key: const ValueKey('case-class'),
+                key: const ValueKey('order-class'),
                 controller: _cls,
                 decoration: InputDecoration(labelText: l.pcClassCode, helperText: l.pcClassCodeHelp, border: const OutlineInputBorder()),
               ),
@@ -211,13 +223,13 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
           title: '${l.pcLines} (${_rows.length}) · ${l.pcColWished} ${fmtQty(total)}',
           trailing: Wrap(spacing: 8, children: [
             OutlinedButton.icon(
-              key: const ValueKey('case-read'),
+              key: const ValueKey('order-read'),
               onPressed: _read,
               icon: const Icon(Icons.upload_file),
               label: Text(l.pcReadFile),
             ),
             OutlinedButton.icon(
-              key: const ValueKey('case-add-row'),
+              key: const ValueKey('order-add-row'),
               onPressed: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
               icon: const Icon(Icons.add),
               label: Text(l.pcAddRow),

@@ -304,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcNavDashboard => 'Dashboard';
 
   @override
-  String get pcNavCases => 'Purchase cases';
+  String get pcNavCases => 'Orders';
 
   @override
   String get pcNavShipments => 'Shipping & packing';
@@ -598,14 +598,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcClearDates => 'Clear dates';
 
   @override
-  String get pcNoCases => 'No cases';
+  String get pcNoCases => 'No orders';
 
   @override
   String get pcNewInquiry => 'New order';
 
   @override
   String pcCasesShown(int n) {
-    return '$n cases';
+    return '$n orders';
   }
 
   @override
@@ -618,12 +618,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pcReorderAllConfirm(int n, String s) {
-    return 'Reorder $n cases with the delivered quantities (wish date $s).';
+    return 'Reorder $n orders with the delivered quantities (order date $s).';
   }
 
   @override
   String pcReorderedN(int n) {
-    return '$n inquiries created';
+    return '$n orders created';
   }
 
   @override
@@ -958,4 +958,149 @@ class AppLocalizationsEn extends AppLocalizations {
   String pcPickedToPallet(String name, String qty, int n) {
     return 'Loaded $qty of $name on pallet $n';
   }
+
+  @override
+  String get pcStageOrder => 'Order';
+
+  @override
+  String get pcStageAnswer => 'Reply';
+
+  @override
+  String get pcStageReply => 'Revised';
+
+  @override
+  String get pcStageConfirm => 'Formal order';
+
+  @override
+  String get pcStageInvoice => 'Invoice & pay';
+
+  @override
+  String get pcStageDelivery => 'Delivery';
+
+  @override
+  String get pcStagePacking => 'Palletising';
+
+  @override
+  String get pcStageShipment => 'Shipment';
+
+  @override
+  String get pcStageShipmentInvoice => 'Invoice made';
+
+  @override
+  String get pcStageDone => 'Done';
+
+  @override
+  String get pcStagePartial => 'Under way';
+
+  @override
+  String get pcStageNone => 'Not yet';
+
+  @override
+  String get pcOrderFlow => 'Order flow';
+
+  @override
+  String get pcOrderHeader => 'Order';
+
+  @override
+  String get pcOrderNo => 'Order no.';
+
+  @override
+  String pcSuppliersSection(int n) {
+    return 'Suppliers ($n)';
+  }
+
+  @override
+  String get pcAddSupplier => 'Add a supplier';
+
+  @override
+  String get pcSuppliersAsked => 'Suppliers to ask';
+
+  @override
+  String get pcSuppliersAskedHelp => 'Each gets the same list';
+
+  @override
+  String get pcAskForLines => 'Products to ask for';
+
+  @override
+  String get pcSendInquiry => 'Create the inquiry';
+
+  @override
+  String get pcShipmentsSection => 'Shipping & packing';
+
+  @override
+  String get pcNoShipmentsForOrder => 'No shipments yet';
+
+  @override
+  String pcWithOtherOrders(int n) {
+    return 'With $n other orders';
+  }
+
+  @override
+  String get pcDocsSection => 'Documents';
+
+  @override
+  String get pcNoDocs => 'No documents yet';
+
+  @override
+  String get pcDownload => 'Download';
+
+  @override
+  String get pcDocOrderSheet => 'Order sheet';
+
+  @override
+  String get pcDocComparison => 'Comparison';
+
+  @override
+  String get pcDocPackingList => 'Packing list';
+
+  @override
+  String get pcDocInvoice => 'Invoice';
+
+  @override
+  String get pcDocOther => 'Document';
+
+  @override
+  String pcDocKept(String kind, int v) {
+    return '$kind kept (v$v)';
+  }
+
+  @override
+  String pcEventDoc(String kind, int v) {
+    return '$kind made (v$v)';
+  }
+
+  @override
+  String pcEventPacking(String s) {
+    return 'Palletised $s';
+  }
+
+  @override
+  String pcEventShipped(String s) {
+    return 'Shipped $s';
+  }
+
+  @override
+  String get pcEditOrder => 'Edit order';
+
+  @override
+  String get pcEditOrderHint =>
+      'The ID code, warehouse and order date go to every supplier’s case too';
+
+  @override
+  String get pcColOrderGap => 'Gap (ordered − wished)';
+
+  @override
+  String get pcPerSupplierHint => 'Supplier columns: can supply / ordered';
+
+  @override
+  String get pcExtrasTitle => 'Offered by suppliers (not asked for)';
+
+  @override
+  String get pcWishListFile => 'Wish list (original file)';
+
+  @override
+  String get pcOpenOrders => 'Open orders';
+
+  @override
+  String get pcShipmentOrdersDocs => 'Orders and documents';
 }

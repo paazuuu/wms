@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
@@ -13,6 +12,7 @@ import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'pc_ui.dart';
 import 'invoice_screen.dart';
+import 'pc_timeline.dart';
 import 'step_screen.dart';
 
 /// One case: who and what, each step on a line of time (with the file it
@@ -33,8 +33,21 @@ class CaseDetailScreen extends ConsumerWidget {
       error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcCaseProvider(id))),
       data: (c) => Scaffold(
         appBar: AppBar(
-          leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.cases)),
-          title: Row(children: [Text(c.caseNo), const SizedBox(width: 8), PcStatusPill(c.status)]),
+          leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.go(c.orderId == null ? AppRoutes.orders : AppRoutes.order(c.orderId!))),
+          title: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(c.caseNo),
+            if (c.supplierName != null) Text(c.supplierName!, style: Theme.of(context).textTheme.titleSmall),
+            PcStatusPill(c.status),
+            if (c.orderNo != null)
+              ActionChip(
+                key: const ValueKey('case-order-link'),
+                avatar: const Icon(Icons.folder_open, size: 16),
+                label: Text(c.orderNo!),
+                onPressed: () => context.go(AppRoutes.order(c.orderId!)),
+              ),
+          ]),
           actions: [_Actions(c), const SizedBox(width: 8)],
         ),
         body: RefreshIndicator(
@@ -56,7 +69,8 @@ class CaseDetailScreen extends ConsumerWidget {
 
 void _refresh(WidgetRef ref, int id) {
   ref.invalidate(pcCaseProvider(id));
-  ref.invalidate(pcCasesProvider);
+  ref.invalidate(pcOrdersProvider);
+  ref.invalidate(pcOrderProvider);
   ref.invalidate(pcDashboardProvider);
   ref.invalidate(pcAlertsProvider);
 }
@@ -93,9 +107,13 @@ class _Actions extends ConsumerWidget {
       onSelected: (v) async {
         switch (v) {
           case 'inquiry':
-            await saveBytes('${c.caseNo}_${l.pcStepInquiry}.xlsx', buildInquiryXlsx(l, c));
+            await pcKeepDoc(context, repo, rights.edit ? PcDocOwner.pcCase(c.id) : null, 'order_sheet',
+                '${c.caseNo}_${l.pcStepInquiry}.xlsx', buildInquiryXlsx(l, c));
+            _refresh(ref, c.id);
           case 'compare':
-            await saveBytes('${c.caseNo}_${l.pcComparison}.xlsx', buildComparisonXlsx(l, c));
+            await pcKeepDoc(context, repo, rights.edit ? PcDocOwner.pcCase(c.id) : null, 'comparison',
+                '${c.caseNo}_${l.pcComparison}.xlsx', buildComparisonXlsx(l, c));
+            _refresh(ref, c.id);
           case 'english':
             final n = await pcFillEnglishNames(context, ref, c.lines);
             if (n != null) {
@@ -366,110 +384,16 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
   }
 }
 
-/// One entry on a case's timeline: a step, the invoice, the payment, or a
-/// correction.
-class _Event {
-  const _Event(this.at, this.icon, this.title, {this.by, this.lines = 0, this.note, this.files = const [], this.detail});
-
-  final DateTime at;
-  final IconData icon;
-  final String title;
-  final String? by;
-  final int lines;
-  final String? note;
-  final List<(String, String)> files; // (name, storage path)
-  final String? detail;
-}
-
-List<_Event> _events(AppLocalizations l, PcCase c) {
-  final labels = {for (final x in c.lines) x.id: x.label};
-  final list = <_Event>[
-    for (final s in c.steps)
-      _Event(s.at, pcStepIcon(s.kind), pcStepLabel(l, s.kind),
-          by: s.by,
-          lines: s.lines,
-          note: s.note,
-          files: [if (s.storagePath != null) (s.fileName ?? s.storagePath!.split('/').last, s.storagePath!)],
-          detail: s.storagePath == null ? s.fileName : null),
-    for (final i in c.invoices) ...[
-      if (i.invoicedAt != null)
-        _Event(i.invoicedAt!, Icons.receipt_long_outlined, l.pcEventInvoice,
-            by: i.by,
-            note: i.note,
-            detail: [if (i.invoiceNo != null) '${l.pcInvoiceNo} ${i.invoiceNo}', if (i.amount != null) '${l.pcInvoiceAmount} ${fmtMoney(i.amount)}']
-                .join('  '),
-            files: [if (i.invoicePath != null) (i.invoiceFileName ?? l.pcFile, i.invoicePath!)]),
-      if (i.paidAt != null)
-        _Event(i.paidAt!, Icons.payments_outlined, l.pcEventPayment,
-            by: i.by,
-            detail: i.paidAmount == null ? null : '${l.pcPaidAmount} ${fmtMoney(i.paidAmount)}',
-            files: [if (i.paymentPath != null) (i.paymentFileName ?? l.pcFile, i.paymentPath!)]),
-    ],
-    for (final ch in c.changes)
-      _Event(ch.at, Icons.edit_note, l.pcEventCorrection,
-          by: ch.by,
-          note: ch.note,
-          detail: '${labels[ch.lineId] ?? '#${ch.lineId}'}: '
-              '${[for (final e in ch.fields.entries) '${pcFieldLabel(l, e.key)} ${e.value.$1 ?? '—'} → ${e.value.$2 ?? '—'}'].join(', ')}'),
-  ];
-  list.sort((a, b) => a.at.compareTo(b.at));
-  return list;
-}
-
-class _Timeline extends ConsumerWidget {
+class _Timeline extends StatelessWidget {
   const _Timeline(this.c);
 
   final PcCase c;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final t = Theme.of(context);
-    final events = _events(l, c);
-    if (events.isEmpty) return Text(l.pcNoSteps);
-    final first = events.first.at;
-    return Column(children: [
-      for (final (i, s) in events.indexed)
-        IntrinsicHeight(
-          key: ValueKey('event-$i'),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SizedBox(
-              width: 40,
-              child: Column(children: [
-                CircleAvatar(radius: 16, child: Icon(s.icon, size: 18)),
-                if (i < events.length - 1) Expanded(child: VerticalDivider(width: 2, thickness: 2, color: t.colorScheme.outlineVariant)),
-              ]),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text(s.title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    Text(fmtAt(s.at)),
-                    if (i > 0) Text(l.pcAfterDays(s.at.difference(first).inDays), style: t.textTheme.bodySmall),
-                    if (s.by != null) Text(s.by!, style: t.textTheme.bodySmall),
-                    if (s.lines > 0) Text(l.pcLinesCount(s.lines), style: t.textTheme.bodySmall),
-                  ]),
-                  if (s.detail != null && s.detail!.isNotEmpty) Text(s.detail!, style: t.textTheme.bodySmall),
-                  if (s.note != null) Text(s.note!),
-                  for (final (name, path) in s.files)
-                    TextButton.icon(
-                      style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
-                      onPressed: () async {
-                        final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(path));
-                        if (b != null) await saveBytes(name, b);
-                      },
-                      icon: const Icon(Icons.attach_file, size: 16),
-                      label: Text(name),
-                    ),
-                ]),
-              ),
-            ),
-          ]),
-        ),
-    ]);
+    final events = pcCaseEvents(l, c)..sort((a, b) => a.at.compareTo(b.at));
+    return PcTimeline(events);
   }
 }
 

@@ -7,8 +7,9 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/home/presentation/dashboard_screen.dart';
 import '../../features/procurement/presentation/case_detail_screen.dart';
-import '../../features/procurement/presentation/case_new_screen.dart';
-import '../../features/procurement/presentation/cases_screen.dart';
+import '../../features/procurement/presentation/order_detail_screen.dart';
+import '../../features/procurement/presentation/order_new_screen.dart';
+import '../../features/procurement/presentation/orders_screen.dart';
 import '../../features/shipping/presentation/shipment_screen.dart';
 import '../../features/shipping/presentation/shipments_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
@@ -20,8 +21,9 @@ class AppRoutes {
   static const dashboard = '/';
   static const login = '/login';
   static const splash = '/splash';
-  static const cases = '/cases';
-  static const caseNew = '/cases/new';
+  static const orders = '/orders';
+  static const orderNew = '/orders/new';
+  static String order(int id) => '/orders/$id';
   static String caseDetail(int id) => '/cases/$id';
   static const shipments = '/shipments';
   static const shipmentNew = '/shipments/new';
@@ -29,7 +31,7 @@ class AppRoutes {
 }
 
 /// The app's router: the sign-in screens, then the shell with the
-/// dashboard, the 仕入れ案件 and the 出庫・パッキング.
+/// dashboard, the 注文 (and each supplier's case) and the 出庫・パッキング.
 final goRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AppRoutes.dashboard,
@@ -50,8 +52,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
         routes: [
           GoRoute(path: AppRoutes.dashboard, builder: (_, __) => const DashboardScreen()),
-          GoRoute(path: AppRoutes.cases, builder: (_, __) => const CasesScreen()),
-          GoRoute(path: AppRoutes.caseNew, builder: (_, __) => const CaseNewScreen()),
+          GoRoute(path: AppRoutes.orders, builder: (_, __) => const OrdersScreen()),
+          GoRoute(path: AppRoutes.orderNew, builder: (_, __) => const OrderNewScreen()),
+          GoRoute(
+            path: '/orders/:id',
+            builder: (_, s) => OrderDetailScreen(id: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+          ),
           GoRoute(
             path: '/cases/:id',
             builder: (_, s) => CaseDetailScreen(id: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
@@ -135,6 +134,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           classCode: s.line.classCode ?? s.classCode,
           nameEn: s.line.nameEn,
           unitPrice: s.line.unitPrice,
+          orderNo: s.orderNo,
         ));
       }
       _warehouseId ??= s.warehouseId;
@@ -159,7 +159,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     ref.invalidate(pcShipmentsProvider);
     ref.invalidate(pcDashboardProvider);
     ref.invalidate(pcAlertsProvider);
-    ref.invalidate(pcCasesProvider);
+    ref.invalidate(pcOrdersProvider);
+    ref.invalidate(pcOrderProvider);
   }
 
   Future<int?> _save() async {
@@ -200,6 +201,21 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         setState(() => _loading = true);
         await _load();
       }
+    }
+  }
+
+  /// A packing list or invoice made: downloaded, and — once the shipment is
+  /// saved — kept with it as its next version (on each order's timeline).
+  Future<void> _keep(String kind, String fileName, Uint8List bytes) async {
+    final id = widget.id ?? _loaded?.id;
+    final rights = ref.read(pcRightsProvider);
+    await pcKeepDoc(context, ref.read(procurementRepositoryProvider),
+        id != null && (rights.ship || rights.receive) ? PcDocOwner.shipment(id) : null, kind, fileName, bytes);
+    if (id != null && mounted) {
+      final r = await ref.read(procurementRepositoryProvider).shipment(id);
+      if (!mounted) return;
+      r.when(success: (s) => setState(() => _loaded = s), failure: (_) {});
+      _refreshLists();
     }
   }
 
@@ -280,7 +296,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             icon: const Icon(Icons.grid_on),
             onPressed: _lines.isEmpty
                 ? null
-                : () => saveBytes('${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current())),
+                : () => _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current())),
           ),
           IconButton(
             key: const ValueKey('shipment-invoice'),
@@ -288,7 +304,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             icon: const Icon(Icons.request_page_outlined),
             onPressed: _lines.isEmpty
                 ? null
-                : () => saveBytes('${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current())),
+                : () => _keep('invoice', '${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current())),
           ),
           if (rights.edit)
             IconButton(
@@ -303,8 +319,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             icon: const Icon(Icons.picture_as_pdf_outlined),
             onPressed: _lines.isEmpty
                 ? null
-                : () async => saveBytes(
-                    '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
+                : () async => _keep(
+                    'packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
           ),
           if (can && _loaded != null)
             IconButton(
@@ -407,6 +423,39 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             ),
           ]),
         ),
+        if (_loaded != null && (_loaded!.orders.isNotEmpty || _loaded!.docs.isNotEmpty)) ...[
+          const SizedBox(height: 16),
+          PcSection(
+            title: l.pcShipmentOrdersDocs,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(spacing: 8, runSpacing: 4, children: [
+                for (final (id, no) in _loaded!.orders)
+                  ActionChip(
+                    key: ValueKey('shipment-order-$id'),
+                    avatar: const Icon(Icons.folder_open, size: 16),
+                    label: Text(no),
+                    onPressed: () => context.go(AppRoutes.order(id)),
+                  ),
+              ]),
+              for (final d in _loaded!.docs.reversed)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.description_outlined),
+                  title: Text('${pcDocLabel(l, d.kind)}  v${d.version}'),
+                  subtitle: Text([d.fileName, fmtAt(d.at), if (d.by != null) d.by!].join(' · ')),
+                  trailing: IconButton(
+                    tooltip: l.pcDownload,
+                    icon: const Icon(Icons.download),
+                    onPressed: () async {
+                      final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(d.path));
+                      if (b != null) await pcSaveOnly(d.fileName, b);
+                    },
+                  ),
+                ),
+            ]),
+          ),
+        ],
         if (can) ...[
           const SizedBox(height: 16),
           _StockSection(
@@ -504,7 +553,7 @@ class _StockSection extends StatelessWidget {
     final shown = [
       for (final s in stock)
         if (q.isEmpty ||
-            [s.caseNo, s.line.label, s.line.janCode, s.line.productCode, s.line.maker, s.classCode, s.supplierName]
+            [s.orderNo, s.caseNo, s.line.label, s.line.janCode, s.line.productCode, s.line.maker, s.classCode, s.supplierName]
                 .whereType<String>()
                 .any((v) => v.toLowerCase().contains(q)))
           s,
@@ -568,6 +617,7 @@ class _StockRowState extends State<_StockRow> {
       dense: true,
       title: Text(s.line.label),
       subtitle: Text([
+        if (s.orderNo != null) s.orderNo!,
         s.caseNo,
         if (s.classCode != null) s.classCode!,
         if (s.line.productCode != null) s.line.productCode!,

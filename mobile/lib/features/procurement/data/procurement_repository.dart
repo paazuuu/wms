@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_error_mapper.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/api/clients.dart';
+import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'file_rows.dart';
 
@@ -82,7 +83,65 @@ class PcDraft {
       };
 }
 
+/// A new order: what is wished, and the suppliers to ask (each for all the
+/// lines, or for the line numbers given).
+class PcOrderDraft {
+  const PcOrderDraft({required this.lines, required this.suppliers, this.warehouseId, this.classCode, this.wishDate,
+      this.title, this.note, this.fileName, this.at});
+
+  final List<PcLine> lines;
+  final List<(int?, String, List<int>?)> suppliers;
+  final int? warehouseId;
+  final String? classCode;
+  final DateTime? wishDate;
+  final String? title;
+  final String? note;
+  final String? fileName;
+  final DateTime? at;
+
+  Map<String, dynamic> toJson() => {
+        'warehouse_id': warehouseId,
+        'class_code': classCode,
+        'wish_date': wishDate == null ? null : _day(wishDate!),
+        'title': title,
+        'note': note,
+        'file_name': fileName,
+        if (at != null) 'happened_at': at!.toUtc().toIso8601String(),
+        'lines': [for (final l in lines) l.toStepJson(PcStepKind.inquiry)],
+        'suppliers': [
+          for (final (id, name, nos) in suppliers) {'supplier_id': id, 'supplier_name': name, if (nos != null) 'line_nos': nos},
+        ],
+      };
+}
+
+/// What a document belongs to: an order, one of its cases, or a shipment.
+class PcDocOwner {
+  const PcDocOwner.order(int this.orderId) : caseId = null, shipmentId = null;
+  const PcDocOwner.pcCase(int this.caseId) : orderId = null, shipmentId = null;
+  const PcDocOwner.shipment(int this.shipmentId) : orderId = null, caseId = null;
+
+  final int? orderId;
+  final int? caseId;
+  final int? shipmentId;
+
+  /// Its folder in procurement-files.
+  String get folder => caseId != null ? '$caseId' : (shipmentId != null ? 's$shipmentId' : 'o$orderId');
+}
+
 abstract class ProcurementRepository {
+  Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter);
+  Future<ApiResult<PcOrder>> order(int id);
+  Future<ApiResult<int>> createOrder(PcOrderDraft draft);
+
+  /// Another supplier asked for the order's lines (all, or those named). The case's id.
+  Future<ApiResult<int>> addSupplier(int orderId, int? supplierId, String supplierName, {List<int>? orderLineIds, DateTime? at});
+  Future<ApiResult<bool>> updateOrder(int id, PcDraft header);
+  Future<ApiResult<bool>> setOrderClosed(int id, bool closed);
+  Future<ApiResult<int>> reorderOrder(int id, {DateTime? wishDate});
+
+  /// A document kept (uploaded, then recorded with its next version).
+  Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title});
+
   Future<ApiResult<PcDashboard>> dashboard();
   Future<ApiResult<List<PcAlert>>> alerts({int days = 35});
   Future<ApiResult<List<PcCase>>> list(PcFilter filter);
@@ -145,6 +204,66 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   static List<Map<String, dynamic>> _list(Object? d) =>
       [for (final e in (d is List ? d : const []).whereType<Map>()) e.cast<String, dynamic>()];
+
+  @override
+  Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter) =>
+      _rpc('pc_orders_list', {'p': filter.toJson()}, (d) => [for (final e in _list(d)) PcOrderRow.fromJson(e)]);
+
+  @override
+  Future<ApiResult<PcOrder>> order(int id) => _rpc('pc_order_get', {'p_id': id}, (d) => PcOrder.fromJson((d as Map).cast()));
+
+  @override
+  Future<ApiResult<int>> createOrder(PcOrderDraft draft) =>
+      _rpc('pc_order_create', {'p': draft.toJson()}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<int>> addSupplier(int orderId, int? supplierId, String supplierName, {List<int>? orderLineIds, DateTime? at}) =>
+      _rpc(
+          'pc_order_add_supplier',
+          {
+            'p': {
+              'order_id': orderId,
+              'supplier_id': supplierId,
+              'supplier_name': supplierName,
+              if (orderLineIds != null) 'order_line_ids': orderLineIds,
+              if (at != null) 'happened_at': at.toUtc().toIso8601String(),
+            }
+          },
+          (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> updateOrder(int id, PcDraft header) =>
+      _rpc('pc_order_update', {'p': {...header.toJson(), 'id': id}..remove('lines')}, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> setOrderClosed(int id, bool closed) =>
+      _rpc('pc_order_set_closed', {'p_id': id, 'p_closed': closed}, (d) => d == true);
+
+  @override
+  Future<ApiResult<int>> reorderOrder(int id, {DateTime? wishDate}) => _rpc(
+      'pc_order_reorder', {'p_id': id, 'p_wish_date': wishDate == null ? null : _day(wishDate)}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
+    final up = await _upload(owner.folder, kind, fileName, bytes);
+    return switch (up) {
+      ApiSuccess(:final data) => _rpc(
+          'pc_doc_add',
+          {
+            'p': {
+              'order_id': owner.orderId,
+              'case_id': owner.caseId,
+              'shipment_id': owner.shipmentId,
+              'kind': kind,
+              'title': title,
+              'file_name': fileName,
+              'storage_path': data,
+            }
+          },
+          (d) => ((d as Map)['version'] as num).toInt()),
+      ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
+    };
+  }
 
   @override
   Future<ApiResult<PcDashboard>> dashboard() =>
@@ -261,9 +380,9 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
     }
   }
 
-  Future<ApiResult<String>> _upload(int caseId, String prefix, String fileName, Uint8List bytes) async {
+  Future<ApiResult<String>> _upload(Object folder, String prefix, String fileName, Uint8List bytes) async {
     final safe = fileName.replaceAll(RegExp(r'[^\w.\-]'), '_');
-    final path = '$caseId/${prefix}_${DateTime.now().millisecondsSinceEpoch}_$safe';
+    final path = '$folder/${prefix}_${DateTime.now().millisecondsSinceEpoch}_$safe';
     try {
       await _storage.post('/object/procurement-files/$path',
           data: Stream.fromIterable([bytes]),
@@ -363,3 +482,9 @@ final pcCaseProvider =
 
 final pcShipmentsProvider =
     FutureProvider.autoDispose<List<PcShipment>>((ref) async => _or(await ref.watch(procurementRepositoryProvider).shipments()));
+
+final pcOrdersProvider = FutureProvider.autoDispose.family<List<PcOrderRow>, PcFilter>(
+    (ref, f) async => _or(await ref.watch(procurementRepositoryProvider).orders(f)));
+
+final pcOrderProvider =
+    FutureProvider.autoDispose.family<PcOrder, int>((ref, id) async => _or(await ref.watch(procurementRepositoryProvider).order(id)));

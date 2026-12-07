@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/home/presentation/dashboard_screen.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/presentation/case_detail_screen.dart';
-import 'package:wms_mobile/features/procurement/presentation/cases_screen.dart';
+import 'package:wms_mobile/features/procurement/domain/order.dart';
+import 'package:wms_mobile/features/procurement/presentation/orders_screen.dart';
 import 'package:wms_mobile/features/procurement/presentation/invoice_screen.dart';
 import 'package:wms_mobile/features/procurement/presentation/lines_editor.dart';
 import 'package:wms_mobile/features/procurement/presentation/pc_ui.dart';
@@ -128,24 +129,28 @@ void main() {
     expect(find.text('-30'), findsOneWidget);
   });
 
-  testWidgets('cases picked by 識別コード can all be re-ordered', (tester) async {
-    final repo = FakeProcurementRepository(cases: [
-      const PcCase(id: 1, caseNo: 'PC-000001', status: PcStatus.delivered, classCode: 'AB12', lineCount: 2, wishedTotal: 10, availableTotal: 8),
+  testWidgets('orders picked by 識別コード can all be re-ordered', (tester) async {
+    final repo = FakeProcurementRepository(orderRows: [
+      const PcOrderRow(id: 1, orderNo: 'OD-000001', classCode: 'AB12', lineCount: 2, wished: 10, confirmed: 8,
+          suppliers: [(1, 'テスト商事', PcStatus.delivered, true, true)],
+          reached: {PcStage.answer, PcStage.confirm, PcStage.invoice, PcStage.delivery}),
     ]);
-    await pumpPc(tester, const CasesScreen(), repo);
-    expect(find.text('PC-000001'), findsOneWidget);
-    expect(find.byKey(const ValueKey('cases-reorder')), findsNothing);
-    await tester.enterText(find.byKey(const ValueKey('cases-class')), 'ab12');
+    await pumpPc(tester, const OrdersScreen(), repo);
+    expect(find.text('OD-000001'), findsOneWidget);
+    expect(find.text('納品'), findsOneWidget); // the furthest step reached
+    expect(find.text('テスト商事'), findsOneWidget);
+    expect(find.byKey(const ValueKey('orders-reorder')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('orders-class')), 'ab12');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(repo.listed.last.classCode, 'AB12');
-    await tester.tap(find.byKey(const ValueKey('cases-reorder')));
+    await tester.tap(find.byKey(const ValueKey('orders-reorder')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, '再注文'));
     await tester.pumpAndSettle();
-    expect(repo.reordered, [1]);
+    expect(repo.orderReorders, [1]);
   });
 
   testWidgets('a misread line corrected by hand: every field, and why', (tester) async {
