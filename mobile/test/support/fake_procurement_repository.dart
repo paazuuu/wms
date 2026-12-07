@@ -28,6 +28,14 @@ class FakeProcurementRepository implements ProcurementRepository {
   final shipped = <(int, DateTime?)>[];
   final reordered = <int>[];
   final listed = <PcFilter>[];
+  final savedLines = <(PcLine, bool, String?)>[];
+  final invoices = <Map<String, dynamic>>[];
+  final invoiceFiles = <(int, String, String)>[];
+  final askedEnglish = <String>[];
+  final namesEn = <int, String?>{};
+
+  /// 品番 → what the product master says.
+  Map<String?, PcCodeCheck> codeChecks = {};
 
   @override
   Future<ApiResult<PcDashboard>> dashboard() async => ApiSuccess(dash);
@@ -70,7 +78,38 @@ class FakeProcurementRepository implements ProcurementRepository {
   Future<ApiResult<Uint8List>> fileBytes(String path) async => ApiSuccess(Uint8List(0));
 
   @override
-  Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false}) async => const ApiSuccess(1);
+  Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false, String? changeNote}) async {
+    savedLines.add((line, removed, changeNote));
+    return ApiSuccess(line.id ?? 1);
+  }
+
+  @override
+  Future<ApiResult<int>> saveInvoice(int caseId, Map<String, dynamic> invoice) async {
+    invoices.add(invoice);
+    return const ApiSuccess(31);
+  }
+
+  @override
+  Future<ApiResult<bool>> attachInvoiceFile(int caseId, int invoiceId, String role, String fileName, Uint8List bytes) async {
+    invoiceFiles.add((invoiceId, role, fileName));
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<List<PcCodeCheck>>> checkCodes(List<PcLine> lines) async =>
+      ApiSuccess([for (final l in lines) codeChecks[l.productCode] ?? const PcCodeCheck(status: PcCodeStatus.notFound)]);
+
+  @override
+  Future<ApiResult<List<String?>>> englishNames(List<String> names) async {
+    askedEnglish.addAll(names);
+    return ApiSuccess([for (final n in names) 'EN $n']);
+  }
+
+  @override
+  Future<ApiResult<int>> setNamesEn(Map<int, String?> names) async {
+    namesEn.addAll(names);
+    return ApiSuccess(names.length);
+  }
 
   @override
   Future<ApiResult<bool>> setClosed(int id, bool closed) async => const ApiSuccess(true);

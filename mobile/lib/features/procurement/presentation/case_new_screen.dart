@@ -55,7 +55,7 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
       }
       _rows
         ..clear()
-        ..addAll([for (final x in got.read.lines) PcEditRow(x, count: x.wished, fromFile: true)]);
+        ..addAll([for (final x in got.read.lines) PcEditRow(x, count: x.wished, fromFile: true, read: x)]);
       _wish = got.read.wishDate ?? wishDateFromFileName(got.name) ?? _wish;
       if (_cls.text.trim().isEmpty && got.read.classCode != null) _cls.text = got.read.classCode!;
       if (_title.text.trim().isEmpty) _title.text = got.read.title ?? got.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
@@ -65,7 +65,16 @@ class _CaseNewScreenState extends ConsumerState<CaseNewScreen> {
       }
     });
     final l = AppLocalizations.of(context);
-    pcToast(context, l.pcReadDone(got.read.lines.length) + (got.read.aiFailure == null ? '' : ' (${got.read.aiFailure})'));
+    final warned = await pcCheckReadRows(ref.read(procurementRepositoryProvider), _rows, l);
+    if (!mounted) return;
+    setState(() {});
+    pcToast(
+        context,
+        [
+          l.pcReadDone(got.read.lines.length),
+          if (warned > 0) l.pcJanWarnings(warned),
+          if (got.read.aiFailure != null) '(${got.read.aiFailure})',
+        ].join(' '));
   }
 
   Future<void> _save() async {

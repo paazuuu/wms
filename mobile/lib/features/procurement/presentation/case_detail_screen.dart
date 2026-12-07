@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
+import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/pc_export.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'pc_ui.dart';
+import 'invoice_screen.dart';
 import 'step_screen.dart';
 
 /// One case: who and what, each step on a line of time (with the file it
@@ -76,6 +78,7 @@ class _Actions extends ConsumerWidget {
         PopupMenuItem(value: 'inquiry', child: ListTile(leading: const Icon(Icons.outgoing_mail), title: Text(l.pcExportInquiry))),
         PopupMenuItem(value: 'compare', child: ListTile(leading: const Icon(Icons.table_view), title: Text(l.pcExportComparison))),
         if (rights.edit) ...[
+          PopupMenuItem(value: 'english', child: ListTile(leading: const Icon(Icons.translate), title: Text(l.pcFillEnglish))),
           PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.pcEditHeader))),
           PopupMenuItem(value: 'reorder', child: ListTile(leading: const Icon(Icons.replay), title: Text(l.pcReorder))),
           PopupMenuItem(
@@ -93,6 +96,12 @@ class _Actions extends ConsumerWidget {
             await saveBytes('${c.caseNo}_${l.pcStepInquiry}.xlsx', buildInquiryXlsx(l, c));
           case 'compare':
             await saveBytes('${c.caseNo}_${l.pcComparison}.xlsx', buildComparisonXlsx(l, c));
+          case 'english':
+            final n = await pcFillEnglishNames(context, ref, c.lines);
+            if (n != null) {
+              _refresh(ref, c.id);
+              if (context.mounted) pcToast(context, l.pcEnglishFilled(n));
+            }
           case 'edit':
             final ok = await showDialog<bool>(context: context, builder: (_) => _EditHeaderDialog(c));
             if (ok == true) _refresh(ref, c.id);
@@ -133,6 +142,14 @@ class _Header extends StatelessWidget {
     return PcSection(
       title: c.title ?? l.pcCaseHeader,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (c.isInvoiced || c.isPaid)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Wrap(spacing: 8, children: [
+              if (c.isInvoiced) StatusPill(tone: StatusTone.info, label: l.pcInvoiced, icon: Icons.receipt_long, dense: true),
+              if (c.isPaid) StatusPill(tone: StatusTone.success, label: l.pcPaid, icon: Icons.payments_outlined, dense: true),
+            ]),
+          ),
         Wrap(spacing: 16, runSpacing: 12, children: [
           kv(l.pcSupplier, c.supplierName ?? '—'),
           kv(l.pcWarehouse, c.warehouseName ?? '—'),
@@ -161,6 +178,7 @@ class _StepButtons extends ConsumerWidget {
         PcStatus.inquiry => PcStepKind.answer,
         PcStatus.answered => PcStepKind.reply,
         PcStatus.replied => PcStepKind.confirm,
+        PcStatus.confirmed when !c.isPaid => PcStepKind.invoice,
         _ => PcStepKind.delivery,
       };
 
@@ -170,12 +188,16 @@ class _StepButtons extends ConsumerWidget {
     final rights = ref.watch(pcRightsProvider);
     if (c.status == PcStatus.closed) return Text(l.pcClosedHint);
     Future<void> open(PcStepKind k) async {
-      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => StepScreen(pcCase: c, kind: k)));
+      // One invoice per case, as a rule: the step opens the last one again.
+      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
+          builder: (_) => k == PcStepKind.invoice
+              ? InvoiceScreen(pcCase: c, invoice: c.invoices.lastOrNull)
+              : StepScreen(pcCase: c, kind: k)));
       if (ok == true) _refresh(ref, c.id);
     }
 
     final kinds = [
-      if (rights.edit) ...[PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm],
+      if (rights.edit) ...[PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm, PcStepKind.invoice],
       if (rights.receive) PcStepKind.delivery,
       if (rights.edit) PcStepKind.note,
     ];
@@ -198,16 +220,16 @@ class _StepButtons extends ConsumerWidget {
   }
 }
 
-class _LinesTable extends StatefulWidget {
+class _LinesTable extends ConsumerStatefulWidget {
   const _LinesTable(this.c);
 
   final PcCase c;
 
   @override
-  State<_LinesTable> createState() => _LinesTableState();
+  ConsumerState<_LinesTable> createState() => _LinesTableState();
 }
 
-class _LinesTableState extends State<_LinesTable> {
+class _LinesTableState extends ConsumerState<_LinesTable> {
   final _h = ScrollController();
 
   @override
@@ -216,98 +238,182 @@ class _LinesTableState extends State<_LinesTable> {
     super.dispose();
   }
 
+  Future<void> _correct(PcLine x) async {
+    final ok = await showDialog<bool>(context: context, builder: (_) => LineCorrectionDialog(caseId: widget.c.id, line: x));
+    if (ok == true) _refresh(ref, widget.c.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final c = widget.c;
+    final canCorrect = ref.watch(pcRightsProvider).edit && c.status != PcStatus.closed;
+    final corrected = {for (final ch in c.changes) ch.lineId};
     DataColumn col(String s, {bool n = true}) => DataColumn(label: Text(s), numeric: n);
     DataCell q(int? v) => DataCell(Text(fmtQty(v)));
     int sum(int? Function(PcLine) f) => c.lines.fold(0, (a, x) => a + (f(x) ?? 0));
     final bold = t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700);
     DataCell b(String s) => DataCell(Text(s, style: bold));
-    return Scrollbar(
-      controller: _h,
-      thumbVisibility: true,
-      child: SingleChildScrollView(
+    const blank = DataCell(SizedBox());
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (canCorrect)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Text(l.pcTapToCorrect, style: t.textTheme.bodySmall),
+        ),
+      Scrollbar(
         controller: _h,
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          key: const ValueKey('case-lines'),
-          headingRowHeight: 40,
-          dataRowMinHeight: 36,
-          dataRowMaxHeight: 52,
-          columnSpacing: 18,
-          columns: [
-            col(l.pcColNo),
-            col(l.pcColJan, n: false),
-            col(l.pcColMaker, n: false),
-            col(l.pcColProductCode, n: false),
-            col(l.pcColName, n: false),
-            col(l.pcClassCode, n: false),
-            col(l.pcColWished),
-            col(l.pcColAvailable, n: false),
-            col(l.pcColAvailableQty),
-            col(l.pcColOfferGap),
-            col(l.pcColReply),
-            col(l.pcColConfirmed),
-            col(l.pcColDelivered),
-            col(l.pcColDeliveryGap),
-            col(l.pcColShipped),
-            col(l.pcColStock),
-          ],
-          rows: [
-            for (final x in c.lines)
-              DataRow(
-                color: x.addedAtStep != null && x.addedAtStep != 'inquiry'
-                    ? WidgetStatePropertyAll(t.colorScheme.tertiaryContainer.withValues(alpha: 0.3))
-                    : null,
-                cells: [
-                  DataCell(Text('${x.lineNo}')),
-                  DataCell(Text(x.janCode ?? '')),
-                  DataCell(Text(x.maker ?? '')),
-                  DataCell(Text(x.productCode ?? '')),
-                  DataCell(ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 260),
-                    child: Text(x.name ?? '—', maxLines: 2, overflow: TextOverflow.ellipsis),
-                  )),
-                  DataCell(Text(x.classCode ?? c.classCode ?? '')),
-                  q(x.wished),
-                  DataCell(Text(pcAvailableLabel(l, x.available),
-                      style: TextStyle(color: x.available == 'no' ? t.colorScheme.error : null))),
-                  q(x.availableQty),
-                  DataCell(GapText(x.offerGap)),
-                  q(x.reply),
-                  q(x.confirmed),
-                  q(x.delivered),
-                  DataCell(GapText(x.deliveryGap)),
-                  q(x.shipped),
-                  DataCell(Text(fmtQty(x.stock), style: x.stock > 0 ? bold : null)),
-                ],
-              ),
-            DataRow(cells: [
-              const DataCell(SizedBox()),
-              const DataCell(SizedBox()),
-              const DataCell(SizedBox()),
-              const DataCell(SizedBox()),
-              b(l.pcTotal),
-              const DataCell(SizedBox()),
-              b(fmtQty(sum((x) => x.wished))),
-              const DataCell(SizedBox()),
-              b(fmtQty(sum((x) => x.availableQty))),
-              DataCell(GapText(c.lines.any((x) => x.offerGap != null) ? sum((x) => x.offerGap) : null)),
-              b(fmtQty(sum((x) => x.reply))),
-              b(fmtQty(sum((x) => x.confirmed))),
-              b(fmtQty(sum((x) => x.delivered))),
-              DataCell(GapText(c.lines.any((x) => x.deliveryGap != null) ? sum((x) => x.deliveryGap) : null)),
-              b(fmtQty(sum((x) => x.shipped))),
-              b(fmtQty(sum((x) => x.stock))),
-            ]),
-          ],
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          controller: _h,
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            key: const ValueKey('case-lines'),
+            headingRowHeight: 40,
+            dataRowMinHeight: 36,
+            dataRowMaxHeight: 52,
+            columnSpacing: 18,
+            showCheckboxColumn: false,
+            columns: [
+              col(l.pcColNo),
+              col(l.pcColJan, n: false),
+              col(l.pcColMaker, n: false),
+              col(l.pcColProductCode, n: false),
+              col(l.pcColName, n: false),
+              col(l.pcColNameEn, n: false),
+              col(l.pcClassCode, n: false),
+              col(l.pcColWished),
+              col(l.pcColAvailable, n: false),
+              col(l.pcColAvailableQty),
+              col(l.pcColOfferGap),
+              col(l.pcColReply),
+              col(l.pcColConfirmed),
+              col(l.pcColUnitPrice),
+              col(l.pcColDelivered),
+              col(l.pcColDeliveryGap),
+              col(l.pcColShipped),
+              col(l.pcColStock),
+            ],
+            rows: [
+              for (final x in c.lines)
+                DataRow(
+                  key: ValueKey('line-${x.id}'),
+                  onSelectChanged: canCorrect ? (_) => _correct(x) : null,
+                  color: x.addedAtStep != null && x.addedAtStep != 'inquiry'
+                      ? WidgetStatePropertyAll(t.colorScheme.tertiaryContainer.withValues(alpha: 0.3))
+                      : null,
+                  cells: [
+                    DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('${x.lineNo}'),
+                      if (corrected.contains(x.id))
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Tooltip(message: l.pcCorrected, child: Icon(Icons.edit_note, size: 16, color: t.colorScheme.primary)),
+                        ),
+                    ])),
+                    DataCell(Text(x.janCode ?? '')),
+                    DataCell(Text(x.maker ?? '')),
+                    DataCell(Text(x.productCode ?? '')),
+                    DataCell(ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 260),
+                      child: Text(x.name ?? '—', maxLines: 2, overflow: TextOverflow.ellipsis),
+                    )),
+                    DataCell(ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 180),
+                      child: Text(x.nameEn ?? '—', maxLines: 2, overflow: TextOverflow.ellipsis),
+                    )),
+                    DataCell(Text(x.classCode ?? c.classCode ?? '')),
+                    q(x.wished),
+                    DataCell(Text(pcAvailableLabel(l, x.available),
+                        style: TextStyle(color: x.available == 'no' ? t.colorScheme.error : null))),
+                    q(x.availableQty),
+                    DataCell(GapText(x.offerGap)),
+                    q(x.reply),
+                    q(x.confirmed),
+                    DataCell(Text(fmtMoney(x.unitPrice))),
+                    q(x.delivered),
+                    DataCell(GapText(x.deliveryGap)),
+                    q(x.shipped),
+                    DataCell(Text(fmtQty(x.stock), style: x.stock > 0 ? bold : null)),
+                  ],
+                ),
+              DataRow(cells: [
+                blank,
+                blank,
+                blank,
+                blank,
+                b(l.pcTotal),
+                blank,
+                blank,
+                b(fmtQty(sum((x) => x.wished))),
+                blank,
+                b(fmtQty(sum((x) => x.availableQty))),
+                DataCell(GapText(c.lines.any((x) => x.offerGap != null) ? sum((x) => x.offerGap) : null)),
+                b(fmtQty(sum((x) => x.reply))),
+                b(fmtQty(sum((x) => x.confirmed))),
+                blank,
+                b(fmtQty(sum((x) => x.delivered))),
+                DataCell(GapText(c.lines.any((x) => x.deliveryGap != null) ? sum((x) => x.deliveryGap) : null)),
+                b(fmtQty(sum((x) => x.shipped))),
+                b(fmtQty(sum((x) => x.stock))),
+              ]),
+            ],
+          ),
         ),
       ),
-    );
+    ]);
   }
+}
+
+/// One entry on a case's timeline: a step, the invoice, the payment, or a
+/// correction.
+class _Event {
+  const _Event(this.at, this.icon, this.title, {this.by, this.lines = 0, this.note, this.files = const [], this.detail});
+
+  final DateTime at;
+  final IconData icon;
+  final String title;
+  final String? by;
+  final int lines;
+  final String? note;
+  final List<(String, String)> files; // (name, storage path)
+  final String? detail;
+}
+
+List<_Event> _events(AppLocalizations l, PcCase c) {
+  final labels = {for (final x in c.lines) x.id: x.label};
+  final list = <_Event>[
+    for (final s in c.steps)
+      _Event(s.at, pcStepIcon(s.kind), pcStepLabel(l, s.kind),
+          by: s.by,
+          lines: s.lines,
+          note: s.note,
+          files: [if (s.storagePath != null) (s.fileName ?? s.storagePath!.split('/').last, s.storagePath!)],
+          detail: s.storagePath == null ? s.fileName : null),
+    for (final i in c.invoices) ...[
+      if (i.invoicedAt != null)
+        _Event(i.invoicedAt!, Icons.receipt_long_outlined, l.pcEventInvoice,
+            by: i.by,
+            note: i.note,
+            detail: [if (i.invoiceNo != null) '${l.pcInvoiceNo} ${i.invoiceNo}', if (i.amount != null) '${l.pcInvoiceAmount} ${fmtMoney(i.amount)}']
+                .join('  '),
+            files: [if (i.invoicePath != null) (i.invoiceFileName ?? l.pcFile, i.invoicePath!)]),
+      if (i.paidAt != null)
+        _Event(i.paidAt!, Icons.payments_outlined, l.pcEventPayment,
+            by: i.by,
+            detail: i.paidAmount == null ? null : '${l.pcPaidAmount} ${fmtMoney(i.paidAmount)}',
+            files: [if (i.paymentPath != null) (i.paymentFileName ?? l.pcFile, i.paymentPath!)]),
+    ],
+    for (final ch in c.changes)
+      _Event(ch.at, Icons.edit_note, l.pcEventCorrection,
+          by: ch.by,
+          note: ch.note,
+          detail: '${labels[ch.lineId] ?? '#${ch.lineId}'}: '
+              '${[for (final e in ch.fields.entries) '${pcFieldLabel(l, e.key)} ${e.value.$1 ?? '—'} → ${e.value.$2 ?? '—'}'].join(', ')}'),
+  ];
+  list.sort((a, b) => a.at.compareTo(b.at));
+  return list;
 }
 
 class _Timeline extends ConsumerWidget {
@@ -319,18 +425,19 @@ class _Timeline extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
-    if (c.steps.isEmpty) return Text(l.pcNoSteps);
-    final first = c.steps.first.at;
+    final events = _events(l, c);
+    if (events.isEmpty) return Text(l.pcNoSteps);
+    final first = events.first.at;
     return Column(children: [
-      for (final (i, s) in c.steps.indexed)
+      for (final (i, s) in events.indexed)
         IntrinsicHeight(
-          key: ValueKey('step-row-${s.id}'),
+          key: ValueKey('event-$i'),
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SizedBox(
               width: 40,
               child: Column(children: [
-                CircleAvatar(radius: 16, child: Icon(pcStepIcon(s.kind), size: 18)),
-                if (i < c.steps.length - 1) Expanded(child: VerticalDivider(width: 2, thickness: 2, color: t.colorScheme.outlineVariant)),
+                CircleAvatar(radius: 16, child: Icon(s.icon, size: 18)),
+                if (i < events.length - 1) Expanded(child: VerticalDivider(width: 2, thickness: 2, color: t.colorScheme.outlineVariant)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -339,25 +446,24 @@ class _Timeline extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text(pcStepLabel(l, s.kind), style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(s.title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     Text(fmtAt(s.at)),
                     if (i > 0) Text(l.pcAfterDays(s.at.difference(first).inDays), style: t.textTheme.bodySmall),
                     if (s.by != null) Text(s.by!, style: t.textTheme.bodySmall),
                     if (s.lines > 0) Text(l.pcLinesCount(s.lines), style: t.textTheme.bodySmall),
                   ]),
+                  if (s.detail != null && s.detail!.isNotEmpty) Text(s.detail!, style: t.textTheme.bodySmall),
                   if (s.note != null) Text(s.note!),
-                  if (s.storagePath != null)
+                  for (final (name, path) in s.files)
                     TextButton.icon(
                       style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
                       onPressed: () async {
-                        final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(s.storagePath!));
-                        if (b != null) await saveBytes(s.fileName ?? s.storagePath!.split('/').last, b);
+                        final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(path));
+                        if (b != null) await saveBytes(name, b);
                       },
                       icon: const Icon(Icons.attach_file, size: 16),
-                      label: Text(s.fileName ?? l.pcFile),
-                    )
-                  else if (s.fileName != null)
-                    Text(s.fileName!, style: t.textTheme.bodySmall),
+                      label: Text(name),
+                    ),
                 ]),
               ),
             ),
@@ -365,6 +471,163 @@ class _Timeline extends ConsumerWidget {
         ),
     ]);
   }
+}
+
+/// A line corrected by hand (a file read wrongly): every field, and why.
+/// Kept with what it was before (修正履歴).
+class LineCorrectionDialog extends ConsumerStatefulWidget {
+  const LineCorrectionDialog({super.key, required this.caseId, required this.line});
+
+  final int caseId;
+  final PcLine line;
+
+  @override
+  ConsumerState<LineCorrectionDialog> createState() => _LineCorrectionDialogState();
+}
+
+class _LineCorrectionDialogState extends ConsumerState<LineCorrectionDialog> {
+  late final x = widget.line;
+  late final _f = <String, TextEditingController>{
+    'jan': TextEditingController(text: x.janCode ?? ''),
+    'maker': TextEditingController(text: x.maker ?? ''),
+    'code': TextEditingController(text: x.productCode ?? ''),
+    'name': TextEditingController(text: x.name ?? ''),
+    'en': TextEditingController(text: x.nameEn ?? ''),
+    'cls': TextEditingController(text: x.classCode ?? ''),
+    'wished': TextEditingController(text: x.wished?.toString() ?? ''),
+    'avq': TextEditingController(text: x.availableQty?.toString() ?? ''),
+    'reply': TextEditingController(text: x.reply?.toString() ?? ''),
+    'confirmed': TextEditingController(text: x.confirmed?.toString() ?? ''),
+    'delivered': TextEditingController(text: x.delivered?.toString() ?? ''),
+    'price': TextEditingController(text: x.unitPrice == null ? '' : '${x.unitPrice}'),
+    'note': TextEditingController(text: x.note ?? ''),
+    'why': TextEditingController(),
+  };
+  late String? _available = x.available;
+  bool _remove = false;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    for (final c in _f.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _t(String k) => _f[k]!.text.trim().isEmpty ? null : _f[k]!.text.trim();
+  int? _n(String k) => int.tryParse(_f[k]!.text.replaceAll(RegExp(r'[,，\s]'), ''));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    Widget f(String k, String label, {double w = 200, bool n = false}) => SizedBox(
+          width: w,
+          child: TextField(
+            key: ValueKey('fix-$k'),
+            controller: _f[k],
+            keyboardType: n ? TextInputType.number : null,
+            decoration: InputDecoration(labelText: label, isDense: true, border: const OutlineInputBorder()),
+          ),
+        );
+    return AlertDialog(
+      title: Text(l.pcCorrectLine(x.lineNo)),
+      content: SizedBox(
+        width: 640,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.pcCorrectHint, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 12),
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              f('jan', l.pcColJan, w: 180),
+              f('maker', l.pcColMaker, w: 160),
+              f('code', l.pcColProductCode, w: 160),
+              f('name', l.pcColName, w: 320),
+              f('en', l.pcColNameEn, w: 240),
+              f('cls', l.pcClassCode, w: 120),
+              f('wished', l.pcColWished, w: 100, n: true),
+              SizedBox(
+                width: 120,
+                child: DropdownButtonFormField<String?>(
+                  initialValue: _available,
+                  isDense: true,
+                  decoration: InputDecoration(labelText: l.pcColAvailable, isDense: true, border: const OutlineInputBorder()),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('—')),
+                    for (final a in const ['yes', 'partial', 'no']) DropdownMenuItem(value: a, child: Text(pcAvailableLabel(l, a))),
+                  ],
+                  onChanged: (v) => setState(() => _available = v),
+                ),
+              ),
+              f('avq', l.pcColAvailableQty, w: 100, n: true),
+              f('reply', l.pcColReply, w: 100, n: true),
+              f('confirmed', l.pcColConfirmed, w: 100, n: true),
+              f('price', l.pcColUnitPrice, w: 120, n: true),
+              f('delivered', l.pcColDelivered, w: 100, n: true),
+              f('note', l.pcColNote, w: 320),
+            ]),
+            const SizedBox(height: 12),
+            f('why', l.pcCorrectWhy, w: 640),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _remove,
+              onChanged: x.shipped > 0 ? null : (v) => setState(() => _remove = v ?? false),
+              title: Text(l.pcRemoveLine),
+              controlAffinity: ListTileControlAffinity.leading,
+            ),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('fix-save'),
+          onPressed: _saving
+              ? null
+              : () async {
+                  setState(() => _saving = true);
+                  final line = PcLine(
+                    id: x.id,
+                    lineNo: x.lineNo,
+                    janCode: _t('jan'),
+                    maker: _t('maker'),
+                    productCode: _t('code'),
+                    name: _t('name'),
+                    nameEn: _t('en'),
+                    classCode: _t('cls')?.toUpperCase(),
+                    wished: _n('wished'),
+                    available: _available,
+                    availableQty: _n('avq'),
+                    reply: _n('reply'),
+                    confirmed: _n('confirmed'),
+                    delivered: _n('delivered'),
+                    unitPrice: double.tryParse(_f['price']!.text.replaceAll(RegExp(r'[,，\s]'), '')),
+                    note: _t('note'),
+                  );
+                  final ok = await pcRun(context,
+                      ref.read(procurementRepositoryProvider).saveLine(widget.caseId, line, removed: _remove, changeNote: _t('why')));
+                  if (!context.mounted) return;
+                  setState(() => _saving = false);
+                  if (ok != null) Navigator.of(context).pop(true);
+                },
+          child: Text(l.pcSave),
+        ),
+      ],
+    );
+  }
+}
+
+/// English general names for the lines without one (the AI), saved.
+/// How many were set; null when it failed (the person is told).
+Future<int?> pcFillEnglishNames(BuildContext context, WidgetRef ref, List<PcLine> lines) async {
+  final want = [for (final x in lines) if (x.id != null && (x.nameEn ?? '').isEmpty) x];
+  if (want.isEmpty) return 0;
+  final repo = ref.read(procurementRepositoryProvider);
+  final names = await pcRun(context, repo.englishNames([for (final x in want) [x.maker, x.name ?? x.label].whereType<String>().join(' ')]));
+  if (names == null || !context.mounted) return null;
+  final set = {for (var i = 0; i < want.length; i++) if (names[i] != null) want[i].id!: names[i]};
+  if (set.isEmpty) return 0;
+  return pcRun(context, repo.setNamesEn(set));
 }
 
 class _EditHeaderDialog extends ConsumerStatefulWidget {

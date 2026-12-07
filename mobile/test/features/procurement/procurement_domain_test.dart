@@ -34,6 +34,30 @@ void main() {
       expect(pcMatchLine([wished, other], const PcLine(janCode: '4909999000021')), isNull);
     });
 
+    test("品番 comes first; a JAN that differs from the line's is pointed out", () {
+      const other = PcLine(id: 2, lineNo: 2, janCode: '4909999000021', productCode: 'AB 200');
+      // The 品番 names line 2, though the JAN is line 1's: the 品番 wins.
+      final m = pcMatch([wished, other], const PcLine(productCode: 'AB-200', janCode: '4909999000014'))!;
+      expect(m.line.id, 2);
+      expect(m.by, PcMatchBy.code);
+      expect(m.janDiffers, isTrue);
+      final same = pcMatch([wished, other], const PcLine(productCode: 'TN 1', janCode: '4909999000014'))!;
+      expect(same.janDiffers, isFalse);
+      final byJan = pcMatch([wished, other], const PcLine(janCode: '4909999000021'))!;
+      expect(byJan.by, PcMatchBy.jan);
+      expect(byJan.janDiffers, isFalse);
+    });
+
+    test('a correction names what changed', () {
+      final ch = PcChange.fromJson(const {
+        'id': 1, 'line_id': 2, 'at': '2026-11-20T01:00:00Z', 'by': '山田', 'note': '読み違い',
+        'before': {'name': '商品B', 'wished_qty': 5, 'jan_code': '4909999000021'},
+        'after': {'name': '商品B（正）', 'wished_qty': 6, 'jan_code': '4909999000021'},
+      });
+      expect(ch.fields.keys, ['name', 'wished_qty']);
+      expect(ch.fields['wished_qty'], ('5', '6'));
+    });
+
     test('a step sends only its own count', () {
       final j = wished.withCount(PcStepKind.answer, 60).toStepJson(PcStepKind.answer);
       expect(j['line_id'], 1);

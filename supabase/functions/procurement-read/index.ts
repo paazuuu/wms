@@ -6,10 +6,15 @@
 //        (a spreadsheet the app has read) or {kind, file_name, mime,
 //        file_base64} (a PDF or a picture)
 //     → {data: {header, lines, wish_date, ai_failure}}
+//   POST /procurement-read {mode: "english", names: string[]}
+//     → {data: {names: (string | null)[]}} — English general names for the
+//        invoice that goes with a shipment.
 //
 // Nothing is kept: the app shows the lines to check, then records the step.
 import { callerMay, geminiLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
-import { PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, tidyAnswer, wishDateFromName } from "../_shared/procurement_read.ts";
+import {
+  ENGLISH_SCHEMA, englishPrompt, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName,
+} from "../_shared/procurement_read.ts";
 import type { PcKind } from "../_shared/procurement_read.ts";
 
 const cors = {
@@ -28,6 +33,12 @@ Deno.serve(async (req) => {
   try {
     if (!(await callerMay(req, "pc_can_view"))) return json({ message: "not permitted: purchase_order.view required" }, 403);
     const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+    if (body.mode === "english") {
+      const names = (Array.isArray(body.names) ? body.names : []).map((v) => String(v ?? "")).slice(0, 300);
+      if (names.length === 0) return json({ data: { names: [] } });
+      const raw = await geminiLight([{ text: englishPrompt(names) }], ENGLISH_SCHEMA, "pc_english", false);
+      return json({ data: { names: tidyEnglish(raw, names.length), ai_failure: lightFailure() } });
+    }
     const kind = String(body.kind ?? "") as PcKind;
     if (!PC_KINDS.includes(kind)) return json({ message: "kind is required" }, 400);
     const fileName = String(body.file_name ?? "").slice(0, 300);

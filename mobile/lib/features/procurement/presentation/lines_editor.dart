@@ -8,7 +8,7 @@ import 'pc_ui.dart';
 /// One row being edited: a line of the case ([base] with an id, its name
 /// fixed) or a new one, typed in or read from a file.
 class PcEditRow {
-  PcEditRow(this.base, {int? count, String? available, this.fromFile = false})
+  PcEditRow(this.base, {int? count, String? available, this.fromFile = false, this.read})
       : jan = TextEditingController(text: base.janCode ?? ''),
         maker = TextEditingController(text: base.maker ?? ''),
         code = TextEditingController(text: base.productCode ?? ''),
@@ -23,6 +23,12 @@ class PcEditRow {
   final bool fromFile;
   final TextEditingController jan, maker, code, name, cls, qty;
   String? available;
+
+  /// What the file said of this row (to check its 品番 against its JAN).
+  PcLine? read;
+
+  /// Something to look at before saving (a JAN that is not the 品番's).
+  String? warning;
 
   bool get fixed => base.id != null;
 
@@ -41,6 +47,7 @@ class PcEditRow {
       maker: fixed ? base.maker : _t(maker),
       productCode: fixed ? base.productCode : _t(code),
       name: fixed ? base.name : _t(name),
+      nameEn: base.nameEn ?? read?.nameEn,
       classCode: fixed ? base.classCode : _t(cls)?.toUpperCase(),
       wished: base.wished,
       available: base.available,
@@ -54,7 +61,7 @@ class PcEditRow {
     if (kind != PcStepKind.answer || available == null) return l;
     return PcLine(
       id: l.id, lineNo: l.lineNo, janCode: l.janCode, maker: l.maker, productCode: l.productCode, name: l.name,
-      classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
+      nameEn: l.nameEn, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
       reply: l.reply, confirmed: l.confirmed, delivered: l.delivered, unitPrice: l.unitPrice, note: l.note,
     );
   }
@@ -155,11 +162,26 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
             for (final (i, r) in widget.rows.indexed)
               Container(
                 key: ObjectKey(r),
-                color: r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null,
+                color: r.warning != null
+                    ? t.colorScheme.errorContainer.withValues(alpha: 0.45)
+                    : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [
                   cell(wNo, Text(r.fixed ? '${r.base.lineNo}' : '+', style: t.textTheme.bodySmall)),
-                  cell(wJan, field(r.jan, enabled: !r.fixed)),
+                  cell(
+                    wJan,
+                    r.warning == null
+                        ? field(r.jan, enabled: !r.fixed)
+                        : Row(children: [
+                            Tooltip(
+                              message: r.warning!,
+                              child: Icon(Icons.warning_amber_rounded, size: 18, color: t.colorScheme.error,
+                                  key: ValueKey('jan-warning-$i')),
+                            ),
+                            const SizedBox(width: 2),
+                            Expanded(child: field(r.jan, enabled: !r.fixed)),
+                          ]),
+                  ),
                   cell(wMaker, field(r.maker, enabled: !r.fixed)),
                   cell(wCode, field(r.code, enabled: !r.fixed)),
                   cell(wName, r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name)),

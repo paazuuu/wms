@@ -61,4 +61,22 @@ void main() {
     expect(rows.any((r) => r.contains('合計') && r.contains('65')), isTrue);
     expect(rows.any((r) => r.contains('1100x1100')), isTrue);
   });
+
+  test('the invoice for delivery: one row a product, English name first, amounts, gaps yellow', () {
+    const s = PcShipment(
+      id: 1,
+      shipNo: 'SH-000002',
+      status: 'planned',
+      lines: [
+        PcPackLine(lineId: 1, pallet: 1, qty: 30, caseNo: 'PC-000001', label: '商品A', nameEn: 'Hair dryer', unitPrice: 1200),
+        PcPackLine(lineId: 1, pallet: 2, qty: 25, caseNo: 'PC-000001', label: '商品A', nameEn: 'Hair dryer', unitPrice: 1200),
+        PcPackLine(lineId: 2, pallet: 2, qty: 10, caseNo: 'PC-000001', label: '商品B'),
+      ],
+    );
+    final rows = readXlsx(buildShipmentInvoiceXlsx(l, s));
+    final a = rows.firstWhere((r) => r.contains('Hair dryer'));
+    expect(a, containsAllInOrder(['Hair dryer', '商品A', '55', '1200', '66000', '1, 2']));
+    expect(rows.any((r) => r.contains('商品B')), isTrue);
+    expect(rows.any((r) => r.contains('合計') && r.contains('65') && r.contains('66000')), isTrue);
+  });
 }

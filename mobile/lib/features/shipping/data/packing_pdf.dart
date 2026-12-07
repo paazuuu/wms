@@ -22,7 +22,7 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
             textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
             style: pw.TextStyle(fontSize: 9, fontWeight: bold ? pw.FontWeight.bold : null)),
       );
-  final head = [l.pcColName, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode, l.pcCaseNo];
+  final head = [l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode, l.pcCaseNo];
   doc.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4.landscape,
     margin: const pw.EdgeInsets.all(24),
@@ -62,19 +62,21 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
         pw.Table(
           border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
           columnWidths: const {
-            0: pw.FlexColumnWidth(5),
-            1: pw.FlexColumnWidth(2),
-            2: pw.FlexColumnWidth(2.2),
-            3: pw.FlexColumnWidth(2.2),
-            4: pw.FlexColumnWidth(1.2),
-            5: pw.FlexColumnWidth(1.6),
-            6: pw.FlexColumnWidth(1.6),
+            0: pw.FlexColumnWidth(4.4),
+            1: pw.FlexColumnWidth(2.6),
+            2: pw.FlexColumnWidth(1.8),
+            3: pw.FlexColumnWidth(2),
+            4: pw.FlexColumnWidth(2.2),
+            5: pw.FlexColumnWidth(1.1),
+            6: pw.FlexColumnWidth(1.4),
+            7: pw.FlexColumnWidth(1.6),
           },
           children: [
-            pw.TableRow(children: [for (final (i, h) in head.indexed) cell(h, bold: true, right: i == 4)]),
+            pw.TableRow(children: [for (final (i, h) in head.indexed) cell(h, bold: true, right: i == 5)]),
             for (final x in s.lines.where((e) => e.pallet == no))
               pw.TableRow(children: [
                 cell(x.label),
+                cell(x.nameEn ?? ''),
                 cell(x.maker ?? ''),
                 cell(x.productCode ?? ''),
                 cell(x.janCode ?? ''),
@@ -84,6 +86,7 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
               ]),
             pw.TableRow(children: [
               cell(l.pcPalletTotal(no), bold: true),
+              cell(''),
               cell(''),
               cell(''),
               cell(''),

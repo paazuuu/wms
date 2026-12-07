@@ -97,7 +97,7 @@ abstract class ProcurementRepository {
   /// The file a step came in, kept with it.
   Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes);
   Future<ApiResult<Uint8List>> fileBytes(String path);
-  Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false});
+  Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false, String? changeNote});
   Future<ApiResult<bool>> setClosed(int id, bool closed);
   Future<ApiResult<int>> reorder(int id, {DateTime? wishDate});
 
@@ -105,6 +105,21 @@ abstract class ProcurementRepository {
   Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes);
 
   Future<ApiResult<List<PcStockLine>>> stock({int? warehouseId, String? classCode, int? except});
+
+  /// 請求書・支払 made or changed (with the unit prices it gave). Its id.
+  Future<ApiResult<int>> saveInvoice(int caseId, Map<String, dynamic> invoice);
+
+  /// The invoice's file (role 'invoice') or the transfer slip ('payment').
+  Future<ApiResult<bool>> attachInvoiceFile(int caseId, int invoiceId, String role, String fileName, Uint8List bytes);
+
+  /// 品番 → the master's JAN, for each line (in the order given).
+  Future<ApiResult<List<PcCodeCheck>>> checkCodes(List<PcLine> lines);
+
+  /// English general names for [names] (the AI), in their order.
+  Future<ApiResult<List<String?>>> englishNames(List<String> names);
+
+  /// English names set on lines: id → name. How many.
+  Future<ApiResult<int>> setNamesEn(Map<int, String?> names);
   Future<ApiResult<List<PcShipment>>> shipments();
   Future<ApiResult<PcShipment>> shipment(int id);
   Future<ApiResult<int>> saveShipment(Map<String, dynamic> shipment);
@@ -173,20 +188,12 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes) async {
-    final safe = fileName.replaceAll(RegExp(r'[^\w.\-]'), '_');
-    final path = '$caseId/${stepId}_${DateTime.now().millisecondsSinceEpoch}_$safe';
-    try {
-      await _storage.post('/object/procurement-files/$path',
-          data: Stream.fromIterable([bytes]),
-          options: Options(headers: {
-            Headers.contentLengthHeader: bytes.length,
-            'Content-Type': documentMime(fileName) ?? 'application/octet-stream',
-            'x-upsert': 'true',
-          }));
-    } on DioException catch (e) {
-      return mapDioError<bool>(e);
-    }
-    return _rpc('pc_step_file', {'p_step': stepId, 'p_path': path, 'p_name': fileName}, (d) => d == true);
+    final up = await _upload(caseId, '$stepId', fileName, bytes);
+    return switch (up) {
+      ApiSuccess(:final data) =>
+        _rpc('pc_step_file', {'p_step': stepId, 'p_path': data, 'p_name': fileName}, (d) => d == true),
+      ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
+    };
   }
 
   @override
@@ -201,7 +208,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false}) => _rpc(
+  Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false, String? changeNote}) => _rpc(
       'pc_line_save',
       {
         'p': {
@@ -211,6 +218,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
           'maker': line.maker,
           'product_code': line.productCode,
           'name': line.name,
+          'name_en': line.nameEn,
           'class_code': line.classCode,
           'wished_qty': line.wished,
           'available': line.available,
@@ -221,6 +229,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
           'unit_price': line.unitPrice,
           'note': line.note,
           'removed': removed,
+          'change_note': changeNote,
         }
       },
       (d) => (d as num).toInt());
@@ -251,6 +260,63 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       return mapDioError(e);
     }
   }
+
+  Future<ApiResult<String>> _upload(int caseId, String prefix, String fileName, Uint8List bytes) async {
+    final safe = fileName.replaceAll(RegExp(r'[^\w.\-]'), '_');
+    final path = '$caseId/${prefix}_${DateTime.now().millisecondsSinceEpoch}_$safe';
+    try {
+      await _storage.post('/object/procurement-files/$path',
+          data: Stream.fromIterable([bytes]),
+          options: Options(headers: {
+            Headers.contentLengthHeader: bytes.length,
+            'Content-Type': documentMime(fileName) ?? 'application/octet-stream',
+            'x-upsert': 'true',
+          }));
+      return ApiSuccess(path);
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<int>> saveInvoice(int caseId, Map<String, dynamic> invoice) =>
+      _rpc('pc_invoice_save', {'p': {...invoice, 'case_id': caseId}}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> attachInvoiceFile(int caseId, int invoiceId, String role, String fileName, Uint8List bytes) async {
+    final up = await _upload(caseId, 'inv${invoiceId}_$role', fileName, bytes);
+    return switch (up) {
+      ApiSuccess(:final data) => _rpc('pc_invoice_file',
+          {'p_invoice': invoiceId, 'p_role': role, 'p_path': data, 'p_name': fileName}, (d) => d == true),
+      ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
+    };
+  }
+
+  @override
+  Future<ApiResult<List<PcCodeCheck>>> checkCodes(List<PcLine> lines) => _rpc(
+      'pc_check_codes',
+      {
+        'p': [
+          for (final l in lines) {'product_code': l.productCode, 'maker': l.maker, 'jan_code': l.janCode},
+        ]
+      },
+      (d) => [for (final e in _list(d)) PcCodeCheck.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<String?>>> englishNames(List<String> names) async {
+    try {
+      final r = await _functions.post('/procurement-read',
+          data: {'mode': 'english', 'names': names}, options: Options(receiveTimeout: const Duration(seconds: 120)));
+      final got = (((r.data as Map)['data'] as Map)['names'] as List?) ?? const [];
+      return ApiSuccess([for (var i = 0; i < names.length; i++) i < got.length ? got[i]?.toString() : null]);
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<int>> setNamesEn(Map<int, String?> names) => _rpc(
+      'pc_lines_name_en', {'p': [for (final e in names.entries) {'id': e.key, 'name_en': e.value}]}, (d) => (d as num).toInt());
 
   @override
   Future<ApiResult<List<PcStockLine>>> stock({int? warehouseId, String? classCode, int? except}) => _rpc(

@@ -134,16 +134,16 @@
   "pcNavDashboard": "ダッシュボード",
   "pcNavCases": "仕入れ案件",
   "pcNavShipments": "出庫・パッキング",
-  "pcStatusInquiry": "問い合わせ中",
-  "pcStatusAnswered": "回答あり",
-  "pcStatusReplied": "返答済み",
-  "pcStatusConfirmed": "確定",
+  "pcStatusInquiry": "回信待ち",
+  "pcStatusAnswered": "回信あり",
+  "pcStatusReplied": "最終案を送付",
+  "pcStatusConfirmed": "正式発注済み",
   "pcStatusDelivered": "納品あり",
   "pcStatusClosed": "完了",
-  "pcStepInquiry": "問い合わせ",
-  "pcStepAnswer": "仕入先の回答",
-  "pcStepReply": "こちらの返答",
-  "pcStepConfirm": "確定",
+  "pcStepInquiry": "発注（問い合わせ）",
+  "pcStepAnswer": "仕入先の回信",
+  "pcStepReply": "回信修正（最終案）",
+  "pcStepConfirm": "正式発注",
   "pcStepDelivery": "納品",
   "pcStepShipment": "出庫",
   "pcStepNote": "メモ",
@@ -157,8 +157,8 @@
   "pcColAvailable": "有無",
   "pcColAvailableQty": "提供可能",
   "pcColOfferGap": "差(提供−希望)",
-  "pcColReply": "返答",
-  "pcColConfirmed": "確定",
+  "pcColReply": "最終案",
+  "pcColConfirmed": "正式発注",
   "pcColDelivered": "納品",
   "pcColDeliveredSoFar": "納品済",
   "pcColDeliveredNow": "今回納品",
@@ -184,9 +184,9 @@
   "pcWarehouse": "納品先倉庫",
   "pcClassCode": "識別コード",
   "pcClassCodeHelp": "納品先の識別番号",
-  "pcWishDate": "発注希望日",
+  "pcWishDate": "発注日",
   "pcWishDateHelp": "ファイル名の8桁から自動",
-  "pcWishDateShort": "希望日 {s}",
+  "pcWishDateShort": "発注日 {s}",
   "@pcWishDateShort": {
     "placeholders": {
       "s": {
@@ -235,7 +235,7 @@
       }
     }
   },
-  "pcInquiryHeading": "商品在庫・供給可否のお問い合わせ",
+  "pcInquiryHeading": "発注（在庫・供給可否のお問い合わせ）",
   "pcComparisonHeading": "希望・回答・確定・納品の比較",
   "pcComparison": "比較表",
   "pcPackingList": "パッキングリスト",
@@ -267,7 +267,7 @@
       }
     }
   },
-  "pcAlertsTitle": "希望日から{n}日以上出庫していない商品",
+  "pcAlertsTitle": "発注日から{n}日以上出庫していない商品",
   "@pcAlertsTitle": {
     "placeholders": {
       "n": {
@@ -300,7 +300,7 @@
   "pcDeliveredRange": "納品日",
   "pcClearDates": "日付を解除",
   "pcNoCases": "案件はありません",
-  "pcNewInquiry": "新しい問い合わせ",
+  "pcNewInquiry": "新しい発注",
   "pcCasesShown": "{n}件",
   "@pcCasesShown": {
     "placeholders": {
@@ -345,7 +345,7 @@
       }
     }
   },
-  "pcSaveInquiry": "問い合わせを保存",
+  "pcSaveInquiry": "発注を保存",
   "pcNeedSupplier": "仕入先を選んでください",
   "pcReadFile": "ファイルから読み込む",
   "pcAddRow": "行を追加",
@@ -406,7 +406,7 @@
   "pcTimeline": "経過",
   "pcNoSteps": "まだ記録はありません",
   "pcFile": "ファイル",
-  "pcExportInquiry": "問い合わせ用Excel",
+  "pcExportInquiry": "発注用Excel",
   "pcExportComparison": "比較表Excel",
   "pcEditHeader": "案件を編集",
   "pcClose": "完了にする",
@@ -465,5 +465,123 @@
   "pcShippedToast": "出庫しました",
   "pcSavedToast": "保存しました",
   "pcExportPackingXlsx": "パッキングリスト（Excel）",
-  "pcExportPackingPdf": "パッキングリスト（PDF・印刷用）"
+  "pcExportPackingPdf": "パッキングリスト（PDF・印刷用）",
+  "pcStepInvoice": "請求書・支払",
+  "pcColUnitPrice": "単価",
+  "pcColNameEn": "英語名（一般名称）",
+  "pcColDescriptionEn": "Description（英語の一般名称）",
+  "pcColAmount": "金額",
+  "pcInvoiced": "請求書あり",
+  "pcPaid": "支払済み",
+  "pcInvoiceSection": "請求書",
+  "pcPaymentSection": "支払（振込）",
+  "pcInvoicedAt": "請求書の受領日時",
+  "pcInvoiceNo": "請求書番号",
+  "pcInvoiceAmount": "請求金額",
+  "pcInvoiceFile": "請求書ファイル",
+  "pcPaidAt": "支払日時",
+  "pcPaidAmount": "支払金額",
+  "pcPaymentFile": "振込控え",
+  "pcPaidInFull": "請求金額どおり支払",
+  "pcNotYet": "未",
+  "pcNoFile": "ファイルなし",
+  "pcChooseFile": "ファイルを選ぶ",
+  "pcReadInvoice": "請求書を読み取る",
+  "pcInvoiceRead": "{n}行の単価を読み取りました",
+  "@pcInvoiceRead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcUnitPrices": "単価",
+  "pcLinesTotal": "合計 {s}",
+  "@pcLinesTotal": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "pcEventInvoice": "請求書を受領",
+  "pcEventPayment": "支払（振込）",
+  "pcEventCorrection": "修正",
+  "pcTapToCorrect": "読み取りの誤りは行をタップして修正できます（修正の前後は経過に残ります）。",
+  "pcCorrected": "修正あり",
+  "pcCorrectLine": "{n}行目を修正",
+  "@pcCorrectLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcCorrectHint": "修正できるのは発注管理の権限がある人だけです。修正前の内容と理由は経過に残ります。",
+  "pcCorrectWhy": "修正の理由（例: 読み取り違い）",
+  "pcRemoveLine": "この行を外す",
+  "pcFillEnglish": "英語名をAIで付ける",
+  "pcEnglishFilled": "{n}件の英語名を付けました",
+  "@pcEnglishFilled": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcJanDiffersCase": "品番で照合しましたが、ファイルのJAN {a} が案件のJAN {b} と違います",
+  "@pcJanDiffersCase": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "pcJanDiffersMaster": "この品番の商品マスターのJANは {b} です（ファイルは {a}）。メーカーの誤りの可能性があります",
+  "@pcJanDiffersMaster": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "pcJanWarnings": "JANの不一致 {n}件（赤い行）を確認してください",
+  "@pcJanWarnings": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcExportShipmentInvoice": "インボイス（国内配送・Excel）",
+  "pcPickByCodeHint": "品番・JANを入力/スキャンしてEnterで積む",
+  "pcCodeManyHits": "{n}件あります。絞り込んで選んでください",
+  "@pcCodeManyHits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcNoneLeft": "残りがありません",
+  "pcPickedToPallet": "{name} を {qty} パレット {n} に積みました",
+  "@pcPickedToPallet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

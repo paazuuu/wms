@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// The steps of a 仕入れ案件 (0235), in their order.
-enum PcStepKind { inquiry, answer, reply, confirm, delivery, shipment, note }
+enum PcStepKind { inquiry, answer, reply, confirm, invoice, delivery, shipment, note }
 
 PcStepKind pcStepKindFrom(String? s) =>
     PcStepKind.values.firstWhere((k) => k.name == s, orElse: () => PcStepKind.note);
@@ -27,6 +27,7 @@ class PcLine extends Equatable {
     this.maker,
     this.productCode,
     this.name,
+    this.nameEn,
     this.classCode,
     this.wished,
     this.available,
@@ -47,6 +48,9 @@ class PcLine extends Equatable {
   final String? maker;
   final String? productCode;
   final String? name;
+
+  /// 英語の一般名称 (for the invoice that goes with a shipment).
+  final String? nameEn;
   final String? classCode;
 
   /// 希望 (inquiry), 有無 and 提供可能数 (answer), 返答, 確定, 納品, 出庫.
@@ -92,6 +96,7 @@ class PcLine extends Equatable {
         maker: _s(j['maker']),
         productCode: _s(j['product_code']),
         name: _s(j['name']) ?? _s(j['product_name']),
+        nameEn: _s(j['name_en']),
         classCode: _s(j['class_code']),
         wished: _i(j['wished_qty']),
         available: _s(j['available']),
@@ -113,6 +118,7 @@ class PcLine extends Equatable {
         'maker': maker,
         'product_code': productCode,
         'name': name,
+        if (nameEn != null) 'name_en': nameEn,
         'class_code': classCode,
         'note': note,
         if (unitPrice != null) 'unit_price': unitPrice,
@@ -132,6 +138,7 @@ class PcLine extends Equatable {
         PcStepKind.answer => availableQty,
         PcStepKind.reply => reply,
         PcStepKind.confirm => confirmed,
+        PcStepKind.invoice => null,
         PcStepKind.delivery => delivered,
         PcStepKind.shipment => shipped,
         PcStepKind.note => null,
@@ -139,7 +146,7 @@ class PcLine extends Equatable {
 
   PcLine withCount(PcStepKind kind, int? v) => PcLine(
         id: id, lineNo: lineNo, janCode: janCode, maker: maker, productCode: productCode, name: name,
-        classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
+        nameEn: nameEn, classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
         planned: planned,
         wished: kind == PcStepKind.inquiry ? v : wished,
         availableQty: kind == PcStepKind.answer ? v : availableQty,
@@ -152,7 +159,7 @@ class PcLine extends Equatable {
       );
 
   @override
-  List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, classCode, wished, available,
+  List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note];
 }
 
@@ -212,6 +219,10 @@ class PcCase extends Equatable {
     this.shippedTotal,
     this.deliveredOn,
     this.days,
+    this.invoices = const [],
+    this.changes = const [],
+    this.invoiced = false,
+    this.paid = false,
   });
 
   final int id;
@@ -246,6 +257,19 @@ class PcCase extends Equatable {
   /// Days since the first wish.
   final int? days;
 
+  /// 請求書・支払.
+  final List<PcInvoice> invoices;
+
+  /// Lines corrected by hand.
+  final List<PcChange> changes;
+
+  /// The list's word on the invoice: come, and paid.
+  final bool invoiced;
+  final bool paid;
+
+  bool get isInvoiced => invoiced || invoices.any((i) => i.invoicedAt != null);
+  bool get isPaid => paid || invoices.any((i) => i.paidAt != null);
+
   factory PcCase.fromJson(Map<String, dynamic> j) => PcCase(
         id: _i(j['id']) ?? 0,
         caseNo: _s(j['case_no']) ?? '',
@@ -270,10 +294,14 @@ class PcCase extends Equatable {
         shippedTotal: _i(j['shipped']),
         deliveredOn: _day(j['delivered_on']),
         days: _i(j['days']),
+        invoices: [for (final e in (j['invoices'] is List ? j['invoices'] as List : const []).whereType<Map>()) PcInvoice.fromJson(e.cast())],
+        changes: [for (final e in (j['changes'] is List ? j['changes'] as List : const []).whereType<Map>()) PcChange.fromJson(e.cast())],
+        invoiced: j['invoiced'] == true,
+        paid: j['paid'] == true,
       );
 
   @override
-  List<Object?> get props => [id, caseNo, status, supplierId, supplierName, warehouseId, warehouseName, classCode,
+  List<Object?> get props => [id, caseNo, status, invoices, changes, invoiced, paid, supplierId, supplierName, warehouseId, warehouseName, classCode,
         wishDate, title, note, sourceCaseNo, lines, steps, lineCount, wishedTotal, availableTotal, confirmedTotal,
         deliveredTotal, shippedTotal, deliveredOn, days];
 }
@@ -395,7 +423,7 @@ class PcPallet extends Equatable {
 /// What goes on one pallet from one line.
 class PcPackLine extends Equatable {
   const PcPackLine({required this.lineId, required this.pallet, required this.qty, this.caseNo = '', this.label = '',
-      this.janCode, this.productCode, this.maker, this.classCode});
+      this.janCode, this.productCode, this.maker, this.classCode, this.nameEn, this.unitPrice});
 
   final int lineId;
   final int pallet;
@@ -406,6 +434,8 @@ class PcPackLine extends Equatable {
   final String? productCode;
   final String? maker;
   final String? classCode;
+  final String? nameEn;
+  final double? unitPrice;
 
   factory PcPackLine.fromJson(Map<String, dynamic> j) => PcPackLine(
         lineId: _i(j['line_id']) ?? 0,
@@ -417,16 +447,18 @@ class PcPackLine extends Equatable {
         productCode: _s(j['product_code']),
         maker: _s(j['maker']),
         classCode: _s(j['class_code']),
+        nameEn: _s(j['name_en']),
+        unitPrice: _d(j['unit_price']),
       );
 
   Map<String, dynamic> toJson() => {'line_id': lineId, 'pallet_no': pallet, 'qty': qty};
 
   PcPackLine copyWith({int? pallet, int? qty}) => PcPackLine(
       lineId: lineId, pallet: pallet ?? this.pallet, qty: qty ?? this.qty, caseNo: caseNo, label: label,
-      janCode: janCode, productCode: productCode, maker: maker, classCode: classCode);
+      janCode: janCode, productCode: productCode, maker: maker, classCode: classCode, nameEn: nameEn, unitPrice: unitPrice);
 
   @override
-  List<Object?> get props => [lineId, pallet, qty, caseNo, label, janCode, productCode, maker, classCode];
+  List<Object?> get props => [lineId, pallet, qty, caseNo, label, janCode, productCode, maker, classCode, nameEn, unitPrice];
 }
 
 /// A packing list: planned, then shipped.
@@ -483,7 +515,8 @@ class PcShipment extends Equatable {
 
 /// What a document of a step was read into (procurement-read).
 class PcRead {
-  const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure});
+  const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure,
+      this.invoiceNo, this.amount});
 
   final List<PcLine> lines;
   final String? supplier;
@@ -494,6 +527,10 @@ class PcRead {
   /// From the file's name (its 8 digits).
   final DateTime? wishDate;
   final String? aiFailure;
+
+  /// An invoice's number and amount.
+  final String? invoiceNo;
+  final double? amount;
 
   factory PcRead.fromJson(Map<String, dynamic> j) {
     final h = (j['header'] is Map ? j['header'] as Map : const {}).cast<String, dynamic>();
@@ -506,6 +543,8 @@ class PcRead {
       title: _s(h['title']),
       wishDate: _day(j['wish_date']),
       aiFailure: f is Map ? _s(f['message']) ?? _s(f['kind']) : null,
+      invoiceNo: _s(h['invoice_no']),
+      amount: _d(h['amount']),
     );
   }
 }
@@ -528,23 +567,154 @@ String? pcCodeKey(String? s) {
   return k.isEmpty ? null : k;
 }
 
+/// How a read line found its line: by 品番 (and maker), or by JAN.
+enum PcMatchBy { code, jan }
+
+/// A read line's line, and how it was found. [janDiffers]: found by 品番,
+/// but the file's JAN is not the line's — a maker's (or a reading's)
+/// mistake to look at before it is used.
+class PcMatch {
+  const PcMatch(this.line, this.by, {this.fileJan});
+
+  final PcLine line;
+  final PcMatchBy by;
+  final String? fileJan;
+
+  bool get janDiffers =>
+      by == PcMatchBy.code && fileJan != null && line.janCode != null && fileJan != line.janCode;
+}
+
 /// The line of [lines] a read line speaks of (as pc_line_for): the same
-/// JAN, else the same 品番 (and maker, when both have one).
-PcLine? pcMatchLine(List<PcLine> lines, PcLine read) {
+/// 品番 first (and maker, when both have one), else the same JAN.
+PcMatch? pcMatch(List<PcLine> lines, PcLine read) {
+  final key = pcCodeKey(read.productCode);
   final jan = read.janCode?.trim();
-  if (jan != null && jan.isNotEmpty) {
+  if (key != null) {
+    String? mk(String? m) => m?.replaceAll(' ', '').trim();
     for (final l in lines) {
-      if (l.janCode == jan) return l;
+      if (pcCodeKey(l.productCode) == key &&
+          ((read.maker ?? '').trim().isEmpty || l.maker == null || mk(l.maker) == mk(read.maker))) {
+        return PcMatch(l, PcMatchBy.code, fileJan: jan == null || jan.isEmpty ? null : jan);
+      }
     }
   }
-  final key = pcCodeKey(read.productCode);
-  if (key == null) return null;
-  String? mk(String? m) => m?.replaceAll(' ', '').trim();
-  for (final l in lines) {
-    if (pcCodeKey(l.productCode) == key &&
-        ((read.maker ?? '').trim().isEmpty || l.maker == null || mk(l.maker) == mk(read.maker))) {
-      return l;
+  if (jan != null && jan.isNotEmpty) {
+    for (final l in lines) {
+      if (l.janCode == jan) return PcMatch(l, PcMatchBy.jan, fileJan: jan);
     }
   }
   return null;
+}
+
+PcLine? pcMatchLine(List<PcLine> lines, PcLine read) => pcMatch(lines, read)?.line;
+
+/// 請求書・支払: the supplier's invoice and our payment, each with its day
+/// and its file.
+class PcInvoice extends Equatable {
+  const PcInvoice({
+    required this.id,
+    this.invoiceNo,
+    this.invoicedAt,
+    this.amount,
+    this.invoiceFileName,
+    this.invoicePath,
+    this.paidAt,
+    this.paidAmount,
+    this.paymentFileName,
+    this.paymentPath,
+    this.note,
+    this.by,
+  });
+
+  final int id;
+  final String? invoiceNo;
+  final DateTime? invoicedAt;
+  final double? amount;
+  final String? invoiceFileName;
+  final String? invoicePath;
+  final DateTime? paidAt;
+  final double? paidAmount;
+  final String? paymentFileName;
+  final String? paymentPath;
+  final String? note;
+  final String? by;
+
+  factory PcInvoice.fromJson(Map<String, dynamic> j) => PcInvoice(
+        id: _i(j['id']) ?? 0,
+        invoiceNo: _s(j['invoice_no']),
+        invoicedAt: _at(j['invoiced_at']),
+        amount: _d(j['amount']),
+        invoiceFileName: _s(j['invoice_file_name']),
+        invoicePath: _s(j['invoice_path']),
+        paidAt: _at(j['paid_at']),
+        paidAmount: _d(j['paid_amount']),
+        paymentFileName: _s(j['payment_file_name']),
+        paymentPath: _s(j['payment_path']),
+        note: _s(j['note']),
+        by: _s(j['by']),
+      );
+
+  @override
+  List<Object?> get props => [id, invoiceNo, invoicedAt, amount, invoiceFileName, invoicePath, paidAt, paidAmount,
+        paymentFileName, paymentPath, note, by];
+}
+
+/// A line corrected by hand: what changed (field: before → after).
+class PcChange extends Equatable {
+  const PcChange({required this.id, required this.lineId, required this.at, this.by, this.note, this.fields = const {}});
+
+  final int id;
+  final int lineId;
+  final DateTime at;
+  final String? by;
+  final String? note;
+
+  /// Field → (before, after), only those that changed.
+  final Map<String, (String?, String?)> fields;
+
+  static const _shown = ['jan_code', 'maker', 'product_code', 'name', 'name_en', 'class_code', 'wished_qty', 'available',
+    'available_qty', 'reply_qty', 'confirmed_qty', 'delivered_qty', 'unit_price', 'note', 'removed'];
+
+  factory PcChange.fromJson(Map<String, dynamic> j) {
+    final b = (j['before'] is Map ? j['before'] as Map : const {}).cast<String, dynamic>();
+    final a = (j['after'] is Map ? j['after'] as Map : const {}).cast<String, dynamic>();
+    return PcChange(
+      id: _i(j['id']) ?? 0,
+      lineId: _i(j['line_id']) ?? 0,
+      at: _at(j['at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+      by: _s(j['by']),
+      note: _s(j['note']),
+      fields: {
+        for (final k in _shown)
+          if ('${b[k] ?? ''}' != '${a[k] ?? ''}') k: (_s(b[k]), _s(a[k])),
+      },
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, lineId, at, by, note, fields];
+}
+
+/// What the product master says of a 品番 and the JAN given with it.
+enum PcCodeStatus { ok, janMismatch, notFound, noCode }
+
+class PcCodeCheck {
+  const PcCodeCheck({required this.status, this.masterJans = const [], this.name, this.nameEn});
+
+  final PcCodeStatus status;
+  final List<String> masterJans;
+  final String? name;
+  final String? nameEn;
+
+  factory PcCodeCheck.fromJson(Map<String, dynamic> j) => PcCodeCheck(
+        status: switch (j['status']) {
+          'ok' => PcCodeStatus.ok,
+          'jan_mismatch' => PcCodeStatus.janMismatch,
+          'not_found' => PcCodeStatus.notFound,
+          _ => PcCodeStatus.noCode,
+        },
+        masterJans: [for (final v in (j['master_jans'] is List ? j['master_jans'] as List : const [])) '$v'],
+        name: _s(j['name']),
+        nameEn: _s(j['name_en']),
+      );
 }

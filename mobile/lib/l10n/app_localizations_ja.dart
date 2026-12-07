@@ -296,16 +296,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcNavShipments => '出庫・パッキング';
 
   @override
-  String get pcStatusInquiry => '問い合わせ中';
+  String get pcStatusInquiry => '回信待ち';
 
   @override
-  String get pcStatusAnswered => '回答あり';
+  String get pcStatusAnswered => '回信あり';
 
   @override
-  String get pcStatusReplied => '返答済み';
+  String get pcStatusReplied => '最終案を送付';
 
   @override
-  String get pcStatusConfirmed => '確定';
+  String get pcStatusConfirmed => '正式発注済み';
 
   @override
   String get pcStatusDelivered => '納品あり';
@@ -314,16 +314,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcStatusClosed => '完了';
 
   @override
-  String get pcStepInquiry => '問い合わせ';
+  String get pcStepInquiry => '発注（問い合わせ）';
 
   @override
-  String get pcStepAnswer => '仕入先の回答';
+  String get pcStepAnswer => '仕入先の回信';
 
   @override
-  String get pcStepReply => 'こちらの返答';
+  String get pcStepReply => '回信修正（最終案）';
 
   @override
-  String get pcStepConfirm => '確定';
+  String get pcStepConfirm => '正式発注';
 
   @override
   String get pcStepDelivery => '納品';
@@ -365,10 +365,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcColOfferGap => '差(提供−希望)';
 
   @override
-  String get pcColReply => '返答';
+  String get pcColReply => '最終案';
 
   @override
-  String get pcColConfirmed => '確定';
+  String get pcColConfirmed => '正式発注';
 
   @override
   String get pcColDelivered => '納品';
@@ -446,14 +446,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcClassCodeHelp => '納品先の識別番号';
 
   @override
-  String get pcWishDate => '発注希望日';
+  String get pcWishDate => '発注日';
 
   @override
   String get pcWishDateHelp => 'ファイル名の8桁から自動';
 
   @override
   String pcWishDateShort(String s) {
-    return '希望日 $s';
+    return '発注日 $s';
   }
 
   @override
@@ -504,7 +504,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pcInquiryHeading => '商品在庫・供給可否のお問い合わせ';
+  String get pcInquiryHeading => '発注（在庫・供給可否のお問い合わせ）';
 
   @override
   String get pcComparisonHeading => '希望・回答・確定・納品の比較';
@@ -544,7 +544,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String pcAlertsTitle(int n) {
-    return '希望日から$n日以上出庫していない商品';
+    return '発注日から$n日以上出庫していない商品';
   }
 
   @override
@@ -586,7 +586,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcNoCases => '案件はありません';
 
   @override
-  String get pcNewInquiry => '新しい問い合わせ';
+  String get pcNewInquiry => '新しい発注';
 
   @override
   String pcCasesShown(int n) {
@@ -617,7 +617,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pcSaveInquiry => '問い合わせを保存';
+  String get pcSaveInquiry => '発注を保存';
 
   @override
   String get pcNeedSupplier => '仕入先を選んでください';
@@ -696,7 +696,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcFile => 'ファイル';
 
   @override
-  String get pcExportInquiry => '問い合わせ用Excel';
+  String get pcExportInquiry => '発注用Excel';
 
   @override
   String get pcExportComparison => '比較表Excel';
@@ -789,4 +789,151 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcExportPackingPdf => 'パッキングリスト（PDF・印刷用）';
+
+  @override
+  String get pcStepInvoice => '請求書・支払';
+
+  @override
+  String get pcColUnitPrice => '単価';
+
+  @override
+  String get pcColNameEn => '英語名（一般名称）';
+
+  @override
+  String get pcColDescriptionEn => 'Description（英語の一般名称）';
+
+  @override
+  String get pcColAmount => '金額';
+
+  @override
+  String get pcInvoiced => '請求書あり';
+
+  @override
+  String get pcPaid => '支払済み';
+
+  @override
+  String get pcInvoiceSection => '請求書';
+
+  @override
+  String get pcPaymentSection => '支払（振込）';
+
+  @override
+  String get pcInvoicedAt => '請求書の受領日時';
+
+  @override
+  String get pcInvoiceNo => '請求書番号';
+
+  @override
+  String get pcInvoiceAmount => '請求金額';
+
+  @override
+  String get pcInvoiceFile => '請求書ファイル';
+
+  @override
+  String get pcPaidAt => '支払日時';
+
+  @override
+  String get pcPaidAmount => '支払金額';
+
+  @override
+  String get pcPaymentFile => '振込控え';
+
+  @override
+  String get pcPaidInFull => '請求金額どおり支払';
+
+  @override
+  String get pcNotYet => '未';
+
+  @override
+  String get pcNoFile => 'ファイルなし';
+
+  @override
+  String get pcChooseFile => 'ファイルを選ぶ';
+
+  @override
+  String get pcReadInvoice => '請求書を読み取る';
+
+  @override
+  String pcInvoiceRead(int n) {
+    return '$n行の単価を読み取りました';
+  }
+
+  @override
+  String get pcUnitPrices => '単価';
+
+  @override
+  String pcLinesTotal(String s) {
+    return '合計 $s';
+  }
+
+  @override
+  String get pcEventInvoice => '請求書を受領';
+
+  @override
+  String get pcEventPayment => '支払（振込）';
+
+  @override
+  String get pcEventCorrection => '修正';
+
+  @override
+  String get pcTapToCorrect => '読み取りの誤りは行をタップして修正できます（修正の前後は経過に残ります）。';
+
+  @override
+  String get pcCorrected => '修正あり';
+
+  @override
+  String pcCorrectLine(int n) {
+    return '$n行目を修正';
+  }
+
+  @override
+  String get pcCorrectHint => '修正できるのは発注管理の権限がある人だけです。修正前の内容と理由は経過に残ります。';
+
+  @override
+  String get pcCorrectWhy => '修正の理由（例: 読み取り違い）';
+
+  @override
+  String get pcRemoveLine => 'この行を外す';
+
+  @override
+  String get pcFillEnglish => '英語名をAIで付ける';
+
+  @override
+  String pcEnglishFilled(int n) {
+    return '$n件の英語名を付けました';
+  }
+
+  @override
+  String pcJanDiffersCase(String a, String b) {
+    return '品番で照合しましたが、ファイルのJAN $a が案件のJAN $b と違います';
+  }
+
+  @override
+  String pcJanDiffersMaster(String a, String b) {
+    return 'この品番の商品マスターのJANは $b です（ファイルは $a）。メーカーの誤りの可能性があります';
+  }
+
+  @override
+  String pcJanWarnings(int n) {
+    return 'JANの不一致 $n件（赤い行）を確認してください';
+  }
+
+  @override
+  String get pcExportShipmentInvoice => 'インボイス（国内配送・Excel）';
+
+  @override
+  String get pcPickByCodeHint => '品番・JANを入力/スキャンしてEnterで積む';
+
+  @override
+  String pcCodeManyHits(int n) {
+    return '$n件あります。絞り込んで選んでください';
+  }
+
+  @override
+  String get pcNoneLeft => '残りがありません';
+
+  @override
+  String pcPickedToPallet(String name, String qty, int n) {
+    return '$name を $qty パレット $n に積みました';
+  }
 }

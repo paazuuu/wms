@@ -310,16 +310,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcNavShipments => 'Shipping & packing';
 
   @override
-  String get pcStatusInquiry => 'Inquiry sent';
+  String get pcStatusInquiry => 'Awaiting reply';
 
   @override
-  String get pcStatusAnswered => 'Answered';
+  String get pcStatusAnswered => 'Replied by supplier';
 
   @override
-  String get pcStatusReplied => 'Replied';
+  String get pcStatusReplied => 'Final plan sent';
 
   @override
-  String get pcStatusConfirmed => 'Confirmed';
+  String get pcStatusConfirmed => 'Ordered';
 
   @override
   String get pcStatusDelivered => 'Delivered';
@@ -328,16 +328,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcStatusClosed => 'Closed';
 
   @override
-  String get pcStepInquiry => 'Inquiry';
+  String get pcStepInquiry => 'Order (inquiry)';
 
   @override
-  String get pcStepAnswer => 'Supplier answer';
+  String get pcStepAnswer => 'Supplier reply';
 
   @override
-  String get pcStepReply => 'Our reply';
+  String get pcStepReply => 'Revised reply (final)';
 
   @override
-  String get pcStepConfirm => 'Confirmation';
+  String get pcStepConfirm => 'Formal order';
 
   @override
   String get pcStepDelivery => 'Delivery';
@@ -379,10 +379,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcColOfferGap => 'Gap (supply − wish)';
 
   @override
-  String get pcColReply => 'Reply';
+  String get pcColReply => 'Final plan';
 
   @override
-  String get pcColConfirmed => 'Confirmed';
+  String get pcColConfirmed => 'Ordered';
 
   @override
   String get pcColDelivered => 'Delivered';
@@ -461,14 +461,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcClassCodeHelp => 'The delivery ID';
 
   @override
-  String get pcWishDate => 'Wish date';
+  String get pcWishDate => 'Order date';
 
   @override
   String get pcWishDateHelp => 'From the 8 digits in the file name';
 
   @override
   String pcWishDateShort(String s) {
-    return 'Wished $s';
+    return 'Ordered $s';
   }
 
   @override
@@ -519,7 +519,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pcInquiryHeading => 'Inquiry: availability and quantities';
+  String get pcInquiryHeading => 'Order: availability and quantities';
 
   @override
   String get pcComparisonHeading => 'Wished / answered / confirmed / delivered';
@@ -559,7 +559,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pcAlertsTitle(int n) {
-    return 'Not shipped $n+ days after the wish date';
+    return 'Not shipped $n+ days after the order date';
   }
 
   @override
@@ -601,7 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcNoCases => 'No cases';
 
   @override
-  String get pcNewInquiry => 'New inquiry';
+  String get pcNewInquiry => 'New order';
 
   @override
   String pcCasesShown(int n) {
@@ -632,7 +632,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pcSaveInquiry => 'Save inquiry';
+  String get pcSaveInquiry => 'Save order';
 
   @override
   String get pcNeedSupplier => 'Choose a supplier';
@@ -714,7 +714,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcFile => 'File';
 
   @override
-  String get pcExportInquiry => 'Inquiry (Excel)';
+  String get pcExportInquiry => 'Order sheet (Excel)';
 
   @override
   String get pcExportComparison => 'Comparison (Excel)';
@@ -808,4 +808,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcExportPackingPdf => 'Packing list (PDF, to print)';
+
+  @override
+  String get pcStepInvoice => 'Invoice & payment';
+
+  @override
+  String get pcColUnitPrice => 'Unit price';
+
+  @override
+  String get pcColNameEn => 'English name';
+
+  @override
+  String get pcColDescriptionEn => 'Description (English)';
+
+  @override
+  String get pcColAmount => 'Amount';
+
+  @override
+  String get pcInvoiced => 'Invoiced';
+
+  @override
+  String get pcPaid => 'Paid';
+
+  @override
+  String get pcInvoiceSection => 'Invoice';
+
+  @override
+  String get pcPaymentSection => 'Payment (transfer)';
+
+  @override
+  String get pcInvoicedAt => 'Invoice received';
+
+  @override
+  String get pcInvoiceNo => 'Invoice no.';
+
+  @override
+  String get pcInvoiceAmount => 'Invoice amount';
+
+  @override
+  String get pcInvoiceFile => 'Invoice file';
+
+  @override
+  String get pcPaidAt => 'Paid at';
+
+  @override
+  String get pcPaidAmount => 'Amount paid';
+
+  @override
+  String get pcPaymentFile => 'Transfer slip';
+
+  @override
+  String get pcPaidInFull => 'Paid in full';
+
+  @override
+  String get pcNotYet => 'Not yet';
+
+  @override
+  String get pcNoFile => 'No file';
+
+  @override
+  String get pcChooseFile => 'Choose a file';
+
+  @override
+  String get pcReadInvoice => 'Read the invoice';
+
+  @override
+  String pcInvoiceRead(int n) {
+    return '$n unit prices read';
+  }
+
+  @override
+  String get pcUnitPrices => 'Unit prices';
+
+  @override
+  String pcLinesTotal(String s) {
+    return 'Total $s';
+  }
+
+  @override
+  String get pcEventInvoice => 'Invoice received';
+
+  @override
+  String get pcEventPayment => 'Paid (transfer)';
+
+  @override
+  String get pcEventCorrection => 'Corrected';
+
+  @override
+  String get pcTapToCorrect =>
+      'Tap a line to correct a misreading (before and after are kept on the timeline).';
+
+  @override
+  String get pcCorrected => 'Corrected';
+
+  @override
+  String pcCorrectLine(int n) {
+    return 'Correct line $n';
+  }
+
+  @override
+  String get pcCorrectHint =>
+      'Only those who manage orders may correct. What it was and why are kept on the timeline.';
+
+  @override
+  String get pcCorrectWhy => 'Why (e.g. misread)';
+
+  @override
+  String get pcRemoveLine => 'Take this line out';
+
+  @override
+  String get pcFillEnglish => 'Fill English names (AI)';
+
+  @override
+  String pcEnglishFilled(int n) {
+    return '$n English names set';
+  }
+
+  @override
+  String pcJanDiffersCase(String a, String b) {
+    return 'Matched by item code, but the file’s JAN $a differs from the case’s $b';
+  }
+
+  @override
+  String pcJanDiffersMaster(String a, String b) {
+    return 'The product master has JAN $b for this item code (the file says $a): possibly the maker’s mistake';
+  }
+
+  @override
+  String pcJanWarnings(int n) {
+    return 'Check $n JAN mismatches (red rows)';
+  }
+
+  @override
+  String get pcExportShipmentInvoice => 'Invoice for delivery (Excel)';
+
+  @override
+  String get pcPickByCodeHint =>
+      'Type or scan an item code / JAN, Enter to load';
+
+  @override
+  String pcCodeManyHits(int n) {
+    return '$n match; narrow it down';
+  }
+
+  @override
+  String get pcNoneLeft => 'Nothing left';
+
+  @override
+  String pcPickedToPallet(String name, String qty, int n) {
+    return 'Loaded $qty of $name on pallet $n';
+  }
 }

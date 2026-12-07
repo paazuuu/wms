@@ -631,25 +631,25 @@ abstract class AppLocalizations {
   /// No description provided for @pcStatusInquiry.
   ///
   /// In ja, this message translates to:
-  /// **'問い合わせ中'**
+  /// **'回信待ち'**
   String get pcStatusInquiry;
 
   /// No description provided for @pcStatusAnswered.
   ///
   /// In ja, this message translates to:
-  /// **'回答あり'**
+  /// **'回信あり'**
   String get pcStatusAnswered;
 
   /// No description provided for @pcStatusReplied.
   ///
   /// In ja, this message translates to:
-  /// **'返答済み'**
+  /// **'最終案を送付'**
   String get pcStatusReplied;
 
   /// No description provided for @pcStatusConfirmed.
   ///
   /// In ja, this message translates to:
-  /// **'確定'**
+  /// **'正式発注済み'**
   String get pcStatusConfirmed;
 
   /// No description provided for @pcStatusDelivered.
@@ -667,25 +667,25 @@ abstract class AppLocalizations {
   /// No description provided for @pcStepInquiry.
   ///
   /// In ja, this message translates to:
-  /// **'問い合わせ'**
+  /// **'発注（問い合わせ）'**
   String get pcStepInquiry;
 
   /// No description provided for @pcStepAnswer.
   ///
   /// In ja, this message translates to:
-  /// **'仕入先の回答'**
+  /// **'仕入先の回信'**
   String get pcStepAnswer;
 
   /// No description provided for @pcStepReply.
   ///
   /// In ja, this message translates to:
-  /// **'こちらの返答'**
+  /// **'回信修正（最終案）'**
   String get pcStepReply;
 
   /// No description provided for @pcStepConfirm.
   ///
   /// In ja, this message translates to:
-  /// **'確定'**
+  /// **'正式発注'**
   String get pcStepConfirm;
 
   /// No description provided for @pcStepDelivery.
@@ -769,13 +769,13 @@ abstract class AppLocalizations {
   /// No description provided for @pcColReply.
   ///
   /// In ja, this message translates to:
-  /// **'返答'**
+  /// **'最終案'**
   String get pcColReply;
 
   /// No description provided for @pcColConfirmed.
   ///
   /// In ja, this message translates to:
-  /// **'確定'**
+  /// **'正式発注'**
   String get pcColConfirmed;
 
   /// No description provided for @pcColDelivered.
@@ -931,7 +931,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcWishDate.
   ///
   /// In ja, this message translates to:
-  /// **'発注希望日'**
+  /// **'発注日'**
   String get pcWishDate;
 
   /// No description provided for @pcWishDateHelp.
@@ -943,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcWishDateShort.
   ///
   /// In ja, this message translates to:
-  /// **'希望日 {s}'**
+  /// **'発注日 {s}'**
   String pcWishDateShort(String s);
 
   /// No description provided for @pcCaseNo.
@@ -1027,7 +1027,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcInquiryHeading.
   ///
   /// In ja, this message translates to:
-  /// **'商品在庫・供給可否のお問い合わせ'**
+  /// **'発注（在庫・供給可否のお問い合わせ）'**
   String get pcInquiryHeading;
 
   /// No description provided for @pcComparisonHeading.
@@ -1093,7 +1093,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcAlertsTitle.
   ///
   /// In ja, this message translates to:
-  /// **'希望日から{n}日以上出庫していない商品'**
+  /// **'発注日から{n}日以上出庫していない商品'**
   String pcAlertsTitle(int n);
 
   /// No description provided for @pcAlertsNone.
@@ -1171,7 +1171,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcNewInquiry.
   ///
   /// In ja, this message translates to:
-  /// **'新しい問い合わせ'**
+  /// **'新しい発注'**
   String get pcNewInquiry;
 
   /// No description provided for @pcCasesShown.
@@ -1213,7 +1213,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcSaveInquiry.
   ///
   /// In ja, this message translates to:
-  /// **'問い合わせを保存'**
+  /// **'発注を保存'**
   String get pcSaveInquiry;
 
   /// No description provided for @pcNeedSupplier.
@@ -1351,7 +1351,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcExportInquiry.
   ///
   /// In ja, this message translates to:
-  /// **'問い合わせ用Excel'**
+  /// **'発注用Excel'**
   String get pcExportInquiry;
 
   /// No description provided for @pcExportComparison.
@@ -1521,6 +1521,264 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'パッキングリスト（PDF・印刷用）'**
   String get pcExportPackingPdf;
+
+  /// No description provided for @pcStepInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書・支払'**
+  String get pcStepInvoice;
+
+  /// No description provided for @pcColUnitPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価'**
+  String get pcColUnitPrice;
+
+  /// No description provided for @pcColNameEn.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語名（一般名称）'**
+  String get pcColNameEn;
+
+  /// No description provided for @pcColDescriptionEn.
+  ///
+  /// In ja, this message translates to:
+  /// **'Description（英語の一般名称）'**
+  String get pcColDescriptionEn;
+
+  /// No description provided for @pcColAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額'**
+  String get pcColAmount;
+
+  /// No description provided for @pcInvoiced.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書あり'**
+  String get pcInvoiced;
+
+  /// No description provided for @pcPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払済み'**
+  String get pcPaid;
+
+  /// No description provided for @pcInvoiceSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書'**
+  String get pcInvoiceSection;
+
+  /// No description provided for @pcPaymentSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払（振込）'**
+  String get pcPaymentSection;
+
+  /// No description provided for @pcInvoicedAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書の受領日時'**
+  String get pcInvoicedAt;
+
+  /// No description provided for @pcInvoiceNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書番号'**
+  String get pcInvoiceNo;
+
+  /// No description provided for @pcInvoiceAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求金額'**
+  String get pcInvoiceAmount;
+
+  /// No description provided for @pcInvoiceFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書ファイル'**
+  String get pcInvoiceFile;
+
+  /// No description provided for @pcPaidAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払日時'**
+  String get pcPaidAt;
+
+  /// No description provided for @pcPaidAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払金額'**
+  String get pcPaidAmount;
+
+  /// No description provided for @pcPaymentFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込控え'**
+  String get pcPaymentFile;
+
+  /// No description provided for @pcPaidInFull.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求金額どおり支払'**
+  String get pcPaidInFull;
+
+  /// No description provided for @pcNotYet.
+  ///
+  /// In ja, this message translates to:
+  /// **'未'**
+  String get pcNotYet;
+
+  /// No description provided for @pcNoFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルなし'**
+  String get pcNoFile;
+
+  /// No description provided for @pcChooseFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを選ぶ'**
+  String get pcChooseFile;
+
+  /// No description provided for @pcReadInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書を読み取る'**
+  String get pcReadInvoice;
+
+  /// No description provided for @pcInvoiceRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}行の単価を読み取りました'**
+  String pcInvoiceRead(int n);
+
+  /// No description provided for @pcUnitPrices.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価'**
+  String get pcUnitPrices;
+
+  /// No description provided for @pcLinesTotal.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計 {s}'**
+  String pcLinesTotal(String s);
+
+  /// No description provided for @pcEventInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書を受領'**
+  String get pcEventInvoice;
+
+  /// No description provided for @pcEventPayment.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払（振込）'**
+  String get pcEventPayment;
+
+  /// No description provided for @pcEventCorrection.
+  ///
+  /// In ja, this message translates to:
+  /// **'修正'**
+  String get pcEventCorrection;
+
+  /// No description provided for @pcTapToCorrect.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りの誤りは行をタップして修正できます（修正の前後は経過に残ります）。'**
+  String get pcTapToCorrect;
+
+  /// No description provided for @pcCorrected.
+  ///
+  /// In ja, this message translates to:
+  /// **'修正あり'**
+  String get pcCorrected;
+
+  /// No description provided for @pcCorrectLine.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}行目を修正'**
+  String pcCorrectLine(int n);
+
+  /// No description provided for @pcCorrectHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'修正できるのは発注管理の権限がある人だけです。修正前の内容と理由は経過に残ります。'**
+  String get pcCorrectHint;
+
+  /// No description provided for @pcCorrectWhy.
+  ///
+  /// In ja, this message translates to:
+  /// **'修正の理由（例: 読み取り違い）'**
+  String get pcCorrectWhy;
+
+  /// No description provided for @pcRemoveLine.
+  ///
+  /// In ja, this message translates to:
+  /// **'この行を外す'**
+  String get pcRemoveLine;
+
+  /// No description provided for @pcFillEnglish.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語名をAIで付ける'**
+  String get pcFillEnglish;
+
+  /// No description provided for @pcEnglishFilled.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}件の英語名を付けました'**
+  String pcEnglishFilled(int n);
+
+  /// No description provided for @pcJanDiffersCase.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番で照合しましたが、ファイルのJAN {a} が案件のJAN {b} と違います'**
+  String pcJanDiffersCase(String a, String b);
+
+  /// No description provided for @pcJanDiffersMaster.
+  ///
+  /// In ja, this message translates to:
+  /// **'この品番の商品マスターのJANは {b} です（ファイルは {a}）。メーカーの誤りの可能性があります'**
+  String pcJanDiffersMaster(String a, String b);
+
+  /// No description provided for @pcJanWarnings.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANの不一致 {n}件（赤い行）を確認してください'**
+  String pcJanWarnings(int n);
+
+  /// No description provided for @pcExportShipmentInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス（国内配送・Excel）'**
+  String get pcExportShipmentInvoice;
+
+  /// No description provided for @pcPickByCodeHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JANを入力/スキャンしてEnterで積む'**
+  String get pcPickByCodeHint;
+
+  /// No description provided for @pcCodeManyHits.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}件あります。絞り込んで選んでください'**
+  String pcCodeManyHits(int n);
+
+  /// No description provided for @pcNoneLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'残りがありません'**
+  String get pcNoneLeft;
+
+  /// No description provided for @pcPickedToPallet.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} を {qty} パレット {n} に積みました'**
+  String pcPickedToPallet(String name, String qty, int n);
 }
 
 class _AppLocalizationsDelegate

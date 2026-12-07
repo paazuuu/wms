@@ -92,11 +92,11 @@ Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s) {
     final p = pallets[no];
     for (final (i, x) in on.indexed) {
       rows.add([
-        i == 0 ? no : '', x.label, x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.qty, x.classCode ?? '',
+        i == 0 ? no : '', x.label, x.nameEn ?? '', x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.qty, x.classCode ?? '',
         x.caseNo, i == 0 ? (p?.size ?? '') : '', i == 0 ? (p?.weightKg ?? '') : '',
       ]);
     }
-    rows.add(['', l.pcPalletTotal(no), '', '', '', on.fold<int>(0, (a, x) => a + x.qty), '', '', '', '']);
+    rows.add(['', l.pcPalletTotal(no), '', '', '', '', on.fold<int>(0, (a, x) => a + x.qty), '', '', '', '']);
   }
   return buildXlsx(
     sheetName: l.pcPackingList,
@@ -111,14 +111,65 @@ Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s) {
       [],
     ],
     headers: [
-      l.pcColPallet, l.pcColName, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode,
+      l.pcColPallet, l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode,
       l.pcCaseNo, l.pcColPalletSize, l.pcColWeight,
     ],
     rows: rows,
     bottom: [
-      ['', l.pcTotal, '', '', '', s.lines.fold<int>(0, (a, x) => a + x.qty), '', '', '', ''],
+      ['', l.pcTotal, '', '', '', '', s.lines.fold<int>(0, (a, x) => a + x.qty), '', '', '', ''],
     ],
-    widths: const [8, 36, 14, 16, 16, 10, 12, 12, 12, 10],
+    widths: const [8, 34, 24, 14, 16, 16, 10, 12, 12, 12, 10],
+    landscape: true,
+  );
+}
+
+/// The invoice that goes with a shipment (国内配送): per product the English
+/// general name (the description), 品名, 品番, JAN, quantity, unit price and
+/// amount, and on which pallets it is — a missing English name or price
+/// filled yellow, to be seen to before it goes.
+Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s) {
+  final byLine = <int, List<PcPackLine>>{};
+  for (final x in s.lines) {
+    byLine.putIfAbsent(x.lineId, () => []).add(x);
+  }
+  final rows = <List<Object?>>[];
+  final flagged = <(int, int)>{};
+  var total = 0.0;
+  var count = 0;
+  for (final (i, e) in byLine.entries.indexed) {
+    final x = e.value.first;
+    final qty = e.value.fold<int>(0, (a, p) => a + p.qty);
+    final amount = x.unitPrice == null ? null : x.unitPrice! * qty;
+    if ((x.nameEn ?? '').isEmpty) flagged.add((i, 1));
+    if (x.unitPrice == null) flagged.add((i, 6));
+    total += amount ?? 0;
+    count += qty;
+    rows.add([
+      i + 1, x.nameEn ?? '', x.label, x.productCode ?? '', x.janCode ?? '', qty, x.unitPrice, amount,
+      ({for (final p in e.value) p.pallet}.toList()..sort()).join(', '), x.classCode ?? '', x.caseNo,
+    ]);
+  }
+  return buildXlsx(
+    sheetName: 'Invoice',
+    top: [
+      ['INVOICE'],
+      [l.pcShipNo, s.shipNo],
+      [l.pcShipDate, _d(s.shippedOn)],
+      [l.pcDestination, s.destination ?? ''],
+      [l.pcWarehouse, s.warehouseName ?? ''],
+      [l.pcClassCode, s.classCode ?? ''],
+      [],
+    ],
+    headers: [
+      l.pcColNo, l.pcColDescriptionEn, l.pcColName, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcColUnitPrice,
+      l.pcColAmount, l.pcColPallet, l.pcClassCode, l.pcCaseNo,
+    ],
+    rows: rows,
+    flagged: flagged,
+    bottom: [
+      ['', l.pcTotal, '', '', '', count, '', total, '', '', ''],
+    ],
+    widths: const [6, 30, 34, 16, 16, 8, 12, 14, 10, 10, 12],
     landscape: true,
   );
 }

@@ -4,7 +4,11 @@ import 'package:wms_mobile/features/home/presentation/dashboard_screen.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/presentation/case_detail_screen.dart';
 import 'package:wms_mobile/features/procurement/presentation/cases_screen.dart';
+import 'package:wms_mobile/features/procurement/presentation/invoice_screen.dart';
+import 'package:wms_mobile/features/procurement/presentation/lines_editor.dart';
+import 'package:wms_mobile/features/procurement/presentation/pc_ui.dart';
 import 'package:wms_mobile/features/procurement/presentation/step_screen.dart';
+import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
@@ -54,7 +58,7 @@ void main() {
       ],
     );
     await pumpPc(tester, const DashboardScreen(), repo);
-    expect(find.text('希望日から35日以上出庫していない商品'), findsOneWidget);
+    expect(find.text('発注日から35日以上出庫していない商品'), findsOneWidget);
     expect(find.text('商品A'), findsOneWidget);
     expect(find.text('40'), findsOneWidget);
     expect(find.textContaining('出庫 20 / 80'), findsOneWidget);
@@ -79,7 +83,7 @@ void main() {
     expect(find.text('2026/11/16 15:30'), findsOneWidget);
     expect(find.text('+3日'), findsOneWidget);
     // The next step stands out.
-    expect(find.widgetWithText(FilledButton, 'こちらの返答を記録'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '回信修正（最終案）を記録'), findsOneWidget);
   });
 
   testWidgets('recording a delivery: fill with the rest, change one, send only the filled', (tester) async {
@@ -142,5 +146,100 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '再注文'));
     await tester.pumpAndSettle();
     expect(repo.reordered, [1]);
+  });
+
+  testWidgets('a misread line corrected by hand: every field, and why', (tester) async {
+    final repo = FakeProcurementRepository(cases: [_case()]);
+    await pumpPc(tester, const CaseDetailScreen(id: 1), repo);
+    await tester.tap(find.text('商品B'));
+    await tester.pumpAndSettle();
+    expect(find.text('2行目を修正'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('fix-name')), '商品B（正）');
+    await tester.enterText(find.byKey(const ValueKey('fix-en')), 'Notebook');
+    await tester.enterText(find.byKey(const ValueKey('fix-why')), '読み違い');
+    await tester.tap(find.byKey(const ValueKey('fix-save')));
+    await tester.pumpAndSettle();
+    final (line, removed, why) = repo.savedLines.single;
+    expect(line.id, 12);
+    expect(line.name, '商品B（正）');
+    expect(line.nameEn, 'Notebook');
+    expect(line.wished, 10);
+    expect(removed, isFalse);
+    expect(why, '読み違い');
+  });
+
+  testWidgets('the timeline shows the invoice, the payment and a correction in time order', (tester) async {
+    final c = _case();
+    final withMore = PcCase(
+      id: c.id, caseNo: c.caseNo, status: PcStatus.confirmed, lines: c.lines, steps: c.steps,
+      invoices: [
+        PcInvoice(id: 1, invoiceNo: 'INV-7', invoicedAt: DateTime(2026, 11, 20, 10), amount: 12000,
+            invoiceFileName: '請求書.pdf', invoicePath: '1/inv.pdf', paidAt: DateTime(2026, 11, 25, 15), paidAmount: 12000),
+      ],
+      changes: [
+        PcChange(id: 1, lineId: 12, at: DateTime(2026, 11, 17, 9), by: '山田', fields: const {'name': ('商品B', '商品B（正）')}),
+      ],
+    );
+    await pumpPc(tester, CaseDetailScreen(id: withMore.id), FakeProcurementRepository(cases: [withMore]));
+    expect(find.text('請求書あり'), findsOneWidget);
+    expect(find.text('支払済み'), findsOneWidget);
+    final titles = ['仕入先の回信', '修正', '請求書を受領', '支払（振込）'];
+    final ys = [for (final t in titles) tester.getTopLeft(find.text(t).last).dy];
+    expect(ys, orderedEquals([...ys]..sort()));
+    expect(find.text('請求書.pdf'), findsOneWidget);
+    expect(find.textContaining('商品名 商品B → 商品B（正）'), findsOneWidget);
+    // The invoice step is next once ordered and not yet paid… here paid, so delivery.
+    expect(find.widgetWithText(FilledButton, '納品を記録'), findsOneWidget);
+  });
+
+  testWidgets('請求書・支払: number, amount, paid in full, unit prices', (tester) async {
+    const c = PcCase(
+      id: 1,
+      caseNo: 'PC-000001',
+      status: PcStatus.confirmed,
+      lines: [PcLine(id: 11, lineNo: 1, name: '商品A', confirmed: 10), PcLine(id: 12, lineNo: 2, name: '商品B', confirmed: 5, unitPrice: 300)],
+    );
+    final repo = FakeProcurementRepository(cases: [c]);
+    await pumpPc(tester, _over(const InvoiceScreen(pcCase: c)), repo);
+    await _open(tester);
+    await tester.enterText(find.byKey(const ValueKey('invoice-no')), 'INV-7');
+    await tester.enterText(find.byKey(const ValueKey('invoice-amount')), '13,500');
+    await tester.pump();
+    await tester.tap(find.text('請求金額どおり支払'));
+    await tester.enterText(find.byKey(const ValueKey('price-11')), '1200');
+    await tester.pump();
+    expect(find.text('単価 · 合計 13,500'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('invoice-save')));
+    await tester.pumpAndSettle();
+    final p = repo.invoices.single;
+    expect(p['invoice_no'], 'INV-7');
+    expect(p['amount'], 13500);
+    expect(p['paid_amount'], 13500);
+    expect(p['paid_at'], isNotNull);
+    expect(p['invoiced_at'], isNotNull);
+    expect(p['lines'], [{'line_id': 11, 'unit_price': 1200.0}]);
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  test("rows read from a file: a JAN not the 品番's is marked (case, then master)", () async {
+    final l = AppLocalizationsJa();
+    final repo = FakeProcurementRepository()
+      ..codeChecks = {
+        'XY-9': const PcCodeCheck(status: PcCodeStatus.janMismatch, masterJans: ['4909999000038']),
+      };
+    final rows = [
+      PcEditRow(const PcLine(id: 11, lineNo: 1, janCode: '4909999000014', productCode: 'TN-1'),
+          read: const PcLine(productCode: 'TN-1', janCode: '4909999000021')),
+      PcEditRow(const PcLine(productCode: 'XY-9', janCode: '4909999000014'),
+          fromFile: true, read: const PcLine(productCode: 'XY-9', janCode: '4909999000014')),
+      PcEditRow(const PcLine(id: 13, lineNo: 3, productCode: 'OK-1')),
+    ];
+    expect(await pcCheckReadRows(repo, rows, l), 2);
+    expect(rows[0].warning, contains('4909999000021'));
+    expect(rows[1].warning, contains('4909999000038'));
+    expect(rows[2].warning, isNull);
+    for (final r in rows) {
+      r.dispose();
+    }
   });
 }

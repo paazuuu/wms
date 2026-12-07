@@ -94,6 +94,26 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     setState(() => _stock = r.when(success: (d) => d, failure: (_) => const []));
   }
 
+  /// 品番 (or JAN) typed or scanned in the search, then Enter: the one
+  /// line it names goes onto the pallet being loaded, all that is left of it.
+  void _pickByCode(String text) {
+    final l = AppLocalizations.of(context);
+    final key = pcCodeKey(text);
+    final hits = [
+      for (final s in _stock)
+        if (key != null && (pcCodeKey(s.line.productCode) == key || s.line.janCode == text.trim())) s,
+    ];
+    if (hits.length != 1) {
+      if (hits.length > 1) pcToast(context, l.pcCodeManyHits(hits.length));
+      return;
+    }
+    final left = hits.single.free - _packed(hits.single.line.id!);
+    if (left <= 0) return pcToast(context, l.pcNoneLeft);
+    _add(hits.single, left);
+    setState(_stockQ.clear);
+    pcToast(context, l.pcPickedToPallet(hits.single.line.label, fmtQty(left), _pallet));
+  }
+
   int _packed(int lineId) => _lines.where((e) => e.lineId == lineId).fold(0, (a, e) => a + e.qty);
 
   void _add(PcStockLine s, int qty) {
@@ -113,6 +133,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           productCode: s.line.productCode,
           maker: s.line.maker,
           classCode: s.line.classCode ?? s.classCode,
+          nameEn: s.line.nameEn,
+          unitPrice: s.line.unitPrice,
         ));
       }
       _warehouseId ??= s.warehouseId;
@@ -181,6 +203,38 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     }
   }
 
+  /// English general names for the lines without one (the AI), kept on
+  /// the lines (and so on every packing list and invoice after).
+  Future<void> _fillEnglish() async {
+    final l = AppLocalizations.of(context);
+    final want = <int, PcPackLine>{
+      for (final e in _lines)
+        if ((e.nameEn ?? '').isEmpty) e.lineId: e,
+    };
+    if (want.isEmpty) return pcToast(context, l.pcEnglishFilled(0));
+    setState(() => _busy = true);
+    final repo = ref.read(procurementRepositoryProvider);
+    final ids = want.keys.toList();
+    final names = await pcRun(context, repo.englishNames([for (final id in ids) [want[id]!.maker, want[id]!.label].whereType<String>().join(' ')]));
+    var n = 0;
+    if (names != null && mounted) {
+      final set = {for (var i = 0; i < ids.length; i++) if (names[i] != null) ids[i]: names[i]};
+      if (set.isNotEmpty && await pcRun(context, repo.setNamesEn(set)) != null) {
+        n = set.length;
+        _lines = [
+          for (final e in _lines)
+            set.containsKey(e.lineId)
+                ? PcPackLine(lineId: e.lineId, pallet: e.pallet, qty: e.qty, caseNo: e.caseNo, label: e.label, janCode: e.janCode,
+                    productCode: e.productCode, maker: e.maker, classCode: e.classCode, nameEn: set[e.lineId], unitPrice: e.unitPrice)
+                : e,
+        ];
+      }
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    pcToast(context, l.pcEnglishFilled(n));
+  }
+
   PcShipment _current() => PcShipment(
         id: widget.id ?? 0,
         shipNo: _loaded?.shipNo ?? '—',
@@ -228,6 +282,21 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 ? null
                 : () => saveBytes('${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current())),
           ),
+          IconButton(
+            key: const ValueKey('shipment-invoice'),
+            tooltip: l.pcExportShipmentInvoice,
+            icon: const Icon(Icons.request_page_outlined),
+            onPressed: _lines.isEmpty
+                ? null
+                : () => saveBytes('${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current())),
+          ),
+          if (rights.edit)
+            IconButton(
+              key: const ValueKey('shipment-english'),
+              tooltip: l.pcFillEnglish,
+              icon: const Icon(Icons.translate),
+              onPressed: _lines.isEmpty || _busy ? null : _fillEnglish,
+            ),
           IconButton(
             key: const ValueKey('packing-pdf'),
             tooltip: l.pcExportPackingPdf,
@@ -348,6 +417,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             onAdd: _add,
             onReload: _loadStock,
             onQuery: () => setState(() {}),
+            onPick: _pickByCode,
           ),
         ],
         const SizedBox(height: 16),
@@ -415,6 +485,7 @@ class _StockSection extends StatelessWidget {
     required this.onAdd,
     required this.onReload,
     required this.onQuery,
+    required this.onPick,
   });
 
   final List<PcStockLine> stock;
@@ -424,6 +495,7 @@ class _StockSection extends StatelessWidget {
   final void Function(PcStockLine, int) onAdd;
   final VoidCallback onReload;
   final VoidCallback onQuery;
+  final ValueChanged<String> onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -441,11 +513,13 @@ class _StockSection extends StatelessWidget {
       title: l.pcStockToShip(stock.length),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         SizedBox(
-          width: 200,
+          width: 260,
           child: TextField(
+            key: const ValueKey('stock-search'),
             controller: query,
             onChanged: (_) => onQuery(),
-            decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: l.pcSearchHint),
+            onSubmitted: onPick,
+            decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.qr_code_scanner, size: 18), hintText: l.pcPickByCodeHint),
           ),
         ),
         IconButton(tooltip: l.retry, onPressed: onReload, icon: const Icon(Icons.refresh)),

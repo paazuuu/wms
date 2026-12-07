@@ -69,20 +69,30 @@ class _StepScreenState extends ConsumerState<StepScreen> {
       _file = got;
       for (final x in got.read.lines) {
         final count = x.countOf(widget.kind);
-        final line = pcMatchLine(widget.pcCase.lines, x);
-        final row = line == null ? null : _rows.where((r) => r.base.id == line.id).firstOrNull;
+        final m = pcMatch(widget.pcCase.lines, x);
+        final row = m == null ? null : _rows.where((r) => r.base.id == m.line.id).firstOrNull;
         if (row != null) {
           matched++;
+          row.read = x;
           if (count != null) row.qty.text = '$count';
           if (widget.kind == PcStepKind.answer) row.available = x.available ?? (count == null ? row.available : (count > 0 ? 'yes' : 'no'));
         } else {
           added++;
-          _rows.add(PcEditRow(x, count: count, available: x.available, fromFile: true));
+          _rows.add(PcEditRow(x, count: count, available: x.available, fromFile: true, read: x));
         }
       }
     });
     final l = AppLocalizations.of(context);
-    pcToast(context, l.pcReadMatched(matched, added) + (got.read.aiFailure == null ? '' : ' (${got.read.aiFailure})'));
+    final warned = await pcCheckReadRows(ref.read(procurementRepositoryProvider), _rows, l);
+    if (!mounted) return;
+    setState(() {});
+    pcToast(
+        context,
+        [
+          l.pcReadMatched(matched, added),
+          if (warned > 0) l.pcJanWarnings(warned),
+          if (got.read.aiFailure != null) '(${got.read.aiFailure})',
+        ].join(' '));
   }
 
   Future<void> _save() async {

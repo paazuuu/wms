@@ -5,7 +5,9 @@ import '../../../core/api/api_result.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
+import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
+import 'lines_editor.dart';
 
 String pcStatusLabel(AppLocalizations l, PcStatus s) => switch (s) {
       PcStatus.inquiry => l.pcStatusInquiry,
@@ -29,6 +31,7 @@ String pcStepLabel(AppLocalizations l, PcStepKind k) => switch (k) {
       PcStepKind.answer => l.pcStepAnswer,
       PcStepKind.reply => l.pcStepReply,
       PcStepKind.confirm => l.pcStepConfirm,
+      PcStepKind.invoice => l.pcStepInvoice,
       PcStepKind.delivery => l.pcStepDelivery,
       PcStepKind.shipment => l.pcStepShipment,
       PcStepKind.note => l.pcStepNote,
@@ -39,6 +42,7 @@ IconData pcStepIcon(PcStepKind k) => switch (k) {
       PcStepKind.answer => Icons.mark_email_read_outlined,
       PcStepKind.reply => Icons.reply_outlined,
       PcStepKind.confirm => Icons.verified_outlined,
+      PcStepKind.invoice => Icons.receipt_long_outlined,
       PcStepKind.delivery => Icons.inventory_2_outlined,
       PcStepKind.shipment => Icons.local_shipping_outlined,
       PcStepKind.note => Icons.sticky_note_2_outlined,
@@ -50,6 +54,7 @@ String pcCountLabel(AppLocalizations l, PcStepKind k) => switch (k) {
       PcStepKind.answer => l.pcColAvailableQty,
       PcStepKind.reply => l.pcColReply,
       PcStepKind.confirm => l.pcColConfirmed,
+      PcStepKind.invoice => l.pcColUnitPrice,
       PcStepKind.delivery => l.pcColDelivered,
       PcStepKind.shipment => l.pcColShipped,
       PcStepKind.note => '',
@@ -207,3 +212,63 @@ Future<DateTime?> pickDayTime(BuildContext context, DateTime initial) async {
   final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(initial));
   return DateTime(d.year, d.month, d.day, t?.hour ?? initial.hour, t?.minute ?? initial.minute);
 }
+
+/// 12,000 (money; decimals only when there are some).
+String fmtMoney(double? v) {
+  if (v == null) return '—';
+  final whole = v.truncate();
+  final cents = ((v - whole).abs() * 100).round();
+  return cents == 0 ? fmtQty(whole) : '${fmtQty(whole)}.${cents.toString().padLeft(2, '0')}';
+}
+
+/// Marks the rows read from a file whose JAN is not the one their 品番
+/// has — in the case (found by 品番, the JAN differing) or in the product
+/// master (pc_check_codes). How many were marked.
+Future<int> pcCheckReadRows(ProcurementRepository repo, List<PcEditRow> rows, AppLocalizations l) async {
+  final checked = [for (final r in rows) if (r.read != null && (r.read!.productCode ?? '').trim().isNotEmpty) r];
+  var marked = 0;
+  for (final r in rows) {
+    final read = r.read;
+    if (read == null) continue;
+    final fileJan = read.janCode;
+    if (r.fixed && fileJan != null && r.base.janCode != null && fileJan != r.base.janCode) {
+      r.warning = l.pcJanDiffersCase(fileJan, r.base.janCode!);
+      marked++;
+    }
+  }
+  if (checked.isEmpty) return marked;
+  final res = await repo.checkCodes([for (final r in checked) r.read!]);
+  res.when(
+    success: (list) {
+      for (var i = 0; i < checked.length && i < list.length; i++) {
+        final c = list[i];
+        if (c.status == PcCodeStatus.janMismatch && checked[i].warning == null) {
+          checked[i].warning = l.pcJanDiffersMaster(checked[i].read!.janCode ?? '', c.masterJans.join(', '));
+          marked++;
+        }
+      }
+    },
+    failure: (_) {},
+  );
+  return marked;
+}
+
+/// A line's field, as a correction names it.
+String pcFieldLabel(AppLocalizations l, String field) => switch (field) {
+      'jan_code' => l.pcColJan,
+      'maker' => l.pcColMaker,
+      'product_code' => l.pcColProductCode,
+      'name' => l.pcColName,
+      'name_en' => l.pcColNameEn,
+      'class_code' => l.pcClassCode,
+      'wished_qty' => l.pcColWished,
+      'available' => l.pcColAvailable,
+      'available_qty' => l.pcColAvailableQty,
+      'reply_qty' => l.pcColReply,
+      'confirmed_qty' => l.pcColConfirmed,
+      'delivered_qty' => l.pcColDelivered,
+      'unit_price' => l.pcColUnitPrice,
+      'note' => l.pcColNote,
+      'removed' => l.pcRemoveLine,
+      _ => field,
+    };

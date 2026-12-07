@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
+import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
@@ -207,6 +208,10 @@ class _CaseTile extends StatelessWidget {
       title: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text(c.caseNo, style: const TextStyle(fontWeight: FontWeight.w700)),
         PcStatusPill(c.status),
+        if (c.paid)
+          StatusPill(tone: StatusTone.success, label: l.pcPaid, dense: true)
+        else if (c.invoiced)
+          StatusPill(tone: StatusTone.info, label: l.pcInvoiced, dense: true),
         if (c.classCode != null) Chip(label: Text(c.classCode!), visualDensity: VisualDensity.compact),
         Text(c.supplierName ?? '—'),
         if (c.title != null) Text(c.title!, style: t.textTheme.bodySmall),

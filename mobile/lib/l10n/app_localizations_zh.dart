@@ -288,16 +288,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcNavShipments => '出库・装箱';
 
   @override
-  String get pcStatusInquiry => '询价中';
+  String get pcStatusInquiry => '等待回信';
 
   @override
-  String get pcStatusAnswered => '已回复';
+  String get pcStatusAnswered => '已回信';
 
   @override
-  String get pcStatusReplied => '已答复';
+  String get pcStatusReplied => '已发终版方案';
 
   @override
-  String get pcStatusConfirmed => '已确定';
+  String get pcStatusConfirmed => '已正式发注';
 
   @override
   String get pcStatusDelivered => '已到货';
@@ -306,19 +306,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcStatusClosed => '已完成';
 
   @override
-  String get pcStepInquiry => '询价';
+  String get pcStepInquiry => '发注（询价）';
 
   @override
-  String get pcStepAnswer => '供应商回复';
+  String get pcStepAnswer => '供方回信';
 
   @override
-  String get pcStepReply => '我方答复';
+  String get pcStepReply => '回信修正（方案终版）';
 
   @override
-  String get pcStepConfirm => '确定';
+  String get pcStepConfirm => '正式发注';
 
   @override
-  String get pcStepDelivery => '到货';
+  String get pcStepDelivery => '纳品';
 
   @override
   String get pcStepShipment => '出库';
@@ -357,10 +357,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcColOfferGap => '差(可供−希望)';
 
   @override
-  String get pcColReply => '答复数';
+  String get pcColReply => '终版数';
 
   @override
-  String get pcColConfirmed => '确定数';
+  String get pcColConfirmed => '正式发注数';
 
   @override
   String get pcColDelivered => '到货数';
@@ -438,14 +438,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcClassCodeHelp => '到货地识别号';
 
   @override
-  String get pcWishDate => '希望订货日';
+  String get pcWishDate => '发注日';
 
   @override
   String get pcWishDateHelp => '根据文件名的8位数字自动填写';
 
   @override
   String pcWishDateShort(String s) {
-    return '希望日 $s';
+    return '发注日 $s';
   }
 
   @override
@@ -496,7 +496,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcInquiryHeading => '商品库存・供货询价';
+  String get pcInquiryHeading => '发注（库存・供货询价）';
 
   @override
   String get pcComparisonHeading => '希望・回复・确定・到货对比';
@@ -536,7 +536,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcAlertsTitle(int n) {
-    return '自希望日起$n天以上未出库的商品';
+    return '自发注日起$n天以上未出库的商品';
   }
 
   @override
@@ -578,7 +578,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcNoCases => '没有案件';
 
   @override
-  String get pcNewInquiry => '新建询价';
+  String get pcNewInquiry => '新建发注';
 
   @override
   String pcCasesShown(int n) {
@@ -609,7 +609,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcSaveInquiry => '保存询价';
+  String get pcSaveInquiry => '保存发注';
 
   @override
   String get pcNeedSupplier => '请选择供应商';
@@ -688,7 +688,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcFile => '文件';
 
   @override
-  String get pcExportInquiry => '询价用Excel';
+  String get pcExportInquiry => '发注用Excel';
 
   @override
   String get pcExportComparison => '对比表Excel';
@@ -781,4 +781,151 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcExportPackingPdf => '装箱单（PDF・打印用）';
+
+  @override
+  String get pcStepInvoice => '请求书・支付';
+
+  @override
+  String get pcColUnitPrice => '单价';
+
+  @override
+  String get pcColNameEn => '英文名（一般名称）';
+
+  @override
+  String get pcColDescriptionEn => 'Description（英文一般名称）';
+
+  @override
+  String get pcColAmount => '金额';
+
+  @override
+  String get pcInvoiced => '已收请求书';
+
+  @override
+  String get pcPaid => '已支付';
+
+  @override
+  String get pcInvoiceSection => '请求书';
+
+  @override
+  String get pcPaymentSection => '支付（汇款）';
+
+  @override
+  String get pcInvoicedAt => '收到请求书时间';
+
+  @override
+  String get pcInvoiceNo => '请求书编号';
+
+  @override
+  String get pcInvoiceAmount => '请求金额';
+
+  @override
+  String get pcInvoiceFile => '请求书文件';
+
+  @override
+  String get pcPaidAt => '支付时间';
+
+  @override
+  String get pcPaidAmount => '支付金额';
+
+  @override
+  String get pcPaymentFile => '汇款凭证';
+
+  @override
+  String get pcPaidInFull => '按请求金额支付';
+
+  @override
+  String get pcNotYet => '未';
+
+  @override
+  String get pcNoFile => '无文件';
+
+  @override
+  String get pcChooseFile => '选择文件';
+
+  @override
+  String get pcReadInvoice => '读取请求书';
+
+  @override
+  String pcInvoiceRead(int n) {
+    return '已读取$n行单价';
+  }
+
+  @override
+  String get pcUnitPrices => '单价';
+
+  @override
+  String pcLinesTotal(String s) {
+    return '合计 $s';
+  }
+
+  @override
+  String get pcEventInvoice => '收到请求书';
+
+  @override
+  String get pcEventPayment => '已支付（汇款）';
+
+  @override
+  String get pcEventCorrection => '修正';
+
+  @override
+  String get pcTapToCorrect => '如读取有误，可点击行进行修正（修正前后会记录在经过中）。';
+
+  @override
+  String get pcCorrected => '已修正';
+
+  @override
+  String pcCorrectLine(int n) {
+    return '修正第$n行';
+  }
+
+  @override
+  String get pcCorrectHint => '只有拥有发注管理权限的人可以修正。修正前内容和原因会记录在经过中。';
+
+  @override
+  String get pcCorrectWhy => '修正原因（例：读取错误）';
+
+  @override
+  String get pcRemoveLine => '移除此行';
+
+  @override
+  String get pcFillEnglish => '用AI填写英文名';
+
+  @override
+  String pcEnglishFilled(int n) {
+    return '已填写$n个英文名';
+  }
+
+  @override
+  String pcJanDiffersCase(String a, String b) {
+    return '已按货号对应，但文件JAN $a 与案件JAN $b 不一致';
+  }
+
+  @override
+  String pcJanDiffersMaster(String a, String b) {
+    return '该货号在商品主数据中的JAN为 $b（文件为 $a），可能是厂商错误';
+  }
+
+  @override
+  String pcJanWarnings(int n) {
+    return '请确认 $n 处JAN不一致（红色行）';
+  }
+
+  @override
+  String get pcExportShipmentInvoice => '发货发票（Excel）';
+
+  @override
+  String get pcPickByCodeHint => '输入/扫描货号或JAN，按回车装载';
+
+  @override
+  String pcCodeManyHits(int n) {
+    return '有$n件，请缩小范围';
+  }
+
+  @override
+  String get pcNoneLeft => '没有剩余';
+
+  @override
+  String pcPickedToPallet(String name, String qty, int n) {
+    return '已将 $name $qty 装到托盘 $n';
+  }
 }

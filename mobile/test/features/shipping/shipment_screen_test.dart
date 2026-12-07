@@ -43,4 +43,37 @@ void main() {
     expect((p['pallets'] as List).length, 2);
     expect(repo.shipped.single.$1, 7);
   });
+
+  testWidgets('a 品番 scanned in the search goes onto the pallet; English names filled', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: const [
+      PcStockLine(
+        line: PcLine(id: 11, lineNo: 1, janCode: '4909999000014', productCode: 'TN-1', name: '商品A', maker: 'M', delivered: 10),
+        caseNo: 'PC-000001',
+        free: 10,
+        warehouseId: 1,
+      ),
+      PcStockLine(
+        line: PcLine(id: 12, lineNo: 2, productCode: 'TN-2', name: '商品B', delivered: 5, nameEn: 'Notebook'),
+        caseNo: 'PC-000001',
+        free: 5,
+        warehouseId: 1,
+      ),
+    ]);
+    await pumpPc(tester, const ShipmentScreen(), repo);
+    await tester.enterText(find.byKey(const ValueKey('stock-search')), 'tn1');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('残 0'), findsOneWidget);
+    expect(find.textContaining('商品A を 10 パレット 1 に積みました'), findsOneWidget);
+    // A code that names nothing loads nothing.
+    await tester.enterText(find.byKey(const ValueKey('stock-search')), '4909999000099');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.enterText(find.byKey(const ValueKey('stock-search')), '');
+    await tester.pump();
+    expect(find.text('残 5'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('shipment-english')));
+    await tester.pumpAndSettle();
+    expect(repo.askedEnglish, ['M 商品A']);
+    expect(repo.namesEn, {11: 'EN M 商品A'});
+  });
 }
