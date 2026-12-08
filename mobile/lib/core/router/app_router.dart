@@ -8,6 +8,7 @@ import '../../features/catalog/presentation/catalog_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/home/presentation/dashboard_screen.dart';
 import '../../features/knowledge/presentation/knowledge_screen.dart';
+import '../../features/invoice_ai/presentation/invoice_ai_screen.dart';
 import '../../features/packing_ai/presentation/packing_ai_screen.dart';
 import '../../features/procurement/presentation/case_detail_screen.dart';
 import '../../features/procurement/presentation/documents_screen.dart';
@@ -40,6 +41,8 @@ class AppRoutes {
   static const documents = '/documents';
   static const knowledge = '/knowledge';
   static const packingAi = '/packing-ai';
+  static const invoiceAi = '/invoice-ai';
+  static String invoiceAiFor(int shipmentId) => '$invoiceAi?shipment=$shipmentId';
 }
 
 /// The app's router: the sign-in screens, then the shell with the
@@ -86,6 +89,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.documents, builder: (_, __) => const DocumentsScreen()),
           GoRoute(path: AppRoutes.knowledge, builder: (_, __) => const KnowledgeScreen()),
           GoRoute(path: AppRoutes.packingAi, builder: (_, __) => const PackingAiScreen()),
+          GoRoute(
+              path: AppRoutes.invoiceAi,
+              builder: (_, s) => InvoiceAiScreen(
+                  key: ValueKey(s.uri.toString()), shipmentId: int.tryParse(s.uri.queryParameters['shipment'] ?? ''))),
           GoRoute(path: AppRoutes.shipmentNew, builder: (_, s) => ShipmentScreen(classCode: s.uri.queryParameters['class'])),
           GoRoute(
             path: '/shipments/:id',

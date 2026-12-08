@@ -51,6 +51,7 @@ final List<NavGroup> navGroups = [
         help: (l) => l.navWaitDeliveryHelp, waiting: 'delivery'),
     NavEntry('packing', '/shipments/new', Icons.pallet, (l) => l.navPacking, help: (l) => l.navPackingHelp, right: NavRight.ship),
     NavEntry('packing_ai', '/packing-ai', Icons.auto_awesome, (l) => l.pkaNav, help: (l) => l.pkaNavHelp),
+    NavEntry('invoice_ai', '/invoice-ai', Icons.request_page_outlined, (l) => l.ivaNav, help: (l) => l.ivaNavHelp),
     NavEntry('shipments', '/shipments', Icons.local_shipping_outlined, (l) => l.navShipments, help: (l) => l.navShipmentsHelp),
   ]),
   NavGroup('library', (l) => l.navGroupLibrary, [
@@ -90,6 +91,8 @@ final List<NavGroup> navGroups = [
     id = 'knowledge';
   } else if (p.startsWith('/packing-ai')) {
     id = 'packing_ai';
+  } else if (p.startsWith('/invoice-ai')) {
+    id = 'invoice_ai';
   }
   if (id == null) return (null, null);
   for (final g in navGroups) {

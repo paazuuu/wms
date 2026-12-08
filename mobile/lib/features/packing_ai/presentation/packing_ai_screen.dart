@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -15,6 +14,7 @@ import '../../procurement/presentation/pc_ui.dart';
 import '../data/packing_ai_export.dart';
 import '../data/packing_ai_repository.dart';
 import '../domain/packing_ai.dart';
+import 'ai_common.dart';
 
 /// パッキングAI: the AI proposes a packing list for an order from the past
 /// examples most like it and the rules learned so far; a person looks at the
@@ -53,26 +53,6 @@ class PackingAiScreen extends ConsumerWidget {
   }
 }
 
-/// A long piece of work with a window saying what is going on.
-Future<T?> _working<T>(BuildContext context, String what, Future<T> Function() work) async {
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => AlertDialog(
-      content: Row(children: [
-        const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3)),
-        const SizedBox(width: 16),
-        Expanded(child: Text(what)),
-      ]),
-    ),
-  );
-  try {
-    return await work();
-  } finally {
-    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-  }
-}
-
 String _statusLabel(AppLocalizations l, PkProposal p) => switch (p.status) {
       'adopted' => p.changed ? l.pkaAdoptedChanged : l.pkaAdopted,
       'rejected' => l.pkaRejected,
@@ -97,7 +77,7 @@ class _Proposals extends ConsumerWidget {
     final ask = await showDialog<_ProposeAsk>(context: context, builder: (_) => const _ProposeDialog());
     if (ask == null || !context.mounted) return;
     final repo = ref.read(packingAiRepositoryProvider);
-    final r = await _working(context, l.pkaProposing,
+    final r = await aiWorking(context, l.pkaProposing,
         () => repo.propose(title: ask.title, lines: ask.lines, constraints: ask.constraints, orderId: ask.orderId, orderFile: ask.file));
     if (r == null || !context.mounted) return;
     switch (r) {
@@ -334,7 +314,7 @@ class PkProposalScreen extends ConsumerWidget {
     if (how == 'changed') {
       final f = await pcPickFile();
       if (f == null || !context.mounted) return;
-      final read = await _working(context, l.pkaReadingFile, () => repo.readPacking(f.$1, f.$2));
+      final read = await aiWorking(context, l.pkaReadingFile, () => repo.readPacking(f.$1, f.$2));
       if (read == null || !context.mounted) return;
       if (read case ApiFailure(:final message)) return pcToast(context, message);
       taken = (read as ApiSuccess<PkPacking>).data;
@@ -353,7 +333,7 @@ class PkProposalScreen extends ConsumerWidget {
       );
       if (ok != true || !context.mounted) return;
     }
-    final r = await _working(context, how == 'changed' ? l.pkaReviewing : l.pkaSaving,
+    final r = await aiWorking(context, how == 'changed' ? l.pkaReviewing : l.pkaSaving,
         () => repo.decide(p.id, adopt: how != 'reject', taken: taken, takenFile: file));
     if (r == null || !context.mounted) return;
     switch (r) {
@@ -742,118 +722,15 @@ class _Rules extends ConsumerWidget {
   const _Rules();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final t = Theme.of(context);
-    final rights = ref.watch(pcRightsProvider);
-    final cur = ref.watch(pkRulesProvider);
-    final hist = ref.watch(pkRulesHistoryProvider).valueOrNull ?? const <PkRules>[];
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Text(l.pkaRulesHelp, style: t.textTheme.bodySmall),
-      const SizedBox(height: 8),
-      cur.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Text('$e', style: TextStyle(color: t.colorScheme.error)),
-        data: (r) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text('v${r.version}', key: const ValueKey('pka-rules-version'), style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            if (r.note != null) Text(r.note!, style: t.textTheme.bodySmall),
-            if (r.at != null) Text(fmtAt(r.at), style: t.textTheme.bodySmall),
-            if (rights.edit || rights.ship)
-              OutlinedButton.icon(
-                key: const ValueKey('pka-rules-edit'),
-                onPressed: () async {
-                  final saved = await showDialog<bool>(context: context, builder: (_) => _RulesEditDialog(r));
-                  if (saved == true) {
-                    ref.invalidate(pkRulesProvider);
-                    ref.invalidate(pkRulesHistoryProvider);
-                  }
-                },
-                icon: const Icon(Icons.edit_outlined),
-                label: Text(l.pkaEditRules),
-              ),
-            OutlinedButton.icon(
-              key: const ValueKey('pka-rules-md'),
-              onPressed: () => saveBytes('packing_rules_v${r.version}.md', Uint8List.fromList(utf8.encode(r.bodyMd))),
-              icon: const Icon(Icons.file_download_outlined),
-              label: Text(l.pkaSaveMd),
-            ),
-          ]),
-          const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: SelectableText(r.bodyMd, key: const ValueKey('pka-rules-body'), style: t.textTheme.bodyMedium?.copyWith(height: 1.5)),
-            ),
-          ),
-        ]),
-      ),
-      if (hist.length > 1) ...[
-        const SizedBox(height: 16),
-        Text(l.pkaRulesHistory, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-        for (final h in hist.skip(1))
-          ExpansionTile(
-            title: Text('v${h.version}  ${h.note ?? ''}'),
-            subtitle: Text([if (h.at != null) fmtAt(h.at), if (h.by != null) h.by!].join(' · ')),
-            children: [Padding(padding: const EdgeInsets.all(12), child: SelectableText(h.bodyMd))],
-          ),
-      ],
-    ]);
-  }
-}
-
-class _RulesEditDialog extends ConsumerStatefulWidget {
-  const _RulesEditDialog(this.rules);
-
-  final PkRules rules;
-
-  @override
-  ConsumerState<_RulesEditDialog> createState() => _RulesEditDialogState();
-}
-
-class _RulesEditDialogState extends ConsumerState<_RulesEditDialog> {
-  late final _body = TextEditingController(text: widget.rules.bodyMd);
-  final _note = TextEditingController();
-
-  @override
-  void dispose() {
-    _body.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l.pkaEditRules),
-      content: SizedBox(
-        width: 720,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            key: const ValueKey('pka-rules-text'),
-            controller: _body,
-            minLines: 14,
-            maxLines: 24,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
-            decoration: const InputDecoration(border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 8),
-          TextField(controller: _note, decoration: InputDecoration(isDense: true, labelText: l.pkaRulesNote, border: const OutlineInputBorder())),
-        ]),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
-        FilledButton(
-          key: const ValueKey('pka-rules-save'),
-          onPressed: () async {
-            final v = await pcRun(context,
-                ref.read(packingAiRepositoryProvider).saveRules(_body.text, note: _note.text.trim().isEmpty ? l.pkaEditedByHand : _note.text.trim()));
-            if (v != null && context.mounted) Navigator.of(context).pop(true);
-          },
-          child: Text(l.pcSave),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => AiRulesTab(
+        help: AppLocalizations.of(context).pkaRulesHelp,
+        current: pkRulesProvider,
+        history: pkRulesHistoryProvider,
+        save: (ref, body, note) => ref.read(packingAiRepositoryProvider).saveRules(body, note: note),
+        refresh: (ref) {
+          ref.invalidate(pkRulesProvider);
+          ref.invalidate(pkRulesHistoryProvider);
+        },
+        fileStem: 'packing_rules',
+      );
 }

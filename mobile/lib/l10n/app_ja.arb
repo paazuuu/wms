@@ -1291,5 +1291,111 @@
   "pkaRulesNote": "変更のメモ",
   "pkaEditedByHand": "手で編集",
   "pkaNavLink": "パッキングAI（発注からパッキングリストを提案）",
-  "pkaNavHelp": "発注からパッキングリストをAIが提案。人が直した結果から学びます"
+  "pkaNavHelp": "発注からパッキングリストをAIが提案。人が直した結果から学びます",
+  "ivaNav": "インボイスAI",
+  "ivaNavHelp": "出庫からインボイスをAIが提案。人が直した結果から学びます",
+  "ivaHelp": "過去のパッキングリストとインボイスの事例、同じ品番で過去に書いた英語品名・HSコード・原産国・単価、人が直した結果から育つルール（MD）を見て、AIが出庫からインボイスを提案します。採用するかは人がファイルを見て決めます。",
+  "ivaTabExamples": "事例（パッキング＋インボイス）",
+  "ivaSheet": "AI提案インボイス",
+  "ivaProposing": "AIが過去のインボイスとルールを見て提案を作っています…",
+  "ivaReviewing": "直したところをAIが吟味し、ルールを更新しています…",
+  "ivaFromShipment": "出庫から",
+  "ivaFromPacking": "パッキングリストのファイルから",
+  "ivaShipment": "出庫",
+  "ivaPickPackingFile": "パッキングリストを選ぶ",
+  "ivaPickPackingOptional": "パッキングリストを選ぶ（任意）",
+  "ivaPickInvoiceFile": "インボイスを選ぶ（必須）",
+  "ivaLinesRead": "{n}行・合計{qty}個",
+  "@ivaLinesRead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "ivaConstraintsHint": "例: USD建て、FOB、仕向け先はテスト商事",
+  "ivaEditHint": "直す場合はこのファイルを直して、画面の「直したファイルで採用」からアップロードしてください。",
+  "ivaDecideHint": "Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、品番ごとの英語品名・HSコードも次から使います。",
+  "ivaNothingRead": "インボイスの行を読み取れませんでした。",
+  "ivaExamplesHelp": "過去のパッキングリストとそのインボイスをセットで登録すると、AIが似た出庫の提案や、同じ品番の英語品名・HSコード・原産国・単価の参考にします。採用された提案も自動で事例になります。",
+  "ivaAddExampleHelp": "パッキングリスト（任意）とインボイス（必須）を選んでください。AIが読み取って事例として覚えます。",
+  "ivaExampleSaved": "事例を登録しました（パッキング{p}行・インボイス{i}行）",
+  "@ivaExampleSaved": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      },
+      "i": {
+        "type": "int"
+      }
+    }
+  },
+  "ivaExampleCounts": "パッキング{p}行・インボイス{i}行",
+  "@ivaExampleCounts": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      },
+      "i": {
+        "type": "int"
+      }
+    }
+  },
+  "ivaRulesHelp": "AIがインボイスを提案するときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。",
+  "ivaLineCount": "{n}行",
+  "@ivaLineCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ivaTotal": "合計 {amount} {currency}",
+  "@ivaTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "ivaDiffSummary": "行数 提案{p}→採用{t}・同じ{same}品・違い{n}件",
+  "@ivaDiffSummary": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      },
+      "t": {
+        "type": "int"
+      },
+      "same": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ivaKindField": "項目を変更",
+  "ivaKindHeader": "条件を変更",
+  "ivaField": "項目",
+  "ivaHeader": "インボイスの条件",
+  "ivaHs": "HSコード",
+  "ivaOrigin": "原産国",
+  "ivaUnit": "単位",
+  "ivaHInvoiceNo": "インボイス番号",
+  "ivaHDate": "日付",
+  "ivaHCurrency": "通貨",
+  "ivaHIncoterms": "貿易条件",
+  "ivaHPayment": "支払条件",
+  "ivaHShipper": "荷送人",
+  "ivaHConsignee": "荷受人",
+  "ivaHMarks": "荷印",
+  "ivaHRemarks": "備考",
+  "ivaAiButton": "AIでインボイス案"
 }

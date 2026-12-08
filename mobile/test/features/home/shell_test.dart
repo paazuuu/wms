@@ -217,6 +217,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('open-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(sidebarKey), findsOneWidget);
+    // The menu is longer than a phone's screen: it scrolls.
+    await tester.ensureVisible(find.byKey(const ValueKey('nav-documents')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('nav-documents')));
     await tester.pumpAndSettle();
     expect(find.byKey(sidebarKey), findsNothing);

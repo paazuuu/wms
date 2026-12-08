@@ -155,6 +155,12 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
             icon: const Icon(Icons.auto_awesome),
             label: Text(l.pkaNavLink),
           ),
+          TextButton.icon(
+            key: const ValueKey('kn-invoice-ai'),
+            onPressed: () => context.go(AppRoutes.invoiceAi),
+            icon: const Icon(Icons.request_page_outlined),
+            label: Text(l.ivaNav),
+          ),
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [

@@ -3801,6 +3801,264 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'発注からパッキングリストをAIが提案。人が直した結果から学びます'**
   String get pkaNavHelp;
+
+  /// No description provided for @ivaNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスAI'**
+  String get ivaNav;
+
+  /// No description provided for @ivaNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫からインボイスをAIが提案。人が直した結果から学びます'**
+  String get ivaNavHelp;
+
+  /// No description provided for @ivaHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去のパッキングリストとインボイスの事例、同じ品番で過去に書いた英語品名・HSコード・原産国・単価、人が直した結果から育つルール（MD）を見て、AIが出庫からインボイスを提案します。採用するかは人がファイルを見て決めます。'**
+  String get ivaHelp;
+
+  /// No description provided for @ivaTabExamples.
+  ///
+  /// In ja, this message translates to:
+  /// **'事例（パッキング＋インボイス）'**
+  String get ivaTabExamples;
+
+  /// No description provided for @ivaSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI提案インボイス'**
+  String get ivaSheet;
+
+  /// No description provided for @ivaProposing.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが過去のインボイスとルールを見て提案を作っています…'**
+  String get ivaProposing;
+
+  /// No description provided for @ivaReviewing.
+  ///
+  /// In ja, this message translates to:
+  /// **'直したところをAIが吟味し、ルールを更新しています…'**
+  String get ivaReviewing;
+
+  /// No description provided for @ivaFromShipment.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫から'**
+  String get ivaFromShipment;
+
+  /// No description provided for @ivaFromPacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリストのファイルから'**
+  String get ivaFromPacking;
+
+  /// No description provided for @ivaShipment.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫'**
+  String get ivaShipment;
+
+  /// No description provided for @ivaPickPackingFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリストを選ぶ'**
+  String get ivaPickPackingFile;
+
+  /// No description provided for @ivaPickPackingOptional.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリストを選ぶ（任意）'**
+  String get ivaPickPackingOptional;
+
+  /// No description provided for @ivaPickInvoiceFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスを選ぶ（必須）'**
+  String get ivaPickInvoiceFile;
+
+  /// No description provided for @ivaLinesRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}行・合計{qty}個'**
+  String ivaLinesRead(int n, String qty);
+
+  /// No description provided for @ivaConstraintsHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: USD建て、FOB、仕向け先はテスト商事'**
+  String get ivaConstraintsHint;
+
+  /// No description provided for @ivaEditHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'直す場合はこのファイルを直して、画面の「直したファイルで採用」からアップロードしてください。'**
+  String get ivaEditHint;
+
+  /// No description provided for @ivaDecideHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、品番ごとの英語品名・HSコードも次から使います。'**
+  String get ivaDecideHint;
+
+  /// No description provided for @ivaNothingRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスの行を読み取れませんでした。'**
+  String get ivaNothingRead;
+
+  /// No description provided for @ivaExamplesHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去のパッキングリストとそのインボイスをセットで登録すると、AIが似た出庫の提案や、同じ品番の英語品名・HSコード・原産国・単価の参考にします。採用された提案も自動で事例になります。'**
+  String get ivaExamplesHelp;
+
+  /// No description provided for @ivaAddExampleHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリスト（任意）とインボイス（必須）を選んでください。AIが読み取って事例として覚えます。'**
+  String get ivaAddExampleHelp;
+
+  /// No description provided for @ivaExampleSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'事例を登録しました（パッキング{p}行・インボイス{i}行）'**
+  String ivaExampleSaved(int p, int i);
+
+  /// No description provided for @ivaExampleCounts.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキング{p}行・インボイス{i}行'**
+  String ivaExampleCounts(int p, int i);
+
+  /// No description provided for @ivaRulesHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIがインボイスを提案するときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。'**
+  String get ivaRulesHelp;
+
+  /// No description provided for @ivaLineCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}行'**
+  String ivaLineCount(int n);
+
+  /// No description provided for @ivaTotal.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計 {amount} {currency}'**
+  String ivaTotal(String amount, String currency);
+
+  /// No description provided for @ivaDiffSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'行数 提案{p}→採用{t}・同じ{same}品・違い{n}件'**
+  String ivaDiffSummary(int p, int t, int same, int n);
+
+  /// No description provided for @ivaKindField.
+  ///
+  /// In ja, this message translates to:
+  /// **'項目を変更'**
+  String get ivaKindField;
+
+  /// No description provided for @ivaKindHeader.
+  ///
+  /// In ja, this message translates to:
+  /// **'条件を変更'**
+  String get ivaKindHeader;
+
+  /// No description provided for @ivaField.
+  ///
+  /// In ja, this message translates to:
+  /// **'項目'**
+  String get ivaField;
+
+  /// No description provided for @ivaHeader.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスの条件'**
+  String get ivaHeader;
+
+  /// No description provided for @ivaHs.
+  ///
+  /// In ja, this message translates to:
+  /// **'HSコード'**
+  String get ivaHs;
+
+  /// No description provided for @ivaOrigin.
+  ///
+  /// In ja, this message translates to:
+  /// **'原産国'**
+  String get ivaOrigin;
+
+  /// No description provided for @ivaUnit.
+  ///
+  /// In ja, this message translates to:
+  /// **'単位'**
+  String get ivaUnit;
+
+  /// No description provided for @ivaHInvoiceNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス番号'**
+  String get ivaHInvoiceNo;
+
+  /// No description provided for @ivaHDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'日付'**
+  String get ivaHDate;
+
+  /// No description provided for @ivaHCurrency.
+  ///
+  /// In ja, this message translates to:
+  /// **'通貨'**
+  String get ivaHCurrency;
+
+  /// No description provided for @ivaHIncoterms.
+  ///
+  /// In ja, this message translates to:
+  /// **'貿易条件'**
+  String get ivaHIncoterms;
+
+  /// No description provided for @ivaHPayment.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払条件'**
+  String get ivaHPayment;
+
+  /// No description provided for @ivaHShipper.
+  ///
+  /// In ja, this message translates to:
+  /// **'荷送人'**
+  String get ivaHShipper;
+
+  /// No description provided for @ivaHConsignee.
+  ///
+  /// In ja, this message translates to:
+  /// **'荷受人'**
+  String get ivaHConsignee;
+
+  /// No description provided for @ivaHMarks.
+  ///
+  /// In ja, this message translates to:
+  /// **'荷印'**
+  String get ivaHMarks;
+
+  /// No description provided for @ivaHRemarks.
+  ///
+  /// In ja, this message translates to:
+  /// **'備考'**
+  String get ivaHRemarks;
+
+  /// No description provided for @ivaAiButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIでインボイス案'**
+  String get ivaAiButton;
 }
 
 class _AppLocalizationsDelegate

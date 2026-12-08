@@ -873,6 +873,13 @@ class _ShipSteps extends StatelessWidget {
               icon: const Icon(Icons.request_page_outlined, size: 18),
               label: Text(l.pcExportShipmentInvoice),
             ),
+            if (shipment != null)
+              OutlinedButton.icon(
+                key: const ValueKey('shipment-invoice-ai'),
+                onPressed: none ? null : () => context.go(AppRoutes.invoiceAiFor(shipment!.id)),
+                icon: const Icon(Icons.auto_awesome, size: 18),
+                label: Text(l.ivaAiButton),
+              ),
           ]),
           if (lines.isNotEmpty) ...[
             const SizedBox(height: 12),

@@ -2033,4 +2033,148 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pkaNavHelp => 'AI根据订单提出装箱单方案，并从人工修改中学习';
+
+  @override
+  String get ivaNav => '发票AI';
+
+  @override
+  String get ivaNavHelp => 'AI根据出库提出发票方案，并从人工修改中学习';
+
+  @override
+  String get ivaHelp =>
+      'AI参考过去的装箱单与发票案例、同一货号以往填写的英文品名·HS编码·原产国·单价，以及根据人工修改完善的规则（MD），为出库提出发票方案。是否采用由人查看文件后决定。';
+
+  @override
+  String get ivaTabExamples => '案例（装箱＋发票）';
+
+  @override
+  String get ivaSheet => 'AI发票方案';
+
+  @override
+  String get ivaProposing => 'AI正在参考过去发票和规则制作方案…';
+
+  @override
+  String get ivaReviewing => 'AI正在分析修改之处并更新规则…';
+
+  @override
+  String get ivaFromShipment => '从出库';
+
+  @override
+  String get ivaFromPacking => '从装箱单文件';
+
+  @override
+  String get ivaShipment => '出库';
+
+  @override
+  String get ivaPickPackingFile => '选择装箱单';
+
+  @override
+  String get ivaPickPackingOptional => '选择装箱单（可选）';
+
+  @override
+  String get ivaPickInvoiceFile => '选择发票（必填）';
+
+  @override
+  String ivaLinesRead(int n, String qty) {
+    return '$n行，共$qty个';
+  }
+
+  @override
+  String get ivaConstraintsHint => '例：美元计价，FOB，收货人测试商事';
+
+  @override
+  String get ivaEditHint => '如需修改，请修改此文件后通过「用修改后的文件采用」上传。';
+
+  @override
+  String get ivaDecideHint =>
+      '保存Excel并确认。如有修改，请通过「用修改后的文件采用」上传：AI会分析差异写入规则（MD），各货号的英文品名·HS编码下次也会使用。';
+
+  @override
+  String get ivaNothingRead => '未能读取发票的行。';
+
+  @override
+  String get ivaExamplesHelp =>
+      '将过去的装箱单与其发票成套登记后，AI会在类似出库的方案中参考，并参考同一货号的英文品名·HS编码·原产国·单价。被采用的方案也会自动成为案例。';
+
+  @override
+  String get ivaAddExampleHelp => '请选择装箱单（可选）和发票（必填）。AI读取后作为案例保存。';
+
+  @override
+  String ivaExampleSaved(int p, int i) {
+    return '已登记案例（装箱$p行·发票$i行）';
+  }
+
+  @override
+  String ivaExampleCounts(int p, int i) {
+    return '装箱$p行·发票$i行';
+  }
+
+  @override
+  String get ivaRulesHelp => 'AI提出发票方案时遵循的规则。每次AI分析人工修改后都会生成新版本，也可以手动修改。';
+
+  @override
+  String ivaLineCount(int n) {
+    return '$n行';
+  }
+
+  @override
+  String ivaTotal(String amount, String currency) {
+    return '合计 $amount $currency';
+  }
+
+  @override
+  String ivaDiffSummary(int p, int t, int same, int n) {
+    return '行数 方案$p→采用$t·相同$same种·差异$n处';
+  }
+
+  @override
+  String get ivaKindField => '修改项目';
+
+  @override
+  String get ivaKindHeader => '修改条件';
+
+  @override
+  String get ivaField => '项目';
+
+  @override
+  String get ivaHeader => '发票条件';
+
+  @override
+  String get ivaHs => 'HS编码';
+
+  @override
+  String get ivaOrigin => '原产国';
+
+  @override
+  String get ivaUnit => '单位';
+
+  @override
+  String get ivaHInvoiceNo => '发票号';
+
+  @override
+  String get ivaHDate => '日期';
+
+  @override
+  String get ivaHCurrency => '币种';
+
+  @override
+  String get ivaHIncoterms => '贸易条件';
+
+  @override
+  String get ivaHPayment => '付款条件';
+
+  @override
+  String get ivaHShipper => '发货人';
+
+  @override
+  String get ivaHConsignee => '收货人';
+
+  @override
+  String get ivaHMarks => '唛头';
+
+  @override
+  String get ivaHRemarks => '备注';
+
+  @override
+  String get ivaAiButton => 'AI发票方案';
 }

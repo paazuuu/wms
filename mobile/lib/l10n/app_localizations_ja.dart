@@ -2048,4 +2048,150 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pkaNavHelp => '発注からパッキングリストをAIが提案。人が直した結果から学びます';
+
+  @override
+  String get ivaNav => 'インボイスAI';
+
+  @override
+  String get ivaNavHelp => '出庫からインボイスをAIが提案。人が直した結果から学びます';
+
+  @override
+  String get ivaHelp =>
+      '過去のパッキングリストとインボイスの事例、同じ品番で過去に書いた英語品名・HSコード・原産国・単価、人が直した結果から育つルール（MD）を見て、AIが出庫からインボイスを提案します。採用するかは人がファイルを見て決めます。';
+
+  @override
+  String get ivaTabExamples => '事例（パッキング＋インボイス）';
+
+  @override
+  String get ivaSheet => 'AI提案インボイス';
+
+  @override
+  String get ivaProposing => 'AIが過去のインボイスとルールを見て提案を作っています…';
+
+  @override
+  String get ivaReviewing => '直したところをAIが吟味し、ルールを更新しています…';
+
+  @override
+  String get ivaFromShipment => '出庫から';
+
+  @override
+  String get ivaFromPacking => 'パッキングリストのファイルから';
+
+  @override
+  String get ivaShipment => '出庫';
+
+  @override
+  String get ivaPickPackingFile => 'パッキングリストを選ぶ';
+
+  @override
+  String get ivaPickPackingOptional => 'パッキングリストを選ぶ（任意）';
+
+  @override
+  String get ivaPickInvoiceFile => 'インボイスを選ぶ（必須）';
+
+  @override
+  String ivaLinesRead(int n, String qty) {
+    return '$n行・合計$qty個';
+  }
+
+  @override
+  String get ivaConstraintsHint => '例: USD建て、FOB、仕向け先はテスト商事';
+
+  @override
+  String get ivaEditHint => '直す場合はこのファイルを直して、画面の「直したファイルで採用」からアップロードしてください。';
+
+  @override
+  String get ivaDecideHint =>
+      'Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、品番ごとの英語品名・HSコードも次から使います。';
+
+  @override
+  String get ivaNothingRead => 'インボイスの行を読み取れませんでした。';
+
+  @override
+  String get ivaExamplesHelp =>
+      '過去のパッキングリストとそのインボイスをセットで登録すると、AIが似た出庫の提案や、同じ品番の英語品名・HSコード・原産国・単価の参考にします。採用された提案も自動で事例になります。';
+
+  @override
+  String get ivaAddExampleHelp =>
+      'パッキングリスト（任意）とインボイス（必須）を選んでください。AIが読み取って事例として覚えます。';
+
+  @override
+  String ivaExampleSaved(int p, int i) {
+    return '事例を登録しました（パッキング$p行・インボイス$i行）';
+  }
+
+  @override
+  String ivaExampleCounts(int p, int i) {
+    return 'パッキング$p行・インボイス$i行';
+  }
+
+  @override
+  String get ivaRulesHelp =>
+      'AIがインボイスを提案するときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。';
+
+  @override
+  String ivaLineCount(int n) {
+    return '$n行';
+  }
+
+  @override
+  String ivaTotal(String amount, String currency) {
+    return '合計 $amount $currency';
+  }
+
+  @override
+  String ivaDiffSummary(int p, int t, int same, int n) {
+    return '行数 提案$p→採用$t・同じ$same品・違い$n件';
+  }
+
+  @override
+  String get ivaKindField => '項目を変更';
+
+  @override
+  String get ivaKindHeader => '条件を変更';
+
+  @override
+  String get ivaField => '項目';
+
+  @override
+  String get ivaHeader => 'インボイスの条件';
+
+  @override
+  String get ivaHs => 'HSコード';
+
+  @override
+  String get ivaOrigin => '原産国';
+
+  @override
+  String get ivaUnit => '単位';
+
+  @override
+  String get ivaHInvoiceNo => 'インボイス番号';
+
+  @override
+  String get ivaHDate => '日付';
+
+  @override
+  String get ivaHCurrency => '通貨';
+
+  @override
+  String get ivaHIncoterms => '貿易条件';
+
+  @override
+  String get ivaHPayment => '支払条件';
+
+  @override
+  String get ivaHShipper => '荷送人';
+
+  @override
+  String get ivaHConsignee => '荷受人';
+
+  @override
+  String get ivaHMarks => '荷印';
+
+  @override
+  String get ivaHRemarks => '備考';
+
+  @override
+  String get ivaAiButton => 'AIでインボイス案';
 }

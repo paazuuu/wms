@@ -2099,4 +2099,154 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pkaNavHelp =>
       'The AI proposes packing lists from orders and learns from what people change';
+
+  @override
+  String get ivaNav => 'Invoice AI';
+
+  @override
+  String get ivaNavHelp =>
+      'The AI proposes invoices from shipments and learns from what people change';
+
+  @override
+  String get ivaHelp =>
+      'The AI proposes an invoice for a shipment from past packing list + invoice examples, from what was written for the same product before (English name, HS code, origin, price) and from rules (Markdown) that grow from what people changed. A person looks at the file and decides.';
+
+  @override
+  String get ivaTabExamples => 'Examples (packing + invoice)';
+
+  @override
+  String get ivaSheet => 'AI invoice proposal';
+
+  @override
+  String get ivaProposing =>
+      'The AI is making a proposal from past invoices and the rules…';
+
+  @override
+  String get ivaReviewing =>
+      'The AI is weighing your changes and updating the rules…';
+
+  @override
+  String get ivaFromShipment => 'From a shipment';
+
+  @override
+  String get ivaFromPacking => 'From a packing list file';
+
+  @override
+  String get ivaShipment => 'Shipment';
+
+  @override
+  String get ivaPickPackingFile => 'Choose the packing list';
+
+  @override
+  String get ivaPickPackingOptional => 'Choose the packing list (optional)';
+
+  @override
+  String get ivaPickInvoiceFile => 'Choose the invoice (required)';
+
+  @override
+  String ivaLinesRead(int n, String qty) {
+    return '$n lines, $qty pcs in all';
+  }
+
+  @override
+  String get ivaConstraintsHint => 'e.g. in USD, FOB, consignee Test Trading';
+
+  @override
+  String get ivaEditHint =>
+      'To change it, edit this file and upload it with \"Adopt my changed file\".';
+
+  @override
+  String get ivaDecideHint =>
+      'Save the Excel and check it. If you change it, upload it with \"Adopt my changed file\": the AI weighs the differences and writes them into the rules (MD), and each product\'s English name and HS code are used next time.';
+
+  @override
+  String get ivaNothingRead => 'No invoice lines could be read.';
+
+  @override
+  String get ivaExamplesHelp =>
+      'Register past packing lists together with their invoices; the AI refers to them for similar shipments and for each product\'s English name, HS code, origin and price. Adopted proposals become examples too.';
+
+  @override
+  String get ivaAddExampleHelp =>
+      'Choose the packing list (optional) and the invoice (required). The AI reads them and keeps them as an example.';
+
+  @override
+  String ivaExampleSaved(int p, int i) {
+    return 'Example kept ($p packing lines, $i invoice lines)';
+  }
+
+  @override
+  String ivaExampleCounts(int p, int i) {
+    return '$p packing lines · $i invoice lines';
+  }
+
+  @override
+  String get ivaRulesHelp =>
+      'The rules the AI follows when proposing an invoice. Each time the AI weighs what a person changed, a new version is made. You can edit it by hand too.';
+
+  @override
+  String ivaLineCount(int n) {
+    return '$n lines';
+  }
+
+  @override
+  String ivaTotal(String amount, String currency) {
+    return 'Total $amount $currency';
+  }
+
+  @override
+  String ivaDiffSummary(int p, int t, int same, int n) {
+    return 'Lines proposed $p → adopted $t · $same same · $n changes';
+  }
+
+  @override
+  String get ivaKindField => 'Changed';
+
+  @override
+  String get ivaKindHeader => 'Terms changed';
+
+  @override
+  String get ivaField => 'Field';
+
+  @override
+  String get ivaHeader => 'Invoice terms';
+
+  @override
+  String get ivaHs => 'HS code';
+
+  @override
+  String get ivaOrigin => 'Origin';
+
+  @override
+  String get ivaUnit => 'Unit';
+
+  @override
+  String get ivaHInvoiceNo => 'Invoice no.';
+
+  @override
+  String get ivaHDate => 'Date';
+
+  @override
+  String get ivaHCurrency => 'Currency';
+
+  @override
+  String get ivaHIncoterms => 'Incoterms';
+
+  @override
+  String get ivaHPayment => 'Payment terms';
+
+  @override
+  String get ivaHShipper => 'Shipper';
+
+  @override
+  String get ivaHConsignee => 'Consignee';
+
+  @override
+  String get ivaHMarks => 'Marks';
+
+  @override
+  String get ivaHRemarks => 'Remarks';
+
+  @override
+  String get ivaAiButton => 'Invoice by AI';
 }
