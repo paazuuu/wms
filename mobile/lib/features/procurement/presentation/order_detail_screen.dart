@@ -13,6 +13,7 @@ import '../data/procurement_repository.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'case_detail_screen.dart' show pcFillEnglishNames;
+import 'flow_stepper.dart';
 import 'next_work.dart';
 import 'pc_timeline.dart';
 import 'pc_ui.dart';
@@ -47,7 +48,12 @@ class OrderDetailScreen extends ConsumerWidget {
         body: RefreshIndicator(
           onRefresh: () async => ref.invalidate(pcOrderProvider(id)),
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            _Header(o),
+            // The whole way, from the wish list to the invoice, large and first.
+            PcSection(
+              key: const ValueKey('order-flow'),
+              title: l.flowOrderTitle,
+              child: PcFlowStepper(stages: pcOrderStages(o), now: pcOrderNow(pcOrderStages(o))),
+            ),
             const SizedBox(height: 16),
             PcSection(
               key: const ValueKey('order-next-work'),
@@ -55,7 +61,7 @@ class OrderDetailScreen extends ConsumerWidget {
               child: PcOrderNextWork(o, onChanged: () => _refreshOrder(ref, o.id)),
             ),
             const SizedBox(height: 16),
-            PcSection(title: l.pcOrderFlow, child: _Stages(pcOrderStages(o))),
+            _Header(o),
             const SizedBox(height: 16),
             PcSection(
               title: l.pcSuppliersSection(o.cases.length),
@@ -208,59 +214,6 @@ class _Header extends StatelessWidget {
           ),
         ],
         if (o.note != null) ...[const SizedBox(height: 8), Text(o.note!)],
-      ]),
-    );
-  }
-}
-
-/// The nine steps side by side: each done, under way or not begun, and
-/// when (the first time, and the last when it went on over days).
-class _Stages extends StatelessWidget {
-  const _Stages(this.stages);
-
-  final List<PcStageInfo> stages;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final t = Theme.of(context);
-    String when(PcStageInfo s) {
-      if (s.first == null) return '—';
-      if (s.last == null || fmtDay(s.first) == fmtDay(s.last)) return fmtAt(s.first);
-      return '${fmtDay(s.first)} – ${fmtDay(s.last)}';
-    }
-
-    final state = {
-      PcStageState.done: l.pcStageDone,
-      PcStageState.partial: l.pcStagePartial,
-      PcStageState.none: l.pcStageNone,
-    };
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final (i, s) in stages.indexed) ...[
-          if (i > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 15),
-              child: Container(
-                width: 20,
-                height: 2,
-                color: s.state == PcStageState.none ? t.colorScheme.outlineVariant : t.colorScheme.primary,
-              ),
-            ),
-          SizedBox(
-            key: ValueKey('stage-${s.stage.name}'),
-            width: 104,
-            child: Column(children: [
-              PcStageDot(s),
-              const SizedBox(height: 6),
-              Text('${i + 1}. ${pcStageLabel(l, s.stage)}',
-                  textAlign: TextAlign.center, style: t.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
-              Text(state[s.state]!, style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-              Text(when(s), textAlign: TextAlign.center, style: t.textTheme.labelSmall),
-            ]),
-          ),
-        ],
       ]),
     );
   }

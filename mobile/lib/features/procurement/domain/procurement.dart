@@ -182,7 +182,9 @@ class PcLine extends Equatable {
 
 /// One step on a case's timeline.
 class PcStep extends Equatable {
-  const PcStep({required this.id, required this.kind, required this.at, this.fileName, this.storagePath, this.note, this.by, this.lines = 0});
+  const PcStep(
+      {required this.id, required this.kind, required this.at, this.fileName, this.storagePath, this.note, this.by, this.lines = 0,
+      this.skipped = false});
 
   final int id;
   final PcStepKind kind;
@@ -195,6 +197,9 @@ class PcStep extends Equatable {
   /// How many lines it spoke of.
   final int lines;
 
+  /// Passed without a file (0245): recorded with the counts carried on.
+  final bool skipped;
+
   factory PcStep.fromJson(Map<String, dynamic> j) => PcStep(
         id: _i(j['id']) ?? 0,
         kind: pcStepKindFrom(j['kind'] as String?),
@@ -204,10 +209,11 @@ class PcStep extends Equatable {
         note: _s(j['note']),
         by: _s(j['by']),
         lines: (j['snapshot'] is List) ? (j['snapshot'] as List).length : 0,
+        skipped: j['skipped'] == true,
       );
 
   @override
-  List<Object?> get props => [id, kind, at, fileName, storagePath, note, by, lines];
+  List<Object?> get props => [id, kind, at, fileName, storagePath, note, by, lines, skipped];
 }
 
 /// A 仕入れ案件: to whom, for where, under which 識別コード, since when.
@@ -696,9 +702,13 @@ class PcInvoice extends Equatable {
     this.paymentPath,
     this.note,
     this.by,
+    this.skipped = false,
   });
 
   final int id;
+
+  /// 請求・支払 passed without an invoice (0245).
+  final bool skipped;
   final String? invoiceNo;
   final DateTime? invoicedAt;
   final double? amount;
@@ -724,11 +734,12 @@ class PcInvoice extends Equatable {
         paymentPath: _s(j['payment_path']),
         note: _s(j['note']),
         by: _s(j['by']),
+        skipped: j['skipped'] == true,
       );
 
   @override
   List<Object?> get props => [id, invoiceNo, invoicedAt, amount, invoiceFileName, invoicePath, paidAt, paidAmount,
-        paymentFileName, paymentPath, note, by];
+        paymentFileName, paymentPath, note, by, skipped];
 }
 
 /// A line corrected by hand: what changed (field: before → after).

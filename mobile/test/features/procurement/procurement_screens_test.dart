@@ -81,7 +81,8 @@ void main() {
     expect(find.text('-20'), findsWidgets);
     expect(find.text('なし'), findsOneWidget);
     expect(find.text('追加品'), findsOneWidget);
-    expect(find.text('2026/11/16 15:30'), findsOneWidget);
+    // In the history, and under its step in the large flow at the top.
+    expect(find.text('2026/11/16 15:30'), findsNWidgets(2));
     expect(find.text('+3日'), findsOneWidget);
     // The next step stands out.
     expect(find.widgetWithText(FilledButton, '回信修正（最終案）を記録'), findsOneWidget);

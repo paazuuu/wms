@@ -1549,4 +1549,75 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get filledFromHeading => '補充元';
+
+  @override
+  String get flowOrderTitle => '案件の流れ（発注希望 → インボイス）';
+
+  @override
+  String get flowCaseTitle => 'この仕入先の流れ';
+
+  @override
+  String get flowNow => '今ここ';
+
+  @override
+  String get flowSkipped => 'スキップ';
+
+  @override
+  String stepDoneTitle(String step) {
+    return '「$step」が終わりました';
+  }
+
+  @override
+  String stepSkippedTitle(String step) {
+    return '「$step」を飛ばしました';
+  }
+
+  @override
+  String nextIs(String step) {
+    return '次は「$step」です';
+  }
+
+  @override
+  String goRecord(String step) {
+    return '次へ：$stepを記録';
+  }
+
+  @override
+  String get later => 'あとで';
+
+  @override
+  String get skipShort => '飛ばす';
+
+  @override
+  String get skipNoFile => 'ファイルなしで進める（飛ばす）';
+
+  @override
+  String skipTitle(String step) {
+    return '「$step」を飛ばしますか？';
+  }
+
+  @override
+  String get skipDo => '飛ばして次へ';
+
+  @override
+  String get skipWhen => 'いつのこととして記録するか';
+
+  @override
+  String get skipNoteDefault => 'ファイルなし（電話・口頭など）';
+
+  @override
+  String get skipAnswer =>
+      '回信のファイルなしで進めます。提供可能数は、回信で数が入っている行はその数、ほかは希望数のままとして記録します。';
+
+  @override
+  String get skipReply => '回信の修正なしで進めます。最終案は回信の数量のままとして記録します。';
+
+  @override
+  String get skipConfirm => '正式発注のファイルなしで進めます。最終案の数量で正式発注したとして記録します。';
+
+  @override
+  String get skipInvoice => '請求書・振込控えなしで進めます。支払済みとして記録します（金額なし）。';
+
+  @override
+  String get skipDelivery => '納品書なしで進めます。残りの数量がすべて届いたとして記録します。';
 }

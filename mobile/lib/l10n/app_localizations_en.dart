@@ -1588,4 +1588,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filledFromHeading => 'Filled in from';
+
+  @override
+  String get flowOrderTitle => 'The way of this order (wish list → invoice)';
+
+  @override
+  String get flowCaseTitle => 'This supplier\'s way';
+
+  @override
+  String get flowNow => 'Now';
+
+  @override
+  String get flowSkipped => 'Skipped';
+
+  @override
+  String stepDoneTitle(String step) {
+    return '\"$step\" is done';
+  }
+
+  @override
+  String stepSkippedTitle(String step) {
+    return '\"$step\" was skipped';
+  }
+
+  @override
+  String nextIs(String step) {
+    return 'Next: $step';
+  }
+
+  @override
+  String goRecord(String step) {
+    return 'Next: record $step';
+  }
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get skipShort => 'Skip';
+
+  @override
+  String get skipNoFile => 'Go on without a file (skip)';
+
+  @override
+  String skipTitle(String step) {
+    return 'Skip \"$step\"?';
+  }
+
+  @override
+  String get skipDo => 'Skip and go on';
+
+  @override
+  String get skipWhen => 'Recorded as of';
+
+  @override
+  String get skipNoteDefault => 'No file (by phone, in person …)';
+
+  @override
+  String get skipAnswer =>
+      'Goes on without the answer file: each line can be had as wished (or as already answered).';
+
+  @override
+  String get skipReply =>
+      'Goes on without corrections: the final offer is the answer as it stands.';
+
+  @override
+  String get skipConfirm =>
+      'Goes on without a purchase-order file: ordered as in the final offer.';
+
+  @override
+  String get skipInvoice =>
+      'Goes on without an invoice or slip: recorded as paid (no amount).';
+
+  @override
+  String get skipDelivery =>
+      'Goes on without a delivery note: everything still to come has come.';
 }

@@ -2889,6 +2889,126 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'補充元'**
   String get filledFromHeading;
+
+  /// No description provided for @flowOrderTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'案件の流れ（発注希望 → インボイス）'**
+  String get flowOrderTitle;
+
+  /// No description provided for @flowCaseTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'この仕入先の流れ'**
+  String get flowCaseTitle;
+
+  /// No description provided for @flowNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'今ここ'**
+  String get flowNow;
+
+  /// No description provided for @flowSkipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'スキップ'**
+  String get flowSkipped;
+
+  /// No description provided for @stepDoneTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{step}」が終わりました'**
+  String stepDoneTitle(String step);
+
+  /// No description provided for @stepSkippedTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{step}」を飛ばしました'**
+  String stepSkippedTitle(String step);
+
+  /// No description provided for @nextIs.
+  ///
+  /// In ja, this message translates to:
+  /// **'次は「{step}」です'**
+  String nextIs(String step);
+
+  /// No description provided for @goRecord.
+  ///
+  /// In ja, this message translates to:
+  /// **'次へ：{step}を記録'**
+  String goRecord(String step);
+
+  /// No description provided for @later.
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで'**
+  String get later;
+
+  /// No description provided for @skipShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'飛ばす'**
+  String get skipShort;
+
+  /// No description provided for @skipNoFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルなしで進める（飛ばす）'**
+  String get skipNoFile;
+
+  /// No description provided for @skipTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{step}」を飛ばしますか？'**
+  String skipTitle(String step);
+
+  /// No description provided for @skipDo.
+  ///
+  /// In ja, this message translates to:
+  /// **'飛ばして次へ'**
+  String get skipDo;
+
+  /// No description provided for @skipWhen.
+  ///
+  /// In ja, this message translates to:
+  /// **'いつのこととして記録するか'**
+  String get skipWhen;
+
+  /// No description provided for @skipNoteDefault.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルなし（電話・口頭など）'**
+  String get skipNoteDefault;
+
+  /// No description provided for @skipAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信のファイルなしで進めます。提供可能数は、回信で数が入っている行はその数、ほかは希望数のままとして記録します。'**
+  String get skipAnswer;
+
+  /// No description provided for @skipReply.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信の修正なしで進めます。最終案は回信の数量のままとして記録します。'**
+  String get skipReply;
+
+  /// No description provided for @skipConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注のファイルなしで進めます。最終案の数量で正式発注したとして記録します。'**
+  String get skipConfirm;
+
+  /// No description provided for @skipInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書・振込控えなしで進めます。支払済みとして記録します（金額なし）。'**
+  String get skipInvoice;
+
+  /// No description provided for @skipDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書なしで進めます。残りの数量がすべて届いたとして記録します。'**
+  String get skipDelivery;
 }
 
 class _AppLocalizationsDelegate

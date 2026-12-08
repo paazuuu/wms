@@ -17,15 +17,18 @@ enum PcStageState { none, partial, done }
 /// Where an order stands at one stage: not begun, under way (some
 /// suppliers, some of the goods), or done — and when it happened.
 class PcStageInfo extends Equatable {
-  const PcStageInfo(this.stage, this.state, {this.first, this.last});
+  const PcStageInfo(this.stage, this.state, {this.first, this.last, this.skipped = false});
 
   final PcStage stage;
   final PcStageState state;
   final DateTime? first;
   final DateTime? last;
 
+  /// Passed without a file (0245) wherever it was passed.
+  final bool skipped;
+
   @override
-  List<Object?> get props => [stage, state, first, last];
+  List<Object?> get props => [stage, state, first, last, skipped];
 }
 
 /// What one supplier said of one of the order's lines.
@@ -355,12 +358,17 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
   final inPlay = [for (final c in cases) if (c.status != PcStatus.closed || rank[c.id]! >= 3) c];
   List<DateTime> at(PcStepKind k) => [for (final c in cases) for (final s in c.steps) if (s.kind == k) s.at];
 
+  bool allSkipped(PcStepKind k) {
+    final xs = [for (final c in cases) for (final s in c.steps) if (s.kind == k) s];
+    return xs.isNotEmpty && xs.every((s) => s.skipped);
+  }
+
   PcStageInfo upTo(PcStage stage, PcStepKind kind, int need) {
     final times = at(kind);
     final done = inPlay.isNotEmpty && inPlay.every((c) => rank[c.id]! >= need);
     final some = inPlay.any((c) => rank[c.id]! >= need) || times.isNotEmpty;
     return PcStageInfo(stage, done ? PcStageState.done : (some ? PcStageState.partial : PcStageState.none),
-        first: _min(times), last: _max(times));
+        first: _min(times), last: _max(times), skipped: allSkipped(kind));
   }
 
   final ordered = [for (final c in cases) if (rank[c.id]! >= 3) c];
@@ -372,6 +380,7 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
         : (invTimes.isNotEmpty ? PcStageState.partial : PcStageState.none),
     first: _min(invTimes),
     last: _max(invTimes),
+    skipped: [for (final c in ordered) ...c.invoices].isNotEmpty && [for (final c in ordered) ...c.invoices].every((i) => i.skipped),
   );
 
   final deliveredSum = [for (final c in cases) for (final l in c.lines) l.delivered ?? 0].fold<int>(0, (a, b) => a + b);
@@ -381,7 +390,7 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
       ordered.every((c) => c.lines.every((l) => (l.delivered ?? 0) >= (l.confirmed ?? 0)));
   final delivery = PcStageInfo(
       PcStage.delivery, deliveryDone && deliveredSum > 0 ? PcStageState.done : (delTimes.isNotEmpty ? PcStageState.partial : PcStageState.none),
-      first: _min(delTimes), last: _max(delTimes));
+      first: _min(delTimes), last: _max(delTimes), skipped: allSkipped(PcStepKind.delivery));
 
   final ships = o.shipments.where((s) => s.status != 'cancelled').toList();
   final packedQty = ships.fold<int>(0, (a, s) => a + (s.orderQty ?? 0));
@@ -424,3 +433,50 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
     shipmentInvoice,
   ];
 }
+
+/// One supplier's way, as stages: 発注 → 回信 → 回信修正 → 正式発注 →
+/// 請求・支払 → 納品 — each done, under way, skipped or not begun, and when.
+List<PcStageInfo> pcCaseStages(PcCase c) {
+  List<PcStep> of(PcStepKind k) => [for (final s in c.steps) if (s.kind == k) s];
+  final rank = c.steps.fold<int>(0, (a, s) => switch (s.kind) {
+        PcStepKind.answer => a < 1 ? 1 : a,
+        PcStepKind.reply => a < 2 ? 2 : a,
+        PcStepKind.confirm || PcStepKind.delivery => a < 3 ? 3 : a,
+        _ => a,
+      });
+  PcStageInfo upTo(PcStage stage, PcStepKind kind, int need) {
+    final xs = of(kind);
+    final times = [for (final s in xs) s.at];
+    return PcStageInfo(stage, rank >= need ? PcStageState.done : PcStageState.none,
+        first: _min(times), last: _max(times), skipped: xs.isNotEmpty && xs.every((s) => s.skipped));
+  }
+
+  final sent = [for (final s in of(PcStepKind.inquiry)) s.at];
+  final invTimes = [for (final i in c.invoices) ...[if (i.invoicedAt != null) i.invoicedAt!, if (i.paidAt != null) i.paidAt!]];
+  final del = of(PcStepKind.delivery);
+  final delTimes = [for (final s in del) s.at];
+  final allCame = c.lines.any((l) => (l.delivered ?? 0) > 0) &&
+      c.lines.every((l) => (l.delivered ?? 0) >= (l.confirmed ?? l.reply ?? l.availableQty ?? 0));
+  return [
+    PcStageInfo(PcStage.order, PcStageState.done, first: _min(sent), last: _max(sent)),
+    upTo(PcStage.answer, PcStepKind.answer, 1),
+    upTo(PcStage.reply, PcStepKind.reply, 2),
+    upTo(PcStage.confirm, PcStepKind.confirm, 3),
+    PcStageInfo(PcStage.invoice,
+        c.isPaid ? PcStageState.done : (invTimes.isNotEmpty ? PcStageState.partial : PcStageState.none),
+        first: _min(invTimes), last: _max(invTimes),
+        skipped: c.invoices.isNotEmpty && c.invoices.every((i) => i.skipped)),
+    PcStageInfo(PcStage.delivery, allCame ? PcStageState.done : (del.isNotEmpty ? PcStageState.partial : PcStageState.none),
+        first: _min(delTimes), last: _max(delTimes), skipped: del.isNotEmpty && del.every((s) => s.skipped)),
+  ];
+}
+
+/// The stage a step of a case belongs to.
+PcStage pcStageOfStep(PcStepKind k) => switch (k) {
+      PcStepKind.answer => PcStage.answer,
+      PcStepKind.reply => PcStage.reply,
+      PcStepKind.confirm => PcStage.confirm,
+      PcStepKind.invoice => PcStage.invoice,
+      PcStepKind.delivery => PcStage.delivery,
+      _ => PcStage.order,
+    };

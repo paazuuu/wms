@@ -984,5 +984,60 @@
       }
     }
   },
-  "filledFromHeading": "補充元"
+  "filledFromHeading": "補充元",
+  "flowOrderTitle": "案件の流れ（発注希望 → インボイス）",
+  "flowCaseTitle": "この仕入先の流れ",
+  "flowNow": "今ここ",
+  "flowSkipped": "スキップ",
+  "stepDoneTitle": "「{step}」が終わりました",
+  "@stepDoneTitle": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "stepSkippedTitle": "「{step}」を飛ばしました",
+  "@stepSkippedTitle": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "nextIs": "次は「{step}」です",
+  "@nextIs": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "goRecord": "次へ：{step}を記録",
+  "@goRecord": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "あとで",
+  "skipShort": "飛ばす",
+  "skipNoFile": "ファイルなしで進める（飛ばす）",
+  "skipTitle": "「{step}」を飛ばしますか？",
+  "@skipTitle": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "skipDo": "飛ばして次へ",
+  "skipWhen": "いつのこととして記録するか",
+  "skipNoteDefault": "ファイルなし（電話・口頭など）",
+  "skipAnswer": "回信のファイルなしで進めます。提供可能数は、回信で数が入っている行はその数、ほかは希望数のままとして記録します。",
+  "skipReply": "回信の修正なしで進めます。最終案は回信の数量のままとして記録します。",
+  "skipConfirm": "正式発注のファイルなしで進めます。最終案の数量で正式発注したとして記録します。",
+  "skipInvoice": "請求書・振込控えなしで進めます。支払済みとして記録します（金額なし）。",
+  "skipDelivery": "納品書なしで進めます。残りの数量がすべて届いたとして記録します。"
 }

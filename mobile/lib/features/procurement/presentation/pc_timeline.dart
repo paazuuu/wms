@@ -36,7 +36,8 @@ List<PcEvent> pcCaseEvents(AppLocalizations l, PcCase c, {String? who, bool with
   return [
     for (final s in c.steps)
       if (withShipments || s.kind != PcStepKind.shipment)
-        PcEvent(s.at, pcStepIcon(s.kind), pcStepLabel(l, s.kind),
+        PcEvent(s.at, s.skipped ? Icons.fast_forward : pcStepIcon(s.kind),
+            s.skipped ? '${pcStepLabel(l, s.kind)}（${l.flowSkipped}）' : pcStepLabel(l, s.kind),
             who: who,
             by: s.by,
             lines: s.lines,
@@ -53,7 +54,9 @@ List<PcEvent> pcCaseEvents(AppLocalizations l, PcCase c, {String? who, bool with
                 .join('  '),
             files: [if (i.invoicePath != null) (i.invoiceFileName ?? l.pcFile, i.invoicePath!)]),
       if (i.paidAt != null)
-        PcEvent(i.paidAt!, Icons.payments_outlined, l.pcEventPayment,
+        PcEvent(i.paidAt!, i.skipped ? Icons.fast_forward : Icons.payments_outlined,
+            i.skipped ? '${l.pcStepInvoice}（${l.flowSkipped}）' : l.pcEventPayment,
+            note: i.skipped ? i.note : null,
             who: who,
             by: i.by,
             detail: i.paidAmount == null ? null : '${l.pcPaidAmount} ${fmtMoney(i.paidAmount)}',

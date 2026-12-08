@@ -13,6 +13,8 @@ import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'pc_ui.dart';
 import 'lines_editor.dart';
+import '../domain/order.dart';
+import 'flow_stepper.dart';
 import 'next_work.dart';
 import 'pc_timeline.dart';
 
@@ -56,9 +58,16 @@ class CaseDetailScreen extends ConsumerWidget {
         body: RefreshIndicator(
           onRefresh: () async => ref.invalidate(pcCaseProvider(id)),
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            _Header(c),
+            PcSection(
+              key: const ValueKey('case-flow'),
+              title: l.flowCaseTitle,
+              child: PcFlowStepper(
+                  stages: pcCaseStages(c), now: pcNextStep(c) == null ? null : pcStageOfStep(pcNextStep(c)!)),
+            ),
             const SizedBox(height: 16),
             PcCaseNextWork(c, onChanged: () => _refresh(ref, c.id)),
+            const SizedBox(height: 16),
+            _Header(c),
             const SizedBox(height: 16),
             PcSection(title: '${l.pcLines} (${c.lines.length})', padding: false, child: _LinesTable(c)),
             const SizedBox(height: 16),

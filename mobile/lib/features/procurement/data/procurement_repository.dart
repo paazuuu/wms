@@ -160,6 +160,10 @@ abstract class ProcurementRepository {
   Future<ApiResult<int>> recordStep(int caseId, PcStepKind kind, List<PcLine> lines,
       {DateTime? at, String? note, String? fileName});
 
+  /// A step passed without a file (0245): recorded with the counts carried
+  /// on from the step before (請求・支払: paid, no invoice). Its id.
+  Future<ApiResult<int>> skipStep(int caseId, PcStepKind kind, {DateTime? at, String? note});
+
   /// The file a step came in, kept with it.
   Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes);
   Future<ApiResult<Uint8List>> fileBytes(String path);
@@ -442,6 +446,14 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
     };
   }
+
+  @override
+  Future<ApiResult<int>> skipStep(int caseId, PcStepKind kind, {DateTime? at, String? note}) => _rpc(
+      'pc_step_skip',
+      {
+        'p': {'case_id': caseId, 'kind': kind.name, 'happened_at': at?.toUtc().toIso8601String(), 'note': note},
+      },
+      (d) => (d as num).toInt());
 
   @override
   Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30}) => _rpc(

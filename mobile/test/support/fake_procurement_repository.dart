@@ -220,6 +220,18 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess(docs.length);
   }
 
+  /// Steps skipped (case, kind, note); [afterSkip] gives the case as it is
+  /// after (to answer get with).
+  final skipped = <(int, PcStepKind, String?)>[];
+  PcCase Function(PcCase c, PcStepKind k)? afterSkip;
+
+  @override
+  Future<ApiResult<int>> skipStep(int caseId, PcStepKind kind, {DateTime? at, String? note}) async {
+    skipped.add((caseId, kind, note));
+    if (afterSkip != null) cases = [for (final c in cases) c.id == caseId ? afterSkip!(c, kind) : c];
+    return ApiSuccess(skipped.length);
+  }
+
   /// What a 型番 search gives back (all of it, narrowed by the word), and
   /// what is known by exact 型番 or JAN.
   List<PcCodeHit> codeHits = const [];

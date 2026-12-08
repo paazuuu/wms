@@ -1538,4 +1538,74 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filledFromHeading => '补充来源';
+
+  @override
+  String get flowOrderTitle => '订单流程（下单希望 → 发票）';
+
+  @override
+  String get flowCaseTitle => '该供应商的流程';
+
+  @override
+  String get flowNow => '当前';
+
+  @override
+  String get flowSkipped => '已跳过';
+
+  @override
+  String stepDoneTitle(String step) {
+    return '“$step”已完成';
+  }
+
+  @override
+  String stepSkippedTitle(String step) {
+    return '已跳过“$step”';
+  }
+
+  @override
+  String nextIs(String step) {
+    return '下一步：“$step”';
+  }
+
+  @override
+  String goRecord(String step) {
+    return '下一步：登记$step';
+  }
+
+  @override
+  String get later => '稍后';
+
+  @override
+  String get skipShort => '跳过';
+
+  @override
+  String get skipNoFile => '无文件继续（跳过）';
+
+  @override
+  String skipTitle(String step) {
+    return '跳过“$step”？';
+  }
+
+  @override
+  String get skipDo => '跳过并继续';
+
+  @override
+  String get skipWhen => '记录时间';
+
+  @override
+  String get skipNoteDefault => '无文件（电话、口头等）';
+
+  @override
+  String get skipAnswer => '无回复文件继续：可供数量按希望数量（已有回复的按回复）登记。';
+
+  @override
+  String get skipReply => '无修改继续：最终方案按回复数量登记。';
+
+  @override
+  String get skipConfirm => '无正式订单文件继续：按最终方案数量登记为正式下单。';
+
+  @override
+  String get skipInvoice => '无发票与转账凭证继续：登记为已付款（无金额）。';
+
+  @override
+  String get skipDelivery => '无送货单继续：剩余数量全部登记为已到货。';
 }

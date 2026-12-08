@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/api_result.dart';
 import '../../../core/router/app_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/pc_export.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
+import 'flow_stepper.dart';
 import 'invoice_screen.dart';
 import 'pc_ui.dart';
 import 'step_screen.dart';
@@ -57,10 +59,13 @@ String pcSendDocLabel(AppLocalizations l, PcSendDoc d) => switch (d) {
 
 /// Makes [d] for [c]: saved for the person to send, and kept with the case
 /// as the next version of its 発注書 (or 比較表).
-Future<void> pcSendOut(BuildContext context, WidgetRef ref, PcCase c, PcSendDoc d) async {
+Future<void> pcSendOut(BuildContext context, WidgetRef ref, PcCase c, PcSendDoc d) =>
+    _sendOut(context, ProviderScope.containerOf(context), c, d);
+
+Future<void> _sendOut(BuildContext context, ProviderContainer box, PcCase c, PcSendDoc d) async {
   final l = AppLocalizations.of(context);
-  final repo = ref.read(procurementRepositoryProvider);
-  final owner = ref.read(pcRightsProvider).edit ? PcDocOwner.pcCase(c.id) : null;
+  final repo = box.read(procurementRepositoryProvider);
+  final owner = box.read(pcRightsProvider).edit ? PcDocOwner.pcCase(c.id) : null;
   final (kind, title, bytes) = switch (d) {
     PcSendDoc.orderSheet => ('order_sheet', l.pcStepInquiry, buildInquiryXlsx(l, c)),
     PcSendDoc.comparison => ('comparison', null, buildComparisonXlsx(l, c)),
@@ -81,6 +86,200 @@ Future<bool> pcOpenStep(BuildContext context, PcCase c, PcStepKind k) async {
 }
 
 bool _may(PcRights r, PcStepKind k) => k == PcStepKind.delivery ? r.receive : r.edit;
+
+/// What passing [k] without a file records, in a sentence.
+String pcSkipMeaning(AppLocalizations l, PcStepKind k) => switch (k) {
+      PcStepKind.answer => l.skipAnswer,
+      PcStepKind.reply => l.skipReply,
+      PcStepKind.confirm => l.skipConfirm,
+      PcStepKind.invoice => l.skipInvoice,
+      _ => l.skipDelivery,
+    };
+
+/// Asks before passing [k] of [c] without a file — what will be recorded,
+/// when, and a note — then records it. True when it was.
+Future<bool> pcSkipStep(BuildContext context, ProviderContainer box, PcCase c, PcStepKind k) async {
+  final l = AppLocalizations.of(context);
+  final note = TextEditingController(text: l.skipNoteDefault);
+  var at = DateTime.now();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) => AlertDialog(
+        key: const ValueKey('skip-dialog'),
+        icon: const Icon(Icons.fast_forward),
+        title: Text(l.skipTitle(pcStepLabel(l, k))),
+        content: SizedBox(
+          width: 460,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(pcSkipMeaning(l, k)),
+            const SizedBox(height: 12),
+            InputDecorator(
+              decoration: InputDecoration(labelText: l.skipWhen, border: const OutlineInputBorder()),
+              child: InkWell(
+                onTap: () async {
+                  final d = await pickDayTime(ctx, at);
+                  if (d != null) set(() => at = d);
+                },
+                child: Text(fmtAt(at)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('skip-note'),
+              controller: note,
+              decoration: InputDecoration(labelText: l.pcNote, border: const OutlineInputBorder()),
+            ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.pcCancel)),
+          FilledButton.icon(
+            key: const ValueKey('skip-confirm'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            icon: const Icon(Icons.fast_forward),
+            label: Text(l.skipDo),
+          ),
+        ],
+      ),
+    ),
+  );
+  final text = note.text.trim();
+  WidgetsBinding.instance.addPostFrameCallback((_) => note.dispose());
+  if (ok != true || !context.mounted) return false;
+  final id = await pcRun(context, box.read(procurementRepositoryProvider).skipStep(c.id, k, at: at, note: text.isEmpty ? null : text));
+  return id != null;
+}
+
+/// After a step of case [caseId] was recorded (or skipped): a window says it
+/// is done and where the case now stands on its way, what comes next and
+/// what to send — and goes straight on to the next step, skips it, sends
+/// the paper, or (all done) opens packing. One step after another until
+/// "あとで".
+Future<void> pcGuideAfter(BuildContext context, int caseId, PcStepKind done,
+    {bool skipped = false, required VoidCallback onChanged}) async {
+  final box = ProviderScope.containerOf(context);
+  final nav = Navigator.of(context, rootNavigator: true);
+  final router = GoRouter.maybeOf(context);
+  final repo = box.read(procurementRepositoryProvider);
+  var last = done;
+  var wasSkipped = skipped;
+  var announce = true;
+  for (var round = 0; round < 12; round++) {
+    final got = await repo.get(caseId);
+    if (got is! ApiSuccess<PcCase> || !nav.mounted) return;
+    final c = got.data;
+    final next = pcNextStep(c);
+    final rights = box.read(pcRightsProvider);
+    final choice = await showDialog<String>(
+      context: nav.context,
+      builder: (_) => _StepDoneDialog(c: c, done: last, skipped: wasSkipped, next: next, rights: rights, announce: announce),
+    );
+    if (!nav.mounted) return;
+    switch (choice) {
+      case 'next':
+        if (!await pcOpenStep(nav.context, c, next!)) return;
+        onChanged();
+        (last, wasSkipped, announce) = (next, false, true);
+      case 'skip':
+        if (!await pcSkipStep(nav.context, box, c, next!)) {
+          announce = false;
+          continue;
+        }
+        onChanged();
+        (last, wasSkipped, announce) = (next, true, true);
+      case 'doc':
+        await _sendOut(nav.context, box, c, pcSendDoc(c)!);
+        onChanged();
+        announce = false;
+      case 'packing':
+        router?.go(AppRoutes.shipmentNewFor(c.classCode));
+        return;
+      default:
+        return;
+    }
+  }
+}
+
+class _StepDoneDialog extends StatelessWidget {
+  const _StepDoneDialog(
+      {required this.c, required this.done, required this.skipped, required this.next, required this.rights, required this.announce});
+
+  final PcCase c;
+  final PcStepKind done;
+  final bool skipped;
+  final PcStepKind? next;
+  final PcRights rights;
+
+  /// The step was just done (else: the same window again, after a paper).
+  final bool announce;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final doc = pcSendDoc(c);
+    final stock = c.lines.fold<int>(0, (a, x) => a + (x.stock > 0 ? x.stock : 0));
+    final label = pcStepLabel(l, done);
+    return AlertDialog(
+      key: const ValueKey('step-done-dialog'),
+      icon: Icon(skipped ? Icons.fast_forward : Icons.check_circle, size: 40, color: skipped ? t.colorScheme.secondary : t.colorScheme.primary),
+      title: Text(announce ? (skipped ? l.stepSkippedTitle(label) : l.stepDoneTitle(label)) : (c.supplierName ?? c.caseNo)),
+      content: SizedBox(
+        width: 640,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text([c.caseNo, if (c.supplierName != null) c.supplierName!].join('  '), textAlign: TextAlign.center,
+              style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 12),
+          PcFlowStepper(stages: pcCaseStages(c), now: next == null ? null : pcStageOfStep(next!), compact: true),
+          const SizedBox(height: 16),
+          if (next != null) ...[
+            Text(l.nextIs(pcStepLabel(l, next!)), textAlign: TextAlign.center,
+                style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: t.colorScheme.primary)),
+            const SizedBox(height: 4),
+            Text(pcNextHint(l, c), textAlign: TextAlign.center),
+          ] else ...[
+            Text(l.nextWorkDone, textAlign: TextAlign.center, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(stock > 0 ? l.hintDelivered : l.nextWorkNone, textAlign: TextAlign.center),
+          ],
+        ]),
+      ),
+      actionsOverflowButtonSpacing: 8,
+      actions: [
+        TextButton(key: const ValueKey('guide-later'), onPressed: () => Navigator.of(context).pop(), child: Text(l.later)),
+        if (doc != null && rights.edit)
+          OutlinedButton.icon(
+            key: const ValueKey('guide-doc'),
+            onPressed: () => Navigator.of(context).pop('doc'),
+            icon: const Icon(Icons.file_download_outlined, size: 18),
+            label: Text(pcSendDocLabel(l, doc)),
+          ),
+        if (next != null && _may(rights, next!)) ...[
+          OutlinedButton.icon(
+            key: const ValueKey('guide-skip'),
+            onPressed: () => Navigator.of(context).pop('skip'),
+            icon: const Icon(Icons.fast_forward, size: 18),
+            label: Text(l.skipShort),
+          ),
+          FilledButton.icon(
+            key: const ValueKey('guide-next'),
+            onPressed: () => Navigator.of(context).pop('next'),
+            icon: Icon(pcStepIcon(next!), size: 18),
+            label: Text(l.goRecord(pcStepLabel(l, next!))),
+          ),
+        ],
+        if (next == null && stock > 0 && rights.ship)
+          FilledButton.icon(
+            key: const ValueKey('guide-packing'),
+            onPressed: () => Navigator.of(context).pop('packing'),
+            icon: const Icon(Icons.pallet, size: 18),
+            label: Text(l.goPacking),
+          ),
+      ],
+    );
+  }
+}
 
 /// The case's "今やること": where it stands, what to do, the paper to send
 /// and the step to record — and below, every other step that can be
@@ -105,7 +304,15 @@ class PcCaseNextWork extends ConsumerWidget {
         if (k != next && _may(rights, k)) k,
     ];
     Future<void> open(PcStepKind k) async {
-      if (await pcOpenStep(context, c, k)) onChanged();
+      if (!await pcOpenStep(context, c, k)) return;
+      onChanged();
+      if (context.mounted) await pcGuideAfter(context, c.id, k, onChanged: onChanged);
+    }
+
+    Future<void> skip(PcStepKind k) async {
+      if (!await pcSkipStep(context, ProviderScope.containerOf(context), c, k)) return;
+      onChanged();
+      if (context.mounted) await pcGuideAfter(context, c.id, k, skipped: true, onChanged: onChanged);
     }
 
     return Card(
@@ -131,13 +338,20 @@ class PcCaseNextWork extends ConsumerWidget {
                 icon: const Icon(Icons.file_download_outlined),
                 label: Text(pcSendDocLabel(l, doc)),
               ),
-            if (next != null && _may(rights, next))
+            if (next != null && _may(rights, next)) ...[
               FilledButton.icon(
                 key: ValueKey('step-${next.name}'),
                 onPressed: () => open(next),
                 icon: Icon(pcStepIcon(next)),
                 label: Text(l.pcRecordStep(pcStepLabel(l, next))),
               ),
+              TextButton.icon(
+                key: ValueKey('skip-step-${next.name}'),
+                onPressed: () => skip(next),
+                icon: const Icon(Icons.fast_forward, size: 18),
+                label: Text(l.skipNoFile),
+              ),
+            ],
           ]),
           if (others.isNotEmpty) ...[
             const Divider(height: 24),
@@ -199,15 +413,28 @@ class PcOrderNextWork extends ConsumerWidget {
                 },
                 child: Text(pcSendDocLabel(l, d)),
               ),
-            if (pcNextStep(c) case final k? when _may(rights, k))
+            if (pcNextStep(c) case final k? when _may(rights, k)) ...[
+              TextButton.icon(
+                key: ValueKey('next-skip-${c.id}'),
+                onPressed: () async {
+                  if (!await pcSkipStep(context, ProviderScope.containerOf(context), c, k)) return;
+                  onChanged();
+                  if (context.mounted) await pcGuideAfter(context, c.id, k, skipped: true, onChanged: onChanged);
+                },
+                icon: const Icon(Icons.fast_forward, size: 18),
+                label: Text(l.skipShort),
+              ),
               FilledButton.icon(
                 key: ValueKey('next-step-${c.id}'),
                 onPressed: () async {
-                  if (await pcOpenStep(context, c, k)) onChanged();
+                  if (!await pcOpenStep(context, c, k)) return;
+                  onChanged();
+                  if (context.mounted) await pcGuideAfter(context, c.id, k, onChanged: onChanged);
                 },
                 icon: Icon(pcStepIcon(k), size: 18),
                 label: Text(l.pcRecordStep(pcStepLabel(l, k))),
               ),
+            ],
           ],
         ),
       if (stock > 0)
