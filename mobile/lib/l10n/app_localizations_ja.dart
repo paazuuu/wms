@@ -2194,4 +2194,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ivaAiButton => 'AIでインボイス案';
+
+  @override
+  String get knSrcInvoice => 'インボイス（採用）';
+
+  @override
+  String ivaKnowledgeSaved(int n) {
+    return '商品ナレッジに$n品の英語品名・HSコード・原産国を反映しました';
+  }
 }

@@ -240,6 +240,7 @@ String pcJanSourceLabel(AppLocalizations l, String? source) => switch (source) {
       'knowledge' => l.knSrcKnowledge,
       'manual' => l.knSrcManual,
       'order' => l.knSrcOrder,
+      'invoice' => l.knSrcInvoice,
       _ => '',
     };
 

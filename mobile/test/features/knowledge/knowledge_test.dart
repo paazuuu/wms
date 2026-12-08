@@ -112,6 +112,27 @@ void main() {
     expect((kn.saved.single.id, kn.saved.single.jan, kn.saved.single.weightG), (2, '4909999000021', 30.0));
   });
 
+  testWidgets('what an invoice taken taught (English name, HS code, origin) shows, and a person can set it', (tester) async {
+    final kn = _FakeKnowledge(const KnowledgePage(rows: [
+      KnowledgeEntry(id: 3, code: 'TN-888Y', jan: '4909999000021', nameEn: 'Notebook', hsCode: '4820.10', origin: 'JAPAN', source: 'order',
+          sources: {'name_en': 'invoice', 'hs': 'invoice', 'origin': 'invoice'}),
+    ], total: 1));
+    await pumpPc(tester, const KnowledgeScreen(), FakeProcurementRepository(), overrides: [
+      knowledgeRepositoryProvider.overrideWithValue(kn),
+    ]);
+    expect(find.text('Notebook'), findsOneWidget);
+    expect(find.text('4820.10'), findsOneWidget);
+    expect(find.text('JAPAN'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Tooltip && w.message == 'インボイス（採用）'), findsNWidgets(3));
+
+    await tester.tap(find.text('TN-888Y'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('kn-edit-hs')), '4820.20');
+    await tester.tap(find.byKey(const ValueKey('kn-edit-save')));
+    await tester.pumpAndSettle();
+    expect((kn.saved.single.hsCode, kn.saved.single.origin, kn.saved.single.toJson()['hs_code']), ('4820.20', 'JAPAN', '4820.20'));
+  });
+
   testWidgets('a catalog or a site is taught by its URL', (tester) async {
     final kn = _FakeKnowledge(const KnowledgePage());
     await pumpPc(tester, const KnowledgeScreen(), FakeProcurementRepository(), overrides: [

@@ -2249,4 +2249,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ivaAiButton => 'Invoice by AI';
+
+  @override
+  String get knSrcInvoice => 'Invoice (adopted)';
+
+  @override
+  String ivaKnowledgeSaved(int n) {
+    return 'English names, HS codes and origins of $n products saved to the product knowledge';
+  }
 }

@@ -305,6 +305,14 @@ void main() {
     expect(find.byKey(const ValueKey('iva-adopt')), findsNothing);
   });
 
+  testWidgets('an invoice taken says how many products went into the product knowledge', (tester) async {
+    final iv = _FakeInvoice()..current = IvProposal.fromJson(const {'id': 8, 'title': 'SHP-001', 'status': 'adopted', 'knowledge_count': 2});
+    await pumpPc(tester, const IvProposalScreen(id: 8), FakeProcurementRepository(),
+        overrides: [invoiceAiRepositoryProvider.overrideWithValue(iv)]);
+    expect(find.text('商品ナレッジに2品の英語品名・HSコード・原産国を反映しました'), findsOneWidget);
+    expect(find.byKey(const ValueKey('iva-adopt')), findsNothing);
+  });
+
   testWidgets('an example is kept from a packing list and its invoice', (tester) async {
     final iv = _FakeInvoice()
       ..invoiceRead = (header: const IvHeader({'currency': 'USD'}), lines: const [IvLine(code: 'TN-100B', descriptionEn: 'Pen', qty: 6)]);

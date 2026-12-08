@@ -241,6 +241,7 @@ class IvProposal extends Equatable {
     this.diff,
     this.review,
     this.newRulesVersion,
+    this.knowledgeCount,
     this.at,
     this.lineCount = 0,
     this.listTotal,
@@ -268,6 +269,9 @@ class IvProposal extends Equatable {
   final IvDiff? diff;
   final PkReview? review;
   final int? newRulesVersion;
+
+  /// How many products went into the product knowledge when it was taken.
+  final int? knowledgeCount;
   final DateTime? at;
 
   /// For the list.
@@ -304,6 +308,7 @@ class IvProposal extends Equatable {
       diff: j['diff'] is Map ? IvDiff.fromJson(_map(j['diff'])) : null,
       review: j['review'] is Map ? PkReview.fromJson(_map(j['review'])) : null,
       newRulesVersion: _i(j['new_rules_version']),
+      knowledgeCount: _i(j['knowledge_count']),
       at: _at(j['created_at']),
       lineCount: _i(j['line_count']) ?? _list(p['lines']).length,
       listTotal: _d(j['total']),
@@ -314,7 +319,7 @@ class IvProposal extends Equatable {
 
   @override
   List<Object?> get props => [id, title, status, shipmentId, shipNo, packingFileName, inputLines, constraints, header, lines, warnings,
-        rationale, rulesVersion, exampleIds, takenHeader, takenLines, finalFileName, diff, review, newRulesVersion, at, lineCount, listTotal,
+        rationale, rulesVersion, exampleIds, takenHeader, takenLines, finalFileName, diff, review, newRulesVersion, knowledgeCount, at, lineCount, listTotal,
         listCurrency, changed];
 }
 

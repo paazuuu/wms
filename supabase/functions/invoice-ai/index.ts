@@ -105,7 +105,8 @@ Deno.serve(async (req) => {
     if (body.mode === "propose") {
       const input = lines(body.lines).filter((l) => (l.qty ?? 0) > 0);
       if (!input.length) return json({ message: "lines are required" }, 400);
-      // What the knowledge knows of each product: its name, weight, JAN.
+      // What the knowledge knows of each product: its name, weight, JAN, and
+      // (from invoices taken, or a person) its English name, HS code, origin.
       const facts = await rpc("knowledge_lookup", {
         p: input.filter((l) => l.product_code || l.jan_code)
           .map((l) => ({ key: l.line_no, code: l.product_code ?? l.jan_code, maker: l.maker, jan: l.jan_code })),
@@ -116,6 +117,9 @@ Deno.serve(async (req) => {
         l.weight_g ??= f.weight_g == null ? null : Number(f.weight_g);
         l.name ??= (f.name as string) ?? null;
         l.jan_code ??= (f.jan as string) ?? null;
+        l.name_en ??= (f.name_en as string) ?? null;
+        l.hs_code ??= (f.hs_code as string) ?? null;
+        l.origin ??= (f.origin as string) ?? null;
       }
       const codes = input.map((l) => l.product_code).filter(Boolean);
       const history = (await rpc("invoice_code_history", { p: { codes } }) ?? []) as IHistory[];

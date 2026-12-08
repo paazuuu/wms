@@ -1397,5 +1397,14 @@
   "ivaHConsignee": "荷受人",
   "ivaHMarks": "荷印",
   "ivaHRemarks": "備考",
-  "ivaAiButton": "AIでインボイス案"
+  "ivaAiButton": "AIでインボイス案",
+  "knSrcInvoice": "インボイス（採用）",
+  "ivaKnowledgeSaved": "商品ナレッジに{n}品の英語品名・HSコード・原産国を反映しました",
+  "@ivaKnowledgeSaved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

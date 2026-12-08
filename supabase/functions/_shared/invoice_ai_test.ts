@@ -41,6 +41,16 @@ Deno.test("a proposal checked: one line per line shipped, quantities kept, amoun
   assertEquals(p.warnings[0], "原産国を推測しました");
 });
 
+Deno.test("what the knowledge has (from invoices taken) fills what the AI left out, and is shown to it", () => {
+  const input = [{ line_no: 1, product_code: "TN-888Y", jan_code: null, name: "テストノート", qty: 2, unit_price: 80,
+    name_en: "Notebook", hs_code: "4820.10", origin: "japan", weight_g: 250 }];
+  const p = tidyInvoiceProposal({ lines: [{ line_no: 1, unit: "pcs" }] }, input);
+  assertEquals([p.lines[0].description_en, p.lines[0].hs_code, p.lines[0].origin], ["Notebook", "4820.10", "JAPAN"]);
+  const t = invoiceProposePrompt({ lines: input, given: {}, examples: [], history: [], rulesMd: "# x" });
+  assertEquals(t.includes("HS(ナレッジ) 4820.10"), true);
+  assertEquals(t.includes("原産(ナレッジ) japan"), true);
+});
+
 Deno.test("the differences: fields changed per product, the terms, products added and left out; empty in the file is no change", () => {
   const proposed = {
     header: { currency: "JPY", incoterms: "FOB" },

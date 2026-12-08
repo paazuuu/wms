@@ -505,6 +505,15 @@ class IvProposalScreen extends ConsumerWidget {
           ]),
           if (p.status == 'proposed')
             Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.ivaDecideHint, style: t.textTheme.bodySmall)),
+          if ((p.knowledgeCount ?? 0) > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(children: [
+                Icon(Icons.lightbulb_outline, size: 18, color: t.colorScheme.primary),
+                const SizedBox(width: 6),
+                Expanded(child: Text(l.ivaKnowledgeSaved(p.knowledgeCount!), key: const ValueKey('iva-knowledge-saved'))),
+              ]),
+            ),
           if (p.diff != null) ...[const SizedBox(height: 16), _DiffCard(p)],
           if (p.warnings.isNotEmpty) ...[
             const SizedBox(height: 16),

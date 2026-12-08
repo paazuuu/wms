@@ -265,6 +265,9 @@ class _Table extends StatelessWidget {
           DataColumn(label: Text(l.pcColName)),
           DataColumn(label: Text(l.knWeightG), numeric: true),
           DataColumn(label: Text(l.knSizeMm)),
+          DataColumn(label: Text(l.pcColNameEn)),
+          DataColumn(label: Text(l.ivaHs)),
+          DataColumn(label: Text(l.ivaOrigin)),
           DataColumn(label: Text(l.knSource)),
           DataColumn(label: Text(l.knUpdated)),
         ],
@@ -286,6 +289,10 @@ class _Table extends StatelessWidget {
                 DataCell(ConstrainedBox(constraints: const BoxConstraints(maxWidth: 260), child: cell(e.name, tip: from(e, 'name')))),
                 DataCell(cell(e.weightG == null ? null : knNum(e.weightG!), tip: from(e, 'weight'))),
                 DataCell(cell(e.size, tip: from(e, 'size'))),
+                DataCell(ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 200), child: cell(e.nameEn, tip: from(e, 'name_en')))),
+                DataCell(cell(e.hsCode, tip: from(e, 'hs'))),
+                DataCell(cell(e.origin, tip: from(e, 'origin'))),
                 DataCell(Text([
                   pcJanSourceLabel(l, e.verified ? 'manual' : e.source),
                   if (e.catalog != null) e.catalog!,
@@ -384,6 +391,8 @@ class _EditDialogState extends ConsumerState<_EditDialog> {
   late final _jan = TextEditingController(text: e?.jan ?? '');
   late final _name = TextEditingController(text: e?.name ?? '');
   late final _nameEn = TextEditingController(text: e?.nameEn ?? '');
+  late final _hs = TextEditingController(text: e?.hsCode ?? '');
+  late final _origin = TextEditingController(text: e?.origin ?? '');
   late final _weight = TextEditingController(text: e?.weightG == null ? '' : knNum(e!.weightG!));
   late final _w = TextEditingController(text: e?.widthMm == null ? '' : knNum(e!.widthMm!));
   late final _d = TextEditingController(text: e?.depthMm == null ? '' : knNum(e!.depthMm!));
@@ -393,7 +402,7 @@ class _EditDialogState extends ConsumerState<_EditDialog> {
 
   @override
   void dispose() {
-    for (final c in [_code, _maker, _jan, _name, _nameEn, _weight, _w, _d, _h, _url, _note]) {
+    for (final c in [_code, _maker, _jan, _name, _nameEn, _hs, _origin, _weight, _w, _d, _h, _url, _note]) {
       c.dispose();
     }
     super.dispose();
@@ -427,6 +436,8 @@ class _EditDialogState extends ConsumerState<_EditDialog> {
             f(_weight, l.knWeightG, width: 140, number: true, key: const ValueKey('kn-edit-weight')),
             f(_name, l.pcColName, width: 448),
             f(_nameEn, l.pcColNameEn, width: 448),
+            f(_hs, l.ivaHs, key: const ValueKey('kn-edit-hs')),
+            f(_origin, l.ivaOrigin, key: const ValueKey('kn-edit-origin')),
             f(_w, l.knWidth, width: 140, number: true),
             f(_d, l.knDepth, width: 140, number: true),
             f(_h, l.knHeight, width: 140, number: true),
@@ -458,6 +469,8 @@ class _EditDialogState extends ConsumerState<_EditDialog> {
                   jan: _t(_jan),
                   name: _t(_name),
                   nameEn: _t(_nameEn),
+                  hsCode: _t(_hs),
+                  origin: _t(_origin),
                   weightG: _n(_weight),
                   widthMm: _n(_w),
                   depthMm: _n(_d),

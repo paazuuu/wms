@@ -2177,4 +2177,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ivaAiButton => 'AI发票方案';
+
+  @override
+  String get knSrcInvoice => '发票（已采用）';
+
+  @override
+  String ivaKnowledgeSaved(int n) {
+    return '已将$n种商品的英文品名·HS编码·原产国写入商品知识库';
+  }
 }

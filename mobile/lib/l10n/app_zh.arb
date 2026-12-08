@@ -662,5 +662,7 @@
   "ivaHConsignee": "收货人",
   "ivaHMarks": "唛头",
   "ivaHRemarks": "备注",
-  "ivaAiButton": "AI发票方案"
+  "ivaAiButton": "AI发票方案",
+  "knSrcInvoice": "发票（已采用）",
+  "ivaKnowledgeSaved": "已将{n}种商品的英文品名·HS编码·原产国写入商品知识库"
 }

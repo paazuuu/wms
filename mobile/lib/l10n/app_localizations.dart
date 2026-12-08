@@ -4059,6 +4059,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'AIでインボイス案'**
   String get ivaAiButton;
+
+  /// No description provided for @knSrcInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス（採用）'**
+  String get knSrcInvoice;
+
+  /// No description provided for @ivaKnowledgeSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品ナレッジに{n}品の英語品名・HSコード・原産国を反映しました'**
+  String ivaKnowledgeSaved(int n);
 }
 
 class _AppLocalizationsDelegate

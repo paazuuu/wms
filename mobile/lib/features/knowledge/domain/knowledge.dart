@@ -16,6 +16,8 @@ class KnowledgeEntry extends Equatable {
     this.jan,
     this.name,
     this.nameEn,
+    this.hsCode,
+    this.origin,
     this.weightG,
     this.widthMm,
     this.depthMm,
@@ -38,6 +40,10 @@ class KnowledgeEntry extends Equatable {
   final String? jan;
   final String? name;
   final String? nameEn;
+
+  /// From invoices taken (0250), or a person.
+  final String? hsCode;
+  final String? origin;
   final double? weightG;
   final double? widthMm;
   final double? depthMm;
@@ -47,7 +53,8 @@ class KnowledgeEntry extends Equatable {
   /// Where it was first found: manual, library, catalog, web, order.
   final String? source;
 
-  /// Where each was found: jan / name / weight / size.
+  /// Where each was found: jan / name / weight / size / name_en / hs /
+  /// origin.
   final Map<String, String> sources;
   final String? sourceUrl;
   final String? catalog;
@@ -69,6 +76,8 @@ class KnowledgeEntry extends Equatable {
         jan: _s(j['jan']),
         name: _s(j['name']),
         nameEn: _s(j['name_en']),
+        hsCode: _s(j['hs_code']),
+        origin: _s(j['origin']),
         weightG: _d(j['weight_g']),
         widthMm: _d(j['width_mm']),
         depthMm: _d(j['depth_mm']),
@@ -92,6 +101,8 @@ class KnowledgeEntry extends Equatable {
         'jan': jan,
         'name': name,
         'name_en': nameEn,
+        'hs_code': hsCode,
+        'origin': origin,
         'weight_g': weightG,
         'width_mm': widthMm,
         'depth_mm': depthMm,
@@ -102,7 +113,7 @@ class KnowledgeEntry extends Equatable {
       };
 
   @override
-  List<Object?> get props => [id, code, maker, jan, name, nameEn, weightG, widthMm, depthMm, heightMm, sizeText, source, sources,
+  List<Object?> get props => [id, code, maker, jan, name, nameEn, hsCode, origin, weightG, widthMm, depthMm, heightMm, sizeText, source, sources,
         sourceUrl, catalog, page, verified, note, at, by];
 }
 
