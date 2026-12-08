@@ -125,18 +125,25 @@ Uint8List buildComparisonXlsx(AppLocalizations l, PcCase c) {
 /// 識別コード, 案件), each pallet closed with its total, and the whole.
 Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s) {
   final rows = <List<Object?>>[];
+  final flagged = <(int, int)>{};
   final pallets = {for (final p in s.pallets) p.no: p};
   final nos = {...pallets.keys, ...s.lines.map((e) => e.pallet)}.toList()..sort();
+  double kg(double v) => (v * 100).roundToDouble() / 100;
   for (final no in nos) {
     final on = s.lines.where((e) => e.pallet == no).toList();
     final p = pallets[no];
     for (final (i, x) in on.indexed) {
+      // A line whose weight is not known: yellow, to be seen to.
+      if (x.unitWeightG == null) flagged.add((rows.length, 11));
       rows.add([
         i == 0 ? no : '', x.label, x.nameEn ?? '', x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.qty, x.classCode ?? '',
         x.caseNo, i == 0 ? (p?.size ?? '') : '', i == 0 ? (p?.weightKg ?? '') : '',
+        x.unitWeightG ?? '', x.weightKg == null ? '' : kg(x.weightKg!),
       ]);
     }
-    rows.add(['', l.pcPalletTotal(no), '', '', '', '', on.fold<int>(0, (a, x) => a + x.qty), '', '', '', '']);
+    rows.add([
+      '', l.pcPalletTotal(no), '', '', '', '', on.fold<int>(0, (a, x) => a + x.qty), '', '', '', '', '', kg(s.palletGoodsKg(no)),
+    ]);
   }
   return buildXlsx(
     sheetName: l.pcPackingList,
@@ -148,17 +155,21 @@ Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s) {
       [l.pcWarehouse, s.warehouseName ?? ''],
       [l.pcClassCode, s.classCode ?? ''],
       [l.pcPalletCount, nos.length],
+      [l.pkGoodsKg, kg(s.goodsKg)],
+      [l.pkPalletsKg, kg(s.palletsKg)],
+      if (s.unweighed > 0) [l.pkUnweighed, s.unweighed],
       [],
     ],
     headers: [
       l.pcColPallet, l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode,
-      l.pcCaseNo, l.pcColPalletSize, l.pcColWeight,
+      l.pcCaseNo, l.pcColPalletSize, l.pcColWeight, l.pkUnitG, l.pkLineKg,
     ],
     rows: rows,
+    flagged: flagged,
     bottom: [
-      ['', l.pcTotal, '', '', '', '', s.lines.fold<int>(0, (a, x) => a + x.qty), '', '', '', ''],
+      ['', l.pcTotal, '', '', '', '', s.lines.fold<int>(0, (a, x) => a + x.qty), '', '', '', kg(s.palletsKg), '', kg(s.goodsKg)],
     ],
-    widths: const [8, 34, 24, 14, 16, 16, 10, 12, 12, 12, 10],
+    widths: const [8, 34, 24, 14, 16, 16, 10, 12, 12, 12, 12, 12, 12],
     landscape: true,
   );
 }

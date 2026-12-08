@@ -43,11 +43,18 @@ class PcLine extends Equatable {
     this.janFound,
     this.janFoundSource,
     this.janFoundUrl,
+    this.unitWeightG,
+    this.weightSource,
   });
 
   final int? id;
   final int lineNo;
   final String? janCode;
+
+  /// One piece's weight (0247): from the knowledge, our products or the
+  /// catalogs, and which.
+  final double? unitWeightG;
+  final String? weightSource;
 
   /// The JAN its 品番 has (our products, supplier codes, catalogs, the web),
   /// set beside the JAN the file gave (0238).
@@ -124,6 +131,8 @@ class PcLine extends Equatable {
         janFound: _s(j['jan_found']),
         janFoundSource: _s(j['jan_found_source']),
         janFoundUrl: _s(j['jan_found_url']),
+        unitWeightG: _d((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['g']),
+        weightSource: _s((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['source']),
       );
 
   /// As a step sends it: what identifies it, and the count of [kind].
@@ -177,7 +186,7 @@ class PcLine extends Equatable {
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
-        janFoundUrl];
+        janFoundUrl, unitWeightG, weightSource];
 }
 
 /// One step on a case's timeline.
@@ -475,7 +484,15 @@ class PcPallet extends Equatable {
 /// What goes on one pallet from one line.
 class PcPackLine extends Equatable {
   const PcPackLine({required this.lineId, required this.pallet, required this.qty, this.caseNo = '', this.label = '',
-      this.janCode, this.productCode, this.maker, this.classCode, this.nameEn, this.unitPrice, this.orderNo});
+      this.janCode, this.productCode, this.maker, this.classCode, this.nameEn, this.unitPrice, this.orderNo, this.unitWeightG,
+      this.weightSource});
+
+  /// One piece's weight in grams (0247), and where it was found.
+  final double? unitWeightG;
+  final String? weightSource;
+
+  /// The line's weight on this pallet, in kilograms (null: not known).
+  double? get weightKg => unitWeightG == null ? null : unitWeightG! * qty / 1000;
 
   final String? orderNo;
 
@@ -504,17 +521,20 @@ class PcPackLine extends Equatable {
         nameEn: _s(j['name_en']),
         unitPrice: _d(j['unit_price']),
         orderNo: _s(j['order_no']),
+        unitWeightG: _d((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['g']),
+        weightSource: _s((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['source']),
       );
 
   Map<String, dynamic> toJson() => {'line_id': lineId, 'pallet_no': pallet, 'qty': qty};
 
-  PcPackLine copyWith({int? pallet, int? qty}) => PcPackLine(
+  PcPackLine copyWith({int? pallet, int? qty, String? nameEn, double? unitWeightG, String? weightSource}) => PcPackLine(
       lineId: lineId, pallet: pallet ?? this.pallet, qty: qty ?? this.qty, caseNo: caseNo, label: label,
-      janCode: janCode, productCode: productCode, maker: maker, classCode: classCode, nameEn: nameEn, unitPrice: unitPrice,
-      orderNo: orderNo);
+      janCode: janCode, productCode: productCode, maker: maker, classCode: classCode, nameEn: nameEn ?? this.nameEn,
+      unitPrice: unitPrice, orderNo: orderNo, unitWeightG: unitWeightG ?? this.unitWeightG, weightSource: weightSource ?? this.weightSource);
 
   @override
-  List<Object?> get props => [lineId, pallet, qty, caseNo, label, janCode, productCode, maker, classCode, nameEn, unitPrice, orderNo];
+  List<Object?> get props =>
+      [lineId, pallet, qty, caseNo, label, janCode, productCode, maker, classCode, nameEn, unitPrice, orderNo, unitWeightG, weightSource];
 }
 
 /// A packing list: planned, then shipped.
@@ -559,6 +579,23 @@ class PcShipment extends Equatable {
   final String? note;
   final List<PcPallet> pallets;
   final List<PcPackLine> lines;
+
+  /// The goods' weight on pallet [no] in kilograms, from the weights known
+  /// (lines without one count as nothing: see [unweighed]).
+  double palletGoodsKg(int no) => lines.where((e) => e.pallet == no).fold(0.0, (a, e) => a + (e.weightKg ?? 0));
+
+  /// The goods' weight of the whole shipment in kilograms.
+  double get goodsKg => lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0));
+
+  /// The lines whose weight is not known.
+  int get unweighed => lines.where((e) => e.unitWeightG == null).length;
+
+  /// The pallets' weights as entered (or, where none is, their goods'), in
+  /// kilograms.
+  double get palletsKg {
+    final nos = {...pallets.map((p) => p.no), ...lines.map((e) => e.pallet)};
+    return nos.fold(0.0, (a, no) => a + (pallets.where((p) => p.no == no).firstOrNull?.weightKg ?? palletGoodsKg(no)));
+  }
   final int totalQty;
 
   bool get planned => status == 'planned';

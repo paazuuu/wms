@@ -532,5 +532,16 @@
   "knSrcKnowledge": "Knowledge",
   "knSrcManual": "By hand (checked)",
   "knSrcOrder": "Order file",
-  "knRetry": "Retry"
+  "knRetry": "Retry",
+  "pkGoodsKg": "Goods weight, total",
+  "pkPalletsKg": "Pallets weight, total",
+  "pkUnweighed": "Lines with no weight",
+  "pkUnweighedN": "{n} lines without weight",
+  "pkUnitG": "Unit weight (g)",
+  "pkLineKg": "Weight (kg)",
+  "pkGoods": "Goods",
+  "pkGoodsCalc": "Goods {kg} kg (worked out)",
+  "pkNoWeight": "Weight unknown",
+  "pkFindWeights": "Look up weights",
+  "pkWeightsFound": "Weights found: {found} of {asked} lines"
 }

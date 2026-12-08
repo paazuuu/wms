@@ -76,4 +76,38 @@ void main() {
     expect(repo.askedEnglish, ['M 商品A']);
     expect(repo.namesEn, {11: 'EN M 商品A'});
   });
+
+  testWidgets('the weights: carried from the stock, totalled, and the unknown looked up', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: const [
+      PcStockLine(
+        line: PcLine(id: 11, lineNo: 1, productCode: 'TN-1', name: '商品A', delivered: 10, unitWeightG: 250, weightSource: 'catalog'),
+        caseNo: 'PC-000001',
+        free: 10,
+        warehouseId: 1,
+      ),
+      PcStockLine(
+        line: PcLine(id: 12, lineNo: 2, productCode: 'TN-2', name: '商品B', delivered: 4),
+        caseNo: 'PC-000001',
+        free: 4,
+        warehouseId: 1,
+      ),
+    ])
+      ..found = {'TN-2': const PcFoundJan(jan: '4909999000021', weightG: 500, sources: {'weight': 'web'})};
+    await pumpPc(tester, const ShipmentScreen(), repo, size: const Size(1500, 1600));
+    await tester.enterText(find.byKey(const ValueKey('stock-qty-11')), '10');
+    await tester.tap(find.byKey(const ValueKey('stock-add-11')));
+    await tester.enterText(find.byKey(const ValueKey('stock-qty-12')), '4');
+    await tester.tap(find.byKey(const ValueKey('stock-add-12')));
+    await tester.pump();
+    final w = find.byKey(const ValueKey('ship-weights'));
+    expect(find.descendant(of: w, matching: find.text('商品重量 合計: 2.50 kg')), findsOneWidget);
+    expect(find.descendant(of: w, matching: find.text('重量不明 1行')), findsOneWidget);
+    expect(find.textContaining('250g × 10 = 2.50 kg'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('ship-find-weights')));
+    await tester.pumpAndSettle();
+    expect(repo.findRounds.single, ['TN-2']);
+    expect(find.descendant(of: w, matching: find.text('商品重量 合計: 4.50 kg')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ship-find-weights')), findsNothing);
+    expect(find.text('重量が分かりました: 1 / 1行'), findsOneWidget);
+  });
 }

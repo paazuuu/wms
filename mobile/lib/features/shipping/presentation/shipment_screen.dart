@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/api_result.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
@@ -144,6 +145,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           nameEn: s.line.nameEn,
           unitPrice: s.line.unitPrice,
           orderNo: s.orderNo,
+          unitWeightG: s.line.unitWeightG,
+          weightSource: s.line.weightSource,
         ));
       }
       _warehouseId ??= s.warehouseId;
@@ -228,6 +231,40 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     }
   }
 
+  /// The weights not known looked up (the knowledge, the catalogs, the
+  /// web) and set on the lines; the knowledge keeps them for next time.
+  Future<void> _findWeights() async {
+    final l = AppLocalizations.of(context);
+    final want = <int, PcPackLine>{
+      for (final e in _lines)
+        if (e.unitWeightG == null && ((e.productCode ?? '').isNotEmpty || (e.janCode ?? '').isNotEmpty)) e.lineId: e,
+    };
+    if (want.isEmpty) return pcToast(context, l.pkWeightsFound(0, 0));
+    setState(() => _busy = true);
+    final repo = ref.read(procurementRepositoryProvider);
+    final found = <int, PcFoundJan>{};
+    var todo = want.keys.toList();
+    for (var round = 0; round < 20 && todo.isNotEmpty; round++) {
+      final r = await repo.findJans([for (final id in todo) (id, want[id]!.productCode ?? want[id]!.janCode!, want[id]!.maker, null)]);
+      if (r is! ApiSuccess) break;
+      final (got, pending) = (r as ApiSuccess<(Map<int, PcFoundJan>, List<int>)>).data;
+      found.addAll({for (final e in got.entries) if (!pending.contains(e.key)) e.key: e.value});
+      if (pending.length >= todo.length) break;
+      todo = pending;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _lines = [
+        for (final e in _lines)
+          found[e.lineId]?.weightG != null && e.unitWeightG == null
+              ? e.copyWith(unitWeightG: found[e.lineId]!.weightG, weightSource: found[e.lineId]!.sources['weight'])
+              : e,
+      ];
+    });
+    pcToast(context, l.pkWeightsFound(found.values.where((f) => f.weightG != null).length, want.length));
+  }
+
   /// English general names for the lines without one (the AI), kept on
   /// the lines (and so on every packing list and invoice after).
   Future<void> _fillEnglish() async {
@@ -248,10 +285,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         n = set.length;
         _lines = [
           for (final e in _lines)
-            set.containsKey(e.lineId)
-                ? PcPackLine(lineId: e.lineId, pallet: e.pallet, qty: e.qty, caseNo: e.caseNo, label: e.label, janCode: e.janCode,
-                    productCode: e.productCode, maker: e.maker, classCode: e.classCode, nameEn: set[e.lineId], unitPrice: e.unitPrice)
-                : e,
+            set.containsKey(e.lineId) ? e.copyWith(nameEn: set[e.lineId]) : e,
         ];
       }
     }
@@ -339,6 +373,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         _ShipSteps(
           lines: _lines,
+          current: _current(),
+          onFindWeights: _findWeights,
           shipment: _loaded,
           busy: _busy,
           canEdit: rights.edit,
@@ -693,7 +729,10 @@ class _PalletCard extends StatelessWidget {
                   child: TextFormField(
                     initialValue: pallet.weightKg?.toString() ?? '',
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(isDense: true, labelText: l.pcColWeight),
+                    decoration: InputDecoration(
+                        isDense: true,
+                        labelText: l.pcColWeight,
+                        helperText: l.pkGoodsCalc(_kg(lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0))))),
                     onChanged: (v) => onPallet(PcPallet(no: pallet.no, size: pallet.size,
                         weightKg: double.tryParse(v.trim()), note: pallet.note)),
                   ),
@@ -703,6 +742,7 @@ class _PalletCard extends StatelessWidget {
               ] else ...[
                 if (pallet.size != null) Text(pallet.size!),
                 if (pallet.weightKg != null) Text('${pallet.weightKg} kg'),
+                Text(l.pkGoodsCalc(_kg(lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0))))),
               ],
             ]),
           ),
@@ -716,8 +756,13 @@ class _PalletCard extends StatelessWidget {
           ListTile(
             dense: true,
             title: Text(e.label),
-            subtitle: Text([e.caseNo, if (e.classCode != null) e.classCode!, if (e.productCode != null) e.productCode!, if (e.janCode != null) e.janCode!]
-                .join(' · ')),
+            subtitle: Text([
+              e.caseNo,
+              if (e.classCode != null) e.classCode!,
+              if (e.productCode != null) e.productCode!,
+              if (e.janCode != null) e.janCode!,
+              e.unitWeightG == null ? l.pkNoWeight : '${_g(e.unitWeightG!)}g × ${e.qty} = ${_kg(e.weightKg!)} kg',
+            ].join(' · ')),
             trailing: editable
                 ? Row(mainAxisSize: MainAxisSize.min, children: [
                     if (pallets.length > 1)
@@ -758,6 +803,8 @@ class _PalletCard extends StatelessWidget {
 class _ShipSteps extends StatelessWidget {
   const _ShipSteps({
     required this.lines,
+    required this.current,
+    required this.onFindWeights,
     required this.shipment,
     required this.busy,
     required this.canEdit,
@@ -768,6 +815,10 @@ class _ShipSteps extends StatelessWidget {
   });
 
   final List<PcPackLine> lines;
+
+  /// The packing list as it stands now (for its weights).
+  final PcShipment current;
+  final VoidCallback onFindWeights;
   final PcShipment? shipment;
   final bool busy;
   final bool canEdit;
@@ -823,6 +874,10 @@ class _ShipSteps extends StatelessWidget {
               label: Text(l.pcExportShipmentInvoice),
             ),
           ]),
+          if (lines.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _Weights(current: current, busy: busy, onFind: onFindWeights),
+          ],
           if (shipment == null && lines.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(l.shipSaveFirst, style: Theme.of(context).textTheme.bodySmall),
@@ -830,5 +885,43 @@ class _ShipSteps extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+String _g(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+String _kg(double v) => v.toStringAsFixed(v >= 100 ? 1 : 2);
+
+/// The weights of the packing list: the goods' (from the weights known), the
+/// pallets' (as entered, else their goods'), and the lines whose weight is
+/// not known — with the way to look them up.
+class _Weights extends StatelessWidget {
+  const _Weights({required this.current, required this.busy, required this.onFind});
+
+  final PcShipment current;
+  final bool busy;
+  final VoidCallback onFind;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final missing = current.unweighed;
+    return Wrap(key: const ValueKey('ship-weights'), spacing: 16, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.scale_outlined, size: 20),
+        const SizedBox(width: 6),
+        Text('${l.pkGoodsKg}: ${_kg(current.goodsKg)} kg', style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+      ]),
+      Text('${l.pkPalletsKg}: ${_kg(current.palletsKg)} kg'),
+      if (missing > 0) ...[
+        Text(l.pkUnweighedN(missing), style: TextStyle(color: t.colorScheme.error)),
+        OutlinedButton.icon(
+          key: const ValueKey('ship-find-weights'),
+          onPressed: busy ? null : onFind,
+          icon: const Icon(Icons.travel_explore, size: 18),
+          label: Text(l.pkFindWeights),
+        ),
+      ],
+    ]);
   }
 }

@@ -1760,4 +1760,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get knRetry => 'もう一度';
+
+  @override
+  String get pkGoodsKg => '商品重量 合計';
+
+  @override
+  String get pkPalletsKg => 'パレット重量 合計';
+
+  @override
+  String get pkUnweighed => '重量不明の行';
+
+  @override
+  String pkUnweighedN(int n) {
+    return '重量不明 $n行';
+  }
+
+  @override
+  String get pkUnitG => '単位重量(g)';
+
+  @override
+  String get pkLineKg => '重量(kg)';
+
+  @override
+  String get pkGoods => '商品';
+
+  @override
+  String pkGoodsCalc(String kg) {
+    return '商品 $kg kg（計算）';
+  }
+
+  @override
+  String get pkNoWeight => '重量不明';
+
+  @override
+  String get pkFindWeights => '重量を調べる';
+
+  @override
+  String pkWeightsFound(int found, int asked) {
+    return '重量が分かりました: $found / $asked行';
+  }
 }

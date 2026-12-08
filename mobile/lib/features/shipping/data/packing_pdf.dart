@@ -22,7 +22,10 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
             textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
             style: pw.TextStyle(fontSize: 9, fontWeight: bold ? pw.FontWeight.bold : null)),
       );
-  final head = [l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode, l.pcCaseNo];
+  final head = [
+    l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode, l.pcCaseNo, l.pkLineKg,
+  ];
+  String kg(double v) => v.toStringAsFixed(v >= 100 ? 1 : 2);
   doc.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4.landscape,
     margin: const pw.EdgeInsets.all(24),
@@ -37,6 +40,9 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
         if (s.classCode != null) '${l.pcClassCode}: ${s.classCode}',
         '${l.pcPalletCount}: ${nos.length}',
         '${l.pcTotal}: ${fmtQty(s.lines.fold<int>(0, (a, x) => a + x.qty))}',
+        '${l.pkGoodsKg}: ${kg(s.goodsKg)} kg',
+        '${l.pkPalletsKg}: ${kg(s.palletsKg)} kg',
+        if (s.unweighed > 0) '${l.pkUnweighed}: ${s.unweighed}',
       ].join('   '), style: const pw.TextStyle(fontSize: 9)),
       pw.SizedBox(height: 8),
     ]),
@@ -54,6 +60,7 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
               l.pcPalletNo(no),
               if (pallets[no]?.size != null) pallets[no]!.size!,
               if (pallets[no]?.weightKg != null) '${pallets[no]!.weightKg} kg',
+              '${l.pkGoods} ${kg(s.palletGoodsKg(no))} kg',
               if (pallets[no]?.note != null) pallets[no]!.note!,
             ].join('   '),
             style: const pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
@@ -70,9 +77,10 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
             5: pw.FlexColumnWidth(1.1),
             6: pw.FlexColumnWidth(1.4),
             7: pw.FlexColumnWidth(1.6),
+            8: pw.FlexColumnWidth(1.3),
           },
           children: [
-            pw.TableRow(children: [for (final (i, h) in head.indexed) cell(h, bold: true, right: i == 5)]),
+            pw.TableRow(children: [for (final (i, h) in head.indexed) cell(h, bold: true, right: i == 5 || i == 8)]),
             for (final x in s.lines.where((e) => e.pallet == no))
               pw.TableRow(children: [
                 cell(x.label),
@@ -83,6 +91,7 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
                 cell(fmtQty(x.qty), right: true),
                 cell(x.classCode ?? ''),
                 cell(x.caseNo),
+                cell(x.weightKg == null ? '?' : kg(x.weightKg!), right: true),
               ]),
             pw.TableRow(children: [
               cell(l.pcPalletTotal(no), bold: true),
@@ -93,6 +102,7 @@ Future<Uint8List> buildPackingListPdf(AppLocalizations l, PcShipment s) async {
               cell(fmtQty(s.lines.where((e) => e.pallet == no).fold<int>(0, (a, x) => a + x.qty)), right: true, bold: true),
               cell(''),
               cell(''),
+              cell(kg(s.palletGoodsKg(no)), right: true, bold: true),
             ]),
           ],
         ),

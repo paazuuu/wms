@@ -62,6 +62,33 @@ void main() {
     expect(rows.any((r) => r.contains('1100x1100')), isTrue);
   });
 
+  test('the packing list weighs each line, each pallet and the whole; a line not known is marked', () {
+    const s = PcShipment(
+      id: 1,
+      shipNo: 'SH-000003',
+      status: 'planned',
+      pallets: [PcPallet(no: 1, weightKg: 20), PcPallet(no: 2)],
+      lines: [
+        PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', unitWeightG: 250),
+        PcPackLine(lineId: 2, pallet: 1, qty: 10, label: '商品B'),
+        PcPackLine(lineId: 1, pallet: 2, qty: 40, label: '商品A', unitWeightG: 250),
+      ],
+    );
+    expect((s.palletGoodsKg(1), s.palletGoodsKg(2), s.goodsKg, s.unweighed), (7.5, 10.0, 17.5, 1));
+    expect(s.palletsKg, 30.0); // 20 as entered + 10 worked out
+    final rows = readXlsx(buildPackingListXlsx(l, s));
+    expect(rows.firstWhere((r) => r.isNotEmpty && r.first == '商品重量 合計'), ['商品重量 合計', '17.5']);
+    expect(rows.firstWhere((r) => r.isNotEmpty && r.first == 'パレット重量 合計'), ['パレット重量 合計', '30']);
+    expect(rows.firstWhere((r) => r.isNotEmpty && r.first == '重量不明の行'), ['重量不明の行', '1']);
+    final head = rows.firstWhere((r) => r.contains('単位重量(g)'));
+    final unit = head.indexOf('単位重量(g)'), kg = unit + 1;
+    final a = rows.firstWhere((r) => r.length > kg && r[1] == '商品A' && r[6] == '30');
+    expect([a[unit], a[kg]], ['250', '7.5']);
+    expect(rows.firstWhere((r) => r.contains('パレット 1 小計'))[kg], '7.5');
+    expect(rows.firstWhere((r) => r.contains('パレット 2 小計'))[kg], '10');
+    expect(rows.last[kg], '17.5');
+  });
+
   test('the invoice for delivery: one row a product, English name first, amounts, gaps yellow', () {
     const s = PcShipment(
       id: 1,

@@ -532,5 +532,16 @@
   "knSrcKnowledge": "知识库",
   "knSrcManual": "手动（已确认）",
   "knSrcOrder": "订单文件",
-  "knRetry": "重试"
+  "knRetry": "重试",
+  "pkGoodsKg": "商品重量合计",
+  "pkPalletsKg": "托盘重量合计",
+  "pkUnweighed": "重量不明的行",
+  "pkUnweighedN": "重量不明 {n}行",
+  "pkUnitG": "单件重量(g)",
+  "pkLineKg": "重量(kg)",
+  "pkGoods": "商品",
+  "pkGoodsCalc": "商品 {kg} kg（计算）",
+  "pkNoWeight": "重量不明",
+  "pkFindWeights": "查询重量",
+  "pkWeightsFound": "已查到重量: {found} / {asked}行"
 }

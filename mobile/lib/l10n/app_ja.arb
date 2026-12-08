@@ -1097,5 +1097,40 @@
   "knSrcKnowledge": "ナレッジ",
   "knSrcManual": "手入力（確認済み）",
   "knSrcOrder": "注文ファイル",
-  "knRetry": "もう一度"
+  "knRetry": "もう一度",
+  "pkGoodsKg": "商品重量 合計",
+  "pkPalletsKg": "パレット重量 合計",
+  "pkUnweighed": "重量不明の行",
+  "pkUnweighedN": "重量不明 {n}行",
+  "@pkUnweighedN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pkUnitG": "単位重量(g)",
+  "pkLineKg": "重量(kg)",
+  "pkGoods": "商品",
+  "pkGoodsCalc": "商品 {kg} kg（計算）",
+  "@pkGoodsCalc": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "pkNoWeight": "重量不明",
+  "pkFindWeights": "重量を調べる",
+  "pkWeightsFound": "重量が分かりました: {found} / {asked}行",
+  "@pkWeightsFound": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "asked": {
+        "type": "int"
+      }
+    }
+  }
 }

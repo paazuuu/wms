@@ -1747,4 +1747,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get knRetry => '重试';
+
+  @override
+  String get pkGoodsKg => '商品重量合计';
+
+  @override
+  String get pkPalletsKg => '托盘重量合计';
+
+  @override
+  String get pkUnweighed => '重量不明的行';
+
+  @override
+  String pkUnweighedN(int n) {
+    return '重量不明 $n行';
+  }
+
+  @override
+  String get pkUnitG => '单件重量(g)';
+
+  @override
+  String get pkLineKg => '重量(kg)';
+
+  @override
+  String get pkGoods => '商品';
+
+  @override
+  String pkGoodsCalc(String kg) {
+    return '商品 $kg kg（计算）';
+  }
+
+  @override
+  String get pkNoWeight => '重量不明';
+
+  @override
+  String get pkFindWeights => '查询重量';
+
+  @override
+  String pkWeightsFound(int found, int asked) {
+    return '已查到重量: $found / $asked行';
+  }
 }

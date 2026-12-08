@@ -1805,4 +1805,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get knRetry => 'Retry';
+
+  @override
+  String get pkGoodsKg => 'Goods weight, total';
+
+  @override
+  String get pkPalletsKg => 'Pallets weight, total';
+
+  @override
+  String get pkUnweighed => 'Lines with no weight';
+
+  @override
+  String pkUnweighedN(int n) {
+    return '$n lines without weight';
+  }
+
+  @override
+  String get pkUnitG => 'Unit weight (g)';
+
+  @override
+  String get pkLineKg => 'Weight (kg)';
+
+  @override
+  String get pkGoods => 'Goods';
+
+  @override
+  String pkGoodsCalc(String kg) {
+    return 'Goods $kg kg (worked out)';
+  }
+
+  @override
+  String get pkNoWeight => 'Weight unknown';
+
+  @override
+  String get pkFindWeights => 'Look up weights';
+
+  @override
+  String pkWeightsFound(int found, int asked) {
+    return 'Weights found: $found of $asked lines';
+  }
 }

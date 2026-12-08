@@ -3279,6 +3279,72 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'もう一度'**
   String get knRetry;
+
+  /// No description provided for @pkGoodsKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品重量 合計'**
+  String get pkGoodsKg;
+
+  /// No description provided for @pkPalletsKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット重量 合計'**
+  String get pkPalletsKg;
+
+  /// No description provided for @pkUnweighed.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量不明の行'**
+  String get pkUnweighed;
+
+  /// No description provided for @pkUnweighedN.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量不明 {n}行'**
+  String pkUnweighedN(int n);
+
+  /// No description provided for @pkUnitG.
+  ///
+  /// In ja, this message translates to:
+  /// **'単位重量(g)'**
+  String get pkUnitG;
+
+  /// No description provided for @pkLineKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量(kg)'**
+  String get pkLineKg;
+
+  /// No description provided for @pkGoods.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品'**
+  String get pkGoods;
+
+  /// No description provided for @pkGoodsCalc.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品 {kg} kg（計算）'**
+  String pkGoodsCalc(String kg);
+
+  /// No description provided for @pkNoWeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量不明'**
+  String get pkNoWeight;
+
+  /// No description provided for @pkFindWeights.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量を調べる'**
+  String get pkFindWeights;
+
+  /// No description provided for @pkWeightsFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量が分かりました: {found} / {asked}行'**
+  String pkWeightsFound(int found, int asked);
 }
 
 class _AppLocalizationsDelegate
