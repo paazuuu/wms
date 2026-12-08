@@ -385,17 +385,26 @@ String pcDocLabel(AppLocalizations l, String kind) => switch (kind) {
       'comparison' => l.pcDocComparison,
       'packing_list' => l.pcDocPackingList,
       'invoice' => l.pcDocInvoice,
+      'received' => l.docReceived,
       _ => l.pcDocOther,
+    };
+
+/// What a file that came from the supplier is: by the step it came with.
+String pcReceivedLabel(AppLocalizations l, String? sub) => switch (sub) {
+      'invoice_file' => l.pcInvoiceFile,
+      'payment_file' => l.pcPaymentFile,
+      null => l.docReceived,
+      _ => pcStepLabel(l, pcStepKindFrom(sub)),
     };
 
 /// A document made here: saved for the person (a download), and kept with
 /// what it belongs to as its next version (for the order's timeline, and
 /// for editing in the office later). Says which version it became.
 Future<void> pcKeepDoc(BuildContext context, ProcurementRepository repo, PcDocOwner? owner, String kind, String fileName,
-    Uint8List bytes) async {
+    Uint8List bytes, {String? title}) async {
   await saveBytes(fileName, bytes);
   if (owner == null || !context.mounted) return;
-  final v = await pcRun(context, repo.addDoc(owner, kind, fileName, bytes));
+  final v = await pcRun(context, repo.addDoc(owner, kind, fileName, bytes, title: title));
   if (v != null && context.mounted) {
     final l = AppLocalizations.of(context);
     pcToast(context, l.pcDocKept(pcDocLabel(l, kind), v));
@@ -511,11 +520,17 @@ Future<int?> pcUploadVersion(BuildContext context, ProcurementRepository repo, P
 /// One document in a list: its kind and version, and what can be done with it
 /// — open in ONLYOFFICE, download, upload a new version.
 class PcDocTile extends ConsumerWidget {
-  const PcDocTile(this.doc, {super.key, this.who, this.onChanged});
+  const PcDocTile(this.doc, {super.key, this.who, this.onChanged, this.label, this.readOnly = false});
 
   final PcDoc doc;
   final String? who;
   final VoidCallback? onChanged;
+
+  /// What it is, when not one of the kinds made here.
+  final String? label;
+
+  /// A file only to download (one that came from the supplier).
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -523,13 +538,16 @@ class PcDocTile extends ConsumerWidget {
     final repo = ref.read(procurementRepositoryProvider);
     final rights = ref.watch(pcRightsProvider);
     final ext = doc.fileName.split('.').last.toLowerCase();
-    final office = const ['xlsx', 'xlsm', 'csv', 'docx', 'pptx', 'pdf'].contains(ext);
+    final office = !readOnly && const ['xlsx', 'xlsm', 'csv', 'docx', 'pptx', 'pdf'].contains(ext);
+    final name = label ?? pcDocLabel(l, doc.kind);
     return ListTile(
-      key: ValueKey('doc-${doc.id}'),
+      key: ValueKey(readOnly ? 'doc-in-${doc.path}' : 'doc-${doc.id}'),
       dense: true,
       contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.description_outlined),
-      title: Text('${pcDocLabel(l, doc.kind)}  v${doc.version}${who == null ? '' : '  · $who'}'),
+      leading: Icon(readOnly ? Icons.move_to_inbox_outlined : Icons.description_outlined),
+      title: Text(readOnly
+          ? '$name${who == null ? '' : '  · $who'}'
+          : '$name${doc.title == null || doc.title == name ? '' : '（${doc.title}）'}  v${doc.version}${who == null ? '' : '  · $who'}'),
       subtitle: Text([doc.fileName, fmtAt(doc.at), if (doc.by != null) doc.by!].join(' · ')),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (office)
@@ -547,7 +565,7 @@ class PcDocTile extends ConsumerWidget {
             if (b != null) await pcSaveOnly(doc.fileName, b);
           },
         ),
-        if (rights.edit || rights.ship || rights.receive)
+        if (!readOnly && (rights.edit || rights.ship || rights.receive))
           IconButton(
             key: ValueKey('doc-upload-${doc.id}'),
             tooltip: l.pcUploadVersion,

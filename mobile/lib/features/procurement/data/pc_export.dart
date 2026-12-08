@@ -38,6 +38,44 @@ Uint8List buildInquiryXlsx(AppLocalizations l, PcCase c) => buildXlsx(
       landscape: true,
     );
 
+/// The order sheet sent back to the supplier after its answer: the final
+/// offer (回信修正・最終案, [stage] reply) or the purchase order (正式発注書,
+/// [stage] confirm) — per line what was wished, what the supplier can give,
+/// and the count now asked for.
+Uint8List buildOrderSheetXlsx(AppLocalizations l, PcCase c, PcStepKind stage) {
+  final confirm = stage == PcStepKind.confirm;
+  int? qty(PcLine x) => confirm ? (x.confirmed ?? x.reply ?? x.availableQty) : (x.reply ?? x.availableQty);
+  return buildXlsx(
+    sheetName: confirm ? l.purchaseOrderHeading : l.finalOfferHeading,
+    top: [
+      [confirm ? l.purchaseOrderHeading : l.finalOfferHeading],
+      [l.pcCaseNo, c.caseNo],
+      if (c.orderNo != null) [l.pcOrderNo, c.orderNo!],
+      [l.pcSupplier, c.supplierName ?? ''],
+      [l.pcWarehouse, c.warehouseName ?? ''],
+      [l.pcClassCode, c.classCode ?? ''],
+      [l.pcWishDate, _d(c.wishDate)],
+      [],
+    ],
+    headers: [
+      l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode,
+      l.pcColWished, l.pcColAvailableQty, confirm ? l.pcColConfirmed : l.pcColReply, l.pcColNote,
+    ],
+    rows: [
+      for (final x in c.lines)
+        if (!confirm || (qty(x) ?? 0) > 0)
+          [x.lineNo, x.janCode ?? '', x.maker ?? '', x.productCode ?? '', x.name ?? '',
+            x.classCode ?? c.classCode ?? '', x.wished, x.availableQty, qty(x), x.note ?? ''],
+    ],
+    bottom: [
+      ['', '', '', '', l.pcTotal, '', c.lines.fold<int>(0, (a, x) => a + (x.wished ?? 0)), '',
+        c.lines.fold<int>(0, (a, x) => a + (qty(x) ?? 0))],
+    ],
+    widths: const [6, 16, 14, 16, 36, 12, 10, 12, 12, 24],
+    landscape: true,
+  );
+}
+
 /// Every count side by side: 希望, 有無, 提供可能, 差, 返答, 確定, 納品, 差,
 /// 出庫, 在庫 — the short and the over filled yellow.
 Uint8List buildComparisonXlsx(AppLocalizations l, PcCase c) {

@@ -906,5 +906,42 @@
         "type": "String"
       }
     }
-  }
+  },
+  "nextWorkTitle": "次にやること",
+  "nextWorkNone": "今やることはありません",
+  "nextWorkDone": "この仕入先の作業は済みました",
+  "hintInquiry": "発注書（Excel①）を出力して仕入先へ送り、回信（Excel②）が来たら記録します",
+  "hintAnswered": "回信と比較表を確かめ、数量を直して最終案を記録します",
+  "hintReplied": "最終案を出力して仕入先へ送り、了承されたら正式発注を記録します",
+  "hintPay": "正式発注書を出力し、請求書と振込控えが揃ったら請求・支払を記録します",
+  "hintWaitDelivery": "納品書（パッキングリスト）が来たら納品を記録します",
+  "hintDelivered": "納品済み。倉庫作業でパッキングして出庫します",
+  "docSendOrderSheet": "発注書（Excel①）を出力",
+  "docSendComparison": "比較表を出力",
+  "docSendFinalOffer": "最終案を出力",
+  "docSendPurchaseOrder": "正式発注書を出力",
+  "finalOfferHeading": "回信修正（最終案）",
+  "purchaseOrderHeading": "正式発注書",
+  "otherRecords": "ほかの記録:",
+  "packingHint": "納品済みで未出庫 {n} 点",
+  "@packingHint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plannedShipments": "作成中のパッキングリスト {n} 件",
+  "@plannedShipments": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "goPacking": "パッキングへ",
+  "docReceived": "受け取った書類",
+  "shipStepPack": "パレットに積む",
+  "shipStepEnglish": "英語名",
+  "shipSaveFirst": "書類を出庫の履歴に残すには、先に「予定を保存」を押してください"
 }

@@ -1416,4 +1416,77 @@ class AppLocalizationsZh extends AppLocalizations {
   String stepNow(String step) {
     return '当前: $step';
   }
+
+  @override
+  String get nextWorkTitle => '下一步';
+
+  @override
+  String get nextWorkNone => '目前没有待办';
+
+  @override
+  String get nextWorkDone => '该供应商的作业已完成';
+
+  @override
+  String get hintInquiry => '导出下单表（Excel①）发给供应商，收到回复（Excel②）后登记';
+
+  @override
+  String get hintAnswered => '核对回复与对比表，修改数量并登记最终方案';
+
+  @override
+  String get hintReplied => '导出最终方案发给供应商，确认后登记正式下单';
+
+  @override
+  String get hintPay => '导出正式订单，收到发票与转账凭证后登记请款・付款';
+
+  @override
+  String get hintWaitDelivery => '收到供应商装箱单后登记到货';
+
+  @override
+  String get hintDelivered => '已到货，在仓库装箱出库';
+
+  @override
+  String get docSendOrderSheet => '导出下单表（Excel①）';
+
+  @override
+  String get docSendComparison => '导出对比表';
+
+  @override
+  String get docSendFinalOffer => '导出最终方案';
+
+  @override
+  String get docSendPurchaseOrder => '导出正式订单';
+
+  @override
+  String get finalOfferHeading => '回复修改（最终方案）';
+
+  @override
+  String get purchaseOrderHeading => '正式订单';
+
+  @override
+  String get otherRecords => '其他登记:';
+
+  @override
+  String packingHint(int n) {
+    return '已到货未出库 $n 件';
+  }
+
+  @override
+  String plannedShipments(int n) {
+    return '制作中装箱单 $n 份';
+  }
+
+  @override
+  String get goPacking => '去装箱';
+
+  @override
+  String get docReceived => '收到的文件';
+
+  @override
+  String get shipStepPack => '装板';
+
+  @override
+  String get shipStepEnglish => '英文名';
+
+  @override
+  String get shipSaveFirst => '请先保存为计划，文件才会记录在出库履历中';
 }

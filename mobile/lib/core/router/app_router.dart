@@ -30,6 +30,10 @@ class AppRoutes {
   static const shipments = '/shipments';
   static const shipmentNew = '/shipments/new';
   static String shipment(int id) => '/shipments/$id';
+
+  /// A new packing list, its goods picked by [classCode] (識別コード).
+  static String shipmentNewFor(String? classCode) =>
+      classCode == null || classCode.isEmpty ? shipmentNew : '$shipmentNew?class=${Uri.encodeQueryComponent(classCode)}';
   static const catalogs = '/catalogs';
   static const documents = '/documents';
 }
@@ -76,7 +80,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.shipments, builder: (_, __) => const ShipmentsScreen()),
           GoRoute(path: AppRoutes.catalogs, builder: (_, __) => const CatalogScreen()),
           GoRoute(path: AppRoutes.documents, builder: (_, __) => const DocumentsScreen()),
-          GoRoute(path: AppRoutes.shipmentNew, builder: (_, __) => const ShipmentScreen()),
+          GoRoute(path: AppRoutes.shipmentNew, builder: (_, s) => ShipmentScreen(classCode: s.uri.queryParameters['class'])),
           GoRoute(
             path: '/shipments/:id',
             builder: (_, s) => ShipmentScreen(id: int.tryParse(s.pathParameters['id'] ?? '')),

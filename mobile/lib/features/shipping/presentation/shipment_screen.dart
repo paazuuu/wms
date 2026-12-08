@@ -20,10 +20,13 @@ import 'shipments_screen.dart';
 /// pallets (each with its size and weight), then shipped — which takes it
 /// out of each case's stock and puts a 出庫 step on each case's timeline.
 class ShipmentScreen extends ConsumerStatefulWidget {
-  const ShipmentScreen({super.key, this.id});
+  const ShipmentScreen({super.key, this.id, this.classCode});
 
   /// Null for a new one.
   final int? id;
+
+  /// For a new one: the 識別コード whose goods to pick.
+  final String? classCode;
 
   @override
   ConsumerState<ShipmentScreen> createState() => _ShipmentScreenState();
@@ -51,7 +54,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.id == null) _warehouseId = ref.read(selectedWarehouseProvider);
+    if (widget.id == null) {
+      _warehouseId = ref.read(selectedWarehouseProvider);
+      _cls.text = widget.classCode ?? '';
+    }
     _load();
   }
 
@@ -293,38 +299,6 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               dense: true),
         ]),
         actions: [
-          IconButton(
-            key: const ValueKey('packing-xlsx'),
-            tooltip: l.pcExportPackingXlsx,
-            icon: const Icon(Icons.grid_on),
-            onPressed: _lines.isEmpty
-                ? null
-                : () => _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current())),
-          ),
-          IconButton(
-            key: const ValueKey('shipment-invoice'),
-            tooltip: l.pcExportShipmentInvoice,
-            icon: const Icon(Icons.request_page_outlined),
-            onPressed: _lines.isEmpty
-                ? null
-                : () => _keep('invoice', '${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current())),
-          ),
-          if (rights.edit)
-            IconButton(
-              key: const ValueKey('shipment-english'),
-              tooltip: l.pcFillEnglish,
-              icon: const Icon(Icons.translate),
-              onPressed: _lines.isEmpty || _busy ? null : _fillEnglish,
-            ),
-          IconButton(
-            key: const ValueKey('packing-pdf'),
-            tooltip: l.pcExportPackingPdf,
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            onPressed: _lines.isEmpty
-                ? null
-                : () async => _keep(
-                    'packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
-          ),
           if (can && _loaded != null)
             IconButton(
               tooltip: l.pcCancelShipment,
@@ -363,6 +337,19 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         ],
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        _ShipSteps(
+          lines: _lines,
+          shipment: _loaded,
+          busy: _busy,
+          canEdit: rights.edit,
+          onEnglish: _fillEnglish,
+          onPackingXlsx: () =>
+              _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current())),
+          onPackingPdf: () async =>
+              _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
+          onInvoice: () => _keep('invoice', '${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current())),
+        ),
+        const SizedBox(height: 16),
         PcSection(
           title: l.pcShipmentHeader,
           child: Wrap(spacing: 12, runSpacing: 12, children: [
@@ -761,6 +748,87 @@ class _PalletCard extends StatelessWidget {
                 : Text(fmtQty(e.qty), style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
       ]),
+    );
+  }
+}
+
+/// The packing list's way out, as steps: goods put on pallets, English
+/// names for the invoice, the packing list, the invoice, and shipped — each
+/// paper made from here with its name on the button.
+class _ShipSteps extends StatelessWidget {
+  const _ShipSteps({
+    required this.lines,
+    required this.shipment,
+    required this.busy,
+    required this.canEdit,
+    required this.onEnglish,
+    required this.onPackingXlsx,
+    required this.onPackingPdf,
+    required this.onInvoice,
+  });
+
+  final List<PcPackLine> lines;
+  final PcShipment? shipment;
+  final bool busy;
+  final bool canEdit;
+  final VoidCallback onEnglish;
+  final VoidCallback onPackingXlsx;
+  final VoidCallback onPackingPdf;
+  final VoidCallback onInvoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final docs = shipment?.docs ?? const <PcDoc>[];
+    final english = lines.isNotEmpty && lines.every((e) => (e.nameEn ?? '').isNotEmpty);
+    final none = lines.isEmpty;
+    return Card(
+      key: const ValueKey('ship-steps'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          PcStepChips(steps: [
+            (l.shipStepPack, lines.isNotEmpty),
+            (l.shipStepEnglish, english),
+            (l.pcPackingList, docs.any((d) => d.kind == 'packing_list')),
+            (l.pcDocInvoice, docs.any((d) => d.kind == 'invoice')),
+            (l.pcShipNow, shipment?.status == 'shipped'),
+          ]),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            if (canEdit)
+              OutlinedButton.icon(
+                key: const ValueKey('shipment-english'),
+                onPressed: none || busy ? null : onEnglish,
+                icon: const Icon(Icons.translate, size: 18),
+                label: Text(l.pcFillEnglish),
+              ),
+            FilledButton.tonalIcon(
+              key: const ValueKey('packing-xlsx'),
+              onPressed: none ? null : onPackingXlsx,
+              icon: const Icon(Icons.grid_on, size: 18),
+              label: Text(l.pcExportPackingXlsx),
+            ),
+            FilledButton.tonalIcon(
+              key: const ValueKey('packing-pdf'),
+              onPressed: none ? null : onPackingPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+              label: Text(l.pcExportPackingPdf),
+            ),
+            FilledButton.tonalIcon(
+              key: const ValueKey('shipment-invoice'),
+              onPressed: none ? null : onInvoice,
+              icon: const Icon(Icons.request_page_outlined, size: 18),
+              label: Text(l.pcExportShipmentInvoice),
+            ),
+          ]),
+          if (shipment == null && lines.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(l.shipSaveFirst, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ]),
+      ),
     );
   }
 }

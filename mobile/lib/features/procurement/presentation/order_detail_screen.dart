@@ -13,6 +13,7 @@ import '../data/procurement_repository.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'case_detail_screen.dart' show pcFillEnglishNames;
+import 'next_work.dart';
 import 'pc_timeline.dart';
 import 'pc_ui.dart';
 
@@ -48,6 +49,12 @@ class OrderDetailScreen extends ConsumerWidget {
           child: ListView(padding: const EdgeInsets.all(16), children: [
             _Header(o),
             const SizedBox(height: 16),
+            PcSection(
+              key: const ValueKey('order-next-work'),
+              title: l.nextWorkTitle,
+              child: PcOrderNextWork(o, onChanged: () => _refreshOrder(ref, o.id)),
+            ),
+            const SizedBox(height: 16),
             PcSection(title: l.pcOrderFlow, child: _Stages(pcOrderStages(o))),
             const SizedBox(height: 16),
             PcSection(
@@ -66,7 +73,18 @@ class OrderDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             PcSection(title: '${l.pcLines} (${o.lines.length})', padding: false, child: _Products(o)),
             const SizedBox(height: 16),
-            PcSection(title: l.pcShipmentsSection, child: _Shipments(o)),
+            PcSection(
+              title: l.pcShipmentsSection,
+              trailing: ref.watch(pcRightsProvider).ship && !o.closed
+                  ? TextButton.icon(
+                      key: const ValueKey('order-new-shipment'),
+                      onPressed: () => context.go(AppRoutes.shipmentNewFor(o.classCode)),
+                      icon: const Icon(Icons.pallet),
+                      label: Text(l.pcNewShipment),
+                    )
+                  : null,
+              child: _Shipments(o),
+            ),
             const SizedBox(height: 16),
             PcSection(title: l.pcDocsSection, child: _Docs(o)),
             const SizedBox(height: 16),

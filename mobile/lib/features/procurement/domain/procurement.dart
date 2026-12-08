@@ -827,7 +827,8 @@ class PcDoc extends Equatable {
 /// A document in the 書類 list, with what it belongs to by name and how many
 /// versions it has.
 class PcDocRow extends Equatable {
-  const PcDocRow(this.doc, {this.orderNo, this.caseNo, this.supplierName, this.shipNo, this.versions = 1});
+  const PcDocRow(this.doc,
+      {this.orderNo, this.caseNo, this.supplierName, this.shipNo, this.versions = 1, this.received = false, this.sub});
 
   final PcDoc doc;
   final String? orderNo;
@@ -836,6 +837,14 @@ class PcDocRow extends Equatable {
   final String? shipNo;
   final int versions;
 
+  /// A file that came from the supplier (回信, 納品書, 請求書, 振込控え), kept
+  /// with its step or invoice: read only, without versions.
+  final bool received;
+
+  /// For one received: the step it came with (answer, delivery, …) or
+  /// invoice_file / payment_file.
+  final String? sub;
+
   factory PcDocRow.fromJson(Map<String, dynamic> j) => PcDocRow(
         PcDoc.fromJson(j),
         orderNo: _s(j['order_no']),
@@ -843,8 +852,10 @@ class PcDocRow extends Equatable {
         supplierName: _s(j['supplier_name']),
         shipNo: _s(j['ship_no']),
         versions: _i(j['versions']) ?? 1,
+        received: j['received'] == true,
+        sub: _s(j['sub']),
       );
 
   @override
-  List<Object?> get props => [doc, orderNo, caseNo, supplierName, shipNo, versions];
+  List<Object?> get props => [doc, orderNo, caseNo, supplierName, shipNo, versions, received, sub];
 }

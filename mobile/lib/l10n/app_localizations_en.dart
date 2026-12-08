@@ -1458,4 +1458,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String stepNow(String step) {
     return 'Now: $step';
   }
+
+  @override
+  String get nextWorkTitle => 'Next to do';
+
+  @override
+  String get nextWorkNone => 'Nothing to do now';
+
+  @override
+  String get nextWorkDone => 'All done with this supplier';
+
+  @override
+  String get hintInquiry =>
+      'Send the order sheet (Excel ①) and record the answer (Excel ②) when it comes';
+
+  @override
+  String get hintAnswered =>
+      'Check the answer and the comparison, then record the final offer';
+
+  @override
+  String get hintReplied =>
+      'Send the final offer and record the formal order once agreed';
+
+  @override
+  String get hintPay =>
+      'Send the purchase order, then record the invoice and payment';
+
+  @override
+  String get hintWaitDelivery =>
+      'Record the delivery when the supplier\'s packing list comes';
+
+  @override
+  String get hintDelivered =>
+      'Delivered — pack it and ship it from the warehouse';
+
+  @override
+  String get docSendOrderSheet => 'Order sheet (Excel ①)';
+
+  @override
+  String get docSendComparison => 'Comparison sheet';
+
+  @override
+  String get docSendFinalOffer => 'Final offer sheet';
+
+  @override
+  String get docSendPurchaseOrder => 'Purchase order';
+
+  @override
+  String get finalOfferHeading => 'Final offer';
+
+  @override
+  String get purchaseOrderHeading => 'Purchase order';
+
+  @override
+  String get otherRecords => 'Other records:';
+
+  @override
+  String packingHint(int n) {
+    return '$n delivered, not shipped';
+  }
+
+  @override
+  String plannedShipments(int n) {
+    return '$n packing lists in progress';
+  }
+
+  @override
+  String get goPacking => 'Go to packing';
+
+  @override
+  String get docReceived => 'Received';
+
+  @override
+  String get shipStepPack => 'Put on pallets';
+
+  @override
+  String get shipStepEnglish => 'English names';
+
+  @override
+  String get shipSaveFirst =>
+      'Press \"Save plan\" first to keep the papers with the shipment';
 }

@@ -12,10 +12,9 @@ import '../data/pc_export.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'pc_ui.dart';
-import 'invoice_screen.dart';
 import 'lines_editor.dart';
+import 'next_work.dart';
 import 'pc_timeline.dart';
-import 'step_screen.dart';
 
 /// One case: who and what, each step on a line of time (with the file it
 /// came in), and every line's counts side by side — 希望 against what the
@@ -59,7 +58,7 @@ class CaseDetailScreen extends ConsumerWidget {
           child: ListView(padding: const EdgeInsets.all(16), children: [
             _Header(c),
             const SizedBox(height: 16),
-            _StepButtons(c),
+            PcCaseNextWork(c, onChanged: () => _refresh(ref, c.id)),
             const SizedBox(height: 16),
             PcSection(title: '${l.pcLines} (${c.lines.length})', padding: false, child: _LinesTable(c)),
             const SizedBox(height: 16),
@@ -203,57 +202,6 @@ class _Header extends StatelessWidget {
         if (c.note != null) ...[const SizedBox(height: 8), Text(c.note!)],
       ]),
     );
-  }
-}
-
-class _StepButtons extends ConsumerWidget {
-  const _StepButtons(this.c);
-
-  final PcCase c;
-
-  PcStepKind get _next => switch (c.status) {
-        PcStatus.inquiry => PcStepKind.answer,
-        PcStatus.answered => PcStepKind.reply,
-        PcStatus.replied => PcStepKind.confirm,
-        PcStatus.confirmed when !c.isPaid => PcStepKind.invoice,
-        _ => PcStepKind.delivery,
-      };
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final rights = ref.watch(pcRightsProvider);
-    if (c.status == PcStatus.closed) return Text(l.pcClosedHint);
-    Future<void> open(PcStepKind k) async {
-      // One invoice per case, as a rule: the step opens the last one again.
-      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
-          builder: (_) => k == PcStepKind.invoice
-              ? InvoiceScreen(pcCase: c, invoice: c.invoices.lastOrNull)
-              : StepScreen(pcCase: c, kind: k)));
-      if (ok == true) _refresh(ref, c.id);
-    }
-
-    final kinds = [
-      if (rights.edit) ...[PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm, PcStepKind.invoice],
-      if (rights.receive) PcStepKind.delivery,
-      if (rights.edit) PcStepKind.note,
-    ];
-    return Wrap(spacing: 8, runSpacing: 8, children: [
-      for (final k in kinds)
-        k == _next
-            ? FilledButton.icon(
-                key: ValueKey('step-${k.name}'),
-                onPressed: () => open(k),
-                icon: Icon(pcStepIcon(k)),
-                label: Text(l.pcRecordStep(pcStepLabel(l, k))),
-              )
-            : OutlinedButton.icon(
-                key: ValueKey('step-${k.name}'),
-                onPressed: () => open(k),
-                icon: Icon(pcStepIcon(k)),
-                label: Text(l.pcRecordStep(pcStepLabel(l, k))),
-              ),
-    ]);
   }
 }
 

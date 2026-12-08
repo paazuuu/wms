@@ -1427,4 +1427,77 @@ class AppLocalizationsJa extends AppLocalizations {
   String stepNow(String step) {
     return '今: $step';
   }
+
+  @override
+  String get nextWorkTitle => '次にやること';
+
+  @override
+  String get nextWorkNone => '今やることはありません';
+
+  @override
+  String get nextWorkDone => 'この仕入先の作業は済みました';
+
+  @override
+  String get hintInquiry => '発注書（Excel①）を出力して仕入先へ送り、回信（Excel②）が来たら記録します';
+
+  @override
+  String get hintAnswered => '回信と比較表を確かめ、数量を直して最終案を記録します';
+
+  @override
+  String get hintReplied => '最終案を出力して仕入先へ送り、了承されたら正式発注を記録します';
+
+  @override
+  String get hintPay => '正式発注書を出力し、請求書と振込控えが揃ったら請求・支払を記録します';
+
+  @override
+  String get hintWaitDelivery => '納品書（パッキングリスト）が来たら納品を記録します';
+
+  @override
+  String get hintDelivered => '納品済み。倉庫作業でパッキングして出庫します';
+
+  @override
+  String get docSendOrderSheet => '発注書（Excel①）を出力';
+
+  @override
+  String get docSendComparison => '比較表を出力';
+
+  @override
+  String get docSendFinalOffer => '最終案を出力';
+
+  @override
+  String get docSendPurchaseOrder => '正式発注書を出力';
+
+  @override
+  String get finalOfferHeading => '回信修正（最終案）';
+
+  @override
+  String get purchaseOrderHeading => '正式発注書';
+
+  @override
+  String get otherRecords => 'ほかの記録:';
+
+  @override
+  String packingHint(int n) {
+    return '納品済みで未出庫 $n 点';
+  }
+
+  @override
+  String plannedShipments(int n) {
+    return '作成中のパッキングリスト $n 件';
+  }
+
+  @override
+  String get goPacking => 'パッキングへ';
+
+  @override
+  String get docReceived => '受け取った書類';
+
+  @override
+  String get shipStepPack => 'パレットに積む';
+
+  @override
+  String get shipStepEnglish => '英語名';
+
+  @override
+  String get shipSaveFirst => '書類を出庫の履歴に残すには、先に「予定を保存」を押してください';
 }

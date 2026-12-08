@@ -2667,6 +2667,144 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'今: {step}'**
   String stepNow(String step);
+
+  /// No description provided for @nextWorkTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'次にやること'**
+  String get nextWorkTitle;
+
+  /// No description provided for @nextWorkNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'今やることはありません'**
+  String get nextWorkNone;
+
+  /// No description provided for @nextWorkDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'この仕入先の作業は済みました'**
+  String get nextWorkDone;
+
+  /// No description provided for @hintInquiry.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注書（Excel①）を出力して仕入先へ送り、回信（Excel②）が来たら記録します'**
+  String get hintInquiry;
+
+  /// No description provided for @hintAnswered.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信と比較表を確かめ、数量を直して最終案を記録します'**
+  String get hintAnswered;
+
+  /// No description provided for @hintReplied.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案を出力して仕入先へ送り、了承されたら正式発注を記録します'**
+  String get hintReplied;
+
+  /// No description provided for @hintPay.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注書を出力し、請求書と振込控えが揃ったら請求・支払を記録します'**
+  String get hintPay;
+
+  /// No description provided for @hintWaitDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書（パッキングリスト）が来たら納品を記録します'**
+  String get hintWaitDelivery;
+
+  /// No description provided for @hintDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品済み。倉庫作業でパッキングして出庫します'**
+  String get hintDelivered;
+
+  /// No description provided for @docSendOrderSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注書（Excel①）を出力'**
+  String get docSendOrderSheet;
+
+  /// No description provided for @docSendComparison.
+  ///
+  /// In ja, this message translates to:
+  /// **'比較表を出力'**
+  String get docSendComparison;
+
+  /// No description provided for @docSendFinalOffer.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案を出力'**
+  String get docSendFinalOffer;
+
+  /// No description provided for @docSendPurchaseOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注書を出力'**
+  String get docSendPurchaseOrder;
+
+  /// No description provided for @finalOfferHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信修正（最終案）'**
+  String get finalOfferHeading;
+
+  /// No description provided for @purchaseOrderHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注書'**
+  String get purchaseOrderHeading;
+
+  /// No description provided for @otherRecords.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの記録:'**
+  String get otherRecords;
+
+  /// No description provided for @packingHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品済みで未出庫 {n} 点'**
+  String packingHint(int n);
+
+  /// No description provided for @plannedShipments.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成中のパッキングリスト {n} 件'**
+  String plannedShipments(int n);
+
+  /// No description provided for @goPacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングへ'**
+  String get goPacking;
+
+  /// No description provided for @docReceived.
+  ///
+  /// In ja, this message translates to:
+  /// **'受け取った書類'**
+  String get docReceived;
+
+  /// No description provided for @shipStepPack.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットに積む'**
+  String get shipStepPack;
+
+  /// No description provided for @shipStepEnglish.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語名'**
+  String get shipStepEnglish;
+
+  /// No description provided for @shipSaveFirst.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類を出庫の履歴に残すには、先に「予定を保存」を押してください'**
+  String get shipSaveFirst;
 }
 
 class _AppLocalizationsDelegate

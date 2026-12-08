@@ -20,7 +20,7 @@ class DocumentsScreen extends ConsumerStatefulWidget {
 }
 
 class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
-  static const _kinds = ['order_sheet', 'comparison', 'invoice', 'packing_list', 'other'];
+  static const _kinds = ['order_sheet', 'comparison', 'received', 'invoice', 'packing_list', 'other'];
   final _q = TextEditingController();
   String? _kind;
   String? _word;
@@ -118,7 +118,9 @@ class _DocRowTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        PcDocTile(d, who: row.versions > 1 ? l.docsVersions(row.versions) : null, onChanged: onChanged),
+        row.received
+            ? PcDocTile(d, label: pcReceivedLabel(l, row.sub), readOnly: true)
+            : PcDocTile(d, who: row.versions > 1 ? l.docsVersions(row.versions) : null, onChanged: onChanged),
         Wrap(spacing: 6, runSpacing: 4, children: [
           if (row.orderNo != null && d.orderId == null) Chip(visualDensity: VisualDensity.compact, label: Text(row.orderNo!)),
           for (final (icon, label, path) in links)
