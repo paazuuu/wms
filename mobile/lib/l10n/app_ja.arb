@@ -1039,5 +1039,63 @@
   "skipReply": "回信の修正なしで進めます。最終案は回信の数量のままとして記録します。",
   "skipConfirm": "正式発注のファイルなしで進めます。最終案の数量で正式発注したとして記録します。",
   "skipInvoice": "請求書・振込控えなしで進めます。支払済みとして記録します（金額なし）。",
-  "skipDelivery": "納品書なしで進めます。残りの数量がすべて届いたとして記録します。"
+  "skipDelivery": "納品書なしで進めます。残りの数量がすべて届いたとして記録します。",
+  "knNav": "商品ナレッジ",
+  "knNavHelp": "品番ごとに覚えたJAN・品名・重量・サイズ",
+  "knHelp": "注文ファイルの品番から調べたJAN・品名・重量・サイズを覚えておき、次からはカタログやWebを探さずに使います。足りないものは「ナレッジ → カタログ → Web（信頼できるサイト）」の順に調べて追加します。",
+  "knLookup": "品番から調べる",
+  "knLookupGo": "調べて覚える",
+  "knLookupHint": "品番を1行に1つ入れてください（「メーカー<タブ>品番」「メーカー,品番」も可）。",
+  "knMakerAll": "メーカー（全行に共通・任意）",
+  "knLooking": "品番を調べています",
+  "knLookingHint": "ナレッジ → カタログ → Web の順に調べ、見つかったものを覚えます。Web は数件ずつ調べます。",
+  "knLookupDone": "{n}件を調べました（JAN {jan}件・重量 {weight}件）",
+  "@knLookupDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "jan": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "int"
+      }
+    }
+  },
+  "knAdd": "手で登録",
+  "knTeach": "カタログ・サイトを覚えさせる",
+  "knTeachHelp": "電子カタログのURL（ecatalog・meclib など）はシステムが順にページを読み取ります。PDFのURLはカタログ置き場に保存して読み取ります。その他のページは、そのメーカーをWebで調べるときに優先して見るサイトとして覚えます。",
+  "knTeachGo": "覚えさせる",
+  "knTaught": "覚えさせました",
+  "knKindViewer": "電子カタログ（システムが順にページを読み取ります）",
+  "knKindPdf": "PDFカタログ（カタログ置き場に保存して読み取ります）",
+  "knKindSite": "サイト（Webで調べるとき優先して見ます）",
+  "knKindBad": "https:// から始まるURLを入れてください",
+  "knPdfShelf": "PDFカタログの置き場",
+  "knSearchHint": "品番・JAN・品名・メーカー",
+  "knNoJan": "JANなし",
+  "knNoWeight": "重量なし",
+  "knNoSize": "サイズなし",
+  "knWeight": "重量",
+  "knSize": "サイズ",
+  "knWeightG": "重量(g)",
+  "knSizeMm": "サイズ(mm)",
+  "knWidth": "幅(mm)",
+  "knDepth": "奥行(mm)",
+  "knHeight": "高さ(mm)",
+  "knSource": "出典",
+  "knSourceUrl": "出典URL",
+  "knUpdated": "更新",
+  "knVerified": "確認済み（手入力）",
+  "knEmpty": "まだ覚えた商品はありません。注文ファイルを読み込むか「品番から調べる」で増えます。",
+  "knSources": "覚えさせたカタログ・サイト",
+  "knSourcesEmpty": "まだありません",
+  "knArchive": "このナレッジを使わない",
+  "knCodeRequired": "品番を入れてください",
+  "knYear": "年度",
+  "knSrcKnowledge": "ナレッジ",
+  "knSrcManual": "手入力（確認済み）",
+  "knSrcOrder": "注文ファイル",
+  "knRetry": "もう一度"
 }

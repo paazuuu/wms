@@ -10,12 +10,22 @@
 //     → {data: {results: [{index, jan, source, url, note, miss, name}], pending}} —
 //        the JAN each 品番 has (0238), to set beside the JAN the file gave;
 //        what is left [pending] is asked for again.
+//   POST /procurement-read {mode: "knowledge", items: [{index, code, maker, name, jan}]}
+//     → {data: {results: [{index, jan, name, maker, weight_g, width_mm, depth_mm,
+//        height_mm, size_text, catalog, page, source_url, sources, note, miss}],
+//        pending}} — 商品ナレッジ (0246): what is known, then the catalogs,
+//        then the web for what is missing; all of it kept for next time.
+//   POST /procurement-read {mode: "fetch_pdf", url, year, maker?, name?}
+//     → {data: {catalog_file_id, storage_path, file_name}} — a PDF catalog
+//        taken from the web into the catalog folder (0240), and remembered
+//        as a source of the knowledge; the app then reads its JANs.
 //   POST /procurement-read {mode: "english", names: string[]}
 //     → {data: {names: (string | null)[]}} — English general names for the
 //        invoice that goes with a shipment.
 //
-// Nothing is kept: the app shows the lines to check, then records the step.
+// Reading keeps nothing: the app shows the lines to check, then records the step.
 import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
+import { fetchableUrl, findKnowledge } from "../_shared/knowledge_find.ts";
 import { findJans } from "../_shared/pc_jan_find.ts";
 import {
   ENGLISH_SCHEMA, englishPrompt, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName,
@@ -29,6 +39,48 @@ const cors = {
 };
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+}
+
+const MAX_PDF = 80 * 1024 * 1024;
+
+/** A PDF catalog from the web kept in the catalog folder, as the person
+ * calling (who must be allowed to keep catalogs). */
+async function fetchPdf(req: Request, body: Record<string, unknown>): Promise<Response> {
+  if (!(await callerMay(req, "catalog_can_edit"))) return json({ message: "not permitted: catalog edit required" }, 403);
+  const u = fetchableUrl(String(body.url ?? ""));
+  if (!u) return json({ message: "knowledge_bad_url" }, 400);
+  const year = Number(body.year) >= 2000 && Number(body.year) <= 2100 ? Number(body.year) : new Date().getFullYear();
+  let res: Response;
+  try {
+    res = await fetch(u, { redirect: "follow", signal: AbortSignal.timeout(90_000) });
+  } catch (e) {
+    return json({ message: `fetch_failed: ${String((e as Error)?.message ?? e).slice(0, 200)}` }, 502);
+  }
+  if (!res.ok) return json({ message: `fetch_failed: HTTP ${res.status}` }, 502);
+  if (Number(res.headers.get("content-length") ?? 0) > MAX_PDF) return json({ message: "pdf_too_large" }, 413);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > MAX_PDF) return json({ message: "pdf_too_large" }, 413);
+  if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) return json({ message: "not_a_pdf" }, 415);
+  const last = decodeURIComponent(u.pathname.split("/").pop() || "catalog.pdf");
+  const fileName = /\.pdf$/i.test(last) ? last : `${last || "catalog"}.pdf`;
+  const path = `${year}/${Date.now()}_${fileName.replace(/[^\w.\-]/g, "_")}`;
+  const base = Deno.env.get("SUPABASE_URL") ?? "";
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const up = await fetch(`${base}/storage/v1/object/catalog-files/${path}`, {
+    method: "POST",
+    headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/pdf" },
+    body: bytes,
+  });
+  if (!up.ok) return json({ message: `upload_failed: ${(await up.text()).slice(0, 200)}` }, 502);
+  const id = await callerRpc(req, "catalog_file_save", {
+    p: {
+      year, maker: body.maker ?? null, name: body.name ?? fileName.replace(/\.pdf$/i, ""), note: `URL: ${u.href}`,
+      file_name: fileName, storage_path: path, file_size: bytes.length, content_type: "application/pdf",
+    },
+  });
+  if (typeof id !== "number") return json({ message: "catalog_file_save failed" }, 502);
+  await callerRpc(req, "knowledge_source_add", { p: { url: u.href, kind: "pdf", maker: body.maker ?? null, catalog_file_id: id } });
+  return json({ data: { catalog_file_id: id, storage_path: path, file_name: fileName } });
 }
 
 Deno.serve(async (req) => {
@@ -53,6 +105,26 @@ Deno.serve(async (req) => {
         search: (prompt) => geminiSearchLight(prompt, "pc_jan_lookup"),
       });
       return json({ data: { ...out, ai_failure: lightFailure() } });
+    }
+    if (body.mode === "knowledge") {
+      const items = (Array.isArray(body.items) ? body.items : [])
+        .filter((i): i is Record<string, unknown> => !!i && typeof i === "object")
+        .map((i, n) => ({
+          index: Number.isFinite(Number(i.index)) ? Number(i.index) : n,
+          code: String(i.code ?? "").slice(0, 80),
+          maker: i.maker ? String(i.maker).slice(0, 80) : null,
+          name: i.name ? String(i.name).slice(0, 200) : null,
+          jan: i.jan ? String(i.jan).replace(/[^0-9]/g, "").slice(0, 14) : null,
+        }))
+        .slice(0, 200);
+      const out = await findKnowledge(items, {
+        rpc: (name, b) => callerRpc(req, name, b),
+        search: (prompt) => geminiSearchLight(prompt, "pc_knowledge"),
+      });
+      return json({ data: { ...out, ai_failure: lightFailure() } });
+    }
+    if (body.mode === "fetch_pdf") {
+      return await fetchPdf(req, body);
     }
     if (body.mode === "english") {
       const names = (Array.isArray(body.names) ? body.names : []).map((v) => String(v ?? "")).slice(0, 300);

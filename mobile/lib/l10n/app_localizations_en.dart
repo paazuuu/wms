@@ -1663,4 +1663,146 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get skipDelivery =>
       'Goes on without a delivery note: everything still to come has come.';
+
+  @override
+  String get knNav => 'Product knowledge';
+
+  @override
+  String get knNavHelp => 'JAN, name, weight and size learned per item code';
+
+  @override
+  String get knHelp =>
+      'What was found for each item code — JAN, name, weight, size — is kept and used next time without searching catalogs or the web. What is missing is looked for in the knowledge, then the catalogs, then trusted web pages.';
+
+  @override
+  String get knLookup => 'Look up item codes';
+
+  @override
+  String get knLookupGo => 'Look up and keep';
+
+  @override
+  String get knLookupHint =>
+      'One item code a line (\"maker<tab>code\" or \"maker,code\" also).';
+
+  @override
+  String get knMakerAll => 'Maker for all lines (optional)';
+
+  @override
+  String get knLooking => 'Looking up item codes';
+
+  @override
+  String get knLookingHint =>
+      'Knowledge first, then catalogs, then the web (a few at a time); all found is kept.';
+
+  @override
+  String knLookupDone(int n, int jan, int weight) {
+    return '$n looked up ($jan JANs, $weight weights)';
+  }
+
+  @override
+  String get knAdd => 'Add by hand';
+
+  @override
+  String get knTeach => 'Teach a catalog or site';
+
+  @override
+  String get knTeachHelp =>
+      'An e-book catalog URL is read page by page by the system; a PDF URL is kept in the catalog folder and read; any other page is looked at first when that maker is searched on the web.';
+
+  @override
+  String get knTeachGo => 'Teach';
+
+  @override
+  String get knTaught => 'Taught';
+
+  @override
+  String get knKindViewer => 'E-book catalog (the system reads its pages)';
+
+  @override
+  String get knKindPdf => 'PDF catalog (kept in the catalog folder and read)';
+
+  @override
+  String get knKindSite => 'Site (looked at first on the web)';
+
+  @override
+  String get knKindBad => 'Enter a URL starting with https://';
+
+  @override
+  String get knPdfShelf => 'PDF catalog folder';
+
+  @override
+  String get knSearchHint => 'Item code, JAN, name, maker';
+
+  @override
+  String get knNoJan => 'No JAN';
+
+  @override
+  String get knNoWeight => 'No weight';
+
+  @override
+  String get knNoSize => 'No size';
+
+  @override
+  String get knWeight => 'Weight';
+
+  @override
+  String get knSize => 'Size';
+
+  @override
+  String get knWeightG => 'Weight (g)';
+
+  @override
+  String get knSizeMm => 'Size (mm)';
+
+  @override
+  String get knWidth => 'Width (mm)';
+
+  @override
+  String get knDepth => 'Depth (mm)';
+
+  @override
+  String get knHeight => 'Height (mm)';
+
+  @override
+  String get knSource => 'Source';
+
+  @override
+  String get knSourceUrl => 'Source URL';
+
+  @override
+  String get knUpdated => 'Updated';
+
+  @override
+  String get knVerified => 'Checked (by hand)';
+
+  @override
+  String get knEmpty =>
+      'Nothing learned yet. Reading an order file or \"Look up item codes\" adds to it.';
+
+  @override
+  String get knSources => 'Catalogs and sites taught';
+
+  @override
+  String get knSourcesEmpty => 'None yet';
+
+  @override
+  String get knArchive => 'Stop using this';
+
+  @override
+  String get knCodeRequired => 'Enter the item code';
+
+  @override
+  String get knYear => 'Year';
+
+  @override
+  String get knSrcKnowledge => 'Knowledge';
+
+  @override
+  String get knSrcManual => 'By hand (checked)';
+
+  @override
+  String get knSrcOrder => 'Order file';
+
+  @override
+  String get knRetry => 'Retry';
 }

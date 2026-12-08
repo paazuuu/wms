@@ -86,7 +86,7 @@ void main() {
     pcFillRow(a, jan: '4909999000014', maker: 'テスト文具', from: 'カタログ');
     final out = readXlsx(pcWishListXlsx(l, [a], classCode: 'AB12'));
     expect(out[0].first, 'No');
-    expect(out[1], ['1', '4909999000014', 'テスト文具', 'TN-100B', '', 'AB12', '2', 'カタログ']);
+    expect(out[1], ['1', '4909999000014', 'テスト文具', 'TN-100B', '', 'AB12', '2', '', '', 'カタログ']);
   });
 
   testWidgets('a 型番 typed in part shows candidates; the one picked becomes a line, filled', (tester) async {

@@ -1608,4 +1608,143 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get skipDelivery => '无送货单继续：剩余数量全部登记为已到货。';
+
+  @override
+  String get knNav => '商品知识库';
+
+  @override
+  String get knNavHelp => '按品番记住的JAN・品名・重量・尺寸';
+
+  @override
+  String get knHelp =>
+      '按品番查到的JAN、品名、重量、尺寸会被记住，下次直接使用，无需再查目录或网络。缺少的信息按“知识库 → 目录 → 网络（可信网站）”顺序查找并补充。';
+
+  @override
+  String get knLookup => '按品番查询';
+
+  @override
+  String get knLookupGo => '查询并记住';
+
+  @override
+  String get knLookupHint => '每行一个品番（也可“厂商<Tab>品番”或“厂商,品番”）。';
+
+  @override
+  String get knMakerAll => '厂商（所有行通用，可选）';
+
+  @override
+  String get knLooking => '正在查询品番';
+
+  @override
+  String get knLookingHint => '按知识库 → 目录 → 网络的顺序查询（网络每次数条），查到的会被记住。';
+
+  @override
+  String knLookupDone(int n, int jan, int weight) {
+    return '已查询$n条（JAN $jan条・重量 $weight条）';
+  }
+
+  @override
+  String get knAdd => '手动登记';
+
+  @override
+  String get knTeach => '让系统记住目录或网站';
+
+  @override
+  String get knTeachHelp =>
+      '电子目录的URL由系统逐页读取；PDF的URL保存到目录区并读取；其他网页在网络查询该厂商时优先参考。';
+
+  @override
+  String get knTeachGo => '记住';
+
+  @override
+  String get knTaught => '已记住';
+
+  @override
+  String get knKindViewer => '电子目录（系统逐页读取）';
+
+  @override
+  String get knKindPdf => 'PDF目录（保存到目录区并读取）';
+
+  @override
+  String get knKindSite => '网站（网络查询时优先参考）';
+
+  @override
+  String get knKindBad => '请输入以 https:// 开头的URL';
+
+  @override
+  String get knPdfShelf => 'PDF目录存放处';
+
+  @override
+  String get knSearchHint => '品番、JAN、品名、厂商';
+
+  @override
+  String get knNoJan => '无JAN';
+
+  @override
+  String get knNoWeight => '无重量';
+
+  @override
+  String get knNoSize => '无尺寸';
+
+  @override
+  String get knWeight => '重量';
+
+  @override
+  String get knSize => '尺寸';
+
+  @override
+  String get knWeightG => '重量(g)';
+
+  @override
+  String get knSizeMm => '尺寸(mm)';
+
+  @override
+  String get knWidth => '宽(mm)';
+
+  @override
+  String get knDepth => '深(mm)';
+
+  @override
+  String get knHeight => '高(mm)';
+
+  @override
+  String get knSource => '来源';
+
+  @override
+  String get knSourceUrl => '来源URL';
+
+  @override
+  String get knUpdated => '更新';
+
+  @override
+  String get knVerified => '已确认（手动）';
+
+  @override
+  String get knEmpty => '尚无记录。读取订单文件或“按品番查询”后会增加。';
+
+  @override
+  String get knSources => '已记住的目录和网站';
+
+  @override
+  String get knSourcesEmpty => '暂无';
+
+  @override
+  String get knArchive => '不再使用此条';
+
+  @override
+  String get knCodeRequired => '请输入品番';
+
+  @override
+  String get knYear => '年度';
+
+  @override
+  String get knSrcKnowledge => '知识库';
+
+  @override
+  String get knSrcManual => '手动（已确认）';
+
+  @override
+  String get knSrcOrder => '订单文件';
+
+  @override
+  String get knRetry => '重试';
 }

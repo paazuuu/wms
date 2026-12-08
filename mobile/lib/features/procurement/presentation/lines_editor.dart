@@ -303,7 +303,15 @@ class PcFoundJanCell extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(f.jan!, style: t.textTheme.bodyMedium?.copyWith(
                 color: bad ? t.colorScheme.error : null, fontWeight: bad ? FontWeight.w700 : null)),
-            Text(pcJanSourceLabel(l, f.source), style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            Text(
+                [
+                  pcJanSourceLabel(l, f.source),
+                  if (f.weightG != null) '${PcFoundJan.fmtNum(f.weightG!)}g',
+                  if (f.size != null) f.size!,
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
           ]),
         ),
         if (onTake != null && (bad || row.janNow == null))

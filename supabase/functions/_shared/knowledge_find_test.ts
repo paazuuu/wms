@@ -1,0 +1,59 @@
+import { assertEquals } from "jsr:@std/assert";
+import { fetchableUrl, findKnowledge, knowledgePrompt, parseKnowledgeAnswer } from "./knowledge_find.ts";
+
+Deno.test("what is known first; the web only for what is missing, and what it gave kept", async () => {
+  const saved: Record<string, unknown>[] = [];
+  const asked: string[] = [];
+  const deps = {
+    rpc: async (name: string, body: unknown) => {
+      if (name === "knowledge_lookup") {
+        return [
+          { key: 0, code: "TN-1", jan: "4909999000014", weight_g: 12, sources: { jan: "knowledge", weight: "catalog" }, need_web: false },
+          { key: 1, code: "TN-2", jan: "4909999000021", sources: { jan: "catalog" }, need_web: true },
+          { key: 2, code: "TN-3", sources: {}, need_web: true },
+          { key: 3, code: "TN-4", sources: {}, need_web: true },
+          { key: 4, miss: "no_code" },
+        ];
+      }
+      if (name === "knowledge_sites") return ["https://maker.example/products"];
+      if (name === "knowledge_save") saved.push(...((body as { p: Record<string, unknown>[] }).p));
+      return null;
+    },
+    search: async (prompt: string) => {
+      asked.push(prompt);
+      if (prompt.includes("品番: TN-2")) return '{"jan":"4909999000021","product_name":"ペン","weight_g":"8.5g","width_mm":10,"depth_mm":12,"height_mm":140}';
+      if (prompt.includes("品番: TN-3")) return '{"jan":"4909999000038","product_name":"消しゴム","weight_g":null}';
+      return '{"jan":null}';
+    },
+  };
+  const out = await findKnowledge(
+    [{ index: 0, code: "TN-1" }, { index: 1, code: "TN-2" }, { index: 2, code: "TN-3" }, { index: 3, code: "TN-4" }, { index: 4, code: "x" }],
+    deps, 2);
+  const by = new Map(out.results.map((r) => [r.index, r]));
+  assertEquals([by.get(0)?.jan, by.get(0)?.sources.jan, by.get(0)?.weight_g], ["4909999000014", "knowledge", 12]);
+  assertEquals([by.get(1)?.weight_g, by.get(1)?.size_text, by.get(1)?.sources.weight, by.get(1)?.sources.jan], [8.5, "10×12×140mm", "web", "catalog"]);
+  assertEquals([by.get(2)?.jan, by.get(2)?.name, by.get(2)?.sources.jan], ["4909999000038", "消しゴム", "web"]);
+  assertEquals(by.get(3)?.miss, "pending"); // over the limit: next call
+  assertEquals(by.get(4)?.miss, "no_code");
+  assertEquals(out.pending, [3]);
+  assertEquals(asked.length, 2);
+  assertEquals(asked[0].includes("https://maker.example/products"), true);
+  assertEquals(asked[0].includes("JANコード（分かっている）: 4909999000021"), true);
+  assertEquals(saved.map((s) => s.code), ["TN-2", "TN-3"]);
+});
+
+Deno.test("the AI's answer kept to what can be trusted", () => {
+  assertEquals(parseKnowledgeAnswer('x {"jan":"4909999000015","weight_g":"abc"} y')?.jan, null);
+  const a = parseKnowledgeAnswer('{"jan":"4909999000014","product_name":"ペン","weight_g":12.34,"width_mm":"10mm","depth_mm":5,"height_mm":140}');
+  assertEquals([a?.jan, a?.weight_g, a?.size_text], ["4909999000014", 12.3, "10×5×140mm"]);
+  assertEquals(parseKnowledgeAnswer("no json"), null);
+  assertEquals(knowledgePrompt({ index: 0, code: "AB-1", maker: "M" }).includes("メーカー: M"), true);
+});
+
+Deno.test("only public https pages are fetched", () => {
+  assertEquals(fetchableUrl("https://maker.example/catalog.pdf")?.hostname, "maker.example");
+  assertEquals(fetchableUrl("http://maker.example/a.pdf"), null);
+  assertEquals(fetchableUrl("https://127.0.0.1/a.pdf"), null);
+  assertEquals(fetchableUrl("https://localhost/a.pdf"), null);
+  assertEquals(fetchableUrl("not a url"), null);
+});

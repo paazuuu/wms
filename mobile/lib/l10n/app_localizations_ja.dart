@@ -1620,4 +1620,144 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get skipDelivery => '納品書なしで進めます。残りの数量がすべて届いたとして記録します。';
+
+  @override
+  String get knNav => '商品ナレッジ';
+
+  @override
+  String get knNavHelp => '品番ごとに覚えたJAN・品名・重量・サイズ';
+
+  @override
+  String get knHelp =>
+      '注文ファイルの品番から調べたJAN・品名・重量・サイズを覚えておき、次からはカタログやWebを探さずに使います。足りないものは「ナレッジ → カタログ → Web（信頼できるサイト）」の順に調べて追加します。';
+
+  @override
+  String get knLookup => '品番から調べる';
+
+  @override
+  String get knLookupGo => '調べて覚える';
+
+  @override
+  String get knLookupHint => '品番を1行に1つ入れてください（「メーカー<タブ>品番」「メーカー,品番」も可）。';
+
+  @override
+  String get knMakerAll => 'メーカー（全行に共通・任意）';
+
+  @override
+  String get knLooking => '品番を調べています';
+
+  @override
+  String get knLookingHint =>
+      'ナレッジ → カタログ → Web の順に調べ、見つかったものを覚えます。Web は数件ずつ調べます。';
+
+  @override
+  String knLookupDone(int n, int jan, int weight) {
+    return '$n件を調べました（JAN $jan件・重量 $weight件）';
+  }
+
+  @override
+  String get knAdd => '手で登録';
+
+  @override
+  String get knTeach => 'カタログ・サイトを覚えさせる';
+
+  @override
+  String get knTeachHelp =>
+      '電子カタログのURL（ecatalog・meclib など）はシステムが順にページを読み取ります。PDFのURLはカタログ置き場に保存して読み取ります。その他のページは、そのメーカーをWebで調べるときに優先して見るサイトとして覚えます。';
+
+  @override
+  String get knTeachGo => '覚えさせる';
+
+  @override
+  String get knTaught => '覚えさせました';
+
+  @override
+  String get knKindViewer => '電子カタログ（システムが順にページを読み取ります）';
+
+  @override
+  String get knKindPdf => 'PDFカタログ（カタログ置き場に保存して読み取ります）';
+
+  @override
+  String get knKindSite => 'サイト（Webで調べるとき優先して見ます）';
+
+  @override
+  String get knKindBad => 'https:// から始まるURLを入れてください';
+
+  @override
+  String get knPdfShelf => 'PDFカタログの置き場';
+
+  @override
+  String get knSearchHint => '品番・JAN・品名・メーカー';
+
+  @override
+  String get knNoJan => 'JANなし';
+
+  @override
+  String get knNoWeight => '重量なし';
+
+  @override
+  String get knNoSize => 'サイズなし';
+
+  @override
+  String get knWeight => '重量';
+
+  @override
+  String get knSize => 'サイズ';
+
+  @override
+  String get knWeightG => '重量(g)';
+
+  @override
+  String get knSizeMm => 'サイズ(mm)';
+
+  @override
+  String get knWidth => '幅(mm)';
+
+  @override
+  String get knDepth => '奥行(mm)';
+
+  @override
+  String get knHeight => '高さ(mm)';
+
+  @override
+  String get knSource => '出典';
+
+  @override
+  String get knSourceUrl => '出典URL';
+
+  @override
+  String get knUpdated => '更新';
+
+  @override
+  String get knVerified => '確認済み（手入力）';
+
+  @override
+  String get knEmpty => 'まだ覚えた商品はありません。注文ファイルを読み込むか「品番から調べる」で増えます。';
+
+  @override
+  String get knSources => '覚えさせたカタログ・サイト';
+
+  @override
+  String get knSourcesEmpty => 'まだありません';
+
+  @override
+  String get knArchive => 'このナレッジを使わない';
+
+  @override
+  String get knCodeRequired => '品番を入れてください';
+
+  @override
+  String get knYear => '年度';
+
+  @override
+  String get knSrcKnowledge => 'ナレッジ';
+
+  @override
+  String get knSrcManual => '手入力（確認済み）';
+
+  @override
+  String get knSrcOrder => '注文ファイル';
+
+  @override
+  String get knRetry => 'もう一度';
 }

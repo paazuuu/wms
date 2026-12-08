@@ -33,7 +33,7 @@ class NavGroup {
 }
 
 /// The menu: 注文（発注 → 回信 → 正式発注 → 請求・支払）, 倉庫作業（納品 →
-/// 在庫整理・パッキング → 出庫・インボイス）, 資料（書類・カタログ）.
+/// 在庫整理・パッキング → 出庫・インボイス）, 資料（書類・商品ナレッジ・カタログ）.
 final List<NavGroup> navGroups = [
   NavGroup('orders', (l) => l.navGroupOrders, [
     NavEntry('orders', '/orders', Icons.request_quote_outlined, (l) => l.navOrders, help: (l) => l.navOrdersHelp),
@@ -54,6 +54,7 @@ final List<NavGroup> navGroups = [
   ]),
   NavGroup('library', (l) => l.navGroupLibrary, [
     NavEntry('documents', '/documents', Icons.folder_copy_outlined, (l) => l.navDocuments, help: (l) => l.navDocumentsHelp),
+    NavEntry('knowledge', '/knowledge', Icons.lightbulb_outline, (l) => l.knNav, help: (l) => l.knNavHelp),
     NavEntry('catalogs', '/catalogs', Icons.menu_book_outlined, (l) => l.catNav, help: (l) => l.navCatalogsHelp),
   ]),
 ];
@@ -84,6 +85,8 @@ final List<NavGroup> navGroups = [
     id = 'documents';
   } else if (p.startsWith('/catalogs')) {
     id = 'catalogs';
+  } else if (p.startsWith('/knowledge')) {
+    id = 'knowledge';
   }
   if (id == null) return (null, null);
   for (final g in navGroups) {

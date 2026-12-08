@@ -3009,6 +3009,276 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'納品書なしで進めます。残りの数量がすべて届いたとして記録します。'**
   String get skipDelivery;
+
+  /// No description provided for @knNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品ナレッジ'**
+  String get knNav;
+
+  /// No description provided for @knNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番ごとに覚えたJAN・品名・重量・サイズ'**
+  String get knNavHelp;
+
+  /// No description provided for @knHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文ファイルの品番から調べたJAN・品名・重量・サイズを覚えておき、次からはカタログやWebを探さずに使います。足りないものは「ナレッジ → カタログ → Web（信頼できるサイト）」の順に調べて追加します。'**
+  String get knHelp;
+
+  /// No description provided for @knLookup.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番から調べる'**
+  String get knLookup;
+
+  /// No description provided for @knLookupGo.
+  ///
+  /// In ja, this message translates to:
+  /// **'調べて覚える'**
+  String get knLookupGo;
+
+  /// No description provided for @knLookupHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番を1行に1つ入れてください（「メーカー<タブ>品番」「メーカー,品番」も可）。'**
+  String get knLookupHint;
+
+  /// No description provided for @knMakerAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカー（全行に共通・任意）'**
+  String get knMakerAll;
+
+  /// No description provided for @knLooking.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番を調べています'**
+  String get knLooking;
+
+  /// No description provided for @knLookingHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ナレッジ → カタログ → Web の順に調べ、見つかったものを覚えます。Web は数件ずつ調べます。'**
+  String get knLookingHint;
+
+  /// No description provided for @knLookupDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}件を調べました（JAN {jan}件・重量 {weight}件）'**
+  String knLookupDone(int n, int jan, int weight);
+
+  /// No description provided for @knAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'手で登録'**
+  String get knAdd;
+
+  /// No description provided for @knTeach.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログ・サイトを覚えさせる'**
+  String get knTeach;
+
+  /// No description provided for @knTeachHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'電子カタログのURL（ecatalog・meclib など）はシステムが順にページを読み取ります。PDFのURLはカタログ置き場に保存して読み取ります。その他のページは、そのメーカーをWebで調べるときに優先して見るサイトとして覚えます。'**
+  String get knTeachHelp;
+
+  /// No description provided for @knTeachGo.
+  ///
+  /// In ja, this message translates to:
+  /// **'覚えさせる'**
+  String get knTeachGo;
+
+  /// No description provided for @knTaught.
+  ///
+  /// In ja, this message translates to:
+  /// **'覚えさせました'**
+  String get knTaught;
+
+  /// No description provided for @knKindViewer.
+  ///
+  /// In ja, this message translates to:
+  /// **'電子カタログ（システムが順にページを読み取ります）'**
+  String get knKindViewer;
+
+  /// No description provided for @knKindPdf.
+  ///
+  /// In ja, this message translates to:
+  /// **'PDFカタログ（カタログ置き場に保存して読み取ります）'**
+  String get knKindPdf;
+
+  /// No description provided for @knKindSite.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイト（Webで調べるとき優先して見ます）'**
+  String get knKindSite;
+
+  /// No description provided for @knKindBad.
+  ///
+  /// In ja, this message translates to:
+  /// **'https:// から始まるURLを入れてください'**
+  String get knKindBad;
+
+  /// No description provided for @knPdfShelf.
+  ///
+  /// In ja, this message translates to:
+  /// **'PDFカタログの置き場'**
+  String get knPdfShelf;
+
+  /// No description provided for @knSearchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JAN・品名・メーカー'**
+  String get knSearchHint;
+
+  /// No description provided for @knNoJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANなし'**
+  String get knNoJan;
+
+  /// No description provided for @knNoWeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量なし'**
+  String get knNoWeight;
+
+  /// No description provided for @knNoSize.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズなし'**
+  String get knNoSize;
+
+  /// No description provided for @knWeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量'**
+  String get knWeight;
+
+  /// No description provided for @knSize.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズ'**
+  String get knSize;
+
+  /// No description provided for @knWeightG.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量(g)'**
+  String get knWeightG;
+
+  /// No description provided for @knSizeMm.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズ(mm)'**
+  String get knSizeMm;
+
+  /// No description provided for @knWidth.
+  ///
+  /// In ja, this message translates to:
+  /// **'幅(mm)'**
+  String get knWidth;
+
+  /// No description provided for @knDepth.
+  ///
+  /// In ja, this message translates to:
+  /// **'奥行(mm)'**
+  String get knDepth;
+
+  /// No description provided for @knHeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'高さ(mm)'**
+  String get knHeight;
+
+  /// No description provided for @knSource.
+  ///
+  /// In ja, this message translates to:
+  /// **'出典'**
+  String get knSource;
+
+  /// No description provided for @knSourceUrl.
+  ///
+  /// In ja, this message translates to:
+  /// **'出典URL'**
+  String get knSourceUrl;
+
+  /// No description provided for @knUpdated.
+  ///
+  /// In ja, this message translates to:
+  /// **'更新'**
+  String get knUpdated;
+
+  /// No description provided for @knVerified.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認済み（手入力）'**
+  String get knVerified;
+
+  /// No description provided for @knEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ覚えた商品はありません。注文ファイルを読み込むか「品番から調べる」で増えます。'**
+  String get knEmpty;
+
+  /// No description provided for @knSources.
+  ///
+  /// In ja, this message translates to:
+  /// **'覚えさせたカタログ・サイト'**
+  String get knSources;
+
+  /// No description provided for @knSourcesEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだありません'**
+  String get knSourcesEmpty;
+
+  /// No description provided for @knArchive.
+  ///
+  /// In ja, this message translates to:
+  /// **'このナレッジを使わない'**
+  String get knArchive;
+
+  /// No description provided for @knCodeRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番を入れてください'**
+  String get knCodeRequired;
+
+  /// No description provided for @knYear.
+  ///
+  /// In ja, this message translates to:
+  /// **'年度'**
+  String get knYear;
+
+  /// No description provided for @knSrcKnowledge.
+  ///
+  /// In ja, this message translates to:
+  /// **'ナレッジ'**
+  String get knSrcKnowledge;
+
+  /// No description provided for @knSrcManual.
+  ///
+  /// In ja, this message translates to:
+  /// **'手入力（確認済み）'**
+  String get knSrcManual;
+
+  /// No description provided for @knSrcOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文ファイル'**
+  String get knSrcOrder;
+
+  /// No description provided for @knRetry.
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度'**
+  String get knRetry;
 }
 
 class _AppLocalizationsDelegate

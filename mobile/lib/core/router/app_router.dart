@@ -7,6 +7,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/catalog/presentation/catalog_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/home/presentation/dashboard_screen.dart';
+import '../../features/knowledge/presentation/knowledge_screen.dart';
 import '../../features/procurement/presentation/case_detail_screen.dart';
 import '../../features/procurement/presentation/documents_screen.dart';
 import '../../features/procurement/presentation/order_detail_screen.dart';
@@ -36,6 +37,7 @@ class AppRoutes {
       classCode == null || classCode.isEmpty ? shipmentNew : '$shipmentNew?class=${Uri.encodeQueryComponent(classCode)}';
   static const catalogs = '/catalogs';
   static const documents = '/documents';
+  static const knowledge = '/knowledge';
 }
 
 /// The app's router: the sign-in screens, then the shell with the
@@ -80,6 +82,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.shipments, builder: (_, __) => const ShipmentsScreen()),
           GoRoute(path: AppRoutes.catalogs, builder: (_, __) => const CatalogScreen()),
           GoRoute(path: AppRoutes.documents, builder: (_, __) => const DocumentsScreen()),
+          GoRoute(path: AppRoutes.knowledge, builder: (_, __) => const KnowledgeScreen()),
           GoRoute(path: AppRoutes.shipmentNew, builder: (_, s) => ShipmentScreen(classCode: s.uri.queryParameters['class'])),
           GoRoute(
             path: '/shipments/:id',

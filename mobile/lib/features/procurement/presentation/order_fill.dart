@@ -48,6 +48,7 @@ Future<PcFillCount> pcFillMissing(ProcurementRepository repo, List<PcEditRow> ro
   for (final (i, r) in rows.indexed) {
     final f = r.found;
     if (f?.jan != null) add(i, pcFillRow(r, jan: f!.jan, from: pcJanSourceLabel(l, f.source)));
+    if (f?.maker != null) add(i, pcFillRow(r, maker: f!.maker, from: pcJanSourceLabel(l, f.sources['jan'] ?? f.source)));
   }
   final ask = [
     for (final (i, r) in rows.indexed)
@@ -130,7 +131,7 @@ Uint8List pcCompleteWishXlsx(AppLocalizations l, Uint8List original, List<PcEdit
   final used = <int>{};
   final labels = {'jan': l.pcColJan, 'maker': l.pcColMaker, 'name': l.pcColName};
   for (final r in rows) {
-    if (r.filled.isEmpty) continue;
+    if (r.filled.isEmpty && r.found?.weightG == null && r.found?.size == null) continue;
     final code = _key(r.code.text);
     final jan = _key(r.read?.janCode);
     int? at;
@@ -149,12 +150,25 @@ Uint8List pcCompleteWishXlsx(AppLocalizations l, Uint8List original, List<PcEdit
       if (!r.filled.containsKey(field)) continue;
       values[(at, colFor(field, own, line))] = ctl.text.trim();
     }
-    final from = [for (final e in r.filled.entries) '${labels[e.key]}: ${e.value}'].join(' / ');
+    // The weight and size the knowledge has (for packing and shipping later).
+    final f = r.found;
+    if (f?.weightG != null) values[(at, newCols.putIfAbsent('weight', () => nextCol++))] = _num(f!.weightG!);
+    if (f?.size != null) values[(at, newCols.putIfAbsent('size', () => nextCol++))] = f!.size!;
+    final from = [
+      for (final e in r.filled.entries) '${labels[e.key]}: ${e.value}',
+      if (f?.weightG != null) '${l.knWeight}: ${pcJanSourceLabel(l, f!.sources['weight'])}',
+      if (f?.size != null) '${l.knSize}: ${pcJanSourceLabel(l, f!.sources['size'])}',
+    ].join(' / ');
     values[(at, newCols.putIfAbsent('from', () => nextCol++))] = from;
   }
   if (cols.header >= 0) {
     for (final e in newCols.entries) {
-      values[(cols.header, e.value)] = e.key == 'from' ? l.filledFromHeading : l.filledHeading(labels[e.key]!);
+      values[(cols.header, e.value)] = switch (e.key) {
+        'from' => l.filledFromHeading,
+        'weight' => l.filledHeading(l.knWeightG),
+        'size' => l.filledHeading(l.knSizeMm),
+        _ => l.filledHeading(labels[e.key]!),
+      };
     }
   }
   return fillXlsxCells(original, values);
@@ -178,15 +192,22 @@ Uint8List pcWishListXlsx(AppLocalizations l, List<PcEditRow> rows, {String? clas
       r.name.text.trim(),
       r.cls.text.trim().isEmpty ? (classCode ?? '') : r.cls.text.trim().toUpperCase(),
       r.count,
+      r.found?.weightG,
+      r.found?.size ?? '',
       {for (final e in r.filled.entries) e.value}.join(' / '),
     ]);
   }
   return buildXlsx(
     sheetName: l.pcStepInquiry,
-    headers: [l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode, l.pcColWished, l.filledFromHeading],
+    headers: [
+      l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode, l.pcColWished, l.knWeightG, l.knSizeMm,
+      l.filledFromHeading,
+    ],
     rows: out,
     flagged: flagged,
-    widths: const [6, 16, 16, 18, 40, 12, 10, 30],
+    widths: const [6, 16, 16, 18, 40, 12, 10, 10, 16, 30],
     landscape: true,
   );
 }
+
+String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();

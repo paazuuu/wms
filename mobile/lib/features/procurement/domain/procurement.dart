@@ -780,7 +780,22 @@ class PcChange extends Equatable {
 
 /// What was found for one 品番: its JAN and where from, or why none.
 class PcFoundJan extends Equatable {
-  const PcFoundJan({this.jan, this.source, this.url, this.note, this.miss, this.name});
+  const PcFoundJan(
+      {this.jan,
+      this.source,
+      this.url,
+      this.note,
+      this.miss,
+      this.name,
+      this.maker,
+      this.weightG,
+      this.widthMm,
+      this.depthMm,
+      this.heightMm,
+      this.sizeText,
+      this.catalog,
+      this.page,
+      this.sources = const {}});
 
   final String? jan;
 
@@ -795,11 +810,49 @@ class PcFoundJan extends Equatable {
   /// The product's name, as the web page gave it.
   final String? name;
 
-  factory PcFoundJan.fromJson(Map<String, dynamic> j) => PcFoundJan(
-      jan: _s(j['jan']), source: _s(j['source']), url: _s(j['url']), note: _s(j['note']), miss: _s(j['miss']), name: _s(j['name']));
+  /// What the knowledge (0246) has of it besides: maker, weight, size, the
+  /// catalog it came from, and where each was found (jan / name / weight /
+  /// size → knowledge, manual, library, catalog, web, order).
+  final String? maker;
+  final double? weightG;
+  final double? widthMm;
+  final double? depthMm;
+  final double? heightMm;
+  final String? sizeText;
+  final String? catalog;
+  final String? page;
+  final Map<String, String> sources;
+
+  /// Its size in words: 47×18×174mm.
+  String? get size => sizeText ??
+      (widthMm != null && depthMm != null && heightMm != null ? '${fmtNum(widthMm!)}×${fmtNum(depthMm!)}×${fmtNum(heightMm!)}mm' : null);
+
+  static String fmtNum(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  factory PcFoundJan.fromJson(Map<String, dynamic> j) {
+    final src = (j['sources'] is Map ? j['sources'] as Map : const {}).map((k, v) => MapEntry('$k', '$v'));
+    return PcFoundJan(
+      jan: _s(j['jan']),
+      source: _s(j['source']) ?? src['jan'],
+      url: _s(j['url']) ?? _s(j['source_url']),
+      note: _s(j['note']),
+      miss: _s(j['miss']),
+      name: _s(j['name']),
+      maker: _s(j['maker']),
+      weightG: _d(j['weight_g']),
+      widthMm: _d(j['width_mm']),
+      depthMm: _d(j['depth_mm']),
+      heightMm: _d(j['height_mm']),
+      sizeText: _s(j['size_text']),
+      catalog: _s(j['catalog']),
+      page: _s(j['page']),
+      sources: src,
+    );
+  }
 
   @override
-  List<Object?> get props => [jan, source, url, note, miss, name];
+  List<Object?> get props =>
+      [jan, source, url, note, miss, name, maker, weightG, widthMm, depthMm, heightMm, sizeText, catalog, page, sources];
 }
 
 /// A product a 型番 may be (0243): what is known of it and where from —

@@ -472,7 +472,9 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
     try {
       final r = await _functions.post('/procurement-read',
           data: {
-            'mode': 'find_jans',
+            // 商品ナレッジ (0246): what is known first, then the catalogs,
+            // then the web; all of it kept for next time.
+            'mode': 'knowledge',
             'items': [
               for (final (index, code, maker, name) in items) {'index': index, 'code': code, 'maker': maker, 'name': name},
             ],

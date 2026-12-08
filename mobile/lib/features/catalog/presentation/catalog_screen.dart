@@ -88,39 +88,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     _refresh();
   }
 
-  /// A PDF read for its JANs, with a dialog showing the pages as they go.
   Future<void> _read(CatalogFile file, List<int>? given) async {
-    final l = AppLocalizations.of(context);
-    final reader = pdfTextReader();
-    if (reader == null) return pcToast(context, l.catReadOnPc);
-    final repo = ref.read(catalogRepositoryProvider);
-    final bytes = given ?? await pcRun(context, repo.bytes(file.path));
-    if (bytes == null || !mounted) return;
-    final progress = ValueNotifier<CatalogReadProgress>((page: 0, pages: 0, entries: 0));
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: Text(l.catReading(file.name)),
-        content: ValueListenableBuilder<CatalogReadProgress>(
-          valueListenable: progress,
-          builder: (_, p, __) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            LinearProgressIndicator(value: p.pages == 0 ? null : p.page / p.pages),
-            const SizedBox(height: 8),
-            Text(l.catReadingPages(p.page, p.pages, p.entries)),
-          ]),
-        ),
-      ),
-    );
-    final r = await repo.readJans(file, bytes is Uint8List ? bytes : Uint8List.fromList(bytes), reader,
-        onProgress: (p) => progress.value = p);
-    if (mounted) Navigator.of(context).pop();
-    progress.dispose();
-    if (!mounted) return;
-    r.when(
-      success: (n) => pcToast(context, l.catReadDone(n)),
-      failure: (f) => pcToast(context, f.statusCode == 403 ? l.catReadNotPermitted : f.message),
-    );
+    await catReadPdf(context, ref, file, given);
     _refresh();
   }
 
@@ -533,4 +502,40 @@ class _EditDialogState extends ConsumerState<_EditDialog> {
       ],
     );
   }
+}
+
+/// A PDF catalog read for its JANs (and weights), with a window showing the
+/// pages as they go — from [given] bytes, or fetched from the catalog folder.
+Future<void> catReadPdf(BuildContext context, WidgetRef ref, CatalogFile file, List<int>? given) async {
+  final l = AppLocalizations.of(context);
+  final reader = pdfTextReader();
+  if (reader == null) return pcToast(context, l.catReadOnPc);
+  final repo = ref.read(catalogRepositoryProvider);
+  final bytes = given ?? await pcRun(context, repo.bytes(file.path));
+  if (bytes == null || !context.mounted) return;
+  final progress = ValueNotifier<CatalogReadProgress>((page: 0, pages: 0, entries: 0));
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => AlertDialog(
+      title: Text(l.catReading(file.name)),
+      content: ValueListenableBuilder<CatalogReadProgress>(
+        valueListenable: progress,
+        builder: (_, p, __) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          LinearProgressIndicator(value: p.pages == 0 ? null : p.page / p.pages),
+          const SizedBox(height: 8),
+          Text(l.catReadingPages(p.page, p.pages, p.entries)),
+        ]),
+      ),
+    ),
+  );
+  final r = await repo.readJans(file, bytes is Uint8List ? bytes : Uint8List.fromList(bytes), reader,
+      onProgress: (p) => progress.value = p);
+  if (context.mounted) Navigator.of(context).pop();
+  progress.dispose();
+  if (!context.mounted) return;
+  r.when(
+    success: (n) => pcToast(context, l.catReadDone(n)),
+    failure: (f) => pcToast(context, f.statusCode == 403 ? l.catReadNotPermitted : f.message),
+  );
 }
