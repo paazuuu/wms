@@ -106,4 +106,29 @@ void main() {
     expect(rows.any((r) => r.contains('商品B')), isTrue);
     expect(rows.any((r) => r.contains('合計') && r.contains('65') && r.contains('66000')), isTrue);
   });
+
+  test("the invoice gives each product's weight and the net and gross weight of the whole", () {
+    const s = PcShipment(
+      id: 1,
+      shipNo: 'SH-000004',
+      status: 'planned',
+      pallets: [PcPallet(no: 1, weightKg: 30), PcPallet(no: 2)],
+      lines: [
+        PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', nameEn: 'Pen', unitPrice: 100, unitWeightG: 250),
+        PcPackLine(lineId: 1, pallet: 2, qty: 10, label: '商品A', nameEn: 'Pen', unitPrice: 100, unitWeightG: 250),
+        PcPackLine(lineId: 2, pallet: 2, qty: 4, label: '商品B', nameEn: 'Notebook', unitPrice: 50),
+      ],
+    );
+    final rows = readXlsx(buildShipmentInvoiceXlsx(l, s));
+    String top(String k) => rows.firstWhere((r) => r.isNotEmpty && r.first == k)[1];
+    expect(top('正味重量(kg)'), '10');
+    expect(top('総重量(kg)'), '32.5'); // pallet 1 as entered (30) + pallet 2's goods (2.5)
+    expect(top('重量不明の行'), '1');
+    final head = rows.firstWhere((r) => r.contains('単位重量(g)'));
+    final unit = head.indexOf('単位重量(g)'), net = head.indexOf('正味重量(kg)');
+    final pen = rows.firstWhere((r) => r.contains('Pen'));
+    expect([pen[5], pen[unit], pen[net]], ['40', '250', '10']);
+    expect(rows.firstWhere((r) => r.contains('Notebook'))[unit], '');
+    expect(rows.last[net], '10');
+  });
 }

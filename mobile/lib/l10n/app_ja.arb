@@ -1132,5 +1132,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "pkNetKg": "正味重量(kg)",
+  "pkGrossKg": "総重量(kg)"
 }

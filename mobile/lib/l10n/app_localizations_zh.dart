@@ -1786,4 +1786,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String pkWeightsFound(int found, int asked) {
     return '已查到重量: $found / $asked行';
   }
+
+  @override
+  String get pkNetKg => '净重(kg)';
+
+  @override
+  String get pkGrossKg => '毛重(kg)';
 }

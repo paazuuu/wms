@@ -176,8 +176,9 @@ Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s) {
 
 /// The invoice that goes with a shipment (国内配送): per product the English
 /// general name (the description), 品名, 品番, JAN, quantity, unit price and
-/// amount, and on which pallets it is — a missing English name or price
-/// filled yellow, to be seen to before it goes.
+/// amount, its weight (one, and all of it: 正味), and on which pallets it is
+/// — with the net and gross weight of the whole; a missing English name,
+/// price or weight filled yellow, to be seen to before it goes.
 Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s) {
   final byLine = <int, List<PcPackLine>>{};
   for (final x in s.lines) {
@@ -187,16 +188,20 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s) {
   final flagged = <(int, int)>{};
   var total = 0.0;
   var count = 0;
+  double kg(double v) => (v * 100).roundToDouble() / 100;
   for (final (i, e) in byLine.entries.indexed) {
     final x = e.value.first;
     final qty = e.value.fold<int>(0, (a, p) => a + p.qty);
     final amount = x.unitPrice == null ? null : x.unitPrice! * qty;
     if ((x.nameEn ?? '').isEmpty) flagged.add((i, 1));
     if (x.unitPrice == null) flagged.add((i, 6));
+    // The weight of one and of all (0247); not known: yellow, to be seen to.
+    final net = x.unitWeightG == null ? null : kg(x.unitWeightG! * qty / 1000);
+    if (x.unitWeightG == null) flagged.add((i, 8));
     total += amount ?? 0;
     count += qty;
     rows.add([
-      i + 1, x.nameEn ?? '', x.label, x.productCode ?? '', x.janCode ?? '', qty, x.unitPrice, amount,
+      i + 1, x.nameEn ?? '', x.label, x.productCode ?? '', x.janCode ?? '', qty, x.unitPrice, amount, x.unitWeightG, net,
       ({for (final p in e.value) p.pallet}.toList()..sort()).join(', '), x.classCode ?? '', x.caseNo,
     ]);
   }
@@ -209,18 +214,22 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s) {
       [l.pcDestination, s.destination ?? ''],
       [l.pcWarehouse, s.warehouseName ?? ''],
       [l.pcClassCode, s.classCode ?? ''],
+      [l.pcPalletCount, {...s.pallets.map((p) => p.no), ...s.lines.map((e) => e.pallet)}.length],
+      [l.pkNetKg, kg(s.goodsKg)],
+      [l.pkGrossKg, kg(s.palletsKg)],
+      if (s.unweighed > 0) [l.pkUnweighed, s.unweighed],
       [],
     ],
     headers: [
       l.pcColNo, l.pcColDescriptionEn, l.pcColName, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcColUnitPrice,
-      l.pcColAmount, l.pcColPallet, l.pcClassCode, l.pcCaseNo,
+      l.pcColAmount, l.pkUnitG, l.pkNetKg, l.pcColPallet, l.pcClassCode, l.pcCaseNo,
     ],
     rows: rows,
     flagged: flagged,
     bottom: [
-      ['', l.pcTotal, '', '', '', count, '', total, '', '', ''],
+      ['', l.pcTotal, '', '', '', count, '', total, '', kg(s.goodsKg), '', '', ''],
     ],
-    widths: const [6, 30, 34, 16, 16, 8, 12, 14, 10, 10, 12],
+    widths: const [6, 30, 34, 16, 16, 8, 12, 14, 12, 12, 10, 10, 12],
     landscape: true,
   );
 }

@@ -543,5 +543,7 @@
   "pkGoodsCalc": "商品 {kg} kg（计算）",
   "pkNoWeight": "重量不明",
   "pkFindWeights": "查询重量",
-  "pkWeightsFound": "已查到重量: {found} / {asked}行"
+  "pkWeightsFound": "已查到重量: {found} / {asked}行",
+  "pkNetKg": "净重(kg)",
+  "pkGrossKg": "毛重(kg)"
 }

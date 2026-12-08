@@ -1799,4 +1799,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String pkWeightsFound(int found, int asked) {
     return '重量が分かりました: $found / $asked行';
   }
+
+  @override
+  String get pkNetKg => '正味重量(kg)';
+
+  @override
+  String get pkGrossKg => '総重量(kg)';
 }

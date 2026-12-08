@@ -3345,6 +3345,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'重量が分かりました: {found} / {asked}行'**
   String pkWeightsFound(int found, int asked);
+
+  /// No description provided for @pkNetKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'正味重量(kg)'**
+  String get pkNetKg;
+
+  /// No description provided for @pkGrossKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'総重量(kg)'**
+  String get pkGrossKg;
 }
 
 class _AppLocalizationsDelegate

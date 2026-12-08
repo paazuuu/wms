@@ -543,5 +543,7 @@
   "pkGoodsCalc": "Goods {kg} kg (worked out)",
   "pkNoWeight": "Weight unknown",
   "pkFindWeights": "Look up weights",
-  "pkWeightsFound": "Weights found: {found} of {asked} lines"
+  "pkWeightsFound": "Weights found: {found} of {asked} lines",
+  "pkNetKg": "Net weight (kg)",
+  "pkGrossKg": "Gross weight (kg)"
 }

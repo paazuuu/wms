@@ -1844,4 +1844,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String pkWeightsFound(int found, int asked) {
     return 'Weights found: $found of $asked lines';
   }
+
+  @override
+  String get pkNetKg => 'Net weight (kg)';
+
+  @override
+  String get pkGrossKg => 'Gross weight (kg)';
 }
