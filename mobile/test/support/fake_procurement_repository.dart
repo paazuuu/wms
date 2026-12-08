@@ -220,6 +220,25 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess(docs.length);
   }
 
+  /// What a 型番 search gives back (all of it, narrowed by the word), and
+  /// what is known by exact 型番 or JAN.
+  List<PcCodeHit> codeHits = const [];
+  Map<String, PcCodeHit> codeKnown = const {};
+  final codeAsked = <String>[];
+
+  @override
+  Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30}) async {
+    codeAsked.add(q);
+    String key(String? s) => (s ?? '').toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    return ApiSuccess([for (final h in codeHits) if (key(h.code).contains(key(q))) h]);
+  }
+
+  @override
+  Future<ApiResult<Map<int, PcCodeHit>>> codeFill(List<(int, String?, String?, String?)> items) async => ApiSuccess({
+        for (final (i, code, _, jan) in items)
+          if (codeKnown[jan ?? ''] ?? codeKnown[code ?? ''] case final h?) i: h,
+      });
+
   /// What the 書類 list gives back, and what it was asked.
   List<PcDocRow> docRows = const [];
   final docsAsked = <(String?, String?, bool)>[];

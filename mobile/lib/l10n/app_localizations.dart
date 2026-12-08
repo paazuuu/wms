@@ -2805,6 +2805,90 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'書類を出庫の履歴に残すには、先に「予定を保存」を押してください'**
   String get shipSaveFirst;
+
+  /// No description provided for @codeSearchTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'型番で探して追加'**
+  String get codeSearchTitle;
+
+  /// No description provided for @codeSearchHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品ライブラリ・過去の注文・メーカーのカタログ・Webで調べた結果から探します。選ぶと JAN・メーカー・品名が入ります（黄色は補充した項目）。'**
+  String get codeSearchHelp;
+
+  /// No description provided for @codeSearchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'型番の一部（例: AW-165）'**
+  String get codeSearchHint;
+
+  /// No description provided for @codeSearchMaker.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカー（任意）'**
+  String get codeSearchMaker;
+
+  /// No description provided for @codeSearchNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'見つかりません。行を追加して「足りない項目を補充」を押すと Web でも探します。'**
+  String get codeSearchNone;
+
+  /// No description provided for @codeSearchAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get codeSearchAdd;
+
+  /// No description provided for @fillMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'足りない項目を補充'**
+  String get fillMissing;
+
+  /// No description provided for @fillDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'補充しました: JAN {jan}件・メーカー {maker}件・品名 {name}件'**
+  String fillDone(int jan, int maker, int name);
+
+  /// No description provided for @fillNothing.
+  ///
+  /// In ja, this message translates to:
+  /// **'補充できる項目はありませんでした'**
+  String get fillNothing;
+
+  /// No description provided for @saveCompleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'完成ファイルを保存'**
+  String get saveCompleted;
+
+  /// No description provided for @filledSuffix.
+  ///
+  /// In ja, this message translates to:
+  /// **'補充済み'**
+  String get filledSuffix;
+
+  /// No description provided for @filledFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'補充: {from}'**
+  String filledFrom(String from);
+
+  /// No description provided for @filledHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'{field}（補充）'**
+  String filledHeading(String field);
+
+  /// No description provided for @filledFromHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'補充元'**
+  String get filledFromHeading;
 }
 
 class _AppLocalizationsDelegate

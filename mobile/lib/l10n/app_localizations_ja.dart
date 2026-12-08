@@ -1500,4 +1500,53 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shipSaveFirst => '書類を出庫の履歴に残すには、先に「予定を保存」を押してください';
+
+  @override
+  String get codeSearchTitle => '型番で探して追加';
+
+  @override
+  String get codeSearchHelp =>
+      '商品ライブラリ・過去の注文・メーカーのカタログ・Webで調べた結果から探します。選ぶと JAN・メーカー・品名が入ります（黄色は補充した項目）。';
+
+  @override
+  String get codeSearchHint => '型番の一部（例: AW-165）';
+
+  @override
+  String get codeSearchMaker => 'メーカー（任意）';
+
+  @override
+  String get codeSearchNone => '見つかりません。行を追加して「足りない項目を補充」を押すと Web でも探します。';
+
+  @override
+  String get codeSearchAdd => '追加';
+
+  @override
+  String get fillMissing => '足りない項目を補充';
+
+  @override
+  String fillDone(int jan, int maker, int name) {
+    return '補充しました: JAN $jan件・メーカー $maker件・品名 $name件';
+  }
+
+  @override
+  String get fillNothing => '補充できる項目はありませんでした';
+
+  @override
+  String get saveCompleted => '完成ファイルを保存';
+
+  @override
+  String get filledSuffix => '補充済み';
+
+  @override
+  String filledFrom(String from) {
+    return '補充: $from';
+  }
+
+  @override
+  String filledHeading(String field) {
+    return '$field（補充）';
+  }
+
+  @override
+  String get filledFromHeading => '補充元';
 }

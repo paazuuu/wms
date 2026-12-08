@@ -1489,4 +1489,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shipSaveFirst => '请先保存为计划，文件才会记录在出库履历中';
+
+  @override
+  String get codeSearchTitle => '按型号查找并添加';
+
+  @override
+  String get codeSearchHelp =>
+      '从商品库、以往订单、厂商目录和网络查询结果中查找。选中后自动填入JAN、厂商、品名（黄色为补充项）。';
+
+  @override
+  String get codeSearchHint => '型号的一部分（例: AW-165）';
+
+  @override
+  String get codeSearchMaker => '厂商（可选）';
+
+  @override
+  String get codeSearchNone => '未找到。添加行后点击“补充缺少的项目”也会在网络上查找。';
+
+  @override
+  String get codeSearchAdd => '添加';
+
+  @override
+  String get fillMissing => '补充缺少的项目';
+
+  @override
+  String fillDone(int jan, int maker, int name) {
+    return '已补充: JAN $jan条・厂商 $maker条・品名 $name条';
+  }
+
+  @override
+  String get fillNothing => '没有可补充的项目';
+
+  @override
+  String get saveCompleted => '保存完成文件';
+
+  @override
+  String get filledSuffix => '已补充';
+
+  @override
+  String filledFrom(String from) {
+    return '补充来源: $from';
+  }
+
+  @override
+  String filledHeading(String field) {
+    return '$field（补充）';
+  }
+
+  @override
+  String get filledFromHeading => '补充来源';
 }

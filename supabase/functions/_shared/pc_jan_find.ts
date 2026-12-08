@@ -14,6 +14,8 @@ export type FindResult = {
   source: string | null; // library / supplier / history / catalog / web
   url: string | null;
   note: string | null;
+  /** The product's name, as the web page gave it. */
+  name?: string | null;
   /** Why there is none: not_found, recent_miss, no_code, error. */
   miss: string | null;
 };
@@ -68,7 +70,7 @@ export async function findJans(items: FindItem[], deps: FindDeps, webLimit = 8, 
       const found = parseJanAnswer(await deps.search(janLookupPrompt(ask)), ask);
       out.set(i.index, {
         index: i.index, jan: found?.jan ?? null, source: found?.jan ? "web" : null, url: found?.source_url ?? null,
-        note: found?.note ?? null, miss: found?.jan ? null : "not_found",
+        note: found?.note ?? null, miss: found?.jan ? null : "not_found", name: found?.jan ? found.product_name ?? null : null,
       });
       if (found) keep.push(found);
     } catch (e) {

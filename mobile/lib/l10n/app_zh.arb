@@ -453,5 +453,19 @@
   "docReceived": "收到的文件",
   "shipStepPack": "装板",
   "shipStepEnglish": "英文名",
-  "shipSaveFirst": "请先保存为计划，文件才会记录在出库履历中"
+  "shipSaveFirst": "请先保存为计划，文件才会记录在出库履历中",
+  "codeSearchTitle": "按型号查找并添加",
+  "codeSearchHelp": "从商品库、以往订单、厂商目录和网络查询结果中查找。选中后自动填入JAN、厂商、品名（黄色为补充项）。",
+  "codeSearchHint": "型号的一部分（例: AW-165）",
+  "codeSearchMaker": "厂商（可选）",
+  "codeSearchNone": "未找到。添加行后点击“补充缺少的项目”也会在网络上查找。",
+  "codeSearchAdd": "添加",
+  "fillMissing": "补充缺少的项目",
+  "fillDone": "已补充: JAN {jan}条・厂商 {maker}条・品名 {name}条",
+  "fillNothing": "没有可补充的项目",
+  "saveCompleted": "保存完成文件",
+  "filledSuffix": "已补充",
+  "filledFrom": "补充来源: {from}",
+  "filledHeading": "{field}（补充）",
+  "filledFromHeading": "补充来源"
 }

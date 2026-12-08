@@ -453,5 +453,19 @@
   "docReceived": "Received",
   "shipStepPack": "Put on pallets",
   "shipStepEnglish": "English names",
-  "shipSaveFirst": "Press \"Save plan\" first to keep the papers with the shipment"
+  "shipSaveFirst": "Press \"Save plan\" first to keep the papers with the shipment",
+  "codeSearchTitle": "Find by model number",
+  "codeSearchHelp": "Searches the product library, earlier orders, makers' catalogs and earlier web lookups. Picking one fills in the JAN, maker and name (yellow: filled in).",
+  "codeSearchHint": "Part of a model no. (e.g. AW-165)",
+  "codeSearchMaker": "Maker (optional)",
+  "codeSearchNone": "Nothing found. Add the row and press \"Fill in what is missing\" to look on the web too.",
+  "codeSearchAdd": "Add",
+  "fillMissing": "Fill in what is missing",
+  "fillDone": "Filled in: {jan} JANs, {maker} makers, {name} names",
+  "fillNothing": "Nothing could be filled in",
+  "saveCompleted": "Save the completed file",
+  "filledSuffix": "completed",
+  "filledFrom": "Filled in from {from}",
+  "filledHeading": "{field} (filled in)",
+  "filledFromHeading": "Filled in from"
 }

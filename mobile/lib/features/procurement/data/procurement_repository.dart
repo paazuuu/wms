@@ -182,6 +182,12 @@ abstract class ProcurementRepository {
   /// few at a time: those not reached yet come back [pending] to ask again.
   Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items);
 
+  /// Products a 型番 (typed in part) may be, best first (0243).
+  Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30});
+
+  /// What is known of each line by its exact 型番 or JAN (0243): index → hit.
+  Future<ApiResult<Map<int, PcCodeHit>>> codeFill(List<(int, String?, String?, String?)> items);
+
   /// A line's JAN set to the one found for its 品番 (kept as a correction).
   Future<ApiResult<int>> takeFoundJan(int lineId);
 
@@ -436,6 +442,18 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
     };
   }
+
+  @override
+  Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30}) => _rpc(
+      'pc_code_search', {'p': {'q': q, 'maker': maker, 'limit': limit}}, (d) => [for (final e in _list(d)) PcCodeHit.fromJson(e)]);
+
+  @override
+  Future<ApiResult<Map<int, PcCodeHit>>> codeFill(List<(int, String?, String?, String?)> items) => _rpc(
+      'pc_code_fill',
+      {
+        'p': [for (final (key, code, maker, jan) in items) {'key': key, 'code': code, 'maker': maker, 'jan': jan}],
+      },
+      (d) => {for (final e in _list(d)) (e['key'] as num).toInt(): PcCodeHit.fromJson(e)});
 
   @override
   Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items) async {

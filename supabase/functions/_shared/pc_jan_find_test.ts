@@ -14,7 +14,7 @@ Deno.test("known JANs first, recent misses skipped, the web for the rest, a few 
       return null;
     },
     search: async (prompt: string) =>
-      prompt.includes("TN-3") ? '{"jan":"4909999000021","confidence":0.9,"source_url":"https://e.example/tn3"}' : '{"jan":null}',
+      prompt.includes("TN-3") ? '{"jan":"4909999000021","product_name":"テストペン 黒","confidence":0.9,"source_url":"https://e.example/tn3"}' : '{"jan":null}',
   };
   const out = await findJans([
     { index: 0, code: "TN-1" },
@@ -29,6 +29,7 @@ Deno.test("known JANs first, recent misses skipped, the web for the rest, a few 
   assertEquals(by.get(1)?.miss, "no_code");
   assertEquals(by.get(2)?.miss, "recent_miss");
   assertEquals([by.get(3)?.jan, by.get(3)?.source, by.get(3)?.url], ["4909999000021", "web", "https://e.example/tn3"]);
+  assertEquals(by.get(3)?.name, "テストペン 黒");
   assertEquals(by.get(4)?.miss, "not_found");
   assertEquals(out.pending, [5]);
   assertEquals(saved.length, 2);

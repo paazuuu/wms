@@ -7,7 +7,7 @@
 //        file_base64} (a PDF or a picture)
 //     → {data: {header, lines, wish_date, ai_failure}}
 //   POST /procurement-read {mode: "find_jans", items: [{index, code, maker, name}]}
-//     → {data: {results: [{index, jan, source, url, note, miss}], pending}} —
+//     → {data: {results: [{index, jan, source, url, note, miss, name}], pending}} —
 //        the JAN each 品番 has (0238), to set beside the JAN the file gave;
 //        what is left [pending] is asked for again.
 //   POST /procurement-read {mode: "english", names: string[]}

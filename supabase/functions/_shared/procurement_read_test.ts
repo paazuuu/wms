@@ -27,6 +27,11 @@ Deno.test("the AI's answer made tidy", () => {
   assertEquals(t.lines[2].delivered_qty, 30);
 });
 
+Deno.test("a wish list of 型番 alone keeps every line", () => {
+  const t = tidyAnswer({ lines: [{ product_code: "AW-165HB-E" }, { product_code: "SBS-1500M", name: "はさみ" }, { name: "小計" }] });
+  assertEquals(t.lines.map((l) => l.product_code), ["AW-165HB-E", "SBS-1500M"]);
+});
+
 Deno.test("rows as tab-separated text, empty rows left out", () => {
   assertEquals(rowsToText([["JAN", "数量"], ["", ""], ["4909999000014", 12]]), "JAN\t数量\n4909999000014\t12");
 });

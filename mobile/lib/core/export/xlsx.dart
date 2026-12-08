@@ -419,6 +419,133 @@ Uint8List markXlsxRows(Uint8List bytes, Map<int, String> marks, {int? headerRow,
   return ZipEncoder().encodeBytes(out);
 }
 
+/// The workbook as it came, with [values] written into its first sheet:
+/// (row, column) → text, rows 0-based in the order the sheet holds them (as
+/// [readXlsx] reads them), columns 0-based. A cell already there takes the
+/// text; a new one is made in its place in the row. Each cell written is
+/// filled light yellow (what was added, to be seen). Everything else —
+/// values, formulas, other sheets, styles — is kept. Throws
+/// [FormatException] when the bytes are not a workbook.
+Uint8List fillXlsxCells(Uint8List bytes, Map<(int, int), String> values) {
+  final Archive zip;
+  try {
+    zip = ZipDecoder().decodeBytes(bytes);
+  } catch (_) {
+    throw const FormatException('not an xlsx workbook');
+  }
+  String? text(String name) {
+    final b = zip.findFile(name)?.readBytes();
+    return b == null ? null : utf8.decode(b, allowMalformed: true);
+  }
+
+  final sheetPath = _sheetTargets(text, firstOnly: true).first.$2;
+  final sheetText = text(sheetPath);
+  final stylesText = text('xl/styles.xml');
+  if (sheetText == null || stylesText == null) throw const FormatException('the workbook has no sheet or styles');
+
+  final styles = XmlDocument.parse(stylesText);
+  XmlElement part(String name) {
+    final found = styles.rootElement.getElement(name);
+    if (found != null) return found;
+    styles.rootElement.children.add(_xmlElement('<$name/>'));
+    return styles.rootElement.getElement(name)!;
+  }
+
+  void recount(XmlElement e) {
+    if (e.getAttribute('count') != null) e.setAttribute('count', '${e.childElements.length}');
+  }
+
+  final fills = part('fills');
+  final fillId = fills.childElements.length;
+  fills.children.add(
+      _xmlElement('<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill>'));
+  recount(fills);
+  final xfs = part('cellXfs');
+  final xfList = xfs.childElements.toList();
+  if (xfList.isEmpty) {
+    xfs.children.add(_xmlElement('<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>'));
+    xfList.add(xfs.childElements.first);
+  }
+  final filled = <int, int>{};
+  int filledXf(int old) => filled.putIfAbsent(old, () {
+        // Text as text: a JAN stays 13 digits, not a number.
+        final copy = xfList[old < xfList.length ? old : 0].copy()
+          ..setAttribute('fillId', '$fillId')
+          ..setAttribute('applyFill', '1')
+          ..setAttribute('numFmtId', '49')
+          ..setAttribute('applyNumberFormat', '1');
+        xfs.children.add(copy);
+        return xfs.childElements.length - 1;
+      });
+
+  final sheet = XmlDocument.parse(sheetText);
+  final rows = sheet.findAllElements('row').toList();
+  var lastCol = 0;
+  for (final row in rows) {
+    final at = row.getAttribute('r');
+    var next = 0;
+    for (final c in row.findElements('c')) {
+      final ref = c.getAttribute('r');
+      final col = ref == null ? next : _columnIndex(ref);
+      // Every cell named, so a new one can be put in its place.
+      if (ref == null && at != null) c.setAttribute('r', '${columnLetters(col)}$at');
+      next = col + 1;
+      if (col > lastCol) lastCol = col;
+    }
+  }
+  for (final e in values.entries) {
+    final (r, col) = e.key;
+    if (r < 0 || r >= rows.length || col < 0) continue;
+    final row = rows[r];
+    final at = row.getAttribute('r') ?? '${r + 1}';
+    if (col > lastCol) lastCol = col;
+    final content = '<is><t xml:space="preserve">${_esc(e.value)}</t></is>';
+    XmlElement? same;
+    XmlElement? after;
+    for (final c in row.findElements('c')) {
+      final cc = _columnIndex(c.getAttribute('r') ?? 'A1');
+      if (cc == col) same = c;
+      if (cc > col) {
+        after = c;
+        break;
+      }
+    }
+    final style = filledXf(int.tryParse((same ?? row).getAttribute('s') ?? '') ?? 0);
+    final cell = _xmlElement('<c r="${columnLetters(col)}$at" t="inlineStr" s="$style">$content</c>');
+    if (same != null) {
+      same.replace(cell);
+    } else if (after != null) {
+      row.children.insert(row.children.indexOf(after), cell);
+    } else {
+      row.children.add(cell);
+    }
+    row.removeAttribute('spans');
+  }
+  recount(xfs);
+  final dim = sheet.findAllElements('dimension').firstOrNull;
+  final ref = dim?.getAttribute('ref');
+  if (dim != null && ref != null && ref.contains(':')) {
+    final end = ref.split(':').last;
+    final endRow = RegExp(r'\d+$').stringMatch(end) ?? '${rows.length}';
+    final endCol = _columnIndex('${end.replaceAll(RegExp(r'\d'), '')}1');
+    if (lastCol > endCol) dim.setAttribute('ref', '${ref.split(':').first}:${columnLetters(lastCol)}$endRow');
+  }
+
+  final out = Archive();
+  for (final f in zip.files) {
+    if (!f.isFile) continue;
+    if (f.name == sheetPath) {
+      out.add(ArchiveFile.string(f.name, sheet.toXmlString()));
+    } else if (f.name == 'xl/styles.xml') {
+      out.add(ArchiveFile.string(f.name, styles.toXmlString()));
+    } else {
+      final b = f.readBytes() ?? Uint8List(0);
+      out.add(ArchiveFile(f.name, b.length, b));
+    }
+  }
+  return ZipEncoder().encodeBytes(out);
+}
+
 /// One element from its text, ready to be added to a document.
 XmlElement _xmlElement(String xml) => XmlDocumentFragment.parse(xml).firstElementChild!.copy();
 

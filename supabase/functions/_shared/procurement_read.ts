@@ -128,7 +128,7 @@ function code(v: unknown): string | null {
 
 /** The AI's answer made tidy: numbers as numbers, JANs as digits, the
  * 識別コード upper case, "unknown" as nothing, rows with nothing to tell
- * left out. */
+ * (a name alone: a total, a heading) left out. */
 export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; lines: PcLine[] } {
   const h = (raw.header && typeof raw.header === "object" ? raw.header : {}) as Record<string, unknown>;
   const date = s(h.doc_date);
@@ -161,7 +161,8 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
     };
     const named = line.jan_code || line.product_code || line.name;
     const counted = NUM_FIELDS.some((k) => line[k] !== null) || line.available !== null || line.unit_price !== null;
-    if (named && (counted || line.maker)) lines.push(line);
+    // A line of a 型番 (or JAN) alone stays: a wish list may give nothing else.
+    if (named && (counted || line.maker || line.product_code || line.jan_code)) lines.push(line);
   }
   return { header, lines };
 }

@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/api_result.dart';
+import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
+import 'code_search_panel.dart';
 import 'lines_editor.dart';
+import 'order_fill.dart';
 import 'pc_file_read.dart';
 import 'pc_ui.dart';
 
@@ -68,16 +72,86 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
       }
     });
     final l = AppLocalizations.of(context);
-    final warned = await pcFindJansWithProgress(context, ref.read(procurementRepositoryProvider), _rows);
+    final repo = ref.read(procurementRepositoryProvider);
+    final warned = await pcFindJansWithProgress(context, repo, _rows);
+    if (!mounted) return;
+    // What the file leaves out (a JAN, the maker, the name) filled in.
+    final n = await pcFillMissing(repo, _rows, l);
     if (!mounted) return;
     setState(() {});
     pcToast(
         context,
         [
           l.pcReadDone(got.read.lines.length),
+          if (n.rows > 0) l.fillDone(n.jan, n.maker, n.name),
           if (warned > 0) l.pcJanWarnings(warned),
           if (got.read.aiFailure != null) '(${got.read.aiFailure})',
         ].join(' '));
+  }
+
+  /// 足りない項目を補充: the rows with a 型番 looked up again (the web for
+  /// those not known here), then their empty JAN, maker and name filled.
+  Future<void> _fill() async {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(procurementRepositoryProvider);
+    for (final r in _rows) {
+      if (r.fixed || r.code.text.trim().isEmpty) continue;
+      // Typed rows are looked up by what is typed now.
+      r.read ??= PcLine(
+          productCode: r.code.text.trim(),
+          maker: r.maker.text.trim().isEmpty ? null : r.maker.text.trim(),
+          name: r.name.text.trim().isEmpty ? null : r.name.text.trim(),
+          janCode: r.jan.text.trim().isEmpty ? null : r.jan.text.trim());
+    }
+    final needs = [for (final r in _rows) if (r.found == null && r.read != null) r];
+    if (needs.isNotEmpty) await pcFindJansWithProgress(context, repo, _rows);
+    if (!mounted) return;
+    final n = await pcFillMissing(repo, _rows, l);
+    if (!mounted) return;
+    setState(() {});
+    pcToast(context, n.rows == 0 ? l.fillNothing : l.fillDone(n.jan, n.maker, n.name));
+  }
+
+  /// A product picked in the 型番 search, as a new line with what is known
+  /// of it; a name still missing is looked for (what is known here, then
+  /// the web), and a JAN the web gives that differs is marked.
+  Future<void> _addHit(PcCodeHit h) async {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(procurementRepositoryProvider);
+    final row = PcEditRow(PcLine(productCode: h.code))
+      ..read = PcLine(productCode: h.code, maker: h.maker, name: h.name, janCode: h.jan);
+    pcFillRow(row, jan: h.jan, maker: h.maker, name: h.name, from: pcHitSource(l, h));
+    setState(() => _rows.add(row));
+    if (row.name.text.trim().isNotEmpty && row.maker.text.trim().isNotEmpty) return;
+    await pcFillMissing(repo, [row], l);
+    if (row.name.text.trim().isEmpty && (h.code ?? '').isNotEmpty) {
+      final r = await repo.findJans([(0, h.code!, h.maker, null)]);
+      if (r case ApiSuccess(:final data)) {
+        row.found = data.$1[0];
+        if (row.found?.jan != null && row.found!.jan == row.jan.text.trim()) {
+          pcFillRow(row, name: row.found!.name, from: pcJanSourceLabel(l, row.found!.source));
+        } else if (row.janMismatch) {
+          row.warning = l.pcJanMismatch(row.janNow!, row.found!.jan!, pcJanSourceLabel(l, row.found!.source));
+        }
+      }
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// The wish list completed: the Excel that came with what was filled in
+  /// (yellow, 補充元 beside it), or — for a CSV, a PDF or typed rows — a
+  /// sheet of our own.
+  Future<void> _saveCompleted() async {
+    final l = AppLocalizations.of(context);
+    final f = _file;
+    final xlsx = f != null && RegExp(r'\.xls[xm]$', caseSensitive: false).hasMatch(f.name);
+    final base = (f?.name ?? (_title.text.trim().isEmpty ? l.pcStepInquiry : _title.text.trim())).replaceFirst(RegExp(r'\.[^.]+$'), '');
+    try {
+      final bytes = xlsx ? pcCompleteWishXlsx(l, f.bytes, _rows) : pcWishListXlsx(l, _rows, classCode: _cls.text.trim());
+      await saveBytes('${base}_${l.filledSuffix}.xlsx', bytes);
+    } on FormatException {
+      await saveBytes('${base}_${l.filledSuffix}.xlsx', pcWishListXlsx(l, _rows, classCode: _cls.text.trim()));
+    }
   }
 
   Future<void> _save() async {
@@ -227,9 +301,23 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           ]),
         ),
         const SizedBox(height: 16),
+        PcSection(key: const ValueKey('code-search-section'), title: l.codeSearchTitle, child: PcCodeSearchPanel(onPick: _addHit)),
+        const SizedBox(height: 16),
         PcSection(
           title: '${l.pcLines} (${_rows.length}) · ${l.pcColWished} ${fmtQty(total)}',
-          trailing: Wrap(spacing: 8, children: [
+          trailing: Wrap(spacing: 8, runSpacing: 8, children: [
+            OutlinedButton.icon(
+              key: const ValueKey('order-fill'),
+              onPressed: _rows.isEmpty ? null : _fill,
+              icon: const Icon(Icons.auto_fix_high),
+              label: Text(l.fillMissing),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('order-save-completed'),
+              onPressed: _rows.isEmpty ? null : _saveCompleted,
+              icon: const Icon(Icons.file_download_outlined),
+              label: Text(l.saveCompleted),
+            ),
             OutlinedButton.icon(
               key: const ValueKey('order-read'),
               onPressed: _read,

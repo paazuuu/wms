@@ -1538,4 +1538,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shipSaveFirst =>
       'Press \"Save plan\" first to keep the papers with the shipment';
+
+  @override
+  String get codeSearchTitle => 'Find by model number';
+
+  @override
+  String get codeSearchHelp =>
+      'Searches the product library, earlier orders, makers\' catalogs and earlier web lookups. Picking one fills in the JAN, maker and name (yellow: filled in).';
+
+  @override
+  String get codeSearchHint => 'Part of a model no. (e.g. AW-165)';
+
+  @override
+  String get codeSearchMaker => 'Maker (optional)';
+
+  @override
+  String get codeSearchNone =>
+      'Nothing found. Add the row and press \"Fill in what is missing\" to look on the web too.';
+
+  @override
+  String get codeSearchAdd => 'Add';
+
+  @override
+  String get fillMissing => 'Fill in what is missing';
+
+  @override
+  String fillDone(int jan, int maker, int name) {
+    return 'Filled in: $jan JANs, $maker makers, $name names';
+  }
+
+  @override
+  String get fillNothing => 'Nothing could be filled in';
+
+  @override
+  String get saveCompleted => 'Save the completed file';
+
+  @override
+  String get filledSuffix => 'completed';
+
+  @override
+  String filledFrom(String from) {
+    return 'Filled in from $from';
+  }
+
+  @override
+  String filledHeading(String field) {
+    return '$field (filled in)';
+  }
+
+  @override
+  String get filledFromHeading => 'Filled in from';
 }

@@ -943,5 +943,46 @@
   "docReceived": "受け取った書類",
   "shipStepPack": "パレットに積む",
   "shipStepEnglish": "英語名",
-  "shipSaveFirst": "書類を出庫の履歴に残すには、先に「予定を保存」を押してください"
+  "shipSaveFirst": "書類を出庫の履歴に残すには、先に「予定を保存」を押してください",
+  "codeSearchTitle": "型番で探して追加",
+  "codeSearchHelp": "商品ライブラリ・過去の注文・メーカーのカタログ・Webで調べた結果から探します。選ぶと JAN・メーカー・品名が入ります（黄色は補充した項目）。",
+  "codeSearchHint": "型番の一部（例: AW-165）",
+  "codeSearchMaker": "メーカー（任意）",
+  "codeSearchNone": "見つかりません。行を追加して「足りない項目を補充」を押すと Web でも探します。",
+  "codeSearchAdd": "追加",
+  "fillMissing": "足りない項目を補充",
+  "fillDone": "補充しました: JAN {jan}件・メーカー {maker}件・品名 {name}件",
+  "@fillDone": {
+    "placeholders": {
+      "jan": {
+        "type": "int"
+      },
+      "maker": {
+        "type": "int"
+      },
+      "name": {
+        "type": "int"
+      }
+    }
+  },
+  "fillNothing": "補充できる項目はありませんでした",
+  "saveCompleted": "完成ファイルを保存",
+  "filledSuffix": "補充済み",
+  "filledFrom": "補充: {from}",
+  "@filledFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "filledHeading": "{field}（補充）",
+  "@filledHeading": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "filledFromHeading": "補充元"
 }

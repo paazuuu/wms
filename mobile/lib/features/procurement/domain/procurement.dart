@@ -769,7 +769,7 @@ class PcChange extends Equatable {
 
 /// What was found for one 品番: its JAN and where from, or why none.
 class PcFoundJan extends Equatable {
-  const PcFoundJan({this.jan, this.source, this.url, this.note, this.miss});
+  const PcFoundJan({this.jan, this.source, this.url, this.note, this.miss, this.name});
 
   final String? jan;
 
@@ -781,11 +781,54 @@ class PcFoundJan extends Equatable {
   /// not_found / recent_miss / no_code / error.
   final String? miss;
 
-  factory PcFoundJan.fromJson(Map<String, dynamic> j) =>
-      PcFoundJan(jan: _s(j['jan']), source: _s(j['source']), url: _s(j['url']), note: _s(j['note']), miss: _s(j['miss']));
+  /// The product's name, as the web page gave it.
+  final String? name;
+
+  factory PcFoundJan.fromJson(Map<String, dynamic> j) => PcFoundJan(
+      jan: _s(j['jan']), source: _s(j['source']), url: _s(j['url']), note: _s(j['note']), miss: _s(j['miss']), name: _s(j['name']));
 
   @override
-  List<Object?> get props => [jan, source, url, note, miss];
+  List<Object?> get props => [jan, source, url, note, miss, name];
+}
+
+/// A product a 型番 may be (0243): what is known of it and where from —
+/// our products (library), a supplier's code, an earlier order (history),
+/// the web, or a maker's catalog (its name and page, and a bit of the line
+/// to judge by).
+class PcCodeHit extends Equatable {
+  const PcCodeHit(
+      {this.code, this.jan, this.maker, this.name, this.nameEn, this.source, this.catalog, this.page, this.snippet, this.url, this.score = 0});
+
+  final String? code;
+  final String? jan;
+  final String? maker;
+  final String? name;
+  final String? nameEn;
+
+  /// library / supplier / history / web / catalog.
+  final String? source;
+  final String? catalog;
+  final String? page;
+  final String? snippet;
+  final String? url;
+  final int score;
+
+  factory PcCodeHit.fromJson(Map<String, dynamic> j) => PcCodeHit(
+        code: _s(j['code']),
+        jan: _s(j['jan']),
+        maker: _s(j['maker']),
+        name: _s(j['name']),
+        nameEn: _s(j['name_en']),
+        source: _s(j['source']),
+        catalog: _s(j['catalog']),
+        page: _s(j['page']),
+        snippet: _s(j['snippet']),
+        url: _s(j['url']),
+        score: _i(j['score']) ?? 0,
+      );
+
+  @override
+  List<Object?> get props => [code, jan, maker, name, nameEn, source, catalog, page, snippet, url, score];
 }
 
 /// A document made along the way (発注書, 比較表, パッキングリスト,

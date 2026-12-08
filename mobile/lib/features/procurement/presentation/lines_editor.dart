@@ -33,6 +33,9 @@ class PcEditRow {
   /// What was found for its 品番 (0238): the JAN and where from, or why none.
   PcFoundJan? found;
 
+  /// Fields filled in here, not given (jan / maker / name → where from).
+  final Map<String, String> filled = {};
+
   /// The JAN shown for it: typed (a new row) or the case's.
   String? get janNow => fixed ? base.janCode : _t(jan);
 
@@ -124,17 +127,27 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
     final answer = widget.kind == PcStepKind.answer;
     final head = t.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: t.colorScheme.onSurfaceVariant);
     Widget cell(double w, Widget c) => SizedBox(width: w, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: c));
-    Widget field(TextEditingController c, {bool number = false, bool enabled = true, String? key}) => TextField(
-          key: key == null ? null : ValueKey(key),
-          controller: c,
-          enabled: enabled,
-          onChanged: (_) => widget.onChanged(),
-          keyboardType: number ? TextInputType.number : null,
-          inputFormatters: number ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))] : null,
-          textAlign: number ? TextAlign.end : TextAlign.start,
-          style: t.textTheme.bodyMedium,
-          decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8)),
-        );
+    Widget field(TextEditingController c, {bool number = false, bool enabled = true, String? key, String? filledBy}) {
+      final box = TextField(
+        key: key == null ? null : ValueKey(key),
+        controller: c,
+        enabled: enabled,
+        onChanged: (_) => widget.onChanged(),
+        keyboardType: number ? TextInputType.number : null,
+        inputFormatters: number ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))] : null,
+        textAlign: number ? TextAlign.end : TextAlign.start,
+        style: t.textTheme.bodyMedium,
+        decoration: InputDecoration(
+          isDense: true,
+          border: const OutlineInputBorder(),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          // Filled in here (補充): yellow, as in the completed file.
+          filled: filledBy != null,
+          fillColor: filledBy != null ? const Color(0x55FFD54F) : null,
+        ),
+      );
+      return filledBy == null ? box : Tooltip(message: l.filledFrom(filledBy), child: box);
+    }
     const wFound = 190.0;
     const wNo = 40.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wName = 240.0, wCls = 90.0, wRef = 76.0,
         wAvail = 110.0, wQty = 96.0, wGap = 64.0, wDel = 44.0;
@@ -185,7 +198,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                   cell(
                     wJan,
                     r.warning == null
-                        ? field(r.jan, enabled: !r.fixed)
+                        ? field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i')
                         : Row(children: [
                             Tooltip(
                               message: r.warning!,
@@ -193,7 +206,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                                   key: ValueKey('jan-warning-$i')),
                             ),
                             const SizedBox(width: 2),
-                            Expanded(child: field(r.jan, enabled: !r.fixed)),
+                            Expanded(child: field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i')),
                           ]),
                   ),
                   cell(wFound, PcFoundJanCell(r, onTake: r.fixed ? null : () {
@@ -201,9 +214,10 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                     r.warning = null;
                     widget.onChanged();
                   }, key: ValueKey('found-$i'))),
-                  cell(wMaker, field(r.maker, enabled: !r.fixed)),
-                  cell(wCode, field(r.code, enabled: !r.fixed)),
-                  cell(wName, r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name)),
+                  cell(wMaker, field(r.maker, enabled: !r.fixed, filledBy: r.filled['maker'], key: 'pc-maker-$i')),
+                  cell(wCode, field(r.code, enabled: !r.fixed, key: 'pc-code-$i')),
+                  cell(wName,
+                      r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i')),
                   cell(wCls, field(r.cls, enabled: !r.fixed)),
                   for (final (_, f) in before) cell(wRef, Text(fmtQty(f(r.base)), textAlign: TextAlign.end)),
                   if (answer)
