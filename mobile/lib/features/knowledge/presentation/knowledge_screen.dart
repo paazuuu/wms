@@ -149,6 +149,12 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
             icon: const Icon(Icons.picture_as_pdf_outlined),
             label: Text(l.knPdfShelf),
           ),
+          TextButton.icon(
+            key: const ValueKey('kn-packing-ai'),
+            onPressed: () => context.go(AppRoutes.packingAi),
+            icon: const Icon(Icons.auto_awesome),
+            label: Text(l.pkaNavLink),
+          ),
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [

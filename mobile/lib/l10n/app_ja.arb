@@ -1134,5 +1134,162 @@
     }
   },
   "pkNetKg": "正味重量(kg)",
-  "pkGrossKg": "総重量(kg)"
+  "pkGrossKg": "総重量(kg)",
+  "pkaNav": "パッキングAI",
+  "pkaHelp": "過去の発注とパッキングリストの事例と、人が直した結果から育つルール（MD）を見て、AIが発注からパッキングリストを提案します。採用するかは人がファイルを見て決めます。",
+  "pkaTabProposals": "提案",
+  "pkaTabExamples": "事例（発注＋パッキング）",
+  "pkaTabRules": "ルール（MD）",
+  "pkaSheet": "AI提案パッキングリスト",
+  "pkaProposalNo": "提案番号",
+  "pkaTitle": "件名",
+  "pkaRulesUsed": "使ったルール",
+  "pkaConstraints": "今回の条件",
+  "pkaConstraintsHint": "例: パレットは1100×1100、高さ1.5mまで、1パレット500kgまで",
+  "pkaRationale": "AIの考え方",
+  "pkaWarning": "確認してほしいこと",
+  "pkaEditHint": "直す場合はこのファイルを直して、画面の「直したファイルで採用」からアップロードしてください。",
+  "pkaReason": "理由",
+  "pkaEstKg": "約{kg}kg",
+  "@pkaEstKg": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "pkaProposed": "提案中",
+  "pkaAdopted": "採用",
+  "pkaAdoptedChanged": "採用（修正あり）",
+  "pkaRejected": "不採用",
+  "pkaNew": "新しい提案",
+  "pkaNoProposals": "まだ提案はありません。",
+  "pkaCounts": "{pallets}パレット・{lines}行",
+  "@pkaCounts": {
+    "placeholders": {
+      "pallets": {
+        "type": "int"
+      },
+      "lines": {
+        "type": "int"
+      }
+    }
+  },
+  "pkaRulesUpdated": "ルールを v{n} に更新しました",
+  "@pkaRulesUpdated": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pkaProposing": "AIが過去の事例とルールを見て提案を作っています…",
+  "pkaFromOrder": "注文から",
+  "pkaFromFile": "発注ファイルから",
+  "pkaPickOrderFile": "発注ファイルを選ぶ",
+  "pkaPickPackingFile": "パッキングリストを選ぶ（必須）",
+  "pkaLinesRead": "{n}行・合計{qty}個を読み取りました",
+  "@pkaLinesRead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "pkaPropose": "AIに提案させる",
+  "pkaReadingFile": "ファイルを読み取っています…",
+  "pkaNothingRead": "パッキングリストの行を読み取れませんでした。",
+  "pkaAdoptAsk": "この提案をそのまま採用しますか？事例として次の提案に使われます。",
+  "pkaRejectAsk": "この提案を不採用にしますか？",
+  "pkaYes": "はい",
+  "pkaReviewing": "直したところをAIが吟味し、ルールを更新しています…",
+  "pkaSaving": "保存しています…",
+  "pkaDecided": "決定を記録しました",
+  "pkaExamplesUsed": "参考にした事例 {n}件",
+  "@pkaExamplesUsed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pkaSaveXlsx": "提案ファイル（Excel）を保存",
+  "pkaAdopt": "そのまま採用",
+  "pkaAdoptChanged": "直したファイルで採用",
+  "pkaReject": "不採用",
+  "pkaDecideHint": "Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、次の提案に活かします。",
+  "pkaDiffTitle": "提案と採用したものの違い",
+  "pkaDiffSummary": "パレット数 提案{p}→採用{t}・同じ{same}品・違い{n}品",
+  "@pkaDiffSummary": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      },
+      "t": {
+        "type": "int"
+      },
+      "same": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pkaKind": "違い",
+  "pkaKindMoved": "別のパレットへ",
+  "pkaKindQty": "数量が違う",
+  "pkaKindAdded": "追加",
+  "pkaKindRemoved": "外した",
+  "pkaProposedCol": "提案",
+  "pkaTakenCol": "採用",
+  "pkaAiReview": "AIの見直し",
+  "pkaLessons": "学んだこと（ルールに追記）",
+  "pkaExamplesHelp": "過去の発注ファイルとそのパッキングリストをセットで登録すると、AIが似た発注の提案で参考にします。採用された提案も自動で事例になります。",
+  "pkaAddExample": "事例を追加",
+  "pkaAddExampleHelp": "発注ファイル（任意）とパッキングリスト（必須）を選んでください。AIが読み取って事例として覚えます。",
+  "pkaReadAndKeep": "読み取って登録",
+  "pkaExampleSaved": "事例を登録しました（発注{o}行・パッキング{p}行・{n}パレット）",
+  "@pkaExampleSaved": {
+    "placeholders": {
+      "o": {
+        "type": "int"
+      },
+      "p": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pkaNoExamples": "まだ事例はありません。",
+  "pkaFromProposal": "採用した提案から",
+  "pkaUploaded": "登録した事例",
+  "pkaExampleCounts": "発注{o}行・パッキング{p}行・{n}パレット",
+  "@pkaExampleCounts": {
+    "placeholders": {
+      "o": {
+        "type": "int"
+      },
+      "p": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pkaArchiveExample": "事例から外す",
+  "pkaRulesHelp": "AIが提案のときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。",
+  "pkaEditRules": "編集",
+  "pkaSaveMd": "MDファイルを保存",
+  "pkaRulesHistory": "これまでの版",
+  "pkaRulesNote": "変更のメモ",
+  "pkaEditedByHand": "手で編集",
+  "pkaNavLink": "パッキングAI（発注からパッキングリストを提案）",
+  "pkaNavHelp": "発注からパッキングリストをAIが提案。人が直した結果から学びます"
 }

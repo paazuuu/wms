@@ -1850,4 +1850,253 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pkGrossKg => 'Gross weight (kg)';
+
+  @override
+  String get pkaNav => 'Packing AI';
+
+  @override
+  String get pkaHelp =>
+      'The AI proposes a packing list for an order from past order + packing examples and from rules (Markdown) that grow from what people changed. A person looks at the file and decides.';
+
+  @override
+  String get pkaTabProposals => 'Proposals';
+
+  @override
+  String get pkaTabExamples => 'Examples (order + packing)';
+
+  @override
+  String get pkaTabRules => 'Rules (MD)';
+
+  @override
+  String get pkaSheet => 'AI packing list proposal';
+
+  @override
+  String get pkaProposalNo => 'Proposal no.';
+
+  @override
+  String get pkaTitle => 'Title';
+
+  @override
+  String get pkaRulesUsed => 'Rules used';
+
+  @override
+  String get pkaConstraints => 'Conditions this time';
+
+  @override
+  String get pkaConstraintsHint =>
+      'e.g. pallets 1100×1100, up to 1.5 m high, 500 kg each';
+
+  @override
+  String get pkaRationale => 'How the AI decided';
+
+  @override
+  String get pkaWarning => 'Please check';
+
+  @override
+  String get pkaEditHint =>
+      'To change it, edit this file and upload it with \"Adopt my changed file\".';
+
+  @override
+  String get pkaReason => 'Reason';
+
+  @override
+  String pkaEstKg(String kg) {
+    return 'about $kg kg';
+  }
+
+  @override
+  String get pkaProposed => 'Proposed';
+
+  @override
+  String get pkaAdopted => 'Adopted';
+
+  @override
+  String get pkaAdoptedChanged => 'Adopted (changed)';
+
+  @override
+  String get pkaRejected => 'Rejected';
+
+  @override
+  String get pkaNew => 'New proposal';
+
+  @override
+  String get pkaNoProposals => 'No proposals yet.';
+
+  @override
+  String pkaCounts(int pallets, int lines) {
+    return '$pallets pallets · $lines lines';
+  }
+
+  @override
+  String pkaRulesUpdated(int n) {
+    return 'Rules updated to v$n';
+  }
+
+  @override
+  String get pkaProposing =>
+      'The AI is making a proposal from past examples and the rules…';
+
+  @override
+  String get pkaFromOrder => 'From an order';
+
+  @override
+  String get pkaFromFile => 'From an order file';
+
+  @override
+  String get pkaPickOrderFile => 'Choose the order file';
+
+  @override
+  String get pkaPickPackingFile => 'Choose the packing list (required)';
+
+  @override
+  String pkaLinesRead(int n, String qty) {
+    return 'Read $n lines, $qty pcs in all';
+  }
+
+  @override
+  String get pkaPropose => 'Ask the AI';
+
+  @override
+  String get pkaReadingFile => 'Reading the file…';
+
+  @override
+  String get pkaNothingRead => 'No packing lines could be read.';
+
+  @override
+  String get pkaAdoptAsk =>
+      'Adopt this proposal as it is? It will be kept as an example for the next.';
+
+  @override
+  String get pkaRejectAsk => 'Reject this proposal?';
+
+  @override
+  String get pkaYes => 'Yes';
+
+  @override
+  String get pkaReviewing =>
+      'The AI is weighing your changes and updating the rules…';
+
+  @override
+  String get pkaSaving => 'Saving…';
+
+  @override
+  String get pkaDecided => 'Decision saved';
+
+  @override
+  String pkaExamplesUsed(int n) {
+    return '$n examples used';
+  }
+
+  @override
+  String get pkaSaveXlsx => 'Save the proposal (Excel)';
+
+  @override
+  String get pkaAdopt => 'Adopt as it is';
+
+  @override
+  String get pkaAdoptChanged => 'Adopt my changed file';
+
+  @override
+  String get pkaReject => 'Reject';
+
+  @override
+  String get pkaDecideHint =>
+      'Save the Excel and check it. If you change it, upload it with \"Adopt my changed file\": the AI weighs the differences, writes them into the rules (MD) and uses them next time.';
+
+  @override
+  String get pkaDiffTitle => 'Proposal vs. what was adopted';
+
+  @override
+  String pkaDiffSummary(int p, int t, int same, int n) {
+    return 'Pallets proposed $p → adopted $t · $same same · $n changed';
+  }
+
+  @override
+  String get pkaKind => 'Change';
+
+  @override
+  String get pkaKindMoved => 'Moved';
+
+  @override
+  String get pkaKindQty => 'Quantity';
+
+  @override
+  String get pkaKindAdded => 'Added';
+
+  @override
+  String get pkaKindRemoved => 'Removed';
+
+  @override
+  String get pkaProposedCol => 'Proposed';
+
+  @override
+  String get pkaTakenCol => 'Adopted';
+
+  @override
+  String get pkaAiReview => 'AI review';
+
+  @override
+  String get pkaLessons => 'Lessons (added to the rules)';
+
+  @override
+  String get pkaExamplesHelp =>
+      'Register past order files together with their packing lists; the AI refers to them for similar orders. Adopted proposals become examples too.';
+
+  @override
+  String get pkaAddExample => 'Add an example';
+
+  @override
+  String get pkaAddExampleHelp =>
+      'Choose the order file (optional) and the packing list (required). The AI reads them and keeps them as an example.';
+
+  @override
+  String get pkaReadAndKeep => 'Read and keep';
+
+  @override
+  String pkaExampleSaved(int o, int p, int n) {
+    return 'Example kept ($o order lines, $p packing lines, $n pallets)';
+  }
+
+  @override
+  String get pkaNoExamples => 'No examples yet.';
+
+  @override
+  String get pkaFromProposal => 'From an adopted proposal';
+
+  @override
+  String get pkaUploaded => 'Uploaded';
+
+  @override
+  String pkaExampleCounts(int o, int p, int n) {
+    return '$o order lines · $p packing lines · $n pallets';
+  }
+
+  @override
+  String get pkaArchiveExample => 'Archive';
+
+  @override
+  String get pkaRulesHelp =>
+      'The rules the AI follows when proposing. Each time the AI weighs what a person changed, a new version is made. You can edit it by hand too.';
+
+  @override
+  String get pkaEditRules => 'Edit';
+
+  @override
+  String get pkaSaveMd => 'Save as .md';
+
+  @override
+  String get pkaRulesHistory => 'Earlier versions';
+
+  @override
+  String get pkaRulesNote => 'Change note';
+
+  @override
+  String get pkaEditedByHand => 'Edited by hand';
+
+  @override
+  String get pkaNavLink => 'Packing AI (packing lists from orders)';
+
+  @override
+  String get pkaNavHelp =>
+      'The AI proposes packing lists from orders and learns from what people change';
 }

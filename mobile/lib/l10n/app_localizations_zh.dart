@@ -1792,4 +1792,245 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pkGrossKg => '毛重(kg)';
+
+  @override
+  String get pkaNav => '装箱AI';
+
+  @override
+  String get pkaHelp =>
+      'AI参考过去的订单与装箱单案例，以及根据人工修改不断完善的规则（MD），为订单提出装箱单方案。是否采用由人查看文件后决定。';
+
+  @override
+  String get pkaTabProposals => '方案';
+
+  @override
+  String get pkaTabExamples => '案例（订单＋装箱）';
+
+  @override
+  String get pkaTabRules => '规则（MD）';
+
+  @override
+  String get pkaSheet => 'AI装箱单方案';
+
+  @override
+  String get pkaProposalNo => '方案编号';
+
+  @override
+  String get pkaTitle => '标题';
+
+  @override
+  String get pkaRulesUsed => '所用规则';
+
+  @override
+  String get pkaConstraints => '本次条件';
+
+  @override
+  String get pkaConstraintsHint => '例：托盘1100×1100，高度1.5m以内，每托盘500kg以内';
+
+  @override
+  String get pkaRationale => 'AI的思路';
+
+  @override
+  String get pkaWarning => '请确认';
+
+  @override
+  String get pkaEditHint => '如需修改，请修改此文件后通过「用修改后的文件采用」上传。';
+
+  @override
+  String get pkaReason => '理由';
+
+  @override
+  String pkaEstKg(String kg) {
+    return '约${kg}kg';
+  }
+
+  @override
+  String get pkaProposed => '待定';
+
+  @override
+  String get pkaAdopted => '已采用';
+
+  @override
+  String get pkaAdoptedChanged => '已采用（有修改）';
+
+  @override
+  String get pkaRejected => '未采用';
+
+  @override
+  String get pkaNew => '新方案';
+
+  @override
+  String get pkaNoProposals => '还没有方案。';
+
+  @override
+  String pkaCounts(int pallets, int lines) {
+    return '$pallets托盘·$lines行';
+  }
+
+  @override
+  String pkaRulesUpdated(int n) {
+    return '规则已更新为 v$n';
+  }
+
+  @override
+  String get pkaProposing => 'AI正在参考过去案例和规则制作方案…';
+
+  @override
+  String get pkaFromOrder => '从订单';
+
+  @override
+  String get pkaFromFile => '从订货文件';
+
+  @override
+  String get pkaPickOrderFile => '选择订货文件';
+
+  @override
+  String get pkaPickPackingFile => '选择装箱单（必填）';
+
+  @override
+  String pkaLinesRead(int n, String qty) {
+    return '已读取$n行，共$qty个';
+  }
+
+  @override
+  String get pkaPropose => '让AI提方案';
+
+  @override
+  String get pkaReadingFile => '正在读取文件…';
+
+  @override
+  String get pkaNothingRead => '未能读取装箱单的行。';
+
+  @override
+  String get pkaAdoptAsk => '按原样采用此方案吗？将作为案例用于下次方案。';
+
+  @override
+  String get pkaRejectAsk => '不采用此方案吗？';
+
+  @override
+  String get pkaYes => '是';
+
+  @override
+  String get pkaReviewing => 'AI正在分析修改之处并更新规则…';
+
+  @override
+  String get pkaSaving => '正在保存…';
+
+  @override
+  String get pkaDecided => '已记录决定';
+
+  @override
+  String pkaExamplesUsed(int n) {
+    return '参考案例$n件';
+  }
+
+  @override
+  String get pkaSaveXlsx => '保存方案文件（Excel）';
+
+  @override
+  String get pkaAdopt => '直接采用';
+
+  @override
+  String get pkaAdoptChanged => '用修改后的文件采用';
+
+  @override
+  String get pkaReject => '不采用';
+
+  @override
+  String get pkaDecideHint =>
+      '保存Excel并确认。如有修改，请通过「用修改后的文件采用」上传：AI会分析差异，写入规则（MD），用于下次方案。';
+
+  @override
+  String get pkaDiffTitle => '方案与采用结果的差异';
+
+  @override
+  String pkaDiffSummary(int p, int t, int same, int n) {
+    return '托盘数 方案$p→采用$t·相同$same种·不同$n种';
+  }
+
+  @override
+  String get pkaKind => '差异';
+
+  @override
+  String get pkaKindMoved => '移到其他托盘';
+
+  @override
+  String get pkaKindQty => '数量不同';
+
+  @override
+  String get pkaKindAdded => '新增';
+
+  @override
+  String get pkaKindRemoved => '移除';
+
+  @override
+  String get pkaProposedCol => '方案';
+
+  @override
+  String get pkaTakenCol => '采用';
+
+  @override
+  String get pkaAiReview => 'AI复盘';
+
+  @override
+  String get pkaLessons => '学到的内容（追加到规则）';
+
+  @override
+  String get pkaExamplesHelp =>
+      '将过去的订货文件与其装箱单成套登记后，AI会在类似订单的方案中参考。被采用的方案也会自动成为案例。';
+
+  @override
+  String get pkaAddExample => '添加案例';
+
+  @override
+  String get pkaAddExampleHelp => '请选择订货文件（可选）和装箱单（必填）。AI读取后作为案例保存。';
+
+  @override
+  String get pkaReadAndKeep => '读取并登记';
+
+  @override
+  String pkaExampleSaved(int o, int p, int n) {
+    return '已登记案例（订单$o行·装箱$p行·$n托盘）';
+  }
+
+  @override
+  String get pkaNoExamples => '还没有案例。';
+
+  @override
+  String get pkaFromProposal => '来自采用的方案';
+
+  @override
+  String get pkaUploaded => '已登记';
+
+  @override
+  String pkaExampleCounts(int o, int p, int n) {
+    return '订单$o行·装箱$p行·$n托盘';
+  }
+
+  @override
+  String get pkaArchiveExample => '移出案例';
+
+  @override
+  String get pkaRulesHelp => 'AI提方案时遵循的规则。每次AI分析人工修改后都会生成新版本，也可以手动修改。';
+
+  @override
+  String get pkaEditRules => '编辑';
+
+  @override
+  String get pkaSaveMd => '保存MD文件';
+
+  @override
+  String get pkaRulesHistory => '历史版本';
+
+  @override
+  String get pkaRulesNote => '修改说明';
+
+  @override
+  String get pkaEditedByHand => '手动编辑';
+
+  @override
+  String get pkaNavLink => '装箱AI（根据订单提出装箱单）';
+
+  @override
+  String get pkaNavHelp => 'AI根据订单提出装箱单方案，并从人工修改中学习';
 }

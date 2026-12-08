@@ -1805,4 +1805,247 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pkGrossKg => '総重量(kg)';
+
+  @override
+  String get pkaNav => 'パッキングAI';
+
+  @override
+  String get pkaHelp =>
+      '過去の発注とパッキングリストの事例と、人が直した結果から育つルール（MD）を見て、AIが発注からパッキングリストを提案します。採用するかは人がファイルを見て決めます。';
+
+  @override
+  String get pkaTabProposals => '提案';
+
+  @override
+  String get pkaTabExamples => '事例（発注＋パッキング）';
+
+  @override
+  String get pkaTabRules => 'ルール（MD）';
+
+  @override
+  String get pkaSheet => 'AI提案パッキングリスト';
+
+  @override
+  String get pkaProposalNo => '提案番号';
+
+  @override
+  String get pkaTitle => '件名';
+
+  @override
+  String get pkaRulesUsed => '使ったルール';
+
+  @override
+  String get pkaConstraints => '今回の条件';
+
+  @override
+  String get pkaConstraintsHint => '例: パレットは1100×1100、高さ1.5mまで、1パレット500kgまで';
+
+  @override
+  String get pkaRationale => 'AIの考え方';
+
+  @override
+  String get pkaWarning => '確認してほしいこと';
+
+  @override
+  String get pkaEditHint => '直す場合はこのファイルを直して、画面の「直したファイルで採用」からアップロードしてください。';
+
+  @override
+  String get pkaReason => '理由';
+
+  @override
+  String pkaEstKg(String kg) {
+    return '約${kg}kg';
+  }
+
+  @override
+  String get pkaProposed => '提案中';
+
+  @override
+  String get pkaAdopted => '採用';
+
+  @override
+  String get pkaAdoptedChanged => '採用（修正あり）';
+
+  @override
+  String get pkaRejected => '不採用';
+
+  @override
+  String get pkaNew => '新しい提案';
+
+  @override
+  String get pkaNoProposals => 'まだ提案はありません。';
+
+  @override
+  String pkaCounts(int pallets, int lines) {
+    return '$palletsパレット・$lines行';
+  }
+
+  @override
+  String pkaRulesUpdated(int n) {
+    return 'ルールを v$n に更新しました';
+  }
+
+  @override
+  String get pkaProposing => 'AIが過去の事例とルールを見て提案を作っています…';
+
+  @override
+  String get pkaFromOrder => '注文から';
+
+  @override
+  String get pkaFromFile => '発注ファイルから';
+
+  @override
+  String get pkaPickOrderFile => '発注ファイルを選ぶ';
+
+  @override
+  String get pkaPickPackingFile => 'パッキングリストを選ぶ（必須）';
+
+  @override
+  String pkaLinesRead(int n, String qty) {
+    return '$n行・合計$qty個を読み取りました';
+  }
+
+  @override
+  String get pkaPropose => 'AIに提案させる';
+
+  @override
+  String get pkaReadingFile => 'ファイルを読み取っています…';
+
+  @override
+  String get pkaNothingRead => 'パッキングリストの行を読み取れませんでした。';
+
+  @override
+  String get pkaAdoptAsk => 'この提案をそのまま採用しますか？事例として次の提案に使われます。';
+
+  @override
+  String get pkaRejectAsk => 'この提案を不採用にしますか？';
+
+  @override
+  String get pkaYes => 'はい';
+
+  @override
+  String get pkaReviewing => '直したところをAIが吟味し、ルールを更新しています…';
+
+  @override
+  String get pkaSaving => '保存しています…';
+
+  @override
+  String get pkaDecided => '決定を記録しました';
+
+  @override
+  String pkaExamplesUsed(int n) {
+    return '参考にした事例 $n件';
+  }
+
+  @override
+  String get pkaSaveXlsx => '提案ファイル（Excel）を保存';
+
+  @override
+  String get pkaAdopt => 'そのまま採用';
+
+  @override
+  String get pkaAdoptChanged => '直したファイルで採用';
+
+  @override
+  String get pkaReject => '不採用';
+
+  @override
+  String get pkaDecideHint =>
+      'Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、次の提案に活かします。';
+
+  @override
+  String get pkaDiffTitle => '提案と採用したものの違い';
+
+  @override
+  String pkaDiffSummary(int p, int t, int same, int n) {
+    return 'パレット数 提案$p→採用$t・同じ$same品・違い$n品';
+  }
+
+  @override
+  String get pkaKind => '違い';
+
+  @override
+  String get pkaKindMoved => '別のパレットへ';
+
+  @override
+  String get pkaKindQty => '数量が違う';
+
+  @override
+  String get pkaKindAdded => '追加';
+
+  @override
+  String get pkaKindRemoved => '外した';
+
+  @override
+  String get pkaProposedCol => '提案';
+
+  @override
+  String get pkaTakenCol => '採用';
+
+  @override
+  String get pkaAiReview => 'AIの見直し';
+
+  @override
+  String get pkaLessons => '学んだこと（ルールに追記）';
+
+  @override
+  String get pkaExamplesHelp =>
+      '過去の発注ファイルとそのパッキングリストをセットで登録すると、AIが似た発注の提案で参考にします。採用された提案も自動で事例になります。';
+
+  @override
+  String get pkaAddExample => '事例を追加';
+
+  @override
+  String get pkaAddExampleHelp =>
+      '発注ファイル（任意）とパッキングリスト（必須）を選んでください。AIが読み取って事例として覚えます。';
+
+  @override
+  String get pkaReadAndKeep => '読み取って登録';
+
+  @override
+  String pkaExampleSaved(int o, int p, int n) {
+    return '事例を登録しました（発注$o行・パッキング$p行・$nパレット）';
+  }
+
+  @override
+  String get pkaNoExamples => 'まだ事例はありません。';
+
+  @override
+  String get pkaFromProposal => '採用した提案から';
+
+  @override
+  String get pkaUploaded => '登録した事例';
+
+  @override
+  String pkaExampleCounts(int o, int p, int n) {
+    return '発注$o行・パッキング$p行・$nパレット';
+  }
+
+  @override
+  String get pkaArchiveExample => '事例から外す';
+
+  @override
+  String get pkaRulesHelp =>
+      'AIが提案のときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。';
+
+  @override
+  String get pkaEditRules => '編集';
+
+  @override
+  String get pkaSaveMd => 'MDファイルを保存';
+
+  @override
+  String get pkaRulesHistory => 'これまでの版';
+
+  @override
+  String get pkaRulesNote => '変更のメモ';
+
+  @override
+  String get pkaEditedByHand => '手で編集';
+
+  @override
+  String get pkaNavLink => 'パッキングAI（発注からパッキングリストを提案）';
+
+  @override
+  String get pkaNavHelp => '発注からパッキングリストをAIが提案。人が直した結果から学びます';
 }

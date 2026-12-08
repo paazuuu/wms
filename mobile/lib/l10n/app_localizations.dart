@@ -3357,6 +3357,450 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'総重量(kg)'**
   String get pkGrossKg;
+
+  /// No description provided for @pkaNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングAI'**
+  String get pkaNav;
+
+  /// No description provided for @pkaHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の発注とパッキングリストの事例と、人が直した結果から育つルール（MD）を見て、AIが発注からパッキングリストを提案します。採用するかは人がファイルを見て決めます。'**
+  String get pkaHelp;
+
+  /// No description provided for @pkaTabProposals.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案'**
+  String get pkaTabProposals;
+
+  /// No description provided for @pkaTabExamples.
+  ///
+  /// In ja, this message translates to:
+  /// **'事例（発注＋パッキング）'**
+  String get pkaTabExamples;
+
+  /// No description provided for @pkaTabRules.
+  ///
+  /// In ja, this message translates to:
+  /// **'ルール（MD）'**
+  String get pkaTabRules;
+
+  /// No description provided for @pkaSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI提案パッキングリスト'**
+  String get pkaSheet;
+
+  /// No description provided for @pkaProposalNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案番号'**
+  String get pkaProposalNo;
+
+  /// No description provided for @pkaTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'件名'**
+  String get pkaTitle;
+
+  /// No description provided for @pkaRulesUsed.
+  ///
+  /// In ja, this message translates to:
+  /// **'使ったルール'**
+  String get pkaRulesUsed;
+
+  /// No description provided for @pkaConstraints.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回の条件'**
+  String get pkaConstraints;
+
+  /// No description provided for @pkaConstraintsHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: パレットは1100×1100、高さ1.5mまで、1パレット500kgまで'**
+  String get pkaConstraintsHint;
+
+  /// No description provided for @pkaRationale.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの考え方'**
+  String get pkaRationale;
+
+  /// No description provided for @pkaWarning.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認してほしいこと'**
+  String get pkaWarning;
+
+  /// No description provided for @pkaEditHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'直す場合はこのファイルを直して、画面の「直したファイルで採用」からアップロードしてください。'**
+  String get pkaEditHint;
+
+  /// No description provided for @pkaReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由'**
+  String get pkaReason;
+
+  /// No description provided for @pkaEstKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'約{kg}kg'**
+  String pkaEstKg(String kg);
+
+  /// No description provided for @pkaProposed.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案中'**
+  String get pkaProposed;
+
+  /// No description provided for @pkaAdopted.
+  ///
+  /// In ja, this message translates to:
+  /// **'採用'**
+  String get pkaAdopted;
+
+  /// No description provided for @pkaAdoptedChanged.
+  ///
+  /// In ja, this message translates to:
+  /// **'採用（修正あり）'**
+  String get pkaAdoptedChanged;
+
+  /// No description provided for @pkaRejected.
+  ///
+  /// In ja, this message translates to:
+  /// **'不採用'**
+  String get pkaRejected;
+
+  /// No description provided for @pkaNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい提案'**
+  String get pkaNew;
+
+  /// No description provided for @pkaNoProposals.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ提案はありません。'**
+  String get pkaNoProposals;
+
+  /// No description provided for @pkaCounts.
+  ///
+  /// In ja, this message translates to:
+  /// **'{pallets}パレット・{lines}行'**
+  String pkaCounts(int pallets, int lines);
+
+  /// No description provided for @pkaRulesUpdated.
+  ///
+  /// In ja, this message translates to:
+  /// **'ルールを v{n} に更新しました'**
+  String pkaRulesUpdated(int n);
+
+  /// No description provided for @pkaProposing.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが過去の事例とルールを見て提案を作っています…'**
+  String get pkaProposing;
+
+  /// No description provided for @pkaFromOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文から'**
+  String get pkaFromOrder;
+
+  /// No description provided for @pkaFromFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注ファイルから'**
+  String get pkaFromFile;
+
+  /// No description provided for @pkaPickOrderFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注ファイルを選ぶ'**
+  String get pkaPickOrderFile;
+
+  /// No description provided for @pkaPickPackingFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリストを選ぶ（必須）'**
+  String get pkaPickPackingFile;
+
+  /// No description provided for @pkaLinesRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}行・合計{qty}個を読み取りました'**
+  String pkaLinesRead(int n, String qty);
+
+  /// No description provided for @pkaPropose.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIに提案させる'**
+  String get pkaPropose;
+
+  /// No description provided for @pkaReadingFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを読み取っています…'**
+  String get pkaReadingFile;
+
+  /// No description provided for @pkaNothingRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリストの行を読み取れませんでした。'**
+  String get pkaNothingRead;
+
+  /// No description provided for @pkaAdoptAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'この提案をそのまま採用しますか？事例として次の提案に使われます。'**
+  String get pkaAdoptAsk;
+
+  /// No description provided for @pkaRejectAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'この提案を不採用にしますか？'**
+  String get pkaRejectAsk;
+
+  /// No description provided for @pkaYes.
+  ///
+  /// In ja, this message translates to:
+  /// **'はい'**
+  String get pkaYes;
+
+  /// No description provided for @pkaReviewing.
+  ///
+  /// In ja, this message translates to:
+  /// **'直したところをAIが吟味し、ルールを更新しています…'**
+  String get pkaReviewing;
+
+  /// No description provided for @pkaSaving.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存しています…'**
+  String get pkaSaving;
+
+  /// No description provided for @pkaDecided.
+  ///
+  /// In ja, this message translates to:
+  /// **'決定を記録しました'**
+  String get pkaDecided;
+
+  /// No description provided for @pkaExamplesUsed.
+  ///
+  /// In ja, this message translates to:
+  /// **'参考にした事例 {n}件'**
+  String pkaExamplesUsed(int n);
+
+  /// No description provided for @pkaSaveXlsx.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案ファイル（Excel）を保存'**
+  String get pkaSaveXlsx;
+
+  /// No description provided for @pkaAdopt.
+  ///
+  /// In ja, this message translates to:
+  /// **'そのまま採用'**
+  String get pkaAdopt;
+
+  /// No description provided for @pkaAdoptChanged.
+  ///
+  /// In ja, this message translates to:
+  /// **'直したファイルで採用'**
+  String get pkaAdoptChanged;
+
+  /// No description provided for @pkaReject.
+  ///
+  /// In ja, this message translates to:
+  /// **'不採用'**
+  String get pkaReject;
+
+  /// No description provided for @pkaDecideHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、次の提案に活かします。'**
+  String get pkaDecideHint;
+
+  /// No description provided for @pkaDiffTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案と採用したものの違い'**
+  String get pkaDiffTitle;
+
+  /// No description provided for @pkaDiffSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット数 提案{p}→採用{t}・同じ{same}品・違い{n}品'**
+  String pkaDiffSummary(int p, int t, int same, int n);
+
+  /// No description provided for @pkaKind.
+  ///
+  /// In ja, this message translates to:
+  /// **'違い'**
+  String get pkaKind;
+
+  /// No description provided for @pkaKindMoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'別のパレットへ'**
+  String get pkaKindMoved;
+
+  /// No description provided for @pkaKindQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'数量が違う'**
+  String get pkaKindQty;
+
+  /// No description provided for @pkaKindAdded.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get pkaKindAdded;
+
+  /// No description provided for @pkaKindRemoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'外した'**
+  String get pkaKindRemoved;
+
+  /// No description provided for @pkaProposedCol.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案'**
+  String get pkaProposedCol;
+
+  /// No description provided for @pkaTakenCol.
+  ///
+  /// In ja, this message translates to:
+  /// **'採用'**
+  String get pkaTakenCol;
+
+  /// No description provided for @pkaAiReview.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの見直し'**
+  String get pkaAiReview;
+
+  /// No description provided for @pkaLessons.
+  ///
+  /// In ja, this message translates to:
+  /// **'学んだこと（ルールに追記）'**
+  String get pkaLessons;
+
+  /// No description provided for @pkaExamplesHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の発注ファイルとそのパッキングリストをセットで登録すると、AIが似た発注の提案で参考にします。採用された提案も自動で事例になります。'**
+  String get pkaExamplesHelp;
+
+  /// No description provided for @pkaAddExample.
+  ///
+  /// In ja, this message translates to:
+  /// **'事例を追加'**
+  String get pkaAddExample;
+
+  /// No description provided for @pkaAddExampleHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注ファイル（任意）とパッキングリスト（必須）を選んでください。AIが読み取って事例として覚えます。'**
+  String get pkaAddExampleHelp;
+
+  /// No description provided for @pkaReadAndKeep.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取って登録'**
+  String get pkaReadAndKeep;
+
+  /// No description provided for @pkaExampleSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'事例を登録しました（発注{o}行・パッキング{p}行・{n}パレット）'**
+  String pkaExampleSaved(int o, int p, int n);
+
+  /// No description provided for @pkaNoExamples.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ事例はありません。'**
+  String get pkaNoExamples;
+
+  /// No description provided for @pkaFromProposal.
+  ///
+  /// In ja, this message translates to:
+  /// **'採用した提案から'**
+  String get pkaFromProposal;
+
+  /// No description provided for @pkaUploaded.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録した事例'**
+  String get pkaUploaded;
+
+  /// No description provided for @pkaExampleCounts.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注{o}行・パッキング{p}行・{n}パレット'**
+  String pkaExampleCounts(int o, int p, int n);
+
+  /// No description provided for @pkaArchiveExample.
+  ///
+  /// In ja, this message translates to:
+  /// **'事例から外す'**
+  String get pkaArchiveExample;
+
+  /// No description provided for @pkaRulesHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが提案のときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。'**
+  String get pkaRulesHelp;
+
+  /// No description provided for @pkaEditRules.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集'**
+  String get pkaEditRules;
+
+  /// No description provided for @pkaSaveMd.
+  ///
+  /// In ja, this message translates to:
+  /// **'MDファイルを保存'**
+  String get pkaSaveMd;
+
+  /// No description provided for @pkaRulesHistory.
+  ///
+  /// In ja, this message translates to:
+  /// **'これまでの版'**
+  String get pkaRulesHistory;
+
+  /// No description provided for @pkaRulesNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更のメモ'**
+  String get pkaRulesNote;
+
+  /// No description provided for @pkaEditedByHand.
+  ///
+  /// In ja, this message translates to:
+  /// **'手で編集'**
+  String get pkaEditedByHand;
+
+  /// No description provided for @pkaNavLink.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングAI（発注からパッキングリストを提案）'**
+  String get pkaNavLink;
+
+  /// No description provided for @pkaNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注からパッキングリストをAIが提案。人が直した結果から学びます'**
+  String get pkaNavHelp;
 }
 
 class _AppLocalizationsDelegate
