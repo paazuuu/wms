@@ -4,6 +4,9 @@
 // day and, once edited, sends it back to office-callback.
 //
 //   POST /office-editor {doc_id} → {data: {server, config}}
+//   POST /office-editor {status: true} → {data: {configured, server, ok}} —
+//     whether the editor is set up and answers (its /healthcheck), for the
+//     app to show that its documents are edited there.
 //
 // Those who see orders may look; those who manage, receive or ship may edit.
 import { callerMay } from "../_shared/ai_light.ts";
@@ -27,9 +30,16 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ message: "not found" }, 404);
   const server = (Deno.env.get("ONLYOFFICE_URL") ?? "").replace(/\/+$/, "");
   const secret = Deno.env.get("ONLYOFFICE_JWT_SECRET") ?? "";
+  const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+  if (body.status === true) {
+    if (!(await callerMay(req, "pc_can_view"))) return json({ message: "not permitted: purchase_order.view required" }, 403);
+    if (!server || !secret) return json({ data: { configured: false, server: server || null, ok: false } });
+    const ok = await fetch(`${server}/healthcheck`, { signal: AbortSignal.timeout(8000) })
+      .then(async (r) => r.ok && (await r.text()).trim() === "true").catch(() => false);
+    return json({ data: { configured: true, server, ok } });
+  }
   if (!server || !secret) return json({ message: "office_not_configured" }, 503);
   if (!(await callerMay(req, "pc_can_view"))) return json({ message: "not permitted: purchase_order.view required" }, 403);
-  const body = await req.json().catch(() => ({})) as Record<string, unknown>;
   const docId = Number(body.doc_id);
   if (!Number.isFinite(docId) || docId <= 0) return json({ message: "doc_id is required" }, 400);
 

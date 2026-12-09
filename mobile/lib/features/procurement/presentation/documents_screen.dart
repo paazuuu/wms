@@ -45,6 +45,8 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l.navDocuments, style: t.textTheme.headlineSmall),
             Text(l.navDocumentsHelp, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            const PcOfficePanel(),
           ]),
         ),
         Padding(
@@ -82,7 +84,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcDocsProvider(key))),
             data: (rows) => rows.isEmpty
-                ? EmptyStateView(icon: Icons.folder_copy_outlined, title: l.docsNone)
+                ? EmptyStateView(icon: Icons.folder_copy_outlined, title: l.docsNone, message: l.docsNoneHelp)
                 : RefreshIndicator(
                     onRefresh: () async => ref.invalidate(pcDocsProvider(key)),
                     child: ListView.separated(

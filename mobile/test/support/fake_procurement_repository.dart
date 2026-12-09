@@ -215,10 +215,16 @@ class FakeProcurementRepository implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
+  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
     docs.add((owner, kind, fileName));
-    return ApiSuccess(docs.length);
+    return ApiSuccess((id: 900 + docs.length, version: docs.length));
   }
+
+  /// What officeStatus answers.
+  PcOfficeStatus officeState = (configured: true, server: 'https://office.example.test', ok: true);
+
+  @override
+  Future<ApiResult<PcOfficeStatus>> officeStatus() async => ApiSuccess(officeState);
 
   /// Steps skipped (case, kind, note); [afterSkip] gives the case as it is
   /// after (to answer get with).

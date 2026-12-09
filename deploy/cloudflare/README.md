@@ -69,10 +69,30 @@ VPS_HOST=user@VPSのIPかホスト名 VPS_DIR=/opt/chongko ./deploy/publish_web.
 
 ## 使い方
 
-- 注文画面・出庫画面の「書類」で **ONLYOFFICE で開く**（鉛筆の書類アイコン）→ ブラウザの新しいタブで Excel/Word が開きます。
+社員の方に案内するアドレスは **`https://wms.aitelin.com` だけ**です。`office.aitelin.com` は Chongko が裏で使う編集エンジンの場所で、直接開いても書類の一覧などはありません（ONLYOFFICE の案内ページが出るだけ）。
+
+- Chongko の左メニュー「書類」の上に **書類の編集（ONLYOFFICE）** の欄があり、編集サーバーに「つながっています（office.aitelin.com）」かどうかと、使い方の流れが出ます。
+- 注文画面・出庫画面で書類（発注希望・比較表・パッキングリスト・インボイスなど）を作ると、その場で「**ONLYOFFICEで編集**」が出ます。あとからは各画面の「書類」や左メニュー「書類」の各行の「**ONLYOFFICEで編集**」ボタンから → ブラウザの新しいタブで Excel/Word が開きます。
+- 開いたタブの上には「Chongko WMS｜書類名 v1｜このタブを閉じると、Chongko の書類に新しい版として戻ります｜Chongko に戻る」の帯が出ます。
 - 編集して閉じる（または保存ボタン）と、数秒後に Chongko にその書類の**次の版**として記録され、注文の時系列にも載ります。同じ書類を複数人で同時に編集できます。
 - PDF は見るだけ（編集は Excel などで）。
 - パソコンの Excel や ONLYOFFICE デスクトップ版で直したファイルは、**新しい版をアップロード**で戻せます。
+
+## office.aitelin.com を直接開いた人を Chongko へ（おすすめ）
+
+`https://office.aitelin.com/` を直接開くと ONLYOFFICE の「installed successfully」ページが出て、Chongko とのつながりが分かりにくくなります。Cloudflare のリダイレクトで、**その案内ページだけ** Chongko の「書類」へ送ります（編集に使う他のアドレスは今まで通り）。
+
+1. Cloudflare ダッシュボード → `aitelin.com` → **Rules → Redirect Rules → Create rule**（Single Redirect）。
+2. 名前: `office トップは Chongko へ`
+3. 条件は **Custom filter expression** → **Edit expression** で次を貼り付け:
+
+   ```
+   (http.host eq "office.aitelin.com" and (http.request.uri.path eq "/" or starts_with(http.request.uri.path, "/welcome") or starts_with(http.request.uri.path, "/example")))
+   ```
+4. Then: **Static** / URL `https://wms.aitelin.com/#/documents` / Status code `302` / Preserve query string はオフ → Deploy。
+5. 確認: `https://office.aitelin.com/` → Chongko の「書類」に移る。`https://office.aitelin.com/healthcheck` は今まで通り `true`。
+
+あわせて、ONLYOFFICE の案内ページの **Test example は止めたまま**にしてください（動かすと、誰でもそのアドレスで試し用の書類を作り・編集できる状態になります）。
 
 ## パソコンの ONLYOFFICE（ローカル）はどうなるか
 

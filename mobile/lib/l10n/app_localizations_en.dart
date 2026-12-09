@@ -2293,4 +2293,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tlShowLess => 'Show the latest 5';
+
+  @override
+  String get ofcPanelTitle => 'Editing documents (ONLYOFFICE)';
+
+  @override
+  String get ofcPanelBody =>
+      'Documents made here (wish lists, comparisons, packing lists, invoices…) open in the browser with \"Edit in ONLYOFFICE\" on each one. What you save comes back here as a new version. There is no need to open the editing server\'s address yourself.';
+
+  @override
+  String get ofcStep1 => 'Make a document (order or shipment)';
+
+  @override
+  String get ofcStep2 => 'Edit in ONLYOFFICE';
+
+  @override
+  String get ofcStep3 => 'Close the tab: a new version comes back';
+
+  @override
+  String ofcConnected(String server) {
+    return 'Connected ($server)';
+  }
+
+  @override
+  String ofcUnreachable(String server) {
+    return 'Cannot reach the editing server ($server)';
+  }
+
+  @override
+  String get ofcNotConfigured => 'The editing server is not set up yet';
+
+  @override
+  String get ofcChecking => 'Checking…';
+
+  @override
+  String get ofcUnknown => 'Could not check the connection';
+
+  @override
+  String get ofcEdit => 'Edit in ONLYOFFICE';
+
+  @override
+  String get ofcView => 'View in ONLYOFFICE';
+
+  @override
+  String ofcKeptEdit(String kind, int n) {
+    return '$kind v$n saved to documents. You can edit it now';
+  }
+
+  @override
+  String get ofcHint =>
+      'Excel and Word documents can be edited here with \"Edit in ONLYOFFICE\" (saving makes a new version)';
+
+  @override
+  String get ofcBarNote =>
+      'Edits are saved as you go. Close this tab and they come back to Chongko as a new version.';
+
+  @override
+  String get ofcBarView => 'Opened to view only (no editing).';
+
+  @override
+  String get ofcBarBack => 'Back to Chongko (close tab)';
+
+  @override
+  String get docsNoneHelp =>
+      'Documents made on an order (wish list, comparison) or a shipment (packing list, invoice) appear here, ready to edit in ONLYOFFICE.';
 }

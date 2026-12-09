@@ -61,13 +61,16 @@ class StatusPill extends StatelessWidget {
             Icon(icon, size: dense ? 13 : 15, color: style.fg),
             const SizedBox(width: AppSpacing.xs),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              color: style.ink,
-              fontWeight: FontWeight.w700,
-              fontSize: dense ? 11 : 12,
-              letterSpacing: 0.2,
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: style.ink,
+                fontWeight: FontWeight.w700,
+                fontSize: dense ? 11 : 12,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
         ],

@@ -1456,5 +1456,47 @@
       }
     }
   },
-  "tlShowLess": "新しい5件だけ表示"
+  "tlShowLess": "新しい5件だけ表示",
+  "ofcPanelTitle": "書類の編集（ONLYOFFICE）",
+  "ofcPanelBody": "このシステムで作った書類（発注希望・比較表・パッキングリスト・インボイスなど）は、各書類の「ONLYOFFICEで編集」からブラウザでそのまま編集できます。保存すると、このシステムに新しい版として戻ります。編集サーバーのアドレスを直接開く必要はありません。",
+  "ofcStep1": "書類を作る（注文・出庫の画面）",
+  "ofcStep2": "ONLYOFFICEで編集",
+  "ofcStep3": "タブを閉じると新しい版が戻る",
+  "ofcConnected": "つながっています（{server}）",
+  "@ofcConnected": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "ofcUnreachable": "編集サーバー（{server}）につながりません",
+  "@ofcUnreachable": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "ofcNotConfigured": "編集サーバーがまだ設定されていません",
+  "ofcChecking": "確認しています…",
+  "ofcUnknown": "つながりを確認できません",
+  "ofcEdit": "ONLYOFFICEで編集",
+  "ofcView": "ONLYOFFICEで見る",
+  "ofcKeptEdit": "{kind} v{n} を書類に保存しました。このまま編集できます",
+  "@ofcKeptEdit": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ofcHint": "Excel・Word の書類は「ONLYOFFICEで編集」でこのまま編集できます（保存すると新しい版になります）",
+  "ofcBarNote": "編集は自動で保存されます。このタブを閉じると、Chongko の書類に新しい版として戻ります。",
+  "ofcBarView": "見るだけで開いています（編集はできません）。",
+  "ofcBarBack": "Chongko に戻る（タブを閉じる）",
+  "docsNoneHelp": "注文の画面（発注希望・比較表）や出庫の画面（パッキングリスト・インボイス）で作った書類がここに並び、ONLYOFFICEで編集できます。"
 }

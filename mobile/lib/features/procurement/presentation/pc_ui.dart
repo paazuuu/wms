@@ -175,8 +175,7 @@ Future<T?> pcRun<T>(BuildContext context, Future<ApiResult<T>> call) async {
   );
 }
 
-void pcToast(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+void pcToast(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
 /// A card with a heading, for sections of a screen.
 class PcSection extends StatelessWidget {
@@ -269,8 +268,12 @@ Future<int> pcApplyFoundJans(ProcurementRepository repo, List<PcEditRow> rows, A
     rounds++;
     final res = await repo.findJans([
       for (final i in todo)
-        (i, (ask[i]!.read!.productCode ?? ask[i]!.base.productCode)!, ask[i]!.read!.maker ?? ask[i]!.base.maker,
-          ask[i]!.read!.name ?? ask[i]!.base.name),
+        (
+          i,
+          (ask[i]!.read!.productCode ?? ask[i]!.base.productCode)!,
+          ask[i]!.read!.maker ?? ask[i]!.base.maker,
+          ask[i]!.read!.name ?? ask[i]!.base.name
+        ),
     ]);
     final next = switch (res) {
       ApiSuccess(:final data) => () {
@@ -404,15 +407,30 @@ String pcReceivedLabel(AppLocalizations l, String? sub) => switch (sub) {
 /// A document made here: saved for the person (a download), and kept with
 /// what it belongs to as its next version (for the order's timeline, and
 /// for editing in the office later). Says which version it became.
-Future<void> pcKeepDoc(BuildContext context, ProcurementRepository repo, PcDocOwner? owner, String kind, String fileName,
-    Uint8List bytes, {String? title}) async {
+Future<void> pcKeepDoc(BuildContext context, ProcurementRepository repo, PcDocOwner? owner, String kind, String fileName, Uint8List bytes,
+    {String? title}) async {
   await saveBytes(fileName, bytes);
   if (owner == null || !context.mounted) return;
   final v = await pcRun(context, repo.addDoc(owner, kind, fileName, bytes, title: title));
   if (v != null && context.mounted) {
     final l = AppLocalizations.of(context);
-    pcToast(context, l.pcDocKept(pcDocLabel(l, kind), v));
+    final doc = PcDoc(id: v.id, kind: kind, version: v.version, fileName: fileName, path: '', at: DateTime.now(), title: title);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(
+          pcOfficeKind(fileName) == null ? l.pcDocKept(pcDocLabel(l, kind), v.version) : l.ofcKeptEdit(pcDocLabel(l, kind), v.version)),
+      duration: const Duration(seconds: 8),
+      action: pcOfficeKind(fileName) == null ? null : SnackBarAction(label: l.ofcEdit, onPressed: () => pcOpenInOffice(context, repo, doc)),
+    ));
   }
+}
+
+/// Whether ONLYOFFICE opens a file (by its extension): 'edit', 'view' (PDF),
+/// or null.
+String? pcOfficeKind(String fileName) {
+  final ext = fileName.split('.').last.toLowerCase();
+  if (const ['xlsx', 'xlsm', 'csv', 'docx', 'pptx'].contains(ext)) return 'edit';
+  if (ext == 'pdf') return 'view';
+  return null;
 }
 
 /// A row of a stage: its icon in the colour of how far it has gone.
@@ -460,8 +478,8 @@ class PcFoundJanText extends StatelessWidget {
     return Tooltip(
       message: [pcJanSourceLabel(l, line.janFoundSource), if (line.janFoundUrl != null) line.janFoundUrl!].join('\n'),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(line.janMismatch ? Icons.error : Icons.check_circle, size: 14,
-            color: line.janMismatch ? t.colorScheme.error : t.colorScheme.primary),
+        Icon(line.janMismatch ? Icons.error : Icons.check_circle,
+            size: 14, color: line.janMismatch ? t.colorScheme.error : t.colorScheme.primary),
         const SizedBox(width: 4),
         Text(line.janFound!,
             style: TextStyle(color: line.janMismatch ? t.colorScheme.error : null, fontWeight: line.janMismatch ? FontWeight.w700 : null)),
@@ -472,12 +490,21 @@ class PcFoundJanText extends StatelessWidget {
 
 /// The page that opens one document in ONLYOFFICE: the server's editor,
 /// given its signed settings.
-String pcOfficeHtml(String server, Map<String, dynamic> config) {
+String pcOfficeHtml(String server, Map<String, dynamic> config, {PcOfficeBar? bar}) {
   final b = base64Encode(utf8.encode(jsonEncode({'server': server, 'config': config})));
-  final title = const HtmlEscape().convert('${(config['document'] as Map?)?['title'] ?? ''} · Chongko');
+  const esc = HtmlEscape();
+  final title = esc.convert('${(config['document'] as Map?)?['title'] ?? ''} · Chongko');
+  final top = bar == null
+      ? ''
+      : '<div id="bar"><b>Chongko WMS</b><span class="doc">${esc.convert(bar.title)}</span>'
+          '<span class="note">${esc.convert(bar.note)}</span>'
+          '<a href="#" onclick="window.close();return false">${esc.convert(bar.back)}</a></div>';
   return '<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>$title</title>'
-      '<style>html,body{margin:0;height:100%}#ed{height:100%}#msg{padding:24px;font-family:sans-serif}</style></head>'
-      '<body><div id="ed"><p id="msg">…</p></div><script>(function(){'
+      '<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}body{display:flex;flex-direction:column}'
+      '#bar{display:flex;gap:16px;align-items:center;padding:8px 16px;background:#1f2328;color:#e6edf3;font-size:13px;flex:none}'
+      '#bar .doc{font-weight:600}#bar .note{color:#9198a1;flex:1}#bar a{color:#4493f8}'
+      '#ed{flex:1;min-height:0}#msg{padding:24px}</style></head>'
+      '<body>$top<div id="ed"><p id="msg">…</p></div><script>(function(){'
       'var c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("$b"),function(x){return x.charCodeAt(0)})));'
       'var s=document.createElement("script");s.src=c.server+"/web-apps/apps/api/documents/api.js";'
       's.onload=function(){new DocsAPI.DocEditor("ed",Object.assign({width:"100%",height:"100%"},c.config))};'
@@ -485,10 +512,20 @@ String pcOfficeHtml(String server, Map<String, dynamic> config) {
       'document.head.appendChild(s)})()</script></body></html>';
 }
 
+/// What the bar over the editor says: which document, that what is saved
+/// comes back to Chongko, and the way back.
+typedef PcOfficeBar = ({String title, String note, String back});
+
 /// The address of office.html with a document's settings after the # (for
 /// the phone and desktop apps, which open it in the browser).
-String pcOfficeUrl(String server, Map<String, dynamic> config) {
-  final b = base64Url.encode(utf8.encode(jsonEncode({'server': server, 'config': config}))).replaceAll('=', '');
+String pcOfficeUrl(String server, Map<String, dynamic> config, {PcOfficeBar? bar}) {
+  final b = base64Url
+      .encode(utf8.encode(jsonEncode({
+        'server': server,
+        'config': config,
+        if (bar != null) 'bar': {'title': bar.title, 'note': bar.note, 'back': bar.back}
+      })))
+      .replaceAll('=', '');
   return '${AppConfig.webAppUrl}/office.html#c=$b';
 }
 
@@ -504,9 +541,20 @@ Future<void> pcOpenInOffice(BuildContext context, ProcurementRepository repo, Pc
     return;
   }
   final (server, config) = r;
+  if (!context.mounted) {
+    tab?.close();
+    return;
+  }
+  final l = AppLocalizations.of(context);
+  final view = (config['editorConfig'] as Map?)?['mode'] == 'view';
+  final bar = (
+    title: '${pcDocLabel(l, doc.kind)}${doc.title == null ? '' : '（${doc.title}）'} v${doc.version}',
+    note: view ? l.ofcBarView : l.ofcBarNote,
+    back: l.ofcBarBack,
+  );
   if (tab != null) {
-    tab.show(pcOfficeHtml(server, config));
-  } else if (!openExternalUrl(pcOfficeUrl(server, config)) && context.mounted) {
+    tab.show(pcOfficeHtml(server, config, bar: bar));
+  } else if (!openExternalUrl(pcOfficeUrl(server, config, bar: bar)) && context.mounted) {
     pcToast(context, AppLocalizations.of(context).pcOfficeCannotOpen);
   }
   if (context.mounted) pcToast(context, AppLocalizations.of(context).pcOfficeOpened);
@@ -518,7 +566,7 @@ Future<int?> pcUploadVersion(BuildContext context, ProcurementRepository repo, P
   final owner = doc.caseId != null
       ? PcDocOwner.pcCase(doc.caseId!)
       : (doc.shipmentId != null ? PcDocOwner.shipment(doc.shipmentId!) : PcDocOwner.order(doc.orderId!));
-  return pcRun(context, repo.addDoc(owner, doc.kind, fileName, bytes, title: doc.title));
+  return pcRun(context, repo.addDoc(owner, doc.kind, fileName, bytes, title: doc.title)).then((v) => v?.version);
 }
 
 /// One document in a list: its kind and version, and what can be done with it
@@ -543,6 +591,8 @@ class PcDocTile extends ConsumerWidget {
     final rights = ref.watch(pcRightsProvider);
     final ext = doc.fileName.split('.').last.toLowerCase();
     final office = !readOnly && const ['xlsx', 'xlsm', 'csv', 'docx', 'pptx', 'pdf'].contains(ext);
+    final canEdit = (rights.edit || rights.ship || rights.receive) && pcOfficeKind(doc.fileName) == 'edit';
+    final wide = MediaQuery.sizeOf(context).width >= 700;
     final name = label ?? pcDocLabel(l, doc.kind);
     return ListTile(
       key: ValueKey(readOnly ? 'doc-in-${doc.path}' : 'doc-${doc.id}'),
@@ -554,10 +604,20 @@ class PcDocTile extends ConsumerWidget {
           : '$name${doc.title == null || doc.title == name ? '' : '（${doc.title}）'}  v${doc.version}${who == null ? '' : '  · $who'}'),
       subtitle: Text([doc.fileName, fmtAt(doc.at), if (doc.by != null) doc.by!].join(' · ')),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (office)
+        if (office && wide)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: FilledButton.tonalIcon(
+              key: ValueKey('doc-office-${doc.id}'),
+              onPressed: () => pcOpenInOffice(context, repo, doc),
+              icon: const Icon(Icons.edit_document, size: 18),
+              label: Text(canEdit ? l.ofcEdit : l.ofcView),
+            ),
+          )
+        else if (office)
           IconButton(
             key: ValueKey('doc-office-${doc.id}'),
-            tooltip: l.pcOpenInOffice,
+            tooltip: canEdit ? l.ofcEdit : l.ofcView,
             icon: const Icon(Icons.edit_document),
             onPressed: () => pcOpenInOffice(context, repo, doc),
           ),
@@ -624,5 +684,64 @@ class PcStepChips extends StatelessWidget {
         ),
       ],
     ]);
+  }
+}
+
+/// 書類の編集（ONLYOFFICE）: that what is made here is edited in ONLYOFFICE
+/// from here, and comes back as a new version — with whether the editor
+/// (its address) answers now. Folded to its title and state on a phone.
+class PcOfficePanel extends ConsumerWidget {
+  const PcOfficePanel({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final st = ref.watch(pcOfficeStatusProvider);
+    final (StatusTone tone, IconData icon, String text) = st.when(
+      loading: () => (StatusTone.neutral, Icons.hourglass_empty, l.ofcChecking),
+      error: (e, _) => (StatusTone.warning, Icons.help_outline, l.ofcUnknown),
+      data: (s) => !s.configured
+          ? (StatusTone.warning, Icons.link_off, l.ofcNotConfigured)
+          : s.ok
+              ? (StatusTone.success, Icons.check_circle_outline, l.ofcConnected(Uri.tryParse(s.server ?? '')?.host ?? s.server ?? ''))
+              : (StatusTone.danger, Icons.cloud_off, l.ofcUnreachable(Uri.tryParse(s.server ?? '')?.host ?? s.server ?? '')),
+    );
+    Widget step(int n, IconData i, String s) => Row(mainAxisSize: MainAxisSize.min, children: [
+          CircleAvatar(radius: 11, child: Text('$n', style: const TextStyle(fontSize: 12))),
+          const SizedBox(width: 6),
+          Icon(i, size: 18, color: t.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 4),
+          Flexible(child: Text(s)),
+        ]);
+    final wide = MediaQuery.sizeOf(context).width >= 700;
+    return Card(
+      key: const ValueKey('office-panel'),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        initiallyExpanded: wide,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        title: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(l.ofcPanelTitle, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          StatusPill(key: const ValueKey('office-status'), tone: tone, icon: icon, label: text, dense: true),
+        ]),
+        children: [
+          Text(l.ofcPanelBody, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            step(1, Icons.note_add_outlined, l.ofcStep1),
+            Icon(Icons.arrow_forward, size: 16, color: t.colorScheme.outline),
+            step(2, Icons.edit_document, l.ofcStep2),
+            Icon(Icons.arrow_forward, size: 16, color: t.colorScheme.outline),
+            step(3, Icons.history, l.ofcStep3),
+          ]),
+        ],
+      ),
+    );
   }
 }

@@ -2238,4 +2238,67 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tlShowLess => '新しい5件だけ表示';
+
+  @override
+  String get ofcPanelTitle => '書類の編集（ONLYOFFICE）';
+
+  @override
+  String get ofcPanelBody =>
+      'このシステムで作った書類（発注希望・比較表・パッキングリスト・インボイスなど）は、各書類の「ONLYOFFICEで編集」からブラウザでそのまま編集できます。保存すると、このシステムに新しい版として戻ります。編集サーバーのアドレスを直接開く必要はありません。';
+
+  @override
+  String get ofcStep1 => '書類を作る（注文・出庫の画面）';
+
+  @override
+  String get ofcStep2 => 'ONLYOFFICEで編集';
+
+  @override
+  String get ofcStep3 => 'タブを閉じると新しい版が戻る';
+
+  @override
+  String ofcConnected(String server) {
+    return 'つながっています（$server）';
+  }
+
+  @override
+  String ofcUnreachable(String server) {
+    return '編集サーバー（$server）につながりません';
+  }
+
+  @override
+  String get ofcNotConfigured => '編集サーバーがまだ設定されていません';
+
+  @override
+  String get ofcChecking => '確認しています…';
+
+  @override
+  String get ofcUnknown => 'つながりを確認できません';
+
+  @override
+  String get ofcEdit => 'ONLYOFFICEで編集';
+
+  @override
+  String get ofcView => 'ONLYOFFICEで見る';
+
+  @override
+  String ofcKeptEdit(String kind, int n) {
+    return '$kind v$n を書類に保存しました。このまま編集できます';
+  }
+
+  @override
+  String get ofcHint =>
+      'Excel・Word の書類は「ONLYOFFICEで編集」でこのまま編集できます（保存すると新しい版になります）';
+
+  @override
+  String get ofcBarNote => '編集は自動で保存されます。このタブを閉じると、Chongko の書類に新しい版として戻ります。';
+
+  @override
+  String get ofcBarView => '見るだけで開いています（編集はできません）。';
+
+  @override
+  String get ofcBarBack => 'Chongko に戻る（タブを閉じる）';
+
+  @override
+  String get docsNoneHelp =>
+      '注文の画面（発注希望・比較表）や出庫の画面（パッキングリスト・インボイス）で作った書類がここに並び、ONLYOFFICEで編集できます。';
 }

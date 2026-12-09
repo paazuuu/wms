@@ -417,8 +417,15 @@ class _Docs extends ConsumerWidget {
       for (final c in o.cases) for (final d in c.docs) (d, c.supplierName),
       for (final s in o.shipments) for (final d in s.docs) (d, s.shipNo),
     ]..sort((a, b) => b.$1.at.compareTo(a.$1.at));
-    if (all.isEmpty) return Text(l.pcNoDocs);
-    return Column(children: [
+    final t = Theme.of(context);
+    final hint = Row(children: [
+      Icon(Icons.edit_document, size: 16, color: t.colorScheme.onSurfaceVariant),
+      const SizedBox(width: 6),
+      Expanded(child: Text(l.ofcHint, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant))),
+    ]);
+    if (all.isEmpty) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l.pcNoDocs), const SizedBox(height: 4), hint]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      hint,
       for (final (d, who) in all) PcDocTile(d, who: who, onChanged: () => ref.invalidate(pcOrderProvider(o.id))),
     ]);
   }

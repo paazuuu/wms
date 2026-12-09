@@ -2221,4 +2221,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tlShowLess => '只显示最新5条';
+
+  @override
+  String get ofcPanelTitle => '编辑文件（ONLYOFFICE）';
+
+  @override
+  String get ofcPanelBody =>
+      '在本系统中生成的文件（订货希望、比较表、装箱单、发票等）可通过各文件的「用ONLYOFFICE编辑」直接在浏览器中编辑。保存后会作为新版本回到本系统。无需直接打开编辑服务器的地址。';
+
+  @override
+  String get ofcStep1 => '生成文件（订单·出库画面）';
+
+  @override
+  String get ofcStep2 => '用ONLYOFFICE编辑';
+
+  @override
+  String get ofcStep3 => '关闭标签后新版本返回';
+
+  @override
+  String ofcConnected(String server) {
+    return '已连接（$server）';
+  }
+
+  @override
+  String ofcUnreachable(String server) {
+    return '无法连接编辑服务器（$server）';
+  }
+
+  @override
+  String get ofcNotConfigured => '编辑服务器尚未设置';
+
+  @override
+  String get ofcChecking => '正在确认…';
+
+  @override
+  String get ofcUnknown => '无法确认连接';
+
+  @override
+  String get ofcEdit => '用ONLYOFFICE编辑';
+
+  @override
+  String get ofcView => '用ONLYOFFICE查看';
+
+  @override
+  String ofcKeptEdit(String kind, int n) {
+    return '已将$kind v$n保存到文件。现在即可编辑';
+  }
+
+  @override
+  String get ofcHint => 'Excel・Word文件可通过「用ONLYOFFICE编辑」直接编辑（保存后成为新版本）';
+
+  @override
+  String get ofcBarNote => '编辑会自动保存。关闭此标签后，将作为新版本回到Chongko的文件中。';
+
+  @override
+  String get ofcBarView => '仅查看（不可编辑）。';
+
+  @override
+  String get ofcBarBack => '返回Chongko（关闭标签）';
+
+  @override
+  String get docsNoneHelp =>
+      '在订单画面（订货希望·比较表）和出库画面（装箱单·发票）生成的文件会显示在这里，可用ONLYOFFICE编辑。';
 }

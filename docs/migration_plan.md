@@ -10313,6 +10313,16 @@ PC 向けの画面はそのままに、iPhone・iPad で開いたときに崩れ
 - その下に小さく、種類のアイコン・仕入先・日時・最初からの日数（+n日）・担当者・行数。メモ・詳細・添付ファイルは今までどおり。
 - 最新5件だけ表示し、残りは「すべて表示（n件） →」で開く（「新しい5件だけ表示」で戻る）。
 
+## ONLYOFFICE と Chongko のつながりを画面で分かるように
+
+- **書類画面の上に「書類の編集（ONLYOFFICE）」の欄**（`PcOfficePanel`）：編集サーバーにつながっているか（`office-editor` の `{status: true}` が ONLYOFFICE の `/healthcheck` を確かめる）を「つながっています（office.aitelin.com）」「つながりません」「まだ設定されていません」で表示。使い方の流れ（①書類を作る → ②ONLYOFFICEで編集 → ③タブを閉じると新しい版が戻る）と、編集サーバーのアドレスを直接開く必要はないことを書く。スマホ幅では見出しと状態だけにたたむ。
+- **書類の行のボタンを文字付きに**：「ONLYOFFICEで編集」（PDF や編集できない人は「ONLYOFFICEで見る」）。スマホ幅ではアイコンのみ。
+- **書類を作った直後に「ONLYOFFICEで編集」**：比較表・パッキングリスト・インボイスなどを作って書類に保存したとき、知らせの帯にそのまま編集するボタン（`pc_doc_add` が返す書類の id で開く）。
+- **注文画面の「書類」欄**に「Excel・Word の書類は『ONLYOFFICEで編集』でこのまま編集できます」の一行。
+- **エディタのタブの上に Chongko の帯**：「Chongko WMS｜書類の種類 v番号｜編集は自動で保存され、このタブを閉じると Chongko の書類に新しい版として戻ります｜Chongko に戻る（タブを閉じる）」。ブラウザ版（その場で作るページ）とスマホ・PC アプリ版（`office.html`）の両方。
+- **office.aitelin.com のトップ**：Cloudflare の Redirect Rule で `/`・`/welcome`・`/example` だけを `https://wms.aitelin.com/#/documents` へ送る手順を `deploy/cloudflare/README.md` に追加（編集に使う他のパスはそのまま）。
+- `StatusPill` は長い文字を「…」で省略するようにした（狭い画面ではみ出さない）。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

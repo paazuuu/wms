@@ -4119,6 +4119,114 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'新しい5件だけ表示'**
   String get tlShowLess;
+
+  /// No description provided for @ofcPanelTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類の編集（ONLYOFFICE）'**
+  String get ofcPanelTitle;
+
+  /// No description provided for @ofcPanelBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'このシステムで作った書類（発注希望・比較表・パッキングリスト・インボイスなど）は、各書類の「ONLYOFFICEで編集」からブラウザでそのまま編集できます。保存すると、このシステムに新しい版として戻ります。編集サーバーのアドレスを直接開く必要はありません。'**
+  String get ofcPanelBody;
+
+  /// No description provided for @ofcStep1.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類を作る（注文・出庫の画面）'**
+  String get ofcStep1;
+
+  /// No description provided for @ofcStep2.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICEで編集'**
+  String get ofcStep2;
+
+  /// No description provided for @ofcStep3.
+  ///
+  /// In ja, this message translates to:
+  /// **'タブを閉じると新しい版が戻る'**
+  String get ofcStep3;
+
+  /// No description provided for @ofcConnected.
+  ///
+  /// In ja, this message translates to:
+  /// **'つながっています（{server}）'**
+  String ofcConnected(String server);
+
+  /// No description provided for @ofcUnreachable.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集サーバー（{server}）につながりません'**
+  String ofcUnreachable(String server);
+
+  /// No description provided for @ofcNotConfigured.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集サーバーがまだ設定されていません'**
+  String get ofcNotConfigured;
+
+  /// No description provided for @ofcChecking.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認しています…'**
+  String get ofcChecking;
+
+  /// No description provided for @ofcUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'つながりを確認できません'**
+  String get ofcUnknown;
+
+  /// No description provided for @ofcEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICEで編集'**
+  String get ofcEdit;
+
+  /// No description provided for @ofcView.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICEで見る'**
+  String get ofcView;
+
+  /// No description provided for @ofcKeptEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'{kind} v{n} を書類に保存しました。このまま編集できます'**
+  String ofcKeptEdit(String kind, int n);
+
+  /// No description provided for @ofcHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel・Word の書類は「ONLYOFFICEで編集」でこのまま編集できます（保存すると新しい版になります）'**
+  String get ofcHint;
+
+  /// No description provided for @ofcBarNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集は自動で保存されます。このタブを閉じると、Chongko の書類に新しい版として戻ります。'**
+  String get ofcBarNote;
+
+  /// No description provided for @ofcBarView.
+  ///
+  /// In ja, this message translates to:
+  /// **'見るだけで開いています（編集はできません）。'**
+  String get ofcBarView;
+
+  /// No description provided for @ofcBarBack.
+  ///
+  /// In ja, this message translates to:
+  /// **'Chongko に戻る（タブを閉じる）'**
+  String get ofcBarBack;
+
+  /// No description provided for @docsNoneHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文の画面（発注希望・比較表）や出庫の画面（パッキングリスト・インボイス）で作った書類がここに並び、ONLYOFFICEで編集できます。'**
+  String get docsNoneHelp;
 }
 
 class _AppLocalizationsDelegate

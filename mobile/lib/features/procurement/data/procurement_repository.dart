@@ -128,6 +128,12 @@ class PcDocOwner {
   String get folder => caseId != null ? '$caseId' : (shipmentId != null ? 's$shipmentId' : 'o$orderId');
 }
 
+/// The ONLYOFFICE editor: set up (its place and secret), where, answering.
+typedef PcOfficeStatus = ({bool configured, String? server, bool ok});
+
+/// A document just kept: its id and version.
+typedef PcDocAdded = ({int id, int version});
+
 abstract class ProcurementRepository {
   Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter);
   Future<ApiResult<PcOrder>> order(int id);
@@ -142,12 +148,17 @@ abstract class ProcurementRepository {
   /// The ONLYOFFICE editor's signed settings for a document: (server, config).
   Future<ApiResult<(String, Map<String, dynamic>)>> officeConfig(int docId, {String lang = 'ja'});
 
+  /// Whether the ONLYOFFICE editor is set up, where it is, and whether it
+  /// answers.
+  Future<ApiResult<PcOfficeStatus>> officeStatus();
+
   /// The documents: of one kind or all, narrowed by a word, only the newest
   /// version of each or every one.
   Future<ApiResult<List<PcDocRow>>> docsList({String? kind, String? q, bool latest = true});
 
-  /// A document kept (uploaded, then recorded with its next version).
-  Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title});
+  /// A document kept (uploaded, then recorded with its next version): its id
+  /// and version.
+  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title});
 
   Future<ApiResult<PcDashboard>> dashboard();
   Future<ApiResult<List<PcAlert>>> alerts({int days = 35});
@@ -276,11 +287,22 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   }
 
   @override
+  Future<ApiResult<PcOfficeStatus>> officeStatus() async {
+    try {
+      final r = await _functions.post('/office-editor', data: {'status': true});
+      final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
+      return ApiSuccess((configured: d['configured'] == true, server: d['server'] as String?, ok: d['ok'] == true));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
   Future<ApiResult<List<PcDocRow>>> docsList({String? kind, String? q, bool latest = true}) => _rpc(
       'pc_docs_list', {'p': {'kind': kind, 'q': q, 'latest': latest}}, (d) => [for (final e in _list(d)) PcDocRow.fromJson(e)]);
 
   @override
-  Future<ApiResult<int>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
+  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
     final up = await _upload(owner.folder, kind, fileName, bytes);
     return switch (up) {
       ApiSuccess(:final data) => _rpc(
@@ -296,7 +318,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
               'storage_path': data,
             }
           },
-          (d) => ((d as Map)['version'] as num).toInt()),
+          (d) => (id: ((d as Map)['id'] as num).toInt(), version: (d['version'] as num).toInt())),
       ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
     };
   }
@@ -557,6 +579,10 @@ final pcCaseProvider =
 
 final pcShipmentsProvider =
     FutureProvider.autoDispose<List<PcShipment>>((ref) async => _or(await ref.watch(procurementRepositoryProvider).shipments()));
+
+/// Whether the ONLYOFFICE editor is there (for the 書類 screen).
+final pcOfficeStatusProvider =
+    FutureProvider.autoDispose<PcOfficeStatus>((ref) async => _or(await ref.watch(procurementRepositoryProvider).officeStatus()));
 
 final pcOrdersProvider = FutureProvider.autoDispose.family<List<PcOrderRow>, PcFilter>(
     (ref, f) async => _or(await ref.watch(procurementRepositoryProvider).orders(f)));
