@@ -4647,6 +4647,409 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'AIが守る決まり（読み取り・パッキング）と、チェックで問題が出たときに試した直しの記録'**
   String get hxNavHelp;
+
+  /// No description provided for @stNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫と納品の差'**
+  String get stNav;
+
+  /// No description provided for @stNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'全案件（または1つの注文）の在庫数と、発注と納品の差（未納・一部・過剰・発注外）'**
+  String get stNavHelp;
+
+  /// No description provided for @stHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いた数から出庫した数を引いたものが在庫です。同じ商品は案件をまたいで合計し、行を開くと案件ごとの内訳が見られます。「発注と納品の差」では、届いていない・一部だけ・多く届いた・発注していない商品を一目で確かめられます。'**
+  String get stHelp;
+
+  /// No description provided for @stTabStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫（商品ごと）'**
+  String get stTabStock;
+
+  /// No description provided for @stTabDiff.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注と納品の差'**
+  String get stTabDiff;
+
+  /// No description provided for @stAllOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'全案件'**
+  String get stAllOrders;
+
+  /// No description provided for @stForOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {no}'**
+  String stForOrder(String no);
+
+  /// No description provided for @stSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JAN・品名で絞り込み'**
+  String get stSearch;
+
+  /// No description provided for @stOnlyInStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫があるものだけ'**
+  String get stOnlyInStock;
+
+  /// No description provided for @stColProduct.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品'**
+  String get stColProduct;
+
+  /// No description provided for @stColOrdered.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注'**
+  String get stColOrdered;
+
+  /// No description provided for @stColDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品'**
+  String get stColDelivered;
+
+  /// No description provided for @stColAwaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納'**
+  String get stColAwaiting;
+
+  /// No description provided for @stColShipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫'**
+  String get stColShipped;
+
+  /// No description provided for @stColStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫'**
+  String get stColStock;
+
+  /// No description provided for @stColPlanned.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫予定'**
+  String get stColPlanned;
+
+  /// No description provided for @stColFree.
+  ///
+  /// In ja, this message translates to:
+  /// **'引当前'**
+  String get stColFree;
+
+  /// No description provided for @stTotals.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計: 在庫 {stock}・未納 {awaiting}・商品 {n} 種'**
+  String stTotals(int stock, int awaiting, int n);
+
+  /// No description provided for @stEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'該当する商品はありません'**
+  String get stEmpty;
+
+  /// No description provided for @stDiffSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納 {waiting}・一部 {partial}・過剰 {over}・発注外 {extra}・完納 {complete}'**
+  String stDiffSummary(
+      int waiting, int partial, int over, int extra, int complete);
+
+  /// No description provided for @stDiffAllDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注した商品はすべて届いています'**
+  String get stDiffAllDone;
+
+  /// No description provided for @stShowComplete.
+  ///
+  /// In ja, this message translates to:
+  /// **'完納も表示'**
+  String get stShowComplete;
+
+  /// No description provided for @dsWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納'**
+  String get dsWaiting;
+
+  /// No description provided for @dsPartial.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部納品'**
+  String get dsPartial;
+
+  /// No description provided for @dsComplete.
+  ///
+  /// In ja, this message translates to:
+  /// **'完納'**
+  String get dsComplete;
+
+  /// No description provided for @dsOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'過剰'**
+  String get dsOver;
+
+  /// No description provided for @dsExtra.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注外'**
+  String get dsExtra;
+
+  /// No description provided for @stDiffDetail.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注 {ordered} / 納品 {delivered}（残 {rest}）'**
+  String stDiffDetail(int ordered, int delivered, int rest);
+
+  /// No description provided for @stDiffSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注と納品の差'**
+  String get stDiffSection;
+
+  /// No description provided for @stOpenStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫と納品の差を見る'**
+  String get stOpenStock;
+
+  /// No description provided for @stDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注から {n} 日'**
+  String stDays(int n);
+
+  /// No description provided for @alKindNotDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納'**
+  String get alKindNotDelivered;
+
+  /// No description provided for @alKindShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部だけ納品'**
+  String get alKindShort;
+
+  /// No description provided for @alKindUnshipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'未出庫'**
+  String get alKindUnshipped;
+
+  /// No description provided for @alGuideNotDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注から35日を過ぎても1つも届いていません。まず仕入先に納期を確認（催促）してください。入らないと分かったら「残を取り消す」か、別の仕入先へ「再発注」してください。'**
+  String get alGuideNotDelivered;
+
+  /// No description provided for @alGuideShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部しか届いていません。仕入先の入れ忘れ・分納の可能性があります。残りが後から来るか仕入先に確認し、来ない場合は「残を取り消す」か「再発注」してください。'**
+  String get alGuideShort;
+
+  /// No description provided for @alGuideUnshipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いているのに、発注から35日を過ぎても出庫されていません。パッキングリストに入れて出庫するか、出さない理由をメモに残してください。'**
+  String get alGuideUnshipped;
+
+  /// No description provided for @alRemaining.
+  ///
+  /// In ja, this message translates to:
+  /// **'残 {n}'**
+  String alRemaining(int n);
+
+  /// No description provided for @alOwner.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当 {name}'**
+  String alOwner(String name);
+
+  /// No description provided for @alLast.
+  ///
+  /// In ja, this message translates to:
+  /// **'{action}（{by}・{at}）'**
+  String alLast(String action, String by, String at);
+
+  /// No description provided for @alUntil.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} まで'**
+  String alUntil(String day);
+
+  /// No description provided for @alWhat.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応する'**
+  String get alWhat;
+
+  /// No description provided for @alActRemind.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先に催促した（1週間後にもう一度知らせる）'**
+  String get alActRemind;
+
+  /// No description provided for @alActWait.
+  ///
+  /// In ja, this message translates to:
+  /// **'日付まで待つ'**
+  String get alActWait;
+
+  /// No description provided for @alActCancelRest.
+  ///
+  /// In ja, this message translates to:
+  /// **'残を取り消す（もう来ない）'**
+  String get alActCancelRest;
+
+  /// No description provided for @alActReorder.
+  ///
+  /// In ja, this message translates to:
+  /// **'再発注する'**
+  String get alActReorder;
+
+  /// No description provided for @alActAccept.
+  ///
+  /// In ja, this message translates to:
+  /// **'このままでよい（対応済み）'**
+  String get alActAccept;
+
+  /// No description provided for @alActNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを残す'**
+  String get alActNote;
+
+  /// No description provided for @alActNoteHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の回答・理由など'**
+  String get alActNoteHint;
+
+  /// No description provided for @alActDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応を記録しました'**
+  String get alActDone;
+
+  /// No description provided for @alActOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録する'**
+  String get alActOk;
+
+  /// No description provided for @alActName_remind.
+  ///
+  /// In ja, this message translates to:
+  /// **'催促'**
+  String get alActName_remind;
+
+  /// No description provided for @alActName_wait.
+  ///
+  /// In ja, this message translates to:
+  /// **'待機'**
+  String get alActName_wait;
+
+  /// No description provided for @alActName_cancel_rest.
+  ///
+  /// In ja, this message translates to:
+  /// **'残取消'**
+  String get alActName_cancel_rest;
+
+  /// No description provided for @alActName_reorder.
+  ///
+  /// In ja, this message translates to:
+  /// **'再発注'**
+  String get alActName_reorder;
+
+  /// No description provided for @alActName_accept.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応済み'**
+  String get alActName_accept;
+
+  /// No description provided for @alActName_note.
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get alActName_note;
+
+  /// No description provided for @alHistory.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応の記録'**
+  String get alHistory;
+
+  /// No description provided for @ntOverdue.
+  ///
+  /// In ja, this message translates to:
+  /// **'【責任者へ】発注から35日を過ぎて終わっていない商品が {n} 件あります（{cases} 案件・最も古いもので {days} 日）。ダッシュボードで対応を決めてください。'**
+  String ntOverdue(int n, int cases, int days);
+
+  /// No description provided for @ntSeen.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認しました'**
+  String get ntSeen;
+
+  /// No description provided for @prepTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品の下調べ（ナレッジ）'**
+  String get prepTitle;
+
+  /// No description provided for @prepStatus.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN {jan}/{n}・重さ {weight}/{n}'**
+  String prepStatus(int jan, int weight, int n);
+
+  /// No description provided for @prepHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注した商品のJAN・品名・重さ・サイズを、ナレッジ→カタログ→Webの順に裏で調べて覚えておきます。納品書を読むときはこの案件の商品から照合するので、速く正確になります。'**
+  String get prepHelp;
+
+  /// No description provided for @prepRun.
+  ///
+  /// In ja, this message translates to:
+  /// **'残りを調べる'**
+  String get prepRun;
+
+  /// No description provided for @prepRunning.
+  ///
+  /// In ja, this message translates to:
+  /// **'裏で調べています… {done}/{n}'**
+  String prepRunning(int done, int n);
+
+  /// No description provided for @prepStarted.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注を保存しました。商品の下調べを裏で始めました'**
+  String get prepStarted;
+
+  /// No description provided for @pcReadMatchedAi.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注した商品と照合: {n} 行'**
+  String pcReadMatchedAi(int n);
 }
 
 class _AppLocalizationsDelegate

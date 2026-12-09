@@ -242,7 +242,25 @@ abstract class ProcurementRepository {
   Future<ApiResult<int>> reorder(int id, {DateTime? wishDate});
 
   /// A step's document read into lines (Excel rows here, a PDF by the AI).
-  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes);
+  /// [expect]: the case's lines, for the AI to match each line read to one
+  /// of them (0253) — quicker, and nothing to look up for those.
+  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes, {List<PcLine> expect = const []});
+
+  /// Every line of the open cases (or of one order or case): ordered,
+  /// delivered, shipped, planned (0253).
+  Future<ApiResult<List<PcOverviewLine>>> overview({int? orderId, int? caseId, int? warehouseId, String? classCode});
+
+  /// What a person did about alerts: [items] (case, line, kind); [action]
+  /// remind / wait / cancel_rest / reorder / accept / note.
+  Future<ApiResult<int>> alertAct(List<PcAlert> items, String action, {DateTime? until, String? note});
+  Future<ApiResult<List<PcAlertAction>>> alertActions(int caseId);
+
+  /// What the knowledge knows of an order's products.
+  Future<ApiResult<List<PcPrepLine>>> orderPrep(int orderId);
+
+  /// The person's notices (the alerts past 35 days), and one marked seen.
+  Future<ApiResult<List<PcNotice>>> notices();
+  Future<ApiResult<bool>> noticeRead(int id);
 
   Future<ApiResult<List<PcStockLine>>> stock({int? warehouseId, String? classCode, int? except});
 
@@ -256,10 +274,10 @@ abstract class ProcurementRepository {
   /// few at a time: those not reached yet come back [pending] to ask again.
   Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items);
 
-  /// Products a 型番 (typed in part) may be, best first (0243).
+  /// Products a 品番 (typed in part) may be, best first (0243).
   Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30});
 
-  /// What is known of each line by its exact 型番 or JAN (0243): index → hit.
+  /// What is known of each line by its exact 品番 or JAN (0243): index → hit.
   Future<ApiResult<Map<int, PcCodeHit>>> codeFill(List<(int, String?, String?, String?)> items);
 
   /// A line's JAN set to the one found for its 品番 (kept as a correction).
@@ -494,7 +512,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       'pc_case_reorder', {'p_id': id, 'p_wish_date': wishDate == null ? null : _day(wishDate)}, (d) => (d as num).toInt());
 
   @override
-  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes) async {
+  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes, {List<PcLine> expect = const []}) async {
     final rows = readSheetRows(fileName, bytes);
     final mime = documentMime(fileName);
     if (rows == null && mime == null) return const ApiFailure(message: 'pc_file_kind');
@@ -504,6 +522,18 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
             'kind': kind.name,
             'file_name': fileName,
             if (rows != null) 'rows': rows.take(400).toList() else ...{'mime': mime, 'file_base64': base64Encode(bytes)},
+            if (expect.isNotEmpty)
+              'expect': [
+                for (final x in expect)
+                  {
+                    'no': x.lineNo,
+                    'jan': x.janCode,
+                    'code': x.productCode,
+                    'maker': x.maker,
+                    'name': x.name,
+                    'qty': x.confirmed ?? x.reply ?? x.availableQty ?? x.wished,
+                  },
+              ],
           },
           options: Options(receiveTimeout: const Duration(seconds: 180)));
       return ApiSuccess(PcRead.fromJson(((r.data as Map)['data'] as Map).cast()));
@@ -589,6 +619,56 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   }
 
   @override
+  Future<ApiResult<List<PcOverviewLine>>> overview({int? orderId, int? caseId, int? warehouseId, String? classCode}) => _rpc(
+      'pc_overview',
+      {
+        'p': {'order_id': orderId, 'case_id': caseId, 'warehouse_id': warehouseId, 'class_code': classCode},
+      },
+      (d) => [for (final e in _list(d)) PcOverviewLine.fromJson(e)]);
+
+  @override
+  Future<ApiResult<int>> alertAct(List<PcAlert> items, String action, {DateTime? until, String? note}) => _rpc(
+      'pc_alert_act',
+      {
+        'p': {
+          'action': action,
+          'until': until == null ? null : _day(until),
+          'note': note,
+          'items': [
+            for (final a in items) {'case_id': a.caseId, 'line_id': a.lineId, 'kind': a.kind},
+          ],
+        },
+      },
+      (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<List<PcAlertAction>>> alertActions(int caseId) =>
+      _rpc('pc_alert_actions_list', {'p_case_id': caseId}, (d) => [for (final e in _list(d)) PcAlertAction.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcPrepLine>>> orderPrep(int orderId) => _rpc(
+      'pc_order_prep',
+      {'p_order_id': orderId},
+      (d) => [
+            for (final e in _list(d))
+              (
+                lineNo: (e['line_no'] as num?)?.toInt() ?? 0,
+                productCode: e['product_code'] as String?,
+                maker: e['maker'] as String?,
+                name: e['name'] as String?,
+                hasJan: e['has_jan'] == true,
+                hasWeight: e['has_weight'] == true,
+                looked: e['looked'] == true,
+              ),
+          ]);
+
+  @override
+  Future<ApiResult<List<PcNotice>>> notices() => _rpc('pc_notices_list', {}, (d) => [for (final e in _list(d)) PcNotice.fromJson(e)]);
+
+  @override
+  Future<ApiResult<bool>> noticeRead(int id) => _rpc('pc_notice_read', {'p_id': id}, (d) => d == true);
+
+  @override
   Future<ApiResult<int>> takeFoundJan(int lineId) =>
       _rpc('pc_line_take_found_jan', {'p_id': lineId}, (d) => (d as num).toInt());
 
@@ -667,3 +747,17 @@ final pcDocsProvider = FutureProvider.autoDispose.family<List<PcDocRow>, (String
 
 final pcOrderProvider =
     FutureProvider.autoDispose.family<PcOrder, int>((ref, id) async => _or(await ref.watch(procurementRepositoryProvider).order(id)));
+
+/// The stock and differences: all open cases, or one order's ([orderId]).
+final pcOverviewProvider = FutureProvider.autoDispose.family<List<PcOverviewLine>, int?>(
+    (ref, orderId) async => _or(await ref.watch(procurementRepositoryProvider).overview(orderId: orderId)));
+
+/// The person's notices (alerts past 35 days, for those who manage purchasing).
+final pcNoticesProvider =
+    FutureProvider.autoDispose<List<PcNotice>>((ref) async => _or(await ref.watch(procurementRepositoryProvider).notices()));
+
+final pcOrderPrepProvider = FutureProvider.autoDispose
+    .family<List<PcPrepLine>, int>((ref, id) async => _or(await ref.watch(procurementRepositoryProvider).orderPrep(id)));
+
+final pcAlertActionsProvider = FutureProvider.autoDispose
+    .family<List<PcAlertAction>, int>((ref, id) async => _or(await ref.watch(procurementRepositoryProvider).alertActions(id)));

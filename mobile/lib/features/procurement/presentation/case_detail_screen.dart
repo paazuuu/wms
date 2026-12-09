@@ -11,6 +11,7 @@ import '../../masters/data/masters_repository.dart';
 import '../data/pc_export.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
+import 'delivery_diff.dart';
 import 'pc_ui.dart';
 import 'lines_editor.dart';
 import '../domain/order.dart';
@@ -71,6 +72,15 @@ class CaseDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             PcSection(title: '${l.pcLines} (${c.lines.length})', padding: false, child: _LinesTable(c)),
             const SizedBox(height: 16),
+            if (c.status.index >= PcStatus.confirmed.index || c.lines.any((x) => (x.delivered ?? 0) > 0)) ...[
+              PcSection(
+                key: const ValueKey('case-diff'),
+                title: l.stDiffSection,
+                padding: false,
+                child: PcDeliveryDiff(lines: pcCaseOverview(c)),
+              ),
+              const SizedBox(height: 16),
+            ],
             PcSection(title: l.pcTimeline, child: _Timeline(c)),
           ]),
         ),

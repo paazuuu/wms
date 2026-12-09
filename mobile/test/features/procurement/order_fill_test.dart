@@ -89,7 +89,7 @@ void main() {
     expect(out[1], ['1', '4909999000014', 'テスト文具', 'TN-100B', '', 'AB12', '2', '', '', 'カタログ']);
   });
 
-  testWidgets('a 型番 typed in part shows candidates; the one picked becomes a line, filled', (tester) async {
+  testWidgets('a 品番 typed in part shows candidates; the one picked becomes a line, filled', (tester) async {
     final repo = FakeProcurementRepository()
       ..codeHits = [_hb, const PcCodeHit(code: 'TN-100R', jan: '4909999000021', maker: 'テスト文具', source: 'catalog')]
       ..codeKnown = {'4909999000014': const PcCodeHit(name: 'テストペン 黒', source: 'library')};

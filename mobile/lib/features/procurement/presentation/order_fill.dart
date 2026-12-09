@@ -38,9 +38,9 @@ Set<String> pcFillRow(PcEditRow r, {String? jan, String? maker, String? name, re
 /// How many of each were filled.
 typedef PcFillCount = ({int jan, int maker, int name, int rows});
 
-/// What a wish list leaves out, filled in: the JAN found for each 型番
+/// What a wish list leaves out, filled in: the JAN found for each 品番
 /// (row.found: library, catalogs, the web), then the maker and name known
-/// for its 型番 or JAN (pc_code_fill), then the name the web page gave.
+/// for its 品番 or JAN (pc_code_fill), then the name the web page gave.
 /// Only empty fields; each filled one remembers where from.
 Future<PcFillCount> pcFillMissing(ProcurementRepository repo, List<PcEditRow> rows, AppLocalizations l) async {
   final touched = <int, Set<String>>{};
@@ -84,7 +84,7 @@ Future<PcFillCount> pcFillMissing(ProcurementRepository repo, List<PcEditRow> ro
 
 String? _t(String s) => s.trim().isEmpty ? null : s.trim();
 
-/// The columns of a wish list: the heading row and where its 型番, JAN,
+/// The columns of a wish list: the heading row and where its 品番, JAN,
 /// メーカー and 品名 are (null: not there).
 typedef PcWishColumns = ({int header, int? code, int? jan, int? maker, int? name});
 
@@ -115,7 +115,7 @@ PcWishColumns pcWishColumns(List<List<String>> rows) {
 /// The wish list as it came, completed: what was filled in here written
 /// into its empty cells (into its JAN / メーカー / 品名 columns, or new
 /// columns at the right when it has none), filled yellow, and where each
-/// came from in a column 補充元. Rows are matched by their 型番 (else JAN).
+/// came from in a column 補充元. Rows are matched by their 品番 (else JAN).
 Uint8List pcCompleteWishXlsx(AppLocalizations l, Uint8List original, List<PcEditRow> rows) {
   final sheet = readXlsx(original);
   final cols = pcWishColumns(sheet);

@@ -2554,4 +2554,237 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hxNavHelp => 'AIが守る決まり（読み取り・パッキング）と、チェックで問題が出たときに試した直しの記録';
+
+  @override
+  String get stNav => '在庫と納品の差';
+
+  @override
+  String get stNavHelp => '全案件（または1つの注文）の在庫数と、発注と納品の差（未納・一部・過剰・発注外）';
+
+  @override
+  String get stHelp =>
+      '届いた数から出庫した数を引いたものが在庫です。同じ商品は案件をまたいで合計し、行を開くと案件ごとの内訳が見られます。「発注と納品の差」では、届いていない・一部だけ・多く届いた・発注していない商品を一目で確かめられます。';
+
+  @override
+  String get stTabStock => '在庫（商品ごと）';
+
+  @override
+  String get stTabDiff => '発注と納品の差';
+
+  @override
+  String get stAllOrders => '全案件';
+
+  @override
+  String stForOrder(String no) {
+    return '注文 $no';
+  }
+
+  @override
+  String get stSearch => '品番・JAN・品名で絞り込み';
+
+  @override
+  String get stOnlyInStock => '在庫があるものだけ';
+
+  @override
+  String get stColProduct => '商品';
+
+  @override
+  String get stColOrdered => '発注';
+
+  @override
+  String get stColDelivered => '納品';
+
+  @override
+  String get stColAwaiting => '未納';
+
+  @override
+  String get stColShipped => '出庫';
+
+  @override
+  String get stColStock => '在庫';
+
+  @override
+  String get stColPlanned => '出庫予定';
+
+  @override
+  String get stColFree => '引当前';
+
+  @override
+  String stTotals(int stock, int awaiting, int n) {
+    return '合計: 在庫 $stock・未納 $awaiting・商品 $n 種';
+  }
+
+  @override
+  String get stEmpty => '該当する商品はありません';
+
+  @override
+  String stDiffSummary(
+      int waiting, int partial, int over, int extra, int complete) {
+    return '未納 $waiting・一部 $partial・過剰 $over・発注外 $extra・完納 $complete';
+  }
+
+  @override
+  String get stDiffAllDone => '発注した商品はすべて届いています';
+
+  @override
+  String get stShowComplete => '完納も表示';
+
+  @override
+  String get dsWaiting => '未納';
+
+  @override
+  String get dsPartial => '一部納品';
+
+  @override
+  String get dsComplete => '完納';
+
+  @override
+  String get dsOver => '過剰';
+
+  @override
+  String get dsExtra => '発注外';
+
+  @override
+  String stDiffDetail(int ordered, int delivered, int rest) {
+    return '発注 $ordered / 納品 $delivered（残 $rest）';
+  }
+
+  @override
+  String get stDiffSection => '発注と納品の差';
+
+  @override
+  String get stOpenStock => '在庫と納品の差を見る';
+
+  @override
+  String stDays(int n) {
+    return '発注から $n 日';
+  }
+
+  @override
+  String get alKindNotDelivered => '未納';
+
+  @override
+  String get alKindShort => '一部だけ納品';
+
+  @override
+  String get alKindUnshipped => '未出庫';
+
+  @override
+  String get alGuideNotDelivered =>
+      '発注から35日を過ぎても1つも届いていません。まず仕入先に納期を確認（催促）してください。入らないと分かったら「残を取り消す」か、別の仕入先へ「再発注」してください。';
+
+  @override
+  String get alGuideShort =>
+      '一部しか届いていません。仕入先の入れ忘れ・分納の可能性があります。残りが後から来るか仕入先に確認し、来ない場合は「残を取り消す」か「再発注」してください。';
+
+  @override
+  String get alGuideUnshipped =>
+      '届いているのに、発注から35日を過ぎても出庫されていません。パッキングリストに入れて出庫するか、出さない理由をメモに残してください。';
+
+  @override
+  String alRemaining(int n) {
+    return '残 $n';
+  }
+
+  @override
+  String alOwner(String name) {
+    return '担当 $name';
+  }
+
+  @override
+  String alLast(String action, String by, String at) {
+    return '$action（$by・$at）';
+  }
+
+  @override
+  String alUntil(String day) {
+    return '$day まで';
+  }
+
+  @override
+  String get alWhat => '対応する';
+
+  @override
+  String get alActRemind => '仕入先に催促した（1週間後にもう一度知らせる）';
+
+  @override
+  String get alActWait => '日付まで待つ';
+
+  @override
+  String get alActCancelRest => '残を取り消す（もう来ない）';
+
+  @override
+  String get alActReorder => '再発注する';
+
+  @override
+  String get alActAccept => 'このままでよい（対応済み）';
+
+  @override
+  String get alActNote => 'メモを残す';
+
+  @override
+  String get alActNoteHint => '仕入先の回答・理由など';
+
+  @override
+  String get alActDone => '対応を記録しました';
+
+  @override
+  String get alActOk => '記録する';
+
+  @override
+  String get alActName_remind => '催促';
+
+  @override
+  String get alActName_wait => '待機';
+
+  @override
+  String get alActName_cancel_rest => '残取消';
+
+  @override
+  String get alActName_reorder => '再発注';
+
+  @override
+  String get alActName_accept => '対応済み';
+
+  @override
+  String get alActName_note => 'メモ';
+
+  @override
+  String get alHistory => '対応の記録';
+
+  @override
+  String ntOverdue(int n, int cases, int days) {
+    return '【責任者へ】発注から35日を過ぎて終わっていない商品が $n 件あります（$cases 案件・最も古いもので $days 日）。ダッシュボードで対応を決めてください。';
+  }
+
+  @override
+  String get ntSeen => '確認しました';
+
+  @override
+  String get prepTitle => '商品の下調べ（ナレッジ）';
+
+  @override
+  String prepStatus(int jan, int weight, int n) {
+    return 'JAN $jan/$n・重さ $weight/$n';
+  }
+
+  @override
+  String get prepHelp =>
+      '発注した商品のJAN・品名・重さ・サイズを、ナレッジ→カタログ→Webの順に裏で調べて覚えておきます。納品書を読むときはこの案件の商品から照合するので、速く正確になります。';
+
+  @override
+  String get prepRun => '残りを調べる';
+
+  @override
+  String prepRunning(int done, int n) {
+    return '裏で調べています… $done/$n';
+  }
+
+  @override
+  String get prepStarted => '発注を保存しました。商品の下調べを裏で始めました';
+
+  @override
+  String pcReadMatchedAi(int n) {
+    return '発注した商品と照合: $n 行';
+  }
 }

@@ -39,7 +39,7 @@ export function janLookupPrompt(item: JanAsk): string {
     "次のメーカーの品番の商品のJANコード(13桁)を、メーカー公式サイト・メーカーのカタログ・大手通販サイト(アスクル・モノタロウ・ヨドバシ・ビックカメラ・Amazon など)でGoogle検索して調べてください。",
     "",
     item.maker ? `メーカー: ${item.maker}` : null,
-    `品番・型番: ${item.code}`,
+    `品番: ${item.code}`,
     item.name && item.name !== item.code ? `仕入先の書き方(品名): ${item.name}` : null,
     "",
     "ルール:",

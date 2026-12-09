@@ -16,6 +16,7 @@ import 'case_detail_screen.dart' show pcFillEnglishNames;
 import 'flow_stepper.dart';
 import 'next_work.dart';
 import 'pc_timeline.dart';
+import 'order_prep.dart';
 import 'pc_ui.dart';
 
 /// One order whole, from 発注 to the invoice that goes with the goods: the
@@ -77,7 +78,26 @@ class OrderDetailScreen extends ConsumerWidget {
               child: _Suppliers(o),
             ),
             const SizedBox(height: 16),
-            PcSection(title: '${l.pcLines} (${o.lines.length})', padding: false, child: _Products(o)),
+            PcSection(
+              title: '${l.pcLines} (${o.lines.length})',
+              padding: false,
+              trailing: TextButton.icon(
+                key: const ValueKey('order-stock'),
+                onPressed: () => context.go(AppRoutes.stockFor(o.id)),
+                icon: const Icon(Icons.inventory_outlined),
+                label: Text(l.stOpenStock),
+              ),
+              child: _Products(o),
+            ),
+            const SizedBox(height: 16),
+            PcSection(
+              key: const ValueKey('order-prep'),
+              title: l.prepTitle,
+              child: PcPrepCard(orderId: o.id, items: [
+                for (final x in o.lines)
+                  if ((x.productCode ?? '').trim().isNotEmpty) (x.lineNo, x.productCode!, x.maker, x.name),
+              ]),
+            ),
             const SizedBox(height: 16),
             PcSection(
               title: l.pcShipmentsSection,

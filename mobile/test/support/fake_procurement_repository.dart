@@ -148,7 +148,52 @@ class FakeProcurementRepository implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes) async => ApiSuccess(readResult);
+  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes, {List<PcLine> expect = const []}) async {
+    expected.add(expect);
+    return ApiSuccess(readResult);
+  }
+
+  /// The case's lines each reading was given to match to.
+  final expected = <List<PcLine>>[];
+
+  List<PcOverviewLine> overviewLines = const [];
+  final overviewAsked = <int?>[];
+
+  @override
+  Future<ApiResult<List<PcOverviewLine>>> overview({int? orderId, int? caseId, int? warehouseId, String? classCode}) async {
+    overviewAsked.add(orderId);
+    return ApiSuccess([for (final x in overviewLines) if (orderId == null || x.orderId == orderId) x]);
+  }
+
+  final alertActs = <(List<PcAlert>, String, DateTime?, String?)>[];
+
+  @override
+  Future<ApiResult<int>> alertAct(List<PcAlert> items, String action, {DateTime? until, String? note}) async {
+    alertActs.add((items, action, until, note));
+    return ApiSuccess(items.length);
+  }
+
+  List<PcAlertAction> actionList = const [];
+
+  @override
+  Future<ApiResult<List<PcAlertAction>>> alertActions(int caseId) async => ApiSuccess(actionList);
+
+  List<PcPrepLine> prep = const [];
+
+  @override
+  Future<ApiResult<List<PcPrepLine>>> orderPrep(int orderId) async => ApiSuccess(prep);
+
+  List<PcNotice> noticeList = const [];
+  final noticesRead = <int>[];
+
+  @override
+  Future<ApiResult<List<PcNotice>>> notices() async => ApiSuccess(noticeList);
+
+  @override
+  Future<ApiResult<bool>> noticeRead(int id) async {
+    noticesRead.add(id);
+    return const ApiSuccess(true);
+  }
 
   @override
   Future<ApiResult<List<PcStockLine>>> stock({int? warehouseId, String? classCode, int? except}) async =>
@@ -262,8 +307,8 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess(skipped.length);
   }
 
-  /// What a 型番 search gives back (all of it, narrowed by the word), and
-  /// what is known by exact 型番 or JAN.
+  /// What a 品番 search gives back (all of it, narrowed by the word), and
+  /// what is known by exact 品番 or JAN.
   List<PcCodeHit> codeHits = const [];
   Map<String, PcCodeHit> codeKnown = const {};
   final codeAsked = <String>[];

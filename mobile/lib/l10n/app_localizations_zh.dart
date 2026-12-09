@@ -2532,4 +2532,236 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hxNavHelp => 'AI 遵守的规则（读取、装箱）及检查出问题时尝试的修改记录';
+
+  @override
+  String get stNav => '库存与交货差异';
+
+  @override
+  String get stNavHelp => '所有案件（或一个订单）的库存及订货与交货的差异';
+
+  @override
+  String get stHelp =>
+      '库存＝到货数减去出库数。同一商品跨案件合计，展开可看各案件明细。“订货与交货差异”一目了然地显示未到、部分到货、多到及未订购的商品。';
+
+  @override
+  String get stTabStock => '库存（按商品）';
+
+  @override
+  String get stTabDiff => '订货与交货差异';
+
+  @override
+  String get stAllOrders => '全部案件';
+
+  @override
+  String stForOrder(String no) {
+    return '订单 $no';
+  }
+
+  @override
+  String get stSearch => '按货号・JAN・品名筛选';
+
+  @override
+  String get stOnlyInStock => '仅有库存';
+
+  @override
+  String get stColProduct => '商品';
+
+  @override
+  String get stColOrdered => '订购';
+
+  @override
+  String get stColDelivered => '到货';
+
+  @override
+  String get stColAwaiting => '未到';
+
+  @override
+  String get stColShipped => '出库';
+
+  @override
+  String get stColStock => '库存';
+
+  @override
+  String get stColPlanned => '计划出库';
+
+  @override
+  String get stColFree => '可用';
+
+  @override
+  String stTotals(int stock, int awaiting, int n) {
+    return '合计：库存 $stock・未到 $awaiting・商品 $n 种';
+  }
+
+  @override
+  String get stEmpty => '没有符合的商品';
+
+  @override
+  String stDiffSummary(
+      int waiting, int partial, int over, int extra, int complete) {
+    return '未到 $waiting・部分 $partial・多到 $over・未订购 $extra・已齐 $complete';
+  }
+
+  @override
+  String get stDiffAllDone => '订购的商品已全部到货';
+
+  @override
+  String get stShowComplete => '也显示已齐';
+
+  @override
+  String get dsWaiting => '未到';
+
+  @override
+  String get dsPartial => '部分到货';
+
+  @override
+  String get dsComplete => '已齐';
+
+  @override
+  String get dsOver => '多到';
+
+  @override
+  String get dsExtra => '未订购';
+
+  @override
+  String stDiffDetail(int ordered, int delivered, int rest) {
+    return '订购 $ordered / 到货 $delivered（剩 $rest）';
+  }
+
+  @override
+  String get stDiffSection => '订货与交货差异';
+
+  @override
+  String get stOpenStock => '查看库存与交货差异';
+
+  @override
+  String stDays(int n) {
+    return '下单后 $n 天';
+  }
+
+  @override
+  String get alKindNotDelivered => '未到';
+
+  @override
+  String get alKindShort => '部分到货';
+
+  @override
+  String get alKindUnshipped => '未出库';
+
+  @override
+  String get alGuideNotDelivered =>
+      '下单超过35天仍未到货。请先向供应商确认交期（催促）。确定不来时，请“取消剩余”或向其他供应商“重新订购”。';
+
+  @override
+  String get alGuideShort =>
+      '只到了一部分，可能是供应商漏发或分批发货。请向供应商确认；若剩余不来，请“取消剩余”或“重新订购”。';
+
+  @override
+  String get alGuideUnshipped => '已到货但下单超过35天仍未出库。请加入装箱单出库，或备注不出库的原因。';
+
+  @override
+  String alRemaining(int n) {
+    return '剩 $n';
+  }
+
+  @override
+  String alOwner(String name) {
+    return '负责人 $name';
+  }
+
+  @override
+  String alLast(String action, String by, String at) {
+    return '$action（$by・$at）';
+  }
+
+  @override
+  String alUntil(String day) {
+    return '至 $day';
+  }
+
+  @override
+  String get alWhat => '处理';
+
+  @override
+  String get alActRemind => '已催促供应商（1周后再次提醒）';
+
+  @override
+  String get alActWait => '等待至指定日期';
+
+  @override
+  String get alActCancelRest => '取消剩余（不会再来）';
+
+  @override
+  String get alActReorder => '重新订购';
+
+  @override
+  String get alActAccept => '保持现状（已处理）';
+
+  @override
+  String get alActNote => '留下备注';
+
+  @override
+  String get alActNoteHint => '供应商的回复、原因等';
+
+  @override
+  String get alActDone => '已记录处理';
+
+  @override
+  String get alActOk => '记录';
+
+  @override
+  String get alActName_remind => '已催促';
+
+  @override
+  String get alActName_wait => '等待';
+
+  @override
+  String get alActName_cancel_rest => '已取消剩余';
+
+  @override
+  String get alActName_reorder => '已重新订购';
+
+  @override
+  String get alActName_accept => '已处理';
+
+  @override
+  String get alActName_note => '备注';
+
+  @override
+  String get alHistory => '处理记录';
+
+  @override
+  String ntOverdue(int n, int cases, int days) {
+    return '【致负责人】有 $n 件商品下单超过35天仍未完成（$cases 个案件・最久 $days 天）。请在仪表盘决定处理方式。';
+  }
+
+  @override
+  String get ntSeen => '已确认';
+
+  @override
+  String get prepTitle => '商品预查（知识库）';
+
+  @override
+  String prepStatus(int jan, int weight, int n) {
+    return 'JAN $jan/$n・重量 $weight/$n';
+  }
+
+  @override
+  String get prepHelp =>
+      '在后台按知识库→目录→网络的顺序查询并记住所订商品的JAN、品名、重量、尺寸。读取交货单时从本案件商品中匹配，更快更准。';
+
+  @override
+  String get prepRun => '查询剩余';
+
+  @override
+  String prepRunning(int done, int n) {
+    return '后台查询中… $done/$n';
+  }
+
+  @override
+  String get prepStarted => '订单已保存，已在后台开始预查商品';
+
+  @override
+  String pcReadMatchedAi(int n) {
+    return '与所订商品匹配：$n 行';
+  }
 }

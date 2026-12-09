@@ -471,15 +471,30 @@ class _AlertBell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final alerts = ref.watch(pcAlertsProvider).valueOrNull ?? const <PcAlert>[];
+    // For those who manage purchasing: the morning's notice of the alerts
+    // past 35 days, until they mark it seen (0254).
+    final notices = [for (final n in ref.watch(pcNoticesProvider).valueOrNull ?? const <PcNotice>[]) if (n.unread) n];
     return PopupMenuButton<String>(
       key: const ValueKey('alert-bell'),
       tooltip: l.pcAlertsTile,
       icon: Badge(
-        isLabelVisible: alerts.isNotEmpty,
+        isLabelVisible: alerts.isNotEmpty || notices.isNotEmpty,
         label: Text('${alerts.length}'),
+        backgroundColor: notices.isNotEmpty ? Colors.red.shade900 : null,
         child: const Icon(Icons.notifications_outlined),
       ),
       itemBuilder: (_) => [
+        for (final n in notices)
+          PopupMenuItem(
+            key: ValueKey('notice-${n.id}'),
+            value: 'notice:${n.id}',
+            child: ListTile(
+              dense: true,
+              leading: Icon(Icons.campaign_outlined, color: Theme.of(context).colorScheme.error),
+              title: Text(l.ntOverdue(n.p('count'), n.p('cases'), n.p('oldest_days'))),
+              subtitle: Text(l.ntSeen),
+            ),
+          ),
         if (alerts.isEmpty) PopupMenuItem(enabled: false, child: Text(l.pcAlertsNone)),
         for (final a in alerts.take(8))
           PopupMenuItem(
@@ -493,7 +508,15 @@ class _AlertBell extends ConsumerWidget {
           ),
         PopupMenuItem(value: AppRoutes.dashboard, child: Text(l.navAllAlerts)),
       ],
-      onSelected: onGo,
+      onSelected: (v) async {
+        if (v.startsWith('notice:')) {
+          await ref.read(procurementRepositoryProvider).noticeRead(int.parse(v.substring(7)));
+          ref.invalidate(pcNoticesProvider);
+          onGo(AppRoutes.dashboard);
+          return;
+        }
+        onGo(v);
+      },
     );
   }
 }

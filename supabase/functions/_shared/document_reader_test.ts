@@ -926,7 +926,7 @@ Deno.test("market name: the answer made safe, nothing taken from an empty or mad
 Deno.test("market name: the prompt asks by JAN, names the variant, and asks not to guess", () => {
   const p = marketNamePrompt({ index: 0, jan: "4909999000014", maker: "テスト", code: "TP-05B", name: "TP-05B" });
   assert(p.includes("JANコード: 4909999000014"));
-  assert(p.includes("品番・型番: TP-05B"));
+  assert(p.includes("品番: TP-05B"));
   assertEquals(p.includes("仕入先の書き方"), false); // the code again says nothing
   assert(p.includes("推測しない"));
   assert(p.includes("色"));

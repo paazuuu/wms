@@ -27,11 +27,12 @@ const pcFileExtensions = ['xlsx', 'xlsm', 'csv', 'tsv', 'txt', 'pdf', 'png', 'jp
 /// a sheet's rows are sent as they are, a PDF or picture is read by the AI.
 /// Null when no file was chosen, the reading was cancelled, or it failed
 /// (the person is told).
-Future<PcPicked?> pcPickAndRead(BuildContext context, WidgetRef ref, PcStepKind kind) async {
+/// [expect]: the case's lines, for the AI to match what it reads to (0253).
+Future<PcPicked?> pcPickAndRead(BuildContext context, WidgetRef ref, PcStepKind kind, {List<PcLine> expect = const []}) async {
   final r = await FilePicker.platform.pickFiles(withData: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
   final f = r?.files.firstOrNull;
   if (f?.bytes == null || !context.mounted) return null;
-  final read = ref.read(procurementRepositoryProvider).read(kind, f!.name, f.bytes!);
+  final read = ref.read(procurementRepositoryProvider).read(kind, f!.name, f.bytes!, expect: expect);
   final got = await showDialog<PcRead>(
     context: context,
     barrierDismissible: false,

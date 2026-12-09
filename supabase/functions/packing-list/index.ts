@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
   const prompt =
     "これは出荷のパッキングリスト(箱ごとの中身の表)の見出し行とデータ例です。見出しは日本語・中国語・英語など様々です。" +
     "各列が何を表すか、次のどれかで答えてください: carton_no=箱番号(C/No.), carton_count=同じ箱の数(箱量・箱数), " +
-    "description=品名, maker=メーカー・ブランド, item_code=品番・型番, jan=JAN/EANバーコード, quantity=数量(1箱の中の個数), " +
+    "description=品名, maker=メーカー・ブランド, item_code=品番, jan=JAN/EANバーコード, quantity=数量(1箱の中の個数), " +
     "size=箱のサイズ(縦×横×高さが1つのセル), length=縦・長さ, width=横・幅, height=高さ, carton_weight=箱の総重量(G.W.), " +
     "net_weight=正味重量・按数量分重量(N.W.), note=備考, ignore=どれでもない・集計欄。" +
     "見出しだけでなく値も見て判断すること(13桁の数字はjan、36*32*30のような値はsize)。\n" +

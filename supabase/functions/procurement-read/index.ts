@@ -11,7 +11,9 @@
 //        edit of the rules in how to work (INV) and in what a practitioner
 //        knows (DOM) is proposed and tried on the same file, and the read
 //        with the fewest problems kept. [harness]: {version, run_id, chosen,
-//        tried, base_score, score, problems}.
+//        tried, base_score, score, problems}. With [expect] (the case's
+//        products: [{no, jan, code, maker, name, qty}], 0253) each line is
+//        matched to one of them (match_no) and given what the case knows.
 //   POST /procurement-read {mode: "find_jans", items: [{index, code, maker, name}]}
 //     → {data: {results: [{index, jan, source, url, note, miss, name}], pending}} —
 //        the JAN each 品番 has (0238), to set beside the JAN the file gave;
@@ -38,9 +40,9 @@ import {
   readChecks,
 } from "../_shared/harness.ts";
 import {
-  ENGLISH_SCHEMA, englishPrompt, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName,
+  ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName,
 } from "../_shared/procurement_read.ts";
-import type { PcKind } from "../_shared/procurement_read.ts";
+import type { PcExpect, PcKind } from "../_shared/procurement_read.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -153,14 +155,27 @@ Deno.serve(async (req) => {
       return json({ message: "rows or file_base64 is required" }, 400);
     }
     const mime = String(body.mime ?? "application/pdf");
+    // The products of the case, to match the lines to (0253).
+    const expect: PcExpect[] = (Array.isArray(body.expect) ? body.expect : [])
+      .filter((e): e is Record<string, unknown> => !!e && typeof e === "object" && Number.isFinite(Number((e as Record<string, unknown>).no)))
+      .slice(0, 400)
+      .map((e) => ({
+        no: Number(e.no),
+        jan: e.jan ? String(e.jan).slice(0, 14) : null,
+        code: e.code ? String(e.code).slice(0, 80) : null,
+        maker: e.maker ? String(e.maker).slice(0, 80) : null,
+        name: e.name ? String(e.name).slice(0, 120) : null,
+        qty: Number.isFinite(Number(e.qty)) ? Number(e.qty) : null,
+      }));
     // The reading harness: the rules the AI follows, learnt over time.
     const harness = await callerRpc(req, "ai_harness_current", { p_kind: "order_read" }) as { version?: number; body_md?: string } | null;
     const readWith = async (md: string | null) => {
-      const prompt = pcPrompt(kind, fileName) + harnessSection(md, harness?.version, "当社の読み取りの決まり");
+      const prompt = pcPrompt(kind, fileName) + expectSection(expect) + harnessSection(md, harness?.version, "当社の読み取りの決まり");
       const raw = rows
         ? await geminiLight([{ text: prompt + "\n\n表（タブ区切り）:\n" + text }], PC_SCHEMA, "pc_rows", false)
         : await geminiLight([{ text: prompt }, { inline_data: { mime_type: mime, data: body.file_base64 } }], PC_SCHEMA, "pc_document", true);
-      return tidyAnswer(raw);
+      const t = tidyAnswer(raw);
+      return { header: t.header, lines: fillFromExpect(t.lines, expect) };
     };
     let read = await readWith(harness?.body_md ?? null);
     const baseChecks = readChecks(read.lines, kind, rows ?? undefined);
@@ -219,6 +234,7 @@ Deno.serve(async (req) => {
     return json({
       data: {
         header, lines, wish_date: wishDateFromName(fileName), ai_failure: lightFailure(),
+        matched: lines.filter((l) => l.match_no != null).length,
         harness: {
           version: harness?.version ?? null, run_id: runId, chosen, tried, base_score: hScore(baseChecks), score: hScore(checks),
           problems: hFailing(checks).map((c) => ({ severity: c.severity, message: c.message })),

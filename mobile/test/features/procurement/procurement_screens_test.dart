@@ -186,7 +186,7 @@ void main() {
         PcChange(id: 1, lineId: 12, at: DateTime(2026, 11, 17, 9), by: '山田', fields: const {'name': ('商品B', '商品B（正）')}),
       ],
     );
-    await pumpPc(tester, CaseDetailScreen(id: withMore.id), FakeProcurementRepository(cases: [withMore]));
+    await pumpPc(tester, CaseDetailScreen(id: withMore.id), FakeProcurementRepository(cases: [withMore]), size: const Size(1400, 2600));
     expect(find.text('請求書あり'), findsOneWidget);
     expect(find.text('支払済み'), findsOneWidget);
     final titles = ['仕入先の回信', '修正', '請求書を受領', '支払（振込）'];

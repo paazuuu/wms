@@ -17,6 +17,7 @@ import 'code_search_panel.dart';
 import 'flow_guide.dart';
 import 'lines_editor.dart';
 import 'order_fill.dart';
+import 'order_prep.dart';
 import 'pc_file_read.dart';
 import 'pc_ui.dart';
 
@@ -180,7 +181,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     if (r case ApiSuccess(data: true)) pcToast(context, l.supLinked(found, s.name));
   }
 
-  /// 足りない項目を補充: the rows with a 型番 looked up again (the web for
+  /// 足りない項目を補充: the rows with a 品番 looked up again (the web for
   /// those not known here), then their empty JAN, maker and name filled.
   Future<void> _fill() async {
     final l = AppLocalizations.of(context);
@@ -206,7 +207,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     pcToast(context, n.rows == 0 ? l.fillNothing : l.fillDone(n.jan, n.maker, n.name));
   }
 
-  /// A product picked in the 型番 search, as a new line with what is known
+  /// A product picked in the 品番 search, as a new line with what is known
   /// of it; a name still missing is looked for (what is known here, then
   /// the web), and a JAN the web gives that differs is marked.
   Future<void> _addHit(PcCodeHit h) async {
@@ -293,6 +294,13 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     if (!mounted) return;
     setState(() => _saving = false);
     if (id == null) return;
+    // The order's products looked up in the background, so its delivery
+    // is matched against products already known (0253).
+    pcStartPrep(ref, id, [
+      for (final (i, x) in lines.indexed)
+        if ((x.productCode ?? '').trim().isNotEmpty) (i + 1, x.productCode!, x.maker, x.name),
+    ]);
+    pcToast(context, l.prepStarted);
     ref.invalidate(pcOrdersProvider);
     ref.invalidate(pcDashboardProvider);
     context.go(AppRoutes.order(id));

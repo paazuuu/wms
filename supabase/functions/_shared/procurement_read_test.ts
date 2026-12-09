@@ -1,5 +1,5 @@
-import { assertEquals } from "jsr:@std/assert";
-import { englishPrompt, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName } from "./procurement_read.ts";
+import { assert, assertEquals } from "jsr:@std/assert";
+import { englishPrompt, expectSection, fillFromExpect, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
   assertEquals(wishDateFromName("20261113_4,945,930_テスト商事_請求書.pdf"), "2026-11-13");
@@ -27,7 +27,7 @@ Deno.test("the AI's answer made tidy", () => {
   assertEquals(t.lines[2].delivered_qty, 30);
 });
 
-Deno.test("a wish list of 型番 alone keeps every line", () => {
+Deno.test("a wish list of 品番 alone keeps every line", () => {
   const t = tidyAnswer({ lines: [{ product_code: "AW-165HB-E" }, { product_code: "SBS-1500M", name: "はさみ" }, { name: "小計" }] });
   assertEquals(t.lines.map((l) => l.product_code), ["AW-165HB-E", "SBS-1500M"]);
 });
@@ -51,4 +51,20 @@ Deno.test("an invoice: its number, its amount, the unit prices", () => {
 Deno.test("English names: as many as asked", () => {
   assertEquals(tidyEnglish({ names: [" Hair dryer ", ""] }, 3), ["Hair dryer", null, null]);
   assertEquals(englishPrompt(["ドライヤー", "炊飯器"]).includes("2. 炊飯器"), true);
+});
+
+Deno.test("the case's products: listed for the AI, and a matched line given what the case knows", () => {
+  const expect = [
+    { no: 1, jan: "4909999000014", code: "TN-100B", maker: "テスト", name: "テスト商品A", qty: 6 },
+    { no: 2, jan: "4909999000021", code: "TN-200B", maker: "テスト", name: "テスト商品B", qty: 3 },
+  ];
+  const p = expectSection(expect);
+  assert(p.includes("1 | TN-100B | 4909999000014 | テスト | テスト商品A | 6"));
+  assert(p.includes("match_no"));
+  assertEquals(expectSection([]), "");
+  const t = tidyAnswer({ lines: [{ match_no: 2, delivered_qty: 2 }, { product_code: "ZZ-9", name: "発注外", delivered_qty: 1, match_no: 7 }] });
+  assertEquals(t.lines.length, 2);
+  const f = fillFromExpect(t.lines, expect);
+  assertEquals([f[0].match_no, f[0].product_code, f[0].jan_code, f[0].delivered_qty], [2, "TN-200B", "4909999000021", 2]);
+  assertEquals([f[1].match_no, f[1].product_code], [null, "ZZ-9"]);
 });

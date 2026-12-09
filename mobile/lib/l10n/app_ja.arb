@@ -1702,5 +1702,208 @@
   "hxNotTried": "試せず",
   "hxKeepBase": "直す必要なし",
   "hxAll": "すべて",
-  "hxNavHelp": "AIが守る決まり（読み取り・パッキング）と、チェックで問題が出たときに試した直しの記録"
+  "hxNavHelp": "AIが守る決まり（読み取り・パッキング）と、チェックで問題が出たときに試した直しの記録",
+  "stNav": "在庫と納品の差",
+  "stNavHelp": "全案件（または1つの注文）の在庫数と、発注と納品の差（未納・一部・過剰・発注外）",
+  "stHelp": "届いた数から出庫した数を引いたものが在庫です。同じ商品は案件をまたいで合計し、行を開くと案件ごとの内訳が見られます。「発注と納品の差」では、届いていない・一部だけ・多く届いた・発注していない商品を一目で確かめられます。",
+  "stTabStock": "在庫（商品ごと）",
+  "stTabDiff": "発注と納品の差",
+  "stAllOrders": "全案件",
+  "stForOrder": "注文 {no}",
+  "@stForOrder": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "stSearch": "品番・JAN・品名で絞り込み",
+  "stOnlyInStock": "在庫があるものだけ",
+  "stColProduct": "商品",
+  "stColOrdered": "発注",
+  "stColDelivered": "納品",
+  "stColAwaiting": "未納",
+  "stColShipped": "出庫",
+  "stColStock": "在庫",
+  "stColPlanned": "出庫予定",
+  "stColFree": "引当前",
+  "stTotals": "合計: 在庫 {stock}・未納 {awaiting}・商品 {n} 種",
+  "@stTotals": {
+    "placeholders": {
+      "stock": {
+        "type": "int"
+      },
+      "awaiting": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stEmpty": "該当する商品はありません",
+  "stDiffSummary": "未納 {waiting}・一部 {partial}・過剰 {over}・発注外 {extra}・完納 {complete}",
+  "@stDiffSummary": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "partial": {
+        "type": "int"
+      },
+      "over": {
+        "type": "int"
+      },
+      "extra": {
+        "type": "int"
+      },
+      "complete": {
+        "type": "int"
+      }
+    }
+  },
+  "stDiffAllDone": "発注した商品はすべて届いています",
+  "stShowComplete": "完納も表示",
+  "dsWaiting": "未納",
+  "dsPartial": "一部納品",
+  "dsComplete": "完納",
+  "dsOver": "過剰",
+  "dsExtra": "発注外",
+  "stDiffDetail": "発注 {ordered} / 納品 {delivered}（残 {rest}）",
+  "@stDiffDetail": {
+    "placeholders": {
+      "ordered": {
+        "type": "int"
+      },
+      "delivered": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "stDiffSection": "発注と納品の差",
+  "stOpenStock": "在庫と納品の差を見る",
+  "stDays": "発注から {n} 日",
+  "@stDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "alKindNotDelivered": "未納",
+  "alKindShort": "一部だけ納品",
+  "alKindUnshipped": "未出庫",
+  "alGuideNotDelivered": "発注から35日を過ぎても1つも届いていません。まず仕入先に納期を確認（催促）してください。入らないと分かったら「残を取り消す」か、別の仕入先へ「再発注」してください。",
+  "alGuideShort": "一部しか届いていません。仕入先の入れ忘れ・分納の可能性があります。残りが後から来るか仕入先に確認し、来ない場合は「残を取り消す」か「再発注」してください。",
+  "alGuideUnshipped": "届いているのに、発注から35日を過ぎても出庫されていません。パッキングリストに入れて出庫するか、出さない理由をメモに残してください。",
+  "alRemaining": "残 {n}",
+  "@alRemaining": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "alOwner": "担当 {name}",
+  "@alOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alLast": "{action}（{by}・{at}）",
+  "@alLast": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      },
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "alUntil": "{day} まで",
+  "@alUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "alWhat": "対応する",
+  "alActRemind": "仕入先に催促した（1週間後にもう一度知らせる）",
+  "alActWait": "日付まで待つ",
+  "alActCancelRest": "残を取り消す（もう来ない）",
+  "alActReorder": "再発注する",
+  "alActAccept": "このままでよい（対応済み）",
+  "alActNote": "メモを残す",
+  "alActNoteHint": "仕入先の回答・理由など",
+  "alActDone": "対応を記録しました",
+  "alActOk": "記録する",
+  "alActName_remind": "催促",
+  "alActName_wait": "待機",
+  "alActName_cancel_rest": "残取消",
+  "alActName_reorder": "再発注",
+  "alActName_accept": "対応済み",
+  "alActName_note": "メモ",
+  "alHistory": "対応の記録",
+  "ntOverdue": "【責任者へ】発注から35日を過ぎて終わっていない商品が {n} 件あります（{cases} 案件・最も古いもので {days} 日）。ダッシュボードで対応を決めてください。",
+  "@ntOverdue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "cases": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ntSeen": "確認しました",
+  "prepTitle": "商品の下調べ（ナレッジ）",
+  "prepStatus": "JAN {jan}/{n}・重さ {weight}/{n}",
+  "@prepStatus": {
+    "placeholders": {
+      "jan": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prepHelp": "発注した商品のJAN・品名・重さ・サイズを、ナレッジ→カタログ→Webの順に裏で調べて覚えておきます。納品書を読むときはこの案件の商品から照合するので、速く正確になります。",
+  "prepRun": "残りを調べる",
+  "prepRunning": "裏で調べています… {done}/{n}",
+  "@prepRunning": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prepStarted": "発注を保存しました。商品の下調べを裏で始めました",
+  "pcReadMatchedAi": "発注した商品と照合: {n} 行",
+  "@pcReadMatchedAi": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -7,6 +7,7 @@ import '../../../core/ui/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
+import '../../procurement/presentation/alert_panel.dart';
 import '../../procurement/presentation/flow_guide.dart';
 import '../../procurement/presentation/pc_ui.dart';
 
@@ -59,7 +60,7 @@ class DashboardScreen extends ConsumerWidget {
                         Expanded(child: Text(l.pcAlertsNone)),
                       ]),
                     )
-                  : _AlertList(list),
+                  : PcAlertPanel(list: list),
             ),
           ),
         ],
@@ -106,43 +107,9 @@ class _Tiles extends StatelessWidget {
       tile(l.pcOpenOrders, d.openOrders, Icons.request_quote_outlined, onTap: () => context.go(AppRoutes.orders)),
       for (final st in [PcStatus.inquiry, PcStatus.answered, PcStatus.replied, PcStatus.confirmed, PcStatus.delivered])
         tile(pcStatusLabel(l, st), d.byStatus[st] ?? 0, Icons.circle_outlined),
-      tile(l.pcStockLines, d.stockLines, Icons.inventory_2_outlined, onTap: () => context.go(AppRoutes.shipmentNew)),
+      tile(l.pcStockLines, d.stockLines, Icons.inventory_2_outlined, onTap: () => context.go(AppRoutes.stock)),
       tile(l.pcPlannedShipments, d.plannedShipments, Icons.local_shipping_outlined,
           onTap: () => context.go(AppRoutes.shipments)),
-    ]);
-  }
-}
-
-class _AlertList extends StatelessWidget {
-  const _AlertList(this.list);
-
-  final List<PcAlert> list;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final s = Theme.of(context).colorScheme;
-    return Column(children: [
-      for (final a in list)
-        ListTile(
-          key: ValueKey('alert-${a.caseId}-${a.label}'),
-          leading: CircleAvatar(
-            backgroundColor: s.errorContainer,
-            foregroundColor: s.onErrorContainer,
-            child: Text('${a.days}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-          ),
-          title: Text(a.label),
-          subtitle: Text([
-            if (a.orderNo != null) a.orderNo!,
-            a.caseNo,
-            if (a.supplierName != null) a.supplierName!,
-            if (a.classCode != null) a.classCode!,
-            l.pcWishDateShort(fmtDay(a.wishDate)),
-          ].join(' · ')),
-          trailing: Text(l.pcAlertQty(fmtQty(a.shipped), fmtQty(a.target), fmtQty(a.delivered - a.shipped)),
-              textAlign: TextAlign.end),
-          onTap: () => context.go(a.orderId == null ? AppRoutes.caseDetail(a.caseId) : AppRoutes.order(a.orderId!)),
-        ),
     ]);
   }
 }

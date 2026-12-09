@@ -62,15 +62,20 @@ class _StepScreenState extends ConsumerState<StepScreen> {
   }
 
   Future<void> _read() async {
-    final got = await pcPickAndRead(context, ref, widget.kind);
+    // The case's own products go with the file: the AI matches each line to
+    // one of them, so little is written and nothing looked up (0253).
+    final open = widget.pcCase.lines;
+    final got = await pcPickAndRead(context, ref, widget.kind, expect: open);
     if (got == null || !mounted) return;
     var matched = 0, added = 0;
     setState(() {
       _file = got;
-      for (final x in got.read.lines) {
+      for (final (i, x) in got.read.lines.indexed) {
         final count = x.countOf(widget.kind);
-        final m = pcMatch(widget.pcCase.lines, x);
-        final row = m == null ? null : _rows.where((r) => r.base.id == m.line.id).firstOrNull;
+        final no = got.read.matchOf(i);
+        final byAi = no == null ? null : open.where((c) => c.lineNo == no).firstOrNull;
+        final lineId = byAi?.id ?? pcMatch(widget.pcCase.lines, x)?.line.id;
+        final row = lineId == null ? null : _rows.where((r) => r.base.id == lineId).firstOrNull;
         if (row != null) {
           matched++;
           row.read = x;
@@ -83,7 +88,9 @@ class _StepScreenState extends ConsumerState<StepScreen> {
       }
     });
     final l = AppLocalizations.of(context);
-    final warned = await pcFindJansWithProgress(context, ref.read(procurementRepositoryProvider), _rows);
+    // Only what the case did not order is looked up (the rest is known).
+    final unknown = [for (final r in _rows) if (!r.fixed) r];
+    final warned = unknown.isEmpty ? 0 : await pcFindJansWithProgress(context, ref.read(procurementRepositoryProvider), unknown);
     if (!mounted) return;
     setState(() {});
     pcToast(

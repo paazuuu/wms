@@ -2618,4 +2618,239 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hxNavHelp =>
       'The rules the AI follows (reading, packing) and the edits tried when a check failed';
+
+  @override
+  String get stNav => 'Stock & deliveries';
+
+  @override
+  String get stNavHelp =>
+      'Stock of all cases (or one order) and the differences between order and delivery';
+
+  @override
+  String get stHelp =>
+      'Stock is what was delivered less what was shipped. The same product is added up across cases; open a row to see each case. \"Order vs delivery\" shows what has not come, came in part, came over, or was not ordered.';
+
+  @override
+  String get stTabStock => 'Stock (by product)';
+
+  @override
+  String get stTabDiff => 'Order vs delivery';
+
+  @override
+  String get stAllOrders => 'All cases';
+
+  @override
+  String stForOrder(String no) {
+    return 'Order $no';
+  }
+
+  @override
+  String get stSearch => 'Filter by product code, JAN, name';
+
+  @override
+  String get stOnlyInStock => 'In stock only';
+
+  @override
+  String get stColProduct => 'Product';
+
+  @override
+  String get stColOrdered => 'Ordered';
+
+  @override
+  String get stColDelivered => 'Delivered';
+
+  @override
+  String get stColAwaiting => 'To come';
+
+  @override
+  String get stColShipped => 'Shipped';
+
+  @override
+  String get stColStock => 'Stock';
+
+  @override
+  String get stColPlanned => 'Planned';
+
+  @override
+  String get stColFree => 'Free';
+
+  @override
+  String stTotals(int stock, int awaiting, int n) {
+    return 'Total: stock $stock · to come $awaiting · $n products';
+  }
+
+  @override
+  String get stEmpty => 'No products';
+
+  @override
+  String stDiffSummary(
+      int waiting, int partial, int over, int extra, int complete) {
+    return 'Not come $waiting · part $partial · over $over · not ordered $extra · complete $complete';
+  }
+
+  @override
+  String get stDiffAllDone => 'Everything ordered has come';
+
+  @override
+  String get stShowComplete => 'Show complete too';
+
+  @override
+  String get dsWaiting => 'Not come';
+
+  @override
+  String get dsPartial => 'Part came';
+
+  @override
+  String get dsComplete => 'Complete';
+
+  @override
+  String get dsOver => 'Over';
+
+  @override
+  String get dsExtra => 'Not ordered';
+
+  @override
+  String stDiffDetail(int ordered, int delivered, int rest) {
+    return 'Ordered $ordered / delivered $delivered (rest $rest)';
+  }
+
+  @override
+  String get stDiffSection => 'Order vs delivery';
+
+  @override
+  String get stOpenStock => 'See stock & deliveries';
+
+  @override
+  String stDays(int n) {
+    return '$n days since the order';
+  }
+
+  @override
+  String get alKindNotDelivered => 'Not come';
+
+  @override
+  String get alKindShort => 'Part came';
+
+  @override
+  String get alKindUnshipped => 'Not shipped';
+
+  @override
+  String get alGuideNotDelivered =>
+      'Nothing has come 35 days after the order. First ask the supplier when it comes (remind). If it will not come, cancel the rest or order it again elsewhere.';
+
+  @override
+  String get alGuideShort =>
+      'Only part has come — the supplier may have left it out or be sending it later. Ask them; if the rest will not come, cancel the rest or order it again.';
+
+  @override
+  String get alGuideUnshipped =>
+      'It has come but is still not shipped 35 days after the order. Put it on a packing list and ship it, or note why it stays.';
+
+  @override
+  String alRemaining(int n) {
+    return '$n left';
+  }
+
+  @override
+  String alOwner(String name) {
+    return 'By $name';
+  }
+
+  @override
+  String alLast(String action, String by, String at) {
+    return '$action ($by, $at)';
+  }
+
+  @override
+  String alUntil(String day) {
+    return 'until $day';
+  }
+
+  @override
+  String get alWhat => 'Act';
+
+  @override
+  String get alActRemind => 'Reminded the supplier (tell me again in a week)';
+
+  @override
+  String get alActWait => 'Wait until a day';
+
+  @override
+  String get alActCancelRest => 'Cancel the rest (it will not come)';
+
+  @override
+  String get alActReorder => 'Order it again';
+
+  @override
+  String get alActAccept => 'Fine as it is (done)';
+
+  @override
+  String get alActNote => 'Write a note';
+
+  @override
+  String get alActNoteHint => 'The supplier\'s answer, the reason…';
+
+  @override
+  String get alActDone => 'Recorded';
+
+  @override
+  String get alActOk => 'Record';
+
+  @override
+  String get alActName_remind => 'Reminded';
+
+  @override
+  String get alActName_wait => 'Waiting';
+
+  @override
+  String get alActName_cancel_rest => 'Rest cancelled';
+
+  @override
+  String get alActName_reorder => 'Reordered';
+
+  @override
+  String get alActName_accept => 'Done';
+
+  @override
+  String get alActName_note => 'Note';
+
+  @override
+  String get alHistory => 'What was done';
+
+  @override
+  String ntOverdue(int n, int cases, int days) {
+    return 'To the manager: $n products are not finished 35 days after their order ($cases cases, the oldest $days days). Decide what to do on the dashboard.';
+  }
+
+  @override
+  String get ntSeen => 'Seen';
+
+  @override
+  String get prepTitle => 'Products looked up (knowledge)';
+
+  @override
+  String prepStatus(int jan, int weight, int n) {
+    return 'JAN $jan/$n · weight $weight/$n';
+  }
+
+  @override
+  String get prepHelp =>
+      'The JAN, name, weight and size of the products ordered are looked up in the background (knowledge, catalogs, then the web) and kept. Delivery notes are then matched to this order\'s products — quicker and surer.';
+
+  @override
+  String get prepRun => 'Look up the rest';
+
+  @override
+  String prepRunning(int done, int n) {
+    return 'Looking up in the background… $done/$n';
+  }
+
+  @override
+  String get prepStarted =>
+      'Order saved. Looking up its products in the background';
+
+  @override
+  String pcReadMatchedAi(int n) {
+    return 'Matched to the products ordered: $n lines';
+  }
 }

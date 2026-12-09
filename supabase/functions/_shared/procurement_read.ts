@@ -21,7 +21,12 @@ export type PcLine = {
   delivered_qty: number | null;
   unit_price: number | null;
   note: string | null;
+  /** The ordered product (its line_no in the expected set) it is (0253). */
+  match_no?: number | null;
 };
+
+/** A product of the case, as the reading is told to expect it (0253). */
+export type PcExpect = { no: number; jan?: string | null; code?: string | null; maker?: string | null; name?: string | null; qty?: number | null };
 
 export type PcHeader = {
   supplier: string | null;
@@ -56,7 +61,7 @@ export const PC_SCHEMA = {
           name_en: nullableStr, class_code: nullableStr, wished_qty: nullableNum,
           available: { type: "string", enum: ["yes", "no", "partial", "unknown"], nullable: true },
           available_qty: nullableNum, reply_qty: nullableNum, confirmed_qty: nullableNum,
-          delivered_qty: nullableNum, unit_price: nullableNum, note: nullableStr,
+          delivered_qty: nullableNum, unit_price: nullableNum, note: nullableStr, match_no: nullableNum,
         },
       },
     },
@@ -88,6 +93,42 @@ export function pcPrompt(kind: PcKind, fileName: string): string {
     "header: supplier（仕入先の会社名。当社ではない方）、doc_date（書類の日付 YYYY-MM-DD）、class_code（書類全体の識別コード）、title（件名）。\n" +
     "書類にない項目は null。数字はカンマや円を除いた数。合計・小計・消費税・送料・振込先の行は明細に含めない。" +
     "品名と品番が1つの欄にまとめて書かれていれば分けて入れる。1行も漏らさないこと。";
+}
+
+/** The products of the case, set before the reading (0253): the AI matches
+ * each line it reads to one of them (match_no) and, for those, need give
+ * only the count — less to write, so the reading is quicker, and nothing
+ * to look up afterwards. A line that is none of them (発注外) is read in
+ * full. */
+export function expectSection(expect: PcExpect[]): string {
+  if (!expect.length) return "";
+  const cell = (v: unknown) => (v === null || v === undefined || v === "" ? "-" : String(v).replace(/[\t\r\n|]+/g, " ").slice(0, 80));
+  return "\n\n## この案件で発注した商品（照合の候補）\n" +
+    "No | 品番 | JAN | メーカー | 品名 | 発注数\n" +
+    expect.slice(0, 400).map((e) => [e.no, e.code, e.jan, e.maker, e.name, e.qty].map(cell).join(" | ")).join("\n") +
+    "\n\n照合のしかた:\n" +
+    "- 書類の各行が上の候補のどれと同じ商品かを、品番・JAN・品名で判断し、その No を match_no に入れる" +
+    "（仕入先独自の略し方・ハイフンや空白の違い・色番号の書き方の違いもありうる）。\n" +
+    "- 候補と一致した行は match_no と数量（と備考）だけでよい。ほかの欄は null でよい。\n" +
+    "- 候補にない商品（発注していない商品）は match_no を null にし、全ての欄を読む。\n" +
+    "- 同じ候補に2行を当てない（同じ商品が2行に分かれているときは、数量を足して1行にしてよい）。";
+}
+
+/** Matched lines given what the case knows of them (the AI need not have
+ * written it): JAN, 品番, maker, name. */
+export function fillFromExpect(lines: PcLine[], expect: PcExpect[]): PcLine[] {
+  const byNo = new Map(expect.map((e) => [e.no, e]));
+  return lines.map((l) => {
+    const e = l.match_no == null ? undefined : byNo.get(l.match_no);
+    if (!e) return { ...l, match_no: null };
+    return {
+      ...l,
+      jan_code: l.jan_code ?? e.jan ?? null,
+      product_code: l.product_code ?? e.code ?? null,
+      maker: l.maker ?? e.maker ?? null,
+      name: l.name ?? e.name ?? null,
+    };
+  });
 }
 
 /** Spreadsheet rows as text the AI can read: tab-separated, the first
@@ -158,10 +199,11 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
       delivered_qty: n(r.delivered_qty),
       unit_price: n(r.unit_price),
       note: s(r.note),
+      match_no: n(r.match_no),
     };
-    const named = line.jan_code || line.product_code || line.name;
+    const named = line.jan_code || line.product_code || line.name || line.match_no !== null;
     const counted = NUM_FIELDS.some((k) => line[k] !== null) || line.available !== null || line.unit_price !== null;
-    // A line of a 型番 (or JAN) alone stays: a wish list may give nothing else.
+    // A line of a 品番 (or JAN) alone stays: a wish list may give nothing else.
     if (named && (counted || line.maker || line.product_code || line.jan_code)) lines.push(line);
   }
   return { header, lines };
@@ -190,7 +232,7 @@ export const ENGLISH_SCHEMA = {
  * the invoice that goes with a shipment). */
 export function englishPrompt(names: string[]): string {
   return "次の商品それぞれに、インボイス（送り状）に書く英語の一般名称を付けてください。" +
-    "ブランド名や型番は入れず、税関や運送会社が何の品物か分かるおおまかな一般名（2〜5語、例: Hair dryer, Rice cooker, " +
+    "ブランド名や品番は入れず、税関や運送会社が何の品物か分かるおおまかな一般名（2〜5語、例: Hair dryer, Rice cooker, " +
     "Face cream, Kitchen knife）。入力と同じ順番・同じ数で names に返すこと。\n" +
     names.map((v, i) => `${i + 1}. ${v.replace(/[\r\n]+/g, " ").slice(0, 200)}`).join("\n");
 }

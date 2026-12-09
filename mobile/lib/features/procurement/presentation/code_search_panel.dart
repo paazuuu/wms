@@ -18,7 +18,7 @@ IconData _sourceIcon(String? s) => switch (s) {
       _ => Icons.search,
     };
 
-/// 型番で探して追加: a 型番 typed in part (and a maker, if known) looked up
+/// 品番で探して追加: a 品番 typed in part (and a maker, if known) looked up
 /// as one types — in our products, the codes suppliers use, earlier orders,
 /// what the web gave before and the makers' catalogs — each candidate with
 /// its JAN, maker, name and where it came from (a bit of the catalog line to

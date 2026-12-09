@@ -15,6 +15,7 @@ import '../../features/procurement/presentation/case_detail_screen.dart';
 import '../../features/procurement/presentation/documents_screen.dart';
 import '../../features/procurement/presentation/order_detail_screen.dart';
 import '../../features/procurement/presentation/order_new_screen.dart';
+import '../../features/procurement/presentation/stock_screen.dart';
 import '../../features/procurement/presentation/orders_screen.dart';
 import '../../features/shipping/presentation/shipment_screen.dart';
 import '../../features/shipping/presentation/shipments_screen.dart';
@@ -45,6 +46,8 @@ class AppRoutes {
   static const invoiceAi = '/invoice-ai';
   static String invoiceAiFor(int shipmentId) => '$invoiceAi?shipment=$shipmentId';
   static const aiHarness = '/ai-harness';
+  static const stock = '/stock';
+  static String stockFor(int orderId) => '$stock?order=$orderId';
 }
 
 /// The app's router: the sign-in screens, then the shell with the
@@ -92,6 +95,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.knowledge, builder: (_, __) => const KnowledgeScreen()),
           GoRoute(path: AppRoutes.packingAi, builder: (_, __) => const PackingAiScreen()),
           GoRoute(path: AppRoutes.aiHarness, builder: (_, __) => const AiHarnessScreen()),
+          GoRoute(
+              path: AppRoutes.stock,
+              builder: (_, s) => StockScreen(key: ValueKey(s.uri.toString()), orderId: int.tryParse(s.uri.queryParameters['order'] ?? ''))),
           GoRoute(
               path: AppRoutes.invoiceAi,
               builder: (_, s) => InvoiceAiScreen(

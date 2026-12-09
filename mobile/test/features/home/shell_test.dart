@@ -218,7 +218,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(sidebarKey), findsOneWidget);
     // The menu is longer than a phone's screen: it scrolls.
-    await tester.ensureVisible(find.byKey(const ValueKey('nav-documents')));
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('nav-documents')), 200,
+        scrollable: find.ancestor(of: find.byKey(const ValueKey('nav-dashboard')), matching: find.byType(Scrollable)).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('nav-documents')));
     await tester.pumpAndSettle();

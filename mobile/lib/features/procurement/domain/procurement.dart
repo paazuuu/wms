@@ -368,6 +368,11 @@ class PcAlert extends Equatable {
     this.delivered = 0,
     this.orderId,
     this.orderNo,
+    this.lineId,
+    this.kind = 'unshipped',
+    this.remaining = 0,
+    this.ownerName,
+    this.lastAction,
   });
 
   final int caseId;
@@ -376,6 +381,20 @@ class PcAlert extends Equatable {
   final String caseNo;
   final int days;
   final String label;
+  final int? lineId;
+
+  /// not_delivered (nothing came), short (part came), unshipped (came, not
+  /// sent on) — 0253.
+  final String kind;
+
+  /// How many are still to come (or still to send on).
+  final int remaining;
+
+  /// Who made the order (the one to ask first).
+  final String? ownerName;
+
+  /// The last thing a person did about it.
+  final PcAlertAction? lastAction;
   final int target;
   final int shipped;
   final int delivered;
@@ -398,11 +417,209 @@ class PcAlert extends Equatable {
       wishDate: _day(j['wish_date']),
       orderId: _i(j['order_id']),
       orderNo: _s(j['order_no']),
+      lineId: _i(j['line_id']),
+      kind: _s(j['kind']) ?? 'unshipped',
+      remaining: _i(j['remaining']) ?? 0,
+      ownerName: _s(j['owner_name']),
+      lastAction: j['last_action'] is Map ? PcAlertAction.fromJson((j['last_action'] as Map).cast()) : null,
     );
   }
 
   @override
-  List<Object?> get props => [caseId, orderId, orderNo, caseNo, days, label, target, shipped, delivered, supplierName, classCode, wishDate];
+  List<Object?> get props => [caseId, orderId, orderNo, caseNo, days, label, target, shipped, delivered, supplierName, classCode,
+        wishDate, lineId, kind, remaining, ownerName, lastAction];
+}
+
+/// What a person did about an alert (0253): reminded the supplier (put off
+/// a week), waits until a day, cancelled the rest, ordered it again,
+/// accepted it as it is, or wrote a note.
+class PcAlertAction extends Equatable {
+  const PcAlertAction({required this.action, this.until, this.note, this.at, this.by, this.lineId, this.kind});
+
+  final String action;
+  final DateTime? until;
+  final String? note;
+  final DateTime? at;
+  final String? by;
+  final int? lineId;
+  final String? kind;
+
+  factory PcAlertAction.fromJson(Map<String, dynamic> j) => PcAlertAction(
+        action: _s(j['action']) ?? 'note',
+        until: _day(j['until']),
+        note: _s(j['note']),
+        at: _at(j['at']),
+        by: _s(j['by']),
+        lineId: _i(j['line_id']),
+        kind: _s(j['kind']),
+      );
+
+  @override
+  List<Object?> get props => [action, until, note, at, by, lineId, kind];
+}
+
+/// One line as the stock and the differences see it (pc_overview, 0253):
+/// ordered (the count its step asks for), delivered, shipped, put on a
+/// planned shipment; [extra] a product the delivery brought unordered.
+class PcOverviewLine extends Equatable {
+  const PcOverviewLine({
+    required this.id,
+    required this.caseId,
+    required this.caseNo,
+    this.supplierName,
+    this.status = 'inquiry',
+    this.orderId,
+    this.orderNo,
+    this.wishDate,
+    this.days,
+    this.warehouseId,
+    this.classCode,
+    this.lineNo,
+    this.janCode,
+    this.productCode,
+    this.maker,
+    this.name,
+    this.ordered = 0,
+    this.delivered = 0,
+    this.shipped = 0,
+    this.planned = 0,
+    this.extra = false,
+  });
+
+  final int id;
+  final int caseId;
+  final String caseNo;
+  final String? supplierName;
+  final String status;
+  final int? orderId;
+  final String? orderNo;
+  final DateTime? wishDate;
+  final int? days;
+  final int? warehouseId;
+  final String? classCode;
+  final int? lineNo;
+  final String? janCode;
+  final String? productCode;
+  final String? maker;
+  final String? name;
+  final int ordered;
+  final int delivered;
+  final int shipped;
+  final int planned;
+  final bool extra;
+
+  /// In the warehouse now, and of that not yet on a shipment.
+  int get inStock => delivered - shipped;
+  int get free => inStock - planned;
+
+  /// Still to come from the supplier (none for an unordered product).
+  int get awaiting => extra ? 0 : (ordered - delivered).clamp(0, 1 << 30);
+
+  /// More came than was ordered.
+  int get over => extra ? delivered : (delivered - ordered).clamp(0, 1 << 30);
+
+  /// The same product across cases: its JAN, else its 品番, else its name.
+  String get productKey => janCode ?? pcCodeKey(productCode) ?? (name ?? '#$id');
+
+  String get label => [productCode, name].whereType<String>().join(' ');
+
+  /// A case's line, as the overview would give it (the same target).
+  factory PcOverviewLine.fromLine(PcCase c, PcLine x) => PcOverviewLine(
+        id: x.id ?? 0,
+        caseId: c.id,
+        caseNo: c.caseNo,
+        supplierName: c.supplierName,
+        status: c.status.name,
+        orderId: c.orderId,
+        orderNo: c.orderNo,
+        wishDate: c.wishDate,
+        warehouseId: c.warehouseId,
+        classCode: x.classCode ?? c.classCode,
+        lineNo: x.lineNo,
+        janCode: x.janCode,
+        productCode: x.productCode,
+        maker: x.maker,
+        name: x.name,
+        ordered: x.available == 'no'
+            ? 0
+            : (c.status.index >= PcStatus.confirmed.index
+                    ? x.confirmed ?? x.reply ?? x.availableQty ?? x.wished
+                    : x.reply ?? x.availableQty ?? x.wished) ??
+                0,
+        delivered: x.delivered ?? 0,
+        shipped: x.shipped,
+        planned: x.planned,
+        extra: x.addedAtStep == 'delivery',
+      );
+
+  factory PcOverviewLine.fromJson(Map<String, dynamic> j) => PcOverviewLine(
+        id: _i(j['id']) ?? 0,
+        caseId: _i(j['case_id']) ?? 0,
+        caseNo: _s(j['case_no']) ?? '',
+        supplierName: _s(j['supplier_name']),
+        status: _s(j['status']) ?? 'inquiry',
+        orderId: _i(j['order_id']),
+        orderNo: _s(j['order_no']),
+        wishDate: _day(j['wish_date']),
+        days: _i(j['days']),
+        warehouseId: _i(j['warehouse_id']),
+        classCode: _s(j['class_code']),
+        lineNo: _i(j['line_no']),
+        janCode: _s(j['jan_code']),
+        productCode: _s(j['product_code']),
+        maker: _s(j['maker']),
+        name: _s(j['name']),
+        ordered: _i(j['ordered']) ?? 0,
+        delivered: _i(j['delivered']) ?? 0,
+        shipped: _i(j['shipped']) ?? 0,
+        planned: _i(j['planned']) ?? 0,
+        extra: j['extra'] == true,
+      );
+
+  @override
+  List<Object?> get props => [id, caseId, caseNo, supplierName, status, orderId, orderNo, wishDate, days, warehouseId, classCode,
+        lineNo, janCode, productCode, maker, name, ordered, delivered, shipped, planned, extra];
+}
+
+/// How a line stands between order and delivery.
+enum PcDeliveryState { waiting, partial, complete, over, extra }
+
+PcDeliveryState pcDeliveryState({required int ordered, required int delivered, bool extra = false}) {
+  if (extra) return PcDeliveryState.extra;
+  if (delivered == 0) return ordered > 0 ? PcDeliveryState.waiting : PcDeliveryState.complete;
+  if (delivered < ordered) return PcDeliveryState.partial;
+  if (delivered > ordered) return PcDeliveryState.over;
+  return PcDeliveryState.complete;
+}
+
+/// What the knowledge knows of an order's line (pc_order_prep, 0253).
+typedef PcPrepLine = ({int lineNo, String? productCode, String? maker, String? name, bool hasJan, bool hasWeight, bool looked});
+
+/// A notice for the person (pc_notices, 0254): the alerts past 35 days.
+class PcNotice extends Equatable {
+  const PcNotice({required this.id, required this.kind, this.params = const {}, this.link, this.at, this.readAt});
+
+  final int id;
+  final String kind;
+  final Map<String, dynamic> params;
+  final String? link;
+  final DateTime? at;
+  final DateTime? readAt;
+
+  bool get unread => readAt == null;
+  int p(String k) => _i(params[k]) ?? 0;
+
+  factory PcNotice.fromJson(Map<String, dynamic> j) => PcNotice(
+        id: _i(j['id']) ?? 0,
+        kind: _s(j['kind']) ?? '',
+        params: (j['params'] is Map ? j['params'] as Map : const {}).cast<String, dynamic>(),
+        link: _s(j['link']),
+        at: _at(j['at']),
+        readAt: _at(j['read_at']),
+      );
+
+  @override
+  List<Object?> get props => [id, kind, params, link, at, readAt];
 }
 
 /// The dashboard's numbers.
@@ -633,7 +850,7 @@ class PcShipment extends Equatable {
 /// What a document of a step was read into (procurement-read).
 class PcRead {
   const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure,
-      this.invoiceNo, this.amount, this.harness});
+      this.invoiceNo, this.amount, this.harness, this.matchNos = const []});
 
   final List<PcLine> lines;
   final String? supplier;
@@ -652,6 +869,12 @@ class PcRead {
   /// The reading's checks and, when one failed, what harness² tried (0252).
   final AiHarnessInfo? harness;
 
+  /// For each line, the case's line (its line_no) the AI matched it to —
+  /// null for one not ordered (0253). As long as [lines] when given.
+  final List<int?> matchNos;
+
+  int? matchOf(int i) => i < matchNos.length ? matchNos[i] : null;
+
   factory PcRead.fromJson(Map<String, dynamic> j) {
     final h = (j['header'] is Map ? j['header'] as Map : const {}).cast<String, dynamic>();
     final f = j['ai_failure'];
@@ -666,6 +889,7 @@ class PcRead {
       invoiceNo: _s(h['invoice_no']),
       amount: _d(h['amount']),
       harness: AiHarnessInfo.fromJson(j['harness']),
+      matchNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['match_no'])],
     );
   }
 }
@@ -898,7 +1122,7 @@ class PcFoundJan extends Equatable {
       [jan, source, url, note, miss, name, maker, weightG, widthMm, depthMm, heightMm, sizeText, catalog, page, sources];
 }
 
-/// A product a 型番 may be (0243): what is known of it and where from —
+/// A product a 品番 may be (0243): what is known of it and where from —
 /// our products (library), a supplier's code, an earlier order (history),
 /// the web, or a maker's catalog (its name and page, and a bit of the line
 /// to judge by).
