@@ -23,7 +23,10 @@
 //        line came from.
 //   With [strong] (0259) the knowledge and codes_by_jan modes ask the web
 //   with AI設定's model for documents (stronger than the light one), and
-//   ask again for a 品番 looked for lately and not found.
+//   ask again for a 品番 looked for lately and not found — once (0260): a
+//   品番 or JAN it did not find is not asked of it again for 30 days
+//   (miss "gave_up"). Before the AI, the shops' listings are asked
+//   (Yahoo!ショッピング, when YAHOO_SHOPPING_APP_ID is set; source "shop").
 //   POST /procurement-read {mode: "codes_by_jan", items: [{index, jan, code, maker, name}]}
 //     → {data: {results: [{index, code, name, maker, source, url, match, miss}], pending}} —
 //        品番（JANから） (0257): the 品番 each JAN belongs to, known first, then
@@ -50,6 +53,7 @@ import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, light
 import { fetchableUrl, findKnowledge } from "../_shared/knowledge_find.ts";
 import { findJans } from "../_shared/pc_jan_find.ts";
 import { findCodesByJan } from "../_shared/jan_reverse.ts";
+import { shopKey, yahooShop } from "../_shared/shop_jan.ts";
 import {
   acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, harnessSection, hFailing, hHasError, hScore, pickBest, proposeEditPrompt,
   readChecks,
@@ -120,6 +124,18 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({})) as Record<string, unknown>;
     // The rows the light model did not find, asked again of a stronger one (0259).
     const strong = body.strong === true;
+    const shop = yahooShop(Deno.env.get("YAHOO_SHOPPING_APP_ID"));
+    // For the stronger AI: the items it already gave up on, and those it is
+    // asked about now and does not find kept so (0260).
+    const gaveUp = async (kind: "code" | "jan", keyed: { index: number; key: string }[]) => {
+      if (!strong) return new Set<number>();
+      const got = await callerRpc(req, "ai_strong_tried", { p_kind: kind, p_keys: keyed.map((k) => k.key) });
+      const tried = new Set(Array.isArray(got) ? got.map(String) : []);
+      return new Set(keyed.filter((k) => tried.has(k.key)).map((k) => k.index));
+    };
+    const giveUp = async (kind: "code" | "jan", keys: string[]) => {
+      if (strong && keys.length) await callerRpc(req, "ai_strong_mark", { p_kind: kind, p_keys: keys });
+    };
     if (body.mode === "find_jans") {
       const items = (Array.isArray(body.items) ? body.items : [])
         .filter((i): i is Record<string, unknown> => !!i && typeof i === "object")
@@ -147,10 +163,13 @@ Deno.serve(async (req) => {
           jan: i.jan ? String(i.jan).replace(/[^0-9]/g, "").slice(0, 14) : null,
         }))
         .slice(0, 200);
+      const noWeb = await gaveUp("code", items.map((i) => ({ index: i.index, key: shopKey(i.code) })));
       const out = await findKnowledge(items, {
         rpc: (name, b) => callerRpc(req, name, b),
         search: (prompt) => geminiSearchLight(prompt, strong ? "pc_knowledge_strong" : "pc_knowledge", strong),
-      }, strong ? 6 : 8, strong ? 3 : 4, strong);
+      }, strong ? 6 : 8, strong ? 6 : 4, strong, { shop, noWeb });
+      await giveUp("code", out.results.filter((r) => out.asked.includes(r.index) && !r.jan && r.miss !== "error")
+        .map((r) => shopKey(items.find((i) => i.index === r.index)?.code)));
       return json({ data: { ...out, ai_failure: lightFailure() } });
     }
     if (body.mode === "codes_by_jan") {
@@ -164,10 +183,13 @@ Deno.serve(async (req) => {
           name: i.name ? String(i.name).slice(0, 200) : null,
         }))
         .slice(0, 300);
+      const noWeb = await gaveUp("jan", items.map((i) => ({ index: i.index, key: i.jan })));
       const out = await findCodesByJan(items, {
         rpc: (name, b) => callerRpc(req, name, b),
         search: (prompt) => geminiSearchLight(prompt, strong ? "pc_code_by_jan_strong" : "pc_code_by_jan", strong),
-      }, strong ? 6 : 8, strong ? 3 : 4);
+      }, strong ? 6 : 8, strong ? 6 : 4, { shop, noWeb });
+      await giveUp("jan", out.results.filter((r) => out.asked.includes(r.index) && !r.code && r.miss !== "error")
+        .map((r) => items.find((i) => i.index === r.index)?.jan ?? "").filter((j) => j));
       return json({ data: { ...out, ai_failure: lightFailure() } });
     }
     if (body.mode === "fetch_pdf") {

@@ -98,4 +98,36 @@ void main() {
     expect((lines[1]['code_found'], lines[1]['code_found_source']), ('TN-200B', 'knowledge'));
     expect(lines[0].containsKey('code_found'), isFalse);
   });
+
+  testWidgets('a sheet kept in 書類 (made or edited in ONLYOFFICE) is chosen and read like a file', (tester) async {
+    final at = DateTime(2026, 12, 1, 10);
+    final repo = FakeProcurementRepository(
+      readResult: PcRead.fromJson({
+        'lines': [
+          {'product_code': 'TN-100B', 'jan_code': '4909999000014', 'wished_qty': 3, 'row_no': 2},
+        ],
+        'source': 'table',
+      }),
+    )
+      ..found = {'TN-100B': const PcFoundJan(jan: '4909999000014', source: 'shop')}
+      ..docRows = [
+        PcDocRow(PcDoc(id: 7, kind: 'order_sheet', version: 3, fileName: '20261201注文_テスト.xlsx', path: 'o1/order_sheet/v3.xlsx', at: at),
+            orderNo: 'PO-1'),
+        PcDocRow(PcDoc(id: 8, kind: 'other', version: 1, fileName: 'memo.docx', path: 'o1/other/v1.docx', at: at)),
+      ];
+    await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1700, 1600));
+    await tester.tap(find.byKey(const ValueKey('start-read-doc')));
+    await tester.pumpAndSettle();
+    // Only what can be read is offered (not the Word file).
+    expect(find.byKey(const ValueKey('doc-pick-7')), findsOneWidget);
+    expect(find.byKey(const ValueKey('doc-pick-8')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('doc-pick-7')));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(repo.bytesAsked, ['o1/order_sheet/v3.xlsx']);
+    expect(repo.readNames, ['20261201注文_テスト.xlsx']);
+    expect(repo.findRounds.single, ['TN-100B']);
+    expect(find.text('確認できなかった行：計 1 行'), findsNothing);
+  });
 }

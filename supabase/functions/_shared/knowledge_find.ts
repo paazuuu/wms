@@ -7,6 +7,7 @@
 // (or that it gave nothing) is kept (knowledge_save), so the same 品番 is
 // not looked for again.
 import { validJan } from "./jan_lookup_core.ts";
+import type { Shop } from "./shop_jan.ts";
 
 export type KItem = { index: number; code: string; maker?: string | null; name?: string | null; jan?: string | null };
 
@@ -28,7 +29,8 @@ export type KFact = {
    * library, catalog, web, order. */
   sources: Record<string, string>;
   note: string | null;
-  /** Why there is no JAN: no_code, not_found, pending, error. */
+  /** Why there is no JAN: no_code, not_found, pending, error, gave_up (the
+   * stronger AI was asked lately and did not find it, 0260). */
   miss: string | null;
 };
 
@@ -127,12 +129,18 @@ export const LOOKUP_CHUNK = 10;
 /** Each item answered; at most [webLimit] go to the web now, the others are
  * left [pending] for the next call. [again]: every item still without a JAN
  * goes to the web, even one asked lately and not found (a stronger model is
- * asked again, 0259). */
-export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, parallel = 4, again = false): Promise<{
+ * asked again, 0259). [shop] (0260): the shops' listings are asked before
+ * the AI — no tokens — and the AI only for what they did not give. [noWeb]:
+ * items not to ask the web about (the stronger AI gave up on them). [asked]:
+ * the items the AI was asked about. */
+export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, parallel = 4, again = false,
+  opts: { shop?: Shop | null; noWeb?: Set<number> } = {}): Promise<{
   results: KFact[];
   pending: number[];
   web_error: string | null;
+  asked: number[];
 }> {
+  const noWeb = opts.noWeb ?? new Set<number>();
   // A few at a time: each 品番 not known yet is looked for in the catalogs,
   // and the database stops a call that runs past 8 seconds.
   const byKey = new Map<number, Record<string, unknown>>();
@@ -165,17 +173,42 @@ export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, p
       miss: r.miss ? String(r.miss) : null,
     });
     const askAgain = again && !s(r.jan) && i.code.normalize("NFKC").replace(/[^0-9A-Za-z]/g, "").length >= 3;
-    if (r.need_web === true || askAgain) web.push({ ...i, maker: s(r.maker) ?? i.maker ?? null, jan: s(r.jan) ?? i.jan ?? null });
+    if ((r.need_web === true || askAgain) && !noWeb.has(i.index)) web.push({ ...i, maker: s(r.maker) ?? i.maker ?? null, jan: s(r.jan) ?? i.jan ?? null });
   }
   const now = web.slice(0, webLimit);
   const pending = web.slice(webLimit).map((i) => i.index);
+  let webError: string | null = null;
+  const keep: Record<string, unknown>[] = [];
+  // The shops first: under a second each, no tokens. A JAN found there is
+  // enough for this item (its weight is left for later).
+  const viaAi: KItem[] = [];
+  for (const i of now) {
+    const f = out.get(i.index)!;
+    if (opts.shop && !f.jan) {
+      try {
+        const h = await opts.shop.janOf(i.code, f.maker);
+        if (h) {
+          [f.jan, f.sources.jan] = [h.jan, "shop"];
+          if (!f.name) [f.name, f.sources.name] = [h.name, "shop"];
+          f.source_url ??= h.url;
+          f.note ??= `${h.seller ?? "Yahoo!ショッピング"}（同じ品番の商品 ${h.of} 件中 ${h.votes} 件がこのJAN）`;
+          keep.push({
+            code: i.code, maker: f.maker, jan: h.jan, name: h.name, weight_g: null, width_mm: null, depth_mm: null, height_mm: null,
+            size_text: null, source_url: h.url, confidence: Math.round((h.votes / h.of) * 100) / 100,
+          });
+          continue;
+        }
+      } catch (e) {
+        webError = String((e as Error)?.message ?? e).slice(0, 300);
+      }
+    }
+    viaAi.push(i);
+  }
   const sites = new Map<string, string[]>();
-  for (const m of new Set(now.map((i) => i.maker ?? ""))) {
+  for (const m of new Set(viaAi.map((i) => i.maker ?? ""))) {
     const got = await deps.rpc("knowledge_sites", { p_maker: m || null });
     sites.set(m, Array.isArray(got) ? got.map(String) : []);
   }
-  let webError: string | null = null;
-  const keep: Record<string, unknown>[] = [];
   const one = async (i: KItem) => {
     const f = out.get(i.index)!;
     try {
@@ -202,16 +235,17 @@ export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, p
       f.miss = f.jan ? null : "error";
     }
   };
-  for (let k = 0; k < now.length; k += parallel) {
-    await Promise.all(now.slice(k, k + parallel).map(one));
+  for (let k = 0; k < viaAi.length; k += parallel) {
+    await Promise.all(viaAi.slice(k, k + parallel).map(one));
   }
   if (keep.length) await deps.rpc("knowledge_save", { p: keep });
   for (const f of out.values()) {
     if (f.jan) f.miss = null;
     else if (pending.includes(f.index)) f.miss = "pending";
+    else if (noWeb.has(f.index)) f.miss = "gave_up";
     else f.miss ??= "not_found";
   }
-  return { results: items.map((i) => out.get(i.index)!), pending, web_error: webError };
+  return { results: items.map((i) => out.get(i.index)!), pending, web_error: webError, asked: viaAi.map((i) => i.index) };
 }
 
 /** Whether [raw] may be fetched from the server: https, a host name (not

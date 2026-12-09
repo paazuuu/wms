@@ -72,8 +72,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     super.dispose();
   }
 
-  Future<void> _read() async {
-    final got = await pcPickAndRead(context, ref, PcStepKind.inquiry);
+  Future<void> _read({bool fromDocs = false}) async {
+    final got = fromDocs
+        ? await pcPickDocAndRead(context, ref, PcStepKind.inquiry)
+        : await pcPickAndRead(context, ref, PcStepKind.inquiry);
     if (got == null || !mounted) return;
     final suppliers = ref.read(suppliersProvider).valueOrNull ?? const <Named>[];
     setState(() {
@@ -358,6 +360,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         if (_file == null && _rows.isEmpty)
           _StartCard(
             onRead: _read,
+            onReadDoc: () => _read(fromDocs: true),
             onSearch: () {
               final c = _searchKey.currentContext;
               if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
@@ -521,6 +524,12 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
               label: Text(l.pcReadFile),
             ),
             OutlinedButton.icon(
+              key: const ValueKey('order-read-doc'),
+              onPressed: () => _read(fromDocs: true),
+              icon: const Icon(Icons.folder_open_outlined),
+              label: Text(l.pcReadFromDocs),
+            ),
+            OutlinedButton.icon(
               key: const ValueKey('order-add-row'),
               onPressed: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
               icon: const Icon(Icons.add),
@@ -551,9 +560,12 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
 /// 発注の始め方: with a file (read by the AI) or without one (found by 品番
 /// and made here).
 class _StartCard extends StatelessWidget {
-  const _StartCard({required this.onRead, required this.onSearch, required this.onRow});
+  const _StartCard({required this.onRead, required this.onReadDoc, required this.onSearch, required this.onRow});
 
   final VoidCallback onRead;
+
+  /// The file from 書類 (one made or edited in ONLYOFFICE).
+  final VoidCallback onReadDoc;
   final VoidCallback onSearch;
   final VoidCallback onRow;
 
@@ -593,6 +605,11 @@ class _StartCard extends StatelessWidget {
             [
               FilledButton.icon(
                   key: const ValueKey('start-read'), onPressed: onRead, icon: const Icon(Icons.upload_file), label: Text(l.onStartFileBtn)),
+              FilledButton.tonalIcon(
+                  key: const ValueKey('start-read-doc'),
+                  onPressed: onReadDoc,
+                  icon: const Icon(Icons.folder_open_outlined),
+                  label: Text(l.pcReadFromDocs)),
             ],
             const ValueKey('start-file')),
         way(

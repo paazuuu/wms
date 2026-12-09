@@ -5,6 +5,9 @@
 // looked for more surely than a 品番 written a supplier's way; the 品番 found
 // is set beside the file's to show the file is right (or not). What the web
 // gave is kept (code_jan_save), so the same JAN is not looked for again.
+// Before the AI, the shops' listings (0260): an item with the JAN that names
+// the file's 品番 shows it right, without a token.
+import type { Shop } from "./shop_jan.ts";
 
 export type RevItem = { index: number; jan: string; code?: string | null; maker?: string | null; name?: string | null };
 
@@ -17,7 +20,7 @@ export type RevResult = {
   url: string | null;
   /** The file's 品番 against the one found: same, similar, different. */
   match: "same" | "similar" | "different" | null;
-  /** Why there is none: no_jan, not_found, error. */
+  /** Why there is none: no_jan, not_found, error, gave_up (0260). */
   miss: string | null;
 };
 
@@ -82,11 +85,14 @@ export function parseCodeAnswer(text: string): { code: string | null; name: stri
 
 /** Each item answered from what is known; at most [webLimit] of the rest go
  * to the web now, the others are left [pending] for the next call. */
-export async function findCodesByJan(items: RevItem[], deps: RevDeps, webLimit = 8, parallel = 4): Promise<{
+export async function findCodesByJan(items: RevItem[], deps: RevDeps, webLimit = 8, parallel = 4,
+  opts: { shop?: Shop | null; noWeb?: Set<number> } = {}): Promise<{
   results: RevResult[];
   pending: number[];
   web_error: string | null;
+  asked: number[];
 }> {
+  const noWeb = opts.noWeb ?? new Set<number>();
   const out = new Map<number, RevResult>();
   for (let k = 0; k < items.length; k += 50) {
     const got = await deps.rpc("pc_codes_by_jan", {
@@ -107,11 +113,29 @@ export async function findCodesByJan(items: RevItem[], deps: RevDeps, webLimit =
       });
     }
   }
-  const rest = items.filter((i) => /^\d{8,14}$/.test(i.jan) && !out.get(i.index)?.code);
+  const rest = items.filter((i) => /^\d{8,14}$/.test(i.jan) && !out.get(i.index)?.code && !noWeb.has(i.index));
   const now = rest.slice(0, webLimit);
   const pending = rest.slice(webLimit).map((i) => i.index);
   let webError: string | null = null;
   const keep: Record<string, unknown>[] = [];
+  // The shops first: an item with this JAN naming the file's 品番.
+  const viaAi: RevItem[] = [];
+  for (const i of now) {
+    if (opts.shop && i.code) {
+      try {
+        const h = await opts.shop.codeOf(i.jan, i.code);
+        if (h) {
+          out.set(i.index, { index: i.index, code: i.code, name: h.name, maker: i.maker ?? null, source: "shop", url: h.url, match: "same", miss: null });
+          keep.push({ index: i.index, code: i.code, maker: i.maker ?? null, jan: i.jan, product_name: h.name, source_url: h.url, confidence: 0.9,
+                      note: `${h.seller ?? "Yahoo!ショッピング"} の商品名に品番あり` });
+          continue;
+        }
+      } catch (e) {
+        webError = String((e as Error)?.message ?? e).slice(0, 300);
+      }
+    }
+    viaAi.push(i);
+  }
   const one = async (i: RevItem) => {
     try {
       const a = parseCodeAnswer(await deps.search(codeByJanPrompt(i)));
@@ -129,15 +153,17 @@ export async function findCodesByJan(items: RevItem[], deps: RevDeps, webLimit =
       out.set(i.index, { index: i.index, code: null, name: null, maker: null, source: null, url: null, match: null, miss: "error" });
     }
   };
-  for (let k = 0; k < now.length; k += parallel) {
-    await Promise.all(now.slice(k, k + parallel).map(one));
+  for (let k = 0; k < viaAi.length; k += parallel) {
+    await Promise.all(viaAi.slice(k, k + parallel).map(one));
   }
   if (keep.length) await deps.rpc("code_jan_save", { p: keep });
   for (const i of items) {
+    const gave = noWeb.has(i.index) ? "gave_up" : "not_found";
     if (!out.has(i.index)) {
       out.set(i.index, { index: i.index, code: null, name: null, maker: null, source: null, url: null, match: null,
-                         miss: pending.includes(i.index) ? "pending" : "not_found" });
+                         miss: pending.includes(i.index) ? "pending" : gave });
     } else if (pending.includes(i.index)) out.get(i.index)!.miss = "pending";
+    else if (!out.get(i.index)!.code && noWeb.has(i.index)) out.get(i.index)!.miss = "gave_up";
   }
-  return { results: items.map((i) => out.get(i.index)!), pending, web_error: webError };
+  return { results: items.map((i) => out.get(i.index)!), pending, web_error: webError, asked: viaAi.map((i) => i.index) };
 }

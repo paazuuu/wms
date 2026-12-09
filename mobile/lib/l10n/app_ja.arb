@@ -1970,7 +1970,7 @@
     }
   },
   "pcVerifyByJan": "JANから品番を確認中",
-  "pcVerifyHint": "まず品番からJANを調べてファイルのJANと照らし合わせます（ナレッジ・カタログを見たあと、残りをAIがネットで）。合わなかった行だけ、JANから品番を調べます。それでも見つからない行は、より強いAIでもう一度調べます。",
+  "pcVerifyHint": "まず品番からJANを調べてファイルのJANと照らし合わせます（ナレッジ・カタログ・ショップ（Yahoo!ショッピング）を見たあと、残りをAIがネットで）。合わなかった行だけ、JANから品番を調べます。それでも見つからない行は、より強いAIで1行につき最大2回（品番・JAN）、全体で3分まで調べ、見つからなければ諦めます。",
   "pcReadByTable": "見出しから表を直接読み取りました（AIを使わず）",
   "pcVerifyStrong": "見つからなかった {n} 行を、より強いAIで調べ直しています",
   "@pcVerifyStrong": {
@@ -1979,5 +1979,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "pcReadFromDocs": "書類（ONLYOFFICE）から読み込む",
+  "pcFromDocsTitle": "書類から読み込む",
+  "pcFromDocsHint": "ONLYOFFICE で作った・直した書類（保存した最新の版）を、そのまま読み込みます。ONLYOFFICE で編集中のときは、先に保存（Ctrl+S）してください。",
+  "pcFromDocsSearch": "ファイル名・注文番号・仕入先で探す",
+  "pcFromDocsNone": "読み込める書類（Excel・CSV・PDF・画像）がありません",
+  "pcJanSrcShop": "ショップ（Yahoo!ショッピング）",
+  "pcJanMissGaveUp": "強いAIでも見つかりませんでした（30日間は調べ直しません）"
 }

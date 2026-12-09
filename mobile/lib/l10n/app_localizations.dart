@@ -5126,7 +5126,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcVerifyHint.
   ///
   /// In ja, this message translates to:
-  /// **'まず品番からJANを調べてファイルのJANと照らし合わせます（ナレッジ・カタログを見たあと、残りをAIがネットで）。合わなかった行だけ、JANから品番を調べます。それでも見つからない行は、より強いAIでもう一度調べます。'**
+  /// **'まず品番からJANを調べてファイルのJANと照らし合わせます（ナレッジ・カタログ・ショップ（Yahoo!ショッピング）を見たあと、残りをAIがネットで）。合わなかった行だけ、JANから品番を調べます。それでも見つからない行は、より強いAIで1行につき最大2回（品番・JAN）、全体で3分まで調べ、見つからなければ諦めます。'**
   String get pcVerifyHint;
 
   /// No description provided for @pcReadByTable.
@@ -5140,6 +5140,48 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'見つからなかった {n} 行を、より強いAIで調べ直しています'**
   String pcVerifyStrong(int n);
+
+  /// No description provided for @pcReadFromDocs.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類（ONLYOFFICE）から読み込む'**
+  String get pcReadFromDocs;
+
+  /// No description provided for @pcFromDocsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類から読み込む'**
+  String get pcFromDocsTitle;
+
+  /// No description provided for @pcFromDocsHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICE で作った・直した書類（保存した最新の版）を、そのまま読み込みます。ONLYOFFICE で編集中のときは、先に保存（Ctrl+S）してください。'**
+  String get pcFromDocsHint;
+
+  /// No description provided for @pcFromDocsSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名・注文番号・仕入先で探す'**
+  String get pcFromDocsSearch;
+
+  /// No description provided for @pcFromDocsNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込める書類（Excel・CSV・PDF・画像）がありません'**
+  String get pcFromDocsNone;
+
+  /// No description provided for @pcJanSrcShop.
+  ///
+  /// In ja, this message translates to:
+  /// **'ショップ（Yahoo!ショッピング）'**
+  String get pcJanSrcShop;
+
+  /// No description provided for @pcJanMissGaveUp.
+  ///
+  /// In ja, this message translates to:
+  /// **'強いAIでも見つかりませんでした（30日間は調べ直しません）'**
+  String get pcJanMissGaveUp;
 }
 
 class _AppLocalizationsDelegate

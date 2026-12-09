@@ -61,11 +61,13 @@ class _StepScreenState extends ConsumerState<StepScreen> {
     });
   }
 
-  Future<void> _read() async {
+  Future<void> _read({bool fromDocs = false}) async {
     // The case's own products go with the file: the AI matches each line to
     // one of them, so little is written and nothing looked up (0253).
     final open = widget.pcCase.lines;
-    final got = await pcPickAndRead(context, ref, widget.kind, expect: open);
+    final got = fromDocs
+        ? await pcPickDocAndRead(context, ref, widget.kind, expect: open)
+        : await pcPickAndRead(context, ref, widget.kind, expect: open);
     if (got == null || !mounted) return;
     var matched = 0, added = 0;
     setState(() {
@@ -185,6 +187,12 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                 onPressed: _read,
                 icon: const Icon(Icons.upload_file),
                 label: Text(l.pcReadFile),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('step-read-doc'),
+                onPressed: () => _read(fromDocs: true),
+                icon: const Icon(Icons.folder_open_outlined),
+                label: Text(l.pcReadFromDocs),
               ),
               OutlinedButton.icon(
                 key: const ValueKey('step-fill'),

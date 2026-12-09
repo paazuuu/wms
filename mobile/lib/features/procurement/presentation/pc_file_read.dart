@@ -34,23 +34,133 @@ Future<PcPicked?> pcPickAndRead(BuildContext context, WidgetRef ref, PcStepKind 
   final r = await FilePicker.platform.pickFiles(withData: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
   final f = r?.files.firstOrNull;
   if (f?.bytes == null || !context.mounted) return null;
+  return pcReadBytes(context, ref, kind, f!.name, f.bytes!, expect: expect);
+}
+
+/// [bytes] (a file named [name]) read for [kind], with the reading window.
+Future<PcPicked?> pcReadBytes(BuildContext context, WidgetRef ref, PcStepKind kind, String name, Uint8List bytes,
+    {List<PcLine> expect = const []}) async {
   final repo = ref.read(procurementRepositoryProvider);
   // The reading reports each step under this id, for the work log (0256).
   final job = 'rd-${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 30)}';
-  final read = repo.read(kind, f!.name, f.bytes!, expect: expect, job: job);
+  final read = repo.read(kind, name, bytes, expect: expect, job: job);
   final got = await showDialog<PcRead>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _ReadingDialog(
-      fileName: f.name,
-      size: f.bytes!.length,
+      fileName: name,
+      size: bytes.length,
       expected: expect.length,
       reading: read,
       progress: () => repo.progress(job),
     ),
   );
   if (got == null) return null;
-  return PcPicked(f.name, f.bytes!, got);
+  return PcPicked(name, bytes, got);
+}
+
+/// A document kept in 書類 — one made or edited in ONLYOFFICE, its newest
+/// version — chosen and read for [kind], as a file from the computer would
+/// be. Null when none was chosen or the reading did not finish.
+Future<PcPicked?> pcPickDocAndRead(BuildContext context, WidgetRef ref, PcStepKind kind, {List<PcLine> expect = const []}) async {
+  final doc = await showDialog<PcDoc>(
+    context: context,
+    useRootNavigator: true,
+    builder: (_) => const PcDocPickDialog(),
+  );
+  if (doc == null || !context.mounted) return null;
+  final bytes = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(doc.path));
+  if (bytes == null || !context.mounted) return null;
+  return pcReadBytes(context, ref, kind, doc.fileName, bytes, expect: expect);
+}
+
+/// Whether a document can be read (a sheet, a PDF or a picture).
+bool pcDocReadable(PcDoc d) => pcFileExtensions.contains(d.fileName.split('.').last.toLowerCase());
+
+/// The documents in 書類 that can be read, newest first, narrowed by a word;
+/// the one tapped is given back.
+class PcDocPickDialog extends ConsumerStatefulWidget {
+  const PcDocPickDialog({super.key});
+
+  @override
+  ConsumerState<PcDocPickDialog> createState() => _PcDocPickDialogState();
+}
+
+class _PcDocPickDialogState extends ConsumerState<PcDocPickDialog> {
+  String _q = '';
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final docs = ref.watch(pcDocsProvider((null, _q.trim().isEmpty ? null : _q.trim(), true)));
+    return AlertDialog(
+      title: Text(l.pcFromDocsTitle),
+      content: SizedBox(
+        width: 640,
+        height: 460,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l.pcFromDocsHint, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          TextField(
+            key: const ValueKey('doc-pick-q'),
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.pcFromDocsSearch, isDense: true),
+            onChanged: (v) {
+              _debounce?.cancel();
+              _debounce = Timer(const Duration(milliseconds: 300), () {
+                if (mounted) setState(() => _q = v);
+              });
+            },
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: docs.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('$e')),
+              data: (rows) {
+                final list = [for (final r in rows) if (pcDocReadable(r.doc)) r];
+                if (list.isEmpty) return Center(child: Text(l.pcFromDocsNone));
+                return ListView.separated(
+                  itemCount: list.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (_, i) {
+                    final r = list[i];
+                    final sheet = RegExp(r'\.(xlsx|xlsm|csv|tsv)$', caseSensitive: false).hasMatch(r.doc.fileName);
+                    return ListTile(
+                      key: ValueKey('doc-pick-${r.doc.id}'),
+                      dense: true,
+                      leading: Icon(sheet ? Icons.table_chart_outlined : Icons.description_outlined, color: sheet ? Colors.green.shade700 : null),
+                      title: Text(r.doc.fileName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(
+                        [
+                          pcDocLabel(l, r.doc.kind),
+                          'v${r.doc.version}',
+                          if (r.orderNo != null) r.orderNo!,
+                          if (r.supplierName != null) r.supplierName!,
+                          fmtAt(r.doc.at),
+                        ].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onTap: () => Navigator.of(context).pop(r.doc),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ]),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel))],
+    );
+  }
 }
 
 class _ReadingDialog extends StatefulWidget {

@@ -2907,7 +2907,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcVerifyHint =>
-      'First the JAN of each code is looked up and set against the file\'s JAN (knowledge and catalogs, then the AI on the web). Only rows that do not match are checked by their JAN. Rows still not found are asked again of a stronger AI.';
+      'First the JAN of each code is looked up (knowledge, catalogs and shops (Yahoo! Shopping), then the AI on the web) and set against the file\'s JAN. Only rows that do not match are checked by their JAN. Rows still not found are asked of a stronger AI at most twice each (code, JAN), for up to 3 minutes in all, then given up on.';
 
   @override
   String get pcReadByTable =>
@@ -2917,4 +2917,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String pcVerifyStrong(int n) {
     return 'Asking a stronger AI again for the $n rows not found';
   }
+
+  @override
+  String get pcReadFromDocs => 'Read from documents (ONLYOFFICE)';
+
+  @override
+  String get pcFromDocsTitle => 'Read from documents';
+
+  @override
+  String get pcFromDocsHint =>
+      'Reads a document made or edited in ONLYOFFICE (its newest saved version). If it is open in ONLYOFFICE, save it first (Ctrl+S).';
+
+  @override
+  String get pcFromDocsSearch => 'Search by file name, order no. or supplier';
+
+  @override
+  String get pcFromDocsNone =>
+      'No documents that can be read (Excel, CSV, PDF, pictures)';
+
+  @override
+  String get pcJanSrcShop => 'Shop (Yahoo! Shopping)';
+
+  @override
+  String get pcJanMissGaveUp =>
+      'Not found even by the stronger AI (not asked again for 30 days)';
 }

@@ -240,6 +240,7 @@ String pcJanSourceLabel(AppLocalizations l, String? source) => switch (source) {
       'manual' => l.knSrcManual,
       'order' => l.knSrcOrder,
       'invoice' => l.knSrcInvoice,
+      'shop' => l.pcJanSrcShop,
       _ => '',
     };
 
@@ -247,6 +248,7 @@ String pcMissLabel(AppLocalizations l, String? miss) => switch (miss) {
       'recent_miss' => l.pcJanMissRecent,
       'no_code' => l.pcJanMissNoCode,
       'error' => l.pcJanMissError,
+      'gave_up' => l.pcJanMissGaveUp,
       _ => l.pcJanMissNotFound,
     };
 
@@ -400,11 +402,15 @@ Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository rep
     stage.value = l.pcVerifyByJan;
     await _codesByJanRounds(repo, notShown(), done, () => stop);
   }
-  // 3. The rows still not shown right, asked of a stronger model.
+  // 3. The rows still not shown right, asked of a stronger model — once by
+  // the 品番 and once by the JAN at most, within a few minutes; one it does
+  // not find is given up on (and not asked of it again for 30 days, 0260).
   if (!stop && notShown().isNotEmpty) {
     stage.value = l.pcVerifyStrong(notShown().length);
-    await pcApplyFoundJans(repo, notShown(), l, progress: (a, b) => done.value = (a, b), cancelled: () => stop, strong: true);
-    if (!stop) await _codesByJanRounds(repo, notShown(), done, () => stop, strong: true);
+    final until = DateTime.now().add(pcStrongBudget);
+    bool over() => stop || DateTime.now().isAfter(until);
+    await pcApplyFoundJans(repo, notShown(), l, progress: (a, b) => done.value = (a, b), cancelled: over, strong: true);
+    if (!over()) await _codesByJanRounds(repo, notShown(), done, over, strong: true);
   }
   final warned = pcMarkJanWarnings(open, l);
   for (final r in open) {
@@ -415,6 +421,9 @@ Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository rep
   done.dispose();
   return warned + rows.where((r) => r.foundCode?.differs ?? false).length;
 }
+
+/// How long the stronger AI may take over the rows left, at most (0260).
+const pcStrongBudget = Duration(minutes: 3);
 
 /// The 品番 each row's JAN belongs to (0257), asked in rounds; a row with no
 /// JAN of 8–14 digits is left. What is not found leaves what was before.

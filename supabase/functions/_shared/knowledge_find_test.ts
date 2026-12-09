@@ -85,3 +85,37 @@ Deno.test("asked again (a stronger model): a 品番 asked lately and not found g
   assertEquals(asked[0].includes("品番: TN-5"), true);
   assertEquals([again.results[0].jan, again.results[0].sources.jan, again.results[1].jan], ["4909999000021", "web", "4909999000014"]);
 });
+
+Deno.test("the shops before the AI; an item the stronger AI gave up on is not asked again", async () => {
+  const asked: string[] = [];
+  const saved: Record<string, unknown>[] = [];
+  const deps = {
+    rpc: async (name: string, b: unknown) => {
+      if (name === "knowledge_lookup") {
+        return [{ key: 0, code: "TN-6", need_web: true }, { key: 1, code: "TN-7", need_web: true }, { key: 2, code: "TN-8", need_web: false }];
+      }
+      if (name === "knowledge_save") saved.push(...(b as { p: Record<string, unknown>[] }).p);
+      if (name === "knowledge_sites") return [];
+      return null;
+    },
+    search: async (prompt: string) => {
+      asked.push(prompt);
+      return '{"jan":null}';
+    },
+  };
+  const shop = {
+    janOf: async (code: string) =>
+      code === "TN-6" ? { jan: "4909999000014", name: "ペン TN-6", url: "https://s/6", seller: "ビックカメラ", votes: 2, of: 2 } : null,
+    codeOf: async () => null,
+  };
+  const out = await findKnowledge(
+    [{ index: 0, code: "TN-6" }, { index: 1, code: "TN-7" }, { index: 2, code: "TN-8" }], deps, 6, 6, true, { shop, noWeb: new Set([2]) });
+  const by = new Map(out.results.map((r) => [r.index, r]));
+  assertEquals([by.get(0)?.jan, by.get(0)?.sources.jan], ["4909999000014", "shop"]);
+  assertEquals(by.get(1)?.miss, "not_found");
+  assertEquals(by.get(2)?.miss, "gave_up");
+  assertEquals(asked.length, 1); // only TN-7 went to the AI
+  assertEquals(asked[0].includes("品番: TN-7"), true);
+  assertEquals(out.asked, [1]);
+  assertEquals(saved.map((s) => [s.code, s.jan]), [["TN-6", "4909999000014"], ["TN-7", null]]);
+});

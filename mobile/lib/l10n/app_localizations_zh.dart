@@ -2818,7 +2818,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcVerifyHint =>
-      '先按品番查找JAN并与文件中的JAN核对（先查知识库和目录，其余由AI上网查找）。仅对不一致的行按JAN查找品番。仍未找到的行由更强的AI再查一次。';
+      '先按品番查找JAN（知识库、目录、网店（Yahoo!购物），其余由AI上网查找）并与文件中的JAN核对。仅对不一致的行按JAN查找品番。仍未找到的行由更强的AI每行最多查2次（品番、JAN），总共最多3分钟，找不到就放弃。';
 
   @override
   String get pcReadByTable => '已根据表头直接读取（未使用AI）';
@@ -2827,4 +2827,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String pcVerifyStrong(int n) {
     return '正在用更强的AI重新查找未找到的 $n 行';
   }
+
+  @override
+  String get pcReadFromDocs => '从文档（ONLYOFFICE）读取';
+
+  @override
+  String get pcFromDocsTitle => '从文档读取';
+
+  @override
+  String get pcFromDocsHint =>
+      '直接读取在 ONLYOFFICE 中创建或修改的文档（最新保存的版本）。如果正在 ONLYOFFICE 中编辑，请先保存（Ctrl+S）。';
+
+  @override
+  String get pcFromDocsSearch => '按文件名、订单号或供应商搜索';
+
+  @override
+  String get pcFromDocsNone => '没有可读取的文档（Excel、CSV、PDF、图片）';
+
+  @override
+  String get pcJanSrcShop => '网店（Yahoo!购物）';
+
+  @override
+  String get pcJanMissGaveUp => '更强的AI也未找到（30天内不再重新查找）';
 }

@@ -39,3 +39,29 @@ Deno.test("what is known first; the web only for the rest, a few at a time, and 
   assertEquals(out.pending, [2]);
   assertEquals(saved.length, 1);
 });
+
+Deno.test("by the JAN: the shops before the AI; a JAN the stronger AI gave up on is not asked again", async () => {
+  const asked: string[] = [];
+  const deps = {
+    rpc: async (name: string, _b: unknown) => (name === "pc_codes_by_jan" ? [] : null),
+    search: async (p: string) => {
+      asked.push(p);
+      return '{"product_code": null}';
+    },
+  };
+  const shop = {
+    janOf: async () => null,
+    codeOf: async (jan: string, code?: string | null) =>
+      jan === "4909999000014" && code === "TN-100B" ? { name: "TN-100B 赤", jan, url: "https://s/1", seller: "ビックカメラ" } : null,
+  };
+  const out = await findCodesByJan([
+    { index: 0, jan: "4909999000014", code: "TN-100B" },
+    { index: 1, jan: "4909999000021", code: "TN-200B" },
+    { index: 2, jan: "4909999000038", code: "TN-300B" },
+  ], deps, 6, 6, { shop, noWeb: new Set([2]) });
+  assertEquals([out.results[0].code, out.results[0].source, out.results[0].match], ["TN-100B", "shop", "same"]);
+  assertEquals(out.results[1].miss, "not_found");
+  assertEquals(out.results[2].miss, "gave_up");
+  assertEquals(out.asked, [1]);
+  assertEquals(asked.length, 1);
+});

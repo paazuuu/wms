@@ -2841,7 +2841,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcVerifyHint =>
-      'まず品番からJANを調べてファイルのJANと照らし合わせます（ナレッジ・カタログを見たあと、残りをAIがネットで）。合わなかった行だけ、JANから品番を調べます。それでも見つからない行は、より強いAIでもう一度調べます。';
+      'まず品番からJANを調べてファイルのJANと照らし合わせます（ナレッジ・カタログ・ショップ（Yahoo!ショッピング）を見たあと、残りをAIがネットで）。合わなかった行だけ、JANから品番を調べます。それでも見つからない行は、より強いAIで1行につき最大2回（品番・JAN）、全体で3分まで調べ、見つからなければ諦めます。';
 
   @override
   String get pcReadByTable => '見出しから表を直接読み取りました（AIを使わず）';
@@ -2850,4 +2850,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String pcVerifyStrong(int n) {
     return '見つからなかった $n 行を、より強いAIで調べ直しています';
   }
+
+  @override
+  String get pcReadFromDocs => '書類（ONLYOFFICE）から読み込む';
+
+  @override
+  String get pcFromDocsTitle => '書類から読み込む';
+
+  @override
+  String get pcFromDocsHint =>
+      'ONLYOFFICE で作った・直した書類（保存した最新の版）を、そのまま読み込みます。ONLYOFFICE で編集中のときは、先に保存（Ctrl+S）してください。';
+
+  @override
+  String get pcFromDocsSearch => 'ファイル名・注文番号・仕入先で探す';
+
+  @override
+  String get pcFromDocsNone => '読み込める書類（Excel・CSV・PDF・画像）がありません';
+
+  @override
+  String get pcJanSrcShop => 'ショップ（Yahoo!ショッピング）';
+
+  @override
+  String get pcJanMissGaveUp => '強いAIでも見つかりませんでした（30日間は調べ直しません）';
 }

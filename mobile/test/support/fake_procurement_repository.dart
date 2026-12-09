@@ -90,7 +90,13 @@ class FakeProcurementRepository implements ProcurementRepository {
   Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes) async => const ApiSuccess(true);
 
   @override
-  Future<ApiResult<Uint8List>> fileBytes(String path) async => ApiSuccess(Uint8List(0));
+  Future<ApiResult<Uint8List>> fileBytes(String path) async {
+    bytesAsked.add(path);
+    return ApiSuccess(Uint8List.fromList([1, 2, 3]));
+  }
+
+  /// The stored files asked for.
+  final bytesAsked = <String>[];
 
   @override
   Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false, String? changeNote}) async {
@@ -183,6 +189,7 @@ class FakeProcurementRepository implements ProcurementRepository {
       {List<PcLine> expect = const [], String? job}) async {
     expected.add(expect);
     jobs.add(job);
+    readNames.add(fileName);
     if (readDelay != null) await readDelay!;
     return ApiSuccess(readResult);
   }
@@ -190,6 +197,9 @@ class FakeProcurementRepository implements ProcurementRepository {
   /// The case's lines each reading was given to match to.
   final expected = <List<PcLine>>[];
   final jobs = <String?>[];
+
+  /// The name of each file read.
+  final readNames = <String>[];
 
   /// Held until completed, to see the reading window while it waits.
   Future<void>? readDelay;
