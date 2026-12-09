@@ -120,6 +120,10 @@ export function parseKnowledgeAnswer(text: string): KAnswer | null {
 const n = (v: unknown) => (typeof v === "number" ? v : v == null || v === "" ? null : Number(v));
 const s = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
 
+/** How many items one knowledge_lookup call is given (about 0.2 s each for
+ * a 品番 not known yet; the database stops a call at 8 s). */
+export const LOOKUP_CHUNK = 10;
+
 /** Each item answered; at most [webLimit] go to the web now, the others are
  * left [pending] for the next call. */
 export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, parallel = 4): Promise<{
@@ -127,11 +131,15 @@ export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, p
   pending: number[];
   web_error: string | null;
 }> {
-  const local = await deps.rpc("knowledge_lookup", {
-    p: items.map((i) => ({ key: i.index, code: i.code, maker: i.maker ?? null, jan: i.jan ?? null })),
-  });
+  // A few at a time: each 品番 not known yet is looked for in the catalogs,
+  // and the database stops a call that runs past 8 seconds.
   const byKey = new Map<number, Record<string, unknown>>();
-  for (const r of (Array.isArray(local) ? local : []) as Record<string, unknown>[]) byKey.set(Number(r.key), r);
+  for (let k = 0; k < items.length; k += LOOKUP_CHUNK) {
+    const local = await deps.rpc("knowledge_lookup", {
+      p: items.slice(k, k + LOOKUP_CHUNK).map((i) => ({ key: i.index, code: i.code, maker: i.maker ?? null, jan: i.jan ?? null })),
+    });
+    for (const r of (Array.isArray(local) ? local : []) as Record<string, unknown>[]) byKey.set(Number(r.key), r);
+  }
   const out = new Map<number, KFact>();
   const web: KItem[] = [];
   for (const i of items) {

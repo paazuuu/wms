@@ -244,7 +244,11 @@ abstract class ProcurementRepository {
   /// A step's document read into lines (Excel rows here, a PDF by the AI).
   /// [expect]: the case's lines, for the AI to match each line read to one
   /// of them (0253) — quicker, and nothing to look up for those.
-  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes, {List<PcLine> expect = const []});
+  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes,
+      {List<PcLine> expect = const [], String? job});
+
+  /// What reading [job] has done so far (0256): its steps, oldest first.
+  Future<ApiResult<List<PcProgressLine>>> progress(String job);
 
   /// Every line of the open cases (or of one order or case): ordered,
   /// delivered, shipped, planned (0253).
@@ -512,7 +516,8 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       'pc_case_reorder', {'p_id': id, 'p_wish_date': wishDate == null ? null : _day(wishDate)}, (d) => (d as num).toInt());
 
   @override
-  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes, {List<PcLine> expect = const []}) async {
+  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes,
+      {List<PcLine> expect = const [], String? job}) async {
     final rows = readSheetRows(fileName, bytes);
     final mime = documentMime(fileName);
     if (rows == null && mime == null) return const ApiFailure(message: 'pc_file_kind');
@@ -522,6 +527,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
             'kind': kind.name,
             'file_name': fileName,
             if (rows != null) 'rows': rows.take(400).toList() else ...{'mime': mime, 'file_base64': base64Encode(bytes)},
+            if (job != null) 'job': job,
             if (expect.isNotEmpty)
               'expect': [
                 for (final x in expect)
@@ -617,6 +623,15 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       return mapDioError(e);
     }
   }
+
+  @override
+  Future<ApiResult<List<PcProgressLine>>> progress(String job) => _rpc(
+      'ai_progress_get',
+      {'p_job': job},
+      (d) => [
+            for (final e in _list(d))
+              (at: DateTime.tryParse('${e['at']}')?.toLocal() ?? DateTime.now(), state: '${e['state'] ?? 'info'}', text: '${e['text'] ?? ''}'),
+          ]);
 
   @override
   Future<ApiResult<List<PcOverviewLine>>> overview({int? orderId, int? caseId, int? warehouseId, String? classCode}) => _rpc(

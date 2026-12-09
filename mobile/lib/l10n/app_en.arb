@@ -827,5 +827,9 @@
   "prepRun": "Look up the rest",
   "prepRunning": "Looking up in the background… {done}/{n}",
   "prepStarted": "Order saved. Looking up its products in the background",
-  "pcReadMatchedAi": "Matched to the products ordered: {n} lines"
+  "pcReadMatchedAi": "Matched to the products ordered: {n} lines",
+  "rdSent": "Sent {name} ({kb} KB)",
+  "rdExpect": "Sent with this case's {n} products to match against",
+  "rdWaiting": "Waiting for the server",
+  "rdLogTitle": "AI work log"
 }

@@ -2787,4 +2787,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String pcReadMatchedAi(int n) {
     return '発注した商品と照合: $n 行';
   }
+
+  @override
+  String rdSent(String name, int kb) {
+    return '$name（$kb KB）を送りました';
+  }
+
+  @override
+  String rdExpect(int n) {
+    return '照合の候補として、この案件の商品 $n 件を一緒に送りました';
+  }
+
+  @override
+  String get rdWaiting => 'サーバーの応答を待っています';
+
+  @override
+  String get rdLogTitle => 'AIの作業ログ';
 }

@@ -592,6 +592,9 @@ PcDeliveryState pcDeliveryState({required int ordered, required int delivered, b
   return PcDeliveryState.complete;
 }
 
+/// A step a reading reported (ai_progress, 0256): running, done, failed, info.
+typedef PcProgressLine = ({DateTime at, String state, String text});
+
 /// What the knowledge knows of an order's line (pc_order_prep, 0253).
 typedef PcPrepLine = ({int lineNo, String? productCode, String? maker, String? name, bool hasJan, bool hasWeight, bool looked});
 

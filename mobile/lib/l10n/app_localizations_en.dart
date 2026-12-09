@@ -2853,4 +2853,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String pcReadMatchedAi(int n) {
     return 'Matched to the products ordered: $n lines';
   }
+
+  @override
+  String rdSent(String name, int kb) {
+    return 'Sent $name ($kb KB)';
+  }
+
+  @override
+  String rdExpect(int n) {
+    return 'Sent with this case\'s $n products to match against';
+  }
+
+  @override
+  String get rdWaiting => 'Waiting for the server';
+
+  @override
+  String get rdLogTitle => 'AI work log';
 }

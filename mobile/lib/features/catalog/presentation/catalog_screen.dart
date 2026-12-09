@@ -531,7 +531,7 @@ Future<void> catReadPdf(BuildContext context, WidgetRef ref, CatalogFile file, L
   );
   final r = await repo.readJans(file, bytes is Uint8List ? bytes : Uint8List.fromList(bytes), reader,
       onProgress: (p) => progress.value = p);
-  if (context.mounted) Navigator.of(context).pop();
+  if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
   progress.dispose();
   if (!context.mounted) return;
   r.when(

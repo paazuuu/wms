@@ -2764,4 +2764,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String pcReadMatchedAi(int n) {
     return '与所订商品匹配：$n 行';
   }
+
+  @override
+  String rdSent(String name, int kb) {
+    return '已发送 $name（$kb KB）';
+  }
+
+  @override
+  String rdExpect(int n) {
+    return '同时发送了本案件的 $n 件商品作为匹配候选';
+  }
+
+  @override
+  String get rdWaiting => '正在等待服务器响应';
+
+  @override
+  String get rdLogTitle => 'AI 工作日志';
 }

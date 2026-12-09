@@ -97,7 +97,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
       todo = pending;
       done.value = (asked.length - todo.length, asked.length);
     }
-    if (!stop && mounted) Navigator.of(context).pop();
+    if (!stop && mounted) Navigator.of(context, rootNavigator: true).pop();
     done.dispose();
     if (!mounted) return;
     pcToast(context, l.knLookupDone(asked.length, jan, weight));

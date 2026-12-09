@@ -14,6 +14,8 @@
 //        tried, base_score, score, problems}. With [expect] (the case's
 //        products: [{no, jan, code, maker, name, qty}], 0253) each line is
 //        matched to one of them (match_no) and given what the case knows.
+//        With [job] (0256) each step is reported as it is done
+//        (ai_progress_add), for the app's work log.
 //   POST /procurement-read {mode: "find_jans", items: [{index, code, maker, name}]}
 //     → {data: {results: [{index, jan, source, url, note, miss, name}], pending}} —
 //        the JAN each 品番 has (0238), to set beside the JAN the file gave;
@@ -155,6 +157,11 @@ Deno.serve(async (req) => {
       return json({ message: "rows or file_base64 is required" }, 400);
     }
     const mime = String(body.mime ?? "application/pdf");
+    // Each step, reported for the app's work log (0256).
+    const job = typeof body.job === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(body.job) ? body.job : null;
+    const say = (state: "running" | "done" | "failed" | "info", text: string) =>
+      job ? callerRpc(req, "ai_progress_add", { p_job: job, p_state: state, p_text: text }) : Promise.resolve(null);
+    await say("done", rows ? `表を受け取りました（${rows.length} 行）` : `書類を受け取りました（${mime.includes("pdf") ? "PDF" : "画像"}）`);
     // The products of the case, to match the lines to (0253).
     const expect: PcExpect[] = (Array.isArray(body.expect) ? body.expect : [])
       .filter((e): e is Record<string, unknown> => !!e && typeof e === "object" && Number.isFinite(Number((e as Record<string, unknown>).no)))
@@ -169,6 +176,8 @@ Deno.serve(async (req) => {
       }));
     // The reading harness: the rules the AI follows, learnt over time.
     const harness = await callerRpc(req, "ai_harness_current", { p_kind: "order_read" }) as { version?: number; body_md?: string } | null;
+    if (harness?.version) await say("info", `読み取りの決まり v${harness.version} を使います`);
+    if (expect.length) await say("info", `照合の候補: この案件で発注した商品 ${expect.length} 件`);
     const readWith = async (md: string | null) => {
       const prompt = pcPrompt(kind, fileName) + expectSection(expect) + harnessSection(md, harness?.version, "当社の読み取りの決まり");
       const raw = rows
@@ -177,8 +186,15 @@ Deno.serve(async (req) => {
       const t = tidyAnswer(raw);
       return { header: t.header, lines: fillFromExpect(t.lines, expect) };
     };
+    await say("running", rows ? "AIが表の明細を1行ずつ読み取っています" : "AIが書類（PDF・画像）から明細を読み取っています");
     let read = await readWith(harness?.body_md ?? null);
+    const matchedOf = (ls: { match_no?: number | null }[]) => ls.filter((l) => l.match_no != null).length;
+    await say("done", `${read.lines.length} 行を読み取りました` +
+      (expect.length ? `（発注した商品と照合 ${matchedOf(read.lines)} 行・発注外 ${read.lines.length - matchedOf(read.lines)} 行）` : ""));
     const baseChecks = readChecks(read.lines, kind, rows ?? undefined);
+    const baseFailing = hFailing(baseChecks);
+    if (!baseFailing.length) await say("done", "チェック: 問題なし（明細・数量・JAN・重なり・読み漏れ）");
+    for (const c of baseFailing) await say(c.severity === "error" ? "failed" : "info", `チェック: ${c.message}`);
     let checks = baseChecks;
     let chosen = "base";
     let tried = 0;
@@ -195,6 +211,7 @@ Deno.serve(async (req) => {
               .map((v) => v ?? "-").join(" / ")}`
           ).join("\n"),
       ].join("\n\n");
+      await say("running", "harness²: 決まりの直しを考えています（手順 INV・実務の知識 DOM）");
       const work = `仕入れの書類（${kind}）を読み取り、明細を1行も漏らさず、正しい列から読むこと。`;
       const dims = ["INV", "DOM"] as const;
       const props = await Promise.all(dims.map((dim) =>
@@ -207,6 +224,8 @@ Deno.serve(async (req) => {
         keep_base: (r as Record<string, unknown>).keep_base === true,
         rationale: typeof (r as Record<string, unknown>).rationale === "string" ? String((r as Record<string, unknown>).rationale).slice(0, 600) : null,
       }));
+      await say("done", `harness²: 直しの案 ${edits.filter((e) => e.md).length} 件（直す必要なし ${edits.filter((e) => e.keep_base).length} 件）`);
+      if (edits.some((e) => e.md)) await say("running", "harness²: 直した決まりで同じファイルを読み直しています");
       const probes = await Promise.all(edits.map((e) => (e.md ? readWith(e.md).catch(() => null) : Promise.resolve(null))));
       const cands: (HCandidate & { read?: typeof read })[] = [
         { label: "base", score: hScore(baseChecks), checks: baseChecks, read },
@@ -229,7 +248,10 @@ Deno.serve(async (req) => {
         },
       });
       runId = typeof id === "number" ? id : null;
+      await say("done", `harness²: ${chosen === "base" ? "今の決まりのままが一番" : `${chosen === "inv" ? "手順（INV）" : "実務の知識（DOM）"}の直しを採用`}` +
+        `（問題点 ${hScore(baseChecks)} → ${hScore(checks)}）`);
     }
+    await say("done", "読み取りが終わりました");
     const { header, lines } = read;
     return json({
       data: {

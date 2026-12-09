@@ -1905,5 +1905,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "rdSent": "{name}（{kb} KB）を送りました",
+  "@rdSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "rdExpect": "照合の候補として、この案件の商品 {n} 件を一緒に送りました",
+  "@rdExpect": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rdWaiting": "サーバーの応答を待っています",
+  "rdLogTitle": "AIの作業ログ"
 }

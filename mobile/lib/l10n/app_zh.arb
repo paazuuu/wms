@@ -827,5 +827,9 @@
   "prepRun": "查询剩余",
   "prepRunning": "后台查询中… {done}/{n}",
   "prepStarted": "订单已保存，已在后台开始预查商品",
-  "pcReadMatchedAi": "与所订商品匹配：{n} 行"
+  "pcReadMatchedAi": "与所订商品匹配：{n} 行",
+  "rdSent": "已发送 {name}（{kb} KB）",
+  "rdExpect": "同时发送了本案件的 {n} 件商品作为匹配候选",
+  "rdWaiting": "正在等待服务器响应",
+  "rdLogTitle": "AI 工作日志"
 }

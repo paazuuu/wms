@@ -148,13 +148,24 @@ class FakeProcurementRepository implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes, {List<PcLine> expect = const []}) async {
+  Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes,
+      {List<PcLine> expect = const [], String? job}) async {
     expected.add(expect);
+    jobs.add(job);
+    if (readDelay != null) await readDelay!;
     return ApiSuccess(readResult);
   }
 
   /// The case's lines each reading was given to match to.
   final expected = <List<PcLine>>[];
+  final jobs = <String?>[];
+
+  /// Held until completed, to see the reading window while it waits.
+  Future<void>? readDelay;
+  List<PcProgressLine> progressLines = const [];
+
+  @override
+  Future<ApiResult<List<PcProgressLine>>> progress(String job) async => ApiSuccess(progressLines);
 
   List<PcOverviewLine> overviewLines = const [];
   final overviewAsked = <int?>[];

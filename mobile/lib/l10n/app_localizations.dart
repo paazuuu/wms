@@ -5050,6 +5050,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'発注した商品と照合: {n} 行'**
   String pcReadMatchedAi(int n);
+
+  /// No description provided for @rdSent.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}（{kb} KB）を送りました'**
+  String rdSent(String name, int kb);
+
+  /// No description provided for @rdExpect.
+  ///
+  /// In ja, this message translates to:
+  /// **'照合の候補として、この案件の商品 {n} 件を一緒に送りました'**
+  String rdExpect(int n);
+
+  /// No description provided for @rdWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバーの応答を待っています'**
+  String get rdWaiting;
+
+  /// No description provided for @rdLogTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの作業ログ'**
+  String get rdLogTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -338,7 +338,7 @@ Future<int> pcFindJansWithProgress(BuildContext context, ProcurementRepository r
     ),
   );
   final n = await pcApplyFoundJans(repo, rows, l, progress: (a, b) => done.value = (a, b), cancelled: () => stop);
-  if (!stop && context.mounted) Navigator.of(context).pop();
+  if (!stop && context.mounted) Navigator.of(context, rootNavigator: true).pop();
   done.dispose();
   return n;
 }
