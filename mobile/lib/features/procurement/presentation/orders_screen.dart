@@ -10,6 +10,7 @@ import '../../home/application/shell_state.dart';
 import '../../home/domain/nav.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
+import 'flow_guide.dart';
 import 'pc_ui.dart';
 
 /// The 注文: each with its suppliers and how far it has come (発注 → … →
@@ -59,6 +60,15 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           deliveredTo: clearDates ? null : (to ?? _f.deliveredTo),
         );
       });
+
+  /// Where in the flow this list stands (for the guide).
+  int? get _step => switch (widget.waiting) {
+        'answer' => 2,
+        'confirm' => 3,
+        'pay' => 4,
+        'delivery' => 5,
+        _ => null,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -146,14 +156,22 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcOrdersProvider(_f))),
             data: (orders) => orders.isEmpty
-                ? EmptyStateView(icon: Icons.request_quote_outlined, title: l.pcNoCases)
+                ? ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 96), children: [
+                    PcFlowGuide(current: _step),
+                    const SizedBox(height: 24),
+                    Text(l.pcNoCases, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+                  ])
                 : RefreshIndicator(
                     onRefresh: () async => ref.invalidate(pcOrdersProvider(_f)),
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(8, 0, 8, 96),
-                      itemCount: orders.length + 1,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (_, i) => i == 0 ? _ListHead(orders, filter: _f) : _OrderTile(orders[i - 1]),
+                      itemCount: orders.length + 2,
+                      separatorBuilder: (_, i) => i == 0 ? const SizedBox(height: 8) : const Divider(height: 1),
+                      itemBuilder: (_, i) => i == 0
+                          ? Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: PcFlowGuide(expanded: false, current: _step))
+                          : i == 1
+                              ? _ListHead(orders, filter: _f)
+                              : _OrderTile(orders[i - 2]),
                     ),
                   ),
           ),

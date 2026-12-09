@@ -1540,14 +1540,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Press \"Save plan\" first to keep the papers with the shipment';
 
   @override
-  String get codeSearchTitle => 'Find by model number';
+  String get codeSearchTitle => 'Find by product code';
 
   @override
   String get codeSearchHelp =>
       'Searches the product library, earlier orders, makers\' catalogs and earlier web lookups. Picking one fills in the JAN, maker and name (yellow: filled in).';
 
   @override
-  String get codeSearchHint => 'Part of a model no. (e.g. AW-165)';
+  String get codeSearchHint => 'Part of a product code (e.g. AW-165)';
 
   @override
   String get codeSearchMaker => 'Maker (optional)';
@@ -2357,4 +2357,159 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get docsNoneHelp =>
       'Documents made on an order (wish list, comparison) or a shipment (packing list, invoice) appear here, ready to edit in ONLYOFFICE.';
+
+  @override
+  String get flowGuideTitle => 'From order to invoice';
+
+  @override
+  String get flowGuideSub => 'Which work is done where (tap to go there)';
+
+  @override
+  String get flowG1 =>
+      'Read the order file (the AI reads product codes, quantities, JANs, the supplier and the date) or make one by finding products by code. Saving makes one case per supplier.';
+
+  @override
+  String get flowG2 =>
+      'From \"Next\" on the order, make and send the order sheet to the supplier, then read the reply file that comes back.';
+
+  @override
+  String get flowG3 =>
+      'Check the quantities replied (ask another supplier for what is short) and record the confirmed order.';
+
+  @override
+  String get flowG4 => 'Read the supplier\'s invoice and record the payment.';
+
+  @override
+  String get flowG5 => 'Record what arrived (inspection).';
+
+  @override
+  String get flowG6 =>
+      'Put what arrived on pallets. The packing AI proposes a packing list from past ways.';
+
+  @override
+  String get flowG7 =>
+      'Make the shipment, print the packing list (Excel, PDF) and record it shipped.';
+
+  @override
+  String get flowG8 =>
+      'The invoice AI proposes the invoice from the shipment. Documents can be edited in ONLYOFFICE.';
+
+  @override
+  String get onStartTitle => 'How to start an order';
+
+  @override
+  String get onStartFileTitle => 'I have an order file';
+
+  @override
+  String get onStartFileBody =>
+      'Read an Excel, CSV or PDF: the AI reads the product codes, quantities, JANs and date, and picks the supplier from the file\'s name or what is written inside.';
+
+  @override
+  String get onStartFileBtn => 'Choose a file to read';
+
+  @override
+  String get onStartMakeTitle => 'No file yet — make one here';
+
+  @override
+  String get onStartMakeBody =>
+      'Find products by code, fill in what is missing (JAN, maker, name) and make the order file to send to the supplier.';
+
+  @override
+  String get onStartMakeBtn => 'Find by product code';
+
+  @override
+  String get onStartRowBtn => 'Add a row by hand';
+
+  @override
+  String get onNextRows => 'Next: add products (read a file or find by code)';
+
+  @override
+  String onNextUnknown(String name) {
+    return 'Next: register the supplier \"$name\" or link it to one you have';
+  }
+
+  @override
+  String get onNextSupplier => 'Next: choose the supplier (\"Add supplier\")';
+
+  @override
+  String get onNextWarehouse => 'Next: choose the warehouse to deliver to';
+
+  @override
+  String onNextMissing(int n) {
+    return 'Next: $n rows have no JAN. \"Fill in what is missing\" looks for them (you can also save as is)';
+  }
+
+  @override
+  String get onNextReady =>
+      'Ready. Saving makes one case per supplier; next, on the order, make and send the order sheet to the supplier.';
+
+  @override
+  String get supHelp =>
+      'The AI picks it from the file\'s name or the supplier written inside. Tap to change it, × to remove it.';
+
+  @override
+  String supFromFileName(String name) {
+    return 'Picked from \"$name\" in the file\'s name';
+  }
+
+  @override
+  String supFromContent(String name) {
+    return 'Picked from \"$name\" inside the file';
+  }
+
+  @override
+  String get supManual => 'Chosen by hand';
+
+  @override
+  String get supNewOne => 'Registered here';
+
+  @override
+  String get supChange => 'Change the supplier';
+
+  @override
+  String get supNew => 'Register a new supplier…';
+
+  @override
+  String supUnknownName(String name) {
+    return 'The file\'s name says \"$name\", which is not a supplier yet.';
+  }
+
+  @override
+  String supUnknownContent(String name) {
+    return 'The file says the supplier is \"$name\", which is not registered yet.';
+  }
+
+  @override
+  String supRegister(String name) {
+    return 'Register \"$name\" and use it';
+  }
+
+  @override
+  String get supLink => 'Link to a supplier you have';
+
+  @override
+  String supLinked(String found, String supplier) {
+    return 'Learnt \"$found\" as a name for $supplier';
+  }
+
+  @override
+  String supRegistered(String name) {
+    return 'Supplier \"$name\" registered';
+  }
+
+  @override
+  String get supRegisterTitle => 'Register a supplier';
+
+  @override
+  String get supRegisterName => 'Supplier name (official)';
+
+  @override
+  String get supRegisterNameHelp => 'e.g. Shintoko Tsusho Co., Ltd.';
+
+  @override
+  String get supRegisterAlias => 'Name used in files (short)';
+
+  @override
+  String get supRegisterAliasHelp =>
+      'e.g. Shintoko (files with this name pick it from now on)';
 }

@@ -7,6 +7,7 @@ import '../../../core/ui/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
+import '../../procurement/presentation/flow_guide.dart';
 import '../../procurement/presentation/pc_ui.dart';
 
 /// Where things stand: the cases at each step, what waits to be shipped,
@@ -40,6 +41,8 @@ class DashboardScreen extends ConsumerWidget {
             error: (e, _) => Text('$e'),
             data: (d) => _Tiles(d),
           ),
+          const SizedBox(height: 16),
+          const PcFlowGuide(expanded: false),
           const SizedBox(height: 16),
           PcSection(
             title: l.pcAlertsTitle(35),

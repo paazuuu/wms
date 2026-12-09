@@ -1502,14 +1502,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shipSaveFirst => '書類を出庫の履歴に残すには、先に「予定を保存」を押してください';
 
   @override
-  String get codeSearchTitle => '型番で探して追加';
+  String get codeSearchTitle => '品番で探して追加';
 
   @override
   String get codeSearchHelp =>
       '商品ライブラリ・過去の注文・メーカーのカタログ・Webで調べた結果から探します。選ぶと JAN・メーカー・品名が入ります（黄色は補充した項目）。';
 
   @override
-  String get codeSearchHint => '型番の一部（例: AW-165）';
+  String get codeSearchHint => '品番の一部（例: AW-165）';
 
   @override
   String get codeSearchMaker => 'メーカー（任意）';
@@ -2301,4 +2301,152 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get docsNoneHelp =>
       '注文の画面（発注希望・比較表）や出庫の画面（パッキングリスト・インボイス）で作った書類がここに並び、ONLYOFFICEで編集できます。';
+
+  @override
+  String get flowGuideTitle => '発注からインボイスまでの流れ';
+
+  @override
+  String get flowGuideSub => 'どの作業をどの画面でするか（押すとその画面へ）';
+
+  @override
+  String get flowG1 =>
+      '発注ファイルを読み込む（AIが品番・数量・JAN・仕入先・発注日を読み取ります）か、品番で探して発注ファイルを作ります。保存すると仕入先ごとの案件ができます。';
+
+  @override
+  String get flowG2 => '注文の画面の「次にやること」から仕入先に送る発注書を作って送り、返ってきた回信ファイルを読み込みます。';
+
+  @override
+  String get flowG3 => '回信の数量を確かめ（足りない分は他の仕入先へ）、正式発注を記録します。';
+
+  @override
+  String get flowG4 => '仕入先の請求書を読み込み、支払（振込）を記録します。';
+
+  @override
+  String get flowG5 => '届いた数を記録します（検品）。';
+
+  @override
+  String get flowG6 => '届いた商品をパレットにまとめます。パッキングAIが過去のやり方からパッキングリストを提案します。';
+
+  @override
+  String get flowG7 => '出庫を作り、パッキングリスト（Excel・PDF）を出し、出荷を記録します。';
+
+  @override
+  String get flowG8 => 'インボイスAIが出庫からインボイスを提案します。書類はONLYOFFICEでそのまま編集できます。';
+
+  @override
+  String get onStartTitle => '発注の始め方';
+
+  @override
+  String get onStartFileTitle => '発注ファイルがある';
+
+  @override
+  String get onStartFileBody =>
+      'Excel・CSV・PDF を読み込むと、AIが品番・数量・JAN・発注日を読み取り、ファイル名やファイルの中の名前から仕入先も選びます。';
+
+  @override
+  String get onStartFileBtn => 'ファイルを選んで読み込む';
+
+  @override
+  String get onStartMakeTitle => 'ファイルがない・これから作る';
+
+  @override
+  String get onStartMakeBody =>
+      '品番で探して商品を追加し、足りない項目（JAN・メーカー・品名）を補充して、仕入先に送る発注ファイルを作ります。';
+
+  @override
+  String get onStartMakeBtn => '品番で探す';
+
+  @override
+  String get onStartRowBtn => '行を手で追加';
+
+  @override
+  String get onNextRows => '次は：商品を追加してください（ファイルを読み込むか、品番で探す）';
+
+  @override
+  String onNextUnknown(String name) {
+    return '次は：仕入先「$name」を登録するか、登録済みの仕入先に結びつけてください';
+  }
+
+  @override
+  String get onNextSupplier => '次は：仕入先を選んでください（「仕入先を追加」）';
+
+  @override
+  String get onNextWarehouse => '次は：納品先の倉庫を選んでください';
+
+  @override
+  String onNextMissing(int n) {
+    return '次は：JANが空の行が$n行あります。「足りない項目を補充」で探せます（空のままでも保存できます）';
+  }
+
+  @override
+  String get onNextReady =>
+      '準備ができました。「発注を保存」すると仕入先ごとの案件ができ、次は注文の画面で仕入先に送る発注書を作って送ります。';
+
+  @override
+  String get supHelp => 'ファイル名やファイルの中の仕入先名からAIが選びます。違うときはタップで変更、×で外せます。';
+
+  @override
+  String supFromFileName(String name) {
+    return 'ファイル名の「$name」から選びました';
+  }
+
+  @override
+  String supFromContent(String name) {
+    return 'ファイルの中の「$name」から選びました';
+  }
+
+  @override
+  String get supManual => '手で選びました';
+
+  @override
+  String get supNewOne => 'ここで登録しました';
+
+  @override
+  String get supChange => '仕入先を変える';
+
+  @override
+  String get supNew => '新しい仕入先を登録…';
+
+  @override
+  String supUnknownName(String name) {
+    return 'ファイル名に「$name」とありますが、仕入先にまだ登録されていません。';
+  }
+
+  @override
+  String supUnknownContent(String name) {
+    return 'ファイルの中に仕入先「$name」とありますが、まだ登録されていません。';
+  }
+
+  @override
+  String supRegister(String name) {
+    return '「$name」を登録して使う';
+  }
+
+  @override
+  String get supLink => '登録済みの仕入先に結びつける';
+
+  @override
+  String supLinked(String found, String supplier) {
+    return '「$found」を $supplier の呼び方として覚えました';
+  }
+
+  @override
+  String supRegistered(String name) {
+    return '仕入先「$name」を登録しました';
+  }
+
+  @override
+  String get supRegisterTitle => '仕入先を登録';
+
+  @override
+  String get supRegisterName => '仕入先名（正式名）';
+
+  @override
+  String get supRegisterNameHelp => '例: 新東光通商株式会社';
+
+  @override
+  String get supRegisterAlias => 'ファイルでの呼び方（略称）';
+
+  @override
+  String get supRegisterAliasHelp => '例: 新東光（次からこの名前のファイルで自動で選ばれます）';
 }

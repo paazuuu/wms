@@ -87,7 +87,7 @@ class PcDraft {
 /// lines, or for the line numbers given).
 class PcOrderDraft {
   const PcOrderDraft({required this.lines, required this.suppliers, this.warehouseId, this.classCode, this.wishDate,
-      this.title, this.note, this.fileName, this.at});
+      this.title, this.note, this.fileName, this.at, this.supplierDetect});
 
   final List<PcLine> lines;
   final List<(int?, String, List<int>?)> suppliers;
@@ -99,8 +99,13 @@ class PcOrderDraft {
   final String? fileName;
   final DateTime? at;
 
+  /// How the suppliers were decided (found in the file, chosen or changed by
+  /// a person), kept with the order (0251).
+  final Map<String, dynamic>? supplierDetect;
+
   Map<String, dynamic> toJson() => {
         'warehouse_id': warehouseId,
+        if (supplierDetect != null) 'supplier_detect': supplierDetect,
         'class_code': classCode,
         'wish_date': wishDate == null ? null : _day(wishDate!),
         'title': title,
@@ -111,6 +116,48 @@ class PcOrderDraft {
         'suppliers': [
           for (final (id, name, nos) in suppliers) {'supplier_id': id, 'supplier_name': name, if (nos != null) 'line_nos': nos},
         ],
+      };
+}
+
+/// A name a file may give for its supplier, and where it was seen:
+/// file_name (its name) or file_content (read inside it).
+typedef PcFoundName = ({String name, String source});
+
+/// A supplier of the master a found name matches: how well (100 its name,
+/// 95 a short name learnt, 80 one inside the other), by what, from where.
+typedef PcSupplierMatch = ({int id, String name, int score, String via, String source, String found});
+
+/// The suppliers a file may be from (0251): the names found, those matched,
+/// the best, and those not known yet.
+class PcSupplierGuess {
+  const PcSupplierGuess({this.names = const [], this.matches = const [], this.best, this.unknown = const []});
+
+  final List<PcFoundName> names;
+  final List<PcSupplierMatch> matches;
+  final PcSupplierMatch? best;
+  final List<PcFoundName> unknown;
+
+  static PcFoundName _name(Map j) => (name: '${j['name'] ?? ''}', source: '${j['source'] ?? 'file_name'}');
+  static PcSupplierMatch _match(Map j) => (
+        id: (j['id'] as num).toInt(),
+        name: '${j['name'] ?? ''}',
+        score: (j['score'] as num?)?.toInt() ?? 0,
+        via: '${j['via'] ?? ''}',
+        source: '${j['source'] ?? ''}',
+        found: '${j['found'] ?? ''}',
+      );
+
+  factory PcSupplierGuess.fromJson(Map<String, dynamic> j) => PcSupplierGuess(
+        names: [for (final e in (j['names'] is List ? j['names'] as List : const [])) if (e is Map) _name(e)],
+        matches: [for (final e in (j['matches'] is List ? j['matches'] as List : const [])) if (e is Map && e['id'] != null) _match(e)],
+        best: j['best'] is Map && (j['best'] as Map)['id'] != null ? _match(j['best'] as Map) : null,
+        unknown: [for (final e in (j['unknown'] is List ? j['unknown'] as List : const [])) if (e is Map) _name(e)],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'names': [for (final n in names) {'name': n.name, 'source': n.source}],
+        'matches': [for (final m in matches) {'id': m.id, 'name': m.name, 'score': m.score, 'via': m.via, 'source': m.source}],
+        'unknown': [for (final n in unknown) {'name': n.name, 'source': n.source}],
       };
 }
 
@@ -151,6 +198,18 @@ abstract class ProcurementRepository {
   /// Whether the ONLYOFFICE editor is set up, where it is, and whether it
   /// answers.
   Future<ApiResult<PcOfficeStatus>> officeStatus();
+
+  /// The suppliers a file may be from: by its name and the supplier read
+  /// inside it (0251).
+  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText);
+
+  /// A supplier registered by the name found (or the one there by it), [alias]
+  /// kept as a short name it goes by. Its id.
+  Future<ApiResult<int>> supplierAdd(String name, {String? alias});
+
+  /// A short name learnt for a supplier (a person chose it for a file whose
+  /// name said so).
+  Future<ApiResult<bool>> supplierLearn(int supplierId, String alias);
 
   /// The documents: of one kind or all, narrowed by a word, only the newest
   /// version of each or every one.
@@ -285,6 +344,21 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       return mapDioError(e);
     }
   }
+
+  @override
+  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText) => _rpc('pc_supplier_guess', {
+        'p': {'file_name': fileName, 'supplier_text': supplierText},
+      }, (d) => PcSupplierGuess.fromJson((d as Map).cast()));
+
+  @override
+  Future<ApiResult<int>> supplierAdd(String name, {String? alias}) => _rpc('pc_supplier_add', {
+        'p': {'name': name, 'alias': alias},
+      }, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> supplierLearn(int supplierId, String alias) => _rpc('pc_supplier_learn', {
+        'p': {'supplier_id': supplierId, 'alias': alias},
+      }, (d) => d == true);
 
   @override
   Future<ApiResult<PcOfficeStatus>> officeStatus() async {

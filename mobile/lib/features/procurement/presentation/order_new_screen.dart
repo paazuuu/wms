@@ -11,6 +11,7 @@ import '../../masters/data/masters_repository.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'code_search_panel.dart';
+import 'flow_guide.dart';
 import 'lines_editor.dart';
 import 'order_fill.dart';
 import 'pc_file_read.dart';
@@ -33,6 +34,20 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   final _title = TextEditingController();
   final _note = TextEditingController();
   final List<Named> _suppliers = [];
+
+  /// How each supplier came to be chosen: file_name, file_content (found by
+  /// the AI), manual, new (registered here); and the name it was found by.
+  final Map<int, String> _how = {};
+  final Map<int, String> _foundAs = {};
+
+  /// What was found in the file for its supplier (0251), and the names found
+  /// that are not suppliers yet, until registered or linked.
+  PcSupplierGuess? _guess;
+  final List<PcFoundName> _unknown = [];
+
+  /// Whether a person changed what was found.
+  bool _changed = false;
+  final _searchKey = GlobalKey();
   late int? _warehouseId = ref.read(selectedWarehouseProvider);
   DateTime? _wish;
   DateTime _at = DateTime.now();
@@ -65,14 +80,11 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
       _wish = got.read.wishDate ?? wishDateFromFileName(got.name) ?? _wish;
       if (_cls.text.trim().isEmpty && got.read.classCode != null) _cls.text = got.read.classCode!;
       if (_title.text.trim().isEmpty) _title.text = got.read.title ?? got.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
-      final name = got.read.supplier?.replaceAll(' ', '');
-      if (_suppliers.isEmpty && name != null && name.isNotEmpty) {
-        final hit = suppliers.where((s) => s.name.replaceAll(' ', '').contains(name) || name.contains(s.name.replaceAll(' ', ''))).firstOrNull;
-        if (hit != null) _suppliers.add(hit);
-      }
     });
     final l = AppLocalizations.of(context);
     final repo = ref.read(procurementRepositoryProvider);
+    await _guessSupplier(repo, got.name, got.read.supplier, suppliers);
+    if (!mounted) return;
     final warned = await pcFindJansWithProgress(context, repo, _rows);
     if (!mounted) return;
     // What the file leaves out (a JAN, the maker, the name) filled in.
@@ -89,6 +101,78 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         ].join(' '));
   }
 
+  /// The supplier the file is from, by its name and what the AI read inside
+  /// it: the best match chosen (when none is chosen yet), the names not
+  /// known kept to register or link.
+  Future<void> _guessSupplier(ProcurementRepository repo, String fileName, String? read, List<Named> suppliers) async {
+    final r = await repo.supplierGuess(fileName, read);
+    if (!mounted) return;
+    if (r case ApiSuccess(:final data)) {
+      setState(() {
+        _guess = data;
+        _unknown
+          ..clear()
+          ..addAll(data.unknown);
+        final b = data.best;
+        if (b != null && _suppliers.isEmpty) {
+          final s = suppliers.where((x) => x.id == b.id).firstOrNull ?? Named(b.id, b.name);
+          _suppliers.add(s);
+          _how[s.id] = b.source;
+          _foundAs[s.id] = b.found;
+        }
+        // A name both found and matched is not asked about again.
+        _unknown.removeWhere((u) => data.matches.any((m) => m.found == u.name));
+      });
+    }
+  }
+
+  void _pick(Named s, {Named? instead, String how = 'manual'}) {
+    setState(() {
+      if (instead != null) {
+        final i = _suppliers.indexOf(instead);
+        if (i >= 0) _suppliers[i] = s;
+        if (_how[instead.id] != 'manual') _changed = true;
+        _how.remove(instead.id);
+      } else if (!_suppliers.contains(s)) {
+        _suppliers.add(s);
+      }
+      _how[s.id] = how;
+    });
+  }
+
+  void _unpick(Named s) => setState(() {
+        if (_how[s.id] == 'file_name' || _how[s.id] == 'file_content') _changed = true;
+        _suppliers.remove(s);
+        _how.remove(s.id);
+      });
+
+  /// A name found in the file, registered as a new supplier (its full name
+  /// as a person writes it; the name found kept as its short name).
+  Future<void> _register(String found, {String? full}) async {
+    final l = AppLocalizations.of(context);
+    final got = await showDialog<(String, String?)>(context: context, builder: (_) => _RegisterDialog(name: full ?? found, alias: found));
+    if (got == null || !mounted) return;
+    final repo = ref.read(procurementRepositoryProvider);
+    final id = await pcRun(context, repo.supplierAdd(got.$1, alias: got.$2));
+    if (id == null || !mounted) return;
+    ref.invalidate(suppliersProvider);
+    _pick(Named(id, got.$1), how: 'new');
+    setState(() => _unknown.removeWhere((u) => u.name == found || u.name == full));
+    pcToast(context, l.supRegistered(got.$1));
+  }
+
+  /// A name found in the file linked to a supplier there is: chosen, and the
+  /// name learnt as its short name (so the next file finds it).
+  Future<void> _link(String found, Named s) async {
+    final l = AppLocalizations.of(context);
+    _pick(s);
+    setState(() => _unknown.removeWhere((u) => u.name == found));
+    final r = await ref.read(procurementRepositoryProvider).supplierLearn(s.id, found);
+    if (!mounted) return;
+    ref.invalidate(suppliersProvider);
+    if (r case ApiSuccess(data: true)) pcToast(context, l.supLinked(found, s.name));
+  }
+
   /// 足りない項目を補充: the rows with a 型番 looked up again (the web for
   /// those not known here), then their empty JAN, maker and name filled.
   Future<void> _fill() async {
@@ -103,7 +187,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           name: r.name.text.trim().isEmpty ? null : r.name.text.trim(),
           janCode: r.jan.text.trim().isEmpty ? null : r.jan.text.trim());
     }
-    final needs = [for (final r in _rows) if (r.found == null && r.read != null) r];
+    final needs = [
+      for (final r in _rows)
+        if (r.found == null && r.read != null) r
+    ];
     if (needs.isNotEmpty) await pcFindJansWithProgress(context, repo, _rows);
     if (!mounted) return;
     final n = await pcFillMissing(repo, _rows, l);
@@ -118,8 +205,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   Future<void> _addHit(PcCodeHit h) async {
     final l = AppLocalizations.of(context);
     final repo = ref.read(procurementRepositoryProvider);
-    final row = PcEditRow(PcLine(productCode: h.code))
-      ..read = PcLine(productCode: h.code, maker: h.maker, name: h.name, janCode: h.jan);
+    final row = PcEditRow(PcLine(productCode: h.code))..read = PcLine(productCode: h.code, maker: h.maker, name: h.name, janCode: h.jan);
     pcFillRow(row, jan: h.jan, maker: h.maker, name: h.name, from: pcHitSource(l, h));
     setState(() => _rows.add(row));
     if (row.name.text.trim().isNotEmpty && row.maker.text.trim().isNotEmpty) return;
@@ -156,7 +242,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    final lines = [for (final r in _rows) if (!r.isBlank) r.toLine(PcStepKind.inquiry)];
+    final lines = [
+      for (final r in _rows)
+        if (!r.isBlank) r.toLine(PcStepKind.inquiry)
+    ];
     if (lines.isEmpty) return pcToast(context, l.pcErrNoLines);
     if (_suppliers.isEmpty) return pcToast(context, l.pcNeedSupplier);
     setState(() => _saving = true);
@@ -173,6 +262,14 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           note: _note.text.trim().isEmpty ? null : _note.text.trim(),
           fileName: _file?.name,
           at: _at,
+          supplierDetect: {
+            'file_name': _file?.name,
+            ...?_guess?.toJson(),
+            'picked': [
+              for (final s in _suppliers) {'id': s.id, 'name': s.name, 'how': _how[s.id] ?? 'manual', 'found': _foundAs[s.id]}
+            ],
+            'changed': _changed,
+          },
         )));
     if (id != null && _file != null) {
       // The wish list kept with the order (its 発注書, version 1).
@@ -184,6 +281,18 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     ref.invalidate(pcOrdersProvider);
     ref.invalidate(pcDashboardProvider);
     context.go(AppRoutes.order(id));
+  }
+
+  bool get _ready => _rows.any((r) => !r.isBlank) && _suppliers.isNotEmpty && _warehouseId != null;
+
+  /// What to do next, said in one line.
+  String _nextText(AppLocalizations l) {
+    final noJan = _rows.where((r) => !r.isBlank && r.jan.text.trim().isEmpty).length;
+    if (_rows.every((r) => r.isBlank)) return l.onNextRows;
+    if (_suppliers.isEmpty) return _unknown.isNotEmpty ? l.onNextUnknown(_unknown.first.name) : l.onNextSupplier;
+    if (_warehouseId == null) return l.onNextWarehouse;
+    if (noJan > 0) return l.onNextMissing(noJan);
+    return l.onNextReady;
   }
 
   @override
@@ -211,6 +320,8 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         ],
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        const PcFlowGuide(expanded: false, current: 1),
+        const SizedBox(height: 12),
         PcStepChips(key: const ValueKey('order-new-steps'), steps: [
           (l.orderStepFile, _file != null || _rows.isNotEmpty),
           (l.orderStepCheck, _rows.isNotEmpty),
@@ -218,32 +329,84 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           (l.orderStepSave, false),
         ]),
         const SizedBox(height: 12),
+        if (_file == null && _rows.isEmpty)
+          _StartCard(
+            onRead: _read,
+            onSearch: () {
+              final c = _searchKey.currentContext;
+              if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
+            },
+            onRow: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
+          )
+        else
+          _NextHint(text: _nextText(l), ready: _ready, onSave: _saving ? null : _save),
+        const SizedBox(height: 12),
         PcSection(
           title: l.pcCaseHeader,
           child: Wrap(spacing: 12, runSpacing: 12, children: [
             SizedBox(
               width: 560,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                    labelText: l.pcSuppliersAsked, helperText: l.pcSuppliersAskedHelp, border: const OutlineInputBorder()),
-                child: Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  for (final s in _suppliers)
-                    InputChip(
-                      label: Text(s.name),
-                      onDeleted: () => setState(() => _suppliers.remove(s)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                InputDecorator(
+                  decoration: InputDecoration(
+                      labelText: l.pcSuppliersAsked, helperText: l.supHelp, helperMaxLines: 2, border: const OutlineInputBorder()),
+                  child: Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    for (final s in _suppliers)
+                      PopupMenuButton<Named>(
+                        key: ValueKey('order-supplier-${s.id}'),
+                        tooltip: l.supChange,
+                        itemBuilder: (_) => [
+                          for (final x in suppliers)
+                            if (!_suppliers.contains(x)) PopupMenuItem(value: x, child: Text(x.name)),
+                        ],
+                        onSelected: (x) => _pick(x, instead: s),
+                        child: InputChip(
+                          avatar: Icon(
+                              _how[s.id] == 'file_name' || _how[s.id] == 'file_content' ? Icons.auto_awesome : Icons.person_outline,
+                              size: 16),
+                          label: Text(s.name),
+                          tooltip: switch (_how[s.id]) {
+                            'file_name' => l.supFromFileName(_foundAs[s.id] ?? ''),
+                            'file_content' => l.supFromContent(_foundAs[s.id] ?? ''),
+                            'new' => l.supNewOne,
+                            _ => l.supManual,
+                          },
+                          onDeleted: () => _unpick(s),
+                        ),
+                      ),
+                    PopupMenuButton<Object>(
+                      key: const ValueKey('order-supplier-add'),
+                      tooltip: l.pcAddSupplier,
+                      itemBuilder: (_) => [
+                        for (final s in suppliers)
+                          if (!_suppliers.contains(s) && !s.name.startsWith('未確認')) PopupMenuItem<Object>(value: s, child: Text(s.name)),
+                        const PopupMenuDivider(),
+                        PopupMenuItem<Object>(value: 'new', child: Text(l.supNew)),
+                      ],
+                      onSelected: (v) => v is Named ? _pick(v) : _register(''),
+                      child: Chip(avatar: const Icon(Icons.add, size: 18), label: Text(l.pcAddSupplier)),
                     ),
-                  PopupMenuButton<Named>(
-                    key: const ValueKey('order-supplier-add'),
-                    tooltip: l.pcAddSupplier,
-                    itemBuilder: (_) => [
-                      for (final s in suppliers)
-                        if (!_suppliers.contains(s)) PopupMenuItem(value: s, child: Text(s.name)),
-                    ],
-                    onSelected: (s) => setState(() => _suppliers.add(s)),
-                    child: Chip(avatar: const Icon(Icons.add, size: 18), label: Text(l.pcAddSupplier)),
-                  ),
-                ]),
-              ),
+                  ]),
+                ),
+                for (final u in _unknown)
+                  // The full name read inside the file goes with the name in
+                  // the file's name: one question, not two.
+                  if (!(u.source == 'file_content' && _unknown.any((x) => x.source == 'file_name')))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _UnknownSupplier(
+                        key: ValueKey('order-supplier-unknown-${u.name}'),
+                        found: u,
+                        full: _unknown.where((x) => x.source == 'file_content').firstOrNull?.name,
+                        suppliers: [
+                          for (final x in suppliers)
+                            if (!x.name.startsWith('未確認')) x
+                        ],
+                        onRegister: (full) => _register(u.name, full: full),
+                        onLink: (s) => _link(u.name, s),
+                      ),
+                    ),
+              ]),
             ),
             SizedBox(
               width: 240,
@@ -301,7 +464,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           ]),
         ),
         const SizedBox(height: 16),
-        PcSection(key: const ValueKey('code-search-section'), title: l.codeSearchTitle, child: PcCodeSearchPanel(onPick: _addHit)),
+        PcSection(
+            key: const ValueKey('code-search-section'),
+            title: l.codeSearchTitle,
+            child: PcCodeSearchPanel(key: _searchKey, onPick: _addHit)),
         const SizedBox(height: 16),
         PcSection(
           title: '${l.pcLines} (${_rows.length}) · ${l.pcColWished} ${fmtQty(total)}',
@@ -344,6 +510,222 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           ]),
         ),
       ]),
+    );
+  }
+}
+
+/// 発注の始め方: with a file (read by the AI) or without one (found by 品番
+/// and made here).
+class _StartCard extends StatelessWidget {
+  const _StartCard({required this.onRead, required this.onSearch, required this.onRow});
+
+  final VoidCallback onRead;
+  final VoidCallback onSearch;
+  final VoidCallback onRow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    Widget way(IconData icon, String title, String body, List<Widget> actions, Key key) => SizedBox(
+          width: 460,
+          child: Card(
+            key: key,
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Icon(icon, color: t.colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(title, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+                ]),
+                const SizedBox(height: 8),
+                Text(body, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 12),
+                Wrap(spacing: 8, runSpacing: 8, children: actions),
+              ]),
+            ),
+          ),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l.onStartTitle, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      Wrap(spacing: 12, runSpacing: 12, children: [
+        way(
+            Icons.upload_file,
+            l.onStartFileTitle,
+            l.onStartFileBody,
+            [
+              FilledButton.icon(
+                  key: const ValueKey('start-read'), onPressed: onRead, icon: const Icon(Icons.upload_file), label: Text(l.onStartFileBtn)),
+            ],
+            const ValueKey('start-file')),
+        way(
+            Icons.manage_search,
+            l.onStartMakeTitle,
+            l.onStartMakeBody,
+            [
+              FilledButton.tonalIcon(
+                  key: const ValueKey('start-search'),
+                  onPressed: onSearch,
+                  icon: const Icon(Icons.manage_search),
+                  label: Text(l.onStartMakeBtn)),
+              TextButton.icon(
+                  key: const ValueKey('start-row'), onPressed: onRow, icon: const Icon(Icons.add), label: Text(l.onStartRowBtn)),
+            ],
+            const ValueKey('start-make')),
+      ]),
+    ]);
+  }
+}
+
+/// 次は…: the one thing to do next, and the save button once all is there.
+class _NextHint extends StatelessWidget {
+  const _NextHint({required this.text, required this.ready, required this.onSave});
+
+  final String text;
+  final bool ready;
+  final VoidCallback? onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final l = AppLocalizations.of(context);
+    return Container(
+      key: const ValueKey('order-next-hint'),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: (ready ? t.colorScheme.primaryContainer : t.colorScheme.secondaryContainer).withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(children: [
+        Icon(ready ? Icons.check_circle_outline : Icons.lightbulb_outline),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text)),
+        if (ready) ...[
+          const SizedBox(width: 12),
+          FilledButton.icon(
+              key: const ValueKey('order-next-save'),
+              onPressed: onSave,
+              icon: const Icon(Icons.send_outlined),
+              label: Text(l.pcSaveInquiry)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// A name the file gave for its supplier that is not a supplier yet: to
+/// register it, or link it to one there is.
+class _UnknownSupplier extends StatelessWidget {
+  const _UnknownSupplier(
+      {super.key, required this.found, required this.full, required this.suppliers, required this.onRegister, required this.onLink});
+
+  final PcFoundName found;
+
+  /// The full name read inside the file, when there is one.
+  final String? full;
+  final List<Named> suppliers;
+  final void Function(String? full) onRegister;
+  final void Function(Named s) onLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: t.colorScheme.tertiaryContainer.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.auto_awesome, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(found.source == 'file_name' ? l.supUnknownName(found.name) : l.supUnknownContent(found.name)),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          FilledButton.tonalIcon(
+            key: const ValueKey('supplier-register'),
+            onPressed: () => onRegister(full != null && full != found.name ? full : null),
+            icon: const Icon(Icons.person_add_alt),
+            label: Text(l.supRegister(full != null && full != found.name ? full! : found.name)),
+          ),
+          if (suppliers.isNotEmpty)
+            PopupMenuButton<Named>(
+              key: const ValueKey('supplier-link'),
+              tooltip: l.supLink,
+              itemBuilder: (_) => [for (final s in suppliers) PopupMenuItem(value: s, child: Text(s.name))],
+              onSelected: onLink,
+              child: Chip(avatar: const Icon(Icons.link, size: 18), label: Text(l.supLink)),
+            ),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// A supplier registered: its name (as written officially) and the short
+/// name it goes by in files.
+class _RegisterDialog extends StatefulWidget {
+  const _RegisterDialog({required this.name, required this.alias});
+
+  final String name;
+  final String alias;
+
+  @override
+  State<_RegisterDialog> createState() => _RegisterDialogState();
+}
+
+class _RegisterDialogState extends State<_RegisterDialog> {
+  late final _name = TextEditingController(text: widget.name);
+  late final _alias = TextEditingController(text: widget.alias == widget.name ? '' : widget.alias);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _alias.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.supRegisterTitle),
+      content: SizedBox(
+        width: 420,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            key: const ValueKey('supplier-register-name'),
+            controller: _name,
+            autofocus: true,
+            decoration:
+                InputDecoration(labelText: l.supRegisterName, helperText: l.supRegisterNameHelp, border: const OutlineInputBorder()),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('supplier-register-alias'),
+            controller: _alias,
+            decoration:
+                InputDecoration(labelText: l.supRegisterAlias, helperText: l.supRegisterAliasHelp, border: const OutlineInputBorder()),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('supplier-register-ok'),
+          onPressed: () {
+            final n = _name.text.trim();
+            if (n.isEmpty) return;
+            Navigator.of(context).pop((n, _alias.text.trim().isEmpty ? null : _alias.text.trim()));
+          },
+          child: Text(l.pcSave),
+        ),
+      ],
     );
   }
 }

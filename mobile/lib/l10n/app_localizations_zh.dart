@@ -1491,14 +1491,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shipSaveFirst => '请先保存为计划，文件才会记录在出库履历中';
 
   @override
-  String get codeSearchTitle => '按型号查找并添加';
+  String get codeSearchTitle => '按货号查找并添加';
 
   @override
   String get codeSearchHelp =>
       '从商品库、以往订单、厂商目录和网络查询结果中查找。选中后自动填入JAN、厂商、品名（黄色为补充项）。';
 
   @override
-  String get codeSearchHint => '型号的一部分（例: AW-165）';
+  String get codeSearchHint => '货号的一部分（例: AW-165）';
 
   @override
   String get codeSearchMaker => '厂商（可选）';
@@ -2283,4 +2283,150 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get docsNoneHelp =>
       '在订单画面（订货希望·比较表）和出库画面（装箱单·发票）生成的文件会显示在这里，可用ONLYOFFICE编辑。';
+
+  @override
+  String get flowGuideTitle => '从订货到发票的流程';
+
+  @override
+  String get flowGuideSub => '各项工作在哪个画面进行（点击前往）';
+
+  @override
+  String get flowG1 =>
+      '读取订货文件（AI读取货号·数量·JAN·供应商·订货日），或按货号查找制作订货文件。保存后按供应商生成案件。';
+
+  @override
+  String get flowG2 => '在订单画面的「下一步」中制作并发送订货单，读取供应商返回的回复文件。';
+
+  @override
+  String get flowG3 => '确认回复的数量（不足部分转向其他供应商），记录正式订货。';
+
+  @override
+  String get flowG4 => '读取供应商的请求书并记录付款。';
+
+  @override
+  String get flowG5 => '记录到货数量（验货）。';
+
+  @override
+  String get flowG6 => '将到货商品装到托盘上。装箱AI会参考过去的做法提出装箱单方案。';
+
+  @override
+  String get flowG7 => '制作出库，输出装箱单（Excel·PDF），记录出货。';
+
+  @override
+  String get flowG8 => '发票AI根据出库提出发票方案。文件可直接用ONLYOFFICE编辑。';
+
+  @override
+  String get onStartTitle => '如何开始订货';
+
+  @override
+  String get onStartFileTitle => '有订货文件';
+
+  @override
+  String get onStartFileBody =>
+      '读取Excel·CSV·PDF后，AI会读取货号·数量·JAN·订货日，并根据文件名或文件中的名称选择供应商。';
+
+  @override
+  String get onStartFileBtn => '选择文件读取';
+
+  @override
+  String get onStartMakeTitle => '没有文件·现在制作';
+
+  @override
+  String get onStartMakeBody => '按货号查找并添加商品，补充缺少的项目（JAN·厂商·品名），制作发给供应商的订货文件。';
+
+  @override
+  String get onStartMakeBtn => '按货号查找';
+
+  @override
+  String get onStartRowBtn => '手动添加行';
+
+  @override
+  String get onNextRows => '下一步：请添加商品（读取文件或按货号查找）';
+
+  @override
+  String onNextUnknown(String name) {
+    return '下一步：请登记供应商「$name」或关联到已登记的供应商';
+  }
+
+  @override
+  String get onNextSupplier => '下一步：请选择供应商（「添加供应商」）';
+
+  @override
+  String get onNextWarehouse => '下一步：请选择收货仓库';
+
+  @override
+  String onNextMissing(int n) {
+    return '下一步：有$n行JAN为空。可通过「补充缺少的项目」查找（为空也可保存）';
+  }
+
+  @override
+  String get onNextReady => '准备完毕。保存后按供应商生成案件，下一步在订单画面制作并发送订货单。';
+
+  @override
+  String get supHelp => 'AI会根据文件名或文件中的供应商名选择。不对时点击更改，按×移除。';
+
+  @override
+  String supFromFileName(String name) {
+    return '根据文件名中的「$name」选择';
+  }
+
+  @override
+  String supFromContent(String name) {
+    return '根据文件中的「$name」选择';
+  }
+
+  @override
+  String get supManual => '手动选择';
+
+  @override
+  String get supNewOne => '在此登记';
+
+  @override
+  String get supChange => '更改供应商';
+
+  @override
+  String get supNew => '登记新供应商…';
+
+  @override
+  String supUnknownName(String name) {
+    return '文件名中有「$name」，但尚未登记为供应商。';
+  }
+
+  @override
+  String supUnknownContent(String name) {
+    return '文件中写有供应商「$name」，但尚未登记。';
+  }
+
+  @override
+  String supRegister(String name) {
+    return '登记「$name」并使用';
+  }
+
+  @override
+  String get supLink => '关联到已登记的供应商';
+
+  @override
+  String supLinked(String found, String supplier) {
+    return '已将「$found」记为$supplier的称呼';
+  }
+
+  @override
+  String supRegistered(String name) {
+    return '已登记供应商「$name」';
+  }
+
+  @override
+  String get supRegisterTitle => '登记供应商';
+
+  @override
+  String get supRegisterName => '供应商名（正式名）';
+
+  @override
+  String get supRegisterNameHelp => '例：新东光通商株式会社';
+
+  @override
+  String get supRegisterAlias => '文件中的称呼（简称）';
+
+  @override
+  String get supRegisterAliasHelp => '例：新东光（之后文件名含此名称时自动选择）';
 }

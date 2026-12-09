@@ -226,6 +226,30 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<PcOfficeStatus>> officeStatus() async => ApiSuccess(officeState);
 
+  /// What supplierGuess answers; what was asked, added, learnt.
+  PcSupplierGuess guess = const PcSupplierGuess();
+  final guessed = <(String?, String?)>[];
+  final addedSuppliers2 = <(String, String?)>[];
+  final learnt = <(int, String)>[];
+
+  @override
+  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText) async {
+    guessed.add((fileName, supplierText));
+    return ApiSuccess(guess);
+  }
+
+  @override
+  Future<ApiResult<int>> supplierAdd(String name, {String? alias}) async {
+    addedSuppliers2.add((name, alias));
+    return const ApiSuccess(44);
+  }
+
+  @override
+  Future<ApiResult<bool>> supplierLearn(int supplierId, String alias) async {
+    learnt.add((supplierId, alias));
+    return const ApiSuccess(true);
+  }
+
   /// Steps skipped (case, kind, note); [afterSkip] gives the case as it is
   /// after (to answer get with).
   final skipped = <(int, PcStepKind, String?)>[];

@@ -2809,7 +2809,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeSearchTitle.
   ///
   /// In ja, this message translates to:
-  /// **'型番で探して追加'**
+  /// **'品番で探して追加'**
   String get codeSearchTitle;
 
   /// No description provided for @codeSearchHelp.
@@ -2821,7 +2821,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeSearchHint.
   ///
   /// In ja, this message translates to:
-  /// **'型番の一部（例: AW-165）'**
+  /// **'品番の一部（例: AW-165）'**
   String get codeSearchHint;
 
   /// No description provided for @codeSearchMaker.
@@ -4227,6 +4227,258 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'注文の画面（発注希望・比較表）や出庫の画面（パッキングリスト・インボイス）で作った書類がここに並び、ONLYOFFICEで編集できます。'**
   String get docsNoneHelp;
+
+  /// No description provided for @flowGuideTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注からインボイスまでの流れ'**
+  String get flowGuideTitle;
+
+  /// No description provided for @flowGuideSub.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの作業をどの画面でするか（押すとその画面へ）'**
+  String get flowGuideSub;
+
+  /// No description provided for @flowG1.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注ファイルを読み込む（AIが品番・数量・JAN・仕入先・発注日を読み取ります）か、品番で探して発注ファイルを作ります。保存すると仕入先ごとの案件ができます。'**
+  String get flowG1;
+
+  /// No description provided for @flowG2.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文の画面の「次にやること」から仕入先に送る発注書を作って送り、返ってきた回信ファイルを読み込みます。'**
+  String get flowG2;
+
+  /// No description provided for @flowG3.
+  ///
+  /// In ja, this message translates to:
+  /// **'回信の数量を確かめ（足りない分は他の仕入先へ）、正式発注を記録します。'**
+  String get flowG3;
+
+  /// No description provided for @flowG4.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の請求書を読み込み、支払（振込）を記録します。'**
+  String get flowG4;
+
+  /// No description provided for @flowG5.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いた数を記録します（検品）。'**
+  String get flowG5;
+
+  /// No description provided for @flowG6.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いた商品をパレットにまとめます。パッキングAIが過去のやり方からパッキングリストを提案します。'**
+  String get flowG6;
+
+  /// No description provided for @flowG7.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫を作り、パッキングリスト（Excel・PDF）を出し、出荷を記録します。'**
+  String get flowG7;
+
+  /// No description provided for @flowG8.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスAIが出庫からインボイスを提案します。書類はONLYOFFICEでそのまま編集できます。'**
+  String get flowG8;
+
+  /// No description provided for @onStartTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注の始め方'**
+  String get onStartTitle;
+
+  /// No description provided for @onStartFileTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注ファイルがある'**
+  String get onStartFileTitle;
+
+  /// No description provided for @onStartFileBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel・CSV・PDF を読み込むと、AIが品番・数量・JAN・発注日を読み取り、ファイル名やファイルの中の名前から仕入先も選びます。'**
+  String get onStartFileBody;
+
+  /// No description provided for @onStartFileBtn.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを選んで読み込む'**
+  String get onStartFileBtn;
+
+  /// No description provided for @onStartMakeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルがない・これから作る'**
+  String get onStartMakeTitle;
+
+  /// No description provided for @onStartMakeBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番で探して商品を追加し、足りない項目（JAN・メーカー・品名）を補充して、仕入先に送る発注ファイルを作ります。'**
+  String get onStartMakeBody;
+
+  /// No description provided for @onStartMakeBtn.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番で探す'**
+  String get onStartMakeBtn;
+
+  /// No description provided for @onStartRowBtn.
+  ///
+  /// In ja, this message translates to:
+  /// **'行を手で追加'**
+  String get onStartRowBtn;
+
+  /// No description provided for @onNextRows.
+  ///
+  /// In ja, this message translates to:
+  /// **'次は：商品を追加してください（ファイルを読み込むか、品番で探す）'**
+  String get onNextRows;
+
+  /// No description provided for @onNextUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'次は：仕入先「{name}」を登録するか、登録済みの仕入先に結びつけてください'**
+  String onNextUnknown(String name);
+
+  /// No description provided for @onNextSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'次は：仕入先を選んでください（「仕入先を追加」）'**
+  String get onNextSupplier;
+
+  /// No description provided for @onNextWarehouse.
+  ///
+  /// In ja, this message translates to:
+  /// **'次は：納品先の倉庫を選んでください'**
+  String get onNextWarehouse;
+
+  /// No description provided for @onNextMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'次は：JANが空の行が{n}行あります。「足りない項目を補充」で探せます（空のままでも保存できます）'**
+  String onNextMissing(int n);
+
+  /// No description provided for @onNextReady.
+  ///
+  /// In ja, this message translates to:
+  /// **'準備ができました。「発注を保存」すると仕入先ごとの案件ができ、次は注文の画面で仕入先に送る発注書を作って送ります。'**
+  String get onNextReady;
+
+  /// No description provided for @supHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名やファイルの中の仕入先名からAIが選びます。違うときはタップで変更、×で外せます。'**
+  String get supHelp;
+
+  /// No description provided for @supFromFileName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名の「{name}」から選びました'**
+  String supFromFileName(String name);
+
+  /// No description provided for @supFromContent.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの中の「{name}」から選びました'**
+  String supFromContent(String name);
+
+  /// No description provided for @supManual.
+  ///
+  /// In ja, this message translates to:
+  /// **'手で選びました'**
+  String get supManual;
+
+  /// No description provided for @supNewOne.
+  ///
+  /// In ja, this message translates to:
+  /// **'ここで登録しました'**
+  String get supNewOne;
+
+  /// No description provided for @supChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先を変える'**
+  String get supChange;
+
+  /// No description provided for @supNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい仕入先を登録…'**
+  String get supNew;
+
+  /// No description provided for @supUnknownName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名に「{name}」とありますが、仕入先にまだ登録されていません。'**
+  String supUnknownName(String name);
+
+  /// No description provided for @supUnknownContent.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの中に仕入先「{name}」とありますが、まだ登録されていません。'**
+  String supUnknownContent(String name);
+
+  /// No description provided for @supRegister.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を登録して使う'**
+  String supRegister(String name);
+
+  /// No description provided for @supLink.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録済みの仕入先に結びつける'**
+  String get supLink;
+
+  /// No description provided for @supLinked.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{found}」を {supplier} の呼び方として覚えました'**
+  String supLinked(String found, String supplier);
+
+  /// No description provided for @supRegistered.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先「{name}」を登録しました'**
+  String supRegistered(String name);
+
+  /// No description provided for @supRegisterTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先を登録'**
+  String get supRegisterTitle;
+
+  /// No description provided for @supRegisterName.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先名（正式名）'**
+  String get supRegisterName;
+
+  /// No description provided for @supRegisterNameHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: 新東光通商株式会社'**
+  String get supRegisterNameHelp;
+
+  /// No description provided for @supRegisterAlias.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルでの呼び方（略称）'**
+  String get supRegisterAlias;
+
+  /// No description provided for @supRegisterAliasHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: 新東光（次からこの名前のファイルで自動で選ばれます）'**
+  String get supRegisterAliasHelp;
 }
 
 class _AppLocalizationsDelegate
