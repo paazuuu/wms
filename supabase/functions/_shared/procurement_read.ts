@@ -23,6 +23,8 @@ export type PcLine = {
   note: string | null;
   /** The ordered product (its line_no in the expected set) it is (0253). */
   match_no?: number | null;
+  /** The row of the sheet it came from (as Excel numbers it, 0257). */
+  row_no?: number | null;
 };
 
 /** A product of the case, as the reading is told to expect it (0253). */
@@ -128,6 +130,136 @@ export function fillFromExpect(lines: PcLine[], expect: PcExpect[]): PcLine[] {
       maker: l.maker ?? e.maker ?? null,
       name: l.name ?? e.name ?? null,
     };
+  });
+}
+
+// ---- A sheet read by its headings, without the AI (0257) ----
+
+const HEAD: Record<string, RegExp> = {
+  code: /^(品番|品番号|型番|型式|品目コード|品目番号|商品コード|製品コード|商品番号|メーカー品番|item\s*(no|code|number)|model|part\s*(no|number)|sku)$/i,
+  jan: /^(jan|janコード|ｊａｎ|jan\s*code|ジャパンコード|ジャンコード|バーコード|ean|ean\s*code|upc|gtin)$/i,
+  maker: /^(メーカー|メーカー名|ブランド|製造元|maker|brand|manufacturer)$/i,
+  name: /^(品名|商品名|製品名|名称|品目名|item\s*name|description|product\s*name|name)$/i,
+  cls: /^(注番|識別|識別コード|区分|class)$/i,
+  price: /^(単価|価格|unit\s*price|price)$/i,
+  note: /^(備考|メモ|注記|note|remarks?)$/i,
+};
+const QTY_HEAD: Record<PcKind, RegExp> = {
+  inquiry: /^(発注数量|発注数|発注希望数|希望数|希望数量|数量|注文数|注文数量|個数|qty|quantity|order\s*qty)$/i,
+  answer: /^(回答数|在庫数|出荷可能数|提供可能数|可能数|数量|qty|quantity)$/i,
+  reply: /^(返答数|発注数量|発注数|数量|注文数|qty|quantity)$/i,
+  confirm: /^(確定数|確定数量|発注数量|発注数|注文数|注文数量|数量|qty|quantity)$/i,
+  invoice: /^(数量|請求数|納品数|出荷数|qty|quantity)$/i,
+  delivery: /^(納品数|納品数量|出荷数|出荷数量|入荷数|数量|qty|quantity)$/i,
+};
+const QTY_FIELD: Record<PcKind, keyof PcLine> = {
+  inquiry: "wished_qty", answer: "available_qty", reply: "reply_qty", confirm: "confirmed_qty", invoice: "confirmed_qty",
+  delivery: "delivered_qty",
+};
+const headKey = (v: unknown) => String(v ?? "").normalize("NFKC").replace(/[\s　（）()【】\[\]・:：]/g, "").trim();
+export const codeKeyOf = (v: unknown) => String(v ?? "").normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const cellText = (v: unknown) => String(v ?? "").replace(/　/g, " ").trim();
+
+/** Whether a 13-digit JAN's last digit checks. */
+function janChecks(j: string): boolean {
+  if (!/^\d{13}$/.test(j)) return false;
+  const d = [...j].map(Number);
+  const sum = d.slice(0, 12).reduce((a, x, i) => a + x * (i % 2 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === d[12];
+}
+
+export type TableRead = { lines: PcLine[]; header_row: number; columns: Record<string, number> };
+
+/** A sheet whose headings say what each column is (品番, JAN or ジャパンコー
+ * ド, メーカー, the count of this step …) read row by row, without the AI:
+ * at once, and nothing left out. Null when no heading row is found (the AI
+ * reads it then). Each line keeps its row number as Excel shows it. */
+export function tableRead(rows: unknown[][], kind: PcKind): TableRead | null {
+  for (let h = 0; h < Math.min(rows.length, 15); h++) {
+    const heads = (Array.isArray(rows[h]) ? rows[h] : []).map(headKey);
+    const col: Record<string, number> = {};
+    heads.forEach((t, i) => {
+      if (!t) return;
+      for (const [k, re] of Object.entries(HEAD)) if (col[k] === undefined && re.test(t)) col[k] = i;
+      if (col.qty === undefined && QTY_HEAD[kind].test(t)) col.qty = i;
+    });
+    if ((col.code === undefined && col.jan === undefined) || col.qty === undefined) continue;
+    const lines: PcLine[] = [];
+    for (let r = h + 1; r < rows.length; r++) {
+      const row = Array.isArray(rows[r]) ? rows[r] : [];
+      const get = (k: string) => (col[k] === undefined ? "" : cellText(row[col[k]]));
+      const code = get("code");
+      const janRaw = get("jan").normalize("NFKC").replace(/[\s-]/g, "");
+      if (!code && !janRaw) continue;
+      if (/合計|小計|総計|total/i.test(row.map(cellText).join(" "))) continue;
+      const qty = n(get("qty"));
+      const cls = get("cls");
+      const line: PcLine = {
+        jan_code: /^\d{8,14}$/.test(janRaw) ? janRaw : null,
+        maker: get("maker") || null,
+        product_code: code || null,
+        name: get("name") || null,
+        name_en: null,
+        class_code: /^[A-Za-z]{1,4}[0-9]{0,2}$/.test(cls) ? cls.toUpperCase() : null,
+        wished_qty: null, available: null, available_qty: null, reply_qty: null, confirmed_qty: null, delivered_qty: null,
+        unit_price: n(get("price")),
+        note: get("note") || null,
+        row_no: r + 1,
+      };
+      (line as Record<string, unknown>)[QTY_FIELD[kind]] = qty;
+      if (kind === "answer" && qty !== null) line.available = qty > 0 ? "yes" : "no";
+      lines.push(line);
+    }
+    if (lines.length) return { lines, header_row: h + 1, columns: col };
+  }
+  return null;
+}
+
+/** For lines the AI read: the sheet row each came from (by its 品番, else its
+ * JAN), and the rows below the headings with a 品番 or a JAN that no line
+ * came from — what the reading left out, as Excel numbers them. */
+export function sheetRowsOf(lines: PcLine[], rows: unknown[][]): { lines: PcLine[]; unread: number[] } {
+  const byCode = new Map<string, number[]>(), byJan = new Map<string, number[]>();
+  const dataRows: number[] = [];
+  rows.forEach((row, r) => {
+    const cells = (Array.isArray(row) ? row : []).map(cellText);
+    let has = false;
+    for (const c of cells) {
+      const j = c.normalize("NFKC").replace(/[\s-]/g, "");
+      if (janChecks(j)) {
+        byJan.set(j, [...(byJan.get(j) ?? []), r + 1]);
+        has = true;
+      }
+      const k = codeKeyOf(c);
+      if (k.length >= 4 && /[A-Z]/.test(k) && /[0-9]/.test(k)) {
+        byCode.set(k, [...(byCode.get(k) ?? []), r + 1]);
+        has = true;
+      }
+    }
+    if (has) dataRows.push(r + 1);
+  });
+  const used = new Set<number>();
+  const take = (list?: number[]) => list?.find((x) => !used.has(x)) ?? null;
+  const out = lines.map((l) => {
+    if (l.row_no) {
+      used.add(l.row_no);
+      return l;
+    }
+    const at = take(byCode.get(codeKeyOf(l.product_code))) ?? take(l.jan_code ? byJan.get(l.jan_code) : undefined);
+    if (at) used.add(at);
+    return { ...l, row_no: at };
+  });
+  return { lines: out, unread: dataRows.filter((r) => !used.has(r)) };
+}
+
+/** Lines the AI read given the JAN their sheet row holds, when it left it
+ * out (a light model drops long numbers). */
+export function jansFromRows(lines: PcLine[], rows: unknown[][]): PcLine[] {
+  return lines.map((l) => {
+    if (l.jan_code || !l.row_no) return l;
+    const row = Array.isArray(rows[l.row_no - 1]) ? rows[l.row_no - 1] : [];
+    const j = row.map((c) => cellText(c).normalize("NFKC").replace(/[\s-]/g, "")).find(janChecks);
+    return j ? { ...l, jan_code: j } : l;
   });
 }
 

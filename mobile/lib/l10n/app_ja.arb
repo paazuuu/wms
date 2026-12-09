@@ -1926,5 +1926,50 @@
     }
   },
   "rdWaiting": "サーバーの応答を待っています",
-  "rdLogTitle": "AIの作業ログ"
+  "rdLogTitle": "AIの作業ログ",
+  "pcColCodeFound": "品番（JANから）",
+  "pcExcelRow": "Excel {n} 行目",
+  "@pcExcelRow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcLineNoShort": "{n} 行目",
+  "@pcLineNoShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcUnconfirmedTitle": "確認できなかった行：計 {n} 行",
+  "@pcUnconfirmedTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcUnconfirmedHelp": "品番からJANも、JANから品番も見つからなかった（またはJANが別の商品の）行です。表では赤い枠で示しています。",
+  "pcUnreadTitle": "読み取れなかった Excel の行：計 {n} 行",
+  "@pcUnreadTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pcUnreadRows": "{rows} 行目（品番かJANがあるのに明細になっていません）",
+  "@pcUnreadRows": {
+    "placeholders": {
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "pcVerifyByJan": "JANから品番を確認中",
+  "pcVerifyHint": "ファイルのJANから、その商品の品番を調べてファイルと照らし合わせます（ナレッジ・カタログを見たあと、残りをAIがネットで）。見つからない行は品番からJANを探します。",
+  "pcReadByTable": "見出しから表を直接読み取りました（AIを使わず）"
 }

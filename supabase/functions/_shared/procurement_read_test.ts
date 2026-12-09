@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { englishPrompt, expectSection, fillFromExpect, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName } from "./procurement_read.ts";
+import { englishPrompt, expectSection, fillFromExpect, jansFromRows, rowsToText, sheetRowsOf, tableRead, tidyAnswer, tidyEnglish, wishDateFromName } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
   assertEquals(wishDateFromName("20261113_4,945,930_テスト商事_請求書.pdf"), "2026-11-13");
@@ -67,4 +67,24 @@ Deno.test("the case's products: listed for the AI, and a matched line given what
   const f = fillFromExpect(t.lines, expect);
   assertEquals([f[0].match_no, f[0].product_code, f[0].jan_code, f[0].delivered_qty], [2, "TN-200B", "4909999000021", 2]);
   assertEquals([f[1].match_no, f[1].product_code], [null, "ZZ-9"]);
+});
+
+Deno.test("a sheet with headings is read by them: every row, its JAN, its row number; what an AI read left out is found", () => {
+  const rows = [
+    ["注番", "メーカー", "品番", "ジャパンコード", "発注数量"],
+    ["HL", "テスト", "TN-100B", "4909999000014", "400"],
+    ["HL", "テスト", "TN-200B", "4909999000021", "4"],
+    [],
+    ["", "", "合計", "", "404"],
+  ];
+  const t = tableRead(rows, "inquiry")!;
+  assertEquals([t.header_row, t.lines.length], [1, 2]);
+  assertEquals([t.lines[1].product_code, t.lines[1].jan_code, t.lines[1].wished_qty, t.lines[1].class_code, t.lines[1].row_no],
+    ["TN-200B", "4909999000021", 4, "HL", 3]);
+  assertEquals(tableRead([["a", "b"], ["1", "2"]], "inquiry"), null);
+  // The AI read one line, without its JAN.
+  const ai = [{ ...t.lines[0], jan_code: null, row_no: null }];
+  const located = sheetRowsOf(ai, rows);
+  assertEquals([located.lines[0].row_no, located.unread], [2, [3]]);
+  assertEquals(jansFromRows(located.lines, rows)[0].jan_code, "4909999000014");
 });

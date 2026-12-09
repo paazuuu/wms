@@ -5074,6 +5074,66 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'AIの作業ログ'**
   String get rdLogTitle;
+
+  /// No description provided for @pcColCodeFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番（JANから）'**
+  String get pcColCodeFound;
+
+  /// No description provided for @pcExcelRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel {n} 行目'**
+  String pcExcelRow(int n);
+
+  /// No description provided for @pcLineNoShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 行目'**
+  String pcLineNoShort(int n);
+
+  /// No description provided for @pcUnconfirmedTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認できなかった行：計 {n} 行'**
+  String pcUnconfirmedTitle(int n);
+
+  /// No description provided for @pcUnconfirmedHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番からJANも、JANから品番も見つからなかった（またはJANが別の商品の）行です。表では赤い枠で示しています。'**
+  String get pcUnconfirmedHelp;
+
+  /// No description provided for @pcUnreadTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取れなかった Excel の行：計 {n} 行'**
+  String pcUnreadTitle(int n);
+
+  /// No description provided for @pcUnreadRows.
+  ///
+  /// In ja, this message translates to:
+  /// **'{rows} 行目（品番かJANがあるのに明細になっていません）'**
+  String pcUnreadRows(String rows);
+
+  /// No description provided for @pcVerifyByJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANから品番を確認中'**
+  String get pcVerifyByJan;
+
+  /// No description provided for @pcVerifyHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルのJANから、その商品の品番を調べてファイルと照らし合わせます（ナレッジ・カタログを見たあと、残りをAIがネットで）。見つからない行は品番からJANを探します。'**
+  String get pcVerifyHint;
+
+  /// No description provided for @pcReadByTable.
+  ///
+  /// In ja, this message translates to:
+  /// **'見出しから表を直接読み取りました（AIを使わず）'**
+  String get pcReadByTable;
 }
 
 class _AppLocalizationsDelegate

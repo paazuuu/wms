@@ -2869,4 +2869,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdLogTitle => 'AI work log';
+
+  @override
+  String get pcColCodeFound => 'Code (from JAN)';
+
+  @override
+  String pcExcelRow(int n) {
+    return 'Excel row $n';
+  }
+
+  @override
+  String pcLineNoShort(int n) {
+    return 'line $n';
+  }
+
+  @override
+  String pcUnconfirmedTitle(int n) {
+    return 'Rows not confirmed: $n';
+  }
+
+  @override
+  String get pcUnconfirmedHelp =>
+      'Neither the code gave a JAN nor the JAN a code (or the JAN is another product\'s). They are framed red in the table.';
+
+  @override
+  String pcUnreadTitle(int n) {
+    return 'Sheet rows not read: $n';
+  }
+
+  @override
+  String pcUnreadRows(String rows) {
+    return 'Rows $rows (they hold a code or a JAN but became no line)';
+  }
+
+  @override
+  String get pcVerifyByJan => 'Checking codes from the JANs';
+
+  @override
+  String get pcVerifyHint =>
+      'The code each JAN belongs to is looked up and set against the file (knowledge and catalogs first, then the AI on the web); rows not found are looked up by their code.';
+
+  @override
+  String get pcReadByTable =>
+      'Read straight from the sheet\'s headings (no AI)';
 }

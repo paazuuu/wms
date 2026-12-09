@@ -45,6 +45,9 @@ class PcLine extends Equatable {
     this.janFound,
     this.janFoundSource,
     this.janFoundUrl,
+    this.codeFound,
+    this.codeFoundSource,
+    this.codeFoundUrl,
     this.unitWeightG,
     this.weightSource,
   });
@@ -63,6 +66,12 @@ class PcLine extends Equatable {
   final String? janFound;
   final String? janFoundSource;
   final String? janFoundUrl;
+
+  /// The 品番 its JAN belongs to (0257): the knowledge, the web before,
+  /// suppliers' codes, past orders, a catalog, or the web — beside the file's.
+  final String? codeFound;
+  final String? codeFoundSource;
+  final String? codeFoundUrl;
 
   /// The file's JAN is not the one its 品番 has.
   bool get janMismatch => janCode != null && janFound != null && janCode != janFound;
@@ -133,6 +142,9 @@ class PcLine extends Equatable {
         janFound: _s(j['jan_found']),
         janFoundSource: _s(j['jan_found_source']),
         janFoundUrl: _s(j['jan_found_url']),
+        codeFound: _s(j['code_found']),
+        codeFoundSource: _s(j['code_found_source']),
+        codeFoundUrl: _s(j['code_found_url']),
         unitWeightG: _d((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['g']),
         weightSource: _s((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['source']),
       );
@@ -146,6 +158,7 @@ class PcLine extends Equatable {
         'name': name,
         if (nameEn != null) 'name_en': nameEn,
         if (janFound != null) ...{'jan_found': janFound, 'jan_found_source': janFoundSource, 'jan_found_url': janFoundUrl},
+        if (codeFound != null) ...{'code_found': codeFound, 'code_found_source': codeFoundSource, 'code_found_url': codeFoundUrl},
         'class_code': classCode,
         'note': note,
         if (unitPrice != null) 'unit_price': unitPrice,
@@ -175,6 +188,7 @@ class PcLine extends Equatable {
         id: id, lineNo: lineNo, janCode: janCode, maker: maker, productCode: productCode, name: name,
         nameEn: nameEn, classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
         planned: planned, janFound: janFound, janFoundSource: janFoundSource, janFoundUrl: janFoundUrl,
+        codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl,
         wished: kind == PcStepKind.inquiry ? v : wished,
         availableQty: kind == PcStepKind.answer ? v : availableQty,
         available: kind == PcStepKind.answer && v != null
@@ -188,7 +202,7 @@ class PcLine extends Equatable {
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
-        janFoundUrl, unitWeightG, weightSource];
+        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource];
 }
 
 /// One step on a case's timeline.
@@ -592,6 +606,36 @@ PcDeliveryState pcDeliveryState({required int ordered, required int delivered, b
   return PcDeliveryState.complete;
 }
 
+/// The 品番 a JAN belongs to, as looked up (0257): where from, and how the
+/// file's 品番 stands against it (same, similar, different); [miss] why none.
+class PcFoundCode extends Equatable {
+  const PcFoundCode({this.code, this.name, this.maker, this.source, this.url, this.match, this.miss});
+
+  final String? code;
+  final String? name;
+  final String? maker;
+  final String? source;
+  final String? url;
+  final String? match;
+  final String? miss;
+
+  bool get confirms => code != null && (match == 'same' || match == 'similar');
+  bool get differs => code != null && match == 'different';
+
+  factory PcFoundCode.fromJson(Map<String, dynamic> j) => PcFoundCode(
+        code: _s(j['code']),
+        name: _s(j['name']),
+        maker: _s(j['maker']),
+        source: _s(j['source']),
+        url: _s(j['url']),
+        match: _s(j['match']),
+        miss: _s(j['miss']),
+      );
+
+  @override
+  List<Object?> get props => [code, name, maker, source, url, match, miss];
+}
+
 /// A step a reading reported (ai_progress, 0256): running, done, failed, info.
 typedef PcProgressLine = ({DateTime at, String state, String text});
 
@@ -853,7 +897,8 @@ class PcShipment extends Equatable {
 /// What a document of a step was read into (procurement-read).
 class PcRead {
   const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure,
-      this.invoiceNo, this.amount, this.harness, this.matchNos = const []});
+      this.invoiceNo, this.amount, this.harness, this.matchNos = const [], this.rowNos = const [], this.unreadRows = const [],
+      this.source});
 
   final List<PcLine> lines;
   final String? supplier;
@@ -878,6 +923,17 @@ class PcRead {
 
   int? matchOf(int i) => i < matchNos.length ? matchNos[i] : null;
 
+  /// For each line, the sheet row it came from, as Excel numbers it (0257).
+  final List<int?> rowNos;
+  int? rowOf(int i) => i < rowNos.length ? rowNos[i] : null;
+
+  /// Sheet rows with a 品番 or a JAN that no line came from: what the
+  /// reading left out, as Excel numbers them.
+  final List<int> unreadRows;
+
+  /// table: read by the sheet's headings, without the AI; ai: by the AI.
+  final String? source;
+
   factory PcRead.fromJson(Map<String, dynamic> j) {
     final h = (j['header'] is Map ? j['header'] as Map : const {}).cast<String, dynamic>();
     final f = j['ai_failure'];
@@ -893,6 +949,9 @@ class PcRead {
       amount: _d(h['amount']),
       harness: AiHarnessInfo.fromJson(j['harness']),
       matchNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['match_no'])],
+      rowNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['row_no'])],
+      unreadRows: [for (final v in (j['unread_rows'] is List ? j['unread_rows'] as List : const [])) if (_i(v) != null) _i(v)!],
+      source: _s(j['source']),
     );
   }
 }

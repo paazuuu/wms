@@ -1,0 +1,41 @@
+import { assertEquals } from "jsr:@std/assert";
+import { codeMatch, findCodesByJan, parseCodeAnswer } from "./jan_reverse.ts";
+
+Deno.test("the 品番 found for a JAN against the file's", () => {
+  assertEquals(codeMatch("BLN125-C", "BLN125C"), "same");
+  assertEquals(codeMatch("BZN200SLA-A", "BZN200SLA"), "similar");
+  assertEquals(codeMatch("XYZ-1", "BZN200SLA"), "different");
+  assertEquals(codeMatch(null, "BZN200SLA"), null);
+  assertEquals(parseCodeAnswer('答え {"product_code": "TN-100B", "product_name": "テスト商品", "source_url": "https://x.jp/a", "confidence": 0.9}')?.code, "TN-100B");
+  assertEquals(parseCodeAnswer('{"product_code": "不明"}')?.code, null);
+});
+
+Deno.test("what is known first; the web only for the rest, a few at a time, and what it gave kept", async () => {
+  const calls: string[] = [];
+  const saved: unknown[] = [];
+  const out = await findCodesByJan(
+    [
+      { index: 0, jan: "4909999000014", code: "TN-100B" },
+      { index: 1, jan: "4909999000021", code: "TN-200B" },
+      { index: 2, jan: "4909999000038", code: "TN-300B" },
+    ],
+    {
+      rpc: async (name, b) => {
+        calls.push(name);
+        if (name === "code_jan_save") saved.push(b);
+        return name === "pc_codes_by_jan"
+          ? [{ key: 0, code: "TN-100B", source: "knowledge", match: "same" }, { key: 1, miss: "not_found" }, { key: 2, miss: "not_found" }]
+          : null;
+      },
+      search: async (p) => (p.includes("4909999000021") ? '{"product_code": "TN-200B", "product_name": "B"}' : '{"product_code": null}'),
+    },
+    1,
+  );
+  assertEquals(out.results.map((r) => [r.code, r.source, r.match, r.miss]), [
+    ["TN-100B", "knowledge", "same", null],
+    ["TN-200B", "web", "same", null],
+    [null, null, null, "pending"],
+  ]);
+  assertEquals(out.pending, [2]);
+  assertEquals(saved.length, 1);
+});

@@ -2803,4 +2803,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rdLogTitle => 'AIの作業ログ';
+
+  @override
+  String get pcColCodeFound => '品番（JANから）';
+
+  @override
+  String pcExcelRow(int n) {
+    return 'Excel $n 行目';
+  }
+
+  @override
+  String pcLineNoShort(int n) {
+    return '$n 行目';
+  }
+
+  @override
+  String pcUnconfirmedTitle(int n) {
+    return '確認できなかった行：計 $n 行';
+  }
+
+  @override
+  String get pcUnconfirmedHelp =>
+      '品番からJANも、JANから品番も見つからなかった（またはJANが別の商品の）行です。表では赤い枠で示しています。';
+
+  @override
+  String pcUnreadTitle(int n) {
+    return '読み取れなかった Excel の行：計 $n 行';
+  }
+
+  @override
+  String pcUnreadRows(String rows) {
+    return '$rows 行目（品番かJANがあるのに明細になっていません）';
+  }
+
+  @override
+  String get pcVerifyByJan => 'JANから品番を確認中';
+
+  @override
+  String get pcVerifyHint =>
+      'ファイルのJANから、その商品の品番を調べてファイルと照らし合わせます（ナレッジ・カタログを見たあと、残りをAIがネットで）。見つからない行は品番からJANを探します。';
+
+  @override
+  String get pcReadByTable => '見出しから表を直接読み取りました（AIを使わず）';
 }

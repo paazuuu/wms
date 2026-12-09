@@ -84,7 +84,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
       }
       _rows
         ..clear()
-        ..addAll([for (final x in got.read.lines) PcEditRow(x, count: x.wished, fromFile: true, read: x)]);
+        ..addAll([
+          for (final (i, x) in got.read.lines.indexed) PcEditRow(x, count: x.wished, fromFile: true, read: x)..rowNo = got.read.rowOf(i)
+        ]);
       _wish = got.read.wishDate ?? wishDateFromFileName(got.name) ?? _wish;
       if (_cls.text.trim().isEmpty && got.read.classCode != null) _cls.text = got.read.classCode!;
       if (_title.text.trim().isEmpty) _title.text = got.read.title ?? got.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
@@ -93,7 +95,8 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     final repo = ref.read(procurementRepositoryProvider);
     await _guessSupplier(repo, got.name, got.read.supplier, suppliers);
     if (!mounted) return;
-    final warned = await pcFindJansWithProgress(context, repo, _rows);
+    // Each row checked: by its JAN (the 品番 it belongs to), else by its 品番.
+    final warned = await pcVerifyWithProgress(context, repo, _rows);
     if (!mounted) return;
     // What the file leaves out (a JAN, the maker, the name) filled in.
     final n = await pcFillMissing(repo, _rows, l);
@@ -530,6 +533,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
               ),
+            if (_rows.isNotEmpty) ...[
+              PcUnfinishedCard(rows: _rows, unread: _file?.read.unreadRows ?? const []),
+              const SizedBox(height: 8),
+            ],
             if (_rows.isEmpty)
               Padding(padding: const EdgeInsets.all(12), child: Text(l.pcLinesEmptyHint))
             else

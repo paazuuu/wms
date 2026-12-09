@@ -83,14 +83,14 @@ class _StepScreenState extends ConsumerState<StepScreen> {
           if (widget.kind == PcStepKind.answer) row.available = x.available ?? (count == null ? row.available : (count > 0 ? 'yes' : 'no'));
         } else {
           added++;
-          _rows.add(PcEditRow(x, count: count, available: x.available, fromFile: true, read: x));
+          _rows.add(PcEditRow(x, count: count, available: x.available, fromFile: true, read: x)..rowNo = got.read.rowOf(i));
         }
       }
     });
     final l = AppLocalizations.of(context);
     // Only what the case did not order is looked up (the rest is known).
     final unknown = [for (final r in _rows) if (!r.fixed) r];
-    final warned = unknown.isEmpty ? 0 : await pcFindJansWithProgress(context, ref.read(procurementRepositoryProvider), unknown);
+    final warned = unknown.isEmpty ? 0 : await pcVerifyWithProgress(context, ref.read(procurementRepositoryProvider), unknown);
     if (!mounted) return;
     setState(() {});
     pcToast(
@@ -203,6 +203,10 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                   style: Theme.of(context).textTheme.bodySmall),
               if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 8),
+              if (_file != null) ...[
+                PcUnfinishedCard(rows: _rows, unread: _file!.read.unreadRows),
+                const SizedBox(height: 8),
+              ],
               PcLinesEditor(rows: _rows, kind: widget.kind, onChanged: () => setState(() {})),
             ]),
           ),

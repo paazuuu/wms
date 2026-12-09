@@ -2780,4 +2780,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rdLogTitle => 'AI 工作日志';
+
+  @override
+  String get pcColCodeFound => '货号（由JAN）';
+
+  @override
+  String pcExcelRow(int n) {
+    return 'Excel 第 $n 行';
+  }
+
+  @override
+  String pcLineNoShort(int n) {
+    return '第 $n 行';
+  }
+
+  @override
+  String pcUnconfirmedTitle(int n) {
+    return '未能确认的行：共 $n 行';
+  }
+
+  @override
+  String get pcUnconfirmedHelp =>
+      '既未能由货号找到JAN，也未能由JAN找到货号（或JAN属于其他商品）的行。表中以红框标出。';
+
+  @override
+  String pcUnreadTitle(int n) {
+    return '未能读取的 Excel 行：共 $n 行';
+  }
+
+  @override
+  String pcUnreadRows(String rows) {
+    return '第 $rows 行（有货号或JAN但未成为明细）';
+  }
+
+  @override
+  String get pcVerifyByJan => '正在由JAN确认货号';
+
+  @override
+  String get pcVerifyHint =>
+      '由文件中的JAN查找该商品的货号并与文件核对（先查知识库和目录，其余由AI上网查）。未找到的行再由货号查JAN。';
+
+  @override
+  String get pcReadByTable => '已根据表头直接读取（未使用AI）';
 }

@@ -343,6 +343,86 @@ Future<int> pcFindJansWithProgress(BuildContext context, ProcurementRepository r
   return n;
 }
 
+/// Each row read from a file checked, with a window saying how far it got
+/// (0257): a row whose file gives a JAN first by that JAN — the 品番 it
+/// belongs to, which shows the file is right — known ones at once, the web
+/// for the rest; then, for a row with no JAN or whose JAN's 品番 was not
+/// found or is another, by its 品番 (the JAN it has). Every row is marked
+/// checked, so one neither shows right is framed red. How many to look at.
+Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository repo, List<PcEditRow> rows) async {
+  final l = AppLocalizations.of(context);
+  final stage = ValueNotifier<String>(l.pcVerifyByJan);
+  final done = ValueNotifier<(int, int)>((0, 0));
+  var stop = false;
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      title: ValueListenableBuilder<String>(valueListenable: stage, builder: (_, v, __) => Text(v)),
+      content: ValueListenableBuilder<(int, int)>(
+        valueListenable: done,
+        builder: (_, v, __) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l.pcVerifyHint),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(value: v.$2 == 0 ? null : v.$1 / v.$2),
+          const SizedBox(height: 6),
+          if (v.$2 > 0) Text(l.pcFindingJansCount(v.$1, v.$2)),
+        ]),
+      ),
+      actions: [
+        TextButton(
+          key: const ValueKey('find-jans-stop'),
+          onPressed: () {
+            stop = true;
+            Navigator.of(ctx).pop();
+          },
+          child: Text(l.pcStopHere),
+        ),
+      ],
+    ),
+  );
+  // 1. By the JAN the file gives.
+  final byJan = <int, PcEditRow>{
+    for (final (i, r) in rows.indexed)
+      if (!r.fixed && RegExp(r'^\d{8,14}$').hasMatch(r.jan.text.trim())) i: r,
+  };
+  var todo = byJan.keys.toList();
+  var rounds = 0;
+  done.value = (0, todo.length);
+  while (todo.isNotEmpty && rounds < 30 && !stop) {
+    rounds++;
+    final res = await repo.codesByJan([
+      for (final i in todo) (i, byJan[i]!.jan.text.trim(), byJan[i]!.code.text.trim(), byJan[i]!.maker.text.trim()),
+    ]);
+    final next = switch (res) {
+      ApiSuccess(:final data) => () {
+          for (final e in data.$1.entries) {
+            if (!data.$2.contains(e.key)) byJan[e.key]?.foundCode = e.value;
+          }
+          return data.$2;
+        }(),
+      ApiFailure() => const <int>[],
+    };
+    done.value = (byJan.length - next.length, byJan.length);
+    if (next.length >= todo.length) break;
+    todo = next;
+  }
+  // 2. By the 品番, for what the JAN did not show right.
+  var warned = 0;
+  if (!stop) {
+    stage.value = l.pcFindingJans;
+    final rest = [for (final r in rows) if (!r.fixed && !(r.foundCode?.confirms ?? false)) r];
+    warned = await pcApplyFoundJans(repo, rest, l, progress: (a, b) => done.value = (a, b), cancelled: () => stop);
+  }
+  for (final r in rows) {
+    if (!r.fixed) r.checked = true;
+  }
+  if (!stop && context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  stage.dispose();
+  done.dispose();
+  return warned + rows.where((r) => r.foundCode?.differs ?? false).length;
+}
+
 /// A line's field, as a correction names it.
 String pcFieldLabel(AppLocalizations l, String field) => switch (field) {
       'jan_code' => l.pcColJan,

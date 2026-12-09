@@ -33,6 +33,25 @@ class PcEditRow {
   /// What was found for its 品番 (0238): the JAN and where from, or why none.
   PcFoundJan? found;
 
+  /// What was found for its JAN (0257): the 品番 it belongs to, or why none.
+  PcFoundCode? foundCode;
+
+  /// The sheet row it came from, as Excel numbers it (0257).
+  int? rowNo;
+
+  /// Whether the JAN and the 品番 have been checked (so a row neither
+  /// confirms is marked).
+  bool checked = false;
+
+  /// Shown right by what was found: the JAN its 品番 has, or the 品番 its
+  /// JAN belongs to.
+  bool get confirmed =>
+      (found?.jan != null && !janMismatch) || (foundCode?.confirms ?? false) || (fixed && base.janCode != null);
+
+  /// Checked, and neither its 品番 nor its JAN could show it right: to look
+  /// at by hand.
+  bool get unconfirmed => checked && !isBlank && !confirmed;
+
   /// Fields filled in here, not given (jan / maker / name → where from).
   final Map<String, String> filled = {};
 
@@ -76,6 +95,9 @@ class PcEditRow {
       janFound: found?.jan,
       janFoundSource: found?.jan == null ? null : found?.source,
       janFoundUrl: found?.jan == null ? null : found?.url,
+      codeFound: foundCode?.code,
+      codeFoundSource: foundCode?.code == null ? null : foundCode?.source,
+      codeFoundUrl: foundCode?.code == null ? null : foundCode?.url,
       classCode: fixed ? base.classCode : _t(cls)?.toUpperCase(),
       wished: base.wished,
       available: base.available,
@@ -89,7 +111,8 @@ class PcEditRow {
     if (kind != PcStepKind.answer || available == null) return l;
     return PcLine(
       id: l.id, lineNo: l.lineNo, janCode: l.janCode, maker: l.maker, productCode: l.productCode, name: l.name,
-      nameEn: l.nameEn, janFound: l.janFound, janFoundSource: l.janFoundSource, janFoundUrl: l.janFoundUrl, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
+      nameEn: l.nameEn, janFound: l.janFound, janFoundSource: l.janFoundSource, janFoundUrl: l.janFoundUrl,
+      codeFound: l.codeFound, codeFoundSource: l.codeFoundSource, codeFoundUrl: l.codeFoundUrl, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
       reply: l.reply, confirmed: l.confirmed, delivered: l.delivered, unitPrice: l.unitPrice, note: l.note,
     );
   }
@@ -161,10 +184,10 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       );
       return filledBy == null ? box : Tooltip(message: l.filledFrom(filledBy), child: box);
     }
-    const wFound = 190.0;
+    const wFound = 190.0, wCodeFound = 170.0;
     const wNo = 40.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wName = 240.0, wCls = 90.0, wRef = 76.0,
         wAvail = 110.0, wQty = 96.0, wGap = 64.0, wDel = 44.0;
-    final width = wFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
+    final width = wFound + wCodeFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
         (widget.kind == PcStepKind.inquiry ? 0 : wGap) + wDel;
     final gapRef = switch (widget.kind) {
       PcStepKind.answer || PcStepKind.reply || PcStepKind.confirm => (PcLine x) => x.wished,
@@ -188,6 +211,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                 cell(wFound, Text(l.pcColJanFound, style: head)),
                 cell(wMaker, Text(l.pcColMaker, style: head)),
                 cell(wCode, Text(l.pcColProductCode, style: head)),
+                cell(wCodeFound, Text(l.pcColCodeFound, style: head)),
                 cell(wName, Text(l.pcColName, style: head)),
                 cell(wCls, Text(l.pcClassCode, style: head)),
                 for (final (h, _) in before) cell(wRef, Text(h, style: head, textAlign: TextAlign.end)),
@@ -202,12 +226,28 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
             for (final (i, r) in widget.rows.indexed)
               Container(
                 key: ObjectKey(r),
-                color: r.warning != null
-                    ? t.colorScheme.errorContainer.withValues(alpha: 0.45)
-                    : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
+                // Neither its 品番 nor its JAN could show it right: a red frame.
+                decoration: BoxDecoration(
+                  color: r.warning != null || r.unconfirmed
+                      ? t.colorScheme.errorContainer.withValues(alpha: 0.45)
+                      : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
+                ),
+                // Drawn over the row, so it takes no room from it.
+                foregroundDecoration: r.unconfirmed
+                    ? BoxDecoration(border: Border.all(color: t.colorScheme.error, width: 2))
+                    : null,
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [
-                  cell(wNo, Text(r.fixed ? '${r.base.lineNo}' : '+', style: t.textTheme.bodySmall)),
+                  cell(
+                    wNo,
+                    Tooltip(
+                      message: r.rowNo == null ? '' : l.pcExcelRow(r.rowNo!),
+                      child: Text(r.fixed ? '${r.base.lineNo}' : (r.rowNo == null ? '+' : '${r.rowNo}'),
+                          key: ValueKey('row-no-$i'),
+                          style: t.textTheme.bodySmall?.copyWith(
+                              color: r.unconfirmed ? t.colorScheme.error : null, fontWeight: r.unconfirmed ? FontWeight.w700 : null)),
+                    ),
+                  ),
                   cell(
                     wJan,
                     r.warning == null
@@ -229,6 +269,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                   }, key: ValueKey('found-$i'))),
                   cell(wMaker, field(r.maker, enabled: !r.fixed, filledBy: r.filled['maker'], key: 'pc-maker-$i')),
                   cell(wCode, field(r.code, enabled: !r.fixed, key: 'pc-code-$i')),
+                  cell(wCodeFound, PcFoundCodeCell(r, key: ValueKey('code-found-$i'))),
                   cell(wName,
                       r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i')),
                   cell(wCls, field(r.cls, enabled: !r.fixed)),
@@ -334,6 +375,105 @@ class PcFoundJanCell extends StatelessWidget {
             icon: const Icon(Icons.keyboard_double_arrow_left, size: 18),
             onPressed: onTake,
           ),
+      ]),
+    );
+  }
+}
+
+/// The 品番 found for a row's JAN, beside the 品番 it has: the same (a tick),
+/// close (the same family), another product (red), or none found.
+class PcFoundCodeCell extends StatelessWidget {
+  const PcFoundCodeCell(this.row, {super.key});
+
+  final PcEditRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final f = row.foundCode;
+    if (f == null) return const SizedBox();
+    if (f.code == null) {
+      return Text(f.miss == 'no_jan' ? '' : pcMissLabel(l, f.miss),
+          style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant));
+    }
+    final bad = f.differs;
+    return Tooltip(
+      message: [pcJanSourceLabel(l, f.source), if (f.name != null) f.name!, if (f.url != null) f.url!].join('\n'),
+      child: Row(children: [
+        Icon(bad ? Icons.error : (f.match == 'same' ? Icons.check_circle : Icons.check_circle_outline), size: 16,
+            color: bad ? t.colorScheme.error : t.colorScheme.primary),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(f.code!, style: t.textTheme.bodyMedium?.copyWith(
+                color: bad ? t.colorScheme.error : null, fontWeight: bad ? FontWeight.w700 : null)),
+            Text(pcJanSourceLabel(l, f.source),
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// What reading and checking a file could not finish, before anyone saves:
+/// the rows neither the 品番 nor the JAN could show right (by line and Excel
+/// row), and the sheet rows the reading left out — how many, and which.
+class PcUnfinishedCard extends StatelessWidget {
+  const PcUnfinishedCard({super.key, required this.rows, this.unread = const [], this.onShow});
+
+  final List<PcEditRow> rows;
+  final List<int> unread;
+
+  /// Brings row [i] of the table into view.
+  final void Function(int i)? onShow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final bad = [for (final (i, r) in rows.indexed) if (r.unconfirmed) (i, r)];
+    if (bad.isEmpty && unread.isEmpty) return const SizedBox();
+    return Container(
+      key: const ValueKey('unfinished-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: t.colorScheme.errorContainer.withValues(alpha: 0.25),
+        border: Border.all(color: t.colorScheme.error, width: 2),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (bad.isNotEmpty) ...[
+          Text(l.pcUnconfirmedTitle(bad.length),
+              key: const ValueKey('unconfirmed-count'), style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.error, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          Text(l.pcUnconfirmedHelp, style: t.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final (i, r) in bad)
+              ActionChip(
+                key: ValueKey('unconfirmed-$i'),
+                avatar: Icon(Icons.crop_square, size: 16, color: t.colorScheme.error),
+                side: BorderSide(color: t.colorScheme.error),
+                label: Text([
+                  r.rowNo == null ? l.pcLineNoShort(i + 1) : l.pcExcelRow(r.rowNo!),
+                  if (r.code.text.trim().isNotEmpty) r.code.text.trim(),
+                  if (r.jan.text.trim().isNotEmpty) r.jan.text.trim(),
+                ].join(' · ')),
+                onPressed: onShow == null ? null : () => onShow!(i),
+              ),
+          ]),
+        ],
+        if (unread.isNotEmpty) ...[
+          if (bad.isNotEmpty) const SizedBox(height: 10),
+          Text(l.pcUnreadTitle(unread.length),
+              key: const ValueKey('unread-count'), style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.error, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          Text(l.pcUnreadRows(unread.take(30).join('・') + (unread.length > 30 ? ' …' : '')), style: t.textTheme.bodySmall),
+        ],
       ]),
     );
   }

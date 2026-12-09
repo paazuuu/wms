@@ -110,6 +110,28 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess(true);
   }
 
+  /// JAN → what is found for it (the 品番 it belongs to).
+  Map<String, PcFoundCode> codes = {};
+  final codeRounds = <List<String>>[];
+
+  @override
+  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items) async {
+    codeRounds.add([for (final i in items) i.$2]);
+    final now = items.take(perRound).toList();
+    return ApiSuccess((
+      {
+        for (final (i, jan, code, _) in now)
+          i: () {
+            final f = codes[jan];
+            if (f == null) return const PcFoundCode(miss: 'not_found');
+            final same = f.code != null && pcCodeKey(f.code) == pcCodeKey(code);
+            return PcFoundCode(code: f.code, name: f.name, source: f.source ?? 'web', match: f.code == null ? null : (same ? 'same' : 'different'), miss: f.miss);
+          }(),
+      },
+      [for (final (i, _, _, _) in items.skip(perRound)) i],
+    ));
+  }
+
   @override
   Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items) async {
     findRounds.add([for (final i in items) i.$2]);

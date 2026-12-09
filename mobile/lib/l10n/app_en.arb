@@ -831,5 +831,15 @@
   "rdSent": "Sent {name} ({kb} KB)",
   "rdExpect": "Sent with this case's {n} products to match against",
   "rdWaiting": "Waiting for the server",
-  "rdLogTitle": "AI work log"
+  "rdLogTitle": "AI work log",
+  "pcColCodeFound": "Code (from JAN)",
+  "pcExcelRow": "Excel row {n}",
+  "pcLineNoShort": "line {n}",
+  "pcUnconfirmedTitle": "Rows not confirmed: {n}",
+  "pcUnconfirmedHelp": "Neither the code gave a JAN nor the JAN a code (or the JAN is another product's). They are framed red in the table.",
+  "pcUnreadTitle": "Sheet rows not read: {n}",
+  "pcUnreadRows": "Rows {rows} (they hold a code or a JAN but became no line)",
+  "pcVerifyByJan": "Checking codes from the JANs",
+  "pcVerifyHint": "The code each JAN belongs to is looked up and set against the file (knowledge and catalogs first, then the AI on the web); rows not found are looked up by their code.",
+  "pcReadByTable": "Read straight from the sheet's headings (no AI)"
 }

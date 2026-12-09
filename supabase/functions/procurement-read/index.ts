@@ -15,7 +15,16 @@
 //        products: [{no, jan, code, maker, name, qty}], 0253) each line is
 //        matched to one of them (match_no) and given what the case knows.
 //        With [job] (0256) each step is reported as it is done
-//        (ai_progress_add), for the app's work log.
+//        (ai_progress_add), for the app's work log. A sheet whose headings
+//        say what each column is is read by them, without the AI (0257,
+//        [source] "table"); otherwise the AI reads it, and the JAN of each
+//        line's row is put back when it left it out. Each line keeps its
+//        sheet row (row_no); [unread_rows]: rows with a 品番 or a JAN no
+//        line came from.
+//   POST /procurement-read {mode: "codes_by_jan", items: [{index, jan, code, maker, name}]}
+//     → {data: {results: [{index, code, name, maker, source, url, match, miss}], pending}} —
+//        品番（JANから） (0257): the 品番 each JAN belongs to, known first, then
+//        the web; [match] the file's 品番 against it.
 //   POST /procurement-read {mode: "find_jans", items: [{index, code, maker, name}]}
 //     → {data: {results: [{index, jan, source, url, note, miss, name}], pending}} —
 //        the JAN each 品番 has (0238), to set beside the JAN the file gave;
@@ -37,12 +46,14 @@
 import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
 import { fetchableUrl, findKnowledge } from "../_shared/knowledge_find.ts";
 import { findJans } from "../_shared/pc_jan_find.ts";
+import { findCodesByJan } from "../_shared/jan_reverse.ts";
 import {
   acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, harnessSection, hFailing, hHasError, hScore, pickBest, proposeEditPrompt,
   readChecks,
 } from "../_shared/harness.ts";
 import {
-  ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName,
+  ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, jansFromRows, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, sheetRowsOf,
+  tableRead, tidyAnswer, tidyEnglish, wishDateFromName,
 } from "../_shared/procurement_read.ts";
 import type { PcExpect, PcKind } from "../_shared/procurement_read.ts";
 
@@ -137,6 +148,23 @@ Deno.serve(async (req) => {
       });
       return json({ data: { ...out, ai_failure: lightFailure() } });
     }
+    if (body.mode === "codes_by_jan") {
+      const items = (Array.isArray(body.items) ? body.items : [])
+        .filter((i): i is Record<string, unknown> => !!i && typeof i === "object")
+        .map((i, n) => ({
+          index: Number.isFinite(Number(i.index)) ? Number(i.index) : n,
+          jan: String(i.jan ?? "").replace(/[^0-9]/g, "").slice(0, 14),
+          code: i.code ? String(i.code).slice(0, 80) : null,
+          maker: i.maker ? String(i.maker).slice(0, 80) : null,
+          name: i.name ? String(i.name).slice(0, 200) : null,
+        }))
+        .slice(0, 300);
+      const out = await findCodesByJan(items, {
+        rpc: (name, b) => callerRpc(req, name, b),
+        search: (prompt) => geminiSearchLight(prompt, "pc_code_by_jan"),
+      });
+      return json({ data: { ...out, ai_failure: lightFailure() } });
+    }
     if (body.mode === "fetch_pdf") {
       return await fetchPdf(req, body);
     }
@@ -178,13 +206,49 @@ Deno.serve(async (req) => {
     const harness = await callerRpc(req, "ai_harness_current", { p_kind: "order_read" }) as { version?: number; body_md?: string } | null;
     if (harness?.version) await say("info", `読み取りの決まり v${harness.version} を使います`);
     if (expect.length) await say("info", `照合の候補: この案件で発注した商品 ${expect.length} 件`);
+    // A sheet whose headings say what each column is: read by them, at once,
+    // nothing left out — no AI needed (0257).
+    const table = rows ? tableRead(rows, kind) : null;
+    if (rows && table) {
+      const word: Record<string, string> = { code: "品番", jan: "JAN", maker: "メーカー", name: "品名", cls: "識別", qty: "数量", price: "単価", note: "備考" };
+      const cols = Object.entries(table.columns).map(([k, i]) => `${word[k] ?? k}=${String.fromCharCode(65 + i)}列`).join("・");
+      await say("done", `${table.header_row} 行目を見出しとして表を直接読み取りました（AIは使いません・${cols}）`);
+      const lines = fillFromExpect(table.lines, expect);
+      const tChecks = readChecks(lines, kind, rows);
+      await say("done", `${lines.length} 行を読み取りました（Excel ${lines[0].row_no}〜${lines[lines.length - 1].row_no} 行目）`);
+      for (const c of hFailing(tChecks)) await say(c.severity === "error" ? "failed" : "info", `チェック: ${c.message}`);
+      if (!hFailing(tChecks).length) await say("done", "チェック: 問題なし（明細・数量・JAN・重なり・読み漏れ）");
+      const { unread } = sheetRowsOf(lines, rows);
+      await say("done", "読み取りが終わりました");
+      return json({
+        data: {
+          header: { supplier: null, doc_date: null, class_code: null, title: null, invoice_no: null, amount: null },
+          lines, wish_date: wishDateFromName(fileName), ai_failure: null, source: "table", unread_rows: unread, matched: 0,
+          harness: {
+            version: harness?.version ?? null, run_id: null, chosen: "base", tried: 0, base_score: hScore(tChecks), score: hScore(tChecks),
+            problems: hFailing(tChecks).map((c) => ({ severity: c.severity, message: c.message })),
+          },
+        },
+      });
+    }
+    let unread: number[] = [];
     const readWith = async (md: string | null) => {
       const prompt = pcPrompt(kind, fileName) + expectSection(expect) + harnessSection(md, harness?.version, "当社の読み取りの決まり");
+      // A sheet goes to the model for documents too: a light model drops
+      // long numbers (the JANs) from a long table.
       const raw = rows
-        ? await geminiLight([{ text: prompt + "\n\n表（タブ区切り）:\n" + text }], PC_SCHEMA, "pc_rows", false)
+        ? await geminiLight([{ text: prompt + "\n\n表（タブ区切り）:\n" + text }], PC_SCHEMA, "pc_rows", true)
         : await geminiLight([{ text: prompt }, { inline_data: { mime_type: mime, data: body.file_base64 } }], PC_SCHEMA, "pc_document", true);
       const t = tidyAnswer(raw);
-      return { header: t.header, lines: fillFromExpect(t.lines, expect) };
+      let ls = fillFromExpect(t.lines, expect);
+      if (rows) {
+        // Each line's sheet row, the JAN of that row when the AI left it out,
+        // and the rows no line came from.
+        const located = sheetRowsOf(ls, rows);
+        ls = jansFromRows(located.lines, rows);
+        unread = located.unread;
+      }
+      return { header: t.header, lines: ls };
     };
     await say("running", rows ? "AIが表の明細を1行ずつ読み取っています" : "AIが書類（PDF・画像）から明細を読み取っています");
     let read = await readWith(harness?.body_md ?? null);
@@ -251,12 +315,16 @@ Deno.serve(async (req) => {
       await say("done", `harness²: ${chosen === "base" ? "今の決まりのままが一番" : `${chosen === "inv" ? "手順（INV）" : "実務の知識（DOM）"}の直しを採用`}` +
         `（問題点 ${hScore(baseChecks)} → ${hScore(checks)}）`);
     }
+    // The rows no line came from, for the reading kept (harness² may have
+    // read the file more than once).
+    if (rows) unread = sheetRowsOf(read.lines, rows).unread;
+    if (unread.length) await say("failed", `読み取れなかった行: Excel ${unread.slice(0, 10).join("・")} 行目（計 ${unread.length} 行）`);
     await say("done", "読み取りが終わりました");
     const { header, lines } = read;
     return json({
       data: {
         header, lines, wish_date: wishDateFromName(fileName), ai_failure: lightFailure(),
-        matched: lines.filter((l) => l.match_no != null).length,
+        matched: lines.filter((l) => l.match_no != null).length, source: "ai", unread_rows: unread,
         harness: {
           version: harness?.version ?? null, run_id: runId, chosen, tried, base_score: hScore(baseChecks), score: hScore(checks),
           problems: hFailing(checks).map((c) => ({ severity: c.severity, message: c.message })),

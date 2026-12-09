@@ -278,6 +278,11 @@ abstract class ProcurementRepository {
   /// few at a time: those not reached yet come back [pending] to ask again.
   Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items);
 
+  /// The 品番 each JAN belongs to (index → found), known ones first, then the
+  /// web a few at a time: those not reached yet come back [pending] (0257).
+  /// [items]: (index, JAN, the file's 品番, maker).
+  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items);
+
   /// Products a 品番 (typed in part) may be, best first (0243).
   Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30});
 
@@ -682,6 +687,27 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<bool>> noticeRead(int id) => _rpc('pc_notice_read', {'p_id': id}, (d) => d == true);
+
+  @override
+  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items) async {
+    try {
+      final r = await _functions.post('/procurement-read',
+          data: {
+            'mode': 'codes_by_jan',
+            'items': [
+              for (final (index, jan, code, maker) in items) {'index': index, 'jan': jan, 'code': code, 'maker': maker},
+            ],
+          },
+          options: Options(receiveTimeout: const Duration(seconds: 180)));
+      final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
+      return ApiSuccess((
+        {for (final e in _list(d['results'])) (e['index'] as num).toInt(): PcFoundCode.fromJson(e)},
+        [for (final v in (d['pending'] is List ? d['pending'] as List : const [])) (v as num).toInt()],
+      ));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
 
   @override
   Future<ApiResult<int>> takeFoundJan(int lineId) =>

@@ -831,5 +831,15 @@
   "rdSent": "已发送 {name}（{kb} KB）",
   "rdExpect": "同时发送了本案件的 {n} 件商品作为匹配候选",
   "rdWaiting": "正在等待服务器响应",
-  "rdLogTitle": "AI 工作日志"
+  "rdLogTitle": "AI 工作日志",
+  "pcColCodeFound": "货号（由JAN）",
+  "pcExcelRow": "Excel 第 {n} 行",
+  "pcLineNoShort": "第 {n} 行",
+  "pcUnconfirmedTitle": "未能确认的行：共 {n} 行",
+  "pcUnconfirmedHelp": "既未能由货号找到JAN，也未能由JAN找到货号（或JAN属于其他商品）的行。表中以红框标出。",
+  "pcUnreadTitle": "未能读取的 Excel 行：共 {n} 行",
+  "pcUnreadRows": "第 {rows} 行（有货号或JAN但未成为明细）",
+  "pcVerifyByJan": "正在由JAN确认货号",
+  "pcVerifyHint": "由文件中的JAN查找该商品的货号并与文件核对（先查知识库和目录，其余由AI上网查）。未找到的行再由货号查JAN。",
+  "pcReadByTable": "已根据表头直接读取（未使用AI）"
 }
