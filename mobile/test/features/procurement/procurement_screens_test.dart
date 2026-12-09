@@ -174,7 +174,7 @@ void main() {
     expect(why, '読み違い');
   });
 
-  testWidgets('the timeline shows the invoice, the payment and a correction in time order', (tester) async {
+  testWidgets('the timeline shows the invoice, the payment and a correction in time order, newest first', (tester) async {
     final c = _case();
     final withMore = PcCase(
       id: c.id, caseNo: c.caseNo, status: PcStatus.confirmed, lines: c.lines, steps: c.steps,
@@ -191,7 +191,7 @@ void main() {
     expect(find.text('支払済み'), findsOneWidget);
     final titles = ['仕入先の回信', '修正', '請求書を受領', '支払（振込）'];
     final ys = [for (final t in titles) tester.getTopLeft(find.text(t).last).dy];
-    expect(ys, orderedEquals([...ys]..sort()));
+    expect(ys, orderedEquals([...ys]..sort((a, b) => b.compareTo(a))));
     expect(find.text('請求書.pdf'), findsOneWidget);
     expect(find.textContaining('商品名 商品B → 商品B（正）'), findsOneWidget);
     // The invoice step is next once ordered and not yet paid… here paid, so delivery.

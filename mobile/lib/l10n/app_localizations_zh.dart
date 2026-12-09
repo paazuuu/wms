@@ -2185,4 +2185,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String ivaKnowledgeSaved(int n) {
     return '已将$n种商品的英文品名·HS编码·原产国写入商品知识库';
   }
+
+  @override
+  String get tlJustNow => '刚刚';
+
+  @override
+  String tlMinutesAgo(int n) {
+    return '$n分钟前';
+  }
+
+  @override
+  String tlHoursAgo(int n) {
+    return '$n小时前';
+  }
+
+  @override
+  String tlDaysAgo(int n) {
+    return '$n天前';
+  }
+
+  @override
+  String tlMonthsAgo(int n) {
+    return '$n个月前';
+  }
+
+  @override
+  String tlYearsAgo(int n) {
+    return '$n年前';
+  }
+
+  @override
+  String tlShowAll(int n) {
+    return '全部显示（$n条） →';
+  }
+
+  @override
+  String get tlShowLess => '只显示最新5条';
 }

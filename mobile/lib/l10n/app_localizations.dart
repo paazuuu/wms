@@ -4071,6 +4071,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'商品ナレッジに{n}品の英語品名・HSコード・原産国を反映しました'**
   String ivaKnowledgeSaved(int n);
+
+  /// No description provided for @tlJustNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'たった今'**
+  String get tlJustNow;
+
+  /// No description provided for @tlMinutesAgo.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}分前'**
+  String tlMinutesAgo(int n);
+
+  /// No description provided for @tlHoursAgo.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}時間前'**
+  String tlHoursAgo(int n);
+
+  /// No description provided for @tlDaysAgo.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}日前'**
+  String tlDaysAgo(int n);
+
+  /// No description provided for @tlMonthsAgo.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}か月前'**
+  String tlMonthsAgo(int n);
+
+  /// No description provided for @tlYearsAgo.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}年前'**
+  String tlYearsAgo(int n);
+
+  /// No description provided for @tlShowAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて表示（{n}件） →'**
+  String tlShowAll(int n);
+
+  /// No description provided for @tlShowLess.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい5件だけ表示'**
+  String get tlShowLess;
 }
 
 class _AppLocalizationsDelegate

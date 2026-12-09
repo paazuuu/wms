@@ -2202,4 +2202,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String ivaKnowledgeSaved(int n) {
     return '商品ナレッジに$n品の英語品名・HSコード・原産国を反映しました';
   }
+
+  @override
+  String get tlJustNow => 'たった今';
+
+  @override
+  String tlMinutesAgo(int n) {
+    return '$n分前';
+  }
+
+  @override
+  String tlHoursAgo(int n) {
+    return '$n時間前';
+  }
+
+  @override
+  String tlDaysAgo(int n) {
+    return '$n日前';
+  }
+
+  @override
+  String tlMonthsAgo(int n) {
+    return '$nか月前';
+  }
+
+  @override
+  String tlYearsAgo(int n) {
+    return '$n年前';
+  }
+
+  @override
+  String tlShowAll(int n) {
+    return 'すべて表示（$n件） →';
+  }
+
+  @override
+  String get tlShowLess => '新しい5件だけ表示';
 }

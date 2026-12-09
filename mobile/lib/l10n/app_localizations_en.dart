@@ -2257,4 +2257,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String ivaKnowledgeSaved(int n) {
     return 'English names, HS codes and origins of $n products saved to the product knowledge';
   }
+
+  @override
+  String get tlJustNow => 'just now';
+
+  @override
+  String tlMinutesAgo(int n) {
+    return '$n min ago';
+  }
+
+  @override
+  String tlHoursAgo(int n) {
+    return '$n h ago';
+  }
+
+  @override
+  String tlDaysAgo(int n) {
+    return '$n days ago';
+  }
+
+  @override
+  String tlMonthsAgo(int n) {
+    return '$n months ago';
+  }
+
+  @override
+  String tlYearsAgo(int n) {
+    return '$n years ago';
+  }
+
+  @override
+  String tlShowAll(int n) {
+    return 'Show all ($n) →';
+  }
+
+  @override
+  String get tlShowLess => 'Show the latest 5';
 }

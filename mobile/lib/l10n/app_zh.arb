@@ -664,5 +664,13 @@
   "ivaHRemarks": "备注",
   "ivaAiButton": "AI发票方案",
   "knSrcInvoice": "发票（已采用）",
-  "ivaKnowledgeSaved": "已将{n}种商品的英文品名·HS编码·原产国写入商品知识库"
+  "ivaKnowledgeSaved": "已将{n}种商品的英文品名·HS编码·原产国写入商品知识库",
+  "tlJustNow": "刚刚",
+  "tlMinutesAgo": "{n}分钟前",
+  "tlHoursAgo": "{n}小时前",
+  "tlDaysAgo": "{n}天前",
+  "tlMonthsAgo": "{n}个月前",
+  "tlYearsAgo": "{n}年前",
+  "tlShowAll": "全部显示（{n}条） →",
+  "tlShowLess": "只显示最新5条"
 }

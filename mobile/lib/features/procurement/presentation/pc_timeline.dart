@@ -50,8 +50,10 @@ List<PcEvent> pcCaseEvents(AppLocalizations l, PcCase c, {String? who, bool with
             who: who,
             by: i.by,
             note: i.note,
-            detail: [if (i.invoiceNo != null) '${l.pcInvoiceNo} ${i.invoiceNo}', if (i.amount != null) '${l.pcInvoiceAmount} ${fmtMoney(i.amount)}']
-                .join('  '),
+            detail: [
+              if (i.invoiceNo != null) '${l.pcInvoiceNo} ${i.invoiceNo}',
+              if (i.amount != null) '${l.pcInvoiceAmount} ${fmtMoney(i.amount)}'
+            ].join('  '),
             files: [if (i.invoicePath != null) (i.invoiceFileName ?? l.pcFile, i.invoicePath!)]),
       if (i.paidAt != null)
         PcEvent(i.paidAt!, i.skipped ? Icons.fast_forward : Icons.payments_outlined,
@@ -73,9 +75,9 @@ List<PcEvent> pcCaseEvents(AppLocalizations l, PcCase c, {String? who, bool with
   ];
 }
 
-PcEvent pcDocEvent(AppLocalizations l, PcDoc d, {String? who}) => PcEvent(
-    d.at, Icons.description_outlined, l.pcEventDoc(pcDocLabel(l, d.kind), d.version),
-    who: who, by: d.by, detail: d.title, files: [(d.fileName, d.path)]);
+PcEvent pcDocEvent(AppLocalizations l, PcDoc d, {String? who}) =>
+    PcEvent(d.at, Icons.description_outlined, l.pcEventDoc(pcDocLabel(l, d.kind), d.version),
+        who: who, by: d.by, detail: d.title, files: [(d.fileName, d.path)]);
 
 /// Everything that happened to an order, oldest first: each supplier's
 /// steps, invoices, payments and corrections, the shipments that hold its
@@ -99,62 +101,144 @@ List<PcEvent> pcOrderEvents(AppLocalizations l, PcOrder o, {void Function(int sh
   return list;
 }
 
-class PcTimeline extends ConsumerWidget {
-  const PcTimeline(this.events, {super.key});
+/// How long ago [at] was, in words ("4日前").
+String pcAgo(AppLocalizations l, DateTime at, [DateTime? now]) {
+  final d = (now ?? DateTime.now()).difference(at);
+  if (d.inMinutes < 1) return l.tlJustNow;
+  if (d.inMinutes < 60) return l.tlMinutesAgo(d.inMinutes);
+  if (d.inHours < 24) return l.tlHoursAgo(d.inHours);
+  if (d.inDays < 30) return l.tlDaysAgo(d.inDays);
+  if (d.inDays < 365) return l.tlMonthsAgo(d.inDays ~/ 30);
+  return l.tlYearsAgo(d.inDays ~/ 365);
+}
+
+/// What happened, newest first, as a line of dots: above each, how long ago
+/// (and when, exactly, below); its title a link when it opens something;
+/// the latest few, and the rest behind "すべて表示".
+class PcTimeline extends ConsumerStatefulWidget {
+  const PcTimeline(this.events, {super.key, this.limit = 5, this.now});
 
   final List<PcEvent> events;
 
+  /// How many to show before "すべて表示".
+  final int limit;
+
+  /// The time "ago" is counted from (now, unless a test says).
+  final DateTime? now;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PcTimeline> createState() => _PcTimelineState();
+}
+
+class _PcTimelineState extends ConsumerState<PcTimeline> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
-    if (events.isEmpty) return Text(l.pcNoSteps);
-    final first = events.first.at;
-    return Column(children: [
-      for (final (i, s) in events.indexed)
-        IntrinsicHeight(
-          key: ValueKey('event-$i'),
+    if (widget.events.isEmpty) return Text(l.pcNoSteps);
+    final first = widget.events.map((e) => e.at).reduce((a, b) => a.isBefore(b) ? a : b);
+    final sorted = [...widget.events]..sort((a, b) => b.at.compareTo(a.at));
+    final more = sorted.length > widget.limit && !_all;
+    final shown = more ? sorted.take(widget.limit).toList() : sorted;
+    final muted = t.colorScheme.onSurfaceVariant;
+    final rail = t.colorScheme.outlineVariant;
+    // A link looks like one (blue, underlined), whatever the theme's colours.
+    final link = t.brightness == Brightness.dark ? const Color(0xFF4493F8) : const Color(0xFF0969DA);
+
+    Widget railed(Widget child, {required bool dot, required bool last}) => IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SizedBox(
-              width: 40,
-              child: Column(children: [
-                CircleAvatar(radius: 16, child: Icon(s.icon, size: 18)),
-                if (i < events.length - 1) Expanded(child: VerticalDivider(width: 2, thickness: 2, color: t.colorScheme.outlineVariant)),
+              width: 22,
+              child: Stack(alignment: Alignment.topCenter, children: [
+                // The line runs on below the last one when there is more.
+                Positioned(top: dot ? 8 : 0, bottom: last ? null : 0, height: last ? 8 : null, child: Container(width: 2, color: rail)),
+                if (dot)
+                  Positioned(
+                    top: 4,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(color: t.colorScheme.outline, shape: BoxShape.circle),
+                    ),
+                  ),
               ]),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: InkWell(
-                onTap: s.onTap,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      Text(s.title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      if (s.who != null)
-                        Text(s.who!, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.primary)),
-                      Text(fmtAt(s.at)),
-                      if (i > 0) Text(l.pcAfterDays(s.at.difference(first).inDays), style: t.textTheme.bodySmall),
-                      if (s.by != null) Text(s.by!, style: t.textTheme.bodySmall),
-                      if (s.lines > 0) Text(l.pcLinesCount(s.lines), style: t.textTheme.bodySmall),
-                    ]),
-                    if (s.detail != null && s.detail!.isNotEmpty) Text(s.detail!, style: t.textTheme.bodySmall),
-                    if (s.note != null) Text(s.note!),
-                    for (final (name, path) in s.files)
-                      TextButton.icon(
-                        style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
-                        onPressed: () async {
-                          final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(path));
-                          if (b != null) await saveBytes(name, b);
-                        },
-                        icon: const Icon(Icons.attach_file, size: 16),
-                        label: Text(name),
-                      ),
-                  ]),
-                ),
-              ),
-            ),
+            const SizedBox(width: 16),
+            Expanded(child: child),
           ]),
+        );
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final (i, s) in shown.indexed)
+        KeyedSubtree(
+          key: ValueKey('event-$i'),
+          child: railed(
+            dot: true,
+            last: i == shown.length - 1 && !more && sorted.length <= widget.limit,
+            Padding(
+              padding: const EdgeInsets.only(bottom: 22),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Tooltip(
+                  message: fmtAt(s.at),
+                  child: Text(pcAgo(l, s.at, widget.now), style: t.textTheme.bodyLarge?.copyWith(color: muted)),
+                ),
+                const SizedBox(height: 4),
+                MouseRegion(
+                  cursor: s.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: s.onTap,
+                    child: Text(
+                      s.title,
+                      style: t.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: s.onTap == null ? null : link,
+                        decoration: s.onTap == null ? null : TextDecoration.underline,
+                        decorationColor: link,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Icon(s.icon, size: 15, color: muted),
+                  if (s.who != null) Text(s.who!, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.primary)),
+                  Text(fmtAt(s.at), style: t.textTheme.bodySmall?.copyWith(color: muted)),
+                  if (s.at != first)
+                    Text(l.pcAfterDays(s.at.difference(first).inDays), style: t.textTheme.bodySmall?.copyWith(color: muted)),
+                  if (s.by != null) Text(s.by!, style: t.textTheme.bodySmall?.copyWith(color: muted)),
+                  if (s.lines > 0) Text(l.pcLinesCount(s.lines), style: t.textTheme.bodySmall?.copyWith(color: muted)),
+                ]),
+                if (s.detail != null && s.detail!.isNotEmpty) Text(s.detail!, style: t.textTheme.bodySmall),
+                if (s.note != null) Text(s.note!),
+                for (final (name, path) in s.files)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+                    onPressed: () async {
+                      final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(path));
+                      if (b != null) await saveBytes(name, b);
+                    },
+                    icon: const Icon(Icons.attach_file, size: 16),
+                    label: Text(name),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      if (sorted.length > widget.limit)
+        railed(
+          dot: false,
+          last: true,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const ValueKey('timeline-all'),
+              style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: muted),
+              onPressed: () => setState(() => _all = !_all),
+              child: Text(_all ? l.tlShowLess : l.tlShowAll(sorted.length)),
+            ),
+          ),
         ),
     ]);
   }

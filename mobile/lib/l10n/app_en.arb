@@ -664,5 +664,13 @@
   "ivaHRemarks": "Remarks",
   "ivaAiButton": "Invoice by AI",
   "knSrcInvoice": "Invoice (adopted)",
-  "ivaKnowledgeSaved": "English names, HS codes and origins of {n} products saved to the product knowledge"
+  "ivaKnowledgeSaved": "English names, HS codes and origins of {n} products saved to the product knowledge",
+  "tlJustNow": "just now",
+  "tlMinutesAgo": "{n} min ago",
+  "tlHoursAgo": "{n} h ago",
+  "tlDaysAgo": "{n} days ago",
+  "tlMonthsAgo": "{n} months ago",
+  "tlYearsAgo": "{n} years ago",
+  "tlShowAll": "Show all ({n}) →",
+  "tlShowLess": "Show the latest 5"
 }

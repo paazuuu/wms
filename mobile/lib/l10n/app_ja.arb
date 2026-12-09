@@ -1406,5 +1406,55 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tlJustNow": "たった今",
+  "tlMinutesAgo": "{n}分前",
+  "@tlMinutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tlHoursAgo": "{n}時間前",
+  "@tlHoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tlDaysAgo": "{n}日前",
+  "@tlDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tlMonthsAgo": "{n}か月前",
+  "@tlMonthsAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tlYearsAgo": "{n}年前",
+  "@tlYearsAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tlShowAll": "すべて表示（{n}件） →",
+  "@tlShowAll": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tlShowLess": "新しい5件だけ表示"
 }
