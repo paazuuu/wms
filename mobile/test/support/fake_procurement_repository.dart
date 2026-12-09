@@ -114,9 +114,17 @@ class FakeProcurementRepository implements ProcurementRepository {
   Map<String, PcFoundCode> codes = {};
   final codeRounds = <List<String>>[];
 
+  /// What the stronger model finds (0259): 品番 → JAN, JAN → 品番, and what
+  /// it was asked.
+  Map<String, PcFoundJan> strongFound = {};
+  Map<String, PcFoundCode> strongCodes = {};
+  final strongFindRounds = <List<String>>[];
+  final strongCodeRounds = <List<String>>[];
+
   @override
-  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items) async {
-    codeRounds.add([for (final i in items) i.$2]);
+  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items, {bool strong = false}) async {
+    (strong ? strongCodeRounds : codeRounds).add([for (final i in items) i.$2]);
+    final codes = strong ? strongCodes : this.codes;
     final now = items.take(perRound).toList();
     return ApiSuccess((
       {
@@ -133,8 +141,9 @@ class FakeProcurementRepository implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items) async {
-    findRounds.add([for (final i in items) i.$2]);
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items, {bool strong = false}) async {
+    (strong ? strongFindRounds : findRounds).add([for (final i in items) i.$2]);
+    final found = strong ? strongFound : this.found;
     final now = items.take(perRound).toList();
     return ApiSuccess((
       {for (final (i, code, _, _) in now) i: found[code] ?? const PcFoundJan(miss: 'not_found')},

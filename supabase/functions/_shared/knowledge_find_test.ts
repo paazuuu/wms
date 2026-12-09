@@ -57,3 +57,31 @@ Deno.test("only public https pages are fetched", () => {
   assertEquals(fetchableUrl("https://localhost/a.pdf"), null);
   assertEquals(fetchableUrl("not a url"), null);
 });
+
+Deno.test("asked again (a stronger model): a 品番 asked lately and not found goes to the web once more", async () => {
+  const asked: string[] = [];
+  const deps = {
+    rpc: async (name: string, _b: unknown) => {
+      if (name === "knowledge_lookup") {
+        // TN-5 was asked of the web lately (need_web false) and has no JAN; TN-1 is known.
+        return [
+          { key: 0, code: "TN-5", jan: null, need_web: false },
+          { key: 1, code: "TN-1", jan: "4909999000014", need_web: false },
+        ];
+      }
+      if (name === "knowledge_sites") return [];
+      return null;
+    },
+    search: async (prompt: string) => {
+      asked.push(prompt);
+      return '{"jan":"4909999000021"}';
+    },
+  };
+  const items = [{ index: 0, code: "TN-5" }, { index: 1, code: "TN-1" }];
+  const first = await findKnowledge(items, deps);
+  assertEquals([asked.length, first.results[0].miss], [0, "not_found"]);
+  const again = await findKnowledge(items, deps, 6, 3, true);
+  assertEquals(asked.length, 1);
+  assertEquals(asked[0].includes("品番: TN-5"), true);
+  assertEquals([again.results[0].jan, again.results[0].sources.jan, again.results[1].jan], ["4909999000021", "web", "4909999000014"]);
+});

@@ -48,33 +48,42 @@ void main() {
     expect(r.source, 'table');
   });
 
-  testWidgets('rows are checked by their JAN first; one neither JAN nor 品番 shows right is framed red, with its Excel row',
-      (tester) async {
+  testWidgets(
+      'rows are checked by their 品番 first, by their JAN only where that did not show them right, then once more by a stronger AI; '
+      'one nothing shows right is framed red, with its Excel row', (tester) async {
     final repo = FakeProcurementRepository(
       readResult: PcRead.fromJson({
         'lines': [
           {'product_code': 'TN-100B', 'jan_code': '4909999000014', 'wished_qty': 400, 'row_no': 2},
           {'product_code': 'TN-200B', 'jan_code': '4909999000021', 'wished_qty': 4, 'row_no': 6},
+          {'product_code': 'TN-300B', 'jan_code': '4909999000038', 'wished_qty': 5, 'row_no': 7},
+          {'product_code': 'TN-400B', 'jan_code': '4909999000045', 'wished_qty': 6, 'row_no': 9},
         ],
-        'unread_rows': [9],
+        'unread_rows': [11],
         'source': 'table',
       }),
-    )..codes = {'4909999000014': const PcFoundCode(code: 'TN-100B', source: 'knowledge')};
+    )
+      ..found = {'TN-100B': const PcFoundJan(jan: '4909999000014', source: 'knowledge')}
+      ..codes = {'4909999000021': const PcFoundCode(code: 'TN-200B', source: 'knowledge')}
+      ..strongFound = {'TN-300B': const PcFoundJan(jan: '4909999000038', source: 'web')};
     await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1700, 1600));
     picker.toPick.add(PlatformFile(name: '20261127注文_テスト.xlsx', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
     await tester.tap(find.byKey(const ValueKey('start-read')));
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    // By the JAN first (both rows); then by the 品番 only for the one not shown right.
-    expect(repo.codeRounds.first, ['4909999000014', '4909999000021']);
-    expect(repo.findRounds.single, ['TN-200B']);
-    // The confirmed row shows its 品番 from the JAN; the other is listed and framed.
-    expect(find.byKey(const ValueKey('code-found-0')), findsOneWidget);
+    // By the 品番 first (every row); by the JAN only for the three it did not show right.
+    expect(repo.findRounds.single, ['TN-100B', 'TN-200B', 'TN-300B', 'TN-400B']);
+    expect(repo.codeRounds.single, ['4909999000021', '4909999000038', '4909999000045']);
+    // The two still not shown right, asked of the stronger model: by the 品番, then by the JAN for the one left.
+    expect(repo.strongFindRounds.single, ['TN-300B', 'TN-400B']);
+    expect(repo.strongCodeRounds.single, ['4909999000045']);
+    // The row shown right by its JAN shows its 品番 from the JAN; the last is listed and framed.
+    expect(find.byKey(const ValueKey('code-found-1')), findsOneWidget);
     expect(find.text('確認できなかった行：計 1 行'), findsOneWidget);
-    expect(find.textContaining('Excel 6 行目 · TN-200B · 4909999000021'), findsOneWidget);
+    expect(find.textContaining('Excel 9 行目 · TN-400B · 4909999000045'), findsOneWidget);
     expect(find.text('読み取れなかった Excel の行：計 1 行'), findsOneWidget);
-    expect(find.textContaining('9 行目'), findsWidgets);
+    expect(find.textContaining('11 行目'), findsWidgets);
     // Saved, the 品番 found from the JAN goes with the line.
     await tester.tap(find.byKey(const ValueKey('order-supplier-add')));
     await tester.pumpAndSettle();
@@ -86,7 +95,7 @@ void main() {
     }
     final json = repo.createdOrders.single.toJson();
     final lines = (json['lines'] as List).cast<Map>();
-    expect((lines[0]['code_found'], lines[0]['code_found_source']), ('TN-100B', 'knowledge'));
-    expect(lines[1].containsKey('code_found'), isFalse);
+    expect((lines[1]['code_found'], lines[1]['code_found_source']), ('TN-200B', 'knowledge'));
+    expect(lines[0].containsKey('code_found'), isFalse);
   });
 }

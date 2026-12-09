@@ -125,8 +125,10 @@ const s = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
 export const LOOKUP_CHUNK = 10;
 
 /** Each item answered; at most [webLimit] go to the web now, the others are
- * left [pending] for the next call. */
-export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, parallel = 4): Promise<{
+ * left [pending] for the next call. [again]: every item still without a JAN
+ * goes to the web, even one asked lately and not found (a stronger model is
+ * asked again, 0259). */
+export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, parallel = 4, again = false): Promise<{
   results: KFact[];
   pending: number[];
   web_error: string | null;
@@ -162,7 +164,8 @@ export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, p
       note: null,
       miss: r.miss ? String(r.miss) : null,
     });
-    if (r.need_web === true) web.push({ ...i, maker: s(r.maker) ?? i.maker ?? null, jan: s(r.jan) ?? i.jan ?? null });
+    const askAgain = again && !s(r.jan) && i.code.normalize("NFKC").replace(/[^0-9A-Za-z]/g, "").length >= 3;
+    if (r.need_web === true || askAgain) web.push({ ...i, maker: s(r.maker) ?? i.maker ?? null, jan: s(r.jan) ?? i.jan ?? null });
   }
   const now = web.slice(0, webLimit);
   const pending = web.slice(webLimit).map((i) => i.index);

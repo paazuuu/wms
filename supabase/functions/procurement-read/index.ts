@@ -21,6 +21,9 @@
 //        line's row is put back when it left it out. Each line keeps its
 //        sheet row (row_no); [unread_rows]: rows with a 品番 or a JAN no
 //        line came from.
+//   With [strong] (0259) the knowledge and codes_by_jan modes ask the web
+//   with AI設定's model for documents (stronger than the light one), and
+//   ask again for a 品番 looked for lately and not found.
 //   POST /procurement-read {mode: "codes_by_jan", items: [{index, jan, code, maker, name}]}
 //     → {data: {results: [{index, code, name, maker, source, url, match, miss}], pending}} —
 //        品番（JANから） (0257): the 品番 each JAN belongs to, known first, then
@@ -115,6 +118,8 @@ Deno.serve(async (req) => {
   try {
     if (!(await callerMay(req, "pc_can_view"))) return json({ message: "not permitted: purchase_order.view required" }, 403);
     const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+    // The rows the light model did not find, asked again of a stronger one (0259).
+    const strong = body.strong === true;
     if (body.mode === "find_jans") {
       const items = (Array.isArray(body.items) ? body.items : [])
         .filter((i): i is Record<string, unknown> => !!i && typeof i === "object")
@@ -144,8 +149,8 @@ Deno.serve(async (req) => {
         .slice(0, 200);
       const out = await findKnowledge(items, {
         rpc: (name, b) => callerRpc(req, name, b),
-        search: (prompt) => geminiSearchLight(prompt, "pc_knowledge"),
-      });
+        search: (prompt) => geminiSearchLight(prompt, strong ? "pc_knowledge_strong" : "pc_knowledge", strong),
+      }, strong ? 6 : 8, strong ? 3 : 4, strong);
       return json({ data: { ...out, ai_failure: lightFailure() } });
     }
     if (body.mode === "codes_by_jan") {
@@ -161,8 +166,8 @@ Deno.serve(async (req) => {
         .slice(0, 300);
       const out = await findCodesByJan(items, {
         rpc: (name, b) => callerRpc(req, name, b),
-        search: (prompt) => geminiSearchLight(prompt, "pc_code_by_jan"),
-      });
+        search: (prompt) => geminiSearchLight(prompt, strong ? "pc_code_by_jan_strong" : "pc_code_by_jan", strong),
+      }, strong ? 6 : 8, strong ? 3 : 4);
       return json({ data: { ...out, ai_failure: lightFailure() } });
     }
     if (body.mode === "fetch_pdf") {

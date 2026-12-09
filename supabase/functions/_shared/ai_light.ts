@@ -116,13 +116,17 @@ export async function geminiLight(parts: unknown[], schema: unknown, task: strin
 }
 
 /** One call with Google Search to ground it: the answer's text (JSON asked
- * for in the prompt, not by a schema, which search does not take). */
-export async function geminiSearchLight(prompt: string, task: string): Promise<string> {
+ * for in the prompt, not by a schema, which search does not take). [strong]
+ * uses the model for documents. */
+export async function geminiSearchLight(prompt: string, task: string, strong = false): Promise<string> {
   const k = (await rpc("ai_active_key", { p_id: null })) as { key_id?: number; key?: string; model?: string } | null;
   const policy = (await rpc("ai_policy", {})) as Record<string, unknown> | Record<string, unknown>[] | null;
   const p = (Array.isArray(policy) ? policy[0] : policy) ?? {};
   const key = k?.key ?? Deno.env.get("GEMINI_API_KEY") ?? null;
-  const model = (p.light_model as string | null) ?? k?.model ?? Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash";
+  // [strong]: AI設定's model for documents — a stronger one, for what the
+  // light model did not find.
+  const model = ((strong ? p.document_model : p.light_model) as string | null) ?? k?.model ?? Deno.env.get("GEMINI_MODEL") ??
+    "gemini-3.5-flash";
   const keyId = k?.key_id ?? null;
   const started = Date.now();
   if (!key) {

@@ -254,9 +254,11 @@ String pcMissLabel(AppLocalizations l, String? miss) => switch (miss) {
 /// server in rounds (the web a few at a time) — [progress] told after each
 /// round, stopped when [cancelled] says so. Each row gets what was found,
 /// and a warning where its JAN is not the 品番's (or, for a line of the
-/// case, the file's JAN is not the case's). How many were marked.
+/// case, the file's JAN is not the case's). How many were marked. [strong]
+/// (0259): the stronger model, for rows the light one did not find; what it
+/// does not find leaves what was found before.
 Future<int> pcApplyFoundJans(ProcurementRepository repo, List<PcEditRow> rows, AppLocalizations l,
-    {void Function(int done, int total)? progress, bool Function()? cancelled}) async {
+    {void Function(int done, int total)? progress, bool Function()? cancelled, bool strong = false}) async {
   final ask = <int, PcEditRow>{
     for (final (i, r) in rows.indexed)
       if (r.read != null && ((r.read!.productCode ?? r.base.productCode) ?? '').trim().isNotEmpty) i: r,
@@ -274,11 +276,12 @@ Future<int> pcApplyFoundJans(ProcurementRepository repo, List<PcEditRow> rows, A
           ask[i]!.read!.maker ?? ask[i]!.base.maker,
           ask[i]!.read!.name ?? ask[i]!.base.name
         ),
-    ]);
+    ], strong: strong);
     final next = switch (res) {
       ApiSuccess(:final data) => () {
           for (final e in data.$1.entries) {
-            ask[e.key]?.found = e.value;
+            final r = ask[e.key];
+            if (r != null && (e.value.jan != null || r.found?.jan == null)) r.found = e.value;
           }
           return data.$2;
         }(),
@@ -288,6 +291,12 @@ Future<int> pcApplyFoundJans(ProcurementRepository repo, List<PcEditRow> rows, A
     todo = next;
     progress?.call(total - todo.length, total);
   }
+  return pcMarkJanWarnings(rows, l);
+}
+
+/// Each row given a warning where its JAN is not the one found for its 品番
+/// (or, for a line of the case, the file's JAN is not the case's). How many.
+int pcMarkJanWarnings(List<PcEditRow> rows, AppLocalizations l) {
   var marked = 0;
   for (final r in rows) {
     r.warning = null;
@@ -344,14 +353,15 @@ Future<int> pcFindJansWithProgress(BuildContext context, ProcurementRepository r
 }
 
 /// Each row read from a file checked, with a window saying how far it got
-/// (0257): a row whose file gives a JAN first by that JAN — the 品番 it
-/// belongs to, which shows the file is right — known ones at once, the web
-/// for the rest; then, for a row with no JAN or whose JAN's 品番 was not
-/// found or is another, by its 品番 (the JAN it has). Every row is marked
-/// checked, so one neither shows right is framed red. How many to look at.
+/// (0257, 0259). A 品番 is written wrong less often than a JAN, so first by
+/// the 品番 (the JAN it has: known ones at once, the web for the rest); then,
+/// only for a row that did not show right that way, by the JAN the file
+/// gives (the 品番 it belongs to); and the rows still not shown right asked
+/// once more of a stronger model, the same two ways. Every row is marked
+/// checked, so one nothing shows right is framed red. How many to look at.
 Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository repo, List<PcEditRow> rows) async {
   final l = AppLocalizations.of(context);
-  final stage = ValueNotifier<String>(l.pcVerifyByJan);
+  final stage = ValueNotifier<String>(l.pcFindingJans);
   final done = ValueNotifier<(int, int)>((0, 0));
   var stop = false;
   showDialog<void>(
@@ -381,23 +391,52 @@ Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository rep
       ],
     ),
   );
-  // 1. By the JAN the file gives.
+  final open = [for (final r in rows) if (!r.fixed) r];
+  List<PcEditRow> notShown() => [for (final r in open) if (!r.confirmed) r];
+  // 1. By the 品番.
+  await pcApplyFoundJans(repo, open, l, progress: (a, b) => done.value = (a, b), cancelled: () => stop);
+  // 2. By the JAN, only for the rows the 品番 did not show right.
+  if (!stop) {
+    stage.value = l.pcVerifyByJan;
+    await _codesByJanRounds(repo, notShown(), done, () => stop);
+  }
+  // 3. The rows still not shown right, asked of a stronger model.
+  if (!stop && notShown().isNotEmpty) {
+    stage.value = l.pcVerifyStrong(notShown().length);
+    await pcApplyFoundJans(repo, notShown(), l, progress: (a, b) => done.value = (a, b), cancelled: () => stop, strong: true);
+    if (!stop) await _codesByJanRounds(repo, notShown(), done, () => stop, strong: true);
+  }
+  final warned = pcMarkJanWarnings(open, l);
+  for (final r in open) {
+    r.checked = true;
+  }
+  if (!stop && context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  stage.dispose();
+  done.dispose();
+  return warned + rows.where((r) => r.foundCode?.differs ?? false).length;
+}
+
+/// The 品番 each row's JAN belongs to (0257), asked in rounds; a row with no
+/// JAN of 8–14 digits is left. What is not found leaves what was before.
+Future<void> _codesByJanRounds(ProcurementRepository repo, List<PcEditRow> rows, ValueNotifier<(int, int)> done, bool Function() cancelled,
+    {bool strong = false}) async {
   final byJan = <int, PcEditRow>{
     for (final (i, r) in rows.indexed)
-      if (!r.fixed && RegExp(r'^\d{8,14}$').hasMatch(r.jan.text.trim())) i: r,
+      if (RegExp(r'^\d{8,14}$').hasMatch(r.jan.text.trim())) i: r,
   };
   var todo = byJan.keys.toList();
   var rounds = 0;
   done.value = (0, todo.length);
-  while (todo.isNotEmpty && rounds < 30 && !stop) {
+  while (todo.isNotEmpty && rounds < 30 && !cancelled()) {
     rounds++;
     final res = await repo.codesByJan([
       for (final i in todo) (i, byJan[i]!.jan.text.trim(), byJan[i]!.code.text.trim(), byJan[i]!.maker.text.trim()),
-    ]);
+    ], strong: strong);
     final next = switch (res) {
       ApiSuccess(:final data) => () {
           for (final e in data.$1.entries) {
-            if (!data.$2.contains(e.key)) byJan[e.key]?.foundCode = e.value;
+            final r = byJan[e.key];
+            if (r != null && !data.$2.contains(e.key) && (e.value.code != null || r.foundCode?.code == null)) r.foundCode = e.value;
           }
           return data.$2;
         }(),
@@ -407,20 +446,6 @@ Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository rep
     if (next.length >= todo.length) break;
     todo = next;
   }
-  // 2. By the 品番, for what the JAN did not show right.
-  var warned = 0;
-  if (!stop) {
-    stage.value = l.pcFindingJans;
-    final rest = [for (final r in rows) if (!r.fixed && !(r.foundCode?.confirms ?? false)) r];
-    warned = await pcApplyFoundJans(repo, rest, l, progress: (a, b) => done.value = (a, b), cancelled: () => stop);
-  }
-  for (final r in rows) {
-    if (!r.fixed) r.checked = true;
-  }
-  if (!stop && context.mounted) Navigator.of(context, rootNavigator: true).pop();
-  stage.dispose();
-  done.dispose();
-  return warned + rows.where((r) => r.foundCode?.differs ?? false).length;
 }
 
 /// A line's field, as a correction names it.

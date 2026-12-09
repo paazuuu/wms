@@ -10380,6 +10380,13 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - **確認の順番（アプリ）**：読み込み後、まず JAN から品番を探す（JAN は商品を一つに決めるため確実）。品番が一致すれば、その行は確認済み。確認できなかった行だけ、従来どおり品番から JAN を探す。
 - **確認できなかった行**：JAN からも品番からも裏付けが取れなかった行は、明細表で**赤い背景と赤い枠**で示し、明細の上に「確認できなかった行 n 件」として Excel の行番号・品番・JAN を一覧にする（Excel を開かずに確かめられる）。JAN が別の品番の商品だった行も件数を知らせる。
 
+## 確認の順番を品番→JAN優先に・見つからない行はより強いAIで再検索（0259：サーバーとアプリのみ、DB の変更なし。次のマイグレーションは 0260）
+
+- **順番**：人は JAN より品番を書き間違えにくいため、読み込み後の確認は **まず品番から JAN**（商品ナレッジ → カタログ → AI がネットで）を調べ、ファイルの JAN と照らし合わせる。品番で確認できなかった行（JAN が見つからない・JAN が合わない）だけ、**JAN から品番**（0257）を調べる。
+- **より強いAIで再検索**：それでも確認できない行は、AI設定の「書類用のモデル」（いまは gemini-3.8-flash。軽いモデルは gemini-3.1-flash-lite）でもう一度、品番→JAN、残りは JAN→品番 の順に調べる。procurement-read の `knowledge`・`codes_by_jan` に `strong: true` を付けると、検索に書類用のモデルを使い、30 日以内に調べて見つからなかった品番も調べ直す（1 回 6 件・3 件ずつ並行）。AI の記録（ai_calls）では task が `pc_knowledge_strong` / `pc_code_by_jan_strong`。
+- **前の結果は消さない**：強いモデルでも見つからなかった行は、前に見つかったもの（JAN または品番）をそのまま残す。
+- 進み具合の窓の見出しは「品番からJANを確認中」→「JANから品番を確認中」→「見つからなかった n 行を、より強いAIで調べ直しています」と変わる。最後まで確認できなかった行は、これまでどおり赤枠と Excel の行番号で示す。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

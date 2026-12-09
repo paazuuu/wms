@@ -2907,9 +2907,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcVerifyHint =>
-      'The code each JAN belongs to is looked up and set against the file (knowledge and catalogs first, then the AI on the web); rows not found are looked up by their code.';
+      'First the JAN of each code is looked up and set against the file\'s JAN (knowledge and catalogs, then the AI on the web). Only rows that do not match are checked by their JAN. Rows still not found are asked again of a stronger AI.';
 
   @override
   String get pcReadByTable =>
       'Read straight from the sheet\'s headings (no AI)';
+
+  @override
+  String pcVerifyStrong(int n) {
+    return 'Asking a stronger AI again for the $n rows not found';
+  }
 }

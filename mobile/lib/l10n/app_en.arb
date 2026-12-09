@@ -840,6 +840,7 @@
   "pcUnreadTitle": "Sheet rows not read: {n}",
   "pcUnreadRows": "Rows {rows} (they hold a code or a JAN but became no line)",
   "pcVerifyByJan": "Checking codes from the JANs",
-  "pcVerifyHint": "The code each JAN belongs to is looked up and set against the file (knowledge and catalogs first, then the AI on the web); rows not found are looked up by their code.",
-  "pcReadByTable": "Read straight from the sheet's headings (no AI)"
+  "pcVerifyHint": "First the JAN of each code is looked up and set against the file's JAN (knowledge and catalogs, then the AI on the web). Only rows that do not match are checked by their JAN. Rows still not found are asked again of a stronger AI.",
+  "pcReadByTable": "Read straight from the sheet's headings (no AI)",
+  "pcVerifyStrong": "Asking a stronger AI again for the {n} rows not found"
 }

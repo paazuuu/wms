@@ -276,12 +276,14 @@ abstract class ProcurementRepository {
 
   /// The JAN each 品番 has (index → found), known ones first, then the web a
   /// few at a time: those not reached yet come back [pending] to ask again.
-  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items);
+  /// [strong] (0259): the web asked with the stronger model, also for a 品番
+  /// asked lately and not found.
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items, {bool strong = false});
 
   /// The 品番 each JAN belongs to (index → found), known ones first, then the
   /// web a few at a time: those not reached yet come back [pending] (0257).
-  /// [items]: (index, JAN, the file's 品番, maker).
-  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items);
+  /// [items]: (index, JAN, the file's 品番, maker). [strong]: as for [findJans].
+  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items, {bool strong = false});
 
   /// Products a 品番 (typed in part) may be, best first (0243).
   Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30});
@@ -605,13 +607,14 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       (d) => {for (final e in _list(d)) (e['key'] as num).toInt(): PcCodeHit.fromJson(e)});
 
   @override
-  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items) async {
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items, {bool strong = false}) async {
     try {
       final r = await _functions.post('/procurement-read',
           data: {
             // 商品ナレッジ (0246): what is known first, then the catalogs,
             // then the web; all of it kept for next time.
             'mode': 'knowledge',
+            if (strong) 'strong': true,
             'items': [
               for (final (index, code, maker, name) in items) {'index': index, 'code': code, 'maker': maker, 'name': name},
             ],
@@ -689,11 +692,12 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   Future<ApiResult<bool>> noticeRead(int id) => _rpc('pc_notice_read', {'p_id': id}, (d) => d == true);
 
   @override
-  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items) async {
+  Future<ApiResult<(Map<int, PcFoundCode>, List<int>)>> codesByJan(List<(int, String, String?, String?)> items, {bool strong = false}) async {
     try {
       final r = await _functions.post('/procurement-read',
           data: {
             'mode': 'codes_by_jan',
+            if (strong) 'strong': true,
             'items': [
               for (final (index, jan, code, maker) in items) {'index': index, 'jan': jan, 'code': code, 'maker': maker},
             ],

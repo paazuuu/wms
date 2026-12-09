@@ -2818,8 +2818,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcVerifyHint =>
-      '由文件中的JAN查找该商品的货号并与文件核对（先查知识库和目录，其余由AI上网查）。未找到的行再由货号查JAN。';
+      '先按品番查找JAN并与文件中的JAN核对（先查知识库和目录，其余由AI上网查找）。仅对不一致的行按JAN查找品番。仍未找到的行由更强的AI再查一次。';
 
   @override
   String get pcReadByTable => '已根据表头直接读取（未使用AI）';
+
+  @override
+  String pcVerifyStrong(int n) {
+    return '正在用更强的AI重新查找未找到的 $n 行';
+  }
 }

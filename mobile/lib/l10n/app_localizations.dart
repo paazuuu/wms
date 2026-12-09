@@ -5126,7 +5126,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcVerifyHint.
   ///
   /// In ja, this message translates to:
-  /// **'ファイルのJANから、その商品の品番を調べてファイルと照らし合わせます（ナレッジ・カタログを見たあと、残りをAIがネットで）。見つからない行は品番からJANを探します。'**
+  /// **'まず品番からJANを調べてファイルのJANと照らし合わせます（ナレッジ・カタログを見たあと、残りをAIがネットで）。合わなかった行だけ、JANから品番を調べます。それでも見つからない行は、より強いAIでもう一度調べます。'**
   String get pcVerifyHint;
 
   /// No description provided for @pcReadByTable.
@@ -5134,6 +5134,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'見出しから表を直接読み取りました（AIを使わず）'**
   String get pcReadByTable;
+
+  /// No description provided for @pcVerifyStrong.
+  ///
+  /// In ja, this message translates to:
+  /// **'見つからなかった {n} 行を、より強いAIで調べ直しています'**
+  String pcVerifyStrong(int n);
 }
 
 class _AppLocalizationsDelegate
