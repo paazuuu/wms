@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../ai_harness/domain/ai_harness.dart';
+
 /// The steps of a 仕入れ案件 (0235), in their order.
 enum PcStepKind { inquiry, answer, reply, confirm, invoice, delivery, shipment, note }
 
@@ -631,7 +633,7 @@ class PcShipment extends Equatable {
 /// What a document of a step was read into (procurement-read).
 class PcRead {
   const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure,
-      this.invoiceNo, this.amount});
+      this.invoiceNo, this.amount, this.harness});
 
   final List<PcLine> lines;
   final String? supplier;
@@ -647,6 +649,9 @@ class PcRead {
   final String? invoiceNo;
   final double? amount;
 
+  /// The reading's checks and, when one failed, what harness² tried (0252).
+  final AiHarnessInfo? harness;
+
   factory PcRead.fromJson(Map<String, dynamic> j) {
     final h = (j['header'] is Map ? j['header'] as Map : const {}).cast<String, dynamic>();
     final f = j['ai_failure'];
@@ -660,6 +665,7 @@ class PcRead {
       aiFailure: f is Map ? _s(f['message']) ?? _s(f['kind']) : null,
       invoiceNo: _s(h['invoice_no']),
       amount: _d(h['amount']),
+      harness: AiHarnessInfo.fromJson(j['harness']),
     );
   }
 }

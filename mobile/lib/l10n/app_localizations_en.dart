@@ -2512,4 +2512,110 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get supRegisterAliasHelp =>
       'e.g. Shintoko (files with this name pick it from now on)';
+
+  @override
+  String get hxNav => 'AI improvement (harness²)';
+
+  @override
+  String get hxHelp =>
+      'The rules the AI follows (the improvement harness) and how they improved. The AI\'s result is checked by machine; when a check fails, an edit of the rules is proposed in two directions — how to work (INV) and what a practitioner knows (DOM) — tried on the same work, and the one with fewer problems is used. When a person takes that result, the edited rules become the next version (the method of google-research/harness2).';
+
+  @override
+  String get hxTabRead => 'Reading order files';
+
+  @override
+  String get hxTabPacking => 'Packing';
+
+  @override
+  String get hxTabRuns => 'Runs';
+
+  @override
+  String get hxReadRulesHelp =>
+      'The rules the AI follows when reading order files (wish lists, answers, order sheets…). When the reading fails a check (no lines, empty counts, JAN check digits, lines read twice, JANs in the sheet left out), the AI proposes an edit of the rules and reads again. Saving that order makes the edit the next version. You can also rewrite the rules by hand.';
+
+  @override
+  String get hxPackingRulesHelp =>
+      'The rules the AI follows for packing proposals (the same as Packing AI\'s rules). When a proposal fails a check (counts against the order, the weight the conditions allow), the AI proposes an edit of the rules and proposes again. Adopting that proposal makes the edit the next version.';
+
+  @override
+  String hxClean(String v) {
+    return 'AI check: no problems (rules v$v)';
+  }
+
+  @override
+  String hxProblems(int n, String v) {
+    return 'AI check: $n points to look at (rules v$v)';
+  }
+
+  @override
+  String hxImproved(String dim, int base, int score) {
+    return 'harness²: a check failed, so the rules were edited and the work done again ($dim taken, problems $base → $score). Saving or adopting this result makes the edited rules the next version.';
+  }
+
+  @override
+  String hxKept(int n) {
+    return 'harness²: $n edits of the rules were tried, but the rules as they are did best. Please check the points below.';
+  }
+
+  @override
+  String get hxNoEdit =>
+      'harness²: there were problems, but no edit of the rules was proposed (judged not worth it). Please check the points below.';
+
+  @override
+  String get hxDimInv => 'how to work (INV)';
+
+  @override
+  String get hxDimDom => 'practitioner knowledge (DOM)';
+
+  @override
+  String get hxDimBase => 'the rules as they were';
+
+  @override
+  String hxAdopted(int v) {
+    return 'The AI\'s rules are now v$v (harness²)';
+  }
+
+  @override
+  String get hxRunsEmpty =>
+      'No runs yet. When an AI result fails a check, the edits tried and the one chosen are kept here.';
+
+  @override
+  String hxRunAdopted(int v) {
+    return 'Taken → rules v$v';
+  }
+
+  @override
+  String get hxRunAdoptedSame => 'Taken (rules unchanged)';
+
+  @override
+  String get hxRunPending => 'Not taken yet';
+
+  @override
+  String hxRunScore(int base, int best) {
+    return 'Problems $base → $best';
+  }
+
+  @override
+  String get hxKindRead => 'Reading';
+
+  @override
+  String get hxKindPacking => 'Packing';
+
+  @override
+  String hxCorrections(int n) {
+    return 'Lines a person changed: $n';
+  }
+
+  @override
+  String get hxNotTried => 'not tried';
+
+  @override
+  String get hxKeepBase => 'no edit needed';
+
+  @override
+  String get hxAll => 'All';
+
+  @override
+  String get hxNavHelp =>
+      'The rules the AI follows (reading, packing) and the edits tried when a check failed';
 }

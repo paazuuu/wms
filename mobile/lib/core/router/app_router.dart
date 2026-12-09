@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/ai_harness/presentation/ai_harness_screen.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/catalog/presentation/catalog_screen.dart';
@@ -43,6 +44,7 @@ class AppRoutes {
   static const packingAi = '/packing-ai';
   static const invoiceAi = '/invoice-ai';
   static String invoiceAiFor(int shipmentId) => '$invoiceAi?shipment=$shipmentId';
+  static const aiHarness = '/ai-harness';
 }
 
 /// The app's router: the sign-in screens, then the shell with the
@@ -89,6 +91,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.documents, builder: (_, __) => const DocumentsScreen()),
           GoRoute(path: AppRoutes.knowledge, builder: (_, __) => const KnowledgeScreen()),
           GoRoute(path: AppRoutes.packingAi, builder: (_, __) => const PackingAiScreen()),
+          GoRoute(path: AppRoutes.aiHarness, builder: (_, __) => const AiHarnessScreen()),
           GoRoute(
               path: AppRoutes.invoiceAi,
               builder: (_, s) => InvoiceAiScreen(

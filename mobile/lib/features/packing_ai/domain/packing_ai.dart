@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../ai_harness/domain/ai_harness.dart';
+
 String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
 double? _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
 int? _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
@@ -223,6 +225,7 @@ class PkProposal extends Equatable {
     this.palletCount = 0,
     this.lineCount = 0,
     this.changed = false,
+    this.harness,
   });
 
   final int id;
@@ -258,6 +261,9 @@ class PkProposal extends Equatable {
   final int lineCount;
   final bool changed;
 
+  /// What the proposal's checks said, and what harness² tried (0252).
+  final AiHarnessInfo? harness;
+
   factory PkProposal.fromJson(Map<String, dynamic> j) {
     final p = (j['proposal'] is Map ? j['proposal'] as Map : const {}).cast<String, dynamic>();
     final f = (j['final'] is Map ? j['final'] as Map : const {}).cast<String, dynamic>();
@@ -272,6 +278,7 @@ class PkProposal extends Equatable {
       constraints: _s(j['constraints']),
       pallets: [for (final e in _list(p['pallets'])) PkPallet.fromJson(e)],
       warnings: [for (final x in (p['warnings'] is List ? p['warnings'] as List : const [])) '$x'],
+      harness: AiHarnessInfo.fromJson(p['harness']),
       rationale: _s(j['rationale']),
       rulesVersion: _i(j['rules_version']),
       exampleIds: [for (final x in (j['example_ids'] is List ? j['example_ids'] as List : const [])) if (_i(x) != null) _i(x)!],
@@ -294,7 +301,7 @@ class PkProposal extends Equatable {
   @override
   List<Object?> get props => [id, title, status, orderId, orderNo, orderFileName, inputLines, constraints, pallets, warnings,
         rationale, rulesVersion, exampleIds, takenPallets, takenLines, finalFileName, finalPath, diff, review, newRulesVersion,
-        at, decidedAt, by, palletCount, lineCount, changed];
+        at, decidedAt, by, palletCount, lineCount, changed, harness];
 }
 
 /// A version of the packing rules (Markdown) the AI follows.

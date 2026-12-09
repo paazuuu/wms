@@ -6,6 +6,9 @@ import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../ai_harness/data/ai_harness_repository.dart';
+import '../../ai_harness/domain/ai_harness.dart';
+import '../../ai_harness/presentation/ai_harness_bar.dart';
 import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/procurement_repository.dart';
@@ -54,6 +57,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   PcPicked? _file;
   bool _saving = false;
 
+  /// What the reading's checks said, and what harness² tried (0252).
+  AiHarnessInfo? _harness;
+
   @override
   void dispose() {
     for (final r in _rows) {
@@ -71,6 +77,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     final suppliers = ref.read(suppliersProvider).valueOrNull ?? const <Named>[];
     setState(() {
       _file = got;
+      _harness = got.read.harness;
       for (final r in _rows) {
         WidgetsBinding.instance.addPostFrameCallback((_) => r.dispose());
       }
@@ -275,6 +282,14 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
       // The wish list kept with the order (its 発注書, version 1).
       await repo.addDoc(PcDocOwner.order(id), 'order_sheet', _file!.name, _file!.bytes, title: l.pcWishListFile);
     }
+    final run = _harness?.runId;
+    if (id != null && run != null) {
+      // harness²: the reading was taken; an edit of the rules that won it
+      // becomes the rules' next version.
+      final got = await ref.read(aiHarnessRepositoryProvider)
+          .adopt(run, subjectId: id, corrections: _rows.where((r) => !r.isBlank && r.corrected).length);
+      if (got case ApiSuccess(:final data) when data != null && mounted) pcToast(context, l.hxAdopted(data));
+    }
     if (!mounted) return;
     setState(() => _saving = false);
     if (id == null) return;
@@ -340,6 +355,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           )
         else
           _NextHint(text: _nextText(l), ready: _ready, onSave: _saving ? null : _save),
+        if (_harness != null) ...[
+          const SizedBox(height: 12),
+          AiHarnessBar(info: _harness!),
+        ],
         const SizedBox(height: 12),
         PcSection(
           title: l.pcCaseHeader,

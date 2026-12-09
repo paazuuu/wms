@@ -4479,6 +4479,174 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'例: 新東光（次からこの名前のファイルで自動で選ばれます）'**
   String get supRegisterAliasHelp;
+
+  /// No description provided for @hxNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの改善（harness²）'**
+  String get hxNav;
+
+  /// No description provided for @hxHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが仕事をするときに守る「決まり」（改善ハーネス）と、その改善の記録です。AIの結果を機械でチェックし、問題があれば「手順（INV）」と「実務の知識（DOM）」の2つの方向で決まりの直しを考え、同じ仕事で試して問題の少ない方を使います。人がその結果を採用すると、直した決まりが次の版になります（google-research/harness2 の方法）。'**
+  String get hxHelp;
+
+  /// No description provided for @hxTabRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注ファイルの読み取り'**
+  String get hxTabRead;
+
+  /// No description provided for @hxTabPacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキング'**
+  String get hxTabPacking;
+
+  /// No description provided for @hxTabRuns.
+  ///
+  /// In ja, this message translates to:
+  /// **'改善の記録'**
+  String get hxTabRuns;
+
+  /// No description provided for @hxReadRulesHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注ファイル（希望リスト・回答・注文書など）を読むときにAIが守る決まりです。読み取りのチェック（明細が読めたか・数量の空き・JANのチェック桁・重なり・表にあるJANの読み漏れ）で問題が出たとき、AIが決まりの直しを考えて読み直します。その発注を保存すると直しが次の版になります。手で書き直すこともできます。'**
+  String get hxReadRulesHelp;
+
+  /// No description provided for @hxPackingRulesHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキング提案でAIが守る決まり（パッキングAIの決まりと同じものです）。提案のチェック（発注の数とパレットの数・条件の重さ）で問題が出たとき、AIが決まりの直しを考えて提案し直します。その提案を採用すると直しが次の版になります。'**
+  String get hxPackingRulesHelp;
+
+  /// No description provided for @hxClean.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIのチェック: 問題なし（決まり v{v}）'**
+  String hxClean(String v);
+
+  /// No description provided for @hxProblems.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIのチェック: 確かめてほしい点 {n} 件（決まり v{v}）'**
+  String hxProblems(int n, String v);
+
+  /// No description provided for @hxImproved.
+  ///
+  /// In ja, this message translates to:
+  /// **'harness²: チェックで問題が見つかったので、決まりを直してやり直しました（{dim}を採用・問題点 {base} → {score}）。この結果を保存・採用すると、直した決まりが次の版になります。'**
+  String hxImproved(String dim, int base, int score);
+
+  /// No description provided for @hxKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'harness²: 決まりの直しを {n} 案試しましたが、今の決まりのままが一番でした。下の点を確かめてください。'**
+  String hxKept(int n);
+
+  /// No description provided for @hxNoEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'harness²: 問題がありましたが、決まりを直す案は出ませんでした（直す必要なしと判断）。下の点を確かめてください。'**
+  String get hxNoEdit;
+
+  /// No description provided for @hxDimInv.
+  ///
+  /// In ja, this message translates to:
+  /// **'手順（INV）'**
+  String get hxDimInv;
+
+  /// No description provided for @hxDimDom.
+  ///
+  /// In ja, this message translates to:
+  /// **'実務の知識（DOM）'**
+  String get hxDimDom;
+
+  /// No description provided for @hxDimBase.
+  ///
+  /// In ja, this message translates to:
+  /// **'今の決まり'**
+  String get hxDimBase;
+
+  /// No description provided for @hxAdopted.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの決まりを v{v} に更新しました（harness²）'**
+  String hxAdopted(int v);
+
+  /// No description provided for @hxRunsEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ記録はありません。AIの結果がチェックを通らなかったときに、試した直しと選んだものがここに残ります。'**
+  String get hxRunsEmpty;
+
+  /// No description provided for @hxRunAdopted.
+  ///
+  /// In ja, this message translates to:
+  /// **'採用 → 決まり v{v}'**
+  String hxRunAdopted(int v);
+
+  /// No description provided for @hxRunAdoptedSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'採用（決まりは変わらず）'**
+  String get hxRunAdoptedSame;
+
+  /// No description provided for @hxRunPending.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ採用されていません'**
+  String get hxRunPending;
+
+  /// No description provided for @hxRunScore.
+  ///
+  /// In ja, this message translates to:
+  /// **'問題点 {base} → {best}'**
+  String hxRunScore(int base, int best);
+
+  /// No description provided for @hxKindRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取り'**
+  String get hxKindRead;
+
+  /// No description provided for @hxKindPacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキング'**
+  String get hxKindPacking;
+
+  /// No description provided for @hxCorrections.
+  ///
+  /// In ja, this message translates to:
+  /// **'人が直した行 {n}'**
+  String hxCorrections(int n);
+
+  /// No description provided for @hxNotTried.
+  ///
+  /// In ja, this message translates to:
+  /// **'試せず'**
+  String get hxNotTried;
+
+  /// No description provided for @hxKeepBase.
+  ///
+  /// In ja, this message translates to:
+  /// **'直す必要なし'**
+  String get hxKeepBase;
+
+  /// No description provided for @hxAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get hxAll;
+
+  /// No description provided for @hxNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが守る決まり（読み取り・パッキング）と、チェックで問題が出たときに試した直しの記録'**
+  String get hxNavHelp;
 }
 
 class _AppLocalizationsDelegate

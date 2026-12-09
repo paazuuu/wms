@@ -48,6 +48,19 @@ class PcEditRow {
 
   String? _t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
+  /// A row from the file that a person changed (or one they added): what
+  /// the reading got wrong or left out (harness², 0252).
+  bool get corrected {
+    final r = read;
+    if (r == null) return !fixed && !isBlank;
+    String? n(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
+    return (n(jan.text) != n(r.janCode) && filled['jan'] == null) ||
+        n(code.text) != n(r.productCode) ||
+        (n(maker.text) != n(r.maker) && filled['maker'] == null) ||
+        (n(name.text) != n(r.name) && filled['name'] == null) ||
+        count != r.wished;
+  }
+
   bool get isBlank =>
       !fixed && [jan, maker, code, name].every((c) => c.text.trim().isEmpty) && qty.text.trim().isEmpty;
 

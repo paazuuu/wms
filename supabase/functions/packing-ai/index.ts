@@ -9,7 +9,12 @@
 //     → {data: {id, proposal: {pallets, warnings}, rationale, example_ids,
 //        rules_version}} — the AI's packing list for an order, from the
 //        examples most like it, the rules (Markdown, latest version) and each
-//        product's weight and size (the knowledge); kept as a proposal.
+//        product's weight and size (the knowledge); kept as a proposal. When
+//        the proposal fails a check (counts that do not add up, a pallet over
+//        the weight the conditions allow), harness² (0252): an edit of the
+//        rules in how to work (INV) and what a practitioner knows (DOM) is
+//        tried on the same order and the proposal with the fewest problems
+//        kept; proposal.harness says what was tried.
 //   POST /packing-ai {mode: "decide", id, status: "adopted" | "rejected",
 //        final?: {pallets, lines}, final_file_name?, final_path?}
 //     → {data: {diff, review, rules_version}} — what a person decided. Taken
@@ -20,6 +25,9 @@ import {
   diffPacking, type Example, nextRules, PACKING_SCHEMA, type PLine, PROPOSAL_SCHEMA, proposalLines, proposePrompt,
   readPackingPrompt, REVIEW_SCHEMA, reviewPrompt, tidyPacking, tidyProposal,
 } from "../_shared/packing_ai.ts";
+import {
+  acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, hFailing, hHasError, hScore, packingChecks, pickBest, proposeEditPrompt,
+} from "../_shared/harness.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -85,6 +93,7 @@ Deno.serve(async (req) => {
     if (!(await callerMay(req, "packing_ai_can_edit"))) return json({ message: "not permitted: purchase_order.manage required" }, 403);
 
     if (body.mode === "propose") {
+      const started = Date.now();
       const input = lines(body.lines).filter((l) => (l.qty ?? 0) > 0);
       if (!input.length) return json({ message: "lines are required" }, 400);
       // What the knowledge knows of each product's weight and size.
@@ -105,23 +114,77 @@ Deno.serve(async (req) => {
       }) ?? []) as Example[];
       const rules = (await rpc("packing_rules_current", {}) ?? {}) as { version?: number; body_md?: string };
       const constraints = body.constraints ? String(body.constraints).slice(0, 1000) : null;
-      const raw = await geminiLight([{ text: proposePrompt({ lines: input, examples, rulesMd: rules.body_md ?? "", constraints }) }],
-        PROPOSAL_SCHEMA, "packing_propose", true);
-      const proposal = tidyProposal(raw, input);
+      const proposeWith = async (md: string) =>
+        tidyProposal(await geminiLight([{ text: proposePrompt({ lines: input, examples, rulesMd: md, constraints }) }],
+          PROPOSAL_SCHEMA, "packing_propose", true), input);
+      let proposal = await proposeWith(rules.body_md ?? "");
+      const baseChecks = packingChecks(proposal, constraints);
+      let checks = baseChecks;
+      let chosen = "base";
+      let tried = 0;
+      let runId: number | null = null;
+      if (hHasError(baseChecks) && rules.body_md && body.harness !== false && Date.now() - started < 60000) {
+        const evidence = [
+          `## 今回の発注（${input.length} 行）\n` + input.slice(0, 60).map((l) =>
+            `#${l.line_no} ${[l.product_code, l.name, l.qty, l.weight_g == null ? "重さ?" : `${l.weight_g}g`].map((v) => v ?? "-").join(" / ")}`
+          ).join("\n"),
+          constraints ? `## 今回の条件\n${constraints}` : "",
+          `## いまの決まりでの提案\n` + proposal.pallets.map((pl) =>
+            `P${pl.no}（約${pl.est_weight_kg ?? "?"}kg）: ` + pl.lines.map((l) => `#${l.line_no}×${l.qty}`).join(", ")
+          ).join("\n"),
+        ].filter(Boolean).join("\n\n");
+        const work = "発注の商品をパレットに積み分けるパッキングリストを提案すること（数量は発注どおり、条件の重さを超えない）。";
+        const props = await Promise.all((["INV", "DOM"] as const).map((dim) =>
+          geminiLight([{ text: proposeEditPrompt({ dim, work, harnessMd: rules.body_md!, evidence, failing: hFailing(baseChecks) }) }],
+            HARNESS_EDIT_SCHEMA, `harness_${dim.toLowerCase()}`, false).catch(() => ({ keep_base: true }))
+        ));
+        const edits = props.map((r, i) => ({
+          label: (i === 0 ? "inv" : "dom") as "inv" | "dom",
+          md: acceptEdit(rules.body_md!, r as Record<string, unknown>),
+          keep_base: (r as Record<string, unknown>).keep_base === true,
+          rationale: typeof (r as Record<string, unknown>).rationale === "string" ? String((r as Record<string, unknown>).rationale).slice(0, 600) : null,
+        }));
+        const probes = await Promise.all(edits.map((e) => (e.md ? proposeWith(e.md).catch(() => null) : Promise.resolve(null))));
+        const cands: (HCandidate & { p?: typeof proposal })[] = [
+          { label: "base", score: hScore(baseChecks), checks: baseChecks, p: proposal },
+          ...edits.map((e, i) => {
+            const pr = probes[i];
+            const c = pr && pr.pallets.length ? packingChecks(pr, constraints) : undefined;
+            return { label: e.label, score: c ? hScore(c) : null, checks: c, keep_base: e.keep_base, harness_md: e.md, rationale: e.rationale, p: pr ?? undefined };
+          }),
+        ];
+        tried = edits.filter((e) => e.md).length;
+        const best = pickBest(cands);
+        chosen = best.label;
+        if (best.p) proposal = best.p;
+        checks = best.checks ?? baseChecks;
+        const id = await rpc("ai_harness_run_save", {
+          p: {
+            kind: "packing", subject: String(body.title ?? "").slice(0, 200), harness_version: rules.version ?? null, chosen,
+            base_score: hScore(baseChecks), best_score: hScore(checks), candidates: cands.map(({ p: _p, ...c }) => c),
+          },
+        });
+        runId = typeof id === "number" ? id : null;
+      }
       if (!proposal.pallets.length) return json({ message: "the AI gave no pallets", ai_failure: lightFailure() }, 502);
+      const harnessInfo = {
+        version: rules.version ?? null, run_id: runId, chosen, tried, base_score: hScore(baseChecks), score: hScore(checks),
+        problems: hFailing(checks).map((c) => ({ severity: c.severity, message: c.message })),
+      };
       const id = await rpc("packing_proposal_save", {
         p: {
           title: String(body.title ?? "").slice(0, 200) || "パッキング提案",
           order_id: body.order_id ?? null, order_file_name: body.order_file_name ?? null, order_path: body.order_path ?? null,
           input_lines: input, constraints, rationale: proposal.rationale,
-          proposal: { pallets: proposal.pallets, warnings: proposal.warnings },
+          proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo },
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null,
         },
       });
       if (typeof id !== "number") return json({ message: "packing_proposal_save failed" }, 502);
+      if (runId) await rpc("ai_harness_run_link", { p_id: runId, p_subject_id: id });
       return json({
         data: {
-          id, proposal: { pallets: proposal.pallets, warnings: proposal.warnings }, rationale: proposal.rationale,
+          id, proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo }, rationale: proposal.rationale,
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null, ai_failure: lightFailure(),
         },
       });
@@ -135,6 +198,10 @@ Deno.serve(async (req) => {
       if (!got) return json({ message: "proposal not found" }, 404);
       if (got.status !== "proposed") return json({ message: "packing_already_decided" }, 409);
       const finalBody = body.final && typeof body.final === "object" ? body.final as Record<string, unknown> : null;
+      // harness²: an edit of the rules that won this proposal becomes the
+      // rules' next version once the proposal is taken.
+      const hRun = ((got.proposal ?? {}) as { harness?: { run_id?: number } }).harness?.run_id;
+      if (status === "adopted" && hRun) await rpc("ai_harness_adopt", { p: { run_id: hRun } });
       if (status === "rejected" || !finalBody) {
         await rpc("packing_proposal_save", { p: { id, status } });
         return json({ data: { diff: null, review: null, rules_version: null } });

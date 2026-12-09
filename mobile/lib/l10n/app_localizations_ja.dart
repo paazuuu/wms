@@ -2449,4 +2449,109 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get supRegisterAliasHelp => '例: 新東光（次からこの名前のファイルで自動で選ばれます）';
+
+  @override
+  String get hxNav => 'AIの改善（harness²）';
+
+  @override
+  String get hxHelp =>
+      'AIが仕事をするときに守る「決まり」（改善ハーネス）と、その改善の記録です。AIの結果を機械でチェックし、問題があれば「手順（INV）」と「実務の知識（DOM）」の2つの方向で決まりの直しを考え、同じ仕事で試して問題の少ない方を使います。人がその結果を採用すると、直した決まりが次の版になります（google-research/harness2 の方法）。';
+
+  @override
+  String get hxTabRead => '発注ファイルの読み取り';
+
+  @override
+  String get hxTabPacking => 'パッキング';
+
+  @override
+  String get hxTabRuns => '改善の記録';
+
+  @override
+  String get hxReadRulesHelp =>
+      '発注ファイル（希望リスト・回答・注文書など）を読むときにAIが守る決まりです。読み取りのチェック（明細が読めたか・数量の空き・JANのチェック桁・重なり・表にあるJANの読み漏れ）で問題が出たとき、AIが決まりの直しを考えて読み直します。その発注を保存すると直しが次の版になります。手で書き直すこともできます。';
+
+  @override
+  String get hxPackingRulesHelp =>
+      'パッキング提案でAIが守る決まり（パッキングAIの決まりと同じものです）。提案のチェック（発注の数とパレットの数・条件の重さ）で問題が出たとき、AIが決まりの直しを考えて提案し直します。その提案を採用すると直しが次の版になります。';
+
+  @override
+  String hxClean(String v) {
+    return 'AIのチェック: 問題なし（決まり v$v）';
+  }
+
+  @override
+  String hxProblems(int n, String v) {
+    return 'AIのチェック: 確かめてほしい点 $n 件（決まり v$v）';
+  }
+
+  @override
+  String hxImproved(String dim, int base, int score) {
+    return 'harness²: チェックで問題が見つかったので、決まりを直してやり直しました（$dimを採用・問題点 $base → $score）。この結果を保存・採用すると、直した決まりが次の版になります。';
+  }
+
+  @override
+  String hxKept(int n) {
+    return 'harness²: 決まりの直しを $n 案試しましたが、今の決まりのままが一番でした。下の点を確かめてください。';
+  }
+
+  @override
+  String get hxNoEdit =>
+      'harness²: 問題がありましたが、決まりを直す案は出ませんでした（直す必要なしと判断）。下の点を確かめてください。';
+
+  @override
+  String get hxDimInv => '手順（INV）';
+
+  @override
+  String get hxDimDom => '実務の知識（DOM）';
+
+  @override
+  String get hxDimBase => '今の決まり';
+
+  @override
+  String hxAdopted(int v) {
+    return 'AIの決まりを v$v に更新しました（harness²）';
+  }
+
+  @override
+  String get hxRunsEmpty =>
+      'まだ記録はありません。AIの結果がチェックを通らなかったときに、試した直しと選んだものがここに残ります。';
+
+  @override
+  String hxRunAdopted(int v) {
+    return '採用 → 決まり v$v';
+  }
+
+  @override
+  String get hxRunAdoptedSame => '採用（決まりは変わらず）';
+
+  @override
+  String get hxRunPending => 'まだ採用されていません';
+
+  @override
+  String hxRunScore(int base, int best) {
+    return '問題点 $base → $best';
+  }
+
+  @override
+  String get hxKindRead => '読み取り';
+
+  @override
+  String get hxKindPacking => 'パッキング';
+
+  @override
+  String hxCorrections(int n) {
+    return '人が直した行 $n';
+  }
+
+  @override
+  String get hxNotTried => '試せず';
+
+  @override
+  String get hxKeepBase => '直す必要なし';
+
+  @override
+  String get hxAll => 'すべて';
+
+  @override
+  String get hxNavHelp => 'AIが守る決まり（読み取り・パッキング）と、チェックで問題が出たときに試した直しの記録';
 }

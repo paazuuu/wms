@@ -5,7 +5,13 @@
 //   POST /procurement-read {kind, file_name, rows?: string[][]}
 //        (a spreadsheet the app has read) or {kind, file_name, mime,
 //        file_base64} (a PDF or a picture)
-//     → {data: {header, lines, wish_date, ai_failure}}
+//     → {data: {header, lines, wish_date, ai_failure, harness}} — read with
+//        the reading harness (0252: rules the AI follows, kept in versions);
+//        when the result fails a check, harness² (Propose–Probe–Compose): an
+//        edit of the rules in how to work (INV) and in what a practitioner
+//        knows (DOM) is proposed and tried on the same file, and the read
+//        with the fewest problems kept. [harness]: {version, run_id, chosen,
+//        tried, base_score, score, problems}.
 //   POST /procurement-read {mode: "find_jans", items: [{index, code, maker, name}]}
 //     → {data: {results: [{index, jan, source, url, note, miss, name}], pending}} —
 //        the JAN each 品番 has (0238), to set beside the JAN the file gave;
@@ -27,6 +33,10 @@
 import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
 import { fetchableUrl, findKnowledge } from "../_shared/knowledge_find.ts";
 import { findJans } from "../_shared/pc_jan_find.ts";
+import {
+  acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, harnessSection, hFailing, hHasError, hScore, pickBest, proposeEditPrompt,
+  readChecks,
+} from "../_shared/harness.ts";
 import {
   ENGLISH_SCHEMA, englishPrompt, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, tidyAnswer, tidyEnglish, wishDateFromName,
 } from "../_shared/procurement_read.ts";
@@ -135,20 +145,86 @@ Deno.serve(async (req) => {
     const kind = String(body.kind ?? "") as PcKind;
     if (!PC_KINDS.includes(kind)) return json({ message: "kind is required" }, 400);
     const fileName = String(body.file_name ?? "").slice(0, 300);
-    const prompt = pcPrompt(kind, fileName);
-    let raw: Record<string, unknown>;
-    if (Array.isArray(body.rows)) {
-      const text = rowsToText(body.rows as unknown[][]);
-      if (!text) return json({ message: "rows are empty" }, 400);
-      raw = await geminiLight([{ text: prompt + "\n\n表（タブ区切り）:\n" + text }], PC_SCHEMA, "pc_rows", false);
-    } else if (typeof body.file_base64 === "string" && body.file_base64.length > 0) {
-      const mime = String(body.mime ?? "application/pdf");
-      raw = await geminiLight([{ text: prompt }, { inline_data: { mime_type: mime, data: body.file_base64 } }], PC_SCHEMA, "pc_document", true);
-    } else {
+    const started = Date.now();
+    const rows = Array.isArray(body.rows) ? body.rows as unknown[][] : null;
+    const text = rows ? rowsToText(rows) : "";
+    if (rows && !text) return json({ message: "rows are empty" }, 400);
+    if (!rows && !(typeof body.file_base64 === "string" && body.file_base64.length > 0)) {
       return json({ message: "rows or file_base64 is required" }, 400);
     }
-    const { header, lines } = tidyAnswer(raw);
-    return json({ data: { header, lines, wish_date: wishDateFromName(fileName), ai_failure: lightFailure() } });
+    const mime = String(body.mime ?? "application/pdf");
+    // The reading harness: the rules the AI follows, learnt over time.
+    const harness = await callerRpc(req, "ai_harness_current", { p_kind: "order_read" }) as { version?: number; body_md?: string } | null;
+    const readWith = async (md: string | null) => {
+      const prompt = pcPrompt(kind, fileName) + harnessSection(md, harness?.version, "当社の読み取りの決まり");
+      const raw = rows
+        ? await geminiLight([{ text: prompt + "\n\n表（タブ区切り）:\n" + text }], PC_SCHEMA, "pc_rows", false)
+        : await geminiLight([{ text: prompt }, { inline_data: { mime_type: mime, data: body.file_base64 } }], PC_SCHEMA, "pc_document", true);
+      return tidyAnswer(raw);
+    };
+    let read = await readWith(harness?.body_md ?? null);
+    const baseChecks = readChecks(read.lines, kind, rows ?? undefined);
+    let checks = baseChecks;
+    let chosen = "base";
+    let tried = 0;
+    let runId: number | null = null;
+    // harness²: only when a check fails, there is a harness to edit, time
+    // is left, and the app has not asked not to.
+    if (hHasError(baseChecks) && harness?.body_md && body.harness !== false && Date.now() - started < 60000) {
+      const evidence = [
+        `## このファイル\nファイル名: ${fileName}\n書類の種類: ${kind}`,
+        rows ? `## 表（はじめの 80 行・タブ区切り）\n${text.split("\n").slice(0, 80).join("\n")}` : "## 表\n（PDF・画像のため本文は省略）",
+        `## いまの決まりで読んだ結果（${read.lines.length} 行のうち はじめの 30 行）\n` +
+          read.lines.slice(0, 30).map((l, i) =>
+            `${i + 1}. ${[l.jan_code, l.product_code, l.name, l.maker, l.wished_qty ?? l.available_qty ?? l.confirmed_qty ?? l.delivered_qty]
+              .map((v) => v ?? "-").join(" / ")}`
+          ).join("\n"),
+      ].join("\n\n");
+      const work = `仕入れの書類（${kind}）を読み取り、明細を1行も漏らさず、正しい列から読むこと。`;
+      const dims = ["INV", "DOM"] as const;
+      const props = await Promise.all(dims.map((dim) =>
+        geminiLight([{ text: proposeEditPrompt({ dim, work, harnessMd: harness.body_md!, evidence, failing: hFailing(baseChecks) }) }],
+          HARNESS_EDIT_SCHEMA, `harness_${dim.toLowerCase()}`, false).catch(() => ({ keep_base: true }))
+      ));
+      const edits = props.map((r, i) => ({
+        label: (i === 0 ? "inv" : "dom") as "inv" | "dom",
+        md: acceptEdit(harness.body_md!, r as Record<string, unknown>),
+        keep_base: (r as Record<string, unknown>).keep_base === true,
+        rationale: typeof (r as Record<string, unknown>).rationale === "string" ? String((r as Record<string, unknown>).rationale).slice(0, 600) : null,
+      }));
+      const probes = await Promise.all(edits.map((e) => (e.md ? readWith(e.md).catch(() => null) : Promise.resolve(null))));
+      const cands: (HCandidate & { read?: typeof read })[] = [
+        { label: "base", score: hScore(baseChecks), checks: baseChecks, read },
+        ...edits.map((e, i) => {
+          const r = probes[i];
+          const c = r ? readChecks(r.lines, kind, rows ?? undefined) : undefined;
+          return { label: e.label, score: c ? hScore(c) : null, checks: c, keep_base: e.keep_base, harness_md: e.md, rationale: e.rationale, read: r ?? undefined };
+        }),
+      ];
+      tried = edits.filter((e) => e.md).length;
+      const best = pickBest(cands);
+      chosen = best.label;
+      if (best.read) read = best.read;
+      checks = best.checks ?? baseChecks;
+      const id = await callerRpc(req, "ai_harness_run_save", {
+        p: {
+          kind: "order_read", subject: fileName, harness_version: harness.version ?? null, chosen,
+          base_score: hScore(baseChecks), best_score: hScore(checks),
+          candidates: cands.map(({ read: _r, ...c }) => c),
+        },
+      });
+      runId = typeof id === "number" ? id : null;
+    }
+    const { header, lines } = read;
+    return json({
+      data: {
+        header, lines, wish_date: wishDateFromName(fileName), ai_failure: lightFailure(),
+        harness: {
+          version: harness?.version ?? null, run_id: runId, chosen, tried, base_score: hScore(baseChecks), score: hScore(checks),
+          problems: hFailing(checks).map((c) => ({ severity: c.severity, message: c.message })),
+        },
+      },
+    });
   } catch (e) {
     return json({ message: String((e as Error)?.message ?? e), ai_failure: lightFailure() }, 502);
   }

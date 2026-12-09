@@ -7,6 +7,8 @@ import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../ai_harness/data/ai_harness_repository.dart';
+import '../../ai_harness/presentation/ai_harness_bar.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_file_read.dart' show pcPickFile;
@@ -342,6 +344,8 @@ class PkProposalScreen extends ConsumerWidget {
         ref.invalidate(pkRulesProvider);
         ref.invalidate(pkRulesHistoryProvider);
         ref.invalidate(pkExamplesProvider);
+        ref.invalidate(aiHarnessRunsProvider);
+        ref.invalidate(aiHarnessCurrentProvider);
         pcToast(context, data.rulesVersion != null ? l.pkaRulesUpdated(data.rulesVersion!) : l.pkaDecided);
       case ApiFailure(:final message):
         pcToast(context, message);
@@ -405,6 +409,7 @@ class PkProposalScreen extends ConsumerWidget {
           if (p.status == 'proposed')
             Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.pkaDecideHint, style: t.textTheme.bodySmall)),
           if (p.diff != null) ...[const SizedBox(height: 16), _DiffCard(p)],
+          if (p.harness != null) ...[const SizedBox(height: 16), AiHarnessBar(info: p.harness!)],
           if (p.warnings.isNotEmpty) ...[
             const SizedBox(height: 16),
             Card(

@@ -2429,4 +2429,107 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get supRegisterAliasHelp => '例：新东光（之后文件名含此名称时自动选择）';
+
+  @override
+  String get hxNav => 'AI 改进（harness²）';
+
+  @override
+  String get hxHelp =>
+      'AI 工作时遵守的“规则”（改进 harness）及其改进记录。AI 的结果由机器检查；有问题时，从“步骤（INV）”和“业务知识（DOM）”两个方向提出规则修改，在同一工作上试用，采用问题较少的一方。人采用该结果后，修改后的规则成为下一版（google-research/harness2 的方法）。';
+
+  @override
+  String get hxTabRead => '订单文件读取';
+
+  @override
+  String get hxTabPacking => '装箱';
+
+  @override
+  String get hxTabRuns => '改进记录';
+
+  @override
+  String get hxReadRulesHelp =>
+      'AI 读取订单文件（希望清单、回复、订单等）时遵守的规则。读取检查（是否读到明细、数量空缺、JAN 校验位、重复行、表中 JAN 漏读）出现问题时，AI 提出规则修改并重新读取。保存该订单后修改成为下一版。也可以手动改写。';
+
+  @override
+  String get hxPackingRulesHelp =>
+      'AI 装箱建议遵守的规则（与装箱 AI 的规则相同）。建议检查（订单数量与托盘数量、条件重量）出现问题时，AI 提出规则修改并重新建议。采用该建议后修改成为下一版。';
+
+  @override
+  String hxClean(String v) {
+    return 'AI 检查：没有问题（规则 v$v）';
+  }
+
+  @override
+  String hxProblems(int n, String v) {
+    return 'AI 检查：需要确认 $n 处（规则 v$v）';
+  }
+
+  @override
+  String hxImproved(String dim, int base, int score) {
+    return 'harness²：检查发现问题，已修改规则并重做（采用$dim，问题点 $base → $score）。保存或采用此结果后，修改后的规则成为下一版。';
+  }
+
+  @override
+  String hxKept(int n) {
+    return 'harness²：试了 $n 个规则修改方案，但现有规则效果最好。请确认以下几点。';
+  }
+
+  @override
+  String get hxNoEdit => 'harness²：存在问题，但没有提出规则修改（判断无需修改）。请确认以下几点。';
+
+  @override
+  String get hxDimInv => '步骤（INV）';
+
+  @override
+  String get hxDimDom => '业务知识（DOM）';
+
+  @override
+  String get hxDimBase => '现有规则';
+
+  @override
+  String hxAdopted(int v) {
+    return 'AI 规则已更新为 v$v（harness²）';
+  }
+
+  @override
+  String get hxRunsEmpty => '还没有记录。AI 结果未通过检查时，尝试的修改和选择的方案会记录在这里。';
+
+  @override
+  String hxRunAdopted(int v) {
+    return '已采用 → 规则 v$v';
+  }
+
+  @override
+  String get hxRunAdoptedSame => '已采用（规则未变）';
+
+  @override
+  String get hxRunPending => '尚未采用';
+
+  @override
+  String hxRunScore(int base, int best) {
+    return '问题点 $base → $best';
+  }
+
+  @override
+  String get hxKindRead => '读取';
+
+  @override
+  String get hxKindPacking => '装箱';
+
+  @override
+  String hxCorrections(int n) {
+    return '人工修改的行 $n';
+  }
+
+  @override
+  String get hxNotTried => '未试';
+
+  @override
+  String get hxKeepBase => '无需修改';
+
+  @override
+  String get hxAll => '全部';
+
+  @override
+  String get hxNavHelp => 'AI 遵守的规则（读取、装箱）及检查出问题时尝试的修改记录';
 }

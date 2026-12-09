@@ -58,6 +58,7 @@ final List<NavGroup> navGroups = [
     NavEntry('documents', '/documents', Icons.folder_copy_outlined, (l) => l.navDocuments, help: (l) => l.navDocumentsHelp),
     NavEntry('knowledge', '/knowledge', Icons.lightbulb_outline, (l) => l.knNav, help: (l) => l.knNavHelp),
     NavEntry('catalogs', '/catalogs', Icons.menu_book_outlined, (l) => l.catNav, help: (l) => l.navCatalogsHelp),
+    NavEntry('ai_harness', '/ai-harness', Icons.auto_fix_high, (l) => l.hxNav, help: (l) => l.hxNavHelp),
   ]),
 ];
 
@@ -93,6 +94,8 @@ final List<NavGroup> navGroups = [
     id = 'packing_ai';
   } else if (p.startsWith('/invoice-ai')) {
     id = 'invoice_ai';
+  } else if (p.startsWith('/ai-harness')) {
+    id = 'ai_harness';
   }
   if (id == null) return (null, null);
   for (final g in navGroups) {
