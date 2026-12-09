@@ -43,4 +43,4 @@ for i in $(seq 1 60); do
   sleep 5
 done
 docker compose exec -T onlyoffice documentserver-generate-allfonts.sh >/dev/null 2>&1 || true
-echo "== 完了: https://office.warakutrade.com/healthcheck が true になれば ONLYOFFICE が使えます"
+echo "== 完了: https://office.aitelin.com/healthcheck が true になれば ONLYOFFICE が使えます"

@@ -1,6 +1,6 @@
 # Chongko を VPS から Cloudflare Tunnel で公開する構成。
-#   wms.warakutrade.com    → web（Chongko の画面: Flutter Web 版）
-#   office.warakutrade.com → onlyoffice（ONLYOFFICE Docs: 書類の編集）
+#   wms.aitelin.com    → web（Chongko の画面: Flutter Web 版）
+#   office.aitelin.com → onlyoffice（ONLYOFFICE Docs: 書類の編集）
 # VPS のポートは 1 つも開けない（cloudflared が外向きに Cloudflare へつなぐ）。
 # HTTPS の証明書は Cloudflare が受け持つ。データ・ログインは Supabase のまま。
 services:

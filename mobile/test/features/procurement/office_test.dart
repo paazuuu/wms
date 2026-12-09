@@ -15,19 +15,19 @@ void main() {
   };
 
   test('the editor page carries the server and the signed settings', () {
-    final html = pcOfficeHtml('https://office.warakutrade.com', config);
+    final html = pcOfficeHtml('https://office.aitelin.com', config);
     expect(html, contains('/web-apps/apps/api/documents/api.js'));
     expect(html, contains('DocsAPI.DocEditor'));
     expect(html, contains('SH-000001_パッキングリスト.xlsx · Chongko'));
     final b = RegExp(r'atob\("([^"]+)"\)').firstMatch(html)!.group(1)!;
     final back = jsonDecode(utf8.decode(base64Decode(b))) as Map;
-    expect(back['server'], 'https://office.warakutrade.com');
+    expect(back['server'], 'https://office.aitelin.com');
     expect((back['config'] as Map)['token'], 'x.y.z');
   });
 
   test('the phone opens office.html on the web app with the settings after #', () {
-    final url = pcOfficeUrl('https://office.warakutrade.com', config);
-    expect(url, startsWith('https://wms.warakutrade.com/office.html#c='));
+    final url = pcOfficeUrl('https://office.aitelin.com', config);
+    expect(url, startsWith('https://wms.aitelin.com/office.html#c='));
     final b = url.split('#c=').last;
     final back = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(b)))) as Map;
     expect((back['config'] as Map)['document'], isA<Map>());

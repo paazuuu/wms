@@ -4,12 +4,12 @@
 
 | 名前 | 中身 | どこで動く |
 |---|---|---|
-| `wms.warakutrade.com` | Chongko の画面（Web 版） | VPS（Caddy） |
-| `office.warakutrade.com` | ONLYOFFICE Docs（書類の編集） | VPS（Docker） |
+| `wms.aitelin.com` | Chongko の画面（Web 版） | VPS（Caddy） |
+| `office.aitelin.com` | ONLYOFFICE Docs（書類の編集） | VPS（Docker） |
 | データ・ログイン・書類ファイル | Supabase | そのまま |
 
 - VPS は **Cloudflare Tunnel** で Cloudflare に外向きにつなぐので、**ポートを開ける必要がなく、IP も公開されません**。HTTPS は Cloudflare が受け持ちます。
-- ONLYOFFICE はサブドメインを分けます（`office.`）。`office.wms.warakutrade.com` のような 2 段のサブドメインは Cloudflare の無料証明書の対象外のためです。
+- ONLYOFFICE はサブドメインを分けます（`office.`）。`office.wms.aitelin.com` のような 2 段のサブドメインは Cloudflare の無料証明書の対象外のためです。
 - 書類の正本は Supabase に置いたまま。ONLYOFFICE は「編集する場所」で、保存すると Chongko に**新しい版（v2, v3…）**として戻ります。
 
 ## VPS の目安
@@ -25,8 +25,8 @@
 
    | サブドメイン | ドメイン | サービス |
    |---|---|---|
-   | `wms` | `warakutrade.com` | `HTTP` `web:80` |
-   | `office` | `warakutrade.com` | `HTTP` `onlyoffice:80` |
+   | `wms` | `aitelin.com` | `HTTP` `web:80` |
+   | `office` | `aitelin.com` | `HTTP` `onlyoffice:80` |
 
    DNS（CNAME）は Cloudflare が自動で作ります。すでに `wms` の DNS レコードがある場合は、先にそちらを消してください。
 
@@ -43,7 +43,7 @@ nano .env            # TUNNEL_TOKEN に 1. のトークンを貼る
 
 `setup.sh` が表示する**合言葉（ONLYOFFICE_JWT_SECRET）**は次の 3. で使います（`.env` にも入っています）。
 
-確認: ブラウザで `https://office.warakutrade.com/healthcheck` → `true`。
+確認: ブラウザで `https://office.aitelin.com/healthcheck` → `true`。
 
 ## 3. Supabase に ONLYOFFICE の場所と合言葉を入れる
 
@@ -51,10 +51,10 @@ Supabase ダッシュボード → **Edge Functions → Secrets** に 2 つ追�
 
 | 名前 | 値 |
 |---|---|
-| `ONLYOFFICE_URL` | `https://office.warakutrade.com` |
+| `ONLYOFFICE_URL` | `https://office.aitelin.com` |
 | `ONLYOFFICE_JWT_SECRET` | 2. の合言葉（VPS の `.env` と同じ値） |
 
-あわせて **Authentication → URL Configuration → Site URL** を `https://wms.warakutrade.com` にします。
+あわせて **Authentication → URL Configuration → Site URL** を `https://wms.aitelin.com` にします。
 
 ## 4. Chongko の画面を送る（更新のたび）
 
@@ -65,7 +65,7 @@ Flutter が入った PC で、リポジトリのルートから:
 VPS_HOST=user@VPSのIPかホスト名 VPS_DIR=/opt/chongko ./deploy/publish_web.sh
 ```
 
-`https://wms.warakutrade.com` で新しい画面が開きます（ONLYOFFICE 用の `office.html` も一緒に送られます）。
+`https://wms.aitelin.com` で新しい画面が開きます（ONLYOFFICE 用の `office.html` も一緒に送られます）。
 
 ## 使い方
 

@@ -31,7 +31,7 @@ class AppConfig {
   /// build time with `--dart-define=WEB_APP_URL=...`.
   static const String webAppUrl = String.fromEnvironment(
     'WEB_APP_URL',
-    defaultValue: 'https://wms.warakutrade.com',
+    defaultValue: 'https://wms.aitelin.com',
   );
 
   /// Base URL for Supabase Edge Functions (the delivery API + OCR live here).
