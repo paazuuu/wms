@@ -3217,4 +3217,119 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cnTotal => '合计';
+
+  @override
+  String get tbButton => '全套文件（出口・税务）';
+
+  @override
+  String get tbMaking => '正在汇总文件…';
+
+  @override
+  String tbDone(int n) {
+    return '已汇总文件（$n 个）';
+  }
+
+  @override
+  String tbDoneMissing(int n, int m) {
+    return '已汇总文件（$n 个）。缺少的 $m 个已列在目录中';
+  }
+
+  @override
+  String get tbSheetIndex => '目录';
+
+  @override
+  String get tbSheetSummary => '摘要';
+
+  @override
+  String get tbSheetMissing => '缺少的文件';
+
+  @override
+  String get tbSheetChanges => '变更记录';
+
+  @override
+  String get tbSheetAbout => '关于保存';
+
+  @override
+  String get tbColGroup => '分类';
+
+  @override
+  String get tbColDoc => '文件';
+
+  @override
+  String get tbColDate => '日期';
+
+  @override
+  String get tbColParty => '交易方';
+
+  @override
+  String get tbColAmount => '金额';
+
+  @override
+  String get tbColNumber => '编号';
+
+  @override
+  String get tbColFile => '文件';
+
+  @override
+  String get tbColWhere => '所属';
+
+  @override
+  String get tbColWhen => '时间';
+
+  @override
+  String get tbColWho => '谁';
+
+  @override
+  String get tbColWhat => '对象';
+
+  @override
+  String get tbColField => '项目';
+
+  @override
+  String get tbColBefore => '前';
+
+  @override
+  String get tbColAfter => '后';
+
+  @override
+  String get tbColNote => '备注';
+
+  @override
+  String get tbGroupOrder => '订货';
+
+  @override
+  String get tbGroupPurchase => '采购';
+
+  @override
+  String get tbGroupExport => '出口';
+
+  @override
+  String get tbSupplierInvoice => '供应商发票';
+
+  @override
+  String get tbPayment => '付款记录';
+
+  @override
+  String get tbAbout1 => '此文件汇总了一笔交易（订货〜发票）的文件和记录。';
+
+  @override
+  String get tbAbout2 => '出口消费税免税・退税需保存海关出口许可通知书（出口证明）及采购账簿和合格发票。原则上保存 7 年。';
+
+  @override
+  String get tbAbout3 => '通过邮件等收到的发票以电子形式保存，并可按日期・金额・交易方检索（目录各列）。';
+
+  @override
+  String get tbAbout4 => '具体要求请向税理士或税务署确认。';
+
+  @override
+  String get tbUploadPermit => '添加出口许可通知书';
+
+  @override
+  String get tbUploadBl => '添加提单・空运单';
+
+  @override
+  String get tbPermitNo => '许可编号（可选）';
+
+  @override
+  String get tbMissingPermit => '尚无出口许可通知书（已出货）';
 }

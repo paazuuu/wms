@@ -313,6 +313,12 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess((88, 'OD-000088'));
   }
 
+  /// What orderChanges gives (0268).
+  List<Map<String, dynamic>> changes = const [];
+
+  @override
+  Future<ApiResult<List<Map<String, dynamic>>>> orderChanges(int id) async => ApiSuccess(changes);
+
   /// Cancellations (0266): case, (line, count), note.
   final cancelled = <(int, List<(int, int)>, String?)>[];
 

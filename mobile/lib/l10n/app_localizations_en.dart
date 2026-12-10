@@ -3319,4 +3319,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cnTotal => 'Total';
+
+  @override
+  String get tbButton => 'All documents (export, tax)';
+
+  @override
+  String get tbMaking => 'Gathering the documents…';
+
+  @override
+  String tbDone(int n) {
+    return 'The documents are gathered ($n files)';
+  }
+
+  @override
+  String tbDoneMissing(int n, int m) {
+    return 'The documents are gathered ($n files). $m missing are listed in the index';
+  }
+
+  @override
+  String get tbSheetIndex => 'Index';
+
+  @override
+  String get tbSheetSummary => 'Summary';
+
+  @override
+  String get tbSheetMissing => 'Missing';
+
+  @override
+  String get tbSheetChanges => 'Changes';
+
+  @override
+  String get tbSheetAbout => 'On keeping';
+
+  @override
+  String get tbColGroup => 'Group';
+
+  @override
+  String get tbColDoc => 'Document';
+
+  @override
+  String get tbColDate => 'Date';
+
+  @override
+  String get tbColParty => 'Counterparty';
+
+  @override
+  String get tbColAmount => 'Amount';
+
+  @override
+  String get tbColNumber => 'Number';
+
+  @override
+  String get tbColFile => 'File';
+
+  @override
+  String get tbColWhere => 'For';
+
+  @override
+  String get tbColWhen => 'When';
+
+  @override
+  String get tbColWho => 'Who';
+
+  @override
+  String get tbColWhat => 'What';
+
+  @override
+  String get tbColField => 'Field';
+
+  @override
+  String get tbColBefore => 'Before';
+
+  @override
+  String get tbColAfter => 'After';
+
+  @override
+  String get tbColNote => 'Note';
+
+  @override
+  String get tbGroupOrder => 'Order';
+
+  @override
+  String get tbGroupPurchase => 'Purchase';
+
+  @override
+  String get tbGroupExport => 'Export';
+
+  @override
+  String get tbSupplierInvoice => 'Supplier\'s invoice';
+
+  @override
+  String get tbPayment => 'Payment record';
+
+  @override
+  String get tbAbout1 =>
+      'This file holds the documents and records of one order, from the order to the invoice.';
+
+  @override
+  String get tbAbout2 =>
+      'For the consumption tax exemption and refund on exports, keep customs\' export permit (proof of export) and the purchase books and qualified invoices. They are kept for 7 years as a rule.';
+
+  @override
+  String get tbAbout3 =>
+      'Invoices received by e-mail and the like are kept as they came, findable by date, amount and counterparty (the index\'s columns).';
+
+  @override
+  String get tbAbout4 =>
+      'Check the details with your tax accountant or the tax office.';
+
+  @override
+  String get tbUploadPermit => 'Add the export permit';
+
+  @override
+  String get tbUploadBl => 'Add the B/L or AWB';
+
+  @override
+  String get tbPermitNo => 'Permit no. (optional)';
+
+  @override
+  String get tbMissingPermit => 'No export permit yet (shipped)';
 }

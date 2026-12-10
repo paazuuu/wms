@@ -136,7 +136,16 @@ class OrderDetailScreen extends ConsumerWidget {
               child: _Shipments(o),
             ),
             const SizedBox(height: 16),
-            PcSection(title: l.pcDocsSection, child: _Docs(o)),
+            PcSection(
+              title: l.pcDocsSection,
+              trailing: TextButton.icon(
+                key: const ValueKey('order-bundle'),
+                onPressed: () => pcSaveBundle(context, ref, o),
+                icon: const Icon(Icons.folder_zip_outlined),
+                label: Text(l.tbButton),
+              ),
+              child: _Docs(o),
+            ),
             const SizedBox(height: 16),
             PcSection(
               title: l.pcTimeline,

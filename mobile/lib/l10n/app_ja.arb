@@ -2221,5 +2221,59 @@
   "cnDelivered": "納品数",
   "cnCancelled": "キャンセル数",
   "cnWhole": "全数未納",
-  "cnTotal": "合計"
+  "cnTotal": "合計",
+  "tbButton": "書類一式（輸出・税務）",
+  "tbMaking": "書類一式を作っています…",
+  "tbDone": "書類一式を作りました（{n} ファイル）",
+  "@tbDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tbDoneMissing": "書類一式を作りました（{n} ファイル）。足りない書類 {m} 件は目録に書いてあります",
+  "@tbDoneMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "tbSheetIndex": "目録",
+  "tbSheetSummary": "要約",
+  "tbSheetMissing": "足りない書類",
+  "tbSheetChanges": "変更記録",
+  "tbSheetAbout": "保存について",
+  "tbColGroup": "区分",
+  "tbColDoc": "書類",
+  "tbColDate": "日付",
+  "tbColParty": "取引先",
+  "tbColAmount": "金額",
+  "tbColNumber": "番号",
+  "tbColFile": "ファイル",
+  "tbColWhere": "どこの",
+  "tbColWhen": "日時",
+  "tbColWho": "誰が",
+  "tbColWhat": "対象",
+  "tbColField": "項目",
+  "tbColBefore": "前",
+  "tbColAfter": "後",
+  "tbColNote": "メモ",
+  "tbGroupOrder": "発注",
+  "tbGroupPurchase": "仕入",
+  "tbGroupExport": "輸出",
+  "tbSupplierInvoice": "仕入先の請求書",
+  "tbPayment": "支払の記録",
+  "tbAbout1": "このファイルは1件の取引（発注〜インボイス）の書類と記録をまとめたものです。",
+  "tbAbout2": "輸出の消費税の免税・還付を受けるには、税関の輸出許可通知書（輸出の証明）と、仕入の帳簿・適格請求書（インボイス）を保存します。保存期間は原則 7 年です。",
+  "tbAbout3": "メールなどで受け取った請求書は電子のまま保存し、日付・金額・取引先で探せるようにします（目録の列）。",
+  "tbAbout4": "詳しい要件は税理士・税務署に確認してください。",
+  "tbUploadPermit": "輸出許可通知書を入れる",
+  "tbUploadBl": "B/L・AWBを入れる",
+  "tbPermitNo": "許可番号（任意）",
+  "tbMissingPermit": "輸出許可通知書がまだありません（出荷済み）"
 }

@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import '../../masters/data/masters_repository.dart';
 import '../../procurement/data/pc_export.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
+import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions;
 import '../../procurement/presentation/pc_ui.dart';
 import '../data/packing_pdf.dart';
 import 'shipments_screen.dart';
@@ -341,6 +343,26 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     return t;
   }
 
+  /// A paper from customs or the forwarder (輸出許可通知書, B/L・AWB) kept
+  /// with the shipment as its own document (0267), for the order's
+  /// documents for export and tax.
+  Future<void> _uploadPaper(String kind) async {
+    final id = widget.id ?? _loaded?.id;
+    if (id == null) return;
+    final r = await FilePicker.platform.pickFiles(withData: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
+    final f = r?.files.firstOrNull;
+    if (f?.bytes == null || !mounted) return;
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(procurementRepositoryProvider);
+    final v = await pcRun(context, repo.addDoc(PcDocOwner.shipment(id), kind, f!.name, f.bytes!));
+    if (v == null || !mounted) return;
+    pcToast(context, l.pcDocKept(pcDocLabel(l, kind), v.version));
+    final s = await repo.shipment(id);
+    if (!mounted) return;
+    s.when(success: (x) => setState(() => _loaded = x), failure: (_) {});
+    _refreshLists();
+  }
+
   Future<void> _makeInvoice() async {
     final l = AppLocalizations.of(context);
     final t = await _editTerms();
@@ -420,6 +442,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           onPackingPdf: () async =>
               _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
           onInvoice: _makeInvoice,
+          onUpload: _uploadPaper,
         ),
         const SizedBox(height: 16),
         PcSection(
@@ -848,7 +871,12 @@ class _ShipSteps extends StatelessWidget {
     required this.onPackingXlsx,
     required this.onPackingPdf,
     required this.onInvoice,
+    required this.onUpload,
   });
+
+  /// A paper from customs or the forwarder kept with the shipment (0267):
+  /// other:export_permit (輸出許可通知書), other:bl_awb (B/L・AWB).
+  final void Function(String kind) onUpload;
 
   final List<PcPackLine> lines;
 
@@ -916,7 +944,27 @@ class _ShipSteps extends StatelessWidget {
                 icon: const Icon(Icons.auto_awesome, size: 18),
                 label: Text(l.ivaAiButton),
               ),
+            if (shipment != null) ...[
+              OutlinedButton.icon(
+                key: const ValueKey('shipment-upload-permit'),
+                onPressed: busy ? null : () => onUpload('other:export_permit'),
+                icon: Icon(docs.any((d) => d.kind == 'other:export_permit') ? Icons.task_alt : Icons.upload_file, size: 18),
+                label: Text(l.tbUploadPermit),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('shipment-upload-bl'),
+                onPressed: busy ? null : () => onUpload('other:bl_awb'),
+                icon: Icon(docs.any((d) => d.kind == 'other:bl_awb') ? Icons.task_alt : Icons.upload_file, size: 18),
+                label: Text(l.tbUploadBl),
+              ),
+            ],
           ]),
+          if (shipment != null && shipment!.status == 'shipped' && !docs.any((d) => d.kind == 'other:export_permit')) ...[
+            const SizedBox(height: 8),
+            Text(l.tbMissingPermit,
+                key: const ValueKey('shipment-permit-missing'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+          ],
           if (lines.isNotEmpty) ...[
             const SizedBox(height: 12),
             _Weights(current: current, busy: busy, onFind: onFindWeights),

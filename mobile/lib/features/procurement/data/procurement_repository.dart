@@ -201,6 +201,10 @@ abstract class ProcurementRepository {
   /// off their 確定数 and kept in 修正履歴 with [note]. The lines done.
   Future<ApiResult<int>> cancelLines(int caseId, List<(int, int)> lines, {String? note});
 
+  /// Everything changed on an order, oldest first (0268): kept behind, for
+  /// its records.
+  Future<ApiResult<List<Map<String, dynamic>>>> orderChanges(int id);
+
   /// Another supplier asked for the order's lines (all, or those named). The case's id.
   Future<ApiResult<int>> addSupplier(int orderId, int? supplierId, String supplierName, {List<int>? orderLineIds, DateTime? at});
   Future<ApiResult<bool>> updateOrder(int id, PcDraft header);
@@ -377,6 +381,9 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<bool>> closeDraftOrder(int id) => _rpc('pc_order_draft_close', {'p_id': id}, (d) => d == true);
+
+  @override
+  Future<ApiResult<List<Map<String, dynamic>>>> orderChanges(int id) => _rpc('pc_order_changes', {'p_id': id}, _list);
 
   @override
   Future<ApiResult<int>> cancelLines(int caseId, List<(int, int)> lines, {String? note}) => _rpc(

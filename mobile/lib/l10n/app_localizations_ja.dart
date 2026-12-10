@@ -3245,4 +3245,120 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cnTotal => '合計';
+
+  @override
+  String get tbButton => '書類一式（輸出・税務）';
+
+  @override
+  String get tbMaking => '書類一式を作っています…';
+
+  @override
+  String tbDone(int n) {
+    return '書類一式を作りました（$n ファイル）';
+  }
+
+  @override
+  String tbDoneMissing(int n, int m) {
+    return '書類一式を作りました（$n ファイル）。足りない書類 $m 件は目録に書いてあります';
+  }
+
+  @override
+  String get tbSheetIndex => '目録';
+
+  @override
+  String get tbSheetSummary => '要約';
+
+  @override
+  String get tbSheetMissing => '足りない書類';
+
+  @override
+  String get tbSheetChanges => '変更記録';
+
+  @override
+  String get tbSheetAbout => '保存について';
+
+  @override
+  String get tbColGroup => '区分';
+
+  @override
+  String get tbColDoc => '書類';
+
+  @override
+  String get tbColDate => '日付';
+
+  @override
+  String get tbColParty => '取引先';
+
+  @override
+  String get tbColAmount => '金額';
+
+  @override
+  String get tbColNumber => '番号';
+
+  @override
+  String get tbColFile => 'ファイル';
+
+  @override
+  String get tbColWhere => 'どこの';
+
+  @override
+  String get tbColWhen => '日時';
+
+  @override
+  String get tbColWho => '誰が';
+
+  @override
+  String get tbColWhat => '対象';
+
+  @override
+  String get tbColField => '項目';
+
+  @override
+  String get tbColBefore => '前';
+
+  @override
+  String get tbColAfter => '後';
+
+  @override
+  String get tbColNote => 'メモ';
+
+  @override
+  String get tbGroupOrder => '発注';
+
+  @override
+  String get tbGroupPurchase => '仕入';
+
+  @override
+  String get tbGroupExport => '輸出';
+
+  @override
+  String get tbSupplierInvoice => '仕入先の請求書';
+
+  @override
+  String get tbPayment => '支払の記録';
+
+  @override
+  String get tbAbout1 => 'このファイルは1件の取引（発注〜インボイス）の書類と記録をまとめたものです。';
+
+  @override
+  String get tbAbout2 =>
+      '輸出の消費税の免税・還付を受けるには、税関の輸出許可通知書（輸出の証明）と、仕入の帳簿・適格請求書（インボイス）を保存します。保存期間は原則 7 年です。';
+
+  @override
+  String get tbAbout3 => 'メールなどで受け取った請求書は電子のまま保存し、日付・金額・取引先で探せるようにします（目録の列）。';
+
+  @override
+  String get tbAbout4 => '詳しい要件は税理士・税務署に確認してください。';
+
+  @override
+  String get tbUploadPermit => '輸出許可通知書を入れる';
+
+  @override
+  String get tbUploadBl => 'B/L・AWBを入れる';
+
+  @override
+  String get tbPermitNo => '許可番号（任意）';
+
+  @override
+  String get tbMissingPermit => '輸出許可通知書がまだありません（出荷済み）';
 }

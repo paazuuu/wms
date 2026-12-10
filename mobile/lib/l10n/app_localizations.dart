@@ -5848,6 +5848,228 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'合計'**
   String get cnTotal;
+
+  /// No description provided for @tbButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類一式（輸出・税務）'**
+  String get tbButton;
+
+  /// No description provided for @tbMaking.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類一式を作っています…'**
+  String get tbMaking;
+
+  /// No description provided for @tbDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類一式を作りました（{n} ファイル）'**
+  String tbDone(int n);
+
+  /// No description provided for @tbDoneMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類一式を作りました（{n} ファイル）。足りない書類 {m} 件は目録に書いてあります'**
+  String tbDoneMissing(int n, int m);
+
+  /// No description provided for @tbSheetIndex.
+  ///
+  /// In ja, this message translates to:
+  /// **'目録'**
+  String get tbSheetIndex;
+
+  /// No description provided for @tbSheetSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'要約'**
+  String get tbSheetSummary;
+
+  /// No description provided for @tbSheetMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'足りない書類'**
+  String get tbSheetMissing;
+
+  /// No description provided for @tbSheetChanges.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更記録'**
+  String get tbSheetChanges;
+
+  /// No description provided for @tbSheetAbout.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存について'**
+  String get tbSheetAbout;
+
+  /// No description provided for @tbColGroup.
+  ///
+  /// In ja, this message translates to:
+  /// **'区分'**
+  String get tbColGroup;
+
+  /// No description provided for @tbColDoc.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類'**
+  String get tbColDoc;
+
+  /// No description provided for @tbColDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'日付'**
+  String get tbColDate;
+
+  /// No description provided for @tbColParty.
+  ///
+  /// In ja, this message translates to:
+  /// **'取引先'**
+  String get tbColParty;
+
+  /// No description provided for @tbColAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額'**
+  String get tbColAmount;
+
+  /// No description provided for @tbColNumber.
+  ///
+  /// In ja, this message translates to:
+  /// **'番号'**
+  String get tbColNumber;
+
+  /// No description provided for @tbColFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル'**
+  String get tbColFile;
+
+  /// No description provided for @tbColWhere.
+  ///
+  /// In ja, this message translates to:
+  /// **'どこの'**
+  String get tbColWhere;
+
+  /// No description provided for @tbColWhen.
+  ///
+  /// In ja, this message translates to:
+  /// **'日時'**
+  String get tbColWhen;
+
+  /// No description provided for @tbColWho.
+  ///
+  /// In ja, this message translates to:
+  /// **'誰が'**
+  String get tbColWho;
+
+  /// No description provided for @tbColWhat.
+  ///
+  /// In ja, this message translates to:
+  /// **'対象'**
+  String get tbColWhat;
+
+  /// No description provided for @tbColField.
+  ///
+  /// In ja, this message translates to:
+  /// **'項目'**
+  String get tbColField;
+
+  /// No description provided for @tbColBefore.
+  ///
+  /// In ja, this message translates to:
+  /// **'前'**
+  String get tbColBefore;
+
+  /// No description provided for @tbColAfter.
+  ///
+  /// In ja, this message translates to:
+  /// **'後'**
+  String get tbColAfter;
+
+  /// No description provided for @tbColNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get tbColNote;
+
+  /// No description provided for @tbGroupOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注'**
+  String get tbGroupOrder;
+
+  /// No description provided for @tbGroupPurchase.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入'**
+  String get tbGroupPurchase;
+
+  /// No description provided for @tbGroupExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出'**
+  String get tbGroupExport;
+
+  /// No description provided for @tbSupplierInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の請求書'**
+  String get tbSupplierInvoice;
+
+  /// No description provided for @tbPayment.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払の記録'**
+  String get tbPayment;
+
+  /// No description provided for @tbAbout1.
+  ///
+  /// In ja, this message translates to:
+  /// **'このファイルは1件の取引（発注〜インボイス）の書類と記録をまとめたものです。'**
+  String get tbAbout1;
+
+  /// No description provided for @tbAbout2.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出の消費税の免税・還付を受けるには、税関の輸出許可通知書（輸出の証明）と、仕入の帳簿・適格請求書（インボイス）を保存します。保存期間は原則 7 年です。'**
+  String get tbAbout2;
+
+  /// No description provided for @tbAbout3.
+  ///
+  /// In ja, this message translates to:
+  /// **'メールなどで受け取った請求書は電子のまま保存し、日付・金額・取引先で探せるようにします（目録の列）。'**
+  String get tbAbout3;
+
+  /// No description provided for @tbAbout4.
+  ///
+  /// In ja, this message translates to:
+  /// **'詳しい要件は税理士・税務署に確認してください。'**
+  String get tbAbout4;
+
+  /// No description provided for @tbUploadPermit.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書を入れる'**
+  String get tbUploadPermit;
+
+  /// No description provided for @tbUploadBl.
+  ///
+  /// In ja, this message translates to:
+  /// **'B/L・AWBを入れる'**
+  String get tbUploadBl;
+
+  /// No description provided for @tbPermitNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'許可番号（任意）'**
+  String get tbPermitNo;
+
+  /// No description provided for @tbMissingPermit.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書がまだありません（出荷済み）'**
+  String get tbMissingPermit;
 }
 
 class _AppLocalizationsDelegate

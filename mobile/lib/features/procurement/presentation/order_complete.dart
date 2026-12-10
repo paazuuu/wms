@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../core/api/api_result.dart';
+import '../../../core/export/save_bytes.dart';
 import '../data/cancel_notice.dart';
 import '../data/procurement_repository.dart';
+import '../data/tax_bundle.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'pc_ui.dart';
@@ -214,4 +217,24 @@ class PcCompleteBanner extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// 書類一式（輸出・税務）: the order's documents and records gathered in one
+/// ZIP and saved; what is missing is said, and listed in its index.
+Future<void> pcSaveBundle(BuildContext context, WidgetRef ref, PcOrder o) async {
+  final l = AppLocalizations.of(context);
+  final repo = ref.read(procurementRepositoryProvider);
+  pcToast(context, l.tbMaking);
+  final changes = await repo.orderChanges(o.id);
+  final (zip, files, missing) = await pcBundleZip(
+    l,
+    o,
+    (path) async => switch (await repo.fileBytes(path)) {
+      ApiSuccess(:final data) => data,
+      _ => null,
+    },
+    changes is ApiSuccess<List<Map<String, dynamic>>> ? changes.data : const [],
+  );
+  await saveBytes('${o.orderNo}_${l.tbButton}.zip', zip);
+  if (context.mounted) pcToast(context, missing == 0 ? l.tbDone(files) : l.tbDoneMissing(files, missing));
 }
