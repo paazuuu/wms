@@ -997,5 +997,22 @@
   "tbUploadPermit": "添加出口许可通知书",
   "tbUploadBl": "添加提单・空运单",
   "tbPermitNo": "许可编号（可选）",
-  "tbMissingPermit": "尚无出口许可通知书（已出货）"
+  "tbMissingPermit": "尚无出口许可通知书（已出货）",
+  "unTitle": "未交货（含期限）",
+  "unHelp": "已确定但未到货的商品。向供应商询问并记录，不会到货的取消。过期的排在前面。",
+  "unButton": "未交货",
+  "unNone": "没有未交货",
+  "unDue": "期限 {date}",
+  "unDaysLeft": "还有 {n} 天",
+  "unDaysOver": "超过 {n} 天",
+  "unDueToday": "今天到期",
+  "unAsked": "询问 {date} {by}：{note}",
+  "unAsk": "已询问（记录）",
+  "unAskTitle": "记录向 {supplier} 的询问",
+  "unAskNote": "答复（例：12/20 到货・停产无货）",
+  "unAskUntil": "下次确认日期",
+  "unAskSave": "记录",
+  "unAskDone": "已记录",
+  "unNotAsked": "尚未询问",
+  "shipOrderWish": "希望 {date}"
 }

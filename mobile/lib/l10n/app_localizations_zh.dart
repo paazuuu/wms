@@ -3332,4 +3332,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tbMissingPermit => '尚无出口许可通知书（已出货）';
+
+  @override
+  String get unTitle => '未交货（含期限）';
+
+  @override
+  String get unHelp => '已确定但未到货的商品。向供应商询问并记录，不会到货的取消。过期的排在前面。';
+
+  @override
+  String get unButton => '未交货';
+
+  @override
+  String get unNone => '没有未交货';
+
+  @override
+  String unDue(String date) {
+    return '期限 $date';
+  }
+
+  @override
+  String unDaysLeft(int n) {
+    return '还有 $n 天';
+  }
+
+  @override
+  String unDaysOver(int n) {
+    return '超过 $n 天';
+  }
+
+  @override
+  String get unDueToday => '今天到期';
+
+  @override
+  String unAsked(String date, String by, String note) {
+    return '询问 $date $by：$note';
+  }
+
+  @override
+  String get unAsk => '已询问（记录）';
+
+  @override
+  String unAskTitle(String supplier) {
+    return '记录向 $supplier 的询问';
+  }
+
+  @override
+  String get unAskNote => '答复（例：12/20 到货・停产无货）';
+
+  @override
+  String get unAskUntil => '下次确认日期';
+
+  @override
+  String get unAskSave => '记录';
+
+  @override
+  String get unAskDone => '已记录';
+
+  @override
+  String get unNotAsked => '尚未询问';
+
+  @override
+  String shipOrderWish(String date) {
+    return '希望 $date';
+  }
 }

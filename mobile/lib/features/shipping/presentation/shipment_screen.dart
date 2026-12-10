@@ -49,6 +49,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   List<PcPackLine> _lines = [];
   int _pallet = 1;
   List<PcStockLine> _stock = [];
+
+  /// Orders left out of the stock to ship from (0269): by default every
+  /// order of the 識別コード; a chip each, with its wish date.
+  final Set<int> _excluded = {};
   bool _busy = false;
   final _stockQ = TextEditingController();
 
@@ -118,18 +122,33 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final l = AppLocalizations.of(context);
     final key = pcCodeKey(text);
     final hits = [
-      for (final s in _stock)
-        if (key != null && (pcCodeKey(s.line.productCode) == key || s.line.janCode == text.trim())) s,
+      for (final g in pcStockGroups(_shownStock))
+        if (key != null && g.any((s) => pcCodeKey(s.line.productCode) == key || s.line.janCode == text.trim())) g,
     ];
     if (hits.length != 1) {
       if (hits.length > 1) pcToast(context, l.pcCodeManyHits(hits.length));
       return;
     }
-    final left = hits.single.free - _packed(hits.single.line.id!);
+    final left = hits.single.fold<int>(0, (a, s) => a + s.free - _packed(s.line.id!));
     if (left <= 0) return pcToast(context, l.pcNoneLeft);
-    _add(hits.single, left);
+    _addFifo(hits.single, left);
     setState(_stockQ.clear);
-    pcToast(context, l.pcPickedToPallet(hits.single.line.label, fmtQty(left), _pallet));
+    pcToast(context, l.pcPickedToPallet(hits.single.first.line.label, fmtQty(left), _pallet));
+  }
+
+  /// The stock of the orders not left out.
+  List<PcStockLine> get _shownStock => [for (final s in _stock) if (!_excluded.contains(s.orderId)) s];
+
+  /// [qty] of one product of one 識別コード onto the pallet, taken from the
+  /// oldest order first (先入れ先出し, 0269).
+  void _addFifo(List<PcStockLine> group, int qty) {
+    var rest = qty;
+    for (final s in group) {
+      if (rest <= 0) break;
+      final take = (s.free - _packed(s.line.id!)).clamp(0, rest);
+      if (take > 0) _add(s, take);
+      rest -= take;
+    }
   }
 
   int _packed(int lineId) => _lines.where((e) => e.lineId == lineId).fold(0, (a, e) => a + e.qty);
@@ -534,10 +553,12 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           const SizedBox(height: 16),
           _StockSection(
             stock: _stock,
+            excluded: _excluded,
+            onOrder: (id) => setState(() => _excluded.contains(id) ? _excluded.remove(id) : _excluded.add(id)),
             packed: _packed,
             pallet: _pallet,
             query: _stockQ,
-            onAdd: _add,
+            onAdd: _addFifo,
             onReload: _loadStock,
             onQuery: () => setState(() {}),
             onPick: _pickByCode,
@@ -602,6 +623,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
 class _StockSection extends StatelessWidget {
   const _StockSection({
     required this.stock,
+    required this.excluded,
+    required this.onOrder,
     required this.packed,
     required this.pallet,
     required this.query,
@@ -612,10 +635,14 @@ class _StockSection extends StatelessWidget {
   });
 
   final List<PcStockLine> stock;
+
+  /// The orders left out, and choosing one in or out (0269).
+  final Set<int> excluded;
+  final ValueChanged<int> onOrder;
   final int Function(int lineId) packed;
   final int pallet;
   final TextEditingController query;
-  final void Function(PcStockLine, int) onAdd;
+  final void Function(List<PcStockLine>, int) onAdd;
   final VoidCallback onReload;
   final VoidCallback onQuery;
   final ValueChanged<String> onPick;
@@ -624,13 +651,19 @@ class _StockSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final q = query.text.trim().toLowerCase();
+    // The orders the stock is from, oldest first, each with its wish date.
+    final orders = <int, PcStockLine>{};
+    for (final s in stock) {
+      if (s.orderId != null) orders.putIfAbsent(s.orderId!, () => s);
+    }
+    final groups = pcStockGroups([for (final s in stock) if (!excluded.contains(s.orderId)) s]);
     final shown = [
-      for (final s in stock)
+      for (final g in groups)
         if (q.isEmpty ||
-            [s.orderNo, s.caseNo, s.line.label, s.line.janCode, s.line.productCode, s.line.maker, s.classCode, s.supplierName]
+            g.any((s) => [s.orderNo, s.caseNo, s.line.label, s.line.janCode, s.line.productCode, s.line.maker, s.classCode, s.supplierName]
                 .whereType<String>()
-                .any((v) => v.toLowerCase().contains(q)))
-          s,
+                .any((v) => v.toLowerCase().contains(q))))
+          g,
     ];
     return PcSection(
       title: l.pcStockToShip(stock.length),
@@ -648,25 +681,59 @@ class _StockSection extends StatelessWidget {
         IconButton(tooltip: l.retry, onPressed: onReload, icon: const Icon(Icons.refresh)),
       ]),
       padding: false,
-      child: shown.isEmpty
-          ? Padding(padding: const EdgeInsets.all(16), child: Text(l.pcNoStock))
-          : ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 360),
-              child: ListView(shrinkWrap: true, children: [
-                for (final s in shown) _StockRow(s: s, left: s.free - packed(s.line.id!), pallet: pallet, onAdd: onAdd),
-              ]),
-            ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (orders.length > 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final s in orders.values)
+                FilterChip(
+                  key: ValueKey('stock-order-${s.orderId}'),
+                  selected: !excluded.contains(s.orderId),
+                  onSelected: (_) => onOrder(s.orderId!),
+                  label: Text('${s.orderNo ?? s.caseNo}${s.orderWishDate == null ? '' : '（${l.shipOrderWish(fmtDay(s.orderWishDate))}）'}'),
+                ),
+            ]),
+          ),
+        if (shown.isEmpty)
+          Padding(padding: const EdgeInsets.all(16), child: Text(l.pcNoStock))
+        else
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 360),
+            child: ListView(shrinkWrap: true, children: [
+              for (final g in shown)
+                _StockRow(g: g, left: g.fold<int>(0, (a, s) => a + s.free - packed(s.line.id!)), packed: packed, pallet: pallet, onAdd: onAdd),
+            ]),
+          ),
+      ]),
     );
   }
 }
 
-class _StockRow extends StatefulWidget {
-  const _StockRow({required this.s, required this.left, required this.pallet, required this.onAdd});
+/// The stock of one product of one 識別コード, the oldest order first (0269):
+/// what is put on the pallet is taken from it in that order.
+List<List<PcStockLine>> pcStockGroups(List<PcStockLine> stock) {
+  final by = <String, List<PcStockLine>>{};
+  for (final s in stock) {
+    final cls = (s.line.classCode ?? s.classCode ?? '').toUpperCase();
+    final item = s.line.janCode ?? pcCodeKey(s.line.productCode) ?? 'line-${s.line.id}';
+    by.putIfAbsent('$cls|$item', () => []).add(s);
+  }
+  final far = DateTime(9999);
+  for (final g in by.values) {
+    g.sort((a, b) => (a.orderAt ?? far).compareTo(b.orderAt ?? far));
+  }
+  return by.values.toList()..sort((a, b) => (a.first.orderAt ?? far).compareTo(b.first.orderAt ?? far));
+}
 
-  final PcStockLine s;
+class _StockRow extends StatefulWidget {
+  const _StockRow({required this.g, required this.left, required this.packed, required this.pallet, required this.onAdd});
+
+  final List<PcStockLine> g;
   final int left;
+  final int Function(int lineId) packed;
   final int pallet;
-  final void Function(PcStockLine, int) onAdd;
+  final void Function(List<PcStockLine>, int) onAdd;
 
   @override
   State<_StockRow> createState() => _StockRowState();
@@ -684,20 +751,23 @@ class _StockRowState extends State<_StockRow> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final s = widget.s;
+    final g = widget.g;
+    final s = g.first;
     final left = widget.left;
     return ListTile(
       key: ValueKey('stock-${s.line.id}'),
       dense: true,
       title: Text(s.line.label),
       subtitle: Text([
-        if (s.orderNo != null) s.orderNo!,
-        s.caseNo,
-        if (s.classCode != null) s.classCode!,
-        if (s.line.productCode != null) s.line.productCode!,
-        if (s.line.janCode != null) s.line.janCode!,
-        if (s.supplierName != null) s.supplierName!,
-      ].join(' · ')),
+        [
+          if (s.classCode != null) s.classCode!,
+          if (s.line.productCode != null) s.line.productCode!,
+          if (s.line.janCode != null) s.line.janCode!,
+          if (s.supplierName != null) s.supplierName!,
+        ].join(' · '),
+        // Each order's part, oldest first: taken in this order.
+        [for (final x in g) '${x.orderNo ?? x.caseNo} ${fmtQty(x.free - widget.packed(x.line.id!))}'].join(' → '),
+      ].join('\n')),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(l.pcLeft(fmtQty(left))),
         const SizedBox(width: 8),
@@ -719,7 +789,7 @@ class _StockRowState extends State<_StockRow> {
               ? null
               : () {
                   final n = int.tryParse(_qty.text) ?? left;
-                  widget.onAdd(s, n.clamp(0, left));
+                  widget.onAdd(g, n.clamp(0, left));
                   _qty.clear();
                 },
           icon: const Icon(Icons.add_box_outlined),

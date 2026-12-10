@@ -165,4 +165,54 @@ void main() {
     expect(repo.docs.last.$2, 'invoice');
     expect(picker.saved.last, 'SH-000005_invoice.xlsx');
   });
+
+  testWidgets('the same product of one 識別コード is taken from the oldest order first; orders can be left out', (tester) async {
+    PcStockLine st(int id, int order, String no, int free, DateTime at, DateTime wish) => PcStockLine(
+          line: PcLine(id: id, lineNo: 1, janCode: '4909999000014', productCode: 'TN-1', name: '商品A', delivered: free),
+          caseNo: 'PC-$id',
+          free: free,
+          classCode: 'HL',
+          warehouseId: 1,
+          orderId: order,
+          orderNo: no,
+          orderAt: at,
+          orderWishDate: wish,
+        );
+    final repo = FakeProcurementRepository(stockLines: [
+      st(22, 2, 'OD-000002', 5, DateTime(2026, 12, 1), DateTime(2026, 12, 20)),
+      st(21, 1, 'OD-000001', 3, DateTime(2026, 11, 1), DateTime(2026, 11, 30)),
+    ]);
+    await pumpPc(tester, const ShipmentScreen(), repo);
+    // One row for the product: 8 left, OD-000001 (older) first.
+    expect(find.text('残 8'), findsOneWidget);
+    expect(find.textContaining('OD-000001 3 → OD-000002 5'), findsOneWidget);
+    expect(find.textContaining('希望 2026/11/30'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('stock-qty-21')), '4');
+    await tester.tap(find.byKey(const ValueKey('stock-add-21')));
+    await tester.pump();
+    expect(find.text('残 4'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('shipment-dest')), '大阪');
+    await tester.tap(find.byKey(const ValueKey('shipment-ship')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('ship-confirm')));
+    await tester.pumpAndSettle();
+    expect(repo.savedShipments.single['lines'], [
+      {'line_id': 21, 'pallet_no': 1, 'qty': 3},
+      {'line_id': 22, 'pallet_no': 1, 'qty': 1},
+    ]);
+  });
+
+  testWidgets('an order left out is not shipped from', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: [
+      PcStockLine(line: const PcLine(id: 21, janCode: '4909999000014', name: '商品A', delivered: 3), caseNo: 'PC-21', free: 3,
+          classCode: 'HL', warehouseId: 1, orderId: 1, orderNo: 'OD-000001', orderAt: DateTime(2026, 11, 1)),
+      PcStockLine(line: const PcLine(id: 22, janCode: '4909999000014', name: '商品A', delivered: 5), caseNo: 'PC-22', free: 5,
+          classCode: 'HL', warehouseId: 1, orderId: 2, orderNo: 'OD-000002', orderAt: DateTime(2026, 12, 1)),
+    ]);
+    await pumpPc(tester, const ShipmentScreen(), repo);
+    await tester.tap(find.byKey(const ValueKey('stock-order-1')));
+    await tester.pump();
+    expect(find.text('残 5'), findsOneWidget);
+    expect(find.byKey(const ValueKey('stock-22')), findsOneWidget);
+  });
 }

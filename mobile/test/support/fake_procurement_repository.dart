@@ -313,6 +313,12 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess((88, 'OD-000088'));
   }
 
+  /// What undelivered gives (0269).
+  List<PcUndeliveredLine> undeliveredLines = const [];
+
+  @override
+  Future<ApiResult<List<PcUndeliveredLine>>> undelivered() async => ApiSuccess(undeliveredLines);
+
   /// What orderChanges gives (0268).
   List<Map<String, dynamic>> changes = const [];
 

@@ -997,5 +997,22 @@
   "tbUploadPermit": "Add the export permit",
   "tbUploadBl": "Add the B/L or AWB",
   "tbPermitNo": "Permit no. (optional)",
-  "tbMissingPermit": "No export permit yet (shipped)"
+  "tbMissingPermit": "No export permit yet (shipped)",
+  "unTitle": "Not delivered (with due dates)",
+  "unHelp": "Products ordered and not delivered. Ask the supplier and note it; cancel what will not come. Those past due come first.",
+  "unButton": "Not delivered",
+  "unNone": "Nothing waiting",
+  "unDue": "Due {date}",
+  "unDaysLeft": "{n} days left",
+  "unDaysOver": "{n} days late",
+  "unDueToday": "Due today",
+  "unAsked": "Asked {date} {by}: {note}",
+  "unAsk": "Asked (note it)",
+  "unAskTitle": "Note asking {supplier}",
+  "unAskNote": "Their answer (e.g. in on 12/20, discontinued)",
+  "unAskUntil": "Check again on",
+  "unAskSave": "Note it",
+  "unAskDone": "Noted",
+  "unNotAsked": "Not asked yet",
+  "shipOrderWish": "wish {date}"
 }

@@ -122,6 +122,12 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                 onSubmitted: (_) => _apply(),
               ),
             ),
+            OutlinedButton.icon(
+              key: const ValueKey('orders-undelivered'),
+              icon: const Icon(Icons.hourglass_bottom, size: 18),
+              label: Text(l.unButton),
+              onPressed: () => context.go(AppRoutes.undelivered),
+            ),
             DropdownButton<String?>(
               value: _f.status,
               items: [for (final (v, t) in statuses) DropdownMenuItem(value: v, child: Text(t))],

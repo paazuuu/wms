@@ -55,19 +55,20 @@ class PcUndeliveredSection extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final (c, lines) in groups) ...[
           Row(children: [
-            Expanded(child: Text(c.supplierName ?? c.caseNo, style: t.textTheme.titleSmall)),
+            Expanded(
+              child: Text.rich(TextSpan(children: [
+                TextSpan(text: c.supplierName ?? c.caseNo, style: t.textTheme.titleSmall),
+                if ((c.wishDate ?? o.wishDate) != null) ...[
+                  const TextSpan(text: '   '),
+                  pcDueSpan(context, (c.wishDate ?? o.wishDate)!),
+                ],
+              ])),
+            ),
             if (canEdit)
               OutlinedButton.icon(
                 key: ValueKey('order-cancel-rest-${c.id}'),
                 onPressed: () async {
-                  final done = await showDialog<_Cancelled>(context: context, builder: (_) => _CancelDialog(c, lines));
-                  if (done == null || done.items.isEmpty || !context.mounted) return;
-                  pcToast(context, l.crDone(done.items.length));
-                  // キャンセルのご連絡 for the supplier, kept with the case (0267).
-                  final bytes = buildCancelNoticeXlsx(l, c, done.items, orderNo: o.orderNo, reason: done.note);
-                  await pcKeepDoc(context, ref.read(procurementRepositoryProvider), PcDocOwner.pcCase(c.id), 'other:cancel_notice',
-                      '${c.caseNo}_${l.docCancelNotice}.xlsx', bytes, title: c.supplierName);
-                  onChanged();
+                  if (await pcCancelFlow(context, ref, c, lines, orderNo: o.orderNo)) onChanged();
                 },
                 icon: const Icon(Icons.remove_shopping_cart_outlined),
                 label: Text(l.crCancelBtn),
@@ -237,4 +238,105 @@ Future<void> pcSaveBundle(BuildContext context, WidgetRef ref, PcOrder o) async 
   );
   await saveBytes('${o.orderNo}_${l.tbButton}.zip', zip);
   if (context.mounted) pcToast(context, missing == 0 ? l.tbDone(files) : l.tbDoneMissing(files, missing));
+}
+
+
+/// 期日 12/01（3 日超過）: red once it is past.
+TextSpan pcDueSpan(BuildContext context, DateTime due, {DateTime? today}) {
+  final l = AppLocalizations.of(context);
+  final t = Theme.of(context);
+  final now = today ?? DateTime.now();
+  final d = DateTime(due.year, due.month, due.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+  final when = d > 0 ? l.unDaysLeft(d) : (d == 0 ? l.unDueToday : l.unDaysOver(-d));
+  return TextSpan(
+    text: '${l.unDue(fmtDay(due))}（$when）',
+    style: t.textTheme.bodySmall?.copyWith(color: d < 0 ? t.colorScheme.error : null, fontWeight: d < 0 ? FontWeight.w700 : null),
+  );
+}
+
+/// What did not come cancelled for one supplier's case: the counts asked
+/// for (each its rest at first), then a キャンセルのご連絡 made, downloaded and
+/// kept with the case (0267). Whether something was cancelled.
+Future<bool> pcCancelFlow(BuildContext context, WidgetRef ref, PcCase c, List<PcLine> lines, {String? orderNo}) async {
+  final l = AppLocalizations.of(context);
+  final done = await showDialog<_Cancelled>(context: context, builder: (_) => _CancelDialog(c, lines));
+  if (done == null || done.items.isEmpty || !context.mounted) return false;
+  pcToast(context, l.crDone(done.items.length));
+  final bytes = buildCancelNoticeXlsx(l, c, done.items, orderNo: orderNo, reason: done.note);
+  await pcKeepDoc(context, ref.read(procurementRepositoryProvider), PcDocOwner.pcCase(c.id), 'other:cancel_notice',
+      '${c.caseNo}_${l.docCancelNotice}.xlsx', bytes, title: c.supplierName);
+  return true;
+}
+
+/// 問い合わせた: what the supplier said, and when to check again (a week on
+/// at first) — noted on the lines (pc_alert_actions, remind), which keeps
+/// the alert quiet until then. Whether it was noted.
+Future<bool> pcAskFlow(BuildContext context, WidgetRef ref, String supplier, List<PcAlert> items) async {
+  final l = AppLocalizations.of(context);
+  final got = await showDialog<(String, DateTime)>(context: context, builder: (_) => _AskDialog(supplier));
+  if (got == null || !context.mounted) return false;
+  final (text, until) = got;
+  final n = await pcRun(context,
+      ref.read(procurementRepositoryProvider).alertAct(items, 'remind', until: until, note: text.isEmpty ? null : text));
+  if (n == null || !context.mounted) return false;
+  pcToast(context, l.unAskDone);
+  return true;
+}
+
+class _AskDialog extends StatefulWidget {
+  const _AskDialog(this.supplier);
+
+  final String supplier;
+
+  @override
+  State<_AskDialog> createState() => _AskDialogState();
+}
+
+class _AskDialogState extends State<_AskDialog> {
+  final _note = TextEditingController();
+  DateTime _until = DateTime.now().add(const Duration(days: 7));
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.unAskTitle(widget.supplier)),
+      content: SizedBox(
+        width: 460,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextField(
+            key: const ValueKey('ask-note'),
+            controller: _note,
+            maxLines: 2,
+            decoration: InputDecoration(labelText: l.unAskNote, border: const OutlineInputBorder()),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const ValueKey('ask-until'),
+            icon: const Icon(Icons.event, size: 18),
+            label: Text('${l.unAskUntil}: ${fmtDay(_until)}'),
+            onPressed: () async {
+              final d = await showDatePicker(
+                  context: context, initialDate: _until, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
+              if (d != null) setState(() => _until = d);
+            },
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('ask-save'),
+          onPressed: () => Navigator.of(context).pop((_note.text.trim(), _until)),
+          child: Text(l.unAskSave),
+        ),
+      ],
+    );
+  }
 }

@@ -2275,5 +2275,70 @@
   "tbUploadPermit": "輸出許可通知書を入れる",
   "tbUploadBl": "B/L・AWBを入れる",
   "tbPermitNo": "許可番号（任意）",
-  "tbMissingPermit": "輸出許可通知書がまだありません（出荷済み）"
+  "tbMissingPermit": "輸出許可通知書がまだありません（出荷済み）",
+  "unTitle": "未納品（期日つき）",
+  "unHelp": "確定したのに届いていない商品です。仕入先に問い合わせて記録し、届かないものはキャンセルします。期日を過ぎたものが上に出ます。",
+  "unButton": "未納品",
+  "unNone": "未納品はありません",
+  "unDue": "期日 {date}",
+  "@unDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "unDaysLeft": "あと {n} 日",
+  "@unDaysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unDaysOver": "{n} 日超過",
+  "@unDaysOver": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unDueToday": "今日まで",
+  "unAsked": "問い合わせ {date} {by}: {note}",
+  "@unAsked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "unAsk": "問い合わせた（記録）",
+  "unAskTitle": "{supplier} への問い合わせを記録",
+  "@unAskTitle": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      }
+    }
+  },
+  "unAskNote": "答え（例: 12/20 入荷予定・廃番で入荷なし）",
+  "unAskUntil": "次に確かめる日",
+  "unAskSave": "記録する",
+  "unAskDone": "問い合わせを記録しました",
+  "unNotAsked": "まだ問い合わせていません",
+  "shipOrderWish": "希望 {date}",
+  "@shipOrderWish": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

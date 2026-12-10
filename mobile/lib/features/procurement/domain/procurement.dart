@@ -717,10 +717,15 @@ class PcDashboard extends Equatable {
 /// A line held in stock, to be put on a packing list.
 class PcStockLine extends Equatable {
   const PcStockLine({required this.line, required this.caseNo, required this.free, this.classCode, this.supplierName, this.warehouseId,
-      this.orderId, this.orderNo});
+      this.orderId, this.orderNo, this.orderAt, this.orderWishDate});
 
   final int? orderId;
   final String? orderNo;
+
+  /// When its order was made, and the order's wish date (0269): the same
+  /// product is shipped from the oldest order first.
+  final DateTime? orderAt;
+  final DateTime? orderWishDate;
 
   final PcLine line;
   final String caseNo;
@@ -738,10 +743,12 @@ class PcStockLine extends Equatable {
         warehouseId: _i(j['warehouse_id']),
         orderId: _i(j['order_id']),
         orderNo: _s(j['order_no']),
+        orderAt: _at(j['order_at']),
+        orderWishDate: _day(j['order_wish_date']),
       );
 
   @override
-  List<Object?> get props => [line, caseNo, free, classCode, supplierName, warehouseId, orderId, orderNo];
+  List<Object?> get props => [line, caseNo, free, classCode, supplierName, warehouseId, orderId, orderNo, orderAt, orderWishDate];
 }
 
 /// A pallet of a packing list.
@@ -1443,4 +1450,42 @@ class PcDocRow extends Equatable {
 
   @override
   List<Object?> get props => [doc, orderNo, caseNo, supplierName, shipNo, versions, received, sub];
+}
+
+/// A product ordered (確定) and not all delivered (0269), across the open
+/// orders: its due date (the case's wish date, else the order's), and the
+/// last time someone asked the supplier about it.
+class PcUndeliveredLine extends Equatable {
+  const PcUndeliveredLine(
+      {required this.line, required this.caseId, required this.caseNo, this.supplierName, this.orderId, this.orderNo, this.classCode,
+      this.due, this.orderedAt, this.asked});
+
+  final PcLine line;
+  final int caseId;
+  final String caseNo;
+  final String? supplierName;
+  final int? orderId;
+  final String? orderNo;
+  final String? classCode;
+  final DateTime? due;
+  final DateTime? orderedAt;
+  final PcAlertAction? asked;
+
+  int get rest => (line.confirmed ?? 0) - (line.delivered ?? 0);
+
+  factory PcUndeliveredLine.fromJson(Map<String, dynamic> j) => PcUndeliveredLine(
+        line: PcLine.fromJson(j),
+        caseId: _i(j['case_id']) ?? 0,
+        caseNo: _s(j['case_no']) ?? '',
+        supplierName: _s(j['supplier_name']),
+        orderId: _i(j['order_id']),
+        orderNo: _s(j['order_no']),
+        classCode: _s(j['class_code']) ?? _s(j['case_class_code']),
+        due: _day(j['due']),
+        orderedAt: _at(j['ordered_at']),
+        asked: j['asked'] is Map ? PcAlertAction.fromJson((j['asked'] as Map).cast()) : null,
+      );
+
+  @override
+  List<Object?> get props => [line, caseId, caseNo, supplierName, orderId, orderNo, classCode, due, orderedAt, asked];
 }

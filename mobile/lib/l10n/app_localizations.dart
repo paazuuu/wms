@@ -6070,6 +6070,108 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'輸出許可通知書がまだありません（出荷済み）'**
   String get tbMissingPermit;
+
+  /// No description provided for @unTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納品（期日つき）'**
+  String get unTitle;
+
+  /// No description provided for @unHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'確定したのに届いていない商品です。仕入先に問い合わせて記録し、届かないものはキャンセルします。期日を過ぎたものが上に出ます。'**
+  String get unHelp;
+
+  /// No description provided for @unButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納品'**
+  String get unButton;
+
+  /// No description provided for @unNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納品はありません'**
+  String get unNone;
+
+  /// No description provided for @unDue.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日 {date}'**
+  String unDue(String date);
+
+  /// No description provided for @unDaysLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'あと {n} 日'**
+  String unDaysLeft(int n);
+
+  /// No description provided for @unDaysOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 日超過'**
+  String unDaysOver(int n);
+
+  /// No description provided for @unDueToday.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日まで'**
+  String get unDueToday;
+
+  /// No description provided for @unAsked.
+  ///
+  /// In ja, this message translates to:
+  /// **'問い合わせ {date} {by}: {note}'**
+  String unAsked(String date, String by, String note);
+
+  /// No description provided for @unAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'問い合わせた（記録）'**
+  String get unAsk;
+
+  /// No description provided for @unAskTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{supplier} への問い合わせを記録'**
+  String unAskTitle(String supplier);
+
+  /// No description provided for @unAskNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'答え（例: 12/20 入荷予定・廃番で入荷なし）'**
+  String get unAskNote;
+
+  /// No description provided for @unAskUntil.
+  ///
+  /// In ja, this message translates to:
+  /// **'次に確かめる日'**
+  String get unAskUntil;
+
+  /// No description provided for @unAskSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録する'**
+  String get unAskSave;
+
+  /// No description provided for @unAskDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'問い合わせを記録しました'**
+  String get unAskDone;
+
+  /// No description provided for @unNotAsked.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ問い合わせていません'**
+  String get unNotAsked;
+
+  /// No description provided for @shipOrderWish.
+  ///
+  /// In ja, this message translates to:
+  /// **'希望 {date}'**
+  String shipOrderWish(String date);
 }
 
 class _AppLocalizationsDelegate

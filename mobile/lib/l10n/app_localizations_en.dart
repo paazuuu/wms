@@ -3438,4 +3438,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tbMissingPermit => 'No export permit yet (shipped)';
+
+  @override
+  String get unTitle => 'Not delivered (with due dates)';
+
+  @override
+  String get unHelp =>
+      'Products ordered and not delivered. Ask the supplier and note it; cancel what will not come. Those past due come first.';
+
+  @override
+  String get unButton => 'Not delivered';
+
+  @override
+  String get unNone => 'Nothing waiting';
+
+  @override
+  String unDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String unDaysLeft(int n) {
+    return '$n days left';
+  }
+
+  @override
+  String unDaysOver(int n) {
+    return '$n days late';
+  }
+
+  @override
+  String get unDueToday => 'Due today';
+
+  @override
+  String unAsked(String date, String by, String note) {
+    return 'Asked $date $by: $note';
+  }
+
+  @override
+  String get unAsk => 'Asked (note it)';
+
+  @override
+  String unAskTitle(String supplier) {
+    return 'Note asking $supplier';
+  }
+
+  @override
+  String get unAskNote => 'Their answer (e.g. in on 12/20, discontinued)';
+
+  @override
+  String get unAskUntil => 'Check again on';
+
+  @override
+  String get unAskSave => 'Note it';
+
+  @override
+  String get unAskDone => 'Noted';
+
+  @override
+  String get unNotAsked => 'Not asked yet';
+
+  @override
+  String shipOrderWish(String date) {
+    return 'wish $date';
+  }
 }

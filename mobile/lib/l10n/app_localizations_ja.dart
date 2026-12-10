@@ -3361,4 +3361,68 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tbMissingPermit => '輸出許可通知書がまだありません（出荷済み）';
+
+  @override
+  String get unTitle => '未納品（期日つき）';
+
+  @override
+  String get unHelp =>
+      '確定したのに届いていない商品です。仕入先に問い合わせて記録し、届かないものはキャンセルします。期日を過ぎたものが上に出ます。';
+
+  @override
+  String get unButton => '未納品';
+
+  @override
+  String get unNone => '未納品はありません';
+
+  @override
+  String unDue(String date) {
+    return '期日 $date';
+  }
+
+  @override
+  String unDaysLeft(int n) {
+    return 'あと $n 日';
+  }
+
+  @override
+  String unDaysOver(int n) {
+    return '$n 日超過';
+  }
+
+  @override
+  String get unDueToday => '今日まで';
+
+  @override
+  String unAsked(String date, String by, String note) {
+    return '問い合わせ $date $by: $note';
+  }
+
+  @override
+  String get unAsk => '問い合わせた（記録）';
+
+  @override
+  String unAskTitle(String supplier) {
+    return '$supplier への問い合わせを記録';
+  }
+
+  @override
+  String get unAskNote => '答え（例: 12/20 入荷予定・廃番で入荷なし）';
+
+  @override
+  String get unAskUntil => '次に確かめる日';
+
+  @override
+  String get unAskSave => '記録する';
+
+  @override
+  String get unAskDone => '問い合わせを記録しました';
+
+  @override
+  String get unNotAsked => 'まだ問い合わせていません';
+
+  @override
+  String shipOrderWish(String date) {
+    return '希望 $date';
+  }
 }

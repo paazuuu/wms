@@ -15,6 +15,7 @@ import '../../features/procurement/presentation/case_detail_screen.dart';
 import '../../features/procurement/presentation/documents_screen.dart';
 import '../../features/procurement/presentation/order_detail_screen.dart';
 import '../../features/procurement/presentation/order_new_screen.dart';
+import '../../features/procurement/presentation/undelivered_screen.dart';
 import '../../features/procurement/presentation/stock_screen.dart';
 import '../../features/procurement/presentation/orders_screen.dart';
 import '../../features/shipping/presentation/shipment_screen.dart';
@@ -30,6 +31,9 @@ class AppRoutes {
   static const splash = '/splash';
   static const orders = '/orders';
   static const orderNew = '/orders/new';
+
+  /// 未納品（期日つき）(0269).
+  static const undelivered = '/orders/undelivered';
 
   /// An order 作成中 (0265), continued where it was made.
   static String orderDraft(int id) => '/orders/new?draft=$id';
@@ -83,6 +87,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               q: s.uri.queryParameters['q'],
             ),
           ),
+          GoRoute(path: AppRoutes.undelivered, builder: (_, __) => const UndeliveredScreen()),
           GoRoute(
             path: AppRoutes.orderNew,
             builder: (_, s) => OrderNewScreen(
