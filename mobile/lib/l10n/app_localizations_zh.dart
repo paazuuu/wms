@@ -3124,4 +3124,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ordContinue => '继续制作';
+
+  @override
+  String crTitle(int n) {
+    return '未交货（$n 行）';
+  }
+
+  @override
+  String crLine(int c, int d, int r) {
+    return '确定 $c・交货 $d・剩余 $r';
+  }
+
+  @override
+  String get crCancelBtn => '取消未交货';
+
+  @override
+  String crDialogTitle(String supplier) {
+    return '取消 $supplier 的未交货';
+  }
+
+  @override
+  String get crDialogHelp => '取消未到的数量：从确定数中扣除，不再等待交货或提醒；修改记录中保留（谁、何时、前→后、原因）。';
+
+  @override
+  String get crQty => '取消数';
+
+  @override
+  String get crNote => '原因（例：未能按期交货）';
+
+  @override
+  String crDone(int n) {
+    return '已取消 $n 行';
+  }
+
+  @override
+  String crCancelled(int n) {
+    return '已取消 $n';
+  }
+
+  @override
+  String get crCompleteBanner => '已全部出货或取消。可以完成此交易（文件和记录保留）。';
+
+  @override
+  String get crComplete => '完成';
+
+  @override
+  String get crCompleted => '此交易已完成';
+
+  @override
+  String get crErrTooMany => '取消数超过剩余（确定数−交货数）';
+
+  @override
+  String get ordErrNotDraft => '此订单已不是制作中（已有内容）';
 }

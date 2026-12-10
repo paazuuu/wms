@@ -3149,4 +3149,58 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ordContinue => '続きを作る';
+
+  @override
+  String crTitle(int n) {
+    return '未納品（$n 行）';
+  }
+
+  @override
+  String crLine(int c, int d, int r) {
+    return '確定 $c・納品 $d・残り $r';
+  }
+
+  @override
+  String get crCancelBtn => '未納品をキャンセル';
+
+  @override
+  String crDialogTitle(String supplier) {
+    return '$supplier の未納品をキャンセル';
+  }
+
+  @override
+  String get crDialogHelp =>
+      '届かなかった数をキャンセルします。確定数から引かれ、納品待ちやアラートの対象から外れます。修正履歴に「誰が・いつ・前→後・理由」が残ります。';
+
+  @override
+  String get crQty => 'キャンセル数';
+
+  @override
+  String get crNote => '理由（例: 期限内に納品できず）';
+
+  @override
+  String crDone(int n) {
+    return '$n 行をキャンセルしました';
+  }
+
+  @override
+  String crCancelled(int n) {
+    return 'キャンセル $n';
+  }
+
+  @override
+  String get crCompleteBanner =>
+      '出荷済みとキャンセルで全数がそろいました。この取引を完了にできます（書類と記録はそのまま残ります）。';
+
+  @override
+  String get crComplete => '完了にする';
+
+  @override
+  String get crCompleted => 'この取引を完了にしました';
+
+  @override
+  String get crErrTooMany => 'キャンセル数が残り（確定数−納品数）より多いです';
+
+  @override
+  String get ordErrNotDraft => 'この注文は作成中ではありません（すでに中身があります）';
 }

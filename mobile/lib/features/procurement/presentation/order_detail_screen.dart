@@ -15,6 +15,7 @@ import '../domain/procurement.dart';
 import 'case_detail_screen.dart' show pcFillEnglishNames;
 import 'flow_stepper.dart';
 import 'next_work.dart';
+import 'order_complete.dart';
 import 'pc_timeline.dart';
 import 'order_prep.dart';
 import 'pc_ui.dart';
@@ -76,6 +77,14 @@ class OrderDetailScreen extends ConsumerWidget {
               title: l.nextWorkTitle,
               child: PcOrderNextWork(o, onChanged: () => _refreshOrder(ref, o.id)),
             ),
+            if (pcUndelivered(o).isNotEmpty) ...[
+              const SizedBox(height: 16),
+              PcUndeliveredSection(o, onChanged: () => _refreshOrder(ref, o.id)),
+            ],
+            if (pcOrderCompletable(o)) ...[
+              const SizedBox(height: 16),
+              PcCompleteBanner(o, onChanged: () => _refreshOrder(ref, o.id)),
+            ],
             const SizedBox(height: 16),
             _Header(o),
             const SizedBox(height: 16),

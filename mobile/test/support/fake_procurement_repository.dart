@@ -313,6 +313,15 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess((88, 'OD-000088'));
   }
 
+  /// Cancellations (0266): case, (line, count), note.
+  final cancelled = <(int, List<(int, int)>, String?)>[];
+
+  @override
+  Future<ApiResult<int>> cancelLines(int caseId, List<(int, int)> lines, {String? note}) async {
+    cancelled.add((caseId, lines, note));
+    return ApiSuccess(lines.length);
+  }
+
   @override
   Future<ApiResult<bool>> closeDraftOrder(int id) async {
     closedDrafts.add(id);

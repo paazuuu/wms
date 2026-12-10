@@ -1,0 +1,208 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../data/procurement_repository.dart';
+import '../domain/order.dart';
+import '../domain/procurement.dart';
+import 'pc_ui.dart';
+
+// 取引を最後まで (0266): what a supplier did not deliver is cancelled, so
+// the order can be completed once all the rest is shipped. A shipment may
+// carry goods of several orders; each order counts only its own.
+
+/// Per supplier (not closed), the lines still waited for: ordered (確定) more
+/// than delivered.
+List<(PcCase, List<PcLine>)> pcUndelivered(PcOrder o) => [
+      for (final c in o.cases)
+        if (c.status != PcStatus.closed)
+          (c, [for (final x in c.lines) if ((x.confirmed ?? 0) > (x.delivered ?? 0)) x]),
+    ].where((e) => e.$2.isNotEmpty).toList();
+
+/// Whether the order can be completed: something was ordered, a shipment
+/// with its goods has gone, and every line ordered is shipped (what did not
+/// come having been cancelled).
+bool pcOrderCompletable(PcOrder o) {
+  if (o.closed || o.draft) return false;
+  final ordered = [
+    for (final c in o.cases)
+      for (final x in c.lines)
+        if ((x.confirmed ?? 0) > 0) x,
+  ];
+  if (ordered.isEmpty) return false;
+  return o.shipments.any((s) => s.status == 'shipped') && ordered.every((x) => x.shipped >= x.confirmed!);
+}
+
+/// 未納品: per supplier the lines still waited for, and the button that
+/// cancels what did not come.
+class PcUndeliveredSection extends ConsumerWidget {
+  const PcUndeliveredSection(this.o, {super.key, required this.onChanged});
+
+  final PcOrder o;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final groups = pcUndelivered(o);
+    final canEdit = ref.watch(pcRightsProvider).edit && !o.closed;
+    return PcSection(
+      key: const ValueKey('order-undelivered'),
+      title: l.crTitle(groups.fold<int>(0, (a, g) => a + g.$2.length)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (c, lines) in groups) ...[
+          Row(children: [
+            Expanded(child: Text(c.supplierName ?? c.caseNo, style: t.textTheme.titleSmall)),
+            if (canEdit)
+              OutlinedButton.icon(
+                key: ValueKey('order-cancel-rest-${c.id}'),
+                onPressed: () async {
+                  final done = await showDialog<int>(context: context, builder: (_) => _CancelDialog(c, lines));
+                  if (done != null && done > 0 && context.mounted) {
+                    pcToast(context, l.crDone(done));
+                    onChanged();
+                  }
+                },
+                icon: const Icon(Icons.remove_shopping_cart_outlined),
+                label: Text(l.crCancelBtn),
+              ),
+          ]),
+          for (final x in lines)
+            Padding(
+              padding: const EdgeInsets.only(left: 8, top: 2),
+              child: Text(
+                '${x.productCode ?? x.janCode ?? '—'}  ${x.name ?? ''}  —  '
+                '${l.crLine(x.confirmed!, x.delivered ?? 0, x.confirmed! - (x.delivered ?? 0))}'
+                '${(x.cancelled ?? 0) > 0 ? '  (${l.crCancelled(x.cancelled!)})' : ''}',
+                style: t.textTheme.bodySmall,
+              ),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ]),
+    );
+  }
+}
+
+/// The counts to cancel (each its rest at first) and why.
+class _CancelDialog extends ConsumerStatefulWidget {
+  const _CancelDialog(this.c, this.lines);
+
+  final PcCase c;
+  final List<PcLine> lines;
+
+  @override
+  ConsumerState<_CancelDialog> createState() => _CancelDialogState();
+}
+
+class _CancelDialogState extends ConsumerState<_CancelDialog> {
+  late final Map<int, TextEditingController> _qty = {
+    for (final x in widget.lines) x.id!: TextEditingController(text: '${x.confirmed! - (x.delivered ?? 0)}'),
+  };
+  final _note = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    for (final c in _qty.values) {
+      c.dispose();
+    }
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _go() async {
+    final items = [
+      for (final e in _qty.entries)
+        if ((int.tryParse(e.value.text.trim()) ?? 0) > 0) (e.key, int.parse(e.value.text.trim())),
+    ];
+    if (items.isEmpty) return Navigator.of(context).pop(0);
+    setState(() => _busy = true);
+    final n = await pcRun(context, ref.read(procurementRepositoryProvider).cancelLines(widget.c.id, items,
+        note: _note.text.trim().isEmpty ? null : _note.text.trim()));
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (n != null) Navigator.of(context).pop(n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    return AlertDialog(
+      title: Text(l.crDialogTitle(widget.c.supplierName ?? widget.c.caseNo)),
+      content: SizedBox(
+        width: 520,
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(l.crDialogHelp, style: t.textTheme.bodySmall),
+            const SizedBox(height: 12),
+            for (final x in widget.lines)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(
+                        '${x.productCode ?? x.janCode ?? '—'}  ${x.name ?? ''}\n'
+                        '${l.crLine(x.confirmed!, x.delivered ?? 0, x.confirmed! - (x.delivered ?? 0))}',
+                        style: t.textTheme.bodySmall),
+                  ),
+                  SizedBox(
+                    width: 100,
+                    child: TextField(
+                      key: ValueKey('cancel-qty-${x.id}'),
+                      controller: _qty[x.id],
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: l.crQty, border: const OutlineInputBorder(), isDense: true),
+                    ),
+                  ),
+                ]),
+              ),
+            TextField(
+              key: const ValueKey('cancel-note'),
+              controller: _note,
+              decoration: InputDecoration(labelText: l.crNote, border: const OutlineInputBorder(), isDense: true),
+            ),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        FilledButton(key: const ValueKey('cancel-go'), onPressed: _busy ? null : _go, child: Text(l.crCancelBtn)),
+      ],
+    );
+  }
+}
+
+/// All shipped or cancelled: the order completed with one press.
+class PcCompleteBanner extends ConsumerWidget {
+  const PcCompleteBanner(this.o, {super.key, required this.onChanged});
+
+  final PcOrder o;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return MaterialBanner(
+      key: const ValueKey('order-completable'),
+      leading: const Icon(Icons.task_alt),
+      content: Text(l.crCompleteBanner),
+      actions: [
+        if (ref.watch(pcRightsProvider).edit)
+          FilledButton(
+            key: const ValueKey('order-complete'),
+            onPressed: () async {
+              final ok = await pcRun(context, ref.read(procurementRepositoryProvider).setOrderClosed(o.id, true));
+              if (ok == true && context.mounted) {
+                pcToast(context, l.crCompleted);
+                onChanged();
+              }
+            },
+            child: Text(l.crComplete),
+          ),
+      ],
+    );
+  }
+}

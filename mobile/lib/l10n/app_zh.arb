@@ -933,5 +933,19 @@
   "ordDraftClose": "取消制作中的订单",
   "ordDraftClosed": "已取消订单 {no}（文件保留）",
   "ordDraftBanner": "订单 {no} 制作中（还没有内容）。请在“新订单”画面继续。",
-  "ordContinue": "继续制作"
+  "ordContinue": "继续制作",
+  "crTitle": "未交货（{n} 行）",
+  "crLine": "确定 {c}・交货 {d}・剩余 {r}",
+  "crCancelBtn": "取消未交货",
+  "crDialogTitle": "取消 {supplier} 的未交货",
+  "crDialogHelp": "取消未到的数量：从确定数中扣除，不再等待交货或提醒；修改记录中保留（谁、何时、前→后、原因）。",
+  "crQty": "取消数",
+  "crNote": "原因（例：未能按期交货）",
+  "crDone": "已取消 {n} 行",
+  "crCancelled": "已取消 {n}",
+  "crCompleteBanner": "已全部出货或取消。可以完成此交易（文件和记录保留）。",
+  "crComplete": "完成",
+  "crCompleted": "此交易已完成",
+  "crErrTooMany": "取消数超过剩余（确定数−交货数）",
+  "ordErrNotDraft": "此订单已不是制作中（已有内容）"
 }

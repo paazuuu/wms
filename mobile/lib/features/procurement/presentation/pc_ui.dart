@@ -151,6 +151,8 @@ String pcErrorText(AppLocalizations l, String message) {
   if (message.contains('pc_over_stock')) return l.pcErrOverStock;
   if (message.contains('pc_case_closed')) return l.pcErrCaseClosed;
   if (message.contains('pc_no_lines')) return l.pcErrNoLines;
+  if (message.contains('pc_cancel_too_many')) return l.crErrTooMany;
+  if (message.contains('pc_order_not_draft')) return l.ordErrNotDraft;
   if (message.contains('pc_shipment_empty')) return l.pcErrShipmentEmpty;
   if (message.contains('pc_shipment_not_planned')) return l.pcErrShipmentNotPlanned;
   if (message.contains('pc_file_kind')) return l.pcErrFileKind;

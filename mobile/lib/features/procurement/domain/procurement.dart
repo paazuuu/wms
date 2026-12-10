@@ -39,6 +39,7 @@ class PcLine extends Equatable {
     this.delivered,
     this.shipped = 0,
     this.planned = 0,
+    this.cancelled,
     this.unitPrice,
     this.addedAtStep,
     this.note,
@@ -56,6 +57,9 @@ class PcLine extends Equatable {
   /// The columns its file had that no step needs (色, 入数 …), by their
   /// heading (0263): kept behind, not shown on the sheets each step writes.
   final Map<String, String> extra;
+
+  /// What did not come and was cancelled (0266): taken off [confirmed].
+  final int? cancelled;
 
   final int? id;
   final int lineNo;
@@ -141,6 +145,7 @@ class PcLine extends Equatable {
         delivered: _i(j['delivered_qty']),
         shipped: _i(j['shipped_qty']) ?? 0,
         planned: _i(j['planned_qty']) ?? 0,
+        cancelled: _i(j['cancelled_qty']),
         unitPrice: _d(j['unit_price']),
         addedAtStep: _s(j['added_at_step']),
         note: _s(j['note']),
@@ -207,7 +212,7 @@ class PcLine extends Equatable {
       );
 
   @override
-  List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available,
+  List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available, cancelled,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
         janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra];
 }
@@ -1228,7 +1233,7 @@ class PcChange extends Equatable {
   final Map<String, (String?, String?)> fields;
 
   static const _shown = ['jan_code', 'maker', 'product_code', 'name', 'name_en', 'class_code', 'wished_qty', 'available',
-    'available_qty', 'reply_qty', 'confirmed_qty', 'delivered_qty', 'unit_price', 'note', 'removed'];
+    'available_qty', 'reply_qty', 'confirmed_qty', 'delivered_qty', 'cancelled_qty', 'unit_price', 'note', 'removed'];
 
   factory PcChange.fromJson(Map<String, dynamic> j) {
     final b = (j['before'] is Map ? j['before'] as Map : const {}).cast<String, dynamic>();

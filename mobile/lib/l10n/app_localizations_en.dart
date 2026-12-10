@@ -3221,4 +3221,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ordContinue => 'Continue';
+
+  @override
+  String crTitle(int n) {
+    return 'Not delivered ($n lines)';
+  }
+
+  @override
+  String crLine(int c, int d, int r) {
+    return 'Ordered $c · delivered $d · left $r';
+  }
+
+  @override
+  String get crCancelBtn => 'Cancel what did not come';
+
+  @override
+  String crDialogTitle(String supplier) {
+    return 'Cancel what did not come from $supplier';
+  }
+
+  @override
+  String get crDialogHelp =>
+      'The counts that did not come are cancelled: taken off the ordered count, no longer waited for or alerted on, and kept in the change history (who, when, before → after, why).';
+
+  @override
+  String get crQty => 'Cancel';
+
+  @override
+  String get crNote => 'Why (e.g. not delivered in time)';
+
+  @override
+  String crDone(int n) {
+    return '$n lines cancelled';
+  }
+
+  @override
+  String crCancelled(int n) {
+    return 'Cancelled $n';
+  }
+
+  @override
+  String get crCompleteBanner =>
+      'Everything is shipped or cancelled. This order can be completed (its documents and records stay).';
+
+  @override
+  String get crComplete => 'Complete';
+
+  @override
+  String get crCompleted => 'This order is completed';
+
+  @override
+  String get crErrTooMany =>
+      'More is cancelled than is left (ordered − delivered)';
+
+  @override
+  String get ordErrNotDraft =>
+      'This order is not in progress any more (it has lines)';
 }

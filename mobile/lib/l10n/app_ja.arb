@@ -2146,5 +2146,60 @@
       }
     }
   },
-  "ordContinue": "続きを作る"
+  "ordContinue": "続きを作る",
+  "crTitle": "未納品（{n} 行）",
+  "@crTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "crLine": "確定 {c}・納品 {d}・残り {r}",
+  "@crLine": {
+    "placeholders": {
+      "c": {
+        "type": "int"
+      },
+      "d": {
+        "type": "int"
+      },
+      "r": {
+        "type": "int"
+      }
+    }
+  },
+  "crCancelBtn": "未納品をキャンセル",
+  "crDialogTitle": "{supplier} の未納品をキャンセル",
+  "@crDialogTitle": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      }
+    }
+  },
+  "crDialogHelp": "届かなかった数をキャンセルします。確定数から引かれ、納品待ちやアラートの対象から外れます。修正履歴に「誰が・いつ・前→後・理由」が残ります。",
+  "crQty": "キャンセル数",
+  "crNote": "理由（例: 期限内に納品できず）",
+  "crDone": "{n} 行をキャンセルしました",
+  "@crDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "crCancelled": "キャンセル {n}",
+  "@crCancelled": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "crCompleteBanner": "出荷済みとキャンセルで全数がそろいました。この取引を完了にできます（書類と記録はそのまま残ります）。",
+  "crComplete": "完了にする",
+  "crCompleted": "この取引を完了にしました",
+  "crErrTooMany": "キャンセル数が残り（確定数−納品数）より多いです",
+  "ordErrNotDraft": "この注文は作成中ではありません（すでに中身があります）"
 }

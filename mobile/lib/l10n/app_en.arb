@@ -933,5 +933,19 @@
   "ordDraftClose": "Put away this order in progress",
   "ordDraftClosed": "Order {no} put away (its documents stay)",
   "ordDraftBanner": "Order {no} is in progress (nothing in it yet). It is continued on the new order's screen.",
-  "ordContinue": "Continue"
+  "ordContinue": "Continue",
+  "crTitle": "Not delivered ({n} lines)",
+  "crLine": "Ordered {c} · delivered {d} · left {r}",
+  "crCancelBtn": "Cancel what did not come",
+  "crDialogTitle": "Cancel what did not come from {supplier}",
+  "crDialogHelp": "The counts that did not come are cancelled: taken off the ordered count, no longer waited for or alerted on, and kept in the change history (who, when, before → after, why).",
+  "crQty": "Cancel",
+  "crNote": "Why (e.g. not delivered in time)",
+  "crDone": "{n} lines cancelled",
+  "crCancelled": "Cancelled {n}",
+  "crCompleteBanner": "Everything is shipped or cancelled. This order can be completed (its documents and records stay).",
+  "crComplete": "Complete",
+  "crCompleted": "This order is completed",
+  "crErrTooMany": "More is cancelled than is left (ordered − delivered)",
+  "ordErrNotDraft": "This order is not in progress any more (it has lines)"
 }

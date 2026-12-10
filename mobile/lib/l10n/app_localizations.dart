@@ -5686,6 +5686,90 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'続きを作る'**
   String get ordContinue;
+
+  /// No description provided for @crTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納品（{n} 行）'**
+  String crTitle(int n);
+
+  /// No description provided for @crLine.
+  ///
+  /// In ja, this message translates to:
+  /// **'確定 {c}・納品 {d}・残り {r}'**
+  String crLine(int c, int d, int r);
+
+  /// No description provided for @crCancelBtn.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納品をキャンセル'**
+  String get crCancelBtn;
+
+  /// No description provided for @crDialogTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{supplier} の未納品をキャンセル'**
+  String crDialogTitle(String supplier);
+
+  /// No description provided for @crDialogHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'届かなかった数をキャンセルします。確定数から引かれ、納品待ちやアラートの対象から外れます。修正履歴に「誰が・いつ・前→後・理由」が残ります。'**
+  String get crDialogHelp;
+
+  /// No description provided for @crQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル数'**
+  String get crQty;
+
+  /// No description provided for @crNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由（例: 期限内に納品できず）'**
+  String get crNote;
+
+  /// No description provided for @crDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 行をキャンセルしました'**
+  String crDone(int n);
+
+  /// No description provided for @crCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル {n}'**
+  String crCancelled(int n);
+
+  /// No description provided for @crCompleteBanner.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷済みとキャンセルで全数がそろいました。この取引を完了にできます（書類と記録はそのまま残ります）。'**
+  String get crCompleteBanner;
+
+  /// No description provided for @crComplete.
+  ///
+  /// In ja, this message translates to:
+  /// **'完了にする'**
+  String get crComplete;
+
+  /// No description provided for @crCompleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'この取引を完了にしました'**
+  String get crCompleted;
+
+  /// No description provided for @crErrTooMany.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル数が残り（確定数−納品数）より多いです'**
+  String get crErrTooMany;
+
+  /// No description provided for @ordErrNotDraft.
+  ///
+  /// In ja, this message translates to:
+  /// **'この注文は作成中ではありません（すでに中身があります）'**
+  String get ordErrNotDraft;
 }
 
 class _AppLocalizationsDelegate
