@@ -230,10 +230,17 @@ class _ReadingDialog extends StatefulWidget {
   State<_ReadingDialog> createState() => _ReadingDialogState();
 }
 
-/// The reading under way: the animation (larger on a wide screen), the time
-/// it has taken, and — like a terminal — what the AI has done so far, step
-/// by step, as the server reports it.
+/// Whether a file is a sheet (Excel, CSV): read at once by its headings —
+/// no AI, so no moving pointers and no work log while it is read (0272).
+bool pcIsSheetFile(String name) => RegExp(r'\.(xlsx|xlsm|csv|tsv|txt)$', caseSensitive: false).hasMatch(name);
+
+/// The reading under way: for a PDF or a picture (the AI reads it), the
+/// animation (larger on a wide screen), the time it has taken, and — like a
+/// terminal — what the AI has done so far, step by step, as the server
+/// reports it; for a sheet, which is read at once, only a bar.
 class _ReadingDialogState extends State<_ReadingDialog> {
+  late final bool _sheet = pcIsSheetFile(widget.fileName);
+
   final _started = DateTime.now();
   Timer? _tick;
   Timer? _poll;
@@ -243,10 +250,12 @@ class _ReadingDialogState extends State<_ReadingDialog> {
   @override
   void initState() {
     super.initState();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
-    _poll = Timer.periodic(const Duration(milliseconds: 1200), (_) => _askProgress());
+    if (!_sheet) {
+      _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+      _poll = Timer.periodic(const Duration(milliseconds: 1200), (_) => _askProgress());
+    }
     widget.reading.then((r) {
       if (!mounted) return;
       final l = AppLocalizations.of(context);
@@ -294,6 +303,25 @@ class _ReadingDialogState extends State<_ReadingDialog> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    if (_sheet) {
+      return AlertDialog(
+        key: const ValueKey('reading-sheet'),
+        title: Text(l.pcReadingTitle),
+        content: SizedBox(
+          width: 380,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(widget.fileName, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 12),
+            const LinearProgressIndicator(),
+            const SizedBox(height: 8),
+            Text(l.rdTable),
+          ]),
+        ),
+        actions: [
+          TextButton(key: const ValueKey('reading-cancel'), onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        ],
+      );
+    }
     final s = DateTime.now().difference(_started).inSeconds;
     final wide = MediaQuery.sizeOf(context).width >= 1000;
     final kb = (widget.size / 1024).ceil();

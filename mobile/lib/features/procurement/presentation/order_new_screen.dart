@@ -410,6 +410,8 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
             'changed': _changed,
           },
         )));
+    // What a person settled kept in the knowledge, for the next file (0272).
+    if (id != null) await pcKeepFixes(repo, _rows);
     if (id != null && _file != null && !_fromOwnSheet) {
       // The wish list kept with the order (its 発注書, its next version);
       // one read from the order's own 発注表 is kept already.
@@ -686,7 +688,11 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
             if (_rows.isEmpty)
               Padding(padding: const EdgeInsets.all(12), child: Text(l.pcLinesEmptyHint))
             else
-              PcLinesEditor(rows: _rows, kind: PcStepKind.inquiry, onChanged: () => setState(() {})),
+              PcLinesEditor(
+                  rows: _rows,
+                  kind: PcStepKind.inquiry,
+                  onChanged: () => setState(() {}),
+                  onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
           ]),
         ),
       ]),

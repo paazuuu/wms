@@ -1986,7 +1986,7 @@
   "pcFromDocsSearch": "ファイル名・注文番号・仕入先で探す",
   "pcFromDocsNone": "まだ読み込める書類（Excel・CSV・PDF・画像）がありません。上の「新しい発注表をONLYOFFICEで作る」か「PCのファイルを書類に入れる」から始めてください。",
   "pcJanSrcShop": "Yahoo!ショッピング（Webサービス by Yahoo! JAPAN）",
-  "pcJanMissGaveUp": "強いAIでも見つかりませんでした（30日間は調べ直しません）",
+  "pcJanMissGaveUp": "強いAIでも見つかりませんでした",
   "catLinksGone": "アクセスできないカタログ・サイトが {n} 件あります（ページが見つかりません：404）",
   "@catLinksGone": {
     "placeholders": {
@@ -2369,5 +2369,186 @@
   "setSave": "保存",
   "setSaved": "設定を保存しました",
   "setOnlyAdmin": "この画面はシステム管理者だけが使えます",
-  "setRange": "日数が範囲外です（期日 1〜365、赤 0〜90）"
+  "setRange": "日数が範囲外です（期日 1〜365、赤 0〜90）",
+  "fixMenu": "この行を直す",
+  "fixPreferCode": "品番を優先（JAN を {jan} に書き換え）",
+  "@fixPreferCode": {
+    "placeholders": {
+      "jan": {
+        "type": "String"
+      }
+    }
+  },
+  "fixPreferCodeOff": "品番を優先（品番の JAN がまだ見つかっていません）",
+  "fixPreferJan": "JAN を優先（品番を {code} に書き換え）",
+  "@fixPreferJan": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fixPreferJanOff": "JAN を優先（JAN の品番がまだ見つかっていません）",
+  "fixManual": "いま入っている内容で確定（手で直した）",
+  "fixRecheck": "この行を AI で調べ直す",
+  "fixUndo": "元に戻す（読み取った値）",
+  "fixKindCode": "手動で更新: 品番を優先",
+  "fixKindJan": "手動で更新: JAN を優先",
+  "fixKindManual": "手動で更新: 手で直して確定",
+  "fixWas": "読み取った値: JAN {jan}・品番 {code}",
+  "@fixWas": {
+    "placeholders": {
+      "jan": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fixBadge": "手動",
+  "rcTitle": "この行を調べ直しています",
+  "rcStart": "行 {row}（品番 {code}・JAN {jan}）を調べ直します",
+  "@rcStart": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "jan": {
+        "type": "String"
+      }
+    }
+  },
+  "rcByCode": "品番 {code} の JAN・品名・重さ・サイズを強いAIで調べています（カタログ・ネット）",
+  "@rcByCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "rcCodeFound": "品番から JAN {jan} が見つかりました（{src}）",
+  "@rcCodeFound": {
+    "placeholders": {
+      "jan": {
+        "type": "String"
+      },
+      "src": {
+        "type": "String"
+      }
+    }
+  },
+  "rcCodeMiss": "品番から JAN は見つかりませんでした（{why}）",
+  "@rcCodeMiss": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "rcByJan": "JAN {jan} の品番を強いAIで調べています",
+  "@rcByJan": {
+    "placeholders": {
+      "jan": {
+        "type": "String"
+      }
+    }
+  },
+  "rcJanFound": "JAN から品番 {code} が見つかりました（{src}）",
+  "@rcJanFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "src": {
+        "type": "String"
+      }
+    }
+  },
+  "rcJanMiss": "JAN から品番は見つかりませんでした（{why}）",
+  "@rcJanMiss": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "rcSame": "品番と JAN が合っています",
+  "rcDiffer": "品番と JAN が合っていません — 行の「この行を直す」で「品番を優先」か「JAN を優先」を選んでください",
+  "rcNone": "どちらからも確かめられませんでした — 手で直して「確定」してください",
+  "rcClose": "閉じる",
+  "vfStart": "{n} 行を確かめます（品番 → JAN → 強いAI の順）",
+  "@vfStart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "vfByCode": "品番から JAN を調べています（{n} 件）",
+  "@vfByCode": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "vfRound": "{done}/{total} 件 調べ終わりました",
+  "@vfRound": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "vfByJan": "品番で確かめられなかった {n} 行を JAN から調べています",
+  "@vfByJan": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "vfStrong": "まだ確かめられない {n} 行を強いAIで調べ直しています: {list}",
+  "@vfStrong": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "vfRowMiss": "行 {row}: 見つかりませんでした",
+  "@vfRowMiss": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      }
+    }
+  },
+  "vfRowOk": "行 {row}: 確かめられました",
+  "@vfRowOk": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      }
+    }
+  },
+  "vfDone": "確かめ終わりました（要確認 {n} 行）",
+  "@vfDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rdTable": "表を読み取っています…"
 }

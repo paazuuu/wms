@@ -388,8 +388,12 @@ class _Products extends StatelessWidget {
               DataRow(key: ValueKey('oline-${x.id}'), cells: [
                 DataCell(Text('${x.lineNo}')),
                 DataCell(Text(x.productCode ?? '')),
-                DataCell(Text(x.janCode ?? '',
-                    style: x.janMismatch ? TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w700) : null)),
+                DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(x.janCode ?? '',
+                      style: x.janMismatch && x.fix == null ? TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w700) : null),
+                  // 手動 (0272): settled by a person when ordered.
+                  if (x.fix != null) Padding(padding: const EdgeInsets.only(left: 4), child: PcFixMark(x.fix!, key: ValueKey('order-fix-${x.id}'))),
+                ])),
                 DataCell(PcFoundJanText(PcLine(janCode: x.janCode, janFound: x.janFound, janFoundSource: x.janFoundSource))),
                 DataCell(ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 240),

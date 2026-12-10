@@ -2939,8 +2939,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcJanSrcShop => 'Yahoo! Shopping (Web Services by Yahoo! JAPAN)';
 
   @override
-  String get pcJanMissGaveUp =>
-      'Not found even by the stronger AI (not asked again for 30 days)';
+  String get pcJanMissGaveUp => 'Not found even by the stronger AI';
 
   @override
   String catLinksGone(int n) {
@@ -3552,4 +3551,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setRange => 'Out of range (due 1–365, red 0–90)';
+
+  @override
+  String get fixMenu => 'Fix this row';
+
+  @override
+  String fixPreferCode(String jan) {
+    return 'Trust the 品番 (set the JAN to $jan)';
+  }
+
+  @override
+  String get fixPreferCodeOff => 'Trust the 品番 (no JAN found for it yet)';
+
+  @override
+  String fixPreferJan(String code) {
+    return 'Trust the JAN (set the 品番 to $code)';
+  }
+
+  @override
+  String get fixPreferJanOff => 'Trust the JAN (no 品番 found for it yet)';
+
+  @override
+  String get fixManual => 'Confirm as it is now (fixed by hand)';
+
+  @override
+  String get fixRecheck => 'Ask the AI about this row again';
+
+  @override
+  String get fixUndo => 'Undo (back to what was read)';
+
+  @override
+  String get fixKindCode => 'Updated by hand: the 品番 trusted';
+
+  @override
+  String get fixKindJan => 'Updated by hand: the JAN trusted';
+
+  @override
+  String get fixKindManual => 'Updated by hand: fixed and confirmed';
+
+  @override
+  String fixWas(String jan, String code) {
+    return 'As read: JAN $jan, 品番 $code';
+  }
+
+  @override
+  String get fixBadge => 'Manual';
+
+  @override
+  String get rcTitle => 'Looking at this row again';
+
+  @override
+  String rcStart(String row, String code, String jan) {
+    return 'Row $row (品番 $code, JAN $jan) looked at again';
+  }
+
+  @override
+  String rcByCode(String code) {
+    return 'Asking the stronger AI for the JAN, name, weight and size of 品番 $code (catalogs, the web)';
+  }
+
+  @override
+  String rcCodeFound(String jan, String src) {
+    return 'From the 品番: JAN $jan ($src)';
+  }
+
+  @override
+  String rcCodeMiss(String why) {
+    return 'No JAN found from the 品番 ($why)';
+  }
+
+  @override
+  String rcByJan(String jan) {
+    return 'Asking the stronger AI for the 品番 of JAN $jan';
+  }
+
+  @override
+  String rcJanFound(String code, String src) {
+    return 'From the JAN: 品番 $code ($src)';
+  }
+
+  @override
+  String rcJanMiss(String why) {
+    return 'No 品番 found from the JAN ($why)';
+  }
+
+  @override
+  String get rcSame => 'The 品番 and the JAN agree';
+
+  @override
+  String get rcDiffer =>
+      'The 品番 and the JAN disagree — choose 「Trust the 品番」 or 「Trust the JAN」 in 「Fix this row」';
+
+  @override
+  String get rcNone =>
+      'Neither could show it right — fix it by hand and confirm it';
+
+  @override
+  String get rcClose => 'Close';
+
+  @override
+  String vfStart(int n) {
+    return 'Checking $n rows (by 品番, then JAN, then the stronger AI)';
+  }
+
+  @override
+  String vfByCode(int n) {
+    return 'Looking up the JAN of each 品番 ($n)';
+  }
+
+  @override
+  String vfRound(int done, int total) {
+    return '$done/$total looked up';
+  }
+
+  @override
+  String vfByJan(int n) {
+    return 'Looking up the 品番 of the JAN for the $n rows the 品番 did not show right';
+  }
+
+  @override
+  String vfStrong(int n, String list) {
+    return 'Asking the stronger AI about the $n rows left: $list';
+  }
+
+  @override
+  String vfRowMiss(String row) {
+    return 'Row $row: not found';
+  }
+
+  @override
+  String vfRowOk(String row) {
+    return 'Row $row: shown right';
+  }
+
+  @override
+  String vfDone(int n) {
+    return 'Checked ($n rows to look at)';
+  }
+
+  @override
+  String get rdTable => 'Reading the sheet…';
 }

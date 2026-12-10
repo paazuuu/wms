@@ -122,6 +122,8 @@ class _StepScreenState extends ConsumerState<StepScreen> {
     if (id != null && _file != null) {
       await repo.attachFile(widget.pcCase.id, id, _file!.name, _file!.bytes);
     }
+    // What a person settled kept in the knowledge, for the next file (0272).
+    if (id != null) await pcKeepFixes(repo, _rows);
     if (!mounted) return;
     setState(() => _saving = false);
     if (id != null) Navigator.of(context).pop(true);
@@ -215,7 +217,11 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                 PcUnfinishedCard(rows: _rows, unread: _file!.read.unreadRows),
                 const SizedBox(height: 8),
               ],
-              PcLinesEditor(rows: _rows, kind: widget.kind, onChanged: () => setState(() {})),
+              PcLinesEditor(
+                  rows: _rows,
+                  kind: widget.kind,
+                  onChanged: () => setState(() {}),
+                  onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
             ]),
           ),
         ],

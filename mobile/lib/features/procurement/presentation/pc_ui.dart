@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_result.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/ui/ai_work_log.dart';
 import '../../../core/ui/open_window.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import '../../../core/export/save_bytes.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'lines_editor.dart';
+import 'pc_ai_work.dart';
 import 'pc_file_read.dart' show pcPickFile;
 
 String pcStatusLabel(AppLocalizations l, PcStatus s) => switch (s) {
@@ -252,6 +254,46 @@ String pcJanSourceLabel(AppLocalizations l, String? source) => switch (source) {
       _ => '',
     };
 
+/// How a person settled a line (0272), and what was read before.
+String pcFixText(AppLocalizations l, PcLineFix f) => [
+      switch (f.kind) {
+        PcFixKind.code => l.fixKindCode,
+        PcFixKind.jan => l.fixKindJan,
+        PcFixKind.manual => l.fixKindManual,
+      },
+      l.fixWas(f.fileJan ?? '—', f.fileCode ?? '—'),
+      if (f.at != null) fmtAt(f.at!),
+    ].join('\n');
+
+/// 手動: the mark of a line a person settled (0272), what was read before
+/// in its tooltip.
+class PcFixMark extends StatelessWidget {
+  const PcFixMark(this.fix, {super.key});
+
+  final PcLineFix fix;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    return Tooltip(
+      message: pcFixText(l, fix),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        decoration: BoxDecoration(color: pcFixColor.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(6), border: Border.all(color: pcFixColor)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.edit_note, size: 14, color: pcFixColor),
+          const SizedBox(width: 2),
+          Text(l.fixBadge, style: t.textTheme.labelSmall?.copyWith(color: pcFixColor, fontWeight: FontWeight.w700)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The colour of what a person settled by hand (0272).
+const pcFixColor = Color(0xFF1E88E5);
+
 String pcMissLabel(AppLocalizations l, String? miss) => switch (miss) {
       'recent_miss' => l.pcJanMissRecent,
       'no_code' => l.pcJanMissNoCode,
@@ -269,9 +311,11 @@ String pcMissLabel(AppLocalizations l, String? miss) => switch (miss) {
 /// does not find leaves what was found before.
 Future<int> pcApplyFoundJans(ProcurementRepository repo, List<PcEditRow> rows, AppLocalizations l,
     {void Function(int done, int total)? progress, bool Function()? cancelled, bool strong = false}) async {
+  // What the row says now (a 品番 a person changed is the one asked about).
+  String? codeOf(PcEditRow r) => _orNull(r.code.text) ?? r.read!.productCode ?? r.base.productCode;
   final ask = <int, PcEditRow>{
     for (final (i, r) in rows.indexed)
-      if (r.read != null && ((r.read!.productCode ?? r.base.productCode) ?? '').trim().isNotEmpty) i: r,
+      if (r.read != null && (codeOf(r) ?? '').trim().isNotEmpty) i: r,
   };
   var todo = ask.keys.toList();
   final total = todo.length;
@@ -282,8 +326,8 @@ Future<int> pcApplyFoundJans(ProcurementRepository repo, List<PcEditRow> rows, A
       for (final i in todo)
         (
           i,
-          (ask[i]!.read!.productCode ?? ask[i]!.base.productCode)!,
-          ask[i]!.read!.maker ?? ask[i]!.base.maker,
+          codeOf(ask[i]!)!,
+          _orNull(ask[i]!.maker.text) ?? ask[i]!.read!.maker ?? ask[i]!.base.maker,
           ask[i]!.read!.name ?? ask[i]!.base.name
         ),
     ], strong: strong, fileJans: {
@@ -313,6 +357,8 @@ int pcMarkJanWarnings(List<PcEditRow> rows, AppLocalizations l) {
   var marked = 0;
   for (final r in rows) {
     r.warning = null;
+    // Settled by a person (0272): nothing more to say of it.
+    if (r.fix != null) continue;
     final fileJan = r.read?.janCode;
     if (r.janMismatch) {
       r.warning = l.pcJanMismatch(r.janNow!, r.found!.jan!, pcJanSourceLabel(l, r.found!.source));
@@ -326,111 +372,134 @@ int pcMarkJanWarnings(List<PcEditRow> rows, AppLocalizations l) {
   return marked;
 }
 
-/// [pcApplyFoundJans] with a dialog showing how far it has come, which can
-/// be cancelled (what was found so far is kept).
+/// [pcApplyFoundJans] with the AI's work window (how far it has come, what
+/// it is doing), which can be stopped (what was found so far is kept).
 Future<int> pcFindJansWithProgress(BuildContext context, ProcurementRepository repo, List<PcEditRow> rows) async {
   final l = AppLocalizations.of(context);
-  final done = ValueNotifier<(int, int)>((0, 0));
-  var stop = false;
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (ctx) => AlertDialog(
-      title: Text(l.pcFindingJans),
-      content: ValueListenableBuilder<(int, int)>(
-        valueListenable: done,
-        builder: (_, v, __) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.pcFindingJansHint),
-          const SizedBox(height: 12),
-          LinearProgressIndicator(value: v.$2 == 0 ? null : v.$1 / v.$2),
-          const SizedBox(height: 6),
-          if (v.$2 > 0) Text(l.pcFindingJansCount(v.$1, v.$2)),
-        ]),
-      ),
-      actions: [
-        TextButton(
-          key: const ValueKey('find-jans-stop'),
-          onPressed: () {
-            stop = true;
-            Navigator.of(ctx).pop();
-          },
-          child: Text(l.pcStopHere),
-        ),
-      ],
-    ),
-  );
-  final n = await pcApplyFoundJans(repo, rows, l, progress: (a, b) => done.value = (a, b), cancelled: () => stop);
-  if (!stop && context.mounted) Navigator.of(context, rootNavigator: true).pop();
-  done.dispose();
+  final w = PcAiWork.open(context, title: l.pcFindingJans, hint: l.pcFindingJansHint);
+  w.say(l.vfByCode(rows.where((r) => r.read != null).length));
+  final n = await pcApplyFoundJans(repo, rows, l, progress: (a, b) {
+    w.progress.value = (a, b);
+    w.say(l.vfRound(a, b), key: 'round');
+  }, cancelled: () => w.stopped);
+  w.close();
   return n;
 }
 
-/// Each row read from a file checked, with a window saying how far it got
-/// (0257, 0259). A 品番 is written wrong less often than a JAN, so first by
-/// the 品番 (the JAN it has: known ones at once, the web for the rest); then,
-/// only for a row that did not show right that way, by the JAN the file
-/// gives (the 品番 it belongs to); and the rows still not shown right asked
-/// once more of a stronger model, the same two ways. Every row is marked
-/// checked, so one nothing shows right is framed red. How many to look at.
+/// The row's number as the person sees it: its Excel row, else its place.
+String pcRowLabel(List<PcEditRow> rows, PcEditRow r) => r.rowNo != null ? '${r.rowNo}' : '${rows.indexOf(r) + 1}';
+
+/// Each row read from a file checked, with the AI's work window — the
+/// pointers moving, what it is doing now (0257, 0259, 0272). A 品番 is
+/// written wrong less often than a JAN, so first by the 品番 (the JAN it
+/// has: known ones at once, the web for the rest); then, only for a row
+/// that did not show right that way, by the JAN the file gives (the 品番 it
+/// belongs to); and the rows still not shown right asked once more of a
+/// stronger model, the same two ways — once for this file, within a few
+/// minutes, so it cannot go round and round (a person can ask again for a
+/// row: [pcRecheckRow]). Every row is marked checked, so one nothing shows
+/// right is framed red. How many to look at.
 Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository repo, List<PcEditRow> rows) async {
   final l = AppLocalizations.of(context);
-  final stage = ValueNotifier<String>(l.pcFindingJans);
-  final done = ValueNotifier<(int, int)>((0, 0));
-  var stop = false;
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (ctx) => AlertDialog(
-      title: ValueListenableBuilder<String>(valueListenable: stage, builder: (_, v, __) => Text(v)),
-      content: ValueListenableBuilder<(int, int)>(
-        valueListenable: done,
-        builder: (_, v, __) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.pcVerifyHint),
-          const SizedBox(height: 12),
-          LinearProgressIndicator(value: v.$2 == 0 ? null : v.$1 / v.$2),
-          const SizedBox(height: 6),
-          if (v.$2 > 0) Text(l.pcFindingJansCount(v.$1, v.$2)),
-        ]),
-      ),
-      actions: [
-        TextButton(
-          key: const ValueKey('find-jans-stop'),
-          onPressed: () {
-            stop = true;
-            Navigator.of(ctx).pop();
-          },
-          child: Text(l.pcStopHere),
-        ),
-      ],
-    ),
-  );
-  final open = [for (final r in rows) if (!r.fixed) r];
+  final w = PcAiWork.open(context, title: l.pcFindingJans, hint: l.pcVerifyHint);
+  final open = [for (final r in rows) if (!r.fixed && r.fix == null) r];
   List<PcEditRow> notShown() => [for (final r in open) if (!r.confirmed) r];
+  void round(int a, int b) {
+    w.progress.value = (a, b);
+    w.say(l.vfRound(a, b), key: 'round-${w.title.value}');
+  }
+
+  w.say(l.vfStart(open.length), state: WorkLogState.info);
   // 1. By the 品番.
-  await pcApplyFoundJans(repo, open, l, progress: (a, b) => done.value = (a, b), cancelled: () => stop);
+  w.say(l.vfByCode(open.where((r) => r.read != null).length));
+  await pcApplyFoundJans(repo, open, l, progress: round, cancelled: () => w.stopped);
   // 2. By the JAN, only for the rows the 品番 did not show right.
-  if (!stop) {
-    stage.value = l.pcVerifyByJan;
-    await _codesByJanRounds(repo, notShown(), done, () => stop);
+  if (!w.stopped && notShown().isNotEmpty) {
+    w.title.value = l.pcVerifyByJan;
+    w.say(l.vfByJan(notShown().length));
+    await _codesByJanRounds(repo, notShown(), w.progress, () => w.stopped, onRound: round);
   }
   // 3. The rows still not shown right, asked of a stronger model — once by
-  // the 品番 and once by the JAN at most, within a few minutes; one it does
-  // not find is given up on (and not asked of it again for 30 days, 0260).
-  if (!stop && notShown().isNotEmpty) {
-    stage.value = l.pcVerifyStrong(notShown().length);
+  // the 品番 and once by the JAN at most, within a few minutes.
+  final left = notShown();
+  if (!w.stopped && left.isNotEmpty) {
+    w.title.value = l.pcVerifyStrong(left.length);
+    w.say(l.vfStrong(left.length, [
+      for (final r in left.take(6)) [pcRowLabel(rows, r), r.code.text.trim()].where((x) => x.isNotEmpty).join(' '),
+      if (left.length > 6) '…',
+    ].join('、')));
     final until = DateTime.now().add(pcStrongBudget);
-    bool over() => stop || DateTime.now().isAfter(until);
-    await pcApplyFoundJans(repo, notShown(), l, progress: (a, b) => done.value = (a, b), cancelled: over, strong: true);
-    if (!over()) await _codesByJanRounds(repo, notShown(), done, over, strong: true);
+    bool over() => w.stopped || DateTime.now().isAfter(until);
+    await pcApplyFoundJans(repo, left, l, progress: round, cancelled: over, strong: true);
+    if (!over()) await _codesByJanRounds(repo, notShown(), w.progress, over, strong: true, onRound: round);
+    for (final r in left) {
+      w.say(r.confirmed ? l.vfRowOk(pcRowLabel(rows, r)) : l.vfRowMiss(pcRowLabel(rows, r)),
+          state: r.confirmed ? WorkLogState.done : WorkLogState.failed);
+    }
   }
   final warned = pcMarkJanWarnings(open, l);
   for (final r in open) {
     r.checked = true;
   }
-  if (!stop && context.mounted) Navigator.of(context, rootNavigator: true).pop();
-  stage.dispose();
-  done.dispose();
-  return warned + rows.where((r) => r.foundCode?.differs ?? false).length;
+  final n = warned + rows.where((r) => r.foundCode?.differs ?? false).length;
+  w.finish(l.vfDone(notShown().length));
+  w.close();
+  return n;
+}
+
+/// One row looked at again, on a person's word (0272): its 品番 asked of the
+/// stronger AI (the JAN, name, weight and size — kept in the knowledge),
+/// then its JAN (the 品番 it belongs to), in the AI's work window, which
+/// stays to read what was found. Whether it now shows right.
+Future<bool> pcRecheckRow(BuildContext context, ProcurementRepository repo, List<PcEditRow> rows, PcEditRow r) async {
+  final l = AppLocalizations.of(context);
+  final w = PcAiWork.open(context, title: l.rcTitle, canStop: false);
+  final code = r.code.text.trim(), jan = r.jan.text.trim();
+  String why(String? miss) => pcMissLabel(l, miss);
+  w.say(l.rcStart(pcRowLabel(rows, r), code.isEmpty ? '—' : code, jan.isEmpty ? '—' : jan), state: WorkLogState.info);
+  if (code.isNotEmpty) {
+    w.say(l.rcByCode(code));
+    r.read ??= PcLine(productCode: code, maker: _orNull(r.maker.text), name: _orNull(r.name.text), janCode: _orNull(jan));
+    final before = r.found;
+    r.found = null;
+    await pcApplyFoundJans(repo, [r], l, strong: true);
+    r.found ??= before;
+    final f = r.found;
+    if (f?.jan != null) {
+      w.say(l.rcCodeFound(f!.jan!, pcJanSourceLabel(l, f.source)), state: WorkLogState.done);
+    } else {
+      w.say(l.rcCodeMiss(why(f?.miss)), state: WorkLogState.failed);
+    }
+  }
+  if (RegExp(r'^\d{8,14}$').hasMatch(jan)) {
+    w.say(l.rcByJan(jan));
+    await _codesByJanRounds(repo, [r], w.progress, () => false, strong: true);
+    final c = r.foundCode;
+    if (c?.code != null) {
+      w.say(l.rcJanFound(c!.code!, pcJanSourceLabel(l, c.source)), state: WorkLogState.done);
+    } else {
+      w.say(l.rcJanMiss(why(c?.miss)), state: WorkLogState.failed);
+    }
+  }
+  pcMarkJanWarnings([r], l);
+  r.checked = true;
+  final ok = r.confirmed && r.warning == null && !(r.foundCode?.differs ?? false);
+  final mixed = r.warning != null || (r.foundCode?.differs ?? false);
+  w.finish(ok ? l.rcSame : (mixed ? l.rcDiffer : l.rcNone));
+  await w.closed();
+  return ok;
+}
+
+String? _orNull(String v) => v.trim().isEmpty ? null : v.trim();
+
+/// The rows a person settled (0272) kept in the knowledge: each 品番 has the
+/// JAN it was given, checked by a person — so the next file finds it.
+Future<void> pcKeepFixes(ProcurementRepository repo, List<PcEditRow> rows) async {
+  for (final r in rows) {
+    final code = r.code.text.trim(), jan = r.jan.text.trim();
+    if (r.fix == null || code.isEmpty || !RegExp(r'^(\d{8}|\d{13})$').hasMatch(jan)) continue;
+    await repo.knowledgeConfirm(code, jan, maker: _orNull(r.maker.text), name: _orNull(r.name.text));
+  }
 }
 
 /// How long the stronger AI may take over the rows left, at most (0260).
@@ -439,7 +508,7 @@ const pcStrongBudget = Duration(minutes: 3);
 /// The 品番 each row's JAN belongs to (0257), asked in rounds; a row with no
 /// JAN of 8–14 digits is left. What is not found leaves what was before.
 Future<void> _codesByJanRounds(ProcurementRepository repo, List<PcEditRow> rows, ValueNotifier<(int, int)> done, bool Function() cancelled,
-    {bool strong = false}) async {
+    {bool strong = false, void Function(int done, int total)? onRound}) async {
   final byJan = <int, PcEditRow>{
     for (final (i, r) in rows.indexed)
       if (RegExp(r'^\d{8,14}$').hasMatch(r.jan.text.trim())) i: r,
@@ -463,6 +532,7 @@ Future<void> _codesByJanRounds(ProcurementRepository repo, List<PcEditRow> rows,
       ApiFailure() => const <int>[],
     };
     done.value = (byJan.length - next.length, byJan.length);
+    onRound?.call(byJan.length - next.length, byJan.length);
     if (next.length >= todo.length) break;
     todo = next;
   }

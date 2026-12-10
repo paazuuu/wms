@@ -52,7 +52,11 @@ class PcLine extends Equatable {
     this.unitWeightG,
     this.weightSource,
     this.extra = const {},
+    this.fix,
   });
+
+  /// How a person settled its JAN or 品番 after the check (0272), if they did.
+  final PcLineFix? fix;
 
   /// The columns its file had that no step needs (色, 入数 …), by their
   /// heading (0263): kept behind, not shown on the sheets each step writes.
@@ -158,6 +162,7 @@ class PcLine extends Equatable {
         unitWeightG: _d((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['g']),
         weightSource: _s((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['source']),
         extra: pcExtra(j['extra']),
+        fix: PcLineFix.fromJson(j['fix']),
       );
 
   /// As a step sends it: what identifies it, and the count of [kind].
@@ -171,6 +176,7 @@ class PcLine extends Equatable {
         if (janFound != null) ...{'jan_found': janFound, 'jan_found_source': janFoundSource, 'jan_found_url': janFoundUrl},
         if (codeFound != null) ...{'code_found': codeFound, 'code_found_source': codeFoundSource, 'code_found_url': codeFoundUrl},
         if (extra.isNotEmpty) 'extra': extra,
+        if (fix != null) 'fix': fix!.toJson(),
         'class_code': classCode,
         'note': note,
         if (unitPrice != null) 'unit_price': unitPrice,
@@ -200,7 +206,7 @@ class PcLine extends Equatable {
         id: id, lineNo: lineNo, janCode: janCode, maker: maker, productCode: productCode, name: name,
         nameEn: nameEn, classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
         planned: planned, janFound: janFound, janFoundSource: janFoundSource, janFoundUrl: janFoundUrl,
-        codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl, extra: extra,
+        codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl, extra: extra, fix: fix,
         wished: kind == PcStepKind.inquiry ? v : wished,
         availableQty: kind == PcStepKind.answer ? v : availableQty,
         available: kind == PcStepKind.answer && v != null
@@ -214,7 +220,52 @@ class PcLine extends Equatable {
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available, cancelled,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
-        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra];
+        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra, fix];
+}
+
+/// How a person settled a line's JAN or 品番 after the check (0272).
+enum PcFixKind {
+  /// 品番を優先: the JAN found for its 品番 taken in place of the file's.
+  code,
+
+  /// JANを優先: the 品番 found for its JAN taken in place of the file's.
+  jan,
+
+  /// Typed and confirmed by hand.
+  manual,
+}
+
+/// The mark a line keeps when a person settled it (0272): how, and what the
+/// file said before — kept with the order's line and each case's line to
+/// the end of the case.
+class PcLineFix extends Equatable {
+  const PcLineFix(this.kind, {this.fileJan, this.fileCode, this.fileName, this.at});
+
+  final PcFixKind kind;
+  final String? fileJan;
+  final String? fileCode;
+  final String? fileName;
+  final DateTime? at;
+
+  static PcLineFix? fromJson(Object? v) {
+    if (v is! Map) return null;
+    final kind = PcFixKind.values.where((k) => k.name == v['kind']).firstOrNull;
+    if (kind == null) return null;
+    String? s(Object? x) => x == null || '$x'.trim().isEmpty ? null : '$x';
+    return PcLineFix(kind,
+        fileJan: s(v['file_jan']), fileCode: s(v['file_code']), fileName: s(v['file_name']), at: DateTime.tryParse('${v['at'] ?? ''}')?.toLocal());
+  }
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind.name,
+        if (fileJan != null) 'file_jan': fileJan,
+        if (fileCode != null) 'file_code': fileCode,
+        if (fileName != null) 'file_name': fileName,
+        if (at != null) 'at': at!.toUtc().toIso8601String(),
+      };
+
+  @override
+  List<Object?> get props => [kind, fileJan, fileCode, fileName, at];
 }
 
 /// The columns a line's file had beyond a step's own, by heading (0263).

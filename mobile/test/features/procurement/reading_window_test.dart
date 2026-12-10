@@ -52,12 +52,12 @@ void main() {
         (at: DateTime.now(), state: 'running', text: 'AIが表の明細を1行ずつ読み取っています'),
       ];
     await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1600, 1400));
-    picker.toPick.add(PlatformFile(name: '20261127注文_テスト.xlsx', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    picker.toPick.add(PlatformFile(name: '20261127注文_テスト.pdf', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
     await tester.tap(find.byKey(const ValueKey('start-read')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     expect(find.byKey(const ValueKey('ai-work-log')), findsOneWidget);
-    expect(find.textContaining('20261127注文_テスト.xlsx（1 KB）を送りました'), findsOneWidget);
+    expect(find.textContaining('20261127注文_テスト.pdf（1 KB）を送りました'), findsOneWidget);
     expect(find.textContaining('表を受け取りました（40 行）'), findsOneWidget);
     expect(find.textContaining('AIが表の明細を1行ずつ読み取っています'), findsOneWidget);
     expect(tester.getSize(find.byType(AlertDialog)).width, greaterThan(700));
@@ -67,6 +67,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.byKey(const ValueKey('ai-work-log')), findsNothing);
+  });
+
+  testWidgets('an Excel is read at once by its headings: only a bar, no pointers and no log', (tester) async {
+    final done = Completer<void>();
+    final repo = FakeProcurementRepository(
+      readResult: const PcRead(lines: [PcLine(productCode: 'TN-100B', janCode: '4909999000014', wished: 6)]),
+    )..readDelay = done.future;
+    await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1600, 1400));
+    picker.toPick.add(PlatformFile(name: '20261127注文_テスト.xlsx', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    await tester.tap(find.byKey(const ValueKey('start-read')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byKey(const ValueKey('reading-sheet')), findsOneWidget);
+    expect(find.text('表を読み取っています…'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-work-log')), findsNothing);
+    expect(find.byKey(const ValueKey('reading-swarm')), findsNothing);
+    done.complete();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byKey(const ValueKey('reading-sheet')), findsNothing);
   });
 
   testWidgets('the JAN window closes itself, not the page, inside the menu shell (its own navigator)', (tester) async {

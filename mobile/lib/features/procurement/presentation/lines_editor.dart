@@ -43,10 +43,74 @@ class PcEditRow {
   /// confirms is marked).
   bool checked = false;
 
+  /// How a person settled it after the check (0272): kept with the line to
+  /// the end of the case, and shown as 手動.
+  PcLineFix? fix;
+
+  /// What it was before a person settled it, to put back ([undoFix]).
+  ({String jan, String code, String name, String maker, PcFoundJan? found, PcFoundCode? foundCode})? _before;
+
   /// Shown right by what was found: the JAN its 品番 has, or the 品番 its
-  /// JAN belongs to.
+  /// JAN belongs to — or settled by a person.
   bool get confirmed =>
-      (found?.jan != null && !janMismatch) || (foundCode?.confirms ?? false) || (fixed && base.janCode != null);
+      fix != null ||
+      (found?.jan != null && !janMismatch) ||
+      (foundCode?.confirms ?? false) ||
+      (fixed && base.janCode != null);
+
+  void _settle(PcFixKind kind) {
+    _before ??= (jan: jan.text, code: code.text, name: name.text, maker: maker.text, found: found, foundCode: foundCode);
+    fix = PcLineFix(kind,
+        fileJan: fix?.fileJan ?? read?.janCode ?? _t(jan),
+        fileCode: fix?.fileCode ?? read?.productCode ?? _t(code),
+        fileName: fix?.fileName ?? read?.name ?? _t(name),
+        at: DateTime.now());
+    warning = null;
+  }
+
+  /// 品番を優先: the JAN found for its 品番 taken in place of the one read,
+  /// with the name (and maker, where none) found with it; what was found
+  /// from the JAN read no longer applies.
+  void preferCode() {
+    final f = found;
+    if (f?.jan == null) return;
+    _settle(PcFixKind.code);
+    jan.text = f!.jan!;
+    if ((f.name ?? '').trim().isNotEmpty) name.text = f.name!.trim();
+    if (maker.text.trim().isEmpty && (f.maker ?? '').trim().isNotEmpty) maker.text = f.maker!.trim();
+    filled.remove('jan');
+    foundCode = null;
+  }
+
+  /// JANを優先: the 品番 found for its JAN taken in place of the one read,
+  /// with its name and maker; what was found for the old 品番 no longer
+  /// applies (look it up again for the new one: [pcRecheckRow]).
+  void preferJan() {
+    final c = foundCode;
+    if (c?.code == null) return;
+    _settle(PcFixKind.jan);
+    code.text = c!.code!;
+    if ((c.name ?? '').trim().isNotEmpty) name.text = c.name!.trim();
+    if ((c.maker ?? '').trim().isNotEmpty) maker.text = c.maker!.trim();
+    found = null;
+  }
+
+  /// What is in the row now taken as right (typed by hand).
+  void confirmManual() => _settle(PcFixKind.manual);
+
+  /// Back to what it was before a person settled it.
+  void undoFix() {
+    final b = _before;
+    if (b == null) return;
+    jan.text = b.jan;
+    code.text = b.code;
+    name.text = b.name;
+    maker.text = b.maker;
+    found = b.found;
+    foundCode = b.foundCode;
+    fix = null;
+    _before = null;
+  }
 
   /// Checked, and neither its 品番 nor its JAN could show it right: to look
   /// at by hand.
@@ -99,6 +163,7 @@ class PcEditRow {
       codeFoundSource: foundCode?.code == null ? null : foundCode?.source,
       codeFoundUrl: foundCode?.code == null ? null : foundCode?.url,
       extra: {...base.extra, ...?read?.extra},
+      fix: fix ?? base.fix,
       classCode: fixed ? base.classCode : _t(cls)?.toUpperCase(),
       wished: base.wished,
       available: base.available,
@@ -113,7 +178,7 @@ class PcEditRow {
     return PcLine(
       id: l.id, lineNo: l.lineNo, janCode: l.janCode, maker: l.maker, productCode: l.productCode, name: l.name,
       nameEn: l.nameEn, janFound: l.janFound, janFoundSource: l.janFoundSource, janFoundUrl: l.janFoundUrl,
-      codeFound: l.codeFound, codeFoundSource: l.codeFoundSource, codeFoundUrl: l.codeFoundUrl, extra: l.extra, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
+      codeFound: l.codeFound, codeFoundSource: l.codeFoundSource, codeFoundUrl: l.codeFoundUrl, extra: l.extra, fix: l.fix, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
       reply: l.reply, confirmed: l.confirmed, delivered: l.delivered, unitPrice: l.unitPrice, note: l.note,
     );
   }
@@ -128,11 +193,14 @@ class PcEditRow {
 /// The table of rows: who each is, what the steps before said, and the
 /// count this step gives (with 有無 for an answer).
 class PcLinesEditor extends StatefulWidget {
-  const PcLinesEditor({super.key, required this.rows, required this.kind, required this.onChanged});
+  const PcLinesEditor({super.key, required this.rows, required this.kind, required this.onChanged, this.onRecheck});
 
   final List<PcEditRow> rows;
   final PcStepKind kind;
   final VoidCallback onChanged;
+
+  /// One row asked of the AI again (0272); the menu offers it when given.
+  final Future<void> Function(PcEditRow row)? onRecheck;
 
   @override
   State<PcLinesEditor> createState() => _PcLinesEditorState();
@@ -164,7 +232,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
     final answer = widget.kind == PcStepKind.answer;
     final head = t.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: t.colorScheme.onSurfaceVariant);
     Widget cell(double w, Widget c) => SizedBox(width: w, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: c));
-    Widget field(TextEditingController c, {bool number = false, bool enabled = true, String? key, String? filledBy}) {
+    Widget field(TextEditingController c, {bool number = false, bool enabled = true, String? key, String? filledBy, PcLineFix? fix}) {
       final box = TextField(
         key: key == null ? null : ValueKey(key),
         controller: c,
@@ -178,17 +246,67 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
           isDense: true,
           border: const OutlineInputBorder(),
           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          // Filled in here (補充): yellow, as in the completed file.
-          filled: filledBy != null,
-          fillColor: filledBy != null ? const Color(0x55FFD54F) : null,
+          // Filled in here (補充): yellow, as in the completed file; settled
+          // by a person (手動, 0272): blue.
+          filled: filledBy != null || fix != null,
+          fillColor: fix != null ? pcFixColor.withValues(alpha: 0.16) : (filledBy != null ? const Color(0x55FFD54F) : null),
         ),
       );
+      if (fix != null) return Tooltip(message: pcFixText(l, fix), child: box);
       return filledBy == null ? box : Tooltip(message: l.filledFrom(filledBy), child: box);
     }
-    const wFound = 190.0, wCodeFound = 170.0;
+
+    /// この行を直す (0272): 品番を優先, JAN を優先, as it is now, the AI again,
+    /// or back to what was read.
+    Widget fixMenu(int i, PcEditRow r) {
+      final f = r.found?.jan, c = r.foundCode?.code;
+      return PopupMenuButton<String>(
+        key: ValueKey('row-fix-$i'),
+        tooltip: l.fixMenu,
+        icon: Icon(Icons.build_circle_outlined, size: 20, color: r.unconfirmed || r.warning != null ? t.colorScheme.error : null),
+        padding: EdgeInsets.zero,
+        onSelected: (v) async {
+          switch (v) {
+            case 'code':
+              setState(r.preferCode);
+            case 'jan':
+              setState(r.preferJan);
+              // The new 品番's JAN, name, weight and size looked up.
+              if (widget.onRecheck != null) await widget.onRecheck!(r);
+            case 'manual':
+              setState(r.confirmManual);
+            case 'ai':
+              await widget.onRecheck?.call(r);
+            case 'undo':
+              setState(r.undoFix);
+          }
+          if (mounted) setState(() {});
+          widget.onChanged();
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            key: ValueKey('fix-code-$i'),
+            value: 'code',
+            enabled: f != null && f != r.jan.text.trim(),
+            child: Text(f == null ? l.fixPreferCodeOff : l.fixPreferCode(f)),
+          ),
+          PopupMenuItem(
+            key: ValueKey('fix-jan-$i'),
+            value: 'jan',
+            enabled: c != null && c != r.code.text.trim(),
+            child: Text(c == null ? l.fixPreferJanOff : l.fixPreferJan(c)),
+          ),
+          PopupMenuItem(key: ValueKey('fix-manual-$i'), value: 'manual', enabled: !r.isBlank, child: Text(l.fixManual)),
+          if (widget.onRecheck != null)
+            PopupMenuItem(key: ValueKey('fix-ai-$i'), value: 'ai', child: Text(l.fixRecheck)),
+          if (r.fix != null) PopupMenuItem(key: ValueKey('fix-undo-$i'), value: 'undo', child: Text(l.fixUndo)),
+        ],
+      );
+    }
+    const wFound = 190.0, wCodeFound = 170.0, wFix = 116.0;
     const wNo = 40.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wName = 240.0, wCls = 90.0, wRef = 76.0,
         wAvail = 110.0, wQty = 96.0, wGap = 64.0, wDel = 44.0;
-    final width = wFound + wCodeFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
+    final width = wFix + wFound + wCodeFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
         (widget.kind == PcStepKind.inquiry ? 0 : wGap) + wDel;
     final gapRef = switch (widget.kind) {
       PcStepKind.answer || PcStepKind.reply || PcStepKind.confirm => (PcLine x) => x.wished,
@@ -208,6 +326,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(children: [
                 cell(wNo, Text(l.pcColNo, style: head)),
+                cell(wFix, const SizedBox()),
                 cell(wJan, Text(l.pcColJan, style: head)),
                 cell(wFound, Text(l.pcColJanFound, style: head)),
                 cell(wMaker, Text(l.pcColMaker, style: head)),
@@ -250,9 +369,18 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                     ),
                   ),
                   cell(
+                    wFix,
+                    r.fixed
+                        ? const SizedBox()
+                        : Row(children: [
+                            fixMenu(i, r),
+                            if (r.fix != null) PcFixMark(r.fix!, key: ValueKey('fix-mark-$i')),
+                          ]),
+                  ),
+                  cell(
                     wJan,
                     r.warning == null
-                        ? field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i')
+                        ? field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i', fix: r.fix)
                         : Row(children: [
                             Tooltip(
                               message: r.warning!,
@@ -263,16 +391,16 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                             Expanded(child: field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i')),
                           ]),
                   ),
+                  // «: 品番を優先 at once (the JAN found for the 品番 taken, 0272).
                   cell(wFound, PcFoundJanCell(r, onTake: r.fixed ? null : () {
-                    setState(() => r.jan.text = r.found!.jan!);
-                    r.warning = null;
+                    setState(r.preferCode);
                     widget.onChanged();
                   }, key: ValueKey('found-$i'))),
                   cell(wMaker, field(r.maker, enabled: !r.fixed, filledBy: r.filled['maker'], key: 'pc-maker-$i')),
-                  cell(wCode, field(r.code, enabled: !r.fixed, key: 'pc-code-$i')),
+                  cell(wCode, field(r.code, enabled: !r.fixed, key: 'pc-code-$i', fix: r.fix)),
                   cell(wCodeFound, PcFoundCodeCell(r, key: ValueKey('code-found-$i'))),
                   cell(wName,
-                      r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i')),
+                      r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i', fix: r.fix)),
                   cell(wCls, field(r.cls, enabled: !r.fixed)),
                   for (final (_, f) in before) cell(wRef, Text(fmtQty(f(r.base)), textAlign: TextAlign.end)),
                   if (answer)

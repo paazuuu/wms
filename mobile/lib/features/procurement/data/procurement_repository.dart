@@ -329,6 +329,10 @@ abstract class ProcurementRepository {
   /// A line's JAN set to the one found for its 品番 (kept as a correction).
   Future<ApiResult<int>> takeFoundJan(int lineId);
 
+  /// What a person settled kept in the knowledge (0272): the 品番 (and
+  /// maker) has this JAN, checked by a person.
+  Future<ApiResult<int>> knowledgeConfirm(String code, String jan, {String? maker, String? name});
+
   /// English general names for [names] (the AI), in their order.
   Future<ApiResult<List<String?>>> englishNames(List<String> names);
 
@@ -829,6 +833,14 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<int>> takeFoundJan(int lineId) =>
       _rpc('pc_line_take_found_jan', {'p_id': lineId}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<int>> knowledgeConfirm(String code, String jan, {String? maker, String? name}) => _rpc(
+      'knowledge_confirm',
+      {
+        'p': {'code': code, 'jan': jan, 'maker': maker, 'name': name}
+      },
+      (d) => (d as num).toInt());
 
   @override
   Future<ApiResult<List<String?>>> englishNames(List<String> names) async {

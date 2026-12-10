@@ -2849,7 +2849,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcJanSrcShop => 'Yahoo!购物（Web Services by Yahoo! JAPAN）';
 
   @override
-  String get pcJanMissGaveUp => '更强的AI也未找到（30天内不再重新查找）';
+  String get pcJanMissGaveUp => '更强的AI也未找到';
 
   @override
   String catLinksGone(int n) {
@@ -3445,4 +3445,142 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setRange => '天数超出范围（期限 1〜365，变红 0〜90）';
+
+  @override
+  String get fixMenu => '修正此行';
+
+  @override
+  String fixPreferCode(String jan) {
+    return '以品番为准（JAN 改为 $jan）';
+  }
+
+  @override
+  String get fixPreferCodeOff => '以品番为准（尚未找到该品番的 JAN）';
+
+  @override
+  String fixPreferJan(String code) {
+    return '以 JAN 为准（品番改为 $code）';
+  }
+
+  @override
+  String get fixPreferJanOff => '以 JAN 为准（尚未找到该 JAN 的品番）';
+
+  @override
+  String get fixManual => '按当前内容确认（手动修正）';
+
+  @override
+  String get fixRecheck => '用 AI 重新查找此行';
+
+  @override
+  String get fixUndo => '撤销（恢复读取的值）';
+
+  @override
+  String get fixKindCode => '手动更新：以品番为准';
+
+  @override
+  String get fixKindJan => '手动更新：以 JAN 为准';
+
+  @override
+  String get fixKindManual => '手动更新：手动修正并确认';
+
+  @override
+  String fixWas(String jan, String code) {
+    return '读取的值：JAN $jan・品番 $code';
+  }
+
+  @override
+  String get fixBadge => '手动';
+
+  @override
+  String get rcTitle => '正在重新查找此行';
+
+  @override
+  String rcStart(String row, String code, String jan) {
+    return '重新查找第 $row 行（品番 $code・JAN $jan）';
+  }
+
+  @override
+  String rcByCode(String code) {
+    return '正在用更强的 AI 查找品番 $code 的 JAN・品名・重量・尺寸（目录・网络）';
+  }
+
+  @override
+  String rcCodeFound(String jan, String src) {
+    return '从品番找到 JAN $jan（$src）';
+  }
+
+  @override
+  String rcCodeMiss(String why) {
+    return '未能从品番找到 JAN（$why）';
+  }
+
+  @override
+  String rcByJan(String jan) {
+    return '正在用更强的 AI 查找 JAN $jan 的品番';
+  }
+
+  @override
+  String rcJanFound(String code, String src) {
+    return '从 JAN 找到品番 $code（$src）';
+  }
+
+  @override
+  String rcJanMiss(String why) {
+    return '未能从 JAN 找到品番（$why）';
+  }
+
+  @override
+  String get rcSame => '品番与 JAN 一致';
+
+  @override
+  String get rcDiffer => '品番与 JAN 不一致 — 请在「修正此行」中选择「以品番为准」或「以 JAN 为准」';
+
+  @override
+  String get rcNone => '两者都无法确认 — 请手动修正后「确认」';
+
+  @override
+  String get rcClose => '关闭';
+
+  @override
+  String vfStart(int n) {
+    return '检查 $n 行（品番 → JAN → 更强的 AI）';
+  }
+
+  @override
+  String vfByCode(int n) {
+    return '正在从品番查找 JAN（$n 件）';
+  }
+
+  @override
+  String vfRound(int done, int total) {
+    return '已查找 $done/$total 件';
+  }
+
+  @override
+  String vfByJan(int n) {
+    return '正在从 JAN 查找品番未能确认的 $n 行';
+  }
+
+  @override
+  String vfStrong(int n, String list) {
+    return '正在用更强的 AI 重新查找剩余的 $n 行：$list';
+  }
+
+  @override
+  String vfRowMiss(String row) {
+    return '第 $row 行：未找到';
+  }
+
+  @override
+  String vfRowOk(String row) {
+    return '第 $row 行：已确认';
+  }
+
+  @override
+  String vfDone(int n) {
+    return '检查完成（需确认 $n 行）';
+  }
+
+  @override
+  String get rdTable => '正在读取表格…';
 }

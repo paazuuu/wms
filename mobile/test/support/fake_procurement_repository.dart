@@ -168,6 +168,15 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess(lineId);
   }
 
+  /// What a person settled, kept in the knowledge: (品番, JAN).
+  final confirmedKnowledge = <(String, String)>[];
+
+  @override
+  Future<ApiResult<int>> knowledgeConfirm(String code, String jan, {String? maker, String? name}) async {
+    confirmedKnowledge.add((code, jan));
+    return ApiSuccess(confirmedKnowledge.length);
+  }
+
   @override
   Future<ApiResult<List<String?>>> englishNames(List<String> names) async {
     askedEnglish.addAll(names);

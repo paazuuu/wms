@@ -358,8 +358,12 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
                           child: Tooltip(message: l.pcCorrected, child: Icon(Icons.edit_note, size: 16, color: t.colorScheme.primary)),
                         ),
                     ])),
-                    DataCell(Text(x.janCode ?? '',
-                        style: x.janMismatch ? TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w700) : null)),
+                    DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text(x.janCode ?? '',
+                          style: x.janMismatch && x.fix == null ? TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w700) : null),
+                      // 手動 (0272): settled by a person when ordered.
+                      if (x.fix != null) Padding(padding: const EdgeInsets.only(left: 4), child: PcFixMark(x.fix!, key: ValueKey('case-fix-${x.id}'))),
+                    ])),
                     DataCell(PcFoundJanText(x)),
                     DataCell(Text(x.maker ?? '')),
                     DataCell(Text(x.productCode ?? '')),

@@ -2872,7 +2872,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcJanSrcShop => 'Yahoo!ショッピング（Webサービス by Yahoo! JAPAN）';
 
   @override
-  String get pcJanMissGaveUp => '強いAIでも見つかりませんでした（30日間は調べ直しません）';
+  String get pcJanMissGaveUp => '強いAIでも見つかりませんでした';
 
   @override
   String catLinksGone(int n) {
@@ -3474,4 +3474,143 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setRange => '日数が範囲外です（期日 1〜365、赤 0〜90）';
+
+  @override
+  String get fixMenu => 'この行を直す';
+
+  @override
+  String fixPreferCode(String jan) {
+    return '品番を優先（JAN を $jan に書き換え）';
+  }
+
+  @override
+  String get fixPreferCodeOff => '品番を優先（品番の JAN がまだ見つかっていません）';
+
+  @override
+  String fixPreferJan(String code) {
+    return 'JAN を優先（品番を $code に書き換え）';
+  }
+
+  @override
+  String get fixPreferJanOff => 'JAN を優先（JAN の品番がまだ見つかっていません）';
+
+  @override
+  String get fixManual => 'いま入っている内容で確定（手で直した）';
+
+  @override
+  String get fixRecheck => 'この行を AI で調べ直す';
+
+  @override
+  String get fixUndo => '元に戻す（読み取った値）';
+
+  @override
+  String get fixKindCode => '手動で更新: 品番を優先';
+
+  @override
+  String get fixKindJan => '手動で更新: JAN を優先';
+
+  @override
+  String get fixKindManual => '手動で更新: 手で直して確定';
+
+  @override
+  String fixWas(String jan, String code) {
+    return '読み取った値: JAN $jan・品番 $code';
+  }
+
+  @override
+  String get fixBadge => '手動';
+
+  @override
+  String get rcTitle => 'この行を調べ直しています';
+
+  @override
+  String rcStart(String row, String code, String jan) {
+    return '行 $row（品番 $code・JAN $jan）を調べ直します';
+  }
+
+  @override
+  String rcByCode(String code) {
+    return '品番 $code の JAN・品名・重さ・サイズを強いAIで調べています（カタログ・ネット）';
+  }
+
+  @override
+  String rcCodeFound(String jan, String src) {
+    return '品番から JAN $jan が見つかりました（$src）';
+  }
+
+  @override
+  String rcCodeMiss(String why) {
+    return '品番から JAN は見つかりませんでした（$why）';
+  }
+
+  @override
+  String rcByJan(String jan) {
+    return 'JAN $jan の品番を強いAIで調べています';
+  }
+
+  @override
+  String rcJanFound(String code, String src) {
+    return 'JAN から品番 $code が見つかりました（$src）';
+  }
+
+  @override
+  String rcJanMiss(String why) {
+    return 'JAN から品番は見つかりませんでした（$why）';
+  }
+
+  @override
+  String get rcSame => '品番と JAN が合っています';
+
+  @override
+  String get rcDiffer =>
+      '品番と JAN が合っていません — 行の「この行を直す」で「品番を優先」か「JAN を優先」を選んでください';
+
+  @override
+  String get rcNone => 'どちらからも確かめられませんでした — 手で直して「確定」してください';
+
+  @override
+  String get rcClose => '閉じる';
+
+  @override
+  String vfStart(int n) {
+    return '$n 行を確かめます（品番 → JAN → 強いAI の順）';
+  }
+
+  @override
+  String vfByCode(int n) {
+    return '品番から JAN を調べています（$n 件）';
+  }
+
+  @override
+  String vfRound(int done, int total) {
+    return '$done/$total 件 調べ終わりました';
+  }
+
+  @override
+  String vfByJan(int n) {
+    return '品番で確かめられなかった $n 行を JAN から調べています';
+  }
+
+  @override
+  String vfStrong(int n, String list) {
+    return 'まだ確かめられない $n 行を強いAIで調べ直しています: $list';
+  }
+
+  @override
+  String vfRowMiss(String row) {
+    return '行 $row: 見つかりませんでした';
+  }
+
+  @override
+  String vfRowOk(String row) {
+    return '行 $row: 確かめられました';
+  }
+
+  @override
+  String vfDone(int n) {
+    return '確かめ終わりました（要確認 $n 行）';
+  }
+
+  @override
+  String get rdTable => '表を読み取っています…';
 }

@@ -23,9 +23,11 @@
 //        line came from.
 //   With [strong] (0259) the knowledge and codes_by_jan modes ask the web
 //   with AI設定's model for documents (stronger than the light one), and
-//   ask again for a 品番 looked for lately and not found — once (0260): a
-//   品番 or JAN it did not find is not asked of it again for 30 days
-//   (miss "gave_up"). Before the AI, the shops' listings are asked
+//   ask again for a 品番 looked for lately and not found. A row is asked of
+//   it once per check of a file (the app's limit, so it cannot go round
+//   and round), and again only when a person asks for that row; what it
+//   did not find is kept as a record (0260) but no longer stops it (0272).
+//   Before the AI, the shops' listings are asked
 //   (Yahoo!ショッピング, when YAHOO_SHOPPING_APP_ID is set; source "shop").
 //   POST /procurement-read {mode: "codes_by_jan", items: [{index, jan, code, maker, name}]}
 //     → {data: {results: [{index, code, name, maker, source, url, match, miss}], pending}} —
@@ -127,14 +129,10 @@ Deno.serve(async (req) => {
     // The rows the light model did not find, asked again of a stronger one (0259).
     const strong = body.strong === true;
     const shop = yahooShop(Deno.env.get("YAHOO_SHOPPING_APP_ID"));
-    // For the stronger AI: the items it already gave up on, and those it is
-    // asked about now and does not find kept so (0260).
-    const gaveUp = async (kind: "code" | "jan", keyed: { index: number; key: string }[]) => {
-      if (!strong) return new Set<number>();
-      const got = await callerRpc(req, "ai_strong_tried", { p_kind: kind, p_keys: keyed.map((k) => k.key) });
-      const tried = new Set(Array.isArray(got) ? got.map(String) : []);
-      return new Set(keyed.filter((k) => tried.has(k.key)).map((k) => k.index));
-    };
+    // For the stronger AI: nothing is held back any more (0272) — the app
+    // asks it about a row once per file, and again only when a person asks.
+    // What it does not find is still kept as a record (0260).
+    const gaveUp = (_kind: "code" | "jan", _keyed: { index: number; key: string }[]) => Promise.resolve(new Set<number>());
     const giveUp = async (kind: "code" | "jan", keys: string[]) => {
       if (strong && keys.length) await callerRpc(req, "ai_strong_mark", { p_kind: kind, p_keys: keys });
     };
