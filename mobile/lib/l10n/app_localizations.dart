@@ -5770,6 +5770,84 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この注文は作成中ではありません（すでに中身があります）'**
   String get ordErrNotDraft;
+
+  /// No description provided for @docCancelNotice.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセルのご連絡'**
+  String get docCancelNotice;
+
+  /// No description provided for @docExportPermit.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書'**
+  String get docExportPermit;
+
+  /// No description provided for @docBlAwb.
+  ///
+  /// In ja, this message translates to:
+  /// **'B/L・AWB'**
+  String get docBlAwb;
+
+  /// No description provided for @cnTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセルのご連絡'**
+  String get cnTitle;
+
+  /// No description provided for @cnTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} 御中'**
+  String cnTo(String name);
+
+  /// No description provided for @cnBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'下記の商品は納品期限までに納品されませんでしたので、未納分をキャンセルいたします。ご確認のほどよろしくお願いいたします。'**
+  String get cnBody;
+
+  /// No description provided for @cnDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'日付'**
+  String get cnDate;
+
+  /// No description provided for @cnRef.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文番号・案件番号'**
+  String get cnRef;
+
+  /// No description provided for @cnReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由'**
+  String get cnReason;
+
+  /// No description provided for @cnDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品数'**
+  String get cnDelivered;
+
+  /// No description provided for @cnCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル数'**
+  String get cnCancelled;
+
+  /// No description provided for @cnWhole.
+  ///
+  /// In ja, this message translates to:
+  /// **'全数未納'**
+  String get cnWhole;
+
+  /// No description provided for @cnTotal.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計'**
+  String get cnTotal;
 }
 
 class _AppLocalizationsDelegate

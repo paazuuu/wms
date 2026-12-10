@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../data/cancel_notice.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
@@ -24,12 +25,10 @@ List<(PcCase, List<PcLine>)> pcUndelivered(PcOrder o) => [
 /// come having been cancelled).
 bool pcOrderCompletable(PcOrder o) {
   if (o.closed || o.draft) return false;
-  final ordered = [
-    for (final c in o.cases)
-      for (final x in c.lines)
-        if ((x.confirmed ?? 0) > 0) x,
-  ];
-  if (ordered.isEmpty) return false;
+  final lines = [for (final c in o.cases) ...c.lines];
+  final ordered = [for (final x in lines) if ((x.confirmed ?? 0) > 0) x];
+  // Nothing came at all, and all of it cancelled: done, with nothing to ship.
+  if (ordered.isEmpty) return lines.any((x) => (x.cancelled ?? 0) > 0);
   return o.shipments.any((s) => s.status == 'shipped') && ordered.every((x) => x.shipped >= x.confirmed!);
 }
 
@@ -58,11 +57,14 @@ class PcUndeliveredSection extends ConsumerWidget {
               OutlinedButton.icon(
                 key: ValueKey('order-cancel-rest-${c.id}'),
                 onPressed: () async {
-                  final done = await showDialog<int>(context: context, builder: (_) => _CancelDialog(c, lines));
-                  if (done != null && done > 0 && context.mounted) {
-                    pcToast(context, l.crDone(done));
-                    onChanged();
-                  }
+                  final done = await showDialog<_Cancelled>(context: context, builder: (_) => _CancelDialog(c, lines));
+                  if (done == null || done.items.isEmpty || !context.mounted) return;
+                  pcToast(context, l.crDone(done.items.length));
+                  // キャンセルのご連絡 for the supplier, kept with the case (0267).
+                  final bytes = buildCancelNoticeXlsx(l, c, done.items, orderNo: o.orderNo, reason: done.note);
+                  await pcKeepDoc(context, ref.read(procurementRepositoryProvider), PcDocOwner.pcCase(c.id), 'other:cancel_notice',
+                      '${c.caseNo}_${l.docCancelNotice}.xlsx', bytes, title: c.supplierName);
+                  onChanged();
                 },
                 icon: const Icon(Icons.remove_shopping_cart_outlined),
                 label: Text(l.crCancelBtn),
@@ -74,6 +76,7 @@ class PcUndeliveredSection extends ConsumerWidget {
               child: Text(
                 '${x.productCode ?? x.janCode ?? '—'}  ${x.name ?? ''}  —  '
                 '${l.crLine(x.confirmed!, x.delivered ?? 0, x.confirmed! - (x.delivered ?? 0))}'
+                '${(x.delivered ?? 0) == 0 ? '  [${l.cnWhole}]' : ''}'
                 '${(x.cancelled ?? 0) > 0 ? '  (${l.crCancelled(x.cancelled!)})' : ''}',
                 style: t.textTheme.bodySmall,
               ),
@@ -85,7 +88,11 @@ class PcUndeliveredSection extends ConsumerWidget {
   }
 }
 
-/// The counts to cancel (each its rest at first) and why.
+/// What was cancelled: each line as it was (its 確定数) with the count, and why.
+typedef _Cancelled = ({List<(PcLine, int)> items, String? note});
+
+/// The counts to cancel (each its rest at first — all of it for a product
+/// none of which came) and why.
 class _CancelDialog extends ConsumerStatefulWidget {
   const _CancelDialog(this.c, this.lines);
 
@@ -113,17 +120,18 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
   }
 
   Future<void> _go() async {
-    final items = [
-      for (final e in _qty.entries)
-        if ((int.tryParse(e.value.text.trim()) ?? 0) > 0) (e.key, int.parse(e.value.text.trim())),
+    final chosen = [
+      for (final x in widget.lines)
+        if ((int.tryParse(_qty[x.id]!.text.trim()) ?? 0) > 0) (x, int.parse(_qty[x.id]!.text.trim())),
     ];
-    if (items.isEmpty) return Navigator.of(context).pop(0);
+    final note = _note.text.trim().isEmpty ? null : _note.text.trim();
+    if (chosen.isEmpty) return Navigator.of(context).pop();
     setState(() => _busy = true);
-    final n = await pcRun(context, ref.read(procurementRepositoryProvider).cancelLines(widget.c.id, items,
-        note: _note.text.trim().isEmpty ? null : _note.text.trim()));
+    final n = await pcRun(context,
+        ref.read(procurementRepositoryProvider).cancelLines(widget.c.id, [for (final (x, q) in chosen) (x.id!, q)], note: note));
     if (!mounted) return;
     setState(() => _busy = false);
-    if (n != null) Navigator.of(context).pop(n);
+    if (n != null) Navigator.of(context).pop<_Cancelled>((items: chosen, note: note));
   }
 
   @override
@@ -145,7 +153,8 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
                   Expanded(
                     child: Text(
                         '${x.productCode ?? x.janCode ?? '—'}  ${x.name ?? ''}\n'
-                        '${l.crLine(x.confirmed!, x.delivered ?? 0, x.confirmed! - (x.delivered ?? 0))}',
+                        '${l.crLine(x.confirmed!, x.delivered ?? 0, x.confirmed! - (x.delivered ?? 0))}'
+                        '${(x.delivered ?? 0) == 0 ? '  [${l.cnWhole}]' : ''}',
                         style: t.textTheme.bodySmall),
                   ),
                   SizedBox(

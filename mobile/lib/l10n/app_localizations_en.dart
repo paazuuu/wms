@@ -3277,4 +3277,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ordErrNotDraft =>
       'This order is not in progress any more (it has lines)';
+
+  @override
+  String get docCancelNotice => 'Cancellation notice';
+
+  @override
+  String get docExportPermit => 'Export permit';
+
+  @override
+  String get docBlAwb => 'B/L / AWB';
+
+  @override
+  String get cnTitle => 'Notice of cancellation';
+
+  @override
+  String cnTo(String name) {
+    return 'To: $name';
+  }
+
+  @override
+  String get cnBody =>
+      'The products below were not delivered by the due date; what was not delivered is cancelled. Thank you for confirming.';
+
+  @override
+  String get cnDate => 'Date';
+
+  @override
+  String get cnRef => 'Order / case no.';
+
+  @override
+  String get cnReason => 'Reason';
+
+  @override
+  String get cnDelivered => 'Delivered';
+
+  @override
+  String get cnCancelled => 'Cancelled';
+
+  @override
+  String get cnWhole => 'Nothing came';
+
+  @override
+  String get cnTotal => 'Total';
 }

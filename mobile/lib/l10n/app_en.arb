@@ -947,5 +947,18 @@
   "crComplete": "Complete",
   "crCompleted": "This order is completed",
   "crErrTooMany": "More is cancelled than is left (ordered − delivered)",
-  "ordErrNotDraft": "This order is not in progress any more (it has lines)"
+  "ordErrNotDraft": "This order is not in progress any more (it has lines)",
+  "docCancelNotice": "Cancellation notice",
+  "docExportPermit": "Export permit",
+  "docBlAwb": "B/L / AWB",
+  "cnTitle": "Notice of cancellation",
+  "cnTo": "To: {name}",
+  "cnBody": "The products below were not delivered by the due date; what was not delivered is cancelled. Thank you for confirming.",
+  "cnDate": "Date",
+  "cnRef": "Order / case no.",
+  "cnReason": "Reason",
+  "cnDelivered": "Delivered",
+  "cnCancelled": "Cancelled",
+  "cnWhole": "Nothing came",
+  "cnTotal": "Total"
 }

@@ -2201,5 +2201,25 @@
   "crComplete": "完了にする",
   "crCompleted": "この取引を完了にしました",
   "crErrTooMany": "キャンセル数が残り（確定数−納品数）より多いです",
-  "ordErrNotDraft": "この注文は作成中ではありません（すでに中身があります）"
+  "ordErrNotDraft": "この注文は作成中ではありません（すでに中身があります）",
+  "docCancelNotice": "キャンセルのご連絡",
+  "docExportPermit": "輸出許可通知書",
+  "docBlAwb": "B/L・AWB",
+  "cnTitle": "キャンセルのご連絡",
+  "cnTo": "{name} 御中",
+  "@cnTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cnBody": "下記の商品は納品期限までに納品されませんでしたので、未納分をキャンセルいたします。ご確認のほどよろしくお願いいたします。",
+  "cnDate": "日付",
+  "cnRef": "注文番号・案件番号",
+  "cnReason": "理由",
+  "cnDelivered": "納品数",
+  "cnCancelled": "キャンセル数",
+  "cnWhole": "全数未納",
+  "cnTotal": "合計"
 }

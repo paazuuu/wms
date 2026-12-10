@@ -3203,4 +3203,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ordErrNotDraft => 'この注文は作成中ではありません（すでに中身があります）';
+
+  @override
+  String get docCancelNotice => 'キャンセルのご連絡';
+
+  @override
+  String get docExportPermit => '輸出許可通知書';
+
+  @override
+  String get docBlAwb => 'B/L・AWB';
+
+  @override
+  String get cnTitle => 'キャンセルのご連絡';
+
+  @override
+  String cnTo(String name) {
+    return '$name 御中';
+  }
+
+  @override
+  String get cnBody =>
+      '下記の商品は納品期限までに納品されませんでしたので、未納分をキャンセルいたします。ご確認のほどよろしくお願いいたします。';
+
+  @override
+  String get cnDate => '日付';
+
+  @override
+  String get cnRef => '注文番号・案件番号';
+
+  @override
+  String get cnReason => '理由';
+
+  @override
+  String get cnDelivered => '納品数';
+
+  @override
+  String get cnCancelled => 'キャンセル数';
+
+  @override
+  String get cnWhole => '全数未納';
+
+  @override
+  String get cnTotal => '合計';
 }

@@ -512,6 +512,9 @@ String pcDocLabel(AppLocalizations l, String kind) => switch (kind) {
       'packing_list' => l.pcDocPackingList,
       'invoice' => l.pcDocInvoice,
       'received' => l.docReceived,
+      'other:cancel_notice' => l.docCancelNotice,
+      'other:export_permit' => l.docExportPermit,
+      'other:bl_awb' => l.docBlAwb,
       _ => l.pcDocOther,
     };
 

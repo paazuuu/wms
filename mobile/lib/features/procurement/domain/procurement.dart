@@ -1392,7 +1392,8 @@ class PcDoc extends Equatable {
 
   factory PcDoc.fromJson(Map<String, dynamic> j) => PcDoc(
         id: _i(j['id']) ?? 0,
-        kind: _s(j['kind']) ?? 'other',
+        // An "other" document of a known sort (0267): other:cancel_notice …
+        kind: _s(j['sub']) == null ? _s(j['kind']) ?? 'other' : '${_s(j['kind']) ?? 'other'}:${_s(j['sub'])}',
         version: _i(j['version']) ?? 1,
         fileName: _s(j['file_name']) ?? '',
         path: _s(j['storage_path']) ?? '',

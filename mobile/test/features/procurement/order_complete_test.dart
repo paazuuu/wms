@@ -1,5 +1,11 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wms_mobile/core/export/xlsx.dart';
+import 'package:wms_mobile/features/procurement/data/cancel_notice.dart';
+import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/presentation/order_complete.dart';
@@ -21,7 +27,23 @@ PcOrder _order({required int confirmed, required int delivered, required int shi
       shipments: [PcShipment(id: 7, shipNo: 'SH-000007', status: shipment)],
     );
 
+class _Picker extends FilePicker {
+  @override
+  Future<String?> saveFile({
+    String? dialogTitle,
+    String? fileName,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Uint8List? bytes,
+    bool lockParentWindow = false,
+  }) async =>
+      fileName;
+}
+
 void main() {
+  setUpAll(() => FilePicker.platform = _Picker());
+
   test('the lines still waited for, and when the order can be completed', () {
     final waiting = _order(confirmed: 10, delivered: 6, shipped: 6);
     expect(pcUndelivered(waiting).single.$2.map((x) => x.id), [101]);
@@ -46,6 +68,30 @@ void main() {
     await tester.pumpAndSettle();
     final (caseId, lines, note) = repo.cancelled.single;
     expect([caseId, ...lines, note], [11, (101, 4), '期限内に納品できず']);
+    // キャンセルのご連絡, kept with the supplier's case.
+    final (owner, kind, name) = repo.docs.single;
+    expect([owner.caseId, kind, name], [11, 'other:cancel_notice', 'PC-000011_キャンセルのご連絡.xlsx']);
+  });
+
+  test("キャンセルのご連絡: the order sheet's columns, the counts, 全数未納 when nothing came", () {
+    final c = _order(confirmed: 10, delivered: 0, shipped: 0).cases.single;
+    final rows = readXlsx(buildCancelNoticeXlsx(AppLocalizationsJa(), c, [(c.lines.first, 10)],
+        orderNo: 'OD-000001', reason: '欠品', at: DateTime(2026, 12, 10)));
+    final flat = rows.map((r) => r.join('|')).join('\n');
+    for (final v in ['キャンセルのご連絡', '仕入先A 御中', 'OD-000001 / PC-000011', '欠品', '2026/12/10']) {
+      expect(flat, contains(v));
+    }
+    final head = rows.indexWhere((r) => r.isNotEmpty && r.first == '注番');
+    expect(rows[head], ['注番', 'メーカー', '品番', 'ジャパンコード', '確定数', '納品数', 'キャンセル数', '備考']);
+    expect(rows[head + 1].sublist(2), ['ZZ-1', '', '10', '0', '10', '全数未納']);
+  });
+
+  test('an order none of which came, all cancelled, can be completed with nothing shipped', () {
+    final o = PcOrder(id: 1, orderNo: 'OD-1', cases: [
+      PcCase(id: 11, caseNo: 'PC-11', status: PcStatus.delivered, lines: const [PcLine(id: 101, confirmed: 0, delivered: 0, cancelled: 10)]),
+    ]);
+    expect(pcUndelivered(o), isEmpty);
+    expect(pcOrderCompletable(o), isTrue);
   });
 
   testWidgets('all shipped or cancelled: the order is completed with one press', (tester) async {

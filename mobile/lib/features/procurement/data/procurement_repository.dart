@@ -464,7 +464,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
-    final up = await _upload(owner.folder, kind, fileName, bytes);
+    final up = await _upload(owner.folder, kind.replaceAll(':', '-'), fileName, bytes);
     return switch (up) {
       ApiSuccess(:final data) => _rpc(
           'pc_doc_add',

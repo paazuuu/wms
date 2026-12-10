@@ -3176,4 +3176,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ordErrNotDraft => '此订单已不是制作中（已有内容）';
+
+  @override
+  String get docCancelNotice => '取消通知';
+
+  @override
+  String get docExportPermit => '出口许可通知书';
+
+  @override
+  String get docBlAwb => '提单・空运单';
+
+  @override
+  String get cnTitle => '取消通知';
+
+  @override
+  String cnTo(String name) {
+    return '致：$name';
+  }
+
+  @override
+  String get cnBody => '以下商品未能在交货期限内交货，未交部分予以取消。请确认。';
+
+  @override
+  String get cnDate => '日期';
+
+  @override
+  String get cnRef => '订单号・案件号';
+
+  @override
+  String get cnReason => '原因';
+
+  @override
+  String get cnDelivered => '交货数';
+
+  @override
+  String get cnCancelled => '取消数';
+
+  @override
+  String get cnWhole => '全部未交';
+
+  @override
+  String get cnTotal => '合计';
 }

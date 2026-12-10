@@ -947,5 +947,18 @@
   "crComplete": "完成",
   "crCompleted": "此交易已完成",
   "crErrTooMany": "取消数超过剩余（确定数−交货数）",
-  "ordErrNotDraft": "此订单已不是制作中（已有内容）"
+  "ordErrNotDraft": "此订单已不是制作中（已有内容）",
+  "docCancelNotice": "取消通知",
+  "docExportPermit": "出口许可通知书",
+  "docBlAwb": "提单・空运单",
+  "cnTitle": "取消通知",
+  "cnTo": "致：{name}",
+  "cnBody": "以下商品未能在交货期限内交货，未交部分予以取消。请确认。",
+  "cnDate": "日期",
+  "cnRef": "订单号・案件号",
+  "cnReason": "原因",
+  "cnDelivered": "交货数",
+  "cnCancelled": "取消数",
+  "cnWhole": "全部未交",
+  "cnTotal": "合计"
 }
