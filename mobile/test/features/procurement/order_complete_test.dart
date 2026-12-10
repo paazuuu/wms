@@ -87,8 +87,8 @@ void main() {
   });
 
   test('an order none of which came, all cancelled, can be completed with nothing shipped', () {
-    final o = PcOrder(id: 1, orderNo: 'OD-1', cases: [
-      PcCase(id: 11, caseNo: 'PC-11', status: PcStatus.delivered, lines: const [PcLine(id: 101, confirmed: 0, delivered: 0, cancelled: 10)]),
+    const o = PcOrder(id: 1, orderNo: 'OD-1', cases: [
+      PcCase(id: 11, caseNo: 'PC-11', status: PcStatus.delivered, lines: [PcLine(id: 101, confirmed: 0, delivered: 0, cancelled: 10)]),
     ]);
     expect(pcUndelivered(o), isEmpty);
     expect(pcOrderCompletable(o), isTrue);
