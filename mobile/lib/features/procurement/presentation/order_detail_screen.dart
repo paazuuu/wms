@@ -49,6 +49,21 @@ class OrderDetailScreen extends ConsumerWidget {
         body: RefreshIndicator(
           onRefresh: () async => ref.invalidate(pcOrderProvider(id)),
           child: ListView(padding: const EdgeInsets.all(16), children: [
+            if (o.draft && !o.closed) ...[
+              MaterialBanner(
+                key: const ValueKey('order-draft-banner'),
+                content: Text(l.ordDraftBanner(o.orderNo)),
+                leading: const Icon(Icons.edit_note),
+                actions: [
+                  FilledButton(
+                    key: const ValueKey('order-draft-continue'),
+                    onPressed: () => context.go(AppRoutes.orderDraft(o.id)),
+                    child: Text(l.ordContinue),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             // The whole way, from the wish list to the invoice, large and first.
             PcSection(
               key: const ValueKey('order-flow'),

@@ -10423,6 +10423,18 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - **パッキングリスト（Excel）**: 箱（パレット）ごと。C/No.・英語品名・品番・数量・N.W.（行ごと、単位重量×数量）・G.W.（量った重さ、なければ中身の合計で黄色）・L/W/H(cm)・CBM・容積重量（L×W×H/5000、船便は 1CBM=1,000kg）・課金重量（大きい方）を式で。箱の欄は箱の行をまとめてセル結合。合計、品名別の集計（SUMIF）、重量・容積のまとめ、署名欄。サイズは「56*38*33.5」「1100x1100x1500(mm)」などの書き方から cm に直す（300 超または mm 表記は mm）。2枚目に社内用の明細。
 - 書式付き Excel は `core/export/xlsx_styled.dart`（罫線・結合・数値書式・A4 に幅を合わせる）。procurement-read v15。
 
+## 注文をインスタンスとして先に作る・ONLYOFFICE で品番から JAN を埋める（0264・0265）
+
+- **注文＝1つのインスタンス**: 「新しい注文」で「注文を始めて発注表を作る（ONLYOFFICE）」を押すと、その場で注文が作られ（番号 OD-…、状態「作成中」）、発注表はこの注文の書類（発注書）として作られて ONLYOFFICE で開く。以後、この注文の書類（発注表・問い合わせ・比較表・インボイス…）はすべてこの注文のもの。
+  - ONLYOFFICE で入力してタブを閉じる → 数秒後にこの注文の発注表の次の版（v2, v3 …）になる → 「この発注表を読み込む」で明細に入る → 仕入先と倉庫を選んで保存すると、同じ注文に明細と仕入先ごとの案件が入り「作成中」でなくなる（`pc_order_create` に `order_id`）。
+  - 作成中の注文は注文一覧に「作成中」と出て、押すと続きの画面（`/orders/new?draft=ID`）。注文の詳細にも「続きを作る」。中身のない作成中の注文は「作成中の注文を取り消す」で片付けられる（書類は残る）。
+  - **スロットは1つ**: 1つの注文の1つの段階の書類は1つ（その版 v1, v2 … はすべて残る）。別の案を並べたいときは別の注文にする。`pc_docs.slot`（0264）は DB にあるが、アプリは常に 1 を使う（同じ段階を並べる必要が出たときの余地。上限 10）。
+  - DB（0265）: `pc_orders.draft`、`pc_order_start(p)`、`pc_order_draft_close(p_id)`、`pc_order_create` は `order_id` があればその作成中の注文を満たす（2度目は `pc_order_not_draft`）。
+- **ONLYOFFICE のプラグイン「品番から JAN を埋める」**（0264）: Excel を Chongko から開くと左に出る。ボタン1つで、JAN が空いている行の品番を Chongko に問い合わせ、分かっている JAN（ナレッジ→自社商品・仕入先コード・過去のファイル・カタログ・以前の Web 結果）だけを文字として入れる（薄い緑）。分からない行は黄色（Chongko に読み込むと Web などで調べる）。入っている JAN は書き換えない。
+  - 鍵: エディタを開いた人・その書類だけに使える鍵を office-editor が作る。**開いてから 12 時間**。サーバーの秘密の鍵はエディタに置かない。office-jan（Supabase のログインなし、鍵を確かめる）→ `office_known_jans`（service role だけが呼べる。その人の権限で確かめ、何も書かず、Web にも聞かない）。
+  - 12 時間を過ぎてもエディタでの編集と保存は続く。ボタンだけが「鍵の期限が切れています」と止まる。続けるには、タブを閉じる（次の版として保存される）→ Chongko でその注文の発注表を「ONLYOFFICEで開く（最新版）」→ 新しい鍵で 12 時間。同じファイルは何度でも開き直せる。
+  - VPS: `deploy/cloudflare/onlyoffice-plugins/` を docker-compose で ONLYOFFICE に渡す（`docker compose up -d onlyoffice` で反映）。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

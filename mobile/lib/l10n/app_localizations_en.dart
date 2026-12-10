@@ -3161,4 +3161,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ivEditTerms => 'Invoice details';
+
+  @override
+  String get ordSheetTitle => 'This order\'s order sheet (ONLYOFFICE)';
+
+  @override
+  String get ordSheetIntro =>
+      'To make the order sheet in ONLYOFFICE, the order is made first: it gets its number, and every document (order sheet, inquiry, invoice …) is kept as this order\'s own — one per step, every version kept.';
+
+  @override
+  String get ordStartSheet => 'Start the order and make its sheet (ONLYOFFICE)';
+
+  @override
+  String ordStarted(String no) {
+    return 'Order $no made (in progress). Opening its sheet in ONLYOFFICE.';
+  }
+
+  @override
+  String get ordDraft => 'In progress';
+
+  @override
+  String get ordSheetNone => 'No order sheet yet.';
+
+  @override
+  String ordSheetLatest(int v, String at) {
+    return 'Order sheet v$v ($at)';
+  }
+
+  @override
+  String get ordSheetHelp =>
+      'Type in ONLYOFFICE and close the tab: a few seconds later it is this order\'s next version of the sheet. Then press “Read this sheet”.';
+
+  @override
+  String get ordMakeSheet => 'Make the sheet (ONLYOFFICE)';
+
+  @override
+  String get ordOpenSheet => 'Open in ONLYOFFICE (latest)';
+
+  @override
+  String get ordReadSheet => 'Read this sheet';
+
+  @override
+  String ordReadVersion(int v) {
+    return 'Order sheet v$v read';
+  }
+
+  @override
+  String get ordDraftClose => 'Put away this order in progress';
+
+  @override
+  String ordDraftClosed(String no) {
+    return 'Order $no put away (its documents stay)';
+  }
+
+  @override
+  String ordDraftBanner(String no) {
+    return 'Order $no is in progress (nothing in it yet). It is continued on the new order\'s screen.';
+  }
+
+  @override
+  String get ordContinue => 'Continue';
 }

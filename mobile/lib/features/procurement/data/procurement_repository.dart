@@ -87,7 +87,11 @@ class PcDraft {
 /// lines, or for the line numbers given).
 class PcOrderDraft {
   const PcOrderDraft({required this.lines, required this.suppliers, this.warehouseId, this.classCode, this.wishDate,
-      this.title, this.note, this.fileName, this.at, this.supplierDetect});
+      this.title, this.note, this.fileName, this.at, this.supplierDetect, this.orderId});
+
+  /// The order started before (作成中, 0265) that these lines fill; null: a
+  /// new order.
+  final int? orderId;
 
   final List<PcLine> lines;
   final List<(int?, String, List<int>?)> suppliers;
@@ -104,6 +108,7 @@ class PcOrderDraft {
   final Map<String, dynamic>? supplierDetect;
 
   Map<String, dynamic> toJson() => {
+        if (orderId != null) 'order_id': orderId,
         'warehouse_id': warehouseId,
         if (supplierDetect != null) 'supplier_detect': supplierDetect,
         'class_code': classCode,
@@ -185,6 +190,12 @@ abstract class ProcurementRepository {
   Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter);
   Future<ApiResult<PcOrder>> order(int id);
   Future<ApiResult<int>> createOrder(PcOrderDraft draft);
+
+  /// An order made first, nothing in it yet (作成中, 0265): its id and number.
+  Future<ApiResult<(int, String)>> startOrder({String? title, String? classCode, int? warehouseId, DateTime? wishDate});
+
+  /// An order 作成中 with nothing in it put away; its documents stay.
+  Future<ApiResult<bool>> closeDraftOrder(int id);
 
   /// Another supplier asked for the order's lines (all, or those named). The case's id.
   Future<ApiResult<int>> addSupplier(int orderId, int? supplierId, String supplierName, {List<int>? orderLineIds, DateTime? at});
@@ -344,6 +355,24 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<PcOrder>> order(int id) => _rpc('pc_order_get', {'p_id': id}, (d) => PcOrder.fromJson((d as Map).cast()));
+
+  @override
+  @override
+  Future<ApiResult<(int, String)>> startOrder({String? title, String? classCode, int? warehouseId, DateTime? wishDate}) =>
+      _rpc('pc_order_start', {
+        'p': {
+          'title': title,
+          'class_code': classCode,
+          'warehouse_id': warehouseId,
+          'wish_date': wishDate == null ? null : _day(wishDate),
+        }
+      }, (d) {
+        final m = (d as Map).cast<String, dynamic>();
+        return ((m['id'] as num).toInt(), '${m['order_no'] ?? ''}');
+      });
+
+  @override
+  Future<ApiResult<bool>> closeDraftOrder(int id) => _rpc('pc_order_draft_close', {'p_id': id}, (d) => d == true);
 
   @override
   Future<ApiResult<int>> createOrder(PcOrderDraft draft) =>

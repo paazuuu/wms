@@ -2092,5 +2092,59 @@
   "ivRemarks": "備考",
   "ivSaveDefaults": "次回からの既定にする（番号・日付以外）",
   "ivMake": "作成",
-  "ivEditTerms": "インボイスの項目"
+  "ivEditTerms": "インボイスの項目",
+  "ordSheetTitle": "この注文の発注表（ONLYOFFICE）",
+  "ordSheetIntro": "ONLYOFFICE で発注表を作るときは、先に注文を作ります。番号が付き、発注表・問い合わせ・インボイスなどの書類はすべてこの注文のものとして保存されます（段階ごとに1つ・版 v1, v2 … はすべて残ります）。",
+  "ordStartSheet": "注文を始めて発注表を作る（ONLYOFFICE）",
+  "ordStarted": "注文 {no} を作りました（作成中）。発注表を ONLYOFFICE で開きます。",
+  "@ordStarted": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "ordDraft": "作成中",
+  "ordSheetNone": "発注表はまだありません。",
+  "ordSheetLatest": "発注表 v{v}（{at}）",
+  "@ordSheetLatest": {
+    "placeholders": {
+      "v": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "ordSheetHelp": "ONLYOFFICE で入力してタブを閉じると、数秒後にこの注文の発注表の次の版になります。それから「この発注表を読み込む」を押してください。",
+  "ordMakeSheet": "発注表を作る（ONLYOFFICE）",
+  "ordOpenSheet": "ONLYOFFICEで開く（最新版）",
+  "ordReadSheet": "この発注表を読み込む",
+  "ordReadVersion": "発注表 v{v} を読み込みました",
+  "@ordReadVersion": {
+    "placeholders": {
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "ordDraftClose": "作成中の注文を取り消す",
+  "ordDraftClosed": "注文 {no} を取り消しました（書類は残ります）",
+  "@ordDraftClosed": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "ordDraftBanner": "注文 {no} は作成中です（中身がまだありません）。続きは「新しい注文」の画面で作ります。",
+  "@ordDraftBanner": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "ordContinue": "続きを作る"
 }

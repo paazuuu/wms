@@ -276,12 +276,12 @@ class _OrderTile extends StatelessWidget {
     final gap = o.confirmed == null || o.wished == null ? null : o.confirmed! - o.wished!;
     return ListTile(
       key: ValueKey('order-${o.id}'),
-      onTap: () => context.go(AppRoutes.order(o.id)),
+      onTap: () => context.go(o.draft ? AppRoutes.orderDraft(o.id) : AppRoutes.order(o.id)),
       title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text(o.orderNo, style: const TextStyle(fontWeight: FontWeight.w700)),
         StatusPill(
-          tone: o.closed ? StatusTone.neutral : StatusTone.info,
-          label: o.closed ? l.pcStatusClosed : pcStageLabel(l, o.furthest),
+          tone: o.closed ? StatusTone.neutral : (o.draft ? StatusTone.warning : StatusTone.info),
+          label: o.closed ? l.pcStatusClosed : (o.draft ? l.ordDraft : pcStageLabel(l, o.furthest)),
           dense: true,
         ),
         if (o.classCode != null) Chip(label: Text(o.classCode!), visualDensity: VisualDensity.compact),

@@ -3089,4 +3089,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ivEditTerms => 'インボイスの項目';
+
+  @override
+  String get ordSheetTitle => 'この注文の発注表（ONLYOFFICE）';
+
+  @override
+  String get ordSheetIntro =>
+      'ONLYOFFICE で発注表を作るときは、先に注文を作ります。番号が付き、発注表・問い合わせ・インボイスなどの書類はすべてこの注文のものとして保存されます（段階ごとに1つ・版 v1, v2 … はすべて残ります）。';
+
+  @override
+  String get ordStartSheet => '注文を始めて発注表を作る（ONLYOFFICE）';
+
+  @override
+  String ordStarted(String no) {
+    return '注文 $no を作りました（作成中）。発注表を ONLYOFFICE で開きます。';
+  }
+
+  @override
+  String get ordDraft => '作成中';
+
+  @override
+  String get ordSheetNone => '発注表はまだありません。';
+
+  @override
+  String ordSheetLatest(int v, String at) {
+    return '発注表 v$v（$at）';
+  }
+
+  @override
+  String get ordSheetHelp =>
+      'ONLYOFFICE で入力してタブを閉じると、数秒後にこの注文の発注表の次の版になります。それから「この発注表を読み込む」を押してください。';
+
+  @override
+  String get ordMakeSheet => '発注表を作る（ONLYOFFICE）';
+
+  @override
+  String get ordOpenSheet => 'ONLYOFFICEで開く（最新版）';
+
+  @override
+  String get ordReadSheet => 'この発注表を読み込む';
+
+  @override
+  String ordReadVersion(int v) {
+    return '発注表 v$v を読み込みました';
+  }
+
+  @override
+  String get ordDraftClose => '作成中の注文を取り消す';
+
+  @override
+  String ordDraftClosed(String no) {
+    return '注文 $no を取り消しました（書類は残ります）';
+  }
+
+  @override
+  String ordDraftBanner(String no) {
+    return '注文 $no は作成中です（中身がまだありません）。続きは「新しい注文」の画面で作ります。';
+  }
+
+  @override
+  String get ordContinue => '続きを作る';
 }

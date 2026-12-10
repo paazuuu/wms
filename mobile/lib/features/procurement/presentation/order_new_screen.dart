@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ai_harness/data/ai_harness_repository.dart';
 import '../../ai_harness/domain/ai_harness.dart';
@@ -26,7 +27,10 @@ import 'pc_ui.dart';
 /// wish list (Excel, CSV, PDF) or typed — and the suppliers asked, each sent
 /// the whole list (one case each, under the one order).
 class OrderNewScreen extends ConsumerStatefulWidget {
-  const OrderNewScreen({super.key});
+  const OrderNewScreen({super.key, this.draftId});
+
+  /// An order 作成中 (0265) to go on with: its number, its 発注表.
+  final int? draftId;
 
   @override
   ConsumerState<OrderNewScreen> createState() => _OrderNewScreenState();
@@ -61,6 +65,111 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   /// What the reading's checks said, and what harness² tried (0252).
   AiHarnessInfo? _harness;
 
+  /// The order this is (0265): made first, when its 発注表 is made in
+  /// ONLYOFFICE, so every document of it is its own; its newest 発注表; and
+  /// whether the lines were read from it (it is kept already).
+  int? _orderId;
+  String? _orderNo;
+  PcDoc? _sheet;
+  bool _fromOwnSheet = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.draftId != null) _loadOrder(widget.draftId!, fill: true);
+  }
+
+  /// The order's newest 発注表 (and, when [fill], its heading put here).
+  Future<void> _loadOrder(int id, {bool fill = false}) async {
+    final r = await ref.read(procurementRepositoryProvider).order(id);
+    if (!mounted) return;
+    if (r case ApiSuccess(:final data)) {
+      setState(() {
+        _orderId = data.id;
+        _orderNo = data.orderNo;
+        _sheet = data.docs.where((d) => d.kind == 'order_sheet').fold<PcDoc?>(null, (a, d) => a == null || d.version > a.version ? d : a);
+        if (fill) {
+          if (_title.text.trim().isEmpty && data.title != null) _title.text = data.title!;
+          if (_cls.text.trim().isEmpty && data.classCode != null) _cls.text = data.classCode!;
+          _warehouseId = data.warehouseId ?? _warehouseId;
+          _wish = data.wishDate ?? _wish;
+        }
+      });
+    }
+  }
+
+  /// The order made now (作成中), when it is not yet: its number at once.
+  Future<bool> _ensureOrder() async {
+    if (_orderId != null) return true;
+    final got = await pcRun(
+        context,
+        ref.read(procurementRepositoryProvider).startOrder(
+              title: _title.text.trim().isEmpty ? null : _title.text.trim(),
+              classCode: _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
+              warehouseId: _warehouseId,
+              wishDate: _wish,
+            ));
+    if (got == null || !mounted) return false;
+    setState(() {
+      _orderId = got.$1;
+      _orderNo = got.$2;
+    });
+    ref.invalidate(pcOrdersProvider);
+    return true;
+  }
+
+  /// The order's 発注表 made (the order's own columns, with the rows here)
+  /// as its own document and opened in ONLYOFFICE.
+  Future<void> _makeSheet() async {
+    final l = AppLocalizations.of(context);
+    final first = _orderId == null;
+    if (!await _ensureOrder() || !mounted) return;
+    final repo = ref.read(procurementRepositoryProvider);
+    final name = '${l.pcWorkSheetFile}_$_orderNo.xlsx';
+    final v = await pcRun(context,
+        repo.addDoc(PcDocOwner.order(_orderId!), 'order_sheet', name, pcWishListXlsx(l, _rows, classCode: _cls.text.trim()),
+            title: l.pcWorkSheetFile));
+    if (v == null || !mounted) return;
+    final doc = PcDoc(
+        id: v.id, kind: 'order_sheet', version: v.version, fileName: name, path: '', at: DateTime.now(), title: l.pcWorkSheetFile,
+        orderId: _orderId);
+    setState(() => _sheet = doc);
+    if (first) pcToast(context, l.ordStarted(_orderNo!));
+    await pcOpenInOffice(context, repo, doc);
+  }
+
+  /// The order's newest 発注表 opened in ONLYOFFICE.
+  Future<void> _openSheet() async {
+    await _loadOrder(_orderId!);
+    if (!mounted || _sheet == null) return;
+    await pcOpenInOffice(context, ref.read(procurementRepositoryProvider), _sheet!);
+  }
+
+  /// The order's newest 発注表 read into the lines (it stays the order's).
+  Future<void> _readSheet() async {
+    final l = AppLocalizations.of(context);
+    await _loadOrder(_orderId!);
+    if (!mounted) return;
+    final sheet = _sheet;
+    if (sheet == null) return pcToast(context, l.ordSheetNone);
+    final bytes = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(sheet.path));
+    if (bytes == null || !mounted) return;
+    final got = await pcReadBytes(context, ref, PcStepKind.inquiry, sheet.fileName, bytes);
+    if (got == null || !mounted) return;
+    await _apply(got, ownSheet: true);
+    if (mounted) pcToast(context, l.ordReadVersion(sheet.version));
+  }
+
+  /// The order 作成中 put away (nothing in it; its documents stay).
+  Future<void> _closeDraft() async {
+    final l = AppLocalizations.of(context);
+    final ok = await pcRun(context, ref.read(procurementRepositoryProvider).closeDraftOrder(_orderId!));
+    if (ok != true || !mounted) return;
+    pcToast(context, l.ordDraftClosed(_orderNo ?? ''));
+    ref.invalidate(pcOrdersProvider);
+    context.go(AppRoutes.orders);
+  }
+
   @override
   void dispose() {
     for (final r in _rows) {
@@ -77,6 +186,13 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         ? await pcPickDocAndRead(context, ref, PcStepKind.inquiry)
         : await pcPickAndRead(context, ref, PcStepKind.inquiry);
     if (got == null || !mounted) return;
+    await _apply(got);
+  }
+
+  /// What a file gave put here: its lines, its date, 識別コード and title,
+  /// its supplier; each row checked and what it leaves out filled in.
+  Future<void> _apply(PcPicked got, {bool ownSheet = false}) async {
+    _fromOwnSheet = ownSheet;
     final suppliers = ref.read(suppliersProvider).valueOrNull ?? const <Named>[];
     setState(() {
       _file = got;
@@ -266,6 +382,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     final id = await pcRun(
         context,
         repo.createOrder(PcOrderDraft(
+          orderId: _orderId,
           lines: lines,
           suppliers: [for (final s in _suppliers) (s.id, s.name, null)],
           warehouseId: _warehouseId,
@@ -284,8 +401,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
             'changed': _changed,
           },
         )));
-    if (id != null && _file != null) {
-      // The wish list kept with the order (its 発注書, version 1).
+    if (id != null && _file != null && !_fromOwnSheet) {
+      // The wish list kept with the order (its 発注書, its next version);
+      // one read from the order's own 発注表 is kept already.
       await repo.addDoc(PcDocOwner.order(id), 'order_sheet', _file!.name, _file!.bytes, title: l.pcWishListFile);
     }
     final run = _harness?.runId;
@@ -356,6 +474,16 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           (l.orderStepSuppliers, _suppliers.isNotEmpty && _warehouseId != null),
           (l.orderStepSave, false),
         ]),
+        const SizedBox(height: 12),
+        _OrderSheetCard(
+          orderNo: _orderNo,
+          sheet: _sheet,
+          busy: _saving,
+          onMake: _makeSheet,
+          onOpen: _orderId == null ? null : _openSheet,
+          onRead: _orderId == null ? null : _readSheet,
+          onClose: _orderId == null ? null : _closeDraft,
+        ),
         const SizedBox(height: 12),
         if (_file == null && _rows.isEmpty)
           _StartCard(
@@ -777,6 +905,77 @@ class _RegisterDialogState extends State<_RegisterDialog> {
           child: Text(l.pcSave),
         ),
       ],
+    );
+  }
+}
+
+/// この注文の発注表 (0265): the order made first — its number, 作成中 — and
+/// its own 発注表 made, opened and read back in ONLYOFFICE. Before the order
+/// is made: what that means, and the button that makes it.
+class _OrderSheetCard extends StatelessWidget {
+  const _OrderSheetCard(
+      {required this.orderNo, required this.sheet, required this.busy, required this.onMake, this.onOpen, this.onRead, this.onClose});
+
+  final String? orderNo;
+  final PcDoc? sheet;
+  final bool busy;
+  final VoidCallback onMake;
+  final VoidCallback? onOpen;
+  final VoidCallback? onRead;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final s = sheet;
+    return PcSection(
+      key: const ValueKey('order-sheet-card'),
+      title: l.ordSheetTitle,
+      trailing: orderNo == null
+          ? null
+          : Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(orderNo!, key: const ValueKey('order-instance-no'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              StatusPill(tone: StatusTone.warning, label: l.ordDraft, dense: true),
+            ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(orderNo == null ? l.ordSheetIntro : (s == null ? l.ordSheetNone : l.ordSheetLatest(s.version, fmtAt(s.at.toLocal()))),
+            style: t.textTheme.bodyMedium),
+        if (s != null) ...[
+          const SizedBox(height: 4),
+          Text(l.ordSheetHelp, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+        ],
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          if (orderNo == null)
+            FilledButton.icon(
+                key: const ValueKey('order-start-sheet'),
+                onPressed: busy ? null : onMake,
+                icon: const Icon(Icons.post_add),
+                label: Text(l.ordStartSheet))
+          else if (s == null)
+            FilledButton.icon(
+                key: const ValueKey('order-make-sheet'), onPressed: busy ? null : onMake, icon: const Icon(Icons.post_add), label: Text(l.ordMakeSheet))
+          else ...[
+            FilledButton.tonalIcon(
+                key: const ValueKey('order-open-sheet'),
+                onPressed: busy ? null : onOpen,
+                icon: const Icon(Icons.edit_document),
+                label: Text(l.ordOpenSheet)),
+            FilledButton.icon(
+                key: const ValueKey('order-read-sheet'),
+                onPressed: busy ? null : onRead,
+                icon: const Icon(Icons.download_done),
+                label: Text(l.ordReadSheet)),
+          ],
+          if (orderNo != null)
+            TextButton.icon(
+                key: const ValueKey('order-draft-close'),
+                onPressed: busy ? null : onClose,
+                icon: const Icon(Icons.close),
+                label: Text(l.ordDraftClose)),
+        ]),
+      ]),
     );
   }
 }

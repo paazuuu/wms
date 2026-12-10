@@ -917,5 +917,21 @@
   "ivRemarks": "备注",
   "ivSaveDefaults": "今后作为默认（编号和日期除外）",
   "ivMake": "生成",
-  "ivEditTerms": "发票项目"
+  "ivEditTerms": "发票项目",
+  "ordSheetTitle": "此订单的订货表（ONLYOFFICE）",
+  "ordSheetIntro": "在 ONLYOFFICE 中制作订货表时，先创建订单：订单获得编号，订货表、询价、发票等文件都作为此订单的文件保存（每个阶段一个，所有版本 v1、v2… 都保留）。",
+  "ordStartSheet": "开始订单并制作订货表（ONLYOFFICE）",
+  "ordStarted": "已创建订单 {no}（制作中）。正在用 ONLYOFFICE 打开订货表。",
+  "ordDraft": "制作中",
+  "ordSheetNone": "还没有订货表。",
+  "ordSheetLatest": "订货表 v{v}（{at}）",
+  "ordSheetHelp": "在 ONLYOFFICE 中输入并关闭标签页，几秒后成为此订单订货表的下一个版本。然后按“读取此订货表”。",
+  "ordMakeSheet": "制作订货表（ONLYOFFICE）",
+  "ordOpenSheet": "用 ONLYOFFICE 打开（最新版）",
+  "ordReadSheet": "读取此订货表",
+  "ordReadVersion": "已读取订货表 v{v}",
+  "ordDraftClose": "取消制作中的订单",
+  "ordDraftClosed": "已取消订单 {no}（文件保留）",
+  "ordDraftBanner": "订单 {no} 制作中（还没有内容）。请在“新订单”画面继续。",
+  "ordContinue": "继续制作"
 }

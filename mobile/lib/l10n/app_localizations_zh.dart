@@ -3064,4 +3064,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ivEditTerms => '发票项目';
+
+  @override
+  String get ordSheetTitle => '此订单的订货表（ONLYOFFICE）';
+
+  @override
+  String get ordSheetIntro =>
+      '在 ONLYOFFICE 中制作订货表时，先创建订单：订单获得编号，订货表、询价、发票等文件都作为此订单的文件保存（每个阶段一个，所有版本 v1、v2… 都保留）。';
+
+  @override
+  String get ordStartSheet => '开始订单并制作订货表（ONLYOFFICE）';
+
+  @override
+  String ordStarted(String no) {
+    return '已创建订单 $no（制作中）。正在用 ONLYOFFICE 打开订货表。';
+  }
+
+  @override
+  String get ordDraft => '制作中';
+
+  @override
+  String get ordSheetNone => '还没有订货表。';
+
+  @override
+  String ordSheetLatest(int v, String at) {
+    return '订货表 v$v（$at）';
+  }
+
+  @override
+  String get ordSheetHelp =>
+      '在 ONLYOFFICE 中输入并关闭标签页，几秒后成为此订单订货表的下一个版本。然后按“读取此订货表”。';
+
+  @override
+  String get ordMakeSheet => '制作订货表（ONLYOFFICE）';
+
+  @override
+  String get ordOpenSheet => '用 ONLYOFFICE 打开（最新版）';
+
+  @override
+  String get ordReadSheet => '读取此订货表';
+
+  @override
+  String ordReadVersion(int v) {
+    return '已读取订货表 v$v';
+  }
+
+  @override
+  String get ordDraftClose => '取消制作中的订单';
+
+  @override
+  String ordDraftClosed(String no) {
+    return '已取消订单 $no（文件保留）';
+  }
+
+  @override
+  String ordDraftBanner(String no) {
+    return '订单 $no 制作中（还没有内容）。请在“新订单”画面继续。';
+  }
+
+  @override
+  String get ordContinue => '继续制作';
 }

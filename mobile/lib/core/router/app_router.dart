@@ -30,6 +30,9 @@ class AppRoutes {
   static const splash = '/splash';
   static const orders = '/orders';
   static const orderNew = '/orders/new';
+
+  /// An order 作成中 (0265), continued where it was made.
+  static String orderDraft(int id) => '/orders/new?draft=$id';
   static String order(int id) => '/orders/$id';
   static String caseDetail(int id) => '/cases/$id';
   static const shipments = '/shipments';
@@ -80,7 +83,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               q: s.uri.queryParameters['q'],
             ),
           ),
-          GoRoute(path: AppRoutes.orderNew, builder: (_, __) => const OrderNewScreen()),
+          GoRoute(
+            path: AppRoutes.orderNew,
+            builder: (_, s) => OrderNewScreen(
+              key: ValueKey('order-new-${s.uri.queryParameters['draft'] ?? ''}'),
+              draftId: int.tryParse(s.uri.queryParameters['draft'] ?? ''),
+            ),
+          ),
           GoRoute(
             path: '/orders/:id',
             builder: (_, s) => OrderDetailScreen(id: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),

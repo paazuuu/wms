@@ -164,6 +164,7 @@ class PcOrder extends Equatable {
     this.sourceOrderId,
     this.createdAt,
     this.closedAt,
+    this.draft = false,
     this.lines = const [],
     this.extras = const [],
     this.cases = const [],
@@ -184,6 +185,10 @@ class PcOrder extends Equatable {
   final int? sourceOrderId;
   final DateTime? createdAt;
   final DateTime? closedAt;
+
+  /// 作成中 (0265): the order made first, nothing in it yet; its 発注表 is
+  /// made as its own document and read back.
+  final bool draft;
   final List<PcOrderLine> lines;
 
   /// Offered by a supplier, not asked for (each with its supplier).
@@ -208,6 +213,7 @@ class PcOrder extends Equatable {
         sourceOrderId: _i(j['source_order_id']),
         createdAt: _at(j['created_at']),
         closedAt: _at(j['closed_at']),
+        draft: j['draft'] == true,
         lines: [for (final e in _list(j['lines'])) PcOrderLine.fromJson(e)],
         extras: [for (final e in _list(j['extras'])) (PcLine.fromJson(e), _s(e['supplier_name']))],
         cases: [for (final e in _list(j['cases'])) PcCase.fromJson(e)],
@@ -217,7 +223,7 @@ class PcOrder extends Equatable {
 
   @override
   List<Object?> get props => [id, orderNo, classCode, warehouseId, warehouseName, wishDate, title, note, fileName,
-        sourceOrderNo, sourceOrderId, createdAt, closedAt, lines, extras, cases, shipments, docs];
+        sourceOrderNo, sourceOrderId, createdAt, closedAt, draft, lines, extras, cases, shipments, docs];
 }
 
 /// An order as the list shows it.
@@ -230,6 +236,7 @@ class PcOrderRow extends Equatable {
     this.wishDate,
     this.title,
     this.closed = false,
+    this.draft = false,
     this.suppliers = const [],
     this.lineCount = 0,
     this.wished,
@@ -251,6 +258,9 @@ class PcOrderRow extends Equatable {
   final DateTime? wishDate;
   final String? title;
   final bool closed;
+
+  /// 作成中 (0265): continued on the new order's screen.
+  final bool draft;
 
   /// (case id, supplier, where it stands, invoiced, paid).
   final List<(int, String, PcStatus, bool, bool)> suppliers;
@@ -290,6 +300,7 @@ class PcOrderRow extends Equatable {
       wishDate: _day(j['wish_date']),
       title: _s(j['title']),
       closed: j['closed_at'] != null,
+      draft: j['draft'] == true,
       suppliers: [
         for (final e in _list(j['suppliers']))
           (_i(e['case_id']) ?? 0, _s(e['supplier_name']) ?? '—', pcStatusFrom(e['status'] as String?), e['invoiced'] == true,
@@ -309,7 +320,7 @@ class PcOrderRow extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, orderNo, classCode, warehouseName, wishDate, title, closed, suppliers, lineCount, wished,
+  List<Object?> get props => [id, orderNo, classCode, warehouseName, wishDate, title, closed, draft, suppliers, lineCount, wished,
         confirmed, delivered, shipped, deliveredOn, lastAt, days, reached, warehouseId];
 
   /// Waiting at [step]: answer (no supplier has answered), confirm (answered,

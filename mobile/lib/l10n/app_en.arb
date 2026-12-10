@@ -917,5 +917,21 @@
   "ivRemarks": "Remarks",
   "ivSaveDefaults": "Use as the defaults from now on (not the number or date)",
   "ivMake": "Make",
-  "ivEditTerms": "Invoice details"
+  "ivEditTerms": "Invoice details",
+  "ordSheetTitle": "This order's order sheet (ONLYOFFICE)",
+  "ordSheetIntro": "To make the order sheet in ONLYOFFICE, the order is made first: it gets its number, and every document (order sheet, inquiry, invoice …) is kept as this order's own — one per step, every version kept.",
+  "ordStartSheet": "Start the order and make its sheet (ONLYOFFICE)",
+  "ordStarted": "Order {no} made (in progress). Opening its sheet in ONLYOFFICE.",
+  "ordDraft": "In progress",
+  "ordSheetNone": "No order sheet yet.",
+  "ordSheetLatest": "Order sheet v{v} ({at})",
+  "ordSheetHelp": "Type in ONLYOFFICE and close the tab: a few seconds later it is this order's next version of the sheet. Then press “Read this sheet”.",
+  "ordMakeSheet": "Make the sheet (ONLYOFFICE)",
+  "ordOpenSheet": "Open in ONLYOFFICE (latest)",
+  "ordReadSheet": "Read this sheet",
+  "ordReadVersion": "Order sheet v{v} read",
+  "ordDraftClose": "Put away this order in progress",
+  "ordDraftClosed": "Order {no} put away (its documents stay)",
+  "ordDraftBanner": "Order {no} is in progress (nothing in it yet). It is continued on the new order's screen.",
+  "ordContinue": "Continue"
 }

@@ -5590,6 +5590,102 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'インボイスの項目'**
   String get ivEditTerms;
+
+  /// No description provided for @ordSheetTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'この注文の発注表（ONLYOFFICE）'**
+  String get ordSheetTitle;
+
+  /// No description provided for @ordSheetIntro.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICE で発注表を作るときは、先に注文を作ります。番号が付き、発注表・問い合わせ・インボイスなどの書類はすべてこの注文のものとして保存されます（段階ごとに1つ・版 v1, v2 … はすべて残ります）。'**
+  String get ordSheetIntro;
+
+  /// No description provided for @ordStartSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文を始めて発注表を作る（ONLYOFFICE）'**
+  String get ordStartSheet;
+
+  /// No description provided for @ordStarted.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {no} を作りました（作成中）。発注表を ONLYOFFICE で開きます。'**
+  String ordStarted(String no);
+
+  /// No description provided for @ordDraft.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成中'**
+  String get ordDraft;
+
+  /// No description provided for @ordSheetNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注表はまだありません。'**
+  String get ordSheetNone;
+
+  /// No description provided for @ordSheetLatest.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注表 v{v}（{at}）'**
+  String ordSheetLatest(int v, String at);
+
+  /// No description provided for @ordSheetHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICE で入力してタブを閉じると、数秒後にこの注文の発注表の次の版になります。それから「この発注表を読み込む」を押してください。'**
+  String get ordSheetHelp;
+
+  /// No description provided for @ordMakeSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注表を作る（ONLYOFFICE）'**
+  String get ordMakeSheet;
+
+  /// No description provided for @ordOpenSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICEで開く（最新版）'**
+  String get ordOpenSheet;
+
+  /// No description provided for @ordReadSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'この発注表を読み込む'**
+  String get ordReadSheet;
+
+  /// No description provided for @ordReadVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注表 v{v} を読み込みました'**
+  String ordReadVersion(int v);
+
+  /// No description provided for @ordDraftClose.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成中の注文を取り消す'**
+  String get ordDraftClose;
+
+  /// No description provided for @ordDraftClosed.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {no} を取り消しました（書類は残ります）'**
+  String ordDraftClosed(String no);
+
+  /// No description provided for @ordDraftBanner.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {no} は作成中です（中身がまだありません）。続きは「新しい注文」の画面で作ります。'**
+  String ordDraftBanner(String no);
+
+  /// No description provided for @ordContinue.
+  ///
+  /// In ja, this message translates to:
+  /// **'続きを作る'**
+  String get ordContinue;
 }
 
 class _AppLocalizationsDelegate

@@ -303,6 +303,22 @@ class FakeProcurementRepository implements ProcurementRepository {
     return o == null ? const ApiFailure(message: 'not found') : ApiSuccess(o);
   }
 
+  /// Orders started (作成中, 0265): title; and those put away.
+  final startedOrders = <String?>[];
+  final closedDrafts = <int>[];
+
+  @override
+  Future<ApiResult<(int, String)>> startOrder({String? title, String? classCode, int? warehouseId, DateTime? wishDate}) async {
+    startedOrders.add(title);
+    return const ApiSuccess((88, 'OD-000088'));
+  }
+
+  @override
+  Future<ApiResult<bool>> closeDraftOrder(int id) async {
+    closedDrafts.add(id);
+    return const ApiSuccess(true);
+  }
+
   @override
   Future<ApiResult<int>> createOrder(PcOrderDraft draft) async {
     createdOrders.add(draft);
