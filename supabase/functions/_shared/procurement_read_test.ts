@@ -88,3 +88,15 @@ Deno.test("a sheet with headings is read by them: every row, its JAN, its row nu
   assertEquals([located.lines[0].row_no, located.unread], [2, [3]]);
   assertEquals(jansFromRows(located.lines, rows)[0].jan_code, "4909999000014");
 });
+
+Deno.test("columns a step does not need are kept behind by their heading; a No. column is not kept", () => {
+  const rows = [
+    ["No.", "注番", "メーカー", "品番", "ジャパンコード", "希望", "色", "入数"],
+    ["1", "HL", "テスト", "TN-100B", "4909999000014", "400", "黒", "10"],
+    ["2", "HL", "テスト", "TN-200B", "4909999000021", "4", "", ""],
+  ];
+  const t = tableRead(rows, "inquiry")!;
+  assertEquals(t.extra_columns, ["色", "入数"]);
+  assertEquals([t.lines[0].wished_qty, t.lines[0].class_code, t.lines[0].extra], [400, "HL", { "色": "黒", "入数": "10" }]);
+  assertEquals(t.lines[1].extra, undefined);
+});

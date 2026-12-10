@@ -98,6 +98,7 @@ class PcEditRow {
       codeFound: foundCode?.code,
       codeFoundSource: foundCode?.code == null ? null : foundCode?.source,
       codeFoundUrl: foundCode?.code == null ? null : foundCode?.url,
+      extra: {...base.extra, ...?read?.extra},
       classCode: fixed ? base.classCode : _t(cls)?.toUpperCase(),
       wished: base.wished,
       available: base.available,
@@ -112,7 +113,7 @@ class PcEditRow {
     return PcLine(
       id: l.id, lineNo: l.lineNo, janCode: l.janCode, maker: l.maker, productCode: l.productCode, name: l.name,
       nameEn: l.nameEn, janFound: l.janFound, janFoundSource: l.janFoundSource, janFoundUrl: l.janFoundUrl,
-      codeFound: l.codeFound, codeFoundSource: l.codeFoundSource, codeFoundUrl: l.codeFoundUrl, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
+      codeFound: l.codeFound, codeFoundSource: l.codeFoundSource, codeFoundUrl: l.codeFoundUrl, extra: l.extra, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
       reply: l.reply, confirmed: l.confirmed, delivered: l.delivered, unitPrice: l.unitPrice, note: l.note,
     );
   }

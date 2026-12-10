@@ -25,6 +25,9 @@ export type PcLine = {
   match_no?: number | null;
   /** The row of the sheet it came from (as Excel numbers it, 0257). */
   row_no?: number | null;
+  /** The row's other columns, by their heading (0263): what the step does
+   * not need is kept behind, not dropped. */
+  extra?: Record<string, string> | null;
 };
 
 /** A product of the case, as the reading is told to expect it (0253). */
@@ -168,7 +171,10 @@ function janChecks(j: string): boolean {
   return (10 - (sum % 10)) % 10 === d[12];
 }
 
-export type TableRead = { lines: PcLine[]; header_row: number; columns: Record<string, number> };
+export type TableRead = { lines: PcLine[]; header_row: number; columns: Record<string, number>; extra_columns: string[] };
+
+/** A heading that only numbers the rows (No., 番号 …): not kept. */
+const ROW_NO_HEAD = /^(no\.?|№|番号|連番|行|行番号|#)$/i;
 
 /** A sheet whose headings say what each column is (品番, JAN or ジャパンコー
  * ド, メーカー, the count of this step …) read row by row, without the AI:
@@ -184,6 +190,10 @@ export function tableRead(rows: unknown[][], kind: PcKind): TableRead | null {
       if (col.qty === undefined && QTY_HEAD[kind].test(t)) col.qty = i;
     });
     if ((col.code === undefined && col.jan === undefined) || col.qty === undefined) continue;
+    const used = new Set(Object.values(col));
+    const extraCols = heads.map((t, i) => [t, i] as const)
+      .filter(([t, i]) => t && !used.has(i) && !ROW_NO_HEAD.test(t))
+      .map(([, i]) => [cellText((rows[h] as unknown[])[i]), i] as const);
     const lines: PcLine[] = [];
     for (let r = h + 1; r < rows.length; r++) {
       const row = Array.isArray(rows[r]) ? rows[r] : [];
@@ -206,11 +216,17 @@ export function tableRead(rows: unknown[][], kind: PcKind): TableRead | null {
         note: get("note") || null,
         row_no: r + 1,
       };
+      const extra: Record<string, string> = {};
+      for (const [head, i] of extraCols) {
+        const v = cellText(row[i]);
+        if (v) extra[head.slice(0, 40)] = v.slice(0, 200);
+      }
+      if (Object.keys(extra).length) line.extra = extra;
       (line as Record<string, unknown>)[QTY_FIELD[kind]] = qty;
       if (kind === "answer" && qty !== null) line.available = qty > 0 ? "yes" : "no";
       lines.push(line);
     }
-    if (lines.length) return { lines, header_row: h + 1, columns: col };
+    if (lines.length) return { lines, header_row: h + 1, columns: col, extra_columns: extraCols.map(([t]) => t) };
   }
   return null;
 }

@@ -243,6 +243,9 @@ Deno.serve(async (req) => {
       const word: Record<string, string> = { code: "品番", jan: "JAN", maker: "メーカー", name: "品名", cls: "識別", qty: "数量", price: "単価", note: "備考" };
       const cols = Object.entries(table.columns).map(([k, i]) => `${word[k] ?? k}=${String.fromCharCode(65 + i)}列`).join("・");
       await say("done", `${table.header_row} 行目を見出しとして表を直接読み取りました（AIは使いません・${cols}）`);
+      if (table.extra_columns.length) {
+        await say("info", `この段階で使わない列は裏に保存します: ${table.extra_columns.slice(0, 8).join("・")}`);
+      }
       const lines = fillFromExpect(table.lines, expect);
       const tChecks = readChecks(lines, kind, rows);
       await say("done", `${lines.length} 行を読み取りました（Excel ${lines[0].row_no}〜${lines[lines.length - 1].row_no} 行目）`);

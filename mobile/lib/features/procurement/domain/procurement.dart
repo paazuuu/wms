@@ -50,7 +50,12 @@ class PcLine extends Equatable {
     this.codeFoundUrl,
     this.unitWeightG,
     this.weightSource,
+    this.extra = const {},
   });
+
+  /// The columns its file had that no step needs (色, 入数 …), by their
+  /// heading (0263): kept behind, not shown on the sheets each step writes.
+  final Map<String, String> extra;
 
   final int? id;
   final int lineNo;
@@ -147,6 +152,7 @@ class PcLine extends Equatable {
         codeFoundUrl: _s(j['code_found_url']),
         unitWeightG: _d((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['g']),
         weightSource: _s((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['source']),
+        extra: pcExtra(j['extra']),
       );
 
   /// As a step sends it: what identifies it, and the count of [kind].
@@ -159,6 +165,7 @@ class PcLine extends Equatable {
         if (nameEn != null) 'name_en': nameEn,
         if (janFound != null) ...{'jan_found': janFound, 'jan_found_source': janFoundSource, 'jan_found_url': janFoundUrl},
         if (codeFound != null) ...{'code_found': codeFound, 'code_found_source': codeFoundSource, 'code_found_url': codeFoundUrl},
+        if (extra.isNotEmpty) 'extra': extra,
         'class_code': classCode,
         'note': note,
         if (unitPrice != null) 'unit_price': unitPrice,
@@ -188,7 +195,7 @@ class PcLine extends Equatable {
         id: id, lineNo: lineNo, janCode: janCode, maker: maker, productCode: productCode, name: name,
         nameEn: nameEn, classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
         planned: planned, janFound: janFound, janFoundSource: janFoundSource, janFoundUrl: janFoundUrl,
-        codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl,
+        codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl, extra: extra,
         wished: kind == PcStepKind.inquiry ? v : wished,
         availableQty: kind == PcStepKind.answer ? v : availableQty,
         available: kind == PcStepKind.answer && v != null
@@ -202,8 +209,14 @@ class PcLine extends Equatable {
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
-        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource];
+        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra];
 }
+
+/// The columns a line's file had beyond a step's own, by heading (0263).
+Map<String, String> pcExtra(Object? v) => {
+      for (final e in (v is Map ? v : const {}).entries)
+        if (e.value != null && '${e.value}'.trim().isNotEmpty) '${e.key}': '${e.value}',
+    };
 
 /// One step on a case's timeline.
 class PcStep extends Equatable {
@@ -751,7 +764,10 @@ class PcPallet extends Equatable {
 class PcPackLine extends Equatable {
   const PcPackLine({required this.lineId, required this.pallet, required this.qty, this.caseNo = '', this.label = '',
       this.janCode, this.productCode, this.maker, this.classCode, this.nameEn, this.unitPrice, this.orderNo, this.unitWeightG,
-      this.weightSource});
+      this.weightSource, this.extra = const {}});
+
+  /// The columns its file had beyond the steps' own (0263): 原産国, HS …
+  final Map<String, String> extra;
 
   /// One piece's weight in grams (0247), and where it was found.
   final double? unitWeightG;
@@ -789,6 +805,7 @@ class PcPackLine extends Equatable {
         orderNo: _s(j['order_no']),
         unitWeightG: _d((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['g']),
         weightSource: _s((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['source']),
+        extra: pcExtra(j['extra']),
       );
 
   Map<String, dynamic> toJson() => {'line_id': lineId, 'pallet_no': pallet, 'qty': qty};
@@ -796,7 +813,8 @@ class PcPackLine extends Equatable {
   PcPackLine copyWith({int? pallet, int? qty, String? nameEn, double? unitWeightG, String? weightSource}) => PcPackLine(
       lineId: lineId, pallet: pallet ?? this.pallet, qty: qty ?? this.qty, caseNo: caseNo, label: label,
       janCode: janCode, productCode: productCode, maker: maker, classCode: classCode, nameEn: nameEn ?? this.nameEn,
-      unitPrice: unitPrice, orderNo: orderNo, unitWeightG: unitWeightG ?? this.unitWeightG, weightSource: weightSource ?? this.weightSource);
+      unitPrice: unitPrice, orderNo: orderNo, unitWeightG: unitWeightG ?? this.unitWeightG, weightSource: weightSource ?? this.weightSource,
+      extra: extra);
 
   @override
   List<Object?> get props =>
@@ -823,7 +841,11 @@ class PcShipment extends Equatable {
     this.orderQty,
     this.createdAt,
     this.shippedAt,
+    this.invoice = const PcInvoiceTerms(),
   });
+
+  /// The invoice's terms kept with it (0263): shipper, consignee, ports …
+  final PcInvoiceTerms invoice;
 
   /// The orders whose goods it holds: (id, order no).
   final List<(int, String)> orders;
@@ -887,12 +909,133 @@ class PcShipment extends Equatable {
         orderQty: _i(j['order_qty']),
         createdAt: _at(j['created_at']),
         shippedAt: _at(j['shipped_at']),
+        invoice: PcInvoiceTerms.fromJson(j['invoice']),
       );
 
   @override
   List<Object?> get props => [id, shipNo, status, warehouseId, warehouseName, shippedOn, destination, classCode, note,
-        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt];
+        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt, invoice];
 }
+
+/// An invoice's terms (0263): who sends and who receives, how it goes, on
+/// what terms, in what money — kept with a shipment; the usual ones kept as
+/// the defaults a new shipment starts from.
+class PcInvoiceTerms extends Equatable {
+  const PcInvoiceTerms({
+    this.invoiceNo,
+    this.invoiceDate,
+    this.shipperName,
+    this.shipperAddress,
+    this.shipperTel,
+    this.consigneeName,
+    this.consigneeAddress,
+    this.consigneeTel,
+    this.portLoading,
+    this.portDischarge,
+    this.vessel,
+    this.mode,
+    this.terms,
+    this.payment,
+    this.currency,
+    this.origin,
+    this.unit,
+    this.remarks,
+  });
+
+  final String? invoiceNo;
+  final DateTime? invoiceDate;
+  final String? shipperName;
+  final String? shipperAddress;
+  final String? shipperTel;
+  final String? consigneeName;
+  final String? consigneeAddress;
+  final String? consigneeTel;
+  final String? portLoading;
+  final String? portDischarge;
+  final String? vessel;
+
+  /// How it goes: By Air, By Sea, Courier …
+  final String? mode;
+
+  /// FOB, CIF, EXW …
+  final String? terms;
+  final String? payment;
+  final String? currency;
+  final String? origin;
+  final String? unit;
+  final String? remarks;
+
+  static const keys = [
+    'invoice_no', 'invoice_date', 'shipper_name', 'shipper_address', 'shipper_tel', 'consignee_name', 'consignee_address',
+    'consignee_tel', 'port_loading', 'port_discharge', 'vessel', 'mode', 'terms', 'payment', 'currency', 'origin', 'unit', 'remarks',
+  ];
+
+  factory PcInvoiceTerms.fromJson(Object? v) {
+    final j = v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
+    return PcInvoiceTerms(
+      invoiceNo: _s(j['invoice_no']),
+      invoiceDate: _day(j['invoice_date']),
+      shipperName: _s(j['shipper_name']),
+      shipperAddress: _s(j['shipper_address']),
+      shipperTel: _s(j['shipper_tel']),
+      consigneeName: _s(j['consignee_name']),
+      consigneeAddress: _s(j['consignee_address']),
+      consigneeTel: _s(j['consignee_tel']),
+      portLoading: _s(j['port_loading']),
+      portDischarge: _s(j['port_discharge']),
+      vessel: _s(j['vessel']),
+      mode: _s(j['mode']),
+      terms: _s(j['terms']),
+      payment: _s(j['payment']),
+      currency: _s(j['currency']),
+      origin: _s(j['origin']),
+      unit: _s(j['unit']),
+      remarks: _s(j['remarks']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        for (final (k, v) in [
+          ('invoice_no', invoiceNo), ('invoice_date', invoiceDate == null ? null : _isoDay(invoiceDate!)),
+          ('shipper_name', shipperName), ('shipper_address', shipperAddress), ('shipper_tel', shipperTel),
+          ('consignee_name', consigneeName), ('consignee_address', consigneeAddress), ('consignee_tel', consigneeTel),
+          ('port_loading', portLoading), ('port_discharge', portDischarge), ('vessel', vessel), ('mode', mode), ('terms', terms),
+          ('payment', payment), ('currency', currency), ('origin', origin), ('unit', unit), ('remarks', remarks),
+        ])
+          if (v != null && v.trim().isNotEmpty) k: v.trim(),
+      };
+
+  /// What is not set here taken from [d] (the defaults); the invoice's own
+  /// number and date are never taken.
+  PcInvoiceTerms over(PcInvoiceTerms d) => PcInvoiceTerms(
+        invoiceNo: invoiceNo,
+        invoiceDate: invoiceDate,
+        shipperName: shipperName ?? d.shipperName,
+        shipperAddress: shipperAddress ?? d.shipperAddress,
+        shipperTel: shipperTel ?? d.shipperTel,
+        consigneeName: consigneeName ?? d.consigneeName,
+        consigneeAddress: consigneeAddress ?? d.consigneeAddress,
+        consigneeTel: consigneeTel ?? d.consigneeTel,
+        portLoading: portLoading ?? d.portLoading,
+        portDischarge: portDischarge ?? d.portDischarge,
+        vessel: vessel ?? d.vessel,
+        mode: mode ?? d.mode,
+        terms: terms ?? d.terms,
+        payment: payment ?? d.payment,
+        currency: currency ?? d.currency,
+        origin: origin ?? d.origin,
+        unit: unit ?? d.unit,
+        remarks: remarks ?? d.remarks,
+      );
+
+  bool get isEmpty => toJson().isEmpty;
+
+  @override
+  List<Object?> get props => [invoiceNo, invoiceDate, shipperName, shipperAddress, shipperTel, consigneeName, consigneeAddress,
+        consigneeTel, portLoading, portDischarge, vessel, mode, terms, payment, currency, origin, unit, remarks];
+}
+
+String _isoDay(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// What a document of a step was read into (procurement-read).
 class PcRead {
