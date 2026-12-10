@@ -2962,4 +2962,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String pcWorkDocKept(String name) {
     return '已将「$name」放入文档';
   }
+
+  @override
+  String get shColClass => '注番';
+
+  @override
+  String get shColMaker => '厂商';
+
+  @override
+  String get shColCode => '品号';
+
+  @override
+  String get shColJan => 'JAN码';
+
+  @override
+  String get shColOrderQty => '订货数量';
+
+  @override
+  String get shColStock => '有无库存';
+
+  @override
+  String get shColAvailableQty => '可供数量';
+
+  @override
+  String get shColReplyQty => '回复数量';
+
+  @override
+  String get shColConfirmedQty => '确定数量';
+
+  @override
+  String get shColNote => '备注';
 }

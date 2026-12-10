@@ -3058,4 +3058,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String pcWorkDocKept(String name) {
     return '\"$name\" is now in 書類';
   }
+
+  @override
+  String get shColClass => 'Order mark';
+
+  @override
+  String get shColMaker => 'Maker';
+
+  @override
+  String get shColCode => 'Item code';
+
+  @override
+  String get shColJan => 'JAN';
+
+  @override
+  String get shColOrderQty => 'Order qty';
+
+  @override
+  String get shColStock => 'In stock';
+
+  @override
+  String get shColAvailableQty => 'Can supply';
+
+  @override
+  String get shColReplyQty => 'Reply qty';
+
+  @override
+  String get shColConfirmedQty => 'Confirmed qty';
+
+  @override
+  String get shColNote => 'Note';
 }

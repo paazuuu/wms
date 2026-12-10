@@ -2987,4 +2987,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String pcWorkDocKept(String name) {
     return '「$name」を書類に入れました';
   }
+
+  @override
+  String get shColClass => '注番';
+
+  @override
+  String get shColMaker => 'メーカー';
+
+  @override
+  String get shColCode => '品番';
+
+  @override
+  String get shColJan => 'ジャパンコード';
+
+  @override
+  String get shColOrderQty => '発注数量';
+
+  @override
+  String get shColStock => '在庫';
+
+  @override
+  String get shColAvailableQty => '提供可能数';
+
+  @override
+  String get shColReplyQty => '返答数';
+
+  @override
+  String get shColConfirmedQty => '確定数';
+
+  @override
+  String get shColNote => '備考';
 }

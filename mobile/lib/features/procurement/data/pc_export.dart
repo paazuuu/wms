@@ -4,44 +4,40 @@ import '../../../core/export/xlsx.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
+import '../presentation/order_fill.dart';
 import '../presentation/pc_ui.dart';
 
 String _d(DateTime? d) => d == null ? '' : fmtDay(d);
 
-/// The inquiry to send to the supplier: for whom, the 識別コード, and per
-/// line what is wished — with empty columns for 有無 and 提供可能数, so the
-/// answer can come back on the same sheet (and be read in again).
+/// The inquiry to send to the supplier: the order sheet's own columns (注番,
+/// メーカー, 品番, ジャパンコード, 発注数量) and, empty, what the supplier
+/// answers on it (在庫, 提供可能数, 備考) — so it comes back on the same sheet
+/// and is read in again. Nothing else: the name, weight and the rest are kept
+/// behind (0263).
 Uint8List buildInquiryXlsx(AppLocalizations l, PcCase c) => buildXlsx(
       sheetName: l.pcStepInquiry,
       top: [
         [l.pcInquiryHeading],
         [l.pcCaseNo, c.caseNo],
         [l.pcSupplier, c.supplierName ?? ''],
-        [l.pcWarehouse, c.warehouseName ?? ''],
-        [l.pcClassCode, c.classCode ?? ''],
         [l.pcWishDate, _d(c.wishDate)],
         [],
       ],
-      headers: [
-        l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode,
-        l.pcColWished, l.pcColAvailable, l.pcColAvailableQty, l.pcColNote,
-      ],
+      headers: [...pcOrderSheetHeads(l), l.shColStock, l.shColAvailableQty, l.shColNote],
       rows: [
         for (final x in c.lines)
-          [x.lineNo, x.janCode ?? '', x.maker ?? '', x.productCode ?? '', x.name ?? '', x.classCode ?? c.classCode ?? '',
-            x.wished, '', '', x.note ?? ''],
+          [x.classCode ?? c.classCode ?? '', x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.wished, '', '', x.note ?? ''],
       ],
       bottom: [
-        ['', '', '', '', l.pcTotal, '', c.lines.fold<int>(0, (a, x) => a + (x.wished ?? 0))],
+        ['', '', l.pcTotal, '', c.lines.fold<int>(0, (a, x) => a + (x.wished ?? 0))],
       ],
-      widths: const [6, 16, 14, 16, 36, 12, 10, 10, 12, 24],
-      landscape: true,
+      widths: const [8, 14, 20, 18, 10, 8, 12, 24],
     );
 
 /// The order sheet sent back to the supplier after its answer: the final
 /// offer (回信修正・最終案, [stage] reply) or the purchase order (正式発注書,
-/// [stage] confirm) — per line what was wished, what the supplier can give,
-/// and the count now asked for.
+/// [stage] confirm) — the order sheet's columns, what the supplier can give,
+/// and the count now asked for (返答数 / 確定数); nothing else (0263).
 Uint8List buildOrderSheetXlsx(AppLocalizations l, PcCase c, PcStepKind stage) {
   final confirm = stage == PcStepKind.confirm;
   int? qty(PcLine x) => confirm ? (x.confirmed ?? x.reply ?? x.availableQty) : (x.reply ?? x.availableQty);
@@ -52,27 +48,21 @@ Uint8List buildOrderSheetXlsx(AppLocalizations l, PcCase c, PcStepKind stage) {
       [l.pcCaseNo, c.caseNo],
       if (c.orderNo != null) [l.pcOrderNo, c.orderNo!],
       [l.pcSupplier, c.supplierName ?? ''],
-      [l.pcWarehouse, c.warehouseName ?? ''],
-      [l.pcClassCode, c.classCode ?? ''],
       [l.pcWishDate, _d(c.wishDate)],
       [],
     ],
-    headers: [
-      l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode,
-      l.pcColWished, l.pcColAvailableQty, confirm ? l.pcColConfirmed : l.pcColReply, l.pcColNote,
-    ],
+    headers: [...pcOrderSheetHeads(l), l.shColAvailableQty, confirm ? l.shColConfirmedQty : l.shColReplyQty, l.shColNote],
     rows: [
       for (final x in c.lines)
         if (!confirm || (qty(x) ?? 0) > 0)
-          [x.lineNo, x.janCode ?? '', x.maker ?? '', x.productCode ?? '', x.name ?? '',
-            x.classCode ?? c.classCode ?? '', x.wished, x.availableQty, qty(x), x.note ?? ''],
+          [x.classCode ?? c.classCode ?? '', x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.wished, x.availableQty, qty(x),
+            x.note ?? ''],
     ],
     bottom: [
-      ['', '', '', '', l.pcTotal, '', c.lines.fold<int>(0, (a, x) => a + (x.wished ?? 0)), '',
+      ['', '', l.pcTotal, '', c.lines.fold<int>(0, (a, x) => a + (x.wished ?? 0)), '',
         c.lines.fold<int>(0, (a, x) => a + (qty(x) ?? 0))],
     ],
-    widths: const [6, 16, 14, 16, 36, 12, 10, 12, 12, 24],
-    landscape: true,
+    widths: const [8, 14, 20, 18, 10, 12, 10, 24],
   );
 }
 

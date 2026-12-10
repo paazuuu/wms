@@ -5386,6 +5386,66 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'「{name}」を書類に入れました'**
   String pcWorkDocKept(String name);
+
+  /// No description provided for @shColClass.
+  ///
+  /// In ja, this message translates to:
+  /// **'注番'**
+  String get shColClass;
+
+  /// No description provided for @shColMaker.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカー'**
+  String get shColMaker;
+
+  /// No description provided for @shColCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番'**
+  String get shColCode;
+
+  /// No description provided for @shColJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'ジャパンコード'**
+  String get shColJan;
+
+  /// No description provided for @shColOrderQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注数量'**
+  String get shColOrderQty;
+
+  /// No description provided for @shColStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫'**
+  String get shColStock;
+
+  /// No description provided for @shColAvailableQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'提供可能数'**
+  String get shColAvailableQty;
+
+  /// No description provided for @shColReplyQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'返答数'**
+  String get shColReplyQty;
+
+  /// No description provided for @shColConfirmedQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'確定数'**
+  String get shColConfirmedQty;
+
+  /// No description provided for @shColNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'備考'**
+  String get shColNote;
 }
 
 class _AppLocalizationsDelegate

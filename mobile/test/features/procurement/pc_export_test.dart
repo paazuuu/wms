@@ -29,7 +29,9 @@ void main() {
     expect(flat, contains('AB12'));
     expect(flat, contains('2026/11/13'));
     expect(flat, contains('4909999000014'));
-    expect(rows.any((r) => r.contains('有無') && r.contains('提供可能')), isTrue);
+    // The order sheet's own columns, in its order, then what the supplier answers — nothing else.
+    expect(rows.firstWhere((r) => r.contains('注番')), ['注番', 'メーカー', '品番', 'ジャパンコード', '発注数量', '在庫', '提供可能数', '備考']);
+    expect(flat, isNot(contains('商品A'))); // the name is kept behind
   });
 
   test('the comparison carries every count and the gaps', () {

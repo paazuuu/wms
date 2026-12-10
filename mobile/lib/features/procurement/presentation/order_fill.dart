@@ -112,10 +112,11 @@ PcWishColumns pcWishColumns(List<List<String>> rows) {
   return (header: -1, code: null, jan: null, maker: null, name: null);
 }
 
-/// The wish list as it came, completed: what was filled in here written
-/// into its empty cells (into its JAN / メーカー / 品名 columns, or new
-/// columns at the right when it has none), filled yellow, and where each
-/// came from in a column 補充元. Rows are matched by their 品番 (else JAN).
+/// The wish list as it came, completed: the JAN and the maker filled in here
+/// written into its empty cells (into its own columns, or a new column at the
+/// right when it has none), filled yellow. Nothing else is added — the name,
+/// weight, size and where each came from are kept behind (0263), as an order
+/// sheet needs only its own columns. Rows are matched by their 品番 (else JAN).
 Uint8List pcCompleteWishXlsx(AppLocalizations l, Uint8List original, List<PcEditRow> rows) {
   final sheet = readXlsx(original);
   final cols = pcWishColumns(sheet);
@@ -129,9 +130,9 @@ Uint8List pcCompleteWishXlsx(AppLocalizations l, Uint8List original, List<PcEdit
 
   final values = <(int, int), String>{};
   final used = <int>{};
-  final labels = {'jan': l.pcColJan, 'maker': l.pcColMaker, 'name': l.pcColName};
+  final labels = {'jan': l.shColJan, 'maker': l.shColMaker};
   for (final r in rows) {
-    if (r.filled.isEmpty && r.found?.weightG == null && r.found?.size == null) continue;
+    if (!r.filled.containsKey('jan') && !r.filled.containsKey('maker')) continue;
     final code = _key(r.code.text);
     final jan = _key(r.read?.janCode);
     int? at;
@@ -146,68 +147,49 @@ Uint8List pcCompleteWishXlsx(AppLocalizations l, Uint8List original, List<PcEdit
     if (at == null) continue;
     used.add(at);
     final line = sheet[at];
-    for (final (field, own, ctl) in [('jan', cols.jan, r.jan), ('maker', cols.maker, r.maker), ('name', cols.name, r.name)]) {
+    for (final (field, own, ctl) in [('jan', cols.jan, r.jan), ('maker', cols.maker, r.maker)]) {
       if (!r.filled.containsKey(field)) continue;
       values[(at, colFor(field, own, line))] = ctl.text.trim();
     }
-    // The weight and size the knowledge has (for packing and shipping later).
-    final f = r.found;
-    if (f?.weightG != null) values[(at, newCols.putIfAbsent('weight', () => nextCol++))] = _num(f!.weightG!);
-    if (f?.size != null) values[(at, newCols.putIfAbsent('size', () => nextCol++))] = f!.size!;
-    final from = [
-      for (final e in r.filled.entries) '${labels[e.key]}: ${e.value}',
-      if (f?.weightG != null) '${l.knWeight}: ${pcJanSourceLabel(l, f!.sources['weight'])}',
-      if (f?.size != null) '${l.knSize}: ${pcJanSourceLabel(l, f!.sources['size'])}',
-    ].join(' / ');
-    values[(at, newCols.putIfAbsent('from', () => nextCol++))] = from;
   }
   if (cols.header >= 0) {
     for (final e in newCols.entries) {
-      values[(cols.header, e.value)] = switch (e.key) {
-        'from' => l.filledFromHeading,
-        'weight' => l.filledHeading(l.knWeightG),
-        'size' => l.filledHeading(l.knSizeMm),
-        _ => l.filledHeading(labels[e.key]!),
-      };
+      values[(cols.header, e.value)] = e.key == 'jan' ? l.shColJan : labels[e.key]!;
     }
   }
   return fillXlsxCells(original, values);
 }
 
-/// The wish list as a sheet of our own (for a CSV or PDF that came, or
-/// rows typed): the lines with what was filled in yellow and where from.
+/// The wish list as a sheet of our own (for a CSV or PDF that came, rows
+/// typed, or a new 発注表 made in ONLYOFFICE): the columns an order sheet has
+/// — 注番, メーカー, 品番, ジャパンコード, 発注数量 — in that order, what was
+/// filled in here yellow. The name, weight, size and where each came from are
+/// kept behind (0263), not written.
 Uint8List pcWishListXlsx(AppLocalizations l, List<PcEditRow> rows, {String? classCode}) {
   final flagged = <(int, int)>{};
   final out = <List<Object?>>[];
   for (final r in rows.where((r) => !r.isBlank)) {
     final i = out.length;
-    for (final (field, col) in const [('jan', 1), ('maker', 2), ('name', 4)]) {
+    for (final (field, col) in const [('maker', 1), ('jan', 3)]) {
       if (r.filled.containsKey(field)) flagged.add((i, col));
     }
     out.add([
-      i + 1,
-      r.jan.text.trim(),
+      r.cls.text.trim().isEmpty ? (classCode ?? '') : r.cls.text.trim().toUpperCase(),
       r.maker.text.trim(),
       r.code.text.trim(),
-      r.name.text.trim(),
-      r.cls.text.trim().isEmpty ? (classCode ?? '') : r.cls.text.trim().toUpperCase(),
+      r.jan.text.trim(),
       r.count,
-      r.found?.weightG,
-      r.found?.size ?? '',
-      {for (final e in r.filled.entries) e.value}.join(' / '),
     ]);
   }
   return buildXlsx(
     sheetName: l.pcStepInquiry,
-    headers: [
-      l.pcColNo, l.pcColJan, l.pcColMaker, l.pcColProductCode, l.pcColName, l.pcClassCode, l.pcColWished, l.knWeightG, l.knSizeMm,
-      l.filledFromHeading,
-    ],
+    headers: pcOrderSheetHeads(l),
     rows: out,
     flagged: flagged,
-    widths: const [6, 16, 16, 18, 40, 12, 10, 10, 16, 30],
-    landscape: true,
+    widths: const [8, 14, 20, 18, 10],
   );
 }
 
-String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+/// The columns of an order sheet, as the order files that come have them.
+List<String> pcOrderSheetHeads(AppLocalizations l) => [l.shColClass, l.shColMaker, l.shColCode, l.shColJan, l.shColOrderQty];
+

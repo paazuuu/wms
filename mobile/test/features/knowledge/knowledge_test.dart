@@ -69,7 +69,7 @@ void main() {
     expect(knowledgeUrlKind('nonsense'), 'bad');
   });
 
-  test('the weight and size the knowledge has go into the completed file', () {
+  test('the completed file gets only the JAN; the weight and size the knowledge has stay behind', () {
     final l = AppLocalizationsJa();
     final original = buildXlsxBook([
       const XlsxSheet(name: '発注', headers: ['品番', '数量'], rows: [
@@ -82,9 +82,8 @@ void main() {
           sources: {'jan': 'catalog', 'weight': 'web', 'size': 'catalog'});
     pcFillRow(r, jan: '4909999000014', from: 'メーカーカタログ');
     final out = readXlsx(pcCompleteWishXlsx(l, original, [r]));
-    expect(out[0], ['品番', '数量', 'JAN（補充）', '重量(g)（補充）', 'サイズ(mm)（補充）', '補充元']);
-    expect(out[1].sublist(2, 5), ['4909999000014', '12.5', '10×12×140mm']);
-    expect(out[1][5], contains('重量: AI検索（ネット）'));
+    expect(out[0], ['品番', '数量', 'ジャパンコード']);
+    expect(out[1], ['TN-100B', '2', '4909999000014']);
   });
 
   testWidgets('the knowledge lists what was learned, filters what is missing, and is set by hand', (tester) async {

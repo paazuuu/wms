@@ -2058,5 +2058,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "shColClass": "注番",
+  "shColMaker": "メーカー",
+  "shColCode": "品番",
+  "shColJan": "ジャパンコード",
+  "shColOrderQty": "発注数量",
+  "shColStock": "在庫",
+  "shColAvailableQty": "提供可能数",
+  "shColReplyQty": "返答数",
+  "shColConfirmedQty": "確定数",
+  "shColNote": "備考"
 }

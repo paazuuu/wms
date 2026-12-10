@@ -883,5 +883,15 @@
   "pcWorkSheetNew": "Make a new order sheet in ONLYOFFICE",
   "pcWorkDocUpload": "Put a file from the computer in 書類",
   "pcReload": "Reload",
-  "pcWorkDocKept": "\"{name}\" is now in 書類"
+  "pcWorkDocKept": "\"{name}\" is now in 書類",
+  "shColClass": "Order mark",
+  "shColMaker": "Maker",
+  "shColCode": "Item code",
+  "shColJan": "JAN",
+  "shColOrderQty": "Order qty",
+  "shColStock": "In stock",
+  "shColAvailableQty": "Can supply",
+  "shColReplyQty": "Reply qty",
+  "shColConfirmedQty": "Confirmed qty",
+  "shColNote": "Note"
 }

@@ -64,7 +64,7 @@ void main() {
     expect((n.jan, n.maker, n.name, n.rows), (3, 1, 3, 3));
   });
 
-  test('the wish list completed: the empty JAN column filled, new columns for the rest, yellow and 補充元', () {
+  test('the wish list completed: the empty JAN column filled; nothing else added (the name is kept behind)', () {
     final original = buildXlsxBook([
       const XlsxSheet(name: '発注', headers: ['品番', 'JAN', '数量'], rows: [
         ['TN-100B', '', 2],
@@ -75,8 +75,8 @@ void main() {
     pcFillRow(a, jan: '4909999000014', name: 'テストペン 黒', from: 'カタログ');
     final b = _row('TN-200', jan: '4909999000021');
     final out = readXlsx(pcCompleteWishXlsx(l, original, [a, b]));
-    expect(out[0], ['品番', 'JAN', '数量', '商品名（補充）', '補充元']);
-    expect(out[1], ['TN-100B', '4909999000014', '2', 'テストペン 黒', 'JAN: カタログ / 商品名: カタログ']);
+    expect(out[0], ['品番', 'JAN', '数量']);
+    expect(out[1], ['TN-100B', '4909999000014', '2']);
     expect(out[2].take(3).toList(), ['TN-200', '4909999000021', '5']);
     expect(out[2].length, 3); // nothing filled there
   });
@@ -85,8 +85,8 @@ void main() {
     final a = _row('TN-100B');
     pcFillRow(a, jan: '4909999000014', maker: 'テスト文具', from: 'カタログ');
     final out = readXlsx(pcWishListXlsx(l, [a], classCode: 'AB12'));
-    expect(out[0].first, 'No');
-    expect(out[1], ['1', '4909999000014', 'テスト文具', 'TN-100B', '', 'AB12', '2', '', '', 'カタログ']);
+    expect(out[0], ['注番', 'メーカー', '品番', 'ジャパンコード', '発注数量']);
+    expect(out[1], ['AB12', 'テスト文具', 'TN-100B', '4909999000014', '2']);
   });
 
   testWidgets('a 品番 typed in part shows candidates; the one picked becomes a line, filled', (tester) async {
@@ -111,7 +111,7 @@ void main() {
     await tester.pumpAndSettle();
     final saved = picker.saved.entries.last;
     expect(saved.key, endsWith('_補充済み.xlsx'));
-    expect(readXlsx(saved.value)[1].sublist(1, 5), ['4909999000014', 'テスト文具', 'TN-100B', 'テストペン 黒']);
+    expect(readXlsx(saved.value)[1].sublist(1, 4), ['テスト文具', 'TN-100B', '4909999000014']);
   });
 
   testWidgets('足りない項目を補充 looks typed rows up and fills them', (tester) async {

@@ -883,5 +883,15 @@
   "pcWorkSheetNew": "在ONLYOFFICE中新建订货表",
   "pcWorkDocUpload": "将电脑中的文件放入文档",
   "pcReload": "重新载入",
-  "pcWorkDocKept": "已将「{name}」放入文档"
+  "pcWorkDocKept": "已将「{name}」放入文档",
+  "shColClass": "注番",
+  "shColMaker": "厂商",
+  "shColCode": "品号",
+  "shColJan": "JAN码",
+  "shColOrderQty": "订货数量",
+  "shColStock": "有无库存",
+  "shColAvailableQty": "可供数量",
+  "shColReplyQty": "回复数量",
+  "shColConfirmedQty": "确定数量",
+  "shColNote": "备注"
 }
