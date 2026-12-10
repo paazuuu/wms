@@ -5446,6 +5446,150 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'備考'**
   String get shColNote;
+
+  /// No description provided for @ivInternalSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'明細（社内用）'**
+  String get ivInternalSheet;
+
+  /// No description provided for @ivColExtra.
+  ///
+  /// In ja, this message translates to:
+  /// **'その他の項目（裏に保存）'**
+  String get ivColExtra;
+
+  /// No description provided for @ivTermsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスの項目'**
+  String get ivTermsTitle;
+
+  /// No description provided for @ivInvoiceNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス番号（空欄は出庫番号）'**
+  String get ivInvoiceNo;
+
+  /// No description provided for @ivInvoiceDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'日付 YYYY-MM-DD（空欄は出庫日）'**
+  String get ivInvoiceDate;
+
+  /// No description provided for @ivShipper.
+  ///
+  /// In ja, this message translates to:
+  /// **'荷送人（Shipper）'**
+  String get ivShipper;
+
+  /// No description provided for @ivConsignee.
+  ///
+  /// In ja, this message translates to:
+  /// **'荷受人（Consignee）'**
+  String get ivConsignee;
+
+  /// No description provided for @ivName.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前'**
+  String get ivName;
+
+  /// No description provided for @ivAddress.
+  ///
+  /// In ja, this message translates to:
+  /// **'住所'**
+  String get ivAddress;
+
+  /// No description provided for @ivTel.
+  ///
+  /// In ja, this message translates to:
+  /// **'電話'**
+  String get ivTel;
+
+  /// No description provided for @ivTransport.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸送と条件'**
+  String get ivTransport;
+
+  /// No description provided for @ivPortLoading.
+  ///
+  /// In ja, this message translates to:
+  /// **'積出港'**
+  String get ivPortLoading;
+
+  /// No description provided for @ivPortDischarge.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕向港'**
+  String get ivPortDischarge;
+
+  /// No description provided for @ivVessel.
+  ///
+  /// In ja, this message translates to:
+  /// **'便名・船名'**
+  String get ivVessel;
+
+  /// No description provided for @ivMode.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸送手段（BY AIR / BY SEA / COURIER）'**
+  String get ivMode;
+
+  /// No description provided for @ivTerms.
+  ///
+  /// In ja, this message translates to:
+  /// **'貿易条件（FOB・CIF・EXW など）'**
+  String get ivTerms;
+
+  /// No description provided for @ivPayment.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払条件（T/T など）'**
+  String get ivPayment;
+
+  /// No description provided for @ivCurrency.
+  ///
+  /// In ja, this message translates to:
+  /// **'通貨（JPY など）'**
+  String get ivCurrency;
+
+  /// No description provided for @ivOrigin.
+  ///
+  /// In ja, this message translates to:
+  /// **'原産国（行に無いとき）'**
+  String get ivOrigin;
+
+  /// No description provided for @ivUnit.
+  ///
+  /// In ja, this message translates to:
+  /// **'単位（行に無いとき）'**
+  String get ivUnit;
+
+  /// No description provided for @ivRemarks.
+  ///
+  /// In ja, this message translates to:
+  /// **'備考'**
+  String get ivRemarks;
+
+  /// No description provided for @ivSaveDefaults.
+  ///
+  /// In ja, this message translates to:
+  /// **'次回からの既定にする（番号・日付以外）'**
+  String get ivSaveDefaults;
+
+  /// No description provided for @ivMake.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成'**
+  String get ivMake;
+
+  /// No description provided for @ivEditTerms.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスの項目'**
+  String get ivEditTerms;
 }
 
 class _AppLocalizationsDelegate

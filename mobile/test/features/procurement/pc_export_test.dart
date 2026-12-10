@@ -40,97 +40,106 @@ void main() {
     expect(a, containsAllInOrder(['100', '一部', '80', '-20', '', '80', '75', '-5', '20', '55']));
   });
 
-  test('the packing list: per pallet, with a subtotal, and the whole', () {
-    const s = PcShipment(
-      id: 1,
-      shipNo: 'SH-000001',
-      status: 'planned',
-      destination: '大阪センター',
-      classCode: 'AB12',
-      pallets: [PcPallet(no: 1, size: '1100x1100', weightKg: 320), PcPallet(no: 2)],
-      lines: [
-        PcPackLine(lineId: 1, pallet: 1, qty: 30, caseNo: 'PC-000001', label: '商品A', janCode: '4909999000014'),
-        PcPackLine(lineId: 2, pallet: 1, qty: 10, caseNo: 'PC-000001', label: '商品B'),
-        PcPackLine(lineId: 1, pallet: 2, qty: 25, caseNo: 'PC-000001', label: '商品A'),
-      ],
-    );
-    final rows = readXlsx(buildPackingListXlsx(l, s));
-    final flat = rows.map((r) => r.join('|')).join('\n');
-    expect(flat, contains('SH-000001'));
-    expect(flat, contains('大阪センター'));
-    expect(rows.any((r) => r.contains('パレット 1 小計') && r.contains('40')), isTrue);
-    expect(rows.any((r) => r.contains('パレット 2 小計') && r.contains('25')), isTrue);
-    expect(rows.any((r) => r.contains('合計') && r.contains('65')), isTrue);
-    expect(rows.any((r) => r.contains('1100x1100')), isTrue);
-  });
+  const terms = PcInvoiceTerms(
+    shipperName: 'Test Trading Co., Ltd.',
+    shipperAddress: '1-2-3 Test-cho\nTokyo, Japan',
+    shipperTel: '03-0000-0000',
+    consigneeName: 'Test Consignee Ltd.',
+    consigneeAddress: 'Test Road 1, Tianjin',
+    portLoading: 'TOKYO',
+    portDischarge: 'TIANJIN',
+    mode: 'BY AIR',
+    terms: 'FOB',
+    invoiceNo: 'INV-001',
+  );
 
-  test('the packing list weighs each line, each pallet and the whole; a line not known is marked', () {
+  test('the packing list: per carton, its weights, size, CBM, volume and chargeable weight, and the totals', () {
     const s = PcShipment(
       id: 1,
       shipNo: 'SH-000003',
       status: 'planned',
-      pallets: [PcPallet(no: 1, weightKg: 20), PcPallet(no: 2)],
+      pallets: [PcPallet(no: 1, size: '56*38*33.5', weightKg: 12), PcPallet(no: 2, size: '600x400x300')],
       lines: [
-        PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', unitWeightG: 250),
+        PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', nameEn: 'Ballpoint Pen', productCode: 'BP-1', unitWeightG: 250),
         PcPackLine(lineId: 2, pallet: 1, qty: 10, label: '商品B'),
-        PcPackLine(lineId: 1, pallet: 2, qty: 40, label: '商品A', unitWeightG: 250),
+        PcPackLine(lineId: 1, pallet: 2, qty: 40, label: '商品A', nameEn: 'Ballpoint Pen', productCode: 'BP-1', unitWeightG: 250),
       ],
     );
-    expect((s.palletGoodsKg(1), s.palletGoodsKg(2), s.goodsKg, s.unweighed), (7.5, 10.0, 17.5, 1));
-    expect(s.palletsKg, 30.0); // 20 as entered + 10 worked out
-    final rows = readXlsx(buildPackingListXlsx(l, s));
-    expect(rows.firstWhere((r) => r.isNotEmpty && r.first == '商品重量 合計'), ['商品重量 合計', '17.5']);
-    expect(rows.firstWhere((r) => r.isNotEmpty && r.first == 'パレット重量 合計'), ['パレット重量 合計', '30']);
-    expect(rows.firstWhere((r) => r.isNotEmpty && r.first == '重量不明の行'), ['重量不明の行', '1']);
-    final head = rows.firstWhere((r) => r.contains('単位重量(g)'));
-    final unit = head.indexOf('単位重量(g)'), kg = unit + 1;
-    final a = rows.firstWhere((r) => r.length > kg && r[1] == '商品A' && r[6] == '30');
-    expect([a[unit], a[kg]], ['250', '7.5']);
-    expect(rows.firstWhere((r) => r.contains('パレット 1 小計'))[kg], '7.5');
-    expect(rows.firstWhere((r) => r.contains('パレット 2 小計'))[kg], '10');
-    expect(rows.last[kg], '17.5');
+    final bytes = buildPackingListXlsx(l, s, terms: terms);
+    final rows = readXlsx(bytes);
+    final flat = rows.map((r) => r.join('|')).join('\n');
+    expect(rows.first.first, 'PACKING LIST');
+    for (final v in ['Test Trading Co., Ltd.', 'Test Consignee Ltd.', 'INV-001', 'SH-000003', 'TOKYO', 'TIANJIN', '2 PKGS']) {
+      expect(flat, contains(v));
+    }
+    final head = rows.indexWhere((r) => r.isNotEmpty && r.first == 'C/No.');
+    // Carton 1: 56 × 38 × 33.5 cm, 12 kg as weighed; the line not weighed has no N.W.
+    expect(rows[head + 1], ['1', 'Ballpoint Pen', 'BP-1', '30', '7.5', '12', '56', '38', '33.5', '0.071', '14.26', '14.26']);
+    expect(rows[head + 2].sublist(0, 5), ['', '商品B', '', '10', '']); // no English name: the Japanese, yellow
+    // Carton 2: 600 × 400 × 300 mm → 60 × 40 × 30 cm; not weighed → the goods' 10 kg.
+    expect(rows[head + 3], ['2', 'Ballpoint Pen', 'BP-1', '40', '10', '10', '60', '40', '30', '0.072', '14.4', '14.4']);
+    expect(rows[head + 4], ['TOTAL', '', '', '80', '17.5', '22', '2 PKGS', '', '', '0.143', '28.66', '28.66']);
+    final pen = rows.firstWhere((r) => r.length > 4 && r[1] == 'Ballpoint Pen' && r[0] == '');
+    expect(pen.sublist(1, 5), ['Ballpoint Pen', '', '70', '17.5']); // summed by description
+    expect(rows.firstWhere((r) => r.length > 2 && r[1] == 'Chargeable Weight').sublist(1, 4), ['Chargeable Weight', '28.66', 'KG']);
+    // Ours: every line with its Japanese name.
+    final detail = readXlsxSheets(bytes, keepRowNumbers: false)[1];
+    expect(detail.name, '明細（社内用）');
+    expect(detail.rows.where((r) => r.contains('商品A')).length, 2);
   });
 
-  test('the invoice for delivery: one row a product, English name first, amounts, gaps yellow', () {
+  test('a size is read in cm, or in mm when it is marked or large', () {
+    expect(cartonCm('56*38*33.5'), (56.0, 38.0, 33.5));
+    expect(cartonCm('1100x1100x1500'), (110.0, 110.0, 150.0));
+    expect(cartonCm('60×40×30cm'), (60.0, 40.0, 30.0));
+    expect(cartonCm('200x100x50mm'), (20.0, 10.0, 5.0));
+    expect(cartonCm('1100x1100'), (110.0, 110.0, null));
+    expect(cartonCm(null), (null, null, null));
+  });
+
+  test('the invoice: parties, terms, the goods by English description, the total in figures and words', () {
     const s = PcShipment(
       id: 1,
       shipNo: 'SH-000002',
       status: 'planned',
-      lines: [
-        PcPackLine(lineId: 1, pallet: 1, qty: 30, caseNo: 'PC-000001', label: '商品A', nameEn: 'Hair dryer', unitPrice: 1200),
-        PcPackLine(lineId: 1, pallet: 2, qty: 25, caseNo: 'PC-000001', label: '商品A', nameEn: 'Hair dryer', unitPrice: 1200),
-        PcPackLine(lineId: 2, pallet: 2, qty: 10, caseNo: 'PC-000001', label: '商品B'),
-      ],
-    );
-    final rows = readXlsx(buildShipmentInvoiceXlsx(l, s));
-    final a = rows.firstWhere((r) => r.contains('Hair dryer'));
-    expect(a, containsAllInOrder(['Hair dryer', '商品A', '55', '1200', '66000', '1, 2']));
-    expect(rows.any((r) => r.contains('商品B')), isTrue);
-    expect(rows.any((r) => r.contains('合計') && r.contains('65') && r.contains('66000')), isTrue);
-  });
-
-  test("the invoice gives each product's weight and the net and gross weight of the whole", () {
-    const s = PcShipment(
-      id: 1,
-      shipNo: 'SH-000004',
-      status: 'planned',
       pallets: [PcPallet(no: 1, weightKg: 30), PcPallet(no: 2)],
       lines: [
-        PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', nameEn: 'Pen', unitPrice: 100, unitWeightG: 250),
-        PcPackLine(lineId: 1, pallet: 2, qty: 10, label: '商品A', nameEn: 'Pen', unitPrice: 100, unitWeightG: 250),
-        PcPackLine(lineId: 2, pallet: 2, qty: 4, label: '商品B', nameEn: 'Notebook', unitPrice: 50),
+        PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', nameEn: 'Ballpoint Pen', unitPrice: 50, unitWeightG: 250),
+        PcPackLine(lineId: 2, pallet: 2, qty: 10, label: '商品B', nameEn: 'ballpoint pen', unitPrice: 45, unitWeightG: 250),
+        PcPackLine(lineId: 3, pallet: 2, qty: 4, label: '商品C', nameEn: 'File Folder', unitPrice: 69, extra: {'原産国': 'CHINA', '単位': 'PCS'}),
+        PcPackLine(lineId: 4, pallet: 2, qty: 2, label: '商品D'),
       ],
     );
-    final rows = readXlsx(buildShipmentInvoiceXlsx(l, s));
-    String top(String k) => rows.firstWhere((r) => r.isNotEmpty && r.first == k)[1];
-    expect(top('正味重量(kg)'), '10');
-    expect(top('総重量(kg)'), '32.5'); // pallet 1 as entered (30) + pallet 2's goods (2.5)
-    expect(top('重量不明の行'), '1');
-    final head = rows.firstWhere((r) => r.contains('単位重量(g)'));
-    final unit = head.indexOf('単位重量(g)'), net = head.indexOf('正味重量(kg)');
-    final pen = rows.firstWhere((r) => r.contains('Pen'));
-    expect([pen[5], pen[unit], pen[net]], ['40', '250', '10']);
-    expect(rows.firstWhere((r) => r.contains('Notebook'))[unit], '');
-    expect(rows.last[net], '10');
+    final bytes = buildShipmentInvoiceXlsx(l, s, terms: terms);
+    final rows = readXlsx(bytes);
+    final flat = rows.map((r) => r.join('|')).join('\n');
+    expect(rows.first.first, 'INVOICE');
+    for (final v in ['SHIPPER / EXPORTER', 'Test Trading Co., Ltd.', 'CONSIGNEE', 'Test Consignee Ltd.', 'INV-001', 'FOB', 'BY AIR', 'TOKYO', 'TIANJIN']) {
+      expect(flat, contains(v));
+    }
+    final head = rows.indexWhere((r) => r.isNotEmpty && r.first == 'No.');
+    expect(rows[head][5], 'Unit Price (JPY)\n単価');
+    // The two pens are one line: 40 at (1500 + 450) / 40 = 48.75.
+    expect(rows[head + 1], ['1', 'Ballpoint Pen', 'JAPAN', '40', 'PCS', '48.75', '1950']);
+    expect(rows[head + 2], ['2', 'File Folder', 'CHINA', '4', 'PCS', '69', '276']);
+    expect(rows[head + 3], ['3', '商品D', 'JAPAN', '2', 'PCS', '', '']); // no English name, no price: yellow
+    expect(rows[head + 4], ['TOTAL', '', '', '46', 'PCS', '', '2226']);
+    expect(rows[head + 5].first, 'SAY TOTAL JAPANESE YEN TWO THOUSAND TWO HUNDRED TWENTY-SIX ONLY');
+    String box(String k) => rows.firstWhere((r) => r.length > 2 && r[1] == k)[2];
+    expect(box('Total Packages'), '2 PKGS');
+    expect(box('Net Weight (N.W.)'), '10.00 KG');
+    expect(box('Gross Weight (G.W.)'), '32.50 KG'); // pallet 1 as weighed (30) + pallet 2's goods (2.5)
+    expect(flat, contains('Authorized Signature'));
+    // Ours: per product, the Japanese name and what was kept behind.
+    final detail = readXlsxSheets(bytes, keepRowNumbers: false)[1];
+    expect(detail.rows.firstWhere((r) => r.contains('商品C')).last, '原産国: CHINA / 単位: PCS');
+  });
+
+  test('amounts in English words', () {
+    expect(numberWords(0), 'ZERO');
+    expect(numberWords(21), 'TWENTY-ONE');
+    expect(numberWords(100), 'ONE HUNDRED');
+    expect(numberWords(1234567), 'ONE MILLION TWO HUNDRED THIRTY-FOUR THOUSAND FIVE HUNDRED SIXTY-SEVEN');
+    expect(sayTotal(1950.5, 'usd'), 'SAY TOTAL US DOLLARS ONE THOUSAND NINE HUNDRED FIFTY AND CENTS FIFTY ONLY');
   });
 }

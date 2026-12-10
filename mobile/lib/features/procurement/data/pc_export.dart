@@ -7,6 +7,8 @@ import '../domain/procurement.dart';
 import '../presentation/order_fill.dart';
 import '../presentation/pc_ui.dart';
 
+export 'shipment_docs.dart' show buildPackingListXlsx, buildShipmentInvoiceXlsx, cartonCm, numberWords, sayTotal;
+
 String _d(DateTime? d) => d == null ? '' : fmtDay(d);
 
 /// The inquiry to send to the supplier: the order sheet's own columns (注番,
@@ -107,119 +109,6 @@ Uint8List buildComparisonXlsx(AppLocalizations l, PcCase c) {
         sum((x) => x.confirmed), sum((x) => x.delivered), '', sum((x) => x.shipped), sum((x) => x.stock)],
     ],
     widths: const [6, 16, 16, 12, 14, 32, 10, 8, 8, 10, 8, 8, 8, 8, 8, 8, 8],
-    landscape: true,
-  );
-}
-
-/// The packing list: per pallet, what is on it (品名, 品番, JAN, 数量,
-/// 識別コード, 案件), each pallet closed with its total, and the whole.
-Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s) {
-  final rows = <List<Object?>>[];
-  final flagged = <(int, int)>{};
-  final pallets = {for (final p in s.pallets) p.no: p};
-  final nos = {...pallets.keys, ...s.lines.map((e) => e.pallet)}.toList()..sort();
-  double kg(double v) => (v * 100).roundToDouble() / 100;
-  for (final no in nos) {
-    final on = s.lines.where((e) => e.pallet == no).toList();
-    final p = pallets[no];
-    for (final (i, x) in on.indexed) {
-      // A line whose weight is not known: yellow, to be seen to.
-      if (x.unitWeightG == null) flagged.add((rows.length, 11));
-      rows.add([
-        i == 0 ? no : '', x.label, x.nameEn ?? '', x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.qty, x.classCode ?? '',
-        x.caseNo, i == 0 ? (p?.size ?? '') : '', i == 0 ? (p?.weightKg ?? '') : '',
-        x.unitWeightG ?? '', x.weightKg == null ? '' : kg(x.weightKg!),
-      ]);
-    }
-    rows.add([
-      '', l.pcPalletTotal(no), '', '', '', '', on.fold<int>(0, (a, x) => a + x.qty), '', '', '', '', '', kg(s.palletGoodsKg(no)),
-    ]);
-  }
-  return buildXlsx(
-    sheetName: l.pcPackingList,
-    top: [
-      [l.pcPackingList],
-      [l.pcShipNo, s.shipNo],
-      [l.pcShipDate, _d(s.shippedOn)],
-      [l.pcDestination, s.destination ?? ''],
-      [l.pcWarehouse, s.warehouseName ?? ''],
-      [l.pcClassCode, s.classCode ?? ''],
-      [l.pcPalletCount, nos.length],
-      [l.pkGoodsKg, kg(s.goodsKg)],
-      [l.pkPalletsKg, kg(s.palletsKg)],
-      if (s.unweighed > 0) [l.pkUnweighed, s.unweighed],
-      [],
-    ],
-    headers: [
-      l.pcColPallet, l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode,
-      l.pcCaseNo, l.pcColPalletSize, l.pcColWeight, l.pkUnitG, l.pkLineKg,
-    ],
-    rows: rows,
-    flagged: flagged,
-    bottom: [
-      ['', l.pcTotal, '', '', '', '', s.lines.fold<int>(0, (a, x) => a + x.qty), '', '', '', kg(s.palletsKg), '', kg(s.goodsKg)],
-    ],
-    widths: const [8, 34, 24, 14, 16, 16, 10, 12, 12, 12, 12, 12, 12],
-    landscape: true,
-  );
-}
-
-/// The invoice that goes with a shipment (国内配送): per product the English
-/// general name (the description), 品名, 品番, JAN, quantity, unit price and
-/// amount, its weight (one, and all of it: 正味), and on which pallets it is
-/// — with the net and gross weight of the whole; a missing English name,
-/// price or weight filled yellow, to be seen to before it goes.
-Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s) {
-  final byLine = <int, List<PcPackLine>>{};
-  for (final x in s.lines) {
-    byLine.putIfAbsent(x.lineId, () => []).add(x);
-  }
-  final rows = <List<Object?>>[];
-  final flagged = <(int, int)>{};
-  var total = 0.0;
-  var count = 0;
-  double kg(double v) => (v * 100).roundToDouble() / 100;
-  for (final (i, e) in byLine.entries.indexed) {
-    final x = e.value.first;
-    final qty = e.value.fold<int>(0, (a, p) => a + p.qty);
-    final amount = x.unitPrice == null ? null : x.unitPrice! * qty;
-    if ((x.nameEn ?? '').isEmpty) flagged.add((i, 1));
-    if (x.unitPrice == null) flagged.add((i, 6));
-    // The weight of one and of all (0247); not known: yellow, to be seen to.
-    final net = x.unitWeightG == null ? null : kg(x.unitWeightG! * qty / 1000);
-    if (x.unitWeightG == null) flagged.add((i, 8));
-    total += amount ?? 0;
-    count += qty;
-    rows.add([
-      i + 1, x.nameEn ?? '', x.label, x.productCode ?? '', x.janCode ?? '', qty, x.unitPrice, amount, x.unitWeightG, net,
-      ({for (final p in e.value) p.pallet}.toList()..sort()).join(', '), x.classCode ?? '', x.caseNo,
-    ]);
-  }
-  return buildXlsx(
-    sheetName: 'Invoice',
-    top: [
-      ['INVOICE'],
-      [l.pcShipNo, s.shipNo],
-      [l.pcShipDate, _d(s.shippedOn)],
-      [l.pcDestination, s.destination ?? ''],
-      [l.pcWarehouse, s.warehouseName ?? ''],
-      [l.pcClassCode, s.classCode ?? ''],
-      [l.pcPalletCount, {...s.pallets.map((p) => p.no), ...s.lines.map((e) => e.pallet)}.length],
-      [l.pkNetKg, kg(s.goodsKg)],
-      [l.pkGrossKg, kg(s.palletsKg)],
-      if (s.unweighed > 0) [l.pkUnweighed, s.unweighed],
-      [],
-    ],
-    headers: [
-      l.pcColNo, l.pcColDescriptionEn, l.pcColName, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcColUnitPrice,
-      l.pcColAmount, l.pkUnitG, l.pkNetKg, l.pcColPallet, l.pcClassCode, l.pcCaseNo,
-    ],
-    rows: rows,
-    flagged: flagged,
-    bottom: [
-      ['', l.pcTotal, '', '', '', count, '', total, '', kg(s.goodsKg), '', '', ''],
-    ],
-    widths: const [6, 30, 34, 16, 16, 8, 12, 14, 12, 12, 10, 10, 12],
     landscape: true,
   );
 }

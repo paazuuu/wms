@@ -280,6 +280,17 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<bool>> cancelShipment(int id) async => const ApiSuccess(true);
 
+  PcInvoiceTerms invoiceDefaultsStored = const PcInvoiceTerms();
+
+  @override
+  Future<ApiResult<PcInvoiceTerms>> invoiceDefaults() async => ApiSuccess(invoiceDefaultsStored);
+
+  @override
+  Future<ApiResult<bool>> saveInvoiceDefaults(PcInvoiceTerms terms) async {
+    invoiceDefaultsStored = terms;
+    return const ApiSuccess(true);
+  }
+
   @override
   Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter) async {
     listed.add(filter);

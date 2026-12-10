@@ -3088,4 +3088,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shColNote => 'Note';
+
+  @override
+  String get ivInternalSheet => 'Details (internal)';
+
+  @override
+  String get ivColExtra => 'Other columns (kept behind)';
+
+  @override
+  String get ivTermsTitle => 'Invoice details';
+
+  @override
+  String get ivInvoiceNo => 'Invoice No. (empty: the shipment No.)';
+
+  @override
+  String get ivInvoiceDate => 'Date YYYY-MM-DD (empty: the ship date)';
+
+  @override
+  String get ivShipper => 'Shipper';
+
+  @override
+  String get ivConsignee => 'Consignee';
+
+  @override
+  String get ivName => 'Name';
+
+  @override
+  String get ivAddress => 'Address';
+
+  @override
+  String get ivTel => 'Tel';
+
+  @override
+  String get ivTransport => 'Transport and terms';
+
+  @override
+  String get ivPortLoading => 'Port of loading';
+
+  @override
+  String get ivPortDischarge => 'Port of discharge';
+
+  @override
+  String get ivVessel => 'Flight / vessel';
+
+  @override
+  String get ivMode => 'Mode of transport (BY AIR / BY SEA / COURIER)';
+
+  @override
+  String get ivTerms => 'Terms of delivery (FOB, CIF, EXW …)';
+
+  @override
+  String get ivPayment => 'Payment (T/T …)';
+
+  @override
+  String get ivCurrency => 'Currency (JPY …)';
+
+  @override
+  String get ivOrigin => 'Country of origin (when a line has none)';
+
+  @override
+  String get ivUnit => 'Unit (when a line has none)';
+
+  @override
+  String get ivRemarks => 'Remarks';
+
+  @override
+  String get ivSaveDefaults =>
+      'Use as the defaults from now on (not the number or date)';
+
+  @override
+  String get ivMake => 'Make';
+
+  @override
+  String get ivEditTerms => 'Invoice details';
 }

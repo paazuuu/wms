@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
@@ -6,7 +9,28 @@ import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
 
+class _Picker extends FilePicker {
+  final saved = <String>[];
+
+  @override
+  Future<String?> saveFile({
+    String? dialogTitle,
+    String? fileName,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Uint8List? bytes,
+    bool lockParentWindow = false,
+  }) async {
+    saved.add(fileName ?? '');
+    return fileName;
+  }
+}
+
 void main() {
+  final picker = _Picker();
+  setUpAll(() => FilePicker.platform = picker);
+
   testWidgets('stock put on two pallets, saved and shipped', (tester) async {
     final repo = FakeProcurementRepository(stockLines: const [
       PcStockLine(
@@ -109,5 +133,36 @@ void main() {
     expect(find.descendant(of: w, matching: find.text('商品重量 合計: 4.50 kg')), findsOneWidget);
     expect(find.byKey(const ValueKey('ship-find-weights')), findsNothing);
     expect(find.text('重量が分かりました: 1 / 1行'), findsOneWidget);
+  });
+
+  testWidgets("the invoice asks its details (the shipment's own over the defaults), keeps them, and can make them the defaults",
+      (tester) async {
+    final repo = FakeProcurementRepository(shipmentList: const [
+      PcShipment(
+        id: 5,
+        shipNo: 'SH-000005',
+        status: 'planned',
+        warehouseId: 1,
+        lines: [PcPackLine(lineId: 11, pallet: 1, qty: 3, label: '商品A', nameEn: 'Pen', unitPrice: 50)],
+        invoice: PcInvoiceTerms(consigneeName: 'Buyer Ltd.'),
+      ),
+    ])
+      ..invoiceDefaultsStored = const PcInvoiceTerms(shipperName: 'Our Co.', currency: 'JPY');
+    await pumpPc(tester, const ShipmentScreen(id: 5), repo, size: const Size(1400, 1600));
+    await tester.tap(find.byKey(const ValueKey('shipment-invoice')));
+    await tester.pumpAndSettle();
+    String text(String k) => tester.widget<TextField>(find.byKey(ValueKey('invoice-$k'))).controller!.text;
+    expect(text('shipper_name'), 'Our Co.');
+    expect(text('consignee_name'), 'Buyer Ltd.');
+    await tester.enterText(find.byKey(const ValueKey('invoice-port_loading')), 'NARITA');
+    await tester.enterText(find.byKey(const ValueKey('invoice-invoice_no')), 'INV-9');
+    await tester.tap(find.byKey(const ValueKey('invoice-as-defaults')));
+    await tester.tap(find.byKey(const ValueKey('invoice-make')));
+    await tester.pumpAndSettle();
+    expect(repo.invoiceDefaultsStored.portLoading, 'NARITA');
+    expect(repo.savedShipments.last['invoice'], containsPair('port_loading', 'NARITA'));
+    expect(repo.savedShipments.last['invoice'], containsPair('invoice_no', 'INV-9'));
+    expect(repo.docs.last.$2, 'invoice');
+    expect(picker.saved.last, 'SH-000005_invoice.xlsx');
   });
 }

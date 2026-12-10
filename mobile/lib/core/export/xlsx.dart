@@ -158,16 +158,6 @@ String _sheetXml(XlsxSheet x) {
 
 /// A workbook of [sheets], in order (sheet names made valid and unique).
 Uint8List buildXlsxBook(List<XlsxSheet> sheets) {
-  final names = <String>[];
-  for (final x in sheets) {
-    var n = (x.name.isEmpty ? 'Sheet${names.length + 1}' : x.name).replaceAll(RegExp(r'[\\/?*\[\]:]'), ' ');
-    if (n.length > 31) n = n.substring(0, 31);
-    var unique = n;
-    for (var i = 2; names.contains(unique); i++) {
-      unique = '${n.length > 28 ? n.substring(0, 28) : n}($i)';
-    }
-    names.add(unique);
-  }
   const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
       '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
@@ -181,10 +171,33 @@ Uint8List buildXlsxBook(List<XlsxSheet> sheets) {
       '<xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/>'
       '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
       '</styleSheet>';
+  return xlsxPackage([for (final x in sheets) x.name], [for (final x in sheets) _sheetXml(x)], styles);
+}
+
+/// Sheet names made valid for Excel (none of \\ / ? * [ ] :, at most 31
+/// characters) and unique.
+List<String> xlsxSheetNames(List<String> wanted) {
+  final names = <String>[];
+  for (final w in wanted) {
+    var n = (w.isEmpty ? 'Sheet${names.length + 1}' : w).replaceAll(RegExp(r'[\\/?*\[\]:]'), ' ');
+    if (n.length > 31) n = n.substring(0, 31);
+    var unique = n;
+    for (var i = 2; names.contains(unique); i++) {
+      unique = '${n.length > 28 ? n.substring(0, 28) : n}($i)';
+    }
+    names.add(unique);
+  }
+  return names;
+}
+
+/// The .xlsx file around [sheetXmls] (one worksheet each, in order) and
+/// [styles] (xl/styles.xml).
+Uint8List xlsxPackage(List<String> wantedNames, List<String> sheetXmls, String styles) {
+  final names = xlsxSheetNames(wantedNames);
   final overrides = StringBuffer();
   final rels = StringBuffer();
   final entries = StringBuffer();
-  for (var i = 0; i < sheets.length; i++) {
+  for (var i = 0; i < names.length; i++) {
     overrides.write('<Override PartName="/xl/worksheets/sheet${i + 1}.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
     rels.write('<Relationship Id="rId${i + 1}" '
@@ -219,11 +232,11 @@ Uint8List buildXlsxBook(List<XlsxSheet> sheets) {
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             '$rels'
-            '<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            '<Relationship Id="rId${names.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
             '</Relationships>'))
     ..add(ArchiveFile.string('xl/styles.xml', styles));
-  for (var i = 0; i < sheets.length; i++) {
-    archive.add(ArchiveFile.string('xl/worksheets/sheet${i + 1}.xml', _sheetXml(sheets[i])));
+  for (var i = 0; i < names.length; i++) {
+    archive.add(ArchiveFile.string('xl/worksheets/sheet${i + 1}.xml', sheetXmls[i]));
   }
   return ZipEncoder().encodeBytes(archive);
 }

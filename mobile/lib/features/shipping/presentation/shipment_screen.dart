@@ -50,6 +50,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   bool _busy = false;
   final _stockQ = TextEditingController();
 
+  /// This shipment's invoice details (0263) and what a new one starts from.
+  PcInvoiceTerms _terms = const PcInvoiceTerms();
+  PcInvoiceTerms _defaults = const PcInvoiceTerms();
+
   bool get _editable => _loaded == null || _loaded!.planned;
 
   @override
@@ -87,10 +91,13 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _pallets = s.pallets.isEmpty ? [const PcPallet(no: 1)] : [...s.pallets];
           _lines = [...s.lines];
           _pallet = _pallets.first.no;
+          _terms = s.invoice;
         },
         failure: (f) => _error = f.message,
       );
     }
+    final d = await repo.invoiceDefaults();
+    if (d is ApiSuccess<PcInvoiceTerms>) _defaults = d.data;
     await _loadStock();
     if (mounted) setState(() => _loading = false);
   }
@@ -165,6 +172,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             if (_lines.any((e) => e.pallet == p.no) || p.size != null || p.weightKg != null) p.toJson(),
         ],
         'lines': [for (final e in _lines) e.toJson()],
+        if (!_terms.isEmpty) 'invoice': _terms.toJson(),
       };
 
   void _refreshLists() {
@@ -310,7 +318,35 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         pallets: _pallets,
         lines: [..._lines]..sort((a, b) => a.pallet.compareTo(b.pallet)),
         totalQty: _lines.fold(0, (a, e) => a + e.qty),
+        invoice: _terms,
       );
+
+  /// The invoice's details asked for (filled from this shipment's own, then
+  /// the defaults); kept with the shipment, and as the defaults when asked.
+  /// Null when cancelled.
+  Future<PcInvoiceTerms?> _editTerms() async {
+    final got = await showDialog<(PcInvoiceTerms, bool)>(
+      context: context,
+      builder: (_) => _InvoiceTermsDialog(initial: _terms.over(_defaults)),
+    );
+    if (got == null || !mounted) return null;
+    final (t, asDefaults) = got;
+    setState(() => _terms = t);
+    final repo = ref.read(procurementRepositoryProvider);
+    if (asDefaults) {
+      final saved = await pcRun(context, repo.saveInvoiceDefaults(t));
+      if (saved == true) _defaults = t;
+    }
+    if (_editable && widget.id != null && _lines.isNotEmpty && mounted) await _save();
+    return t;
+  }
+
+  Future<void> _makeInvoice() async {
+    final l = AppLocalizations.of(context);
+    final t = await _editTerms();
+    if (t == null || !mounted) return;
+    await _keep('invoice', '${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current(), terms: t.over(_defaults)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -380,10 +416,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           canEdit: rights.edit,
           onEnglish: _fillEnglish,
           onPackingXlsx: () =>
-              _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current())),
+              _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults))),
           onPackingPdf: () async =>
               _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
-          onInvoice: () => _keep('invoice', '${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current())),
+          onInvoice: _makeInvoice,
         ),
         const SizedBox(height: 16),
         PcSection(
@@ -930,5 +966,116 @@ class _Weights extends StatelessWidget {
         ),
       ],
     ]);
+  }
+}
+
+/// The invoice's details: its number and date, the shipper, the consignee,
+/// the ports, how it goes and on what terms. Returns them and whether they
+/// are to be the defaults from now on.
+class _InvoiceTermsDialog extends StatefulWidget {
+  const _InvoiceTermsDialog({required this.initial});
+
+  final PcInvoiceTerms initial;
+
+  @override
+  State<_InvoiceTermsDialog> createState() => _InvoiceTermsDialogState();
+}
+
+class _InvoiceTermsDialogState extends State<_InvoiceTermsDialog> {
+  late final Map<String, TextEditingController> _c;
+  bool _asDefaults = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final j = widget.initial.toJson();
+    _c = {for (final k in PcInvoiceTerms.keys) k: TextEditingController(text: '${j[k] ?? ''}')};
+  }
+
+  @override
+  void dispose() {
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  PcInvoiceTerms _value() => PcInvoiceTerms.fromJson({
+        for (final e in _c.entries)
+          if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim(),
+      });
+
+  Widget _field(String key, String label, {double width = 260, int lines = 1}) => SizedBox(
+        width: width,
+        child: TextField(
+          key: ValueKey('invoice-$key'),
+          controller: _c[key],
+          minLines: lines,
+          maxLines: lines,
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true),
+        ),
+      );
+
+  Widget _section(String title, List<Widget> fields) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(spacing: 12, runSpacing: 12, children: fields),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.ivTermsTitle),
+      content: SizedBox(
+        width: 560,
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            _section('INVOICE', [_field('invoice_no', l.ivInvoiceNo), _field('invoice_date', l.ivInvoiceDate)]),
+            _section(l.ivShipper, [
+              _field('shipper_name', l.ivName, width: 532),
+              _field('shipper_address', l.ivAddress, width: 532, lines: 2),
+              _field('shipper_tel', l.ivTel),
+            ]),
+            _section(l.ivConsignee, [
+              _field('consignee_name', l.ivName, width: 532),
+              _field('consignee_address', l.ivAddress, width: 532, lines: 2),
+              _field('consignee_tel', l.ivTel),
+            ]),
+            _section(l.ivTransport, [
+              _field('port_loading', l.ivPortLoading),
+              _field('port_discharge', l.ivPortDischarge),
+              _field('mode', l.ivMode),
+              _field('vessel', l.ivVessel),
+              _field('terms', l.ivTerms),
+              _field('payment', l.ivPayment),
+              _field('currency', l.ivCurrency),
+              _field('origin', l.ivOrigin),
+              _field('unit', l.ivUnit),
+            ]),
+            _field('remarks', l.ivRemarks, width: 532, lines: 2),
+            CheckboxListTile(
+              key: const ValueKey('invoice-as-defaults'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _asDefaults,
+              onChanged: (v) => setState(() => _asDefaults = v ?? false),
+              title: Text(l.ivSaveDefaults),
+            ),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('invoice-make'),
+          onPressed: () => Navigator.of(context).pop((_value(), _asDefaults)),
+          child: Text(l.ivMake),
+        ),
+      ],
+    );
   }
 }

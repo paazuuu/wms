@@ -312,6 +312,11 @@ abstract class ProcurementRepository {
   Future<ApiResult<int>> saveShipment(Map<String, dynamic> shipment);
   Future<ApiResult<bool>> ship(int id, {DateTime? day});
   Future<ApiResult<bool>> cancelShipment(int id);
+
+  /// What a new shipment's invoice starts from: who we are, who we usually
+  /// send to, the ports, how and on what terms (0263).
+  Future<ApiResult<PcInvoiceTerms>> invoiceDefaults();
+  Future<ApiResult<bool>> saveInvoiceDefaults(PcInvoiceTerms terms);
 }
 
 class ProcurementRepositoryImpl implements ProcurementRepository {
@@ -791,6 +796,16 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<bool>> cancelShipment(int id) => _rpc('pc_shipment_cancel', {'p_id': id}, (d) => d == true);
+
+  @override
+  Future<ApiResult<PcInvoiceTerms>> invoiceDefaults() => _rpc('pc_invoice_defaults_get', const {}, PcInvoiceTerms.fromJson);
+
+  @override
+  Future<ApiResult<bool>> saveInvoiceDefaults(PcInvoiceTerms terms) {
+    // The invoice's own number and date belong to one shipment, never to the defaults.
+    final j = terms.toJson()..remove('invoice_no')..remove('invoice_date');
+    return _rpc('pc_invoice_defaults_set', {'p': j}, (d) => d == true);
+  }
 }
 
 final procurementRepositoryProvider = Provider<ProcurementRepository>((ref) => ProcurementRepositoryImpl(

@@ -3017,4 +3017,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shColNote => '備考';
+
+  @override
+  String get ivInternalSheet => '明細（社内用）';
+
+  @override
+  String get ivColExtra => 'その他の項目（裏に保存）';
+
+  @override
+  String get ivTermsTitle => 'インボイスの項目';
+
+  @override
+  String get ivInvoiceNo => 'インボイス番号（空欄は出庫番号）';
+
+  @override
+  String get ivInvoiceDate => '日付 YYYY-MM-DD（空欄は出庫日）';
+
+  @override
+  String get ivShipper => '荷送人（Shipper）';
+
+  @override
+  String get ivConsignee => '荷受人（Consignee）';
+
+  @override
+  String get ivName => '名前';
+
+  @override
+  String get ivAddress => '住所';
+
+  @override
+  String get ivTel => '電話';
+
+  @override
+  String get ivTransport => '輸送と条件';
+
+  @override
+  String get ivPortLoading => '積出港';
+
+  @override
+  String get ivPortDischarge => '仕向港';
+
+  @override
+  String get ivVessel => '便名・船名';
+
+  @override
+  String get ivMode => '輸送手段（BY AIR / BY SEA / COURIER）';
+
+  @override
+  String get ivTerms => '貿易条件（FOB・CIF・EXW など）';
+
+  @override
+  String get ivPayment => '支払条件（T/T など）';
+
+  @override
+  String get ivCurrency => '通貨（JPY など）';
+
+  @override
+  String get ivOrigin => '原産国（行に無いとき）';
+
+  @override
+  String get ivUnit => '単位（行に無いとき）';
+
+  @override
+  String get ivRemarks => '備考';
+
+  @override
+  String get ivSaveDefaults => '次回からの既定にする（番号・日付以外）';
+
+  @override
+  String get ivMake => '作成';
+
+  @override
+  String get ivEditTerms => 'インボイスの項目';
 }

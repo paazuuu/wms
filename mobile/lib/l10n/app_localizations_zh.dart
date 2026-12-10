@@ -2992,4 +2992,76 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shColNote => '备注';
+
+  @override
+  String get ivInternalSheet => '明细（内部用）';
+
+  @override
+  String get ivColExtra => '其他项目（后台保存）';
+
+  @override
+  String get ivTermsTitle => '发票项目';
+
+  @override
+  String get ivInvoiceNo => '发票号（空白则为出库编号）';
+
+  @override
+  String get ivInvoiceDate => '日期 YYYY-MM-DD（空白则为出库日）';
+
+  @override
+  String get ivShipper => '发货人（Shipper）';
+
+  @override
+  String get ivConsignee => '收货人（Consignee）';
+
+  @override
+  String get ivName => '名称';
+
+  @override
+  String get ivAddress => '地址';
+
+  @override
+  String get ivTel => '电话';
+
+  @override
+  String get ivTransport => '运输与条件';
+
+  @override
+  String get ivPortLoading => '装货港';
+
+  @override
+  String get ivPortDischarge => '卸货港';
+
+  @override
+  String get ivVessel => '航班/船名';
+
+  @override
+  String get ivMode => '运输方式（BY AIR / BY SEA / COURIER）';
+
+  @override
+  String get ivTerms => '贸易条件（FOB・CIF・EXW 等）';
+
+  @override
+  String get ivPayment => '付款方式（T/T 等）';
+
+  @override
+  String get ivCurrency => '币种（JPY 等）';
+
+  @override
+  String get ivOrigin => '原产国（行中没有时）';
+
+  @override
+  String get ivUnit => '单位（行中没有时）';
+
+  @override
+  String get ivRemarks => '备注';
+
+  @override
+  String get ivSaveDefaults => '今后作为默认（编号和日期除外）';
+
+  @override
+  String get ivMake => '生成';
+
+  @override
+  String get ivEditTerms => '发票项目';
 }
