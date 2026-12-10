@@ -35,7 +35,9 @@
 //     → {data: {results: [{index, jan, source, url, note, miss, name}], pending}} —
 //        the JAN each 品番 has (0238), to set beside the JAN the file gave;
 //        what is left [pending] is asked for again.
-//   POST /procurement-read {mode: "knowledge", items: [{index, code, maker, name, jan}]}
+//   POST /procurement-read {mode: "knowledge", items: [{index, code, maker, name, jan, file_jan}]}
+//        (0261: [file_jan] the file's JAN — a catalog line found by the name
+//        with it shows the file right; the lines found are hints to the AI)
 //     → {data: {results: [{index, jan, name, maker, weight_g, width_mm, depth_mm,
 //        height_mm, size_text, catalog, page, source_url, sources, note, miss}],
 //        pending}} — 商品ナレッジ (0246): what is known, then the catalogs,
@@ -161,6 +163,7 @@ Deno.serve(async (req) => {
           maker: i.maker ? String(i.maker).slice(0, 80) : null,
           name: i.name ? String(i.name).slice(0, 200) : null,
           jan: i.jan ? String(i.jan).replace(/[^0-9]/g, "").slice(0, 14) : null,
+          file_jan: i.file_jan ? String(i.file_jan).replace(/[^0-9]/g, "").slice(0, 14) : null,
         }))
         .slice(0, 200);
       const noWeb = await gaveUp("code", items.map((i) => ({ index: i.index, key: shopKey(i.code) })));

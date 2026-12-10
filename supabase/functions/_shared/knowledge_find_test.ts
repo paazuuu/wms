@@ -119,3 +119,33 @@ Deno.test("the shops before the AI; an item the stronger AI gave up on is not as
   assertEquals(out.asked, [1]);
   assertEquals(saved.map((s) => [s.code, s.jan]), [["TN-6", "4909999000014"], ["TN-7", null]]);
 });
+
+Deno.test("the makers' catalogs by the name: the file's JAN on a line holding the name shows it right; other lines are hints", async () => {
+  const asked: string[] = [];
+  const deps = {
+    rpc: async (name: string, _b: unknown) => {
+      if (name === "knowledge_lookup") return [{ key: 0, code: "TN-9", need_web: true }, { key: 1, code: "TN-8", need_web: true }];
+      if (name === "catalog_name_candidates") {
+        return [
+          { key: 0, candidates: [{ jan: "4909999000014", code: "TN9", line_text: "ペン 黒 0.5 TN9", catalog: "テスト総合カタログ", maker_match: true }] },
+          { key: 1, candidates: [{ jan: "4909999000038", code: null, line_text: "ノート A5 青", catalog: "ノートカタログ", maker_match: true }] },
+        ];
+      }
+      if (name === "knowledge_sites") return [];
+      return null;
+    },
+    search: async (prompt: string) => {
+      asked.push(prompt);
+      return '{"jan":null}';
+    },
+  };
+  const out = await findKnowledge([
+    { index: 0, code: "TN-9", name: "ペン 黒 0.5", file_jan: "4909999000014" },
+    { index: 1, code: "TN-8", name: "ノート A5 青", file_jan: "4909999000021" },
+  ], deps);
+  assertEquals([out.results[0].jan, out.results[0].sources.jan, out.results[0].catalog], ["4909999000014", "catalog", "テスト総合カタログ"]);
+  assertEquals(out.results[1].jan, null);
+  assertEquals(asked.length, 1); // only the second goes to the AI, with the catalog line as a hint
+  assertEquals(asked[0].includes("JAN 4909999000038"), true);
+  assertEquals(out.asked, [1]);
+});

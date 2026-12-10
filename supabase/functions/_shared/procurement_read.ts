@@ -145,7 +145,7 @@ const HEAD: Record<string, RegExp> = {
   note: /^(備考|メモ|注記|note|remarks?)$/i,
 };
 const QTY_HEAD: Record<PcKind, RegExp> = {
-  inquiry: /^(発注数量|発注数|発注希望数|希望数|希望数量|数量|注文数|注文数量|個数|qty|quantity|order\s*qty)$/i,
+  inquiry: /^(発注数量|発注数|発注希望数|希望数|希望数量|希望|数量|注文数|注文数量|個数|qty|quantity|order\s*qty)$/i,
   answer: /^(回答数|在庫数|出荷可能数|提供可能数|可能数|数量|qty|quantity)$/i,
   reply: /^(返答数|発注数量|発注数|数量|注文数|qty|quantity)$/i,
   confirm: /^(確定数|確定数量|発注数量|発注数|注文数|注文数量|数量|qty|quantity)$/i,
