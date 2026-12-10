@@ -27,6 +27,8 @@ services:
       - onlyoffice_db:/var/lib/postgresql
       # 日本語・中国語フォント（setup.sh が用意する）。印刷や PDF の文字化けを防ぐ。
       - ./fonts:/usr/share/fonts/truetype/custom:ro
+      # Chongko のプラグイン「品番から JAN を埋める」（0264）。Excel を開くと左に出る。
+      - ./onlyoffice-plugins/{6F1B6C1E-3A57-4C1D-9E4B-0C7A2D5E8B31}:/var/www/onlyoffice/documentserver/sdkjs-plugins/{6F1B6C1E-3A57-4C1D-9E4B-0C7A2D5E8B31}:ro
 
   cloudflared:
     image: cloudflare/cloudflared:latest

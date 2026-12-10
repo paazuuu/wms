@@ -78,6 +78,31 @@ VPS_HOST=user@VPSのIPかホスト名 VPS_DIR=/opt/chongko ./deploy/publish_web.
 - PDF は見るだけ（編集は Excel などで）。
 - パソコンの Excel や ONLYOFFICE デスクトップ版で直したファイルは、**新しい版をアップロード**で戻せます。
 
+## 品番から JAN を埋める（ONLYOFFICE のプラグイン）
+
+Excel（発注表など）を Chongko から「ONLYOFFICEで編集」で開くと、左に **「Chongko WMS｜品番から JAN を埋める」** の欄が出ます（出ていなければ上の「プラグイン」タブの「品番からJAN」）。
+
+- ボタンを押すと、**JAN が空いている行だけ**、その品番の JAN を入れます（入れた JAN は薄い緑）。Chongko がすでに知っている JAN（ナレッジ・自社商品・仕入先のコード・過去のファイル・カタログ・以前の Web 結果）だけなので、すぐに終わります。入っている JAN は書き換えません。
+- 分からなかった行は黄色。保存して Chongko に読み込むと、残りを Web などで調べます。
+- 表の上から 15 行までに「品番」の見出しが必要です。「ジャパンコード（JAN）」の列がなければ、右端に作ります。
+
+**鍵と時間の制限**
+
+- プラグインは、エディタを**開いた人の権限**で Chongko に問い合わせます。そのための鍵は、Chongko から開いたときに作られ、**開いてから 12 時間**使えます。サーバーの秘密の鍵はエディタに置きません。
+- 編集そのものには時間の制限はありません（自動で保存されます）。12 時間を過ぎるとボタンだけが「鍵の期限が切れています」と止まります。
+- 続けるには: **タブを閉じる**（数秒後に Chongko の書類に次の版として保存される）→ Chongko の書類（その注文の「書類」か左メニュー「書類」）で同じ書類の最新版の「**ONLYOFFICEで編集**」→ 新しい鍵で 12 時間使えます。同じファイルを何度でも開き直せます。
+
+**入れ方（VPS で一度だけ）**
+
+`docker-compose.yml` が `onlyoffice-plugins/` の中を ONLYOFFICE に渡します。このディレクトリを VPS の `/opt/chongko` に置いたあと:
+
+```bash
+cd /opt/chongko
+docker compose up -d onlyoffice      # 入れ直し（数十秒）
+```
+
+あわせて Supabase の Edge Function **office-jan** が要ります（Chongko 側で配置済み）。
+
 ## office.aitelin.com を直接開いた人を Chongko へ（おすすめ）
 
 `https://office.aitelin.com/` を直接開くと ONLYOFFICE の「installed successfully」ページが出て、Chongko とのつながりが分かりにくくなります。Cloudflare のリダイレクトで、**その案内ページだけ** Chongko の「書類」へ送ります（編集に使う他のアドレスは今まで通り）。

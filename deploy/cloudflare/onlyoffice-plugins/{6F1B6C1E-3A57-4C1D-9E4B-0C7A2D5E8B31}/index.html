@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>品番からJAN</title>
+  <script type="text/javascript" src="../v1/plugins.js"></script>
+  <script type="text/javascript" src="../v1/plugins-ui.js"></script>
+  <link rel="stylesheet" href="../v1/plugins.css">
+  <style>
+    body { font: 12px/1.5 Arial, "Noto Sans CJK JP", sans-serif; margin: 0; padding: 10px 12px; color: #333; }
+    h1 { font-size: 13px; margin: 0 0 6px; }
+    button { width: 100%; padding: 8px; font-size: 13px; font-weight: bold; cursor: pointer;
+             background: #2e7d32; color: #fff; border: 0; border-radius: 4px; }
+    button:disabled { background: #9e9e9e; cursor: default; }
+    #status { margin: 10px 0; padding: 8px; background: #f5f5f5; border-radius: 4px; white-space: pre-wrap; min-height: 18px; }
+    #status.err { background: #fdecea; color: #b71c1c; }
+    .legend span { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; border: 1px solid #bbb; }
+    .small { color: #666; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h1>Chongko WMS｜品番から JAN を埋める</h1>
+  <button id="fill">品番から JAN を埋める</button>
+  <div id="status">「品番」と「ジャパンコード（JAN）」の見出しがある表で使えます。</div>
+  <div class="legend small">
+    <div><span style="background:#e2f0d9"></span>入れた JAN（分かっていたもの）</div>
+    <div><span style="background:#fff2a8"></span>まだ分からない（Chongko に読み込むと Web などで調べます）</div>
+  </div>
+  <p class="small" id="key"></p>
+  <p class="small">JAN の空いている行だけを埋めます。入っている JAN は書き換えません。</p>
+  <script type="text/javascript" src="plugin.js"></script>
+</body>
+</html>

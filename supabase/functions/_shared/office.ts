@@ -126,3 +126,48 @@ export function fromServer(url: unknown, server: string): boolean {
     return false;
   }
 }
+
+// ---- The 「品番から JAN を埋める」 plugin (0264) ----
+
+/** The plugin's id on the document server (its folder in sdkjs-plugins is
+ * the part in braces). */
+export const JAN_PLUGIN_GUID = "asc.{6F1B6C1E-3A57-4C1D-9E4B-0C7A2D5E8B31}";
+
+/** How long the plugin's key lasts once the editor is opened: a working day. */
+export const PLUGIN_KEY_HOURS = 12;
+
+/** The secret the plugin's key is signed with: the shared one, set apart so
+ * a key for the plugin is never taken for the document server's. */
+export const pluginSecret = (secret: string) => `${secret}|wms-plugin`;
+
+/** The plugin's key for [user] on document [docId]: it lets the plugin ask
+ * office-jan the JANs known, as that person, for [hours]. */
+export async function pluginKey(user: string, docId: number, secret: string, now = Date.now(), hours = PLUGIN_KEY_HOURS):
+  Promise<string> {
+  const iat = Math.floor(now / 1000);
+  return await signJwt({ kind: "wms_plugin", sub: user, doc: docId, iat, exp: iat + hours * 3600 }, pluginSecret(secret));
+}
+
+/** Who a plugin's key was given to, when it is one and still good. */
+export async function readPluginKey(token: unknown, secret: string, now = Date.now()): Promise<{ user: string; doc: number } | null> {
+  if (typeof token !== "string" || !token) return null;
+  const p = await verifyJwt(token, pluginSecret(secret), now);
+  if (!p || p.kind !== "wms_plugin" || typeof p.sub !== "string" || typeof p.exp !== "number") return null;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.sub)) return null;
+  return { user: p.sub, doc: Number(p.doc) || 0 };
+}
+
+/** The editor's settings with the plugin's key: on the callback's address
+ * (the plugin reads it there) and as the plugin's options; the plugin's
+ * panel opened at once for a sheet that may be edited. */
+export function withPluginKey(config: Record<string, unknown>, key: string, api: string): Record<string, unknown> {
+  const ed = { ...(config.editorConfig as Record<string, unknown>) };
+  const cb = String(ed.callbackUrl ?? "");
+  ed.callbackUrl = `${cb}${cb.includes("?") ? "&" : "?"}wms=${encodeURIComponent(key)}`;
+  const sheet = config.documentType === "cell" && ed.mode === "edit";
+  ed.plugins = {
+    ...(sheet ? { autostart: [JAN_PLUGIN_GUID] } : {}),
+    options: { [JAN_PLUGIN_GUID]: { wmsToken: key, wmsApi: api }, all: { wmsToken: key, wmsApi: api } },
+  };
+  return { ...config, editorConfig: ed };
+}

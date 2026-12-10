@@ -4,13 +4,15 @@
 // day and, once edited, sends it back to office-callback.
 //
 //   POST /office-editor {doc_id} → {data: {server, config}}
+//   The settings carry the key of the 「品番から JAN を埋める」 plugin (0264):
+//   this person, this document, for 12 hours from opening.
 //   POST /office-editor {status: true} → {data: {configured, server, ok}} —
 //     whether the editor is set up and answers (its /healthcheck), for the
 //     app to show that its documents are edited there.
 //
 // Those who see orders may look; those who manage, receive or ship may edit.
 import { callerMay } from "../_shared/ai_light.ts";
-import { editorConfig, signJwt } from "../_shared/office.ts";
+import { editorConfig, pluginKey, signJwt, withPluginKey } from "../_shared/office.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -75,5 +77,9 @@ Deno.serve(async (req) => {
     lang,
   );
   if (!config) return json({ message: "office_file_kind" }, 400);
-  return json({ data: { server, config: { ...config, token: await signJwt(config, secret) } } });
+  // The 「品番から JAN を埋める」 plugin's key: this person, this document,
+  // for PLUGIN_KEY_HOURS (0264).
+  const key = await pluginKey(String(who.id), Number(doc.id), secret);
+  const full = withPluginKey(config, key, `${url()}/functions/v1/office-jan`);
+  return json({ data: { server, config: { ...full, token: await signJwt(full, secret) } } });
 });
