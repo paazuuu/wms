@@ -826,7 +826,7 @@
   "catReadJansOnUpload": "PDFのJANを読み取る",
   "catReadJansOnUploadHint": "品番とJANの組を取り出し、品番からのJAN確認に使います（数分かかることがあります）",
   "catSearchTitle": "カタログの中を探す",
-  "catSearchHint": "品番・JAN・商品名",
+  "catSearchHint": "品名（語をスペースで区切る）・品番・JAN",
   "catHits": "{n}件",
   "@catHits": {
     "placeholders": {
@@ -1982,9 +1982,81 @@
   },
   "pcReadFromDocs": "書類（ONLYOFFICE）から読み込む",
   "pcFromDocsTitle": "書類から読み込む",
-  "pcFromDocsHint": "ONLYOFFICE で作った・直した書類（保存した最新の版）を、そのまま読み込みます。ONLYOFFICE で編集中のときは、先に保存（Ctrl+S）してください。",
+  "pcFromDocsHint": "書類（ONLYOFFICE で作った・直したもの、最新の版）から読み込みます。新しく作るときは「新しい発注表をONLYOFFICEで作る」→ ONLYOFFICE で入力して保存（Ctrl+S）→ ここに戻って一覧から選んでください（出てこないときは再読み込み）。",
   "pcFromDocsSearch": "ファイル名・注文番号・仕入先で探す",
-  "pcFromDocsNone": "読み込める書類（Excel・CSV・PDF・画像）がありません",
-  "pcJanSrcShop": "ショップ（Yahoo!ショッピング）",
-  "pcJanMissGaveUp": "強いAIでも見つかりませんでした（30日間は調べ直しません）"
+  "pcFromDocsNone": "まだ読み込める書類（Excel・CSV・PDF・画像）がありません。上の「新しい発注表をONLYOFFICEで作る」か「PCのファイルを書類に入れる」から始めてください。",
+  "pcJanSrcShop": "Yahoo!ショッピング（Webサービス by Yahoo! JAPAN）",
+  "pcJanMissGaveUp": "強いAIでも見つかりませんでした（30日間は調べ直しません）",
+  "catLinksGone": "アクセスできないカタログ・サイトが {n} 件あります（ページが見つかりません：404）",
+  "@catLinksGone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catLinksGoneHint": "メーカー側でページが消えたか移動しました。新しいURLに直すか、しまうか、削除してください。",
+  "catCheckLinks": "リンクを確認",
+  "catCheckingLinks": "確認しています…",
+  "catCheckLinksHint": "登録したWebカタログとメーカーのサイトに実際にアクセスし、ページがなくなったもの（404）を上に表示します。",
+  "catLinksChecked": "{n} 件を確認しました（ページがないもの {gone} 件）",
+  "@catLinksChecked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "gone": {
+        "type": "int"
+      }
+    }
+  },
+  "catGone": "ページがありません（404）",
+  "catNoAnswer": "応答なし（確認できず）",
+  "catSitesTitle": "メーカーの公式サイト・製品一覧（{n}件）",
+  "@catSitesTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catSitesHint": "AIがJANを調べるとき、そのメーカーのこのサイトを先に見ます",
+  "catAddUrl": "URLで追加",
+  "catAddUrlTitle": "URLでカタログを追加",
+  "catUrl": "URL",
+  "catUrlKindViewer": "Webカタログ（閲覧ページ）として登録し、JANを読み取ります（毎月読み直し）",
+  "catUrlKindPdf": "PDFカタログとして取り込み、JANを読み取ります",
+  "catUrlKindSite": "メーカーの公式サイト・製品一覧として登録します（AIの検索で優先）",
+  "catUrlBad": "https:// で始まるURLを入れてください",
+  "catSeries": "主なシリーズ・メモ",
+  "catAddSite": "サイトを追加",
+  "catEditSite": "サイトを編集",
+  "catEditWeb": "Webカタログを編集",
+  "catRemove": "削除",
+  "catRemoveConfirm": "「{name}」と、そこから読み取ったJANを削除しますか？元に戻せません。",
+  "@catRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catAdded": "追加しました",
+  "catFieldAll": "すべて",
+  "catFieldName": "品名",
+  "catFieldCode": "品番",
+  "catFieldJan": "JAN",
+  "catAllCatalogs": "すべてのカタログ",
+  "pcWorkSheetFile": "発注表",
+  "pcWorkSheetNew": "新しい発注表をONLYOFFICEで作る",
+  "pcWorkDocUpload": "PCのファイルを書類に入れる",
+  "pcReload": "再読み込み",
+  "pcWorkDocKept": "「{name}」を書類に入れました",
+  "@pcWorkDocKept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

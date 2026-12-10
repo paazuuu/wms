@@ -2395,7 +2395,7 @@ abstract class AppLocalizations {
   /// No description provided for @catSearchHint.
   ///
   /// In ja, this message translates to:
-  /// **'品番・JAN・商品名'**
+  /// **'品名（語をスペースで区切る）・品番・JAN'**
   String get catSearchHint;
 
   /// No description provided for @catHits.
@@ -5156,7 +5156,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcFromDocsHint.
   ///
   /// In ja, this message translates to:
-  /// **'ONLYOFFICE で作った・直した書類（保存した最新の版）を、そのまま読み込みます。ONLYOFFICE で編集中のときは、先に保存（Ctrl+S）してください。'**
+  /// **'書類（ONLYOFFICE で作った・直したもの、最新の版）から読み込みます。新しく作るときは「新しい発注表をONLYOFFICEで作る」→ ONLYOFFICE で入力して保存（Ctrl+S）→ ここに戻って一覧から選んでください（出てこないときは再読み込み）。'**
   String get pcFromDocsHint;
 
   /// No description provided for @pcFromDocsSearch.
@@ -5168,13 +5168,13 @@ abstract class AppLocalizations {
   /// No description provided for @pcFromDocsNone.
   ///
   /// In ja, this message translates to:
-  /// **'読み込める書類（Excel・CSV・PDF・画像）がありません'**
+  /// **'まだ読み込める書類（Excel・CSV・PDF・画像）がありません。上の「新しい発注表をONLYOFFICEで作る」か「PCのファイルを書類に入れる」から始めてください。'**
   String get pcFromDocsNone;
 
   /// No description provided for @pcJanSrcShop.
   ///
   /// In ja, this message translates to:
-  /// **'ショップ（Yahoo!ショッピング）'**
+  /// **'Yahoo!ショッピング（Webサービス by Yahoo! JAPAN）'**
   String get pcJanSrcShop;
 
   /// No description provided for @pcJanMissGaveUp.
@@ -5182,6 +5182,210 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'強いAIでも見つかりませんでした（30日間は調べ直しません）'**
   String get pcJanMissGaveUp;
+
+  /// No description provided for @catLinksGone.
+  ///
+  /// In ja, this message translates to:
+  /// **'アクセスできないカタログ・サイトが {n} 件あります（ページが見つかりません：404）'**
+  String catLinksGone(int n);
+
+  /// No description provided for @catLinksGoneHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカー側でページが消えたか移動しました。新しいURLに直すか、しまうか、削除してください。'**
+  String get catLinksGoneHint;
+
+  /// No description provided for @catCheckLinks.
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクを確認'**
+  String get catCheckLinks;
+
+  /// No description provided for @catCheckingLinks.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認しています…'**
+  String get catCheckingLinks;
+
+  /// No description provided for @catCheckLinksHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録したWebカタログとメーカーのサイトに実際にアクセスし、ページがなくなったもの（404）を上に表示します。'**
+  String get catCheckLinksHint;
+
+  /// No description provided for @catLinksChecked.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 件を確認しました（ページがないもの {gone} 件）'**
+  String catLinksChecked(int n, int gone);
+
+  /// No description provided for @catGone.
+  ///
+  /// In ja, this message translates to:
+  /// **'ページがありません（404）'**
+  String get catGone;
+
+  /// No description provided for @catNoAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'応答なし（確認できず）'**
+  String get catNoAnswer;
+
+  /// No description provided for @catSitesTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカーの公式サイト・製品一覧（{n}件）'**
+  String catSitesTitle(int n);
+
+  /// No description provided for @catSitesHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIがJANを調べるとき、そのメーカーのこのサイトを先に見ます'**
+  String get catSitesHint;
+
+  /// No description provided for @catAddUrl.
+  ///
+  /// In ja, this message translates to:
+  /// **'URLで追加'**
+  String get catAddUrl;
+
+  /// No description provided for @catAddUrlTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'URLでカタログを追加'**
+  String get catAddUrlTitle;
+
+  /// No description provided for @catUrl.
+  ///
+  /// In ja, this message translates to:
+  /// **'URL'**
+  String get catUrl;
+
+  /// No description provided for @catUrlKindViewer.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webカタログ（閲覧ページ）として登録し、JANを読み取ります（毎月読み直し）'**
+  String get catUrlKindViewer;
+
+  /// No description provided for @catUrlKindPdf.
+  ///
+  /// In ja, this message translates to:
+  /// **'PDFカタログとして取り込み、JANを読み取ります'**
+  String get catUrlKindPdf;
+
+  /// No description provided for @catUrlKindSite.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカーの公式サイト・製品一覧として登録します（AIの検索で優先）'**
+  String get catUrlKindSite;
+
+  /// No description provided for @catUrlBad.
+  ///
+  /// In ja, this message translates to:
+  /// **'https:// で始まるURLを入れてください'**
+  String get catUrlBad;
+
+  /// No description provided for @catSeries.
+  ///
+  /// In ja, this message translates to:
+  /// **'主なシリーズ・メモ'**
+  String get catSeries;
+
+  /// No description provided for @catAddSite.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイトを追加'**
+  String get catAddSite;
+
+  /// No description provided for @catEditSite.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイトを編集'**
+  String get catEditSite;
+
+  /// No description provided for @catEditWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webカタログを編集'**
+  String get catEditWeb;
+
+  /// No description provided for @catRemove.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get catRemove;
+
+  /// No description provided for @catRemoveConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」と、そこから読み取ったJANを削除しますか？元に戻せません。'**
+  String catRemoveConfirm(String name);
+
+  /// No description provided for @catAdded.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加しました'**
+  String get catAdded;
+
+  /// No description provided for @catFieldAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get catFieldAll;
+
+  /// No description provided for @catFieldName.
+  ///
+  /// In ja, this message translates to:
+  /// **'品名'**
+  String get catFieldName;
+
+  /// No description provided for @catFieldCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番'**
+  String get catFieldCode;
+
+  /// No description provided for @catFieldJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN'**
+  String get catFieldJan;
+
+  /// No description provided for @catAllCatalogs.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのカタログ'**
+  String get catAllCatalogs;
+
+  /// No description provided for @pcWorkSheetFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注表'**
+  String get pcWorkSheetFile;
+
+  /// No description provided for @pcWorkSheetNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい発注表をONLYOFFICEで作る'**
+  String get pcWorkSheetNew;
+
+  /// No description provided for @pcWorkDocUpload.
+  ///
+  /// In ja, this message translates to:
+  /// **'PCのファイルを書類に入れる'**
+  String get pcWorkDocUpload;
+
+  /// No description provided for @pcReload.
+  ///
+  /// In ja, this message translates to:
+  /// **'再読み込み'**
+  String get pcReload;
+
+  /// No description provided for @pcWorkDocKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を書類に入れました'**
+  String pcWorkDocKept(String name);
 }
 
 class _AppLocalizationsDelegate

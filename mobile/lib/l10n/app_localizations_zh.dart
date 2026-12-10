@@ -1270,7 +1270,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catSearchTitle => '在目录中搜索';
 
   @override
-  String get catSearchHint => '货号・JAN・商品名';
+  String get catSearchHint => '品名（用空格分隔词语）・品号・JAN';
 
   @override
   String catHits(int n) {
@@ -2836,17 +2836,130 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcFromDocsHint =>
-      '直接读取在 ONLYOFFICE 中创建或修改的文档（最新保存的版本）。如果正在 ONLYOFFICE 中编辑，请先保存（Ctrl+S）。';
+      '从文档（在ONLYOFFICE中创建或修改的最新版本）读取。新建时：「在ONLYOFFICE中新建订货表」→ 在ONLYOFFICE中输入并保存（Ctrl+S）→ 回到这里从列表中选择（未显示时请重新载入）。';
 
   @override
   String get pcFromDocsSearch => '按文件名、订单号或供应商搜索';
 
   @override
-  String get pcFromDocsNone => '没有可读取的文档（Excel、CSV、PDF、图片）';
+  String get pcFromDocsNone =>
+      '还没有可读取的文档（Excel、CSV、PDF、图片）。请从上方「在ONLYOFFICE中新建订货表」或「将电脑中的文件放入文档」开始。';
 
   @override
-  String get pcJanSrcShop => '网店（Yahoo!购物）';
+  String get pcJanSrcShop => 'Yahoo!购物（Web Services by Yahoo! JAPAN）';
 
   @override
   String get pcJanMissGaveUp => '更强的AI也未找到（30天内不再重新查找）';
+
+  @override
+  String catLinksGone(int n) {
+    return '有 $n 个目录或网站无法访问（页面不存在：404）';
+  }
+
+  @override
+  String get catLinksGoneHint => '厂商已删除或移动了该页面。请修改网址、收起或删除。';
+
+  @override
+  String get catCheckLinks => '检查链接';
+
+  @override
+  String get catCheckingLinks => '正在检查…';
+
+  @override
+  String get catCheckLinksHint => '访问所有已登记的网络目录和厂商网站，在上方显示页面已不存在（404）的项目。';
+
+  @override
+  String catLinksChecked(int n, int gone) {
+    return '已检查 $n 个（页面不存在：$gone 个）';
+  }
+
+  @override
+  String get catGone => '页面不存在（404）';
+
+  @override
+  String get catNoAnswer => '无响应（无法确认）';
+
+  @override
+  String catSitesTitle(int n) {
+    return '厂商官网・产品列表（$n个）';
+  }
+
+  @override
+  String get catSitesHint => 'AI查找JAN时会先查看该厂商的这些网站';
+
+  @override
+  String get catAddUrl => '通过网址添加';
+
+  @override
+  String get catAddUrlTitle => '通过网址添加目录';
+
+  @override
+  String get catUrl => '网址';
+
+  @override
+  String get catUrlKindViewer => '作为网络目录（浏览页）登记并读取JAN（每月重新读取）';
+
+  @override
+  String get catUrlKindPdf => '作为PDF目录导入并读取JAN';
+
+  @override
+  String get catUrlKindSite => '作为厂商官网・产品列表登记（AI搜索时优先）';
+
+  @override
+  String get catUrlBad => '请输入以 https:// 开头的网址';
+
+  @override
+  String get catSeries => '主要系列・备注';
+
+  @override
+  String get catAddSite => '添加网站';
+
+  @override
+  String get catEditSite => '编辑网站';
+
+  @override
+  String get catEditWeb => '编辑网络目录';
+
+  @override
+  String get catRemove => '删除';
+
+  @override
+  String catRemoveConfirm(String name) {
+    return '要删除「$name」及从中读取的JAN吗？无法恢复。';
+  }
+
+  @override
+  String get catAdded => '已添加';
+
+  @override
+  String get catFieldAll => '全部';
+
+  @override
+  String get catFieldName => '品名';
+
+  @override
+  String get catFieldCode => '品号';
+
+  @override
+  String get catFieldJan => 'JAN';
+
+  @override
+  String get catAllCatalogs => '全部目录';
+
+  @override
+  String get pcWorkSheetFile => '订货表';
+
+  @override
+  String get pcWorkSheetNew => '在ONLYOFFICE中新建订货表';
+
+  @override
+  String get pcWorkDocUpload => '将电脑中的文件放入文档';
+
+  @override
+  String get pcReload => '重新载入';
+
+  @override
+  String pcWorkDocKept(String name) {
+    return '已将「$name」放入文档';
+  }
 }

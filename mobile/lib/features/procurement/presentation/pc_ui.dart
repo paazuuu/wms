@@ -278,7 +278,10 @@ Future<int> pcApplyFoundJans(ProcurementRepository repo, List<PcEditRow> rows, A
           ask[i]!.read!.maker ?? ask[i]!.base.maker,
           ask[i]!.read!.name ?? ask[i]!.base.name
         ),
-    ], strong: strong);
+    ], strong: strong, fileJans: {
+      for (final i in todo)
+        if (RegExp(r'^\d{8,14}$').hasMatch(ask[i]!.jan.text.trim())) i: ask[i]!.jan.text.trim(),
+    });
     final next = switch (res) {
       ApiSuccess(:final data) => () {
           for (final e in data.$1.entries) {

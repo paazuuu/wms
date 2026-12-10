@@ -219,6 +219,11 @@ abstract class ProcurementRepository {
   /// and version.
   Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title});
 
+  /// A 作業用の書類 (0261): a sheet of no order yet — a new 発注表 to make in
+  /// ONLYOFFICE, or a file from the computer to edit there — kept in its own
+  /// folder of 書類. The document kept.
+  Future<ApiResult<PcDoc>> addWorkDoc(String fileName, Uint8List bytes, {String kind = 'order_sheet', String? title});
+
   Future<ApiResult<PcDashboard>> dashboard();
   Future<ApiResult<List<PcAlert>>> alerts({int days = 35});
   Future<ApiResult<List<PcCase>>> list(PcFilter filter);
@@ -278,7 +283,10 @@ abstract class ProcurementRepository {
   /// few at a time: those not reached yet come back [pending] to ask again.
   /// [strong] (0259): the web asked with the stronger model, also for a 品番
   /// asked lately and not found.
-  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items, {bool strong = false});
+  /// [fileJans] (0261): the JAN the file gives each, which a catalog line
+  /// found by the product's name can show right.
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items,
+      {bool strong = false, Map<int, String> fileJans = const {}});
 
   /// The 品番 each JAN belongs to (index → found), known ones first, then the
   /// web a few at a time: those not reached yet come back [pending] (0257).
@@ -422,6 +430,30 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
             }
           },
           (d) => (id: ((d as Map)['id'] as num).toInt(), version: (d['version'] as num).toInt())),
+      ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
+    };
+  }
+
+  @override
+  Future<ApiResult<PcDoc>> addWorkDoc(String fileName, Uint8List bytes, {String kind = 'order_sheet', String? title}) async {
+    final folder = await _rpc('pc_workspace_new', const {}, (d) => d as String);
+    if (folder case ApiFailure(:final message, :final statusCode)) return ApiFailure(message: message, statusCode: statusCode);
+    final up = await _upload((folder as ApiSuccess<String>).data, kind, fileName, bytes);
+    return switch (up) {
+      ApiSuccess(:final data) => _rpc(
+          'pc_doc_add',
+          {
+            'p': {'kind': kind, 'title': title, 'file_name': fileName, 'storage_path': data},
+          },
+          (d) => PcDoc(
+                id: ((d as Map)['id'] as num).toInt(),
+                kind: kind,
+                version: (d['version'] as num).toInt(),
+                fileName: fileName,
+                path: data,
+                at: DateTime.now(),
+                title: title,
+              )),
       ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
     };
   }
@@ -607,7 +639,8 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       (d) => {for (final e in _list(d)) (e['key'] as num).toInt(): PcCodeHit.fromJson(e)});
 
   @override
-  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items, {bool strong = false}) async {
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items,
+      {bool strong = false, Map<int, String> fileJans = const {}}) async {
     try {
       final r = await _functions.post('/procurement-read',
           data: {
@@ -616,7 +649,8 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
             'mode': 'knowledge',
             if (strong) 'strong': true,
             'items': [
-              for (final (index, code, maker, name) in items) {'index': index, 'code': code, 'maker': maker, 'name': name},
+              for (final (index, code, maker, name) in items)
+                {'index': index, 'code': code, 'maker': maker, 'name': name, if (fileJans[index] != null) 'file_jan': fileJans[index]},
             ],
           },
           options: Options(receiveTimeout: const Duration(seconds: 180)));

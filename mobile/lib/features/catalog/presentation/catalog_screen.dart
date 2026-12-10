@@ -18,7 +18,8 @@ import '../domain/catalog.dart';
 final catalogCanEditProvider = Provider<bool>((ref) {
   final u = ref.watch(authControllerProvider).user;
   if (u == null) return false;
-  return u.roles.contains('system_admin') || u.permissions.contains('purchase_order.manage') ||
+  return u.roles.contains('system_admin') ||
+      u.permissions.contains('purchase_order.manage') ||
       u.permissions.contains('product.manage');
 });
 
@@ -40,6 +41,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   List<CatalogHit>? _hits;
   bool _searching = false;
 
+  /// What the search looks at, and in whose catalogs (0261).
+  CatalogField _field = CatalogField.all;
+  String? _findMaker;
+  int? _findCatalog;
+  bool _checking = false;
+
   @override
   void dispose() {
     _q.dispose();
@@ -53,7 +60,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final q = _find.text.trim();
     if (q.length < 2) return setState(() => _hits = null);
     setState(() => _searching = true);
-    final r = await ref.read(catalogRepositoryProvider).search(q);
+    final r = await ref.read(catalogRepositoryProvider).searchBy(q, field: _field, maker: _findMaker, catalogId: _findCatalog);
     if (!mounted) return;
     setState(() {
       _searching = false;
@@ -63,7 +70,10 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
 
   Future<void> _upload(CatalogShelf shelf) async {
     final r = await FilePicker.platform.pickFiles(withData: true, allowMultiple: true);
-    final files = [for (final f in r?.files ?? const <PlatformFile>[]) if (f.bytes != null) f];
+    final files = [
+      for (final f in r?.files ?? const <PlatformFile>[])
+        if (f.bytes != null) f
+    ];
     if (files.isEmpty || !mounted) return;
     final meta = await showDialog<_UploadMeta>(
       context: context,
@@ -75,15 +85,49 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     for (final f in files) {
       if (!mounted) return;
       final name = files.length == 1 && meta.name.isNotEmpty ? meta.name : f.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
-      final id = await pcRun(context,
-          repo.keep(year: meta.year, fileName: f.name, bytes: f.bytes!, maker: meta.maker, name: name, note: meta.note));
+      final id = await pcRun(
+          context, repo.keep(year: meta.year, fileName: f.name, bytes: f.bytes!, maker: meta.maker, name: name, note: meta.note));
       if (!mounted) return;
       if (id == null) continue;
       pcToast(context, l.catKept(f.name));
       if (meta.readJans && f.name.toLowerCase().endsWith('.pdf')) {
-        await _read(CatalogFile(id: id, year: meta.year, name: name, fileName: f.name, path: '', maker: meta.maker,
-            note: meta.note), f.bytes!);
+        await _read(
+            CatalogFile(id: id, year: meta.year, name: name, fileName: f.name, path: '', maker: meta.maker, note: meta.note),
+            f.bytes!);
       }
+    }
+    _refresh();
+  }
+
+  /// Every site and web catalog asked for its page; those gone are shown.
+  Future<void> _checkLinks() async {
+    final l = AppLocalizations.of(context);
+    setState(() => _checking = true);
+    final r = await ref.read(catalogRepositoryProvider).checkLinks();
+    if (!mounted) return;
+    setState(() => _checking = false);
+    r.when(success: (v) => pcToast(context, l.catLinksChecked(v.$1, v.$2)), failure: (f) => pcToast(context, f.message));
+    _refresh();
+  }
+
+  /// A catalog by its address: a maker's web viewer (read for its JANs every
+  /// month), a PDF (taken in and read), or a maker's site (where the web
+  /// search looks first).
+  Future<void> _addUrl(CatalogShelf shelf) async {
+    final got = await showDialog<_UrlMeta>(context: context, builder: (_) => _UrlDialog(makers: shelf.makers));
+    if (got == null || !mounted) return;
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(catalogRepositoryProvider);
+    switch (catUrlKind(got.url)) {
+      case CatUrlKind.viewer:
+        if (await pcRun(context, repo.addWebViewer(got.url)) != null && mounted) pcToast(context, l.catAdded);
+      case CatUrlKind.pdf:
+        final file = await pcRun(context, repo.fetchPdf(got.url, year: got.year, maker: got.maker, name: got.name));
+        if (file != null && mounted) await _read(file, null);
+      case CatUrlKind.site:
+        if (await pcRun(context, repo.saveSite(url: got.url, maker: got.maker, note: got.note)) != null && mounted) {
+          pcToast(context, l.catAdded);
+        }
     }
     _refresh();
   }
@@ -115,12 +159,23 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final canEdit = ref.watch(catalogCanEditProvider);
     return Scaffold(
       floatingActionButton: canEdit && shelf.hasValue
-          ? FloatingActionButton.extended(
-              key: const ValueKey('catalog-upload'),
-              onPressed: () => _upload(shelf.value!),
-              icon: const Icon(Icons.upload_file),
-              label: Text(l.catUpload),
-            )
+          ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+              FloatingActionButton.extended(
+                heroTag: 'catalog-add-url',
+                key: const ValueKey('catalog-add-url'),
+                onPressed: () => _addUrl(shelf.value!),
+                icon: const Icon(Icons.link),
+                label: Text(l.catAddUrl),
+              ),
+              const SizedBox(height: 10),
+              FloatingActionButton.extended(
+                heroTag: 'catalog-upload',
+                key: const ValueKey('catalog-upload'),
+                onPressed: () => _upload(shelf.value!),
+                icon: const Icon(Icons.upload_file),
+                label: Text(l.catUpload),
+              ),
+            ])
           : null,
       body: RefreshIndicator(
         onRefresh: () async => _refresh(),
@@ -139,12 +194,55 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     controller: _find,
                     onSubmitted: (_) => _search(),
                     decoration: InputDecoration(
-                        isDense: true, prefixIcon: const Icon(Icons.manage_search), hintText: l.catSearchHint,
+                        isDense: true,
+                        prefixIcon: const Icon(Icons.manage_search),
+                        hintText: l.catSearchHint,
                         border: const OutlineInputBorder()),
                   ),
                 ),
                 const SizedBox(width: 8),
                 FilledButton.tonal(onPressed: _search, child: Text(l.search)),
+              ]),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                for (final f in CatalogField.values)
+                  ChoiceChip(
+                    key: ValueKey('find-field-${f.name}'),
+                    label: Text(catFieldLabel(l, f)),
+                    selected: _field == f,
+                    onSelected: (_) {
+                      setState(() => _field = f);
+                      if (_find.text.trim().length >= 2) _search();
+                    },
+                  ),
+                DropdownButton<String?>(
+                  key: const ValueKey('find-maker'),
+                  value: (shelf.valueOrNull?.makers ?? const <String>[]).contains(_findMaker) ? _findMaker : null,
+                  hint: Text(l.catAllMakers),
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(l.catAllMakers)),
+                    for (final m in shelf.valueOrNull?.makers ?? const <String>[]) DropdownMenuItem(value: m, child: Text(m)),
+                  ],
+                  onChanged: (m) {
+                    setState(() => _findMaker = m);
+                    if (_find.text.trim().length >= 2) _search();
+                  },
+                ),
+                DropdownButton<int?>(
+                  key: const ValueKey('find-catalog'),
+                  value: _findCatalog,
+                  hint: Text(l.catAllCatalogs),
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(l.catAllCatalogs)),
+                    for (final c in catSearchableCatalogs(shelf.valueOrNull))
+                      DropdownMenuItem(
+                          value: c.$1, child: SizedBox(width: 260, child: Text(c.$2, overflow: TextOverflow.ellipsis))),
+                  ],
+                  onChanged: (v) {
+                    setState(() => _findCatalog = v);
+                    if (_find.text.trim().length >= 2) _search();
+                  },
+                ),
               ]),
               if (_searching) const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
               if (_hits != null && !_searching) ...[
@@ -154,6 +252,23 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
               ],
             ]),
           ),
+          if (shelf.valueOrNull case final sh? when sh.goneCount > 0) ...[
+            const SizedBox(height: 12),
+            _GoneAlert(shelf: sh, canEdit: canEdit, onChanged: _refresh),
+          ],
+          const SizedBox(height: 8),
+          Row(children: [
+            OutlinedButton.icon(
+              key: const ValueKey('catalog-check-links'),
+              onPressed: _checking ? null : _checkLinks,
+              icon: _checking
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.link_off, size: 18),
+              label: Text(_checking ? l.catCheckingLinks : l.catCheckLinks),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l.catCheckLinksHint, style: t.textTheme.bodySmall)),
+          ]),
           const SizedBox(height: 16),
           shelf.when(
             loading: () => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
@@ -185,9 +300,10 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   width: 220,
                   child: TextField(
                     controller: _q,
-                    onSubmitted: (v) => setState(() =>
-                        _f = CatalogFilter(year: _f.year, maker: _f.maker, q: v.trim().isEmpty ? null : v.trim(), hidden: _f.hidden)),
-                    decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: l.catFilterHint),
+                    onSubmitted: (v) => setState(() => _f =
+                        CatalogFilter(year: _f.year, maker: _f.maker, q: v.trim().isEmpty ? null : v.trim(), hidden: _f.hidden)),
+                    decoration:
+                        InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: l.catFilterHint),
                   ),
                 ),
                 FilterChip(
@@ -217,20 +333,34 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   key: const ValueKey('web-catalogs'),
                   title: Text(l.catWebTitle(s.web.length)),
                   subtitle: Text(l.catWebHint, style: t.textTheme.bodySmall),
+                  children: [for (final w in s.web) _WebTile(w, canEdit: canEdit, onChanged: _refresh)],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                margin: EdgeInsets.zero,
+                child: ExpansionTile(
+                  key: const ValueKey('catalog-sites'),
+                  title: Text(l.catSitesTitle(s.sites.length)),
+                  subtitle: Text(l.catSitesHint, style: t.textTheme.bodySmall),
                   children: [
-                    for (final w in s.web)
-                      ListTile(
-                        dense: true,
-                        leading: const Icon(Icons.public),
-                        title: Text(w.name ?? w.url ?? ''),
-                        subtitle: Text([
-                          if (w.maker != null) w.maker!,
-                          if (w.published != null) w.published!,
-                          l.catJans(w.entryCount ?? 0),
-                        ].join(' · ')),
-                        trailing: const Icon(Icons.open_in_new, size: 18),
-                        onTap: w.url == null ? null : () => openExternalUrl(w.url!),
+                    if (canEdit)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: TextButton.icon(
+                            key: const ValueKey('site-add'),
+                            onPressed: () async {
+                              final ok = await showDialog<bool>(context: context, builder: (_) => _SiteDialog(makers: s.makers));
+                              if (ok == true) _refresh();
+                            },
+                            icon: const Icon(Icons.add_link),
+                            label: Text(l.catAddSite),
+                          ),
+                        ),
                       ),
+                    for (final site in s.sites) _SiteTile(site, makers: s.makers, canEdit: canEdit, onChanged: _refresh),
                   ],
                 ),
               ),
@@ -238,6 +368,415 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// What an address added by URL is (0261).
+enum CatUrlKind { viewer, pdf, site }
+
+CatUrlKind catUrlKind(String url) {
+  final u = Uri.tryParse(url.trim());
+  final host = u?.host.toLowerCase() ?? '';
+  if (host.endsWith('mediapress-net.com') || host.endsWith('meclib.jp')) return CatUrlKind.viewer;
+  if ((u?.path.toLowerCase() ?? '').endsWith('.pdf')) return CatUrlKind.pdf;
+  return CatUrlKind.site;
+}
+
+String catFieldLabel(AppLocalizations l, CatalogField f) => switch (f) {
+      CatalogField.all => l.catFieldAll,
+      CatalogField.name => l.catFieldName,
+      CatalogField.code => l.catFieldCode,
+      CatalogField.jan => l.catFieldJan,
+    };
+
+/// The catalogs a search can be narrowed to: web ones, and PDFs read.
+List<(int, String)> catSearchableCatalogs(CatalogShelf? s) => [
+      for (final w in s?.web ?? const <WebCatalog>[])
+        if ((w.entryCount ?? 0) > 0) (w.id, w.name ?? w.url ?? '#${w.id}'),
+      for (final f in s?.files ?? const <CatalogFile>[])
+        if (f.janCatalogId != null) (f.janCatalogId!, f.name),
+    ];
+
+/// The addresses that are gone (404), at the top of the page.
+class _GoneAlert extends StatelessWidget {
+  const _GoneAlert({required this.shelf, required this.canEdit, required this.onChanged});
+
+  final CatalogShelf shelf;
+  final bool canEdit;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final web = shelf.web.where((w) => w.gone).toList();
+    final sites = shelf.sites.where((s) => s.gone).toList();
+    return Material(
+      key: const ValueKey('catalog-gone'),
+      color: t.colorScheme.errorContainer,
+      shape:
+          RoundedRectangleBorder(side: BorderSide(color: t.colorScheme.error, width: 2), borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.warning_amber_rounded, color: t.colorScheme.error),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(l.catLinksGone(shelf.goneCount),
+                  style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.onErrorContainer, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+          const SizedBox(height: 4),
+          Text(l.catLinksGoneHint, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onErrorContainer)),
+          const SizedBox(height: 6),
+          for (final w in web) _WebTile(w, canEdit: canEdit, onChanged: onChanged, dense: true),
+          for (final s in sites) _SiteTile(s, makers: shelf.makers, canEdit: canEdit, onChanged: onChanged, dense: true),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The state of an address, as a small mark.
+Widget _linkMark(BuildContext context, {required bool gone, required bool hidden, bool unconfirmed = false}) {
+  final l = AppLocalizations.of(context);
+  final t = Theme.of(context);
+  if (!gone && !hidden && !unconfirmed) return const SizedBox.shrink();
+  final (text, color) = gone
+      ? (l.catGone, t.colorScheme.error)
+      : hidden
+          ? (l.catHidden, t.disabledColor)
+          : (l.catNoAnswer, Colors.orange.shade800);
+  return Container(
+    margin: const EdgeInsets.only(left: 6),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    decoration: BoxDecoration(border: Border.all(color: color), borderRadius: BorderRadius.circular(4)),
+    child: Text(text, style: t.textTheme.labelSmall?.copyWith(color: color)),
+  );
+}
+
+class _WebTile extends ConsumerWidget {
+  const _WebTile(this.w, {required this.canEdit, required this.onChanged, this.dense = false});
+
+  final WebCatalog w;
+  final bool canEdit;
+  final VoidCallback onChanged;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(catalogRepositoryProvider);
+    return ListTile(
+      key: ValueKey('${dense ? 'gone' : 'web'}-${w.id}'),
+      dense: true,
+      contentPadding: dense ? EdgeInsets.zero : null,
+      leading: Icon(w.gone ? Icons.link_off : Icons.public, color: w.gone ? Theme.of(context).colorScheme.error : null),
+      title: Row(children: [
+        Flexible(child: Text(w.name ?? w.url ?? '', overflow: TextOverflow.ellipsis)),
+        _linkMark(context, gone: w.gone, hidden: w.hidden),
+      ]),
+      subtitle: Text([
+        if (w.maker != null) w.maker!,
+        if (w.published != null) w.published!,
+        l.catJans(w.entryCount ?? 0),
+        if (w.gone && w.url != null) w.url!,
+      ].join(' · ')),
+      onTap: w.url == null ? null : () => openExternalUrl(w.url!),
+      trailing: PopupMenuButton<String>(
+        key: ValueKey('web-menu-${w.id}${dense ? '-gone' : ''}'),
+        itemBuilder: (_) => [
+          PopupMenuItem(value: 'open', child: Text(l.catOpen)),
+          if (canEdit) PopupMenuItem(value: 'edit', child: Text(l.catEditWeb)),
+          if (canEdit) PopupMenuItem(value: 'hide', child: Text(w.hidden ? l.catUnhide : l.catHide)),
+          if (canEdit) PopupMenuItem(value: 'remove', child: Text(l.catRemove)),
+        ],
+        onSelected: (v) async {
+          switch (v) {
+            case 'open':
+              if (w.url != null) openExternalUrl(w.url!);
+            case 'edit':
+              final ok = await showDialog<bool>(context: context, builder: (_) => _WebEditDialog(w));
+              if (ok == true) onChanged();
+            case 'hide':
+              if (await pcRun(context, repo.editWeb(w.id, hidden: !w.hidden)) != null) onChanged();
+            case 'remove':
+              final sure = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  content: Text(l.catRemoveConfirm(w.name ?? w.url ?? '#${w.id}')),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.pcCancel)),
+                    FilledButton(
+                        key: const ValueKey('web-remove-ok'),
+                        onPressed: () => Navigator.of(ctx).pop(true),
+                        child: Text(l.catRemove)),
+                  ],
+                ),
+              );
+              if (sure == true && context.mounted && await pcRun(context, repo.removeWeb(w.id)) != null) onChanged();
+          }
+        },
+      ),
+    );
+  }
+}
+
+class _SiteTile extends ConsumerWidget {
+  const _SiteTile(this.s, {required this.makers, required this.canEdit, required this.onChanged, this.dense = false});
+
+  final CatalogSite s;
+  final List<String> makers;
+  final bool canEdit;
+  final VoidCallback onChanged;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(catalogRepositoryProvider);
+    return ListTile(
+      key: ValueKey('${dense ? 'gone-site' : 'site'}-${s.id}'),
+      dense: true,
+      contentPadding: dense ? EdgeInsets.zero : null,
+      leading:
+          Icon(s.gone ? Icons.link_off : Icons.storefront_outlined, color: s.gone ? Theme.of(context).colorScheme.error : null),
+      title: Row(children: [
+        Flexible(child: Text(s.maker ?? s.url, overflow: TextOverflow.ellipsis)),
+        _linkMark(context, gone: s.gone, hidden: s.hidden, unconfirmed: s.unconfirmed),
+      ]),
+      subtitle: Text([s.url, if (s.note != null) s.note!].join('\n')),
+      isThreeLine: s.note != null,
+      onTap: () => openExternalUrl(s.url),
+      trailing: PopupMenuButton<String>(
+        key: ValueKey('site-menu-${s.id}${dense ? '-gone' : ''}'),
+        itemBuilder: (_) => [
+          PopupMenuItem(value: 'open', child: Text(l.catOpen)),
+          if (canEdit) PopupMenuItem(value: 'edit', child: Text(l.catEditSite)),
+          if (canEdit) PopupMenuItem(value: 'hide', child: Text(s.hidden ? l.catUnhide : l.catHide)),
+        ],
+        onSelected: (v) async {
+          switch (v) {
+            case 'open':
+              openExternalUrl(s.url);
+            case 'edit':
+              final ok = await showDialog<bool>(context: context, builder: (_) => _SiteDialog(makers: makers, site: s));
+              if (ok == true) onChanged();
+            case 'hide':
+              if (await pcRun(context, repo.hideSite(s.id, !s.hidden)) != null) onChanged();
+          }
+        },
+      ),
+    );
+  }
+}
+
+/// A maker's site added or changed: its address, maker, series.
+class _SiteDialog extends ConsumerStatefulWidget {
+  const _SiteDialog({required this.makers, this.site});
+
+  final List<String> makers;
+  final CatalogSite? site;
+
+  @override
+  ConsumerState<_SiteDialog> createState() => _SiteDialogState();
+}
+
+class _SiteDialogState extends ConsumerState<_SiteDialog> {
+  late final _url = TextEditingController(text: widget.site?.url ?? 'https://');
+  late final _maker = TextEditingController(text: widget.site?.maker ?? '');
+  late final _note = TextEditingController(text: widget.site?.note ?? '');
+  String? _error;
+
+  @override
+  void dispose() {
+    _url.dispose();
+    _maker.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.site == null ? l.catAddSite : l.catEditSite),
+      content: SizedBox(
+        width: 480,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+              key: const ValueKey('site-url'),
+              controller: _url,
+              decoration: InputDecoration(labelText: l.catUrl, errorText: _error),
+              keyboardType: TextInputType.url),
+          TextField(key: const ValueKey('site-maker'), controller: _maker, decoration: InputDecoration(labelText: l.catMaker)),
+          TextField(controller: _note, decoration: InputDecoration(labelText: l.catSeries), maxLines: 2),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('site-save'),
+          onPressed: () async {
+            final url = _url.text.trim();
+            if (!RegExp(r'^https?://[^/\s]+\.[^/\s]+').hasMatch(url)) return setState(() => _error = l.catUrlBad);
+            final ok = await pcRun(
+                context,
+                ref.read(catalogRepositoryProvider).saveSite(
+                    id: widget.site?.id,
+                    url: url,
+                    maker: _maker.text.trim().isEmpty ? null : _maker.text.trim(),
+                    note: _note.text.trim().isEmpty ? null : _note.text.trim()));
+            if (ok != null && context.mounted) Navigator.of(context).pop(true);
+          },
+          child: Text(l.pcSave),
+        ),
+      ],
+    );
+  }
+}
+
+class _WebEditDialog extends ConsumerStatefulWidget {
+  const _WebEditDialog(this.w);
+
+  final WebCatalog w;
+
+  @override
+  ConsumerState<_WebEditDialog> createState() => _WebEditDialogState();
+}
+
+class _WebEditDialogState extends ConsumerState<_WebEditDialog> {
+  late final _name = TextEditingController(text: widget.w.name ?? '');
+  late final _maker = TextEditingController(text: widget.w.maker ?? '');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _maker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.catEditWeb),
+      content: SizedBox(
+        width: 440,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (widget.w.url != null)
+            Align(alignment: Alignment.centerLeft, child: Text(widget.w.url!, style: Theme.of(context).textTheme.bodySmall)),
+          TextField(key: const ValueKey('web-name'), controller: _name, decoration: InputDecoration(labelText: l.catName)),
+          TextField(key: const ValueKey('web-maker'), controller: _maker, decoration: InputDecoration(labelText: l.catMaker)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('web-save'),
+          onPressed: () async {
+            final ok = await pcRun(context,
+                ref.read(catalogRepositoryProvider).editWeb(widget.w.id, name: _name.text.trim(), maker: _maker.text.trim()));
+            if (ok != null && context.mounted) Navigator.of(context).pop(true);
+          },
+          child: Text(l.pcSave),
+        ),
+      ],
+    );
+  }
+}
+
+class _UrlMeta {
+  const _UrlMeta(this.url, this.year, this.maker, this.name, this.note);
+
+  final String url;
+  final int year;
+  final String? maker;
+  final String? name;
+  final String? note;
+}
+
+/// A catalog by its address; what it will be kept as is said as it is typed.
+class _UrlDialog extends StatefulWidget {
+  const _UrlDialog({required this.makers});
+
+  final List<String> makers;
+
+  @override
+  State<_UrlDialog> createState() => _UrlDialogState();
+}
+
+class _UrlDialogState extends State<_UrlDialog> {
+  final _url = TextEditingController(text: 'https://');
+  final _maker = TextEditingController();
+  final _name = TextEditingController();
+  final _note = TextEditingController();
+  late int _year = DateTime.now().year;
+  String? _error;
+
+  @override
+  void dispose() {
+    for (final c in [_url, _maker, _name, _note]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final kind = catUrlKind(_url.text);
+    final now = DateTime.now().year;
+    return AlertDialog(
+      title: Text(l.catAddUrlTitle),
+      content: SizedBox(
+        width: 520,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          TextField(
+            key: const ValueKey('url-url'),
+            controller: _url,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(labelText: l.catUrl, errorText: _error),
+            onChanged: (_) => setState(() => _error = null),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            switch (kind) {
+              CatUrlKind.viewer => l.catUrlKindViewer,
+              CatUrlKind.pdf => l.catUrlKindPdf,
+              CatUrlKind.site => l.catUrlKindSite,
+            },
+            key: const ValueKey('url-kind'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          TextField(controller: _maker, decoration: InputDecoration(labelText: l.catMaker)),
+          if (kind == CatUrlKind.pdf) ...[
+            TextField(controller: _name, decoration: InputDecoration(labelText: l.catName)),
+            DropdownButtonFormField<int>(
+              initialValue: _year,
+              decoration: InputDecoration(labelText: l.catYearLabel),
+              items: [for (var y = now + 1; y >= now - 5; y--) DropdownMenuItem(value: y, child: Text(l.catYear(y)))],
+              onChanged: (v) => setState(() => _year = v ?? _year),
+            ),
+          ],
+          if (kind == CatUrlKind.site) TextField(controller: _note, decoration: InputDecoration(labelText: l.catSeries)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('url-save'),
+          onPressed: () {
+            final url = _url.text.trim();
+            if (!RegExp(r'^https?://[^/\s]+\.[^/\s]+').hasMatch(url)) return setState(() => _error = l.catUrlBad);
+            String? t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+            Navigator.of(context).pop(_UrlMeta(url, _year, t(_maker), t(_name), t(_note)));
+          },
+          child: Text(l.catAddUrl),
+        ),
+      ],
     );
   }
 }
@@ -385,7 +924,8 @@ class _UploadDialogState extends State<_UploadDialog> {
       content: SizedBox(
         width: 460,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.files.join('\n'), style: Theme.of(context).textTheme.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis),
+          Text(widget.files.join('\n'),
+              style: Theme.of(context).textTheme.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
             key: const ValueKey('upload-year'),

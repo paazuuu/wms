@@ -80,7 +80,7 @@ class CatalogFile extends Equatable {
 /// A catalog read from a maker's web viewer (icata, meclib).
 class WebCatalog extends Equatable {
   const WebCatalog({required this.id, required this.kind, this.name, this.maker, this.published, this.url, this.entryCount,
-      this.pageCount, this.syncedAt});
+      this.pageCount, this.syncedAt, this.syncError, this.hidden = false, this.lastStatus, this.checkedAt, this.checkError});
 
   final int id;
   final String kind;
@@ -92,6 +92,20 @@ class WebCatalog extends Equatable {
   final int? pageCount;
   final DateTime? syncedAt;
 
+  /// Why the last reading failed (HTTP 404, no JAN found …).
+  final String? syncError;
+
+  /// Put away: not searched, not read again (0261).
+  final bool hidden;
+
+  /// What its address answered when last checked (0261), and why it did not.
+  final int? lastStatus;
+  final DateTime? checkedAt;
+  final String? checkError;
+
+  /// The page is gone (404 / 410): when checked, or when last read.
+  bool get gone => lastStatus == 404 || lastStatus == 410 || (lastStatus == null && (syncError ?? '').contains('404'));
+
   factory WebCatalog.fromJson(Map<String, dynamic> j) => WebCatalog(
         id: _i(j['id']) ?? 0,
         kind: _s(j['kind']) ?? '',
@@ -102,31 +116,85 @@ class WebCatalog extends Equatable {
         entryCount: _i(j['entry_count']),
         pageCount: _i(j['page_count']),
         syncedAt: _at(j['synced_at']),
+        syncError: _s(j['sync_error']),
+        hidden: j['hidden'] == true,
+        lastStatus: _i(j['last_status']),
+        checkedAt: _at(j['checked_at']),
+        checkError: _s(j['check_error']),
       );
 
   @override
-  List<Object?> get props => [id, kind, name, maker, published, url, entryCount, pageCount, syncedAt];
+  List<Object?> get props =>
+      [id, kind, name, maker, published, url, entryCount, pageCount, syncedAt, syncError, hidden, lastStatus, checkedAt, checkError];
 }
+
+/// A maker's official site or product list (0261): where the web search
+/// looks first for that maker; checked like the web catalogs.
+class CatalogSite extends Equatable {
+  const CatalogSite({required this.id, required this.url, this.maker, this.note, this.kind = 'site', this.hidden = false,
+      this.lastStatus, this.checkedAt, this.checkError});
+
+  final int id;
+  final String url;
+  final String? maker;
+
+  /// The series it carries, or any note.
+  final String? note;
+  final String kind;
+  final bool hidden;
+  final int? lastStatus;
+  final DateTime? checkedAt;
+  final String? checkError;
+
+  bool get gone => lastStatus == 404 || lastStatus == 410;
+
+  /// Checked, and it did not answer (refused, timed out) — not gone, not confirmed.
+  bool get unconfirmed => checkedAt != null && lastStatus == null;
+
+  factory CatalogSite.fromJson(Map<String, dynamic> j) => CatalogSite(
+        id: _i(j['id']) ?? 0,
+        url: _s(j['url']) ?? '',
+        maker: _s(j['maker']),
+        note: _s(j['note']),
+        kind: _s(j['kind']) ?? 'site',
+        hidden: j['hidden'] == true,
+        lastStatus: _i(j['last_status']),
+        checkedAt: _at(j['checked_at']),
+        checkError: _s(j['check_error']),
+      );
+
+  @override
+  List<Object?> get props => [id, url, maker, note, kind, hidden, lastStatus, checkedAt, checkError];
+}
+
+/// Which part of a catalog line a search looks at (0261).
+enum CatalogField { all, name, code, jan }
 
 /// The catalogs: the files kept, the web ones, and the years and makers.
 class CatalogShelf extends Equatable {
-  const CatalogShelf({this.files = const [], this.web = const [], this.years = const [], this.makers = const []});
+  const CatalogShelf(
+      {this.files = const [], this.web = const [], this.sites = const [], this.years = const [], this.makers = const []});
 
   final List<CatalogFile> files;
   final List<WebCatalog> web;
+  final List<CatalogSite> sites;
   final List<int> years;
   final List<String> makers;
 
   factory CatalogShelf.fromJson(Map<String, dynamic> j) => CatalogShelf(
         files: [for (final e in _list(j['files'])) CatalogFile.fromJson(e)],
         web: [for (final e in _list(j['web'])) WebCatalog.fromJson(e)],
+        sites: [for (final e in _list(j['sites'])) CatalogSite.fromJson(e)],
         years: [for (final v in (j['years'] is List ? j['years'] as List : const [])) if (_i(v) != null) _i(v)!]
           ..sort((a, b) => b.compareTo(a)),
         makers: [for (final v in (j['makers'] is List ? j['makers'] as List : const [])) if (_s(v) != null) _s(v)!]..sort(),
       );
 
   @override
-  List<Object?> get props => [files, web, years, makers];
+  List<Object?> get props => [files, web, sites, years, makers];
+
+  /// The addresses that are gone (404): web catalogs and sites.
+  int get goneCount => web.where((w) => w.gone).length + sites.where((s) => s.gone).length;
 }
 
 /// Where a 品番, JAN or word stands in a catalog.

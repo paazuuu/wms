@@ -1281,7 +1281,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get catSearchTitle => 'カタログの中を探す';
 
   @override
-  String get catSearchHint => '品番・JAN・商品名';
+  String get catSearchHint => '品名（語をスペースで区切る）・品番・JAN';
 
   @override
   String catHits(int n) {
@@ -2859,17 +2859,132 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcFromDocsHint =>
-      'ONLYOFFICE で作った・直した書類（保存した最新の版）を、そのまま読み込みます。ONLYOFFICE で編集中のときは、先に保存（Ctrl+S）してください。';
+      '書類（ONLYOFFICE で作った・直したもの、最新の版）から読み込みます。新しく作るときは「新しい発注表をONLYOFFICEで作る」→ ONLYOFFICE で入力して保存（Ctrl+S）→ ここに戻って一覧から選んでください（出てこないときは再読み込み）。';
 
   @override
   String get pcFromDocsSearch => 'ファイル名・注文番号・仕入先で探す';
 
   @override
-  String get pcFromDocsNone => '読み込める書類（Excel・CSV・PDF・画像）がありません';
+  String get pcFromDocsNone =>
+      'まだ読み込める書類（Excel・CSV・PDF・画像）がありません。上の「新しい発注表をONLYOFFICEで作る」か「PCのファイルを書類に入れる」から始めてください。';
 
   @override
-  String get pcJanSrcShop => 'ショップ（Yahoo!ショッピング）';
+  String get pcJanSrcShop => 'Yahoo!ショッピング（Webサービス by Yahoo! JAPAN）';
 
   @override
   String get pcJanMissGaveUp => '強いAIでも見つかりませんでした（30日間は調べ直しません）';
+
+  @override
+  String catLinksGone(int n) {
+    return 'アクセスできないカタログ・サイトが $n 件あります（ページが見つかりません：404）';
+  }
+
+  @override
+  String get catLinksGoneHint =>
+      'メーカー側でページが消えたか移動しました。新しいURLに直すか、しまうか、削除してください。';
+
+  @override
+  String get catCheckLinks => 'リンクを確認';
+
+  @override
+  String get catCheckingLinks => '確認しています…';
+
+  @override
+  String get catCheckLinksHint =>
+      '登録したWebカタログとメーカーのサイトに実際にアクセスし、ページがなくなったもの（404）を上に表示します。';
+
+  @override
+  String catLinksChecked(int n, int gone) {
+    return '$n 件を確認しました（ページがないもの $gone 件）';
+  }
+
+  @override
+  String get catGone => 'ページがありません（404）';
+
+  @override
+  String get catNoAnswer => '応答なし（確認できず）';
+
+  @override
+  String catSitesTitle(int n) {
+    return 'メーカーの公式サイト・製品一覧（$n件）';
+  }
+
+  @override
+  String get catSitesHint => 'AIがJANを調べるとき、そのメーカーのこのサイトを先に見ます';
+
+  @override
+  String get catAddUrl => 'URLで追加';
+
+  @override
+  String get catAddUrlTitle => 'URLでカタログを追加';
+
+  @override
+  String get catUrl => 'URL';
+
+  @override
+  String get catUrlKindViewer => 'Webカタログ（閲覧ページ）として登録し、JANを読み取ります（毎月読み直し）';
+
+  @override
+  String get catUrlKindPdf => 'PDFカタログとして取り込み、JANを読み取ります';
+
+  @override
+  String get catUrlKindSite => 'メーカーの公式サイト・製品一覧として登録します（AIの検索で優先）';
+
+  @override
+  String get catUrlBad => 'https:// で始まるURLを入れてください';
+
+  @override
+  String get catSeries => '主なシリーズ・メモ';
+
+  @override
+  String get catAddSite => 'サイトを追加';
+
+  @override
+  String get catEditSite => 'サイトを編集';
+
+  @override
+  String get catEditWeb => 'Webカタログを編集';
+
+  @override
+  String get catRemove => '削除';
+
+  @override
+  String catRemoveConfirm(String name) {
+    return '「$name」と、そこから読み取ったJANを削除しますか？元に戻せません。';
+  }
+
+  @override
+  String get catAdded => '追加しました';
+
+  @override
+  String get catFieldAll => 'すべて';
+
+  @override
+  String get catFieldName => '品名';
+
+  @override
+  String get catFieldCode => '品番';
+
+  @override
+  String get catFieldJan => 'JAN';
+
+  @override
+  String get catAllCatalogs => 'すべてのカタログ';
+
+  @override
+  String get pcWorkSheetFile => '発注表';
+
+  @override
+  String get pcWorkSheetNew => '新しい発注表をONLYOFFICEで作る';
+
+  @override
+  String get pcWorkDocUpload => 'PCのファイルを書類に入れる';
+
+  @override
+  String get pcReload => '再読み込み';
+
+  @override
+  String pcWorkDocKept(String name) {
+    return '「$name」を書類に入れました';
+  }
 }

@@ -130,4 +130,17 @@ void main() {
     expect(repo.findRounds.single, ['TN-100B']);
     expect(find.text('確認できなかった行：計 1 行'), findsNothing);
   });
+
+  testWidgets('a new 発注表 made from the 書類 window goes to ONLYOFFICE and is then in the list to read', (tester) async {
+    final repo = FakeProcurementRepository();
+    await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1700, 1600));
+    await tester.tap(find.byKey(const ValueKey('start-read-doc')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('まだ読み込める書類'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('doc-new-sheet')));
+    await tester.pumpAndSettle();
+    expect(repo.workDocs.single.$1, startsWith('発注表_'));
+    expect(repo.workDocs.single.$2, 'order_sheet');
+    expect(find.byKey(const ValueKey('doc-pick-951')), findsOneWidget);
+  });
 }

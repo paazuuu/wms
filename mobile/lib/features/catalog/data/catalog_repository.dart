@@ -35,6 +35,32 @@ abstract class CatalogRepository {
   Future<ApiResult<CatalogShelf>> list(CatalogFilter filter);
   Future<ApiResult<List<CatalogHit>>> search(String q);
 
+  /// The search narrowed (0261): by 品名 (every word), 品番 or JAN, a maker,
+  /// one catalog.
+  Future<ApiResult<List<CatalogHit>>> searchBy(String q, {CatalogField field = CatalogField.all, String? maker, int? catalogId});
+
+  /// A maker's site kept ([id] null) or changed. Its id.
+  Future<ApiResult<int>> saveSite({int? id, required String url, String? maker, String? note});
+
+  /// A site put away or brought back.
+  Future<ApiResult<bool>> hideSite(int id, bool hidden);
+
+  /// A web catalog's name or maker changed, or it put away / brought back.
+  Future<ApiResult<bool>> editWeb(int id, {String? name, String? maker, bool? hidden});
+
+  /// A web catalog forgotten with the JANs read from it.
+  Future<ApiResult<bool>> removeWeb(int id);
+
+  /// A maker's web viewer catalog (mediapress iCata, meclib) kept and read.
+  Future<ApiResult<bool>> addWebViewer(String url);
+
+  /// A PDF catalog taken from the web into the catalog folder: its file.
+  Future<ApiResult<CatalogFile>> fetchPdf(String url, {required int year, String? maker, String? name});
+
+  /// Every site and web catalog asked for its page (0261): how many were
+  /// checked, and how many are gone.
+  Future<ApiResult<(int, int)>> checkLinks();
+
   /// The file kept under <year>/, then recorded. Its id.
   Future<ApiResult<int>> keep({
     required int year,
@@ -89,6 +115,79 @@ class CatalogRepositoryImpl implements CatalogRepository {
   @override
   Future<ApiResult<List<CatalogHit>>> search(String q) => _rpc('catalog_search', {'p_q': q, 'p_limit': 200},
       (d) => [for (final e in (d is List ? d : const []).whereType<Map>()) CatalogHit.fromJson(e.cast())]);
+
+  @override
+  Future<ApiResult<List<CatalogHit>>> searchBy(String q, {CatalogField field = CatalogField.all, String? maker, int? catalogId}) =>
+      _rpc('catalog_search_by', {
+        'p': {'q': q, 'field': field.name, 'maker': maker, 'catalog_id': catalogId, 'limit': 300}
+      }, (d) => [for (final e in (d is List ? d : const []).whereType<Map>()) CatalogHit.fromJson(e.cast())]);
+
+  @override
+  Future<ApiResult<int>> saveSite({int? id, required String url, String? maker, String? note}) => _rpc(
+      'catalog_site_save', {'p': {'id': id, 'url': url, 'maker': maker, 'note': note}}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> hideSite(int id, bool hidden) =>
+      _rpc('catalog_site_hide', {'p_id': id, 'p_hidden': hidden}, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> editWeb(int id, {String? name, String? maker, bool? hidden}) => _rpc(
+      'jan_catalog_edit',
+      {
+        'p': {'id': id, if (name != null) 'name': name, if (maker != null) 'maker': maker, if (hidden != null) 'hidden': hidden}
+      },
+      (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> removeWeb(int id) async {
+    try {
+      await _functions.delete('/jan-catalog/$id');
+      return const ApiSuccess(true);
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<bool>> addWebViewer(String url) async {
+    try {
+      await _functions.post('/jan-catalog/sync', data: {'url': url}, options: Options(receiveTimeout: const Duration(minutes: 2)));
+      return const ApiSuccess(true);
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<CatalogFile>> fetchPdf(String url, {required int year, String? maker, String? name}) async {
+    try {
+      final r = await _functions.post('/procurement-read',
+          data: {'mode': 'fetch_pdf', 'url': url, 'year': year, 'maker': maker, 'name': name},
+          options: Options(receiveTimeout: const Duration(minutes: 3)));
+      final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
+      final fileName = d['file_name'] as String? ?? 'catalog.pdf';
+      return ApiSuccess(CatalogFile(
+          id: (d['catalog_file_id'] as num).toInt(),
+          year: year,
+          name: name ?? fileName.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), ''),
+          fileName: fileName,
+          path: d['storage_path'] as String? ?? '',
+          maker: maker));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<(int, int)>> checkLinks() async {
+    try {
+      final r = await _functions.post('/catalog-links', data: const {}, options: Options(receiveTimeout: const Duration(minutes: 3)));
+      final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
+      return ApiSuccess(((d['checked'] as num?)?.toInt() ?? 0, (d['broken'] is List ? (d['broken'] as List).length : 0)));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
 
   @override
   Future<ApiResult<int>> keep({

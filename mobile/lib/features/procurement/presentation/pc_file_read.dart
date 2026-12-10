@@ -12,6 +12,7 @@ import '../../../core/ui/reading_swarm.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
+import 'order_fill.dart';
 import 'pc_ui.dart';
 
 /// A file chosen and read into lines.
@@ -96,6 +97,35 @@ class _PcDocPickDialogState extends ConsumerState<PcDocPickDialog> {
     super.dispose();
   }
 
+  void _reload() => ref.invalidate(pcDocsProvider);
+
+  /// A new 発注表 (the headings the reading knows) kept as a 作業用の書類 and
+  /// opened in ONLYOFFICE; once saved there, it is chosen here.
+  Future<void> _newSheet() async {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(procurementRepositoryProvider);
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final name = '${l.pcWorkSheetFile}_${now.year}${two(now.month)}${two(now.day)}_${two(now.hour)}${two(now.minute)}.xlsx';
+    final doc = await pcRun(context, repo.addWorkDoc(name, pcWishListXlsx(l, const []), title: l.pcWorkSheetFile));
+    if (doc == null || !mounted) return;
+    _reload();
+    await pcOpenInOffice(context, repo, doc);
+  }
+
+  /// A file from the computer kept as a 作業用の書類 (to edit in ONLYOFFICE,
+  /// or to read from here).
+  Future<void> _upload() async {
+    final r = await FilePicker.platform.pickFiles(withData: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
+    final f = r?.files.firstOrNull;
+    if (f?.bytes == null || !mounted) return;
+    final repo = ref.read(procurementRepositoryProvider);
+    final doc = await pcRun(context, repo.addWorkDoc(f!.name, f.bytes!));
+    if (doc == null || !mounted) return;
+    _reload();
+    pcToast(context, AppLocalizations.of(context).pcWorkDocKept(f.name));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -108,6 +138,22 @@ class _PcDocPickDialogState extends ConsumerState<PcDocPickDialog> {
         height: 460,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(l.pcFromDocsHint, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton.tonalIcon(
+              key: const ValueKey('doc-new-sheet'),
+              onPressed: _newSheet,
+              icon: const Icon(Icons.post_add),
+              label: Text(l.pcWorkSheetNew),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('doc-upload'),
+              onPressed: _upload,
+              icon: const Icon(Icons.upload_file),
+              label: Text(l.pcWorkDocUpload),
+            ),
+            IconButton(key: const ValueKey('doc-reload'), tooltip: l.pcReload, onPressed: _reload, icon: const Icon(Icons.refresh)),
+          ]),
           const SizedBox(height: 8),
           TextField(
             key: const ValueKey('doc-pick-q'),

@@ -50,6 +50,9 @@ class FakeProcurementRepository implements ProcurementRepository {
   /// How many items each findJans round answers (the rest come back pending).
   int perRound = 1000;
   final findRounds = <List<String>>[];
+
+  /// The file's JANs each findJans round was given (0261).
+  final fileJans = <Map<int, String>>[];
   final takenJans = <int>[];
 
   @override
@@ -147,7 +150,9 @@ class FakeProcurementRepository implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items, {bool strong = false}) async {
+  Future<ApiResult<(Map<int, PcFoundJan>, List<int>)>> findJans(List<(int, String, String?, String?)> items,
+      {bool strong = false, Map<int, String> fileJans = const {}}) async {
+    this.fileJans.add(fileJans);
     (strong ? strongFindRounds : findRounds).add([for (final i in items) i.$2]);
     final found = strong ? strongFound : this.found;
     final now = items.take(perRound).toList();
@@ -315,6 +320,18 @@ class FakeProcurementRepository implements ProcurementRepository {
   Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
     docs.add((owner, kind, fileName));
     return ApiSuccess((id: 900 + docs.length, version: docs.length));
+  }
+
+  /// The 作業用の書類 made (0261): file name, kind.
+  final workDocs = <(String, String)>[];
+
+  @override
+  Future<ApiResult<PcDoc>> addWorkDoc(String fileName, Uint8List bytes, {String kind = 'order_sheet', String? title}) async {
+    workDocs.add((fileName, kind));
+    final doc = PcDoc(id: 950 + workDocs.length, kind: kind, version: 1, fileName: fileName, path: 'w${workDocs.length}/$fileName',
+        at: DateTime(2026, 12, 10), title: title);
+    docRows = [...docRows, PcDocRow(doc)];
+    return ApiSuccess(doc);
   }
 
   /// What officeStatus answers.

@@ -1308,7 +1308,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catSearchTitle => 'Search inside the catalogs';
 
   @override
-  String get catSearchHint => 'Item code, JAN, product name';
+  String get catSearchHint => 'Name (words separated by spaces), code or JAN';
 
   @override
   String catHits(int n) {
@@ -2926,19 +2926,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcFromDocsHint =>
-      'Reads a document made or edited in ONLYOFFICE (its newest saved version). If it is open in ONLYOFFICE, save it first (Ctrl+S).';
+      'Reads a document in 書類 (made or edited in ONLYOFFICE, newest version). To start one: \"Make a new order sheet in ONLYOFFICE\" → fill it in and save (Ctrl+S) → come back and choose it here (reload if it is not listed).';
 
   @override
   String get pcFromDocsSearch => 'Search by file name, order no. or supplier';
 
   @override
   String get pcFromDocsNone =>
-      'No documents that can be read (Excel, CSV, PDF, pictures)';
+      'No documents to read yet (Excel, CSV, PDF, pictures). Start with \"Make a new order sheet in ONLYOFFICE\" or \"Put a file from the computer in 書類\" above.';
 
   @override
-  String get pcJanSrcShop => 'Shop (Yahoo! Shopping)';
+  String get pcJanSrcShop => 'Yahoo! Shopping (Web Services by Yahoo! JAPAN)';
 
   @override
   String get pcJanMissGaveUp =>
       'Not found even by the stronger AI (not asked again for 30 days)';
+
+  @override
+  String catLinksGone(int n) {
+    return '$n catalogs or sites can no longer be reached (page not found: 404)';
+  }
+
+  @override
+  String get catLinksGoneHint =>
+      'The maker removed or moved the page. Correct its address, put it away, or remove it.';
+
+  @override
+  String get catCheckLinks => 'Check links';
+
+  @override
+  String get catCheckingLinks => 'Checking…';
+
+  @override
+  String get catCheckLinksHint =>
+      'Visits every web catalog and maker site kept and shows those whose page is gone (404) at the top.';
+
+  @override
+  String catLinksChecked(int n, int gone) {
+    return 'Checked $n (page gone: $gone)';
+  }
+
+  @override
+  String get catGone => 'Page gone (404)';
+
+  @override
+  String get catNoAnswer => 'No answer (not confirmed)';
+
+  @override
+  String catSitesTitle(int n) {
+    return 'Makers\' sites and product lists ($n)';
+  }
+
+  @override
+  String get catSitesHint =>
+      'When the AI looks up a JAN, it looks at the maker\'s site here first';
+
+  @override
+  String get catAddUrl => 'Add by URL';
+
+  @override
+  String get catAddUrlTitle => 'Add a catalog by its URL';
+
+  @override
+  String get catUrl => 'URL';
+
+  @override
+  String get catUrlKindViewer =>
+      'Kept as a web catalog (viewer) and read for its JANs (again every month)';
+
+  @override
+  String get catUrlKindPdf => 'Taken in as a PDF catalog and read for its JANs';
+
+  @override
+  String get catUrlKindSite =>
+      'Kept as a maker\'s site or product list (searched first by the AI)';
+
+  @override
+  String get catUrlBad => 'Enter an address starting with https://';
+
+  @override
+  String get catSeries => 'Main series / note';
+
+  @override
+  String get catAddSite => 'Add a site';
+
+  @override
+  String get catEditSite => 'Edit the site';
+
+  @override
+  String get catEditWeb => 'Edit the web catalog';
+
+  @override
+  String get catRemove => 'Remove';
+
+  @override
+  String catRemoveConfirm(String name) {
+    return 'Remove \"$name\" and the JANs read from it? This cannot be undone.';
+  }
+
+  @override
+  String get catAdded => 'Added';
+
+  @override
+  String get catFieldAll => 'All';
+
+  @override
+  String get catFieldName => 'Name';
+
+  @override
+  String get catFieldCode => 'Code';
+
+  @override
+  String get catFieldJan => 'JAN';
+
+  @override
+  String get catAllCatalogs => 'All catalogs';
+
+  @override
+  String get pcWorkSheetFile => 'Order sheet';
+
+  @override
+  String get pcWorkSheetNew => 'Make a new order sheet in ONLYOFFICE';
+
+  @override
+  String get pcWorkDocUpload => 'Put a file from the computer in 書類';
+
+  @override
+  String get pcReload => 'Reload';
+
+  @override
+  String pcWorkDocKept(String name) {
+    return '\"$name\" is now in 書類';
+  }
 }
