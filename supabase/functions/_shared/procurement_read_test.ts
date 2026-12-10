@@ -100,3 +100,17 @@ Deno.test("columns a step does not need are kept behind by their heading; a No. 
   assertEquals([t.lines[0].wished_qty, t.lines[0].class_code, t.lines[0].extra], [400, "HL", { "色": "黒", "入数": "10" }]);
   assertEquals(t.lines[1].extra, undefined);
 });
+
+Deno.test("a purchase order's count is its 確定数, not the 発注数量 beside it; a reply's its 返答数", () => {
+  const po = [
+    ["注番", "メーカー", "品番", "ジャパンコード", "発注数量", "提供可能数", "確定数", "備考"],
+    ["HL", "テスト", "TN-100B", "4909999000014", "400", "300", "300", ""],
+  ];
+  const t = tableRead(po, "confirm")!;
+  assertEquals([t.lines[0].confirmed_qty, t.columns.qty], [300, 6]);
+  assertEquals(t.extra_columns, ["発注数量", "提供可能数"]);
+  const reply = [["品番", "発注数量", "返答数"], ["TN-1", "10", "8"]];
+  assertEquals(tableRead(reply, "reply")!.lines[0].reply_qty, 8);
+  const answer = [["品番", "発注数量", "在庫", "提供可能数"], ["TN-1", "10", "○", "6"]];
+  assertEquals(tableRead(answer, "answer")!.lines[0].available_qty, 6);
+});

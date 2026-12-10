@@ -147,13 +147,16 @@ const HEAD: Record<string, RegExp> = {
   price: /^(単価|価格|unit\s*price|price)$/i,
   note: /^(備考|メモ|注記|note|remarks?)$/i,
 };
-const QTY_HEAD: Record<PcKind, RegExp> = {
-  inquiry: /^(発注数量|発注数|発注希望数|希望数|希望数量|希望|数量|注文数|注文数量|個数|qty|quantity|order\s*qty)$/i,
-  answer: /^(回答数|在庫数|出荷可能数|提供可能数|可能数|数量|qty|quantity)$/i,
-  reply: /^(返答数|発注数量|発注数|数量|注文数|qty|quantity)$/i,
-  confirm: /^(確定数|確定数量|発注数量|発注数|注文数|注文数量|数量|qty|quantity)$/i,
-  invoice: /^(数量|請求数|納品数|出荷数|qty|quantity)$/i,
-  delivery: /^(納品数|納品数量|出荷数|出荷数量|入荷数|数量|qty|quantity)$/i,
+/** The count each kind of sheet speaks of, by its heading — the most
+ * particular first: a purchase order carries 発注数量 and 確定数, and the
+ * 確定数 is its count (0263). */
+const QTY_HEAD: Record<PcKind, RegExp[]> = {
+  inquiry: [/^(発注数量|発注数|発注希望数|希望数|希望数量|希望)$/i, /^(数量|注文数|注文数量|個数|qty|quantity|order\s*qty)$/i],
+  answer: [/^(回答数|在庫数|出荷可能数|提供可能数|提供可能|可能数)$/i, /^(数量|qty|quantity)$/i],
+  reply: [/^(返答数|返答|最終案)$/i, /^(発注数量|発注数|注文数)$/i, /^(数量|qty|quantity)$/i],
+  confirm: [/^(確定数|確定数量|正式発注)$/i, /^(発注数量|発注数|注文数|注文数量)$/i, /^(数量|qty|quantity)$/i],
+  invoice: [/^(請求数|数量)$/i, /^(納品数|出荷数|qty|quantity)$/i],
+  delivery: [/^(納品数|納品数量|出荷数|出荷数量|入荷数)$/i, /^(数量|qty|quantity)$/i],
 };
 const QTY_FIELD: Record<PcKind, keyof PcLine> = {
   inquiry: "wished_qty", answer: "available_qty", reply: "reply_qty", confirm: "confirmed_qty", invoice: "confirmed_qty",
@@ -187,8 +190,14 @@ export function tableRead(rows: unknown[][], kind: PcKind): TableRead | null {
     heads.forEach((t, i) => {
       if (!t) return;
       for (const [k, re] of Object.entries(HEAD)) if (col[k] === undefined && re.test(t)) col[k] = i;
-      if (col.qty === undefined && QTY_HEAD[kind].test(t)) col.qty = i;
     });
+    for (const re of QTY_HEAD[kind]) {
+      const i = heads.findIndex((t, at) => t && re.test(t) && !Object.values(col).includes(at));
+      if (i >= 0) {
+        col.qty = i;
+        break;
+      }
+    }
     if ((col.code === undefined && col.jan === undefined) || col.qty === undefined) continue;
     const used = new Set(Object.values(col));
     const extraCols = heads.map((t, i) => [t, i] as const)
