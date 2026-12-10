@@ -4,6 +4,25 @@ Mobile + Web client for the InventorOS-based WMS backend. Scope-first on
 **inspection (検品)** and **attachment upload** (image / PDF / Office / video),
 with an offline queue that replays mutations when connectivity returns.
 
+## 起動のしかた（PC・まずここ）
+
+`flutter run` は **`mobile` フォルダの中**で実行します（`pubspec.yaml` があるのはここだけです。リポジトリの一番上 `wms/` で実行すると `No pubspec.yaml file found` になります）。
+PC では **Chrome（Web 版）** で起動します。Linux デスクトップ版は使わないので、clang や GTK を入れる必要はありません。
+
+```bash
+cd ~/Documents/AiteLin/wms        # リポジトリの一番上
+git pull                          # 最新を取り込む
+cd mobile                         # ← ここで実行する
+flutter pub get                   # 依存パッケージ（初回・pubspec が変わったとき）
+flutter run -d chrome             # Chrome で起動
+```
+
+- Supabase の接続先と公開キーはアプリに初期値として入っているので、`--dart-define` は不要です。
+- 起動中にターミナルで `r` で再読み込み、`R` で再起動、`q` で終了。
+- `flutter devices` に Chrome が出ない場合（Chromium だけが入っているなど）は、そのブラウザの場所を指定します:
+  `export CHROME_EXECUTABLE=$(which chromium || which chromium-browser)` を実行してから `flutter run -d chrome`。
+- 次回からは `cd ~/Documents/AiteLin/wms && git pull && cd mobile && flutter run -d chrome` の 1 行で起動できます。
+
 ## Requirements
 
 - Flutter SDK `>=3.4.0 <4.0.0` (Dart 3). Not bundled in this repo — install from
