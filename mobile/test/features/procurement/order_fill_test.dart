@@ -84,9 +84,27 @@ void main() {
   test('a sheet of our own for a CSV or typed rows, with what was filled', () {
     final a = _row('TN-100B');
     pcFillRow(a, jan: '4909999000014', maker: 'テスト文具', from: 'カタログ');
-    final out = readXlsx(pcWishListXlsx(l, [a], classCode: 'AB12'));
-    expect(out[0], ['注番', 'メーカー', '品番', 'ジャパンコード', '発注数量']);
-    expect(out[1], ['AB12', 'テスト文具', 'TN-100B', '4909999000014', '2']);
+    final bytes = pcWishListXlsx(l, [a], classCode: 'AB12', orderedOn: DateTime(2026, 11, 27), supplier: '新東光');
+    final out = readXlsx(bytes);
+    // 発注日 and 仕入先 above the table (0270), then the order sheet's own columns.
+    expect(out[0], ['発注日', '2026/11/27']);
+    expect(out[1], ['仕入先', '新東光']);
+    final head = out.indexWhere((r) => r.isNotEmpty && r.first == '注番');
+    expect(out[head], ['注番', 'メーカー', '品番', 'ジャパンコード', '発注数量']);
+    expect(out[head + 1], ['AB12', 'テスト文具', 'TN-100B', '4909999000014', '2']);
+    // …and read back from there.
+    final got = pcSheetHead(bytes);
+    expect((got.orderedOn, got.supplier), (DateTime(2026, 11, 27), '新東光'));
+  });
+
+  test('a day written many ways', () {
+    expect(pcParseDay('2026/11/27'), DateTime(2026, 11, 27));
+    expect(pcParseDay('2026-11-7'), DateTime(2026, 11, 7));
+    expect(pcParseDay('2026年11月27日'), DateTime(2026, 11, 27));
+    expect(pcParseDay('20261127'), DateTime(2026, 11, 27));
+    expect(pcParseDay('46353'), DateTime(2026, 11, 27));
+    expect(pcParseDay('2026/02/30'), isNull);
+    expect(pcParseDay('いつか'), isNull);
   });
 
   testWidgets('a 品番 typed in part shows candidates; the one picked becomes a line, filled', (tester) async {
@@ -111,7 +129,9 @@ void main() {
     await tester.pumpAndSettle();
     final saved = picker.saved.entries.last;
     expect(saved.key, endsWith('_補充済み.xlsx'));
-    expect(readXlsx(saved.value)[1].sublist(1, 4), ['テスト文具', 'TN-100B', '4909999000014']);
+    final rows = readXlsx(saved.value);
+    final head = rows.indexWhere((r) => r.isNotEmpty && r.first == '注番');
+    expect(rows[head + 1].sublist(1, 4), ['テスト文具', 'TN-100B', '4909999000014']);
   });
 
   testWidgets('足りない項目を補充 looks typed rows up and fills them', (tester) async {

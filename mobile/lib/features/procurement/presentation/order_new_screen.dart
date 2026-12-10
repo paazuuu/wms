@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
+import '../../../core/export/xlsx.dart' show xlsxModified;
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
@@ -127,7 +128,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     final repo = ref.read(procurementRepositoryProvider);
     final name = '${l.pcWorkSheetFile}_$_orderNo.xlsx';
     final v = await pcRun(context,
-        repo.addDoc(PcDocOwner.order(_orderId!), 'order_sheet', name, pcWishListXlsx(l, _rows, classCode: _cls.text.trim()),
+        repo.addDoc(PcDocOwner.order(_orderId!), 'order_sheet', name, pcWishListXlsx(l, _rows, classCode: _cls.text.trim(), orderedOn: _wish, supplier: _supplierText),
             title: l.pcWorkSheetFile));
     if (v == null || !mounted) return;
     final doc = PcDoc(
@@ -137,6 +138,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     if (first) pcToast(context, l.ordStarted(_orderNo!));
     await pcOpenInOffice(context, repo, doc);
   }
+
+  /// The suppliers chosen, as the sheet writes them (仕入先).
+  String? get _supplierText => _suppliers.isEmpty ? null : _suppliers.map((s) => s.name).join('・');
 
   /// The order's newest 発注表 opened in ONLYOFFICE.
   Future<void> _openSheet() async {
@@ -193,6 +197,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   /// its supplier; each row checked and what it leaves out filled in.
   Future<void> _apply(PcPicked got, {bool ownSheet = false}) async {
     _fromOwnSheet = ownSheet;
+    // 発注日 and 仕入先: written above the table (our 発注表, 0270), else the
+    // file's name (20261127注文_新東光), else when the Excel was saved.
+    final head = pcSheetHead(got.bytes);
+    final saved = RegExp(r'\.xls[xm]$', caseSensitive: false).hasMatch(got.name) ? xlsxModified(got.bytes) : null;
     final suppliers = ref.read(suppliersProvider).valueOrNull ?? const <Named>[];
     setState(() {
       _file = got;
@@ -205,13 +213,14 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         ..addAll([
           for (final (i, x) in got.read.lines.indexed) PcEditRow(x, count: x.wished, fromFile: true, read: x)..rowNo = got.read.rowOf(i)
         ]);
-      _wish = got.read.wishDate ?? wishDateFromFileName(got.name) ?? _wish;
+      _wish = head.orderedOn ?? got.read.wishDate ?? wishDateFromFileName(got.name) ??
+          (saved == null ? null : DateTime(saved.year, saved.month, saved.day)) ?? _wish;
       if (_cls.text.trim().isEmpty && got.read.classCode != null) _cls.text = got.read.classCode!;
       if (_title.text.trim().isEmpty) _title.text = got.read.title ?? got.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
     });
     final l = AppLocalizations.of(context);
     final repo = ref.read(procurementRepositoryProvider);
-    await _guessSupplier(repo, got.name, got.read.supplier, suppliers);
+    await _guessSupplier(repo, got.name, head.supplier ?? got.read.supplier, suppliers);
     if (!mounted) return;
     // Each row checked: by its JAN (the 品番 it belongs to), else by its 品番.
     final warned = await pcVerifyWithProgress(context, repo, _rows);
@@ -362,10 +371,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     final xlsx = f != null && RegExp(r'\.xls[xm]$', caseSensitive: false).hasMatch(f.name);
     final base = (f?.name ?? (_title.text.trim().isEmpty ? l.pcStepInquiry : _title.text.trim())).replaceFirst(RegExp(r'\.[^.]+$'), '');
     try {
-      final bytes = xlsx ? pcCompleteWishXlsx(l, f.bytes, _rows) : pcWishListXlsx(l, _rows, classCode: _cls.text.trim());
+      final bytes = xlsx ? pcCompleteWishXlsx(l, f.bytes, _rows) : pcWishListXlsx(l, _rows, classCode: _cls.text.trim(), orderedOn: _wish, supplier: _supplierText);
       await saveBytes('${base}_${l.filledSuffix}.xlsx', bytes);
     } on FormatException {
-      await saveBytes('${base}_${l.filledSuffix}.xlsx', pcWishListXlsx(l, _rows, classCode: _cls.text.trim()));
+      await saveBytes('${base}_${l.filledSuffix}.xlsx', pcWishListXlsx(l, _rows, classCode: _cls.text.trim(), orderedOn: _wish, supplier: _supplierText));
     }
   }
 

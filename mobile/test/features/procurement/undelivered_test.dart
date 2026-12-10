@@ -35,26 +35,26 @@ void main() {
         orderId: 1,
         orderNo: 'OD-000001',
         classCode: 'HL',
+        orderedOn: DateTime.now().subtract(const Duration(days: 38)),
         due: DateTime.now().subtract(const Duration(days: 3)),
         asked: asked,
       );
 
-  testWidgets('past due, red; the supplier asked and noted; what will not come cancelled', (tester) async {
+  testWidgets('past due (35 days from the order), red; a memo kept; what will not come cancelled', (tester) async {
     final repo = FakeProcurementRepository()..undeliveredLines = [line(101, 'A', 5, 0), line(102, 'B', 4, 1)];
     await pumpPc(tester, const UndeliveredScreen(), repo, size: const Size(1400, 1200));
     await tester.pumpAndSettle();
     expect(find.text('仕入先A'), findsOneWidget);
     expect(find.textContaining('3 日超過'), findsOneWidget);
     expect(find.textContaining('[全数未納]'), findsOneWidget);
-    expect(find.text('まだ問い合わせていません'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('undelivered-ask-11')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('ask-note')), '廃番で入荷なし');
     await tester.tap(find.byKey(const ValueKey('ask-save')));
     await tester.pumpAndSettle();
+    // A memo, nothing more (most is said face to face).
     final (items, action, until, note) = repo.alertActs.single;
-    expect([items.map((a) => a.lineId).toList(), action, note], [[101, 102], 'remind', '廃番で入荷なし']);
-    expect(until!.isAfter(DateTime.now()), isTrue);
+    expect([items.map((a) => a.lineId).toList(), action, until, note], [[101, 102], 'note', null, '廃番で入荷なし']);
     await tester.tap(find.byKey(const ValueKey('undelivered-cancel-11')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('cancel-go')));

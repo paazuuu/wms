@@ -2277,7 +2277,7 @@
   "tbPermitNo": "許可番号（任意）",
   "tbMissingPermit": "輸出許可通知書がまだありません（出荷済み）",
   "unTitle": "未納品（期日つき）",
-  "unHelp": "確定したのに届いていない商品です。仕入先に問い合わせて記録し、届かないものはキャンセルします。期日を過ぎたものが上に出ます。",
+  "unHelp": "確定したのに届いていない商品です。期日は発注日から 35 日で、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。",
   "unButton": "未納品",
   "unNone": "未納品はありません",
   "unDue": "期日 {date}",
@@ -2305,7 +2305,7 @@
     }
   },
   "unDueToday": "今日まで",
-  "unAsked": "問い合わせ {date} {by}: {note}",
+  "unAsked": "メモ {date} {by}: {note}",
   "@unAsked": {
     "placeholders": {
       "date": {
@@ -2319,8 +2319,8 @@
       }
     }
   },
-  "unAsk": "問い合わせた（記録）",
-  "unAskTitle": "{supplier} への問い合わせを記録",
+  "unAsk": "メモ",
+  "unAskTitle": "{supplier} のメモ",
   "@unAskTitle": {
     "placeholders": {
       "supplier": {
@@ -2328,17 +2328,29 @@
       }
     }
   },
-  "unAskNote": "答え（例: 12/20 入荷予定・廃番で入荷なし）",
+  "unAskNote": "メモ（例: 12/20 入荷予定と電話で確認）",
   "unAskUntil": "次に確かめる日",
-  "unAskSave": "記録する",
-  "unAskDone": "問い合わせを記録しました",
+  "unAskSave": "残す",
+  "unAskDone": "メモを残しました",
   "unNotAsked": "まだ問い合わせていません",
-  "shipOrderWish": "希望 {date}",
+  "shipOrderWish": "発注日 {date}",
   "@shipOrderWish": {
     "placeholders": {
       "date": {
         "type": "String"
       }
     }
-  }
+  },
+  "unOrderedOn": "発注日 {date}",
+  "@unOrderedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shipPeriod": "注文期間",
+  "shipPeriodAll": "注文期間: すべて",
+  "shSupplier": "仕入先",
+  "shOrderedOn": "発注日"
 }

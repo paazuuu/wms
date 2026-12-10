@@ -3367,7 +3367,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unHelp =>
-      '確定したのに届いていない商品です。仕入先に問い合わせて記録し、届かないものはキャンセルします。期日を過ぎたものが上に出ます。';
+      '確定したのに届いていない商品です。期日は発注日から 35 日で、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。';
 
   @override
   String get unButton => '未納品';
@@ -3395,34 +3395,51 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String unAsked(String date, String by, String note) {
-    return '問い合わせ $date $by: $note';
+    return 'メモ $date $by: $note';
   }
 
   @override
-  String get unAsk => '問い合わせた（記録）';
+  String get unAsk => 'メモ';
 
   @override
   String unAskTitle(String supplier) {
-    return '$supplier への問い合わせを記録';
+    return '$supplier のメモ';
   }
 
   @override
-  String get unAskNote => '答え（例: 12/20 入荷予定・廃番で入荷なし）';
+  String get unAskNote => 'メモ（例: 12/20 入荷予定と電話で確認）';
 
   @override
   String get unAskUntil => '次に確かめる日';
 
   @override
-  String get unAskSave => '記録する';
+  String get unAskSave => '残す';
 
   @override
-  String get unAskDone => '問い合わせを記録しました';
+  String get unAskDone => 'メモを残しました';
 
   @override
   String get unNotAsked => 'まだ問い合わせていません';
 
   @override
   String shipOrderWish(String date) {
-    return '希望 $date';
+    return '発注日 $date';
   }
+
+  @override
+  String unOrderedOn(String date) {
+    return '発注日 $date';
+  }
+
+  @override
+  String get shipPeriod => '注文期間';
+
+  @override
+  String get shipPeriodAll => '注文期間: すべて';
+
+  @override
+  String get shSupplier => '仕入先';
+
+  @override
+  String get shOrderedOn => '発注日';
 }

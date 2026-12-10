@@ -107,7 +107,7 @@ class _PcDocPickDialogState extends ConsumerState<PcDocPickDialog> {
     final now = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
     final name = '${l.pcWorkSheetFile}_${now.year}${two(now.month)}${two(now.day)}_${two(now.hour)}${two(now.minute)}.xlsx';
-    final doc = await pcRun(context, repo.addWorkDoc(name, pcWishListXlsx(l, const []), title: l.pcWorkSheetFile));
+    final doc = await pcRun(context, repo.addWorkDoc(name, pcWishListXlsx(l, const [], orderedOn: now), title: l.pcWorkSheetFile));
     if (doc == null || !mounted) return;
     _reload();
     await pcOpenInOffice(context, repo, doc);

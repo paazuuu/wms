@@ -6080,7 +6080,7 @@ abstract class AppLocalizations {
   /// No description provided for @unHelp.
   ///
   /// In ja, this message translates to:
-  /// **'確定したのに届いていない商品です。仕入先に問い合わせて記録し、届かないものはキャンセルします。期日を過ぎたものが上に出ます。'**
+  /// **'確定したのに届いていない商品です。期日は発注日から 35 日で、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。'**
   String get unHelp;
 
   /// No description provided for @unButton.
@@ -6122,25 +6122,25 @@ abstract class AppLocalizations {
   /// No description provided for @unAsked.
   ///
   /// In ja, this message translates to:
-  /// **'問い合わせ {date} {by}: {note}'**
+  /// **'メモ {date} {by}: {note}'**
   String unAsked(String date, String by, String note);
 
   /// No description provided for @unAsk.
   ///
   /// In ja, this message translates to:
-  /// **'問い合わせた（記録）'**
+  /// **'メモ'**
   String get unAsk;
 
   /// No description provided for @unAskTitle.
   ///
   /// In ja, this message translates to:
-  /// **'{supplier} への問い合わせを記録'**
+  /// **'{supplier} のメモ'**
   String unAskTitle(String supplier);
 
   /// No description provided for @unAskNote.
   ///
   /// In ja, this message translates to:
-  /// **'答え（例: 12/20 入荷予定・廃番で入荷なし）'**
+  /// **'メモ（例: 12/20 入荷予定と電話で確認）'**
   String get unAskNote;
 
   /// No description provided for @unAskUntil.
@@ -6152,13 +6152,13 @@ abstract class AppLocalizations {
   /// No description provided for @unAskSave.
   ///
   /// In ja, this message translates to:
-  /// **'記録する'**
+  /// **'残す'**
   String get unAskSave;
 
   /// No description provided for @unAskDone.
   ///
   /// In ja, this message translates to:
-  /// **'問い合わせを記録しました'**
+  /// **'メモを残しました'**
   String get unAskDone;
 
   /// No description provided for @unNotAsked.
@@ -6170,8 +6170,38 @@ abstract class AppLocalizations {
   /// No description provided for @shipOrderWish.
   ///
   /// In ja, this message translates to:
-  /// **'希望 {date}'**
+  /// **'発注日 {date}'**
   String shipOrderWish(String date);
+
+  /// No description provided for @unOrderedOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注日 {date}'**
+  String unOrderedOn(String date);
+
+  /// No description provided for @shipPeriod.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文期間'**
+  String get shipPeriod;
+
+  /// No description provided for @shipPeriodAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文期間: すべて'**
+  String get shipPeriodAll;
+
+  /// No description provided for @shSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get shSupplier;
+
+  /// No description provided for @shOrderedOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注日'**
+  String get shOrderedOn;
 }
 
 class _AppLocalizationsDelegate

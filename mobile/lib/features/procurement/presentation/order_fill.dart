@@ -165,7 +165,11 @@ Uint8List pcCompleteWishXlsx(AppLocalizations l, Uint8List original, List<PcEdit
 /// — 注番, メーカー, 品番, ジャパンコード, 発注数量 — in that order, what was
 /// filled in here yellow. The name, weight, size and where each came from are
 /// kept behind (0263), not written.
-Uint8List pcWishListXlsx(AppLocalizations l, List<PcEditRow> rows, {String? classCode}) {
+///
+/// Above the table, 発注日 and 仕入先 (0270): what the order files that come
+/// say only in their names (20261127注文_新東光), written where it is seen and
+/// read back from there.
+Uint8List pcWishListXlsx(AppLocalizations l, List<PcEditRow> rows, {String? classCode, DateTime? orderedOn, String? supplier}) {
   final flagged = <(int, int)>{};
   final out = <List<Object?>>[];
   for (final r in rows.where((r) => !r.isBlank)) {
@@ -183,6 +187,11 @@ Uint8List pcWishListXlsx(AppLocalizations l, List<PcEditRow> rows, {String? clas
   }
   return buildXlsx(
     sheetName: l.pcStepInquiry,
+    top: [
+      [l.shOrderedOn, fmtDay(orderedOn ?? DateTime.now())],
+      [l.shSupplier, supplier ?? ''],
+      [],
+    ],
     headers: pcOrderSheetHeads(l),
     rows: out,
     flagged: flagged,
@@ -193,3 +202,50 @@ Uint8List pcWishListXlsx(AppLocalizations l, List<PcEditRow> rows, {String? clas
 /// The columns of an order sheet, as the order files that come have them.
 List<String> pcOrderSheetHeads(AppLocalizations l) => [l.shColClass, l.shColMaker, l.shColCode, l.shColJan, l.shColOrderQty];
 
+
+/// 発注日 and 仕入先 written above a sheet's table (as pcWishListXlsx writes
+/// them, or by hand: a label cell, its value in the next cell), else
+/// nothing. A date as 2026/11/27, 2026-11-27, 20261127 or 11/27.
+({DateTime? orderedOn, String? supplier}) pcSheetHead(Uint8List bytes) {
+  List<List<String>> rows;
+  try {
+    rows = readXlsx(bytes);
+  } catch (_) {
+    return (orderedOn: null, supplier: null);
+  }
+  DateTime? date;
+  String? supplier;
+  final dateLabel = RegExp(r'^(発注日|注文日|発注年月日|注文年月日|日付)$');
+  final supplierLabel = RegExp(r'^(仕入先|仕入れ先|発注先|注文先|仕入先名)$');
+  for (final row in rows.take(10)) {
+    for (var i = 0; i < row.length - 1; i++) {
+      final k = row[i].replaceAll(RegExp(r'[\s　:：]'), '');
+      final v = row.skip(i + 1).firstWhere((x) => x.trim().isNotEmpty, orElse: () => '').trim();
+      if (v.isEmpty) continue;
+      if (date == null && dateLabel.hasMatch(k)) date = pcParseDay(v);
+      if (supplier == null && supplierLabel.hasMatch(k)) supplier = v;
+    }
+  }
+  return (orderedOn: date, supplier: supplier);
+}
+
+/// A day written as 2026/11/27, 2026-11-27, 2026年11月27日, 20261127, 11/27
+/// (this year) or an Excel day number.
+DateTime? pcParseDay(String v) {
+  final t = v.trim();
+  var m = RegExp(r'^(\d{4})[/\-年.](\d{1,2})[/\-月.](\d{1,2})').firstMatch(t);
+  if (m != null) return _ymd(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+  m = RegExp(r'^(\d{4})(\d{2})(\d{2})$').firstMatch(t);
+  if (m != null) return _ymd(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+  m = RegExp(r'^(\d{1,2})[/月](\d{1,2})').firstMatch(t);
+  if (m != null) return _ymd(DateTime.now().year, int.parse(m[1]!), int.parse(m[2]!));
+  final n = double.tryParse(t);
+  if (n != null && n > 30000 && n < 80000) return DateTime(1899, 12, 30).add(Duration(days: n.floor()));
+  return null;
+}
+
+DateTime? _ymd(int y, int mo, int d) {
+  if (y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  final x = DateTime(y, mo, d);
+  return x.month == mo ? x : null;
+}

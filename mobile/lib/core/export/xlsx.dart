@@ -643,3 +643,18 @@ List<XlsxSheetRows> readXlsxSheets(Uint8List bytes, {bool keepRowNumbers = true,
   if (out.isEmpty) throw const FormatException('the workbook has no sheet');
   return out;
 }
+
+/// When an .xlsx file was last saved (docProps/core.xml, dcterms:modified),
+/// in local time; null when it does not say.
+DateTime? xlsxModified(Uint8List bytes) {
+  try {
+    final zip = ZipDecoder().decodeBytes(bytes);
+    final core = zip.findFile('docProps/core.xml');
+    if (core == null) return null;
+    final text = utf8.decode(core.content as List<int>);
+    final m = RegExp(r'<dcterms:modified[^>]*>([^<]+)</dcterms:modified>').firstMatch(text);
+    return m == null ? null : DateTime.tryParse(m[1]!.trim())?.toLocal();
+  } catch (_) {
+    return null;
+  }
+}

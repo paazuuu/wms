@@ -53,6 +53,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   /// Orders left out of the stock to ship from (0269): by default every
   /// order of the 識別コード; a chip each, with its wish date.
   final Set<int> _excluded = {};
+
+  /// Only the orders placed (発注日) in this period, when one is chosen (0270).
+  DateTimeRange? _period;
   bool _busy = false;
   final _stockQ = TextEditingController();
 
@@ -110,8 +113,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
 
   Future<void> _loadStock() async {
     if (!_editable) return;
-    final r = await ref.read(procurementRepositoryProvider).stock(
-        warehouseId: _warehouseId, classCode: _cls.text.trim().isEmpty ? null : _cls.text.trim(), except: widget.id);
+    final r = await ref
+        .read(procurementRepositoryProvider)
+        .stock(warehouseId: _warehouseId, classCode: _cls.text.trim().isEmpty ? null : _cls.text.trim(), except: widget.id);
     if (!mounted) return;
     setState(() => _stock = r.when(success: (d) => d, failure: (_) => const []));
   }
@@ -137,7 +141,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   }
 
   /// The stock of the orders not left out.
-  List<PcStockLine> get _shownStock => [for (final s in _stock) if (!_excluded.contains(s.orderId)) s];
+  List<PcStockLine> get _shownStock => [
+        for (final s in _stock)
+          if (pcStockTaken(s, _excluded, _period)) s
+      ];
 
   /// [qty] of one product of one 識別コード onto the pallet, taken from the
   /// oldest order first (先入れ先出し, 0269).
@@ -277,7 +284,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       final r = await repo.findJans([for (final id in todo) (id, want[id]!.productCode ?? want[id]!.janCode!, want[id]!.maker, null)]);
       if (r is! ApiSuccess) break;
       final (got, pending) = (r as ApiSuccess<(Map<int, PcFoundJan>, List<int>)>).data;
-      found.addAll({for (final e in got.entries) if (!pending.contains(e.key)) e.key: e.value});
+      found.addAll({
+        for (final e in got.entries)
+          if (!pending.contains(e.key)) e.key: e.value
+      });
       if (pending.length >= todo.length) break;
       todo = pending;
     }
@@ -306,15 +316,21 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     setState(() => _busy = true);
     final repo = ref.read(procurementRepositoryProvider);
     final ids = want.keys.toList();
-    final names = await pcRun(context, repo.englishNames([for (final id in ids) [want[id]!.maker, want[id]!.label].whereType<String>().join(' ')]));
+    final names = await pcRun(
+        context,
+        repo.englishNames([
+          for (final id in ids) [want[id]!.maker, want[id]!.label].whereType<String>().join(' ')
+        ]));
     var n = 0;
     if (names != null && mounted) {
-      final set = {for (var i = 0; i < ids.length; i++) if (names[i] != null) ids[i]: names[i]};
+      final set = {
+        for (var i = 0; i < ids.length; i++)
+          if (names[i] != null) ids[i]: names[i]
+      };
       if (set.isNotEmpty && await pcRun(context, repo.setNamesEn(set)) != null) {
         n = set.length;
         _lines = [
-          for (final e in _lines)
-            set.containsKey(e.lineId) ? e.copyWith(nameEn: set[e.lineId]) : e,
+          for (final e in _lines) set.containsKey(e.lineId) ? e.copyWith(nameEn: set[e.lineId]) : e,
         ];
       }
     }
@@ -328,10 +344,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         shipNo: _loaded?.shipNo ?? '—',
         status: _loaded?.status ?? 'planned',
         warehouseId: _warehouseId,
-        warehouseName: (ref.read(warehousesProvider).valueOrNull ?? const <Named>[])
-                .where((w) => w.id == _warehouseId)
-                .firstOrNull
-                ?.name ??
+        warehouseName: (ref.read(warehousesProvider).valueOrNull ?? const <Named>[]).where((w) => w.id == _warehouseId).firstOrNull?.name ??
             _loaded?.warehouseName,
         shippedOn: _day,
         destination: _dest.text.trim().isEmpty ? null : _dest.text.trim(),
@@ -386,14 +399,23 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final l = AppLocalizations.of(context);
     final t = await _editTerms();
     if (t == null || !mounted) return;
-    await _keep('invoice', '${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current(), terms: t.over(_defaults)));
+    await _keep(
+        'invoice', '${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current(), terms: t.over(_defaults)));
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) return ErrorStateView(message: _error!, onRetry: () => setState(() { _error = null; _loading = true; _load(); }));
+    if (_error != null) {
+      return ErrorStateView(
+          message: _error!,
+          onRetry: () => setState(() {
+                _error = null;
+                _loading = true;
+                _load();
+              }));
+    }
     final rights = ref.watch(pcRightsProvider);
     final can = rights.ship && _editable;
     final warehouses = ref.watch(warehousesProvider).valueOrNull ?? const <Named>[];
@@ -405,9 +427,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           Text(_loaded?.shipNo ?? l.pcNewShipment),
           const SizedBox(width: 8),
           StatusPill(
-              tone: shipmentTone(_loaded?.status ?? 'planned'),
-              label: shipmentStatusLabel(l, _loaded?.status ?? 'planned'),
-              dense: true),
+              tone: shipmentTone(_loaded?.status ?? 'planned'), label: shipmentStatusLabel(l, _loaded?.status ?? 'planned'), dense: true),
         ]),
         actions: [
           if (can && _loaded != null)
@@ -456,8 +476,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           busy: _busy,
           canEdit: rights.edit,
           onEnglish: _fillEnglish,
-          onPackingXlsx: () =>
-              _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx', buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults))),
+          onPackingXlsx: () => _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx',
+              buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults))),
           onPackingPdf: () async =>
               _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
           onInvoice: _makeInvoice,
@@ -554,6 +574,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _StockSection(
             stock: _stock,
             excluded: _excluded,
+            period: _period,
+            onPeriod: (p) => setState(() => _period = p),
             onOrder: (id) => setState(() => _excluded.contains(id) ? _excluded.remove(id) : _excluded.add(id)),
             packed: _packed,
             pallet: _pallet,
@@ -624,6 +646,8 @@ class _StockSection extends StatelessWidget {
   const _StockSection({
     required this.stock,
     required this.excluded,
+    required this.period,
+    required this.onPeriod,
     required this.onOrder,
     required this.packed,
     required this.pallet,
@@ -639,6 +663,10 @@ class _StockSection extends StatelessWidget {
   /// The orders left out, and choosing one in or out (0269).
   final Set<int> excluded;
   final ValueChanged<int> onOrder;
+
+  /// The order period chosen (発注日), and choosing another (null: all).
+  final DateTimeRange? period;
+  final ValueChanged<DateTimeRange?> onPeriod;
   final int Function(int lineId) packed;
   final int pallet;
   final TextEditingController query;
@@ -654,9 +682,12 @@ class _StockSection extends StatelessWidget {
     // The orders the stock is from, oldest first, each with its wish date.
     final orders = <int, PcStockLine>{};
     for (final s in stock) {
-      if (s.orderId != null) orders.putIfAbsent(s.orderId!, () => s);
+      if (s.orderId != null && pcStockTaken(s, const {}, period)) orders.putIfAbsent(s.orderId!, () => s);
     }
-    final groups = pcStockGroups([for (final s in stock) if (!excluded.contains(s.orderId)) s]);
+    final groups = pcStockGroups([
+      for (final s in stock)
+        if (pcStockTaken(s, excluded, period)) s
+    ]);
     final shown = [
       for (final g in groups)
         if (q.isEmpty ||
@@ -675,24 +706,49 @@ class _StockSection extends StatelessWidget {
             controller: query,
             onChanged: (_) => onQuery(),
             onSubmitted: onPick,
-            decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.qr_code_scanner, size: 18), hintText: l.pcPickByCodeHint),
+            decoration:
+                InputDecoration(isDense: true, prefixIcon: const Icon(Icons.qr_code_scanner, size: 18), hintText: l.pcPickByCodeHint),
           ),
         ),
         IconButton(tooltip: l.retry, onPressed: onReload, icon: const Icon(Icons.refresh)),
       ]),
       padding: false,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (orders.length > 1)
+        if (stock.any((s) => s.orderId != null))
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final s in orders.values)
-                FilterChip(
-                  key: ValueKey('stock-order-${s.orderId}'),
-                  selected: !excluded.contains(s.orderId),
-                  onSelected: (_) => onOrder(s.orderId!),
-                  label: Text('${s.orderNo ?? s.caseNo}${s.orderWishDate == null ? '' : '（${l.shipOrderWish(fmtDay(s.orderWishDate))}）'}'),
+            child: Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              ActionChip(
+                key: const ValueKey('stock-period'),
+                avatar: const Icon(Icons.date_range, size: 18),
+                label: Text(period == null ? l.shipPeriodAll : '${l.shipPeriod}: ${fmtDay(period!.start)} – ${fmtDay(period!.end)}'),
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final r = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(now.year + 1, 12, 31),
+                    initialDateRange: period,
+                  );
+                  onPeriod(r);
+                },
+              ),
+              if (period != null)
+                IconButton(
+                  key: const ValueKey('stock-period-clear'),
+                  tooltip: l.shipPeriodAll,
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: () => onPeriod(null),
                 ),
+              if (orders.length > 1)
+                for (final s in orders.values)
+                  FilterChip(
+                    key: ValueKey('stock-order-${s.orderId}'),
+                    selected: !excluded.contains(s.orderId),
+                    onSelected: (_) => onOrder(s.orderId!),
+                    label:
+                        Text('${s.orderNo ?? s.caseNo}${s.orderWishDate == null ? '' : '（${l.shipOrderWish(fmtDay(s.orderWishDate))}）'}'),
+                  ),
             ]),
           ),
         if (shown.isEmpty)
@@ -702,12 +758,25 @@ class _StockSection extends StatelessWidget {
             constraints: const BoxConstraints(maxHeight: 360),
             child: ListView(shrinkWrap: true, children: [
               for (final g in shown)
-                _StockRow(g: g, left: g.fold<int>(0, (a, s) => a + s.free - packed(s.line.id!)), packed: packed, pallet: pallet, onAdd: onAdd),
+                _StockRow(
+                    g: g, left: g.fold<int>(0, (a, s) => a + s.free - packed(s.line.id!)), packed: packed, pallet: pallet, onAdd: onAdd),
             ]),
           ),
       ]),
     );
   }
+}
+
+/// Whether a stock line is shipped from: its order not left out, and its
+/// order placed (発注日, else made) in [period] when one is chosen (0270).
+bool pcStockTaken(PcStockLine s, Set<int> excluded, DateTimeRange? period) {
+  if (excluded.contains(s.orderId)) return false;
+  if (period == null) return true;
+  final d = s.orderWishDate ?? s.orderAt;
+  if (d == null) return false;
+  final day = DateTime(d.year, d.month, d.day);
+  return !day.isBefore(DateTime(period.start.year, period.start.month, period.start.day)) &&
+      !day.isAfter(DateTime(period.end.year, period.end.month, period.end.day));
 }
 
 /// The stock of one product of one 識別コード, the oldest order first (0269):
@@ -849,8 +918,8 @@ class _PalletCard extends StatelessWidget {
                   child: TextFormField(
                     initialValue: pallet.size ?? '',
                     decoration: InputDecoration(isDense: true, labelText: l.pcColPalletSize),
-                    onChanged: (v) => onPallet(PcPallet(no: pallet.no, size: v.trim().isEmpty ? null : v.trim(),
-                        weightKg: pallet.weightKg, note: pallet.note)),
+                    onChanged: (v) => onPallet(
+                        PcPallet(no: pallet.no, size: v.trim().isEmpty ? null : v.trim(), weightKg: pallet.weightKg, note: pallet.note)),
                   ),
                 ),
                 SizedBox(
@@ -862,8 +931,8 @@ class _PalletCard extends StatelessWidget {
                         isDense: true,
                         labelText: l.pcColWeight,
                         helperText: l.pkGoodsCalc(_kg(lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0))))),
-                    onChanged: (v) => onPallet(PcPallet(no: pallet.no, size: pallet.size,
-                        weightKg: double.tryParse(v.trim()), note: pallet.note)),
+                    onChanged: (v) =>
+                        onPallet(PcPallet(no: pallet.no, size: pallet.size, weightKg: double.tryParse(v.trim()), note: pallet.note)),
                   ),
                 ),
                 if (onRemovePallet != null)

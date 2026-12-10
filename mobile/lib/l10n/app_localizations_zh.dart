@@ -3337,7 +3337,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unTitle => '未交货（含期限）';
 
   @override
-  String get unHelp => '已确定但未到货的商品。向供应商询问并记录，不会到货的取消。过期的排在前面。';
+  String get unHelp => '已确定但未到货的商品。期限为订货日起 35 天，临近时变红。向供应商确认，不会到货的取消。';
 
   @override
   String get unButton => '未交货';
@@ -3365,34 +3365,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String unAsked(String date, String by, String note) {
-    return '询问 $date $by：$note';
+    return '备注 $date $by：$note';
   }
 
   @override
-  String get unAsk => '已询问（记录）';
+  String get unAsk => '备注';
 
   @override
   String unAskTitle(String supplier) {
-    return '记录向 $supplier 的询问';
+    return '$supplier 的备注';
   }
 
   @override
-  String get unAskNote => '答复（例：12/20 到货・停产无货）';
+  String get unAskNote => '备注（例：电话确认 12/20 到货）';
 
   @override
   String get unAskUntil => '下次确认日期';
 
   @override
-  String get unAskSave => '记录';
+  String get unAskSave => '保存';
 
   @override
-  String get unAskDone => '已记录';
+  String get unAskDone => '已保存备注';
 
   @override
   String get unNotAsked => '尚未询问';
 
   @override
   String shipOrderWish(String date) {
-    return '希望 $date';
+    return '订货日 $date';
   }
+
+  @override
+  String unOrderedOn(String date) {
+    return '订货日 $date';
+  }
+
+  @override
+  String get shipPeriod => '订单期间';
+
+  @override
+  String get shipPeriodAll => '订单期间：全部';
+
+  @override
+  String get shSupplier => '供应商';
+
+  @override
+  String get shOrderedOn => '订货日';
 }

@@ -102,4 +102,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('この取引を完了にしました'), findsOneWidget);
   });
+
+  test('due 35 days from the order date', () {
+    expect(pcDueOf(DateTime(2026, 11, 27)), DateTime(2027, 1, 1));
+  });
 }

@@ -186,7 +186,7 @@ void main() {
     // One row for the product: 8 left, OD-000001 (older) first.
     expect(find.text('残 8'), findsOneWidget);
     expect(find.textContaining('OD-000001 3 → OD-000002 5'), findsOneWidget);
-    expect(find.textContaining('希望 2026/11/30'), findsOneWidget);
+    expect(find.textContaining('発注日 2026/11/30'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('stock-qty-21')), '4');
     await tester.tap(find.byKey(const ValueKey('stock-add-21')));
     await tester.pump();
@@ -214,5 +214,16 @@ void main() {
     await tester.pump();
     expect(find.text('残 5'), findsOneWidget);
     expect(find.byKey(const ValueKey('stock-22')), findsOneWidget);
+  });
+
+  test('the order period: only orders placed (発注日) in it are shipped from', () {
+    PcStockLine at(int order, DateTime? wish, DateTime made) => PcStockLine(
+        line: PcLine(id: order), caseNo: 'PC-$order', free: 1, orderId: order, orderWishDate: wish, orderAt: made);
+    final p = DateTimeRange(start: DateTime(2026, 11, 1), end: DateTime(2026, 11, 30));
+    expect(pcStockTaken(at(1, DateTime(2026, 11, 27), DateTime(2026, 12, 2)), const {}, p), isTrue);
+    expect(pcStockTaken(at(2, DateTime(2026, 12, 1), DateTime(2026, 11, 20)), const {}, p), isFalse);
+    expect(pcStockTaken(at(3, null, DateTime(2026, 11, 30, 18)), const {}, p), isTrue);
+    expect(pcStockTaken(at(1, DateTime(2026, 11, 27), DateTime(2026, 12, 2)), const {1}, null), isFalse);
+    expect(pcStockTaken(at(1, DateTime(2026, 11, 27), DateTime(2026, 12, 2)), const {}, null), isTrue);
   });
 }

@@ -1458,7 +1458,7 @@ class PcDocRow extends Equatable {
 class PcUndeliveredLine extends Equatable {
   const PcUndeliveredLine(
       {required this.line, required this.caseId, required this.caseNo, this.supplierName, this.orderId, this.orderNo, this.classCode,
-      this.due, this.orderedAt, this.asked});
+      this.due, this.orderedOn, this.orderedAt, this.asked});
 
   final PcLine line;
   final int caseId;
@@ -1467,7 +1467,11 @@ class PcUndeliveredLine extends Equatable {
   final int? orderId;
   final String? orderNo;
   final String? classCode;
+  /// 期日: 発注日 + 35 days (0270).
   final DateTime? due;
+
+  /// 発注日 (the case's, else the order's).
+  final DateTime? orderedOn;
   final DateTime? orderedAt;
   final PcAlertAction? asked;
 
@@ -1482,10 +1486,11 @@ class PcUndeliveredLine extends Equatable {
         orderNo: _s(j['order_no']),
         classCode: _s(j['class_code']) ?? _s(j['case_class_code']),
         due: _day(j['due']),
+        orderedOn: _day(j['ordered_on']),
         orderedAt: _at(j['ordered_at']),
         asked: j['asked'] is Map ? PcAlertAction.fromJson((j['asked'] as Map).cast()) : null,
       );
 
   @override
-  List<Object?> get props => [line, caseId, caseNo, supplierName, orderId, orderNo, classCode, due, orderedAt, asked];
+  List<Object?> get props => [line, caseId, caseNo, supplierName, orderId, orderNo, classCode, due, orderedOn, orderedAt, asked];
 }

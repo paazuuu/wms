@@ -60,7 +60,7 @@ class PcUndeliveredSection extends ConsumerWidget {
                 TextSpan(text: c.supplierName ?? c.caseNo, style: t.textTheme.titleSmall),
                 if ((c.wishDate ?? o.wishDate) != null) ...[
                   const TextSpan(text: '   '),
-                  pcDueSpan(context, (c.wishDate ?? o.wishDate)!),
+                  pcDueSpan(context, pcDueOf((c.wishDate ?? o.wishDate)!)),
                 ],
               ])),
             ),
@@ -241,7 +241,13 @@ Future<void> pcSaveBundle(BuildContext context, WidgetRef ref, PcOrder o) async 
 }
 
 
-/// 期日 12/01（3 日超過）: red once it is past.
+/// How long after the order date (発注日) a product is due (0270).
+const pcDueDays = 35;
+
+/// The day a product ordered on [orderedOn] is due.
+DateTime pcDueOf(DateTime orderedOn) => DateTime(orderedOn.year, orderedOn.month, orderedOn.day + pcDueDays);
+
+/// 期日 12/01（あと 3 日）: red from a week before it, bold once past.
 TextSpan pcDueSpan(BuildContext context, DateTime due, {DateTime? today}) {
   final l = AppLocalizations.of(context);
   final t = Theme.of(context);
@@ -250,7 +256,7 @@ TextSpan pcDueSpan(BuildContext context, DateTime due, {DateTime? today}) {
   final when = d > 0 ? l.unDaysLeft(d) : (d == 0 ? l.unDueToday : l.unDaysOver(-d));
   return TextSpan(
     text: '${l.unDue(fmtDay(due))}（$when）',
-    style: t.textTheme.bodySmall?.copyWith(color: d < 0 ? t.colorScheme.error : null, fontWeight: d < 0 ? FontWeight.w700 : null),
+    style: t.textTheme.bodySmall?.copyWith(color: d <= 7 ? t.colorScheme.error : null, fontWeight: d < 0 ? FontWeight.w700 : null),
   );
 }
 
@@ -268,33 +274,30 @@ Future<bool> pcCancelFlow(BuildContext context, WidgetRef ref, PcCase c, List<Pc
   return true;
 }
 
-/// 問い合わせた: what the supplier said, and when to check again (a week on
-/// at first) — noted on the lines (pc_alert_actions, remind), which keeps
-/// the alert quiet until then. Whether it was noted.
+/// メモ: a word or two on the lines (what the supplier said, what was told
+/// whom) — kept light (pc_alert_actions, note); most is said face to face.
+/// Whether it was kept.
 Future<bool> pcAskFlow(BuildContext context, WidgetRef ref, String supplier, List<PcAlert> items) async {
   final l = AppLocalizations.of(context);
-  final got = await showDialog<(String, DateTime)>(context: context, builder: (_) => _AskDialog(supplier));
-  if (got == null || !context.mounted) return false;
-  final (text, until) = got;
-  final n = await pcRun(context,
-      ref.read(procurementRepositoryProvider).alertAct(items, 'remind', until: until, note: text.isEmpty ? null : text));
+  final text = await showDialog<String>(context: context, builder: (_) => _MemoDialog(supplier));
+  if (text == null || text.isEmpty || !context.mounted) return false;
+  final n = await pcRun(context, ref.read(procurementRepositoryProvider).alertAct(items, 'note', note: text));
   if (n == null || !context.mounted) return false;
   pcToast(context, l.unAskDone);
   return true;
 }
 
-class _AskDialog extends StatefulWidget {
-  const _AskDialog(this.supplier);
+class _MemoDialog extends StatefulWidget {
+  const _MemoDialog(this.supplier);
 
   final String supplier;
 
   @override
-  State<_AskDialog> createState() => _AskDialogState();
+  State<_MemoDialog> createState() => _MemoDialogState();
 }
 
-class _AskDialogState extends State<_AskDialog> {
+class _MemoDialogState extends State<_MemoDialog> {
   final _note = TextEditingController();
-  DateTime _until = DateTime.now().add(const Duration(days: 7));
 
   @override
   void dispose() {
@@ -308,32 +311,20 @@ class _AskDialogState extends State<_AskDialog> {
     return AlertDialog(
       title: Text(l.unAskTitle(widget.supplier)),
       content: SizedBox(
-        width: 460,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          TextField(
-            key: const ValueKey('ask-note'),
-            controller: _note,
-            maxLines: 2,
-            decoration: InputDecoration(labelText: l.unAskNote, border: const OutlineInputBorder()),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const ValueKey('ask-until'),
-            icon: const Icon(Icons.event, size: 18),
-            label: Text('${l.unAskUntil}: ${fmtDay(_until)}'),
-            onPressed: () async {
-              final d = await showDatePicker(
-                  context: context, initialDate: _until, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
-              if (d != null) setState(() => _until = d);
-            },
-          ),
-        ]),
+        width: 420,
+        child: TextField(
+          key: const ValueKey('ask-note'),
+          controller: _note,
+          autofocus: true,
+          decoration: InputDecoration(labelText: l.unAskNote, border: const OutlineInputBorder()),
+          onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
         FilledButton(
           key: const ValueKey('ask-save'),
-          onPressed: () => Navigator.of(context).pop((_note.text.trim(), _until)),
+          onPressed: () => Navigator.of(context).pop(_note.text.trim()),
           child: Text(l.unAskSave),
         ),
       ],

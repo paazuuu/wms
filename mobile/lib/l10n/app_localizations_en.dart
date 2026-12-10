@@ -3444,7 +3444,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unHelp =>
-      'Products ordered and not delivered. Ask the supplier and note it; cancel what will not come. Those past due come first.';
+      'Products ordered and not delivered. Due 35 days after the order date; red as it nears. Check with the supplier; cancel what will not come.';
 
   @override
   String get unButton => 'Not delivered';
@@ -3472,34 +3472,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unAsked(String date, String by, String note) {
-    return 'Asked $date $by: $note';
+    return 'Memo $date $by: $note';
   }
 
   @override
-  String get unAsk => 'Asked (note it)';
+  String get unAsk => 'Memo';
 
   @override
   String unAskTitle(String supplier) {
-    return 'Note asking $supplier';
+    return 'Memo on $supplier';
   }
 
   @override
-  String get unAskNote => 'Their answer (e.g. in on 12/20, discontinued)';
+  String get unAskNote => 'Memo (e.g. phoned: in on 12/20)';
 
   @override
   String get unAskUntil => 'Check again on';
 
   @override
-  String get unAskSave => 'Note it';
+  String get unAskSave => 'Keep';
 
   @override
-  String get unAskDone => 'Noted';
+  String get unAskDone => 'Memo kept';
 
   @override
   String get unNotAsked => 'Not asked yet';
 
   @override
   String shipOrderWish(String date) {
-    return 'wish $date';
+    return 'ordered $date';
   }
+
+  @override
+  String unOrderedOn(String date) {
+    return 'Ordered $date';
+  }
+
+  @override
+  String get shipPeriod => 'Order period';
+
+  @override
+  String get shipPeriodAll => 'Order period: all';
+
+  @override
+  String get shSupplier => 'Supplier';
+
+  @override
+  String get shOrderedOn => 'Order date';
 }

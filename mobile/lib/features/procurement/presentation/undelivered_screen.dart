@@ -61,6 +61,7 @@ class UndeliveredScreen extends ConsumerWidget {
                           onPressed: g.first.orderId == null ? null : () => context.go(AppRoutes.order(g.first.orderId!)),
                         ),
                       if (g.first.classCode != null) Chip(label: Text(g.first.classCode!), visualDensity: VisualDensity.compact),
+                      if (g.first.orderedOn != null) Text(l.unOrderedOn(fmtDay(g.first.orderedOn)), style: t.textTheme.bodySmall),
                       if (g.first.due != null) Text.rich(pcDueSpan(context, g.first.due!)),
                     ]),
                     const SizedBox(height: 4),
@@ -74,19 +75,19 @@ class UndeliveredScreen extends ConsumerWidget {
                           style: t.textTheme.bodySmall,
                         ),
                       ),
-                    const SizedBox(height: 4),
-                    Text(
-                      g.first.asked == null
-                          ? l.unNotAsked
-                          : l.unAsked(fmtDay(g.first.asked!.at), g.first.asked!.by ?? '', g.first.asked!.note ?? ''),
-                      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                    ),
+                    if (g.first.asked?.note != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        l.unAsked(fmtDay(g.first.asked!.at), g.first.asked!.by ?? '', g.first.asked!.note!),
+                        style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                      ),
+                    ],
                     if (canEdit) ...[
                       const SizedBox(height: 8),
                       Wrap(spacing: 8, children: [
                         OutlinedButton.icon(
                           key: ValueKey('undelivered-ask-${g.first.caseId}'),
-                          icon: const Icon(Icons.support_agent, size: 18),
+                          icon: const Icon(Icons.edit_note, size: 18),
                           label: Text(l.unAsk),
                           onPressed: () async {
                             final items = [
