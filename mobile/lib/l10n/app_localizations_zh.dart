@@ -438,14 +438,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcClassCodeHelp => '到货地识别号';
 
   @override
-  String get pcWishDate => '发注日';
+  String get pcWishDate => '制作日';
 
   @override
   String get pcWishDateHelp => '根据文件名的8位数字自动填写';
 
   @override
   String pcWishDateShort(String s) {
-    return '发注日 $s';
+    return '制作日 $s';
   }
 
   @override
@@ -3337,7 +3337,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unTitle => '未交货（含期限）';
 
   @override
-  String get unHelp => '已确定但未到货的商品。期限为订货日起 35 天，临近时变红。向供应商确认，不会到货的取消。';
+  String get unHelp =>
+      '已确定但未到货的商品。期限从订货日（正式订货日；尚未则为制作日）起算，临近时变红。向供应商确认，不会到货的取消。';
 
   @override
   String get unButton => '未交货';
@@ -3393,7 +3394,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shipOrderWish(String date) {
-    return '订货日 $date';
+    return '制作日 $date';
   }
 
   @override
@@ -3411,5 +3412,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shSupplier => '供应商';
 
   @override
-  String get shOrderedOn => '订货日';
+  String get shOrderedOn => '制作日';
+
+  @override
+  String unMadeOn(String date) {
+    return '制作日 $date';
+  }
+
+  @override
+  String get setNav => '系统设置';
+
+  @override
+  String get setNavHelp => '期限天数等（仅系统管理员）';
+
+  @override
+  String get setDueDays => '期限（订货日起多少天）';
+
+  @override
+  String get setDueDaysHelp => '从正式订货日（尚未则为制作日）起算。用于未交货的期限和提醒。';
+
+  @override
+  String get setWarnDays => '剩余多少天变红';
+
+  @override
+  String get setSave => '保存';
+
+  @override
+  String get setSaved => '设置已保存';
+
+  @override
+  String get setOnlyAdmin => '仅系统管理员可使用此画面';
+
+  @override
+  String get setRange => '天数超出范围（期限 1〜365，变红 0〜90）';
 }

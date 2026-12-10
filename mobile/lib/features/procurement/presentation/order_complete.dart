@@ -49,6 +49,7 @@ class PcUndeliveredSection extends ConsumerWidget {
     final t = Theme.of(context);
     final groups = pcUndelivered(o);
     final canEdit = ref.watch(pcRightsProvider).edit && !o.closed;
+    final settings = ref.watch(pcSettingsProvider).valueOrNull ?? (35, 7);
     return PcSection(
       key: const ValueKey('order-undelivered'),
       title: l.crTitle(groups.fold<int>(0, (a, g) => a + g.$2.length)),
@@ -58,9 +59,9 @@ class PcUndeliveredSection extends ConsumerWidget {
             Expanded(
               child: Text.rich(TextSpan(children: [
                 TextSpan(text: c.supplierName ?? c.caseNo, style: t.textTheme.titleSmall),
-                if ((c.wishDate ?? o.wishDate) != null) ...[
+                if (pcOrderedOn(c, c.wishDate ?? o.wishDate) != null) ...[
                   const TextSpan(text: '   '),
-                  pcDueSpan(context, pcDueOf((c.wishDate ?? o.wishDate)!)),
+                  pcDueSpan(context, pcDueOf(pcOrderedOn(c, c.wishDate ?? o.wishDate)!, settings.$1), warn: settings.$2),
                 ],
               ])),
             ),
@@ -241,14 +242,28 @@ Future<void> pcSaveBundle(BuildContext context, WidgetRef ref, PcOrder o) async 
 }
 
 
-/// How long after the order date (発注日) a product is due (0270).
-const pcDueDays = 35;
+/// How many days after the order date (発注日) a product is due, and how
+/// many days before that it turns red — a system administrator's settings
+/// (0271; 35 and 7 at first).
+final pcSettingsProvider = FutureProvider<(int, int)>((ref) async {
+  final r = await ref.watch(procurementRepositoryProvider).settings();
+  return r.when(success: (d) => d, failure: (_) => (35, 7));
+});
 
-/// The day a product ordered on [orderedOn] is due.
-DateTime pcDueOf(DateTime orderedOn) => DateTime(orderedOn.year, orderedOn.month, orderedOn.day + pcDueDays);
+/// The day a product ordered on [orderedOn] is due, [days] after it.
+DateTime pcDueOf(DateTime orderedOn, [int days = 35]) => DateTime(orderedOn.year, orderedOn.month, orderedOn.day + days);
 
-/// 期日 12/01（あと 3 日）: red from a week before it, bold once past.
-TextSpan pcDueSpan(BuildContext context, DateTime due, {DateTime? today}) {
+/// 発注日 of a case: its 正式発注's day; before it, its 作成日 ([made]).
+DateTime? pcOrderedOn(PcCase c, DateTime? made) {
+  final confirms = [for (final s in c.steps) if (s.kind == PcStepKind.confirm && !s.skipped) s.at.toLocal()];
+  if (confirms.isEmpty) return made;
+  confirms.sort();
+  final d = confirms.last;
+  return DateTime(d.year, d.month, d.day);
+}
+
+/// 期日 12/01（あと 3 日）: red from [warn] days before it, bold once past.
+TextSpan pcDueSpan(BuildContext context, DateTime due, {DateTime? today, int warn = 7}) {
   final l = AppLocalizations.of(context);
   final t = Theme.of(context);
   final now = today ?? DateTime.now();
@@ -256,7 +271,7 @@ TextSpan pcDueSpan(BuildContext context, DateTime due, {DateTime? today}) {
   final when = d > 0 ? l.unDaysLeft(d) : (d == 0 ? l.unDueToday : l.unDaysOver(-d));
   return TextSpan(
     text: '${l.unDue(fmtDay(due))}（$when）',
-    style: t.textTheme.bodySmall?.copyWith(color: d <= 7 ? t.colorScheme.error : null, fontWeight: d < 0 ? FontWeight.w700 : null),
+    style: t.textTheme.bodySmall?.copyWith(color: d <= warn ? t.colorScheme.error : null, fontWeight: d < 0 ? FontWeight.w700 : null),
   );
 }
 

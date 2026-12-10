@@ -186,7 +186,7 @@ void main() {
     // One row for the product: 8 left, OD-000001 (older) first.
     expect(find.text('残 8'), findsOneWidget);
     expect(find.textContaining('OD-000001 3 → OD-000002 5'), findsOneWidget);
-    expect(find.textContaining('発注日 2026/11/30'), findsOneWidget);
+    expect(find.textContaining('作成日 2026/11/30'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('stock-qty-21')), '4');
     await tester.tap(find.byKey(const ValueKey('stock-add-21')));
     await tester.pump();

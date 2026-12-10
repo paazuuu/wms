@@ -461,14 +461,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcClassCodeHelp => 'The delivery ID';
 
   @override
-  String get pcWishDate => 'Order date';
+  String get pcWishDate => 'Made on';
 
   @override
   String get pcWishDateHelp => 'From the 8 digits in the file name';
 
   @override
   String pcWishDateShort(String s) {
-    return 'Ordered $s';
+    return 'Made $s';
   }
 
   @override
@@ -3444,7 +3444,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unHelp =>
-      'Products ordered and not delivered. Due 35 days after the order date; red as it nears. Check with the supplier; cancel what will not come.';
+      'Products ordered and not delivered. The due date counts from the order date (the formal order; before it, the day made); red as it nears. Check with the supplier; cancel what will not come.';
 
   @override
   String get unButton => 'Not delivered';
@@ -3500,7 +3500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shipOrderWish(String date) {
-    return 'ordered $date';
+    return 'made $date';
   }
 
   @override
@@ -3518,5 +3518,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shSupplier => 'Supplier';
 
   @override
-  String get shOrderedOn => 'Order date';
+  String get shOrderedOn => 'Made on';
+
+  @override
+  String unMadeOn(String date) {
+    return 'Made $date';
+  }
+
+  @override
+  String get setNav => 'System settings';
+
+  @override
+  String get setNavHelp => 'Due days and the like (system administrators only)';
+
+  @override
+  String get setDueDays => 'Due (days after the order date)';
+
+  @override
+  String get setDueDaysHelp =>
+      'Counted from the formal order (before it, the day made). Used for the due dates and the not-delivered alerts.';
+
+  @override
+  String get setWarnDays => 'Red when this many days are left';
+
+  @override
+  String get setSave => 'Save';
+
+  @override
+  String get setSaved => 'Settings saved';
+
+  @override
+  String get setOnlyAdmin => 'Only system administrators can use this screen';
+
+  @override
+  String get setRange => 'Out of range (due 1–365, red 0–90)';
 }

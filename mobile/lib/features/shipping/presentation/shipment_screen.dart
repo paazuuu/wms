@@ -1070,20 +1070,21 @@ class _ShipSteps extends StatelessWidget {
               icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
               label: Text(l.pcExportPackingPdf),
             ),
-            FilledButton.tonalIcon(
-              key: const ValueKey('shipment-invoice'),
-              onPressed: none ? null : onInvoice,
-              icon: const Icon(Icons.request_page_outlined, size: 18),
-              label: Text(l.pcExportShipmentInvoice),
-            ),
-            if (shipment != null)
+            if (canEdit)
+              FilledButton.tonalIcon(
+                key: const ValueKey('shipment-invoice'),
+                onPressed: none ? null : onInvoice,
+                icon: const Icon(Icons.request_page_outlined, size: 18),
+                label: Text(l.pcExportShipmentInvoice),
+              ),
+            if (shipment != null && canEdit)
               OutlinedButton.icon(
                 key: const ValueKey('shipment-invoice-ai'),
                 onPressed: none ? null : () => context.go(AppRoutes.invoiceAiFor(shipment!.id)),
                 icon: const Icon(Icons.auto_awesome, size: 18),
                 label: Text(l.ivaAiButton),
               ),
-            if (shipment != null) ...[
+            if (shipment != null && canEdit) ...[
               OutlinedButton.icon(
                 key: const ValueKey('shipment-upload-permit'),
                 onPressed: busy ? null : () => onUpload('other:export_permit'),
@@ -1098,7 +1099,7 @@ class _ShipSteps extends StatelessWidget {
               ),
             ],
           ]),
-          if (shipment != null && shipment!.status == 'shipped' && !docs.any((d) => d.kind == 'other:export_permit')) ...[
+          if (canEdit && shipment != null && shipment!.status == 'shipped' && !docs.any((d) => d.kind == 'other:export_permit')) ...[
             const SizedBox(height: 8),
             Text(l.tbMissingPermit,
                 key: const ValueKey('shipment-permit-missing'),

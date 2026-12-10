@@ -4,7 +4,7 @@ import '../../../l10n/app_localizations.dart';
 
 /// What a menu entry needs the person to be allowed: nothing more than seeing
 /// orders, managing them, or shipping.
-enum NavRight { view, edit, ship }
+enum NavRight { view, edit, ship, admin }
 
 /// One place in the menu.
 class NavEntry {
@@ -40,18 +40,19 @@ final List<NavGroup> navGroups = [
     NavEntry('order_new', '/orders/new', Icons.note_add_outlined, (l) => l.pcNewInquiry,
         help: (l) => l.navOrderNewHelp, right: NavRight.edit),
     NavEntry('wait_answer', '/orders?waiting=answer', Icons.mark_email_unread_outlined, (l) => l.navWaitAnswer,
-        help: (l) => l.navWaitAnswerHelp, waiting: 'answer'),
+        help: (l) => l.navWaitAnswerHelp, waiting: 'answer', right: NavRight.edit),
     NavEntry('wait_confirm', '/orders?waiting=confirm', Icons.rule_outlined, (l) => l.navWaitConfirm,
-        help: (l) => l.navWaitConfirmHelp, waiting: 'confirm'),
+        help: (l) => l.navWaitConfirmHelp, waiting: 'confirm', right: NavRight.edit),
     NavEntry('wait_pay', '/orders?waiting=pay', Icons.receipt_long_outlined, (l) => l.navWaitPay,
-        help: (l) => l.navWaitPayHelp, waiting: 'pay'),
+        help: (l) => l.navWaitPayHelp, waiting: 'pay', right: NavRight.edit),
   ]),
   NavGroup('warehouse', (l) => l.navGroupWarehouse, [
     NavEntry('wait_delivery', '/orders?waiting=delivery', Icons.inventory_2_outlined, (l) => l.navWaitDelivery,
         help: (l) => l.navWaitDeliveryHelp, waiting: 'delivery'),
     NavEntry('packing', '/shipments/new', Icons.pallet, (l) => l.navPacking, help: (l) => l.navPackingHelp, right: NavRight.ship),
-    NavEntry('packing_ai', '/packing-ai', Icons.auto_awesome, (l) => l.pkaNav, help: (l) => l.pkaNavHelp),
-    NavEntry('invoice_ai', '/invoice-ai', Icons.request_page_outlined, (l) => l.ivaNav, help: (l) => l.ivaNavHelp),
+    NavEntry('undelivered', '/orders/undelivered', Icons.hourglass_bottom, (l) => l.unButton, help: (l) => l.unHelp),
+    NavEntry('packing_ai', '/packing-ai', Icons.auto_awesome, (l) => l.pkaNav, help: (l) => l.pkaNavHelp, right: NavRight.ship),
+    NavEntry('invoice_ai', '/invoice-ai', Icons.request_page_outlined, (l) => l.ivaNav, help: (l) => l.ivaNavHelp, right: NavRight.edit),
     NavEntry('stock', '/stock', Icons.inventory_outlined, (l) => l.stNav, help: (l) => l.stNavHelp),
     NavEntry('shipments', '/shipments', Icons.local_shipping_outlined, (l) => l.navShipments, help: (l) => l.navShipmentsHelp),
   ]),
@@ -59,7 +60,8 @@ final List<NavGroup> navGroups = [
     NavEntry('documents', '/documents', Icons.folder_copy_outlined, (l) => l.navDocuments, help: (l) => l.navDocumentsHelp),
     NavEntry('knowledge', '/knowledge', Icons.lightbulb_outline, (l) => l.knNav, help: (l) => l.knNavHelp),
     NavEntry('catalogs', '/catalogs', Icons.menu_book_outlined, (l) => l.catNav, help: (l) => l.navCatalogsHelp),
-    NavEntry('ai_harness', '/ai-harness', Icons.auto_fix_high, (l) => l.hxNav, help: (l) => l.hxNavHelp),
+    NavEntry('ai_harness', '/ai-harness', Icons.auto_fix_high, (l) => l.hxNav, help: (l) => l.hxNavHelp, right: NavRight.edit),
+    NavEntry('settings', '/settings', Icons.settings_outlined, (l) => l.setNav, help: (l) => l.setNavHelp, right: NavRight.admin),
   ]),
 ];
 
@@ -79,6 +81,10 @@ final List<NavGroup> navGroups = [
   String? id;
   if (p == '/orders/new') {
     id = 'order_new';
+  } else if (p == '/orders/undelivered') {
+    id = 'undelivered';
+  } else if (p.startsWith('/settings')) {
+    id = 'settings';
   } else if (p.startsWith('/orders') || p.startsWith('/cases')) {
     id = 'orders';
   } else if (p == '/shipments/new') {

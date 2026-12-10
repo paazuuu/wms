@@ -128,6 +128,7 @@ class _SidebarState extends ConsumerState<_Sidebar> {
         NavRight.view => true,
         NavRight.edit => r.edit,
         NavRight.ship => r.ship,
+        NavRight.admin => r.admin,
       };
 
   @override

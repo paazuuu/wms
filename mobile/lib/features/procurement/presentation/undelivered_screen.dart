@@ -28,6 +28,7 @@ class UndeliveredScreen extends ConsumerWidget {
     final t = Theme.of(context);
     final all = ref.watch(pcUndeliveredProvider);
     final canEdit = ref.watch(pcRightsProvider).edit;
+    final warn = (ref.watch(pcSettingsProvider).valueOrNull ?? (35, 7)).$2;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
@@ -61,8 +62,9 @@ class UndeliveredScreen extends ConsumerWidget {
                           onPressed: g.first.orderId == null ? null : () => context.go(AppRoutes.order(g.first.orderId!)),
                         ),
                       if (g.first.classCode != null) Chip(label: Text(g.first.classCode!), visualDensity: VisualDensity.compact),
+                      if (g.first.madeOn != null) Text(l.unMadeOn(fmtDay(g.first.madeOn)), style: t.textTheme.bodySmall),
                       if (g.first.orderedOn != null) Text(l.unOrderedOn(fmtDay(g.first.orderedOn)), style: t.textTheme.bodySmall),
-                      if (g.first.due != null) Text.rich(pcDueSpan(context, g.first.due!)),
+                      if (g.first.due != null) Text.rich(pcDueSpan(context, g.first.due!, warn: warn)),
                     ]),
                     const SizedBox(height: 4),
                     for (final x in g)
@@ -82,9 +84,10 @@ class UndeliveredScreen extends ConsumerWidget {
                         style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
                       ),
                     ],
-                    if (canEdit) ...[
+                    ...[
                       const SizedBox(height: 8),
                       Wrap(spacing: 8, children: [
+                        // A memo: anyone (the warehouse too); cancelling: 発注・税務 only.
                         OutlinedButton.icon(
                           key: ValueKey('undelivered-ask-${g.first.caseId}'),
                           icon: const Icon(Icons.edit_note, size: 18),
@@ -93,31 +96,38 @@ class UndeliveredScreen extends ConsumerWidget {
                             final items = [
                               for (final x in g)
                                 PcAlert(
-                                    caseId: x.caseId, caseNo: x.caseNo, days: 0, label: x.line.label, target: x.line.confirmed ?? 0,
-                                    shipped: 0, lineId: x.line.id, kind: 'not_delivered'),
+                                    caseId: x.caseId,
+                                    caseNo: x.caseNo,
+                                    days: 0,
+                                    label: x.line.label,
+                                    target: x.line.confirmed ?? 0,
+                                    shipped: 0,
+                                    lineId: x.line.id,
+                                    kind: 'not_delivered'),
                             ];
                             if (await pcAskFlow(context, ref, g.first.supplierName ?? g.first.caseNo, items)) {
                               ref.invalidate(pcUndeliveredProvider);
                             }
                           },
                         ),
-                        FilledButton.tonalIcon(
-                          key: ValueKey('undelivered-cancel-${g.first.caseId}'),
-                          icon: const Icon(Icons.remove_shopping_cart_outlined, size: 18),
-                          label: Text(l.crCancelBtn),
-                          onPressed: () async {
-                            final c = PcCase(
-                                id: g.first.caseId,
-                                caseNo: g.first.caseNo,
-                                status: PcStatus.confirmed,
-                                supplierName: g.first.supplierName,
-                                classCode: g.first.classCode);
-                            if (await pcCancelFlow(context, ref, c, [for (final x in g) x.line], orderNo: g.first.orderNo)) {
-                              ref.invalidate(pcUndeliveredProvider);
-                              ref.invalidate(pcOrdersProvider);
-                            }
-                          },
-                        ),
+                        if (canEdit)
+                          FilledButton.tonalIcon(
+                            key: ValueKey('undelivered-cancel-${g.first.caseId}'),
+                            icon: const Icon(Icons.remove_shopping_cart_outlined, size: 18),
+                            label: Text(l.crCancelBtn),
+                            onPressed: () async {
+                              final c = PcCase(
+                                  id: g.first.caseId,
+                                  caseNo: g.first.caseNo,
+                                  status: PcStatus.confirmed,
+                                  supplierName: g.first.supplierName,
+                                  classCode: g.first.classCode);
+                              if (await pcCancelFlow(context, ref, c, [for (final x in g) x.line], orderNo: g.first.orderNo)) {
+                                ref.invalidate(pcUndeliveredProvider);
+                                ref.invalidate(pcOrdersProvider);
+                              }
+                            },
+                          ),
                       ]),
                     ],
                   ]),

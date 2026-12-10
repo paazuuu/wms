@@ -87,7 +87,7 @@ void main() {
     final bytes = pcWishListXlsx(l, [a], classCode: 'AB12', orderedOn: DateTime(2026, 11, 27), supplier: '新東光');
     final out = readXlsx(bytes);
     // 発注日 and 仕入先 above the table (0270), then the order sheet's own columns.
-    expect(out[0], ['発注日', '2026/11/27']);
+    expect(out[0], ['作成日', '2026/11/27']);
     expect(out[1], ['仕入先', '新東光']);
     final head = out.indexWhere((r) => r.isNotEmpty && r.first == '注番');
     expect(out[head], ['注番', 'メーカー', '品番', 'ジャパンコード', '発注数量']);

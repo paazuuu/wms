@@ -201,6 +201,10 @@ abstract class ProcurementRepository {
   /// off their 確定数 and kept in 修正履歴 with [note]. The lines done.
   Future<ApiResult<int>> cancelLines(int caseId, List<(int, int)> lines, {String? note});
 
+  /// The settings a system administrator sets (0271): (due days, red days).
+  Future<ApiResult<(int, int)>> settings();
+  Future<ApiResult<bool>> saveSettings({int? dueDays, int? warnDays});
+
   /// The products ordered and not all delivered, across the open orders
   /// (0269), the soonest due first.
   Future<ApiResult<List<PcUndeliveredLine>>> undelivered();
@@ -385,6 +389,16 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<bool>> closeDraftOrder(int id) => _rpc('pc_order_draft_close', {'p_id': id}, (d) => d == true);
+
+  @override
+  Future<ApiResult<(int, int)>> settings() => _rpc('pc_settings_get', const {}, (d) {
+        final m = d is Map ? d.cast<String, dynamic>() : const <String, dynamic>{};
+        return ((m['due_days'] as num?)?.toInt() ?? 35, (m['due_warn_days'] as num?)?.toInt() ?? 7);
+      });
+
+  @override
+  Future<ApiResult<bool>> saveSettings({int? dueDays, int? warnDays}) =>
+      _rpc('pc_settings_set', {'p': {'due_days': dueDays, 'due_warn_days': warnDays}}, (d) => d == true);
 
   @override
   Future<ApiResult<List<PcUndeliveredLine>>> undelivered() =>

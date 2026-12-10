@@ -184,9 +184,9 @@
   "pcWarehouse": "納品先倉庫",
   "pcClassCode": "識別コード",
   "pcClassCodeHelp": "納品先の識別番号",
-  "pcWishDate": "発注日",
+  "pcWishDate": "作成日",
   "pcWishDateHelp": "ファイル名の8桁から自動",
-  "pcWishDateShort": "発注日 {s}",
+  "pcWishDateShort": "作成日 {s}",
   "@pcWishDateShort": {
     "placeholders": {
       "s": {
@@ -2277,7 +2277,7 @@
   "tbPermitNo": "許可番号（任意）",
   "tbMissingPermit": "輸出許可通知書がまだありません（出荷済み）",
   "unTitle": "未納品（期日つき）",
-  "unHelp": "確定したのに届いていない商品です。期日は発注日から 35 日で、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。",
+  "unHelp": "確定したのに届いていない商品です。期日は発注日（正式発注の日。まだなら作成日）から数え、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。",
   "unButton": "未納品",
   "unNone": "未納品はありません",
   "unDue": "期日 {date}",
@@ -2333,7 +2333,7 @@
   "unAskSave": "残す",
   "unAskDone": "メモを残しました",
   "unNotAsked": "まだ問い合わせていません",
-  "shipOrderWish": "発注日 {date}",
+  "shipOrderWish": "作成日 {date}",
   "@shipOrderWish": {
     "placeholders": {
       "date": {
@@ -2352,5 +2352,22 @@
   "shipPeriod": "注文期間",
   "shipPeriodAll": "注文期間: すべて",
   "shSupplier": "仕入先",
-  "shOrderedOn": "発注日"
+  "shOrderedOn": "作成日",
+  "unMadeOn": "作成日 {date}",
+  "@unMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "setNav": "システム設定",
+  "setNavHelp": "期日の日数など（システム管理者だけ）",
+  "setDueDays": "期日（発注日から何日）",
+  "setDueDaysHelp": "正式発注の日（まだなら作成日）から数えます。未納品の期日と、未納のアラートに使います。",
+  "setWarnDays": "赤にする残り日数",
+  "setSave": "保存",
+  "setSaved": "設定を保存しました",
+  "setOnlyAdmin": "この画面はシステム管理者だけが使えます",
+  "setRange": "日数が範囲外です（期日 1〜365、赤 0〜90）"
 }

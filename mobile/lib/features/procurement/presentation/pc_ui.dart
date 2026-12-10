@@ -125,13 +125,18 @@ class GapText extends StatelessWidget {
   }
 }
 
-/// Who may do what (the server checks too).
+/// Who may do what (the server checks too), in three steps (0271):
+/// 現場（倉庫）— see the orders' products and dates, receive, pack and
+/// ship; 発注・税務 ([edit]: purchase_order.manage) — make and confirm
+/// orders, prices, invoices and payments, cancelling, the export and tax
+/// documents; システム管理者 ([admin]) — all of it and the settings.
 class PcRights {
-  const PcRights({this.edit = false, this.receive = false, this.ship = false});
+  const PcRights({this.edit = false, this.receive = false, this.ship = false, this.admin = false});
 
   final bool edit;
   final bool receive;
   final bool ship;
+  final bool admin;
 }
 
 final pcRightsProvider = Provider<PcRights>((ref) {
@@ -143,6 +148,7 @@ final pcRightsProvider = Provider<PcRights>((ref) {
     edit: has('purchase_order.manage'),
     receive: has('purchase_order.manage') || has('receiving.confirm'),
     ship: has('purchase_order.manage') || has('ship.complete'),
+    admin: admin || u.permissions.contains('system.settings'),
   );
 });
 

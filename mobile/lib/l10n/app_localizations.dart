@@ -931,7 +931,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcWishDate.
   ///
   /// In ja, this message translates to:
-  /// **'発注日'**
+  /// **'作成日'**
   String get pcWishDate;
 
   /// No description provided for @pcWishDateHelp.
@@ -943,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcWishDateShort.
   ///
   /// In ja, this message translates to:
-  /// **'発注日 {s}'**
+  /// **'作成日 {s}'**
   String pcWishDateShort(String s);
 
   /// No description provided for @pcCaseNo.
@@ -6080,7 +6080,7 @@ abstract class AppLocalizations {
   /// No description provided for @unHelp.
   ///
   /// In ja, this message translates to:
-  /// **'確定したのに届いていない商品です。期日は発注日から 35 日で、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。'**
+  /// **'確定したのに届いていない商品です。期日は発注日（正式発注の日。まだなら作成日）から数え、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。'**
   String get unHelp;
 
   /// No description provided for @unButton.
@@ -6170,7 +6170,7 @@ abstract class AppLocalizations {
   /// No description provided for @shipOrderWish.
   ///
   /// In ja, this message translates to:
-  /// **'発注日 {date}'**
+  /// **'作成日 {date}'**
   String shipOrderWish(String date);
 
   /// No description provided for @unOrderedOn.
@@ -6200,8 +6200,68 @@ abstract class AppLocalizations {
   /// No description provided for @shOrderedOn.
   ///
   /// In ja, this message translates to:
-  /// **'発注日'**
+  /// **'作成日'**
   String get shOrderedOn;
+
+  /// No description provided for @unMadeOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成日 {date}'**
+  String unMadeOn(String date);
+
+  /// No description provided for @setNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'システム設定'**
+  String get setNav;
+
+  /// No description provided for @setNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日の日数など（システム管理者だけ）'**
+  String get setNavHelp;
+
+  /// No description provided for @setDueDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日（発注日から何日）'**
+  String get setDueDays;
+
+  /// No description provided for @setDueDaysHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注の日（まだなら作成日）から数えます。未納品の期日と、未納のアラートに使います。'**
+  String get setDueDaysHelp;
+
+  /// No description provided for @setWarnDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'赤にする残り日数'**
+  String get setWarnDays;
+
+  /// No description provided for @setSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get setSave;
+
+  /// No description provided for @setSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を保存しました'**
+  String get setSaved;
+
+  /// No description provided for @setOnlyAdmin.
+  ///
+  /// In ja, this message translates to:
+  /// **'この画面はシステム管理者だけが使えます'**
+  String get setOnlyAdmin;
+
+  /// No description provided for @setRange.
+  ///
+  /// In ja, this message translates to:
+  /// **'日数が範囲外です（期日 1〜365、赤 0〜90）'**
+  String get setRange;
 }
 
 class _AppLocalizationsDelegate

@@ -446,14 +446,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcClassCodeHelp => '納品先の識別番号';
 
   @override
-  String get pcWishDate => '発注日';
+  String get pcWishDate => '作成日';
 
   @override
   String get pcWishDateHelp => 'ファイル名の8桁から自動';
 
   @override
   String pcWishDateShort(String s) {
-    return '発注日 $s';
+    return '作成日 $s';
   }
 
   @override
@@ -3367,7 +3367,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unHelp =>
-      '確定したのに届いていない商品です。期日は発注日から 35 日で、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。';
+      '確定したのに届いていない商品です。期日は発注日（正式発注の日。まだなら作成日）から数え、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。';
 
   @override
   String get unButton => '未納品';
@@ -3423,7 +3423,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String shipOrderWish(String date) {
-    return '発注日 $date';
+    return '作成日 $date';
   }
 
   @override
@@ -3441,5 +3441,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shSupplier => '仕入先';
 
   @override
-  String get shOrderedOn => '発注日';
+  String get shOrderedOn => '作成日';
+
+  @override
+  String unMadeOn(String date) {
+    return '作成日 $date';
+  }
+
+  @override
+  String get setNav => 'システム設定';
+
+  @override
+  String get setNavHelp => '期日の日数など（システム管理者だけ）';
+
+  @override
+  String get setDueDays => '期日（発注日から何日）';
+
+  @override
+  String get setDueDaysHelp => '正式発注の日（まだなら作成日）から数えます。未納品の期日と、未納のアラートに使います。';
+
+  @override
+  String get setWarnDays => '赤にする残り日数';
+
+  @override
+  String get setSave => '保存';
+
+  @override
+  String get setSaved => '設定を保存しました';
+
+  @override
+  String get setOnlyAdmin => 'この画面はシステム管理者だけが使えます';
+
+  @override
+  String get setRange => '日数が範囲外です（期日 1〜365、赤 0〜90）';
 }

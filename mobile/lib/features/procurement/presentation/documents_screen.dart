@@ -64,6 +64,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
             ),
             ChoiceChip(label: Text(l.pcFilterAll), selected: _kind == null, onSelected: (_) => setState(() => _kind = null)),
             for (final k in _kinds)
+              if (ref.watch(pcRightsProvider).edit || !const {'invoice', 'comparison'}.contains(k))
               ChoiceChip(
                 key: ValueKey('docs-kind-$k'),
                 label: Text(pcDocLabel(l, k)),
@@ -83,15 +84,16 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           child: list.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcDocsProvider(key))),
-            data: (rows) => rows.isEmpty
+            data: (all) => pcDocsFor(ref.watch(pcRightsProvider), all).isEmpty
                 ? EmptyStateView(icon: Icons.folder_copy_outlined, title: l.docsNone, message: l.docsNoneHelp)
                 : RefreshIndicator(
                     onRefresh: () async => ref.invalidate(pcDocsProvider(key)),
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-                      itemCount: rows.length,
+                      itemCount: pcDocsFor(ref.watch(pcRightsProvider), all).length,
                       separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (_, i) => _DocRowTile(rows[i], onChanged: () => ref.invalidate(pcDocsProvider(key))),
+                      itemBuilder: (_, i) => _DocRowTile(pcDocsFor(ref.watch(pcRightsProvider), all)[i],
+                          onChanged: () => ref.invalidate(pcDocsProvider(key))),
                     ),
                   ),
           ),
@@ -137,3 +139,15 @@ class _DocRowTile extends StatelessWidget {
     );
   }
 }
+
+/// The documents one may see (0271): the warehouse sees the order sheets,
+/// packing lists and the like; prices, invoices, payments and the export
+/// and tax papers are for 発注・税務 and the administrators.
+List<PcDocRow> pcDocsFor(PcRights r, List<PcDocRow> rows) => r.edit
+    ? rows
+    : [
+        for (final x in rows)
+          if (!const {'invoice', 'comparison', 'other:export_permit', 'other:bl_awb'}.contains(x.doc.kind) &&
+              !const {'invoice_file', 'payment_file'}.contains(x.sub))
+            x,
+      ];

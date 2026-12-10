@@ -16,6 +16,7 @@ import '../../features/procurement/presentation/documents_screen.dart';
 import '../../features/procurement/presentation/order_detail_screen.dart';
 import '../../features/procurement/presentation/order_new_screen.dart';
 import '../../features/procurement/presentation/undelivered_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/procurement/presentation/stock_screen.dart';
 import '../../features/procurement/presentation/orders_screen.dart';
 import '../../features/shipping/presentation/shipment_screen.dart';
@@ -30,6 +31,9 @@ class AppRoutes {
   static const login = '/login';
   static const splash = '/splash';
   static const orders = '/orders';
+
+  /// システム設定 (0271): system administrators only.
+  static const settings = '/settings';
   static const orderNew = '/orders/new';
 
   /// 未納品（期日つき）(0269).
@@ -87,6 +91,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               q: s.uri.queryParameters['q'],
             ),
           ),
+          GoRoute(path: AppRoutes.settings, builder: (_, __) => const SettingsScreen()),
           GoRoute(path: AppRoutes.undelivered, builder: (_, __) => const UndeliveredScreen()),
           GoRoute(
             path: AppRoutes.orderNew,

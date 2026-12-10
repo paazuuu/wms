@@ -215,7 +215,7 @@ List<String> pcOrderSheetHeads(AppLocalizations l) => [l.shColClass, l.shColMake
   }
   DateTime? date;
   String? supplier;
-  final dateLabel = RegExp(r'^(発注日|注文日|発注年月日|注文年月日|日付)$');
+  final dateLabel = RegExp(r'^(作成日|発注日|注文日|発注年月日|注文年月日|日付)$');
   final supplierLabel = RegExp(r'^(仕入先|仕入れ先|発注先|注文先|仕入先名)$');
   for (final row in rows.take(10)) {
     for (var i = 0; i < row.length - 1; i++) {

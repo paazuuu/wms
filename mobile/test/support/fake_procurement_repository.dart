@@ -313,6 +313,18 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess((88, 'OD-000088'));
   }
 
+  /// The settings (0271), and those saved.
+  (int, int) settingsStored = (35, 7);
+
+  @override
+  Future<ApiResult<(int, int)>> settings() async => ApiSuccess(settingsStored);
+
+  @override
+  Future<ApiResult<bool>> saveSettings({int? dueDays, int? warnDays}) async {
+    settingsStored = (dueDays ?? settingsStored.$1, warnDays ?? settingsStored.$2);
+    return const ApiSuccess(true);
+  }
+
   /// What undelivered gives (0269).
   List<PcUndeliveredLine> undeliveredLines = const [];
 

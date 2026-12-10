@@ -138,12 +138,15 @@ class OrderDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             PcSection(
               title: l.pcDocsSection,
-              trailing: TextButton.icon(
-                key: const ValueKey('order-bundle'),
-                onPressed: () => pcSaveBundle(context, ref, o),
-                icon: const Icon(Icons.folder_zip_outlined),
-                label: Text(l.tbButton),
-              ),
+              // 書類一式（輸出・税務）: 発注・税務 only (0271).
+              trailing: ref.watch(pcRightsProvider).edit
+                  ? TextButton.icon(
+                      key: const ValueKey('order-bundle'),
+                      onPressed: () => pcSaveBundle(context, ref, o),
+                      icon: const Icon(Icons.folder_zip_outlined),
+                      label: Text(l.tbButton),
+                    )
+                  : null,
               child: _Docs(o),
             ),
             const SizedBox(height: 16),
