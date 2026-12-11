@@ -3636,4 +3636,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get prAll => '显示所有变化';
+
+  @override
+  String get wipSave => '暂存';
+
+  @override
+  String wipSaved(String no) {
+    return '已暂存（$no）。可从订单一览的「作成中」继续';
+  }
+
+  @override
+  String wipRestored(int n) {
+    return '已打开暂存的表格（$n 行），可继续修改';
+  }
+
+  @override
+  String uncheckedAskTitle(int n) {
+    return '有 $n 行尚未确认';
+  }
+
+  @override
+  String get uncheckedAskBody =>
+      '若直接保存，订单画面会以红色显示「未处理」（之后可在订单画面的「修改」中修正）。若之后再改，请「暂存」。';
+
+  @override
+  String get uncheckedAskWip => '暂存';
+
+  @override
+  String get uncheckedAskSave => '直接保存订单';
+
+  @override
+  String ordUnchecked(int n) {
+    return '有未处理项目（$n 行）';
+  }
+
+  @override
+  String get ordUncheckedHelp =>
+      '这些行在品番和JAN都未确认的情况下保存。请通过「修改」确认JAN・品番，修改后也会反映到案件明细。';
+
+  @override
+  String get ordUncheckedMark => '未处理';
+
+  @override
+  String get ordFixLine => '修改';
+
+  @override
+  String ordFixTitle(int no) {
+    return '修改第 $no 行';
+  }
+
+  @override
+  String get ordFixSave => '保存修改';
+
+  @override
+  String ordFixed(int n) {
+    return '已修改（同时反映到 $n 条案件明细）';
+  }
 }

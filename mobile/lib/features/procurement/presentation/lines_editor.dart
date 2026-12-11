@@ -118,6 +118,44 @@ class PcEditRow {
   /// at by hand.
   bool get unconfirmed => checked && !isBlank && !confirmed;
 
+  /// Still to be looked at by a person: not shown right, or its JAN not its
+  /// 品番's — and not settled by one (0276).
+  bool get needsCheck => !fixed && fix == null && !isBlank && (unconfirmed || warning != null);
+
+  /// The row as the new-order table keeps it (一時保存, 0276).
+  Map<String, dynamic> toWip() => {
+        'read': read?.toWipJson(),
+        'base': base.toWipJson(),
+        'jan': jan.text, 'maker': maker.text, 'code': code.text, 'name': name.text, 'cls': cls.text, 'qty': qty.text,
+        'available': available,
+        'from_file': fromFile,
+        'row_no': rowNo,
+        'checked': checked,
+        'filled': filled,
+        if (fix != null) 'fix': fix!.toJson(),
+        if (found != null) 'found': found!.toJson(),
+        if (foundCode != null) 'found_code': foundCode!.toJson(),
+      };
+
+  /// A row brought back from the new-order table kept (一時保存, 0276).
+  static PcEditRow fromWip(Map<String, dynamic> j) {
+    Map<String, dynamic>? m(Object? v) => v is Map ? v.cast<String, dynamic>() : null;
+    final read = m(j['read']) == null ? null : PcLine.fromJson(m(j['read'])!);
+    final r = PcEditRow(PcLine.fromJson(m(j['base']) ?? const {}), available: j['available'] as String?, fromFile: j['from_file'] == true, read: read);
+    for (final (c, k) in [(r.jan, 'jan'), (r.maker, 'maker'), (r.code, 'code'), (r.name, 'name'), (r.cls, 'cls'), (r.qty, 'qty')]) {
+      c.text = '${j[k] ?? ''}';
+    }
+    r.rowNo = (j['row_no'] as num?)?.toInt();
+    r.checked = j['checked'] == true;
+    for (final e in (m(j['filled']) ?? const {}).entries) {
+      r.filled[e.key] = '${e.value}';
+    }
+    r.fix = PcLineFix.fromJson(j['fix']);
+    if (m(j['found']) != null) r.found = PcFoundJan.fromJson(m(j['found'])!);
+    if (m(j['found_code']) != null) r.foundCode = PcFoundCode.fromJson(m(j['found_code'])!);
+    return r;
+  }
+
   /// Fields filled in here, not given (jan / maker / name → where from).
   final Map<String, String> filled = {};
 
@@ -166,6 +204,8 @@ class PcEditRow {
       codeFoundUrl: foundCode?.code == null ? null : foundCode?.url,
       extra: {...base.extra, ...?read?.extra},
       fix: fix ?? base.fix,
+      // Saved before a person put it right: 未処理 (0276), shown red on the order.
+      checkState: needsCheck ? 'unconfirmed' : base.checkState,
       classCode: fixed ? base.classCode : _t(cls)?.toUpperCase(),
       wished: base.wished,
       available: base.available,

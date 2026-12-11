@@ -18,6 +18,7 @@ import 'next_work.dart';
 import 'order_complete.dart';
 import 'pc_timeline.dart';
 import 'order_prep.dart';
+import 'lines_editor.dart';
 import 'pc_ui.dart';
 
 /// One order whole, from 発注 to the invoice that goes with the goods: the
@@ -71,11 +72,28 @@ class OrderDetailScreen extends ConsumerWidget {
               title: l.flowOrderTitle,
               child: PcFlowStepper(stages: pcOrderStages(o), now: pcOrderNow(pcOrderStages(o))),
             ),
+            // 未処理 (0276): rows saved before anyone put them right — red, first.
+            if (o.unchecked.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _UncheckedBanner(o),
+            ],
             const SizedBox(height: 16),
+            // 次にやること: a yellow hand pointing at it, set in a little.
             PcSection(
               key: const ValueKey('order-next-work'),
               title: l.nextWorkTitle,
-              child: PcOrderNextWork(o, onChanged: () => _refreshOrder(ref, o.id)),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: RotatedBox(
+                        quarterTurns: 1, child: Icon(Icons.pan_tool_alt, key: ValueKey('next-work-hand'), size: 30, color: pcNowColor)),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(child: PcOrderNextWork(o, onChanged: () => _refreshOrder(ref, o.id))),
+                ]),
+              ),
             ),
             if (pcUndelivered(o).isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -386,7 +404,14 @@ class _Products extends StatelessWidget {
           rows: [
             for (final x in o.lines)
               DataRow(key: ValueKey('oline-${x.id}'), cells: [
-                DataCell(Text('${x.lineNo}')),
+                DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text('${x.lineNo}'),
+                  // 未処理 (0276): red, and put right from here.
+                  if (x.checkState != null) ...[
+                    const SizedBox(width: 6),
+                    _UncheckedChip(o, x),
+                  ],
+                ])),
                 DataCell(Text(x.productCode ?? '')),
                 DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(x.janCode ?? '',
@@ -644,6 +669,162 @@ class _EditOrderDialogState extends ConsumerState<_EditOrderDialog> {
           },
           child: Text(l.pcSave),
         ),
+      ],
+    );
+  }
+}
+
+
+/// 未処理項目あり (0276): the order's lines saved before anyone put them
+/// right, in red — each to open and fix.
+class _UncheckedBanner extends StatelessWidget {
+  const _UncheckedBanner(this.o);
+
+  final PcOrder o;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final red = t.colorScheme.error;
+    return Container(
+      key: const ValueKey('order-unchecked'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: red.withValues(alpha: 0.10),
+        border: Border.all(color: red, width: 2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.error_outline, color: red),
+          const SizedBox(width: 8),
+          Text(l.ordUnchecked(o.unchecked.length), style: t.textTheme.titleMedium?.copyWith(color: red, fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 4),
+        Text(l.ordUncheckedHelp, style: t.textTheme.bodySmall),
+        const SizedBox(height: 8),
+        Wrap(spacing: 6, runSpacing: 6, children: [for (final x in o.unchecked) _UncheckedChip(o, x, long: true)]),
+      ]),
+    );
+  }
+}
+
+/// One 未処理 line: red; opens the fix when the person may.
+class _UncheckedChip extends ConsumerWidget {
+  const _UncheckedChip(this.o, this.x, {this.long = false});
+
+  final PcOrder o;
+  final PcOrderLine x;
+  final bool long;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final canFix = ref.watch(pcRightsProvider).edit && !o.closed;
+    final red = Theme.of(context).colorScheme.error;
+    final label = long
+        ? [l.pcLineNoShort(x.lineNo), if ((x.productCode ?? '').isNotEmpty) x.productCode!, if ((x.janCode ?? '').isNotEmpty) x.janCode!].join(' · ')
+        : l.ordUncheckedMark;
+    Future<void> open() async {
+      final n = await showDialog<int>(context: context, builder: (_) => _OrderLineFixDialog(x));
+      if (n == null || !context.mounted) return;
+      pcToast(context, l.ordFixed(n));
+      _refreshOrder(ref, o.id);
+    }
+
+    // In the table: a small red tag beside the row's number.
+    if (!long) {
+      return InkWell(
+        key: ValueKey('unchecked-row-${x.id}'),
+        onTap: canFix ? open : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(border: Border.all(color: red), borderRadius: BorderRadius.circular(6)),
+          child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: red, fontWeight: FontWeight.w800)),
+        ),
+      );
+    }
+    return ActionChip(
+      key: ValueKey('unchecked-${long ? 'list' : 'row'}-${x.id}'),
+      avatar: Icon(canFix ? Icons.build_circle_outlined : Icons.error_outline, size: 16, color: red),
+      side: BorderSide(color: red),
+      label: Text(canFix && long ? '$label　${l.ordFixLine}' : label, style: TextStyle(color: red, fontWeight: FontWeight.w700)),
+      onPressed: canFix ? open : null,
+    );
+  }
+}
+
+/// An order's line put right after it was saved (0276): the same row as when
+/// ordering — 品番を優先, JAN を優先, typed and confirmed, the AI again —
+/// saved on the order's line and every case's line from it.
+class _OrderLineFixDialog extends ConsumerStatefulWidget {
+  const _OrderLineFixDialog(this.x);
+
+  final PcOrderLine x;
+
+  @override
+  ConsumerState<_OrderLineFixDialog> createState() => _OrderLineFixDialogState();
+}
+
+class _OrderLineFixDialogState extends ConsumerState<_OrderLineFixDialog> {
+  late final PcEditRow _row = () {
+    final x = widget.x;
+    final line = PcLine(lineNo: x.lineNo, janCode: x.janCode, maker: x.maker, productCode: x.productCode, name: x.name, wished: x.wished);
+    final r = PcEditRow(line, count: x.wished, fromFile: true, read: line)..checked = true;
+    if (x.janFound != null) r.found = PcFoundJan(jan: x.janFound, source: x.janFoundSource);
+    return r;
+  }();
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => pcMarkJanWarnings([_row], AppLocalizations.of(context)));
+    });
+  }
+
+  @override
+  void dispose() {
+    _row.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final x = widget.x;
+    final now = _row.toLine(PcStepKind.inquiry);
+    final fix = _row.fix ?? PcLineFix(PcFixKind.manual, fileJan: x.janCode, fileCode: x.productCode, fileName: x.name, at: DateTime.now());
+    setState(() => _saving = true);
+    final n = await pcRun(
+        context,
+        ref.read(procurementRepositoryProvider).fixOrderLine(
+            x.id,
+            PcLine(janCode: now.janCode, productCode: now.productCode, maker: now.maker, name: now.name, janFound: _row.found?.jan, fix: fix)));
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (n != null) Navigator.of(context).pop(n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final rows = [_row];
+    return AlertDialog(
+      key: const ValueKey('oline-fix'),
+      title: Text(l.ordFixTitle(widget.x.lineNo)),
+      content: SizedBox(
+        width: 1200,
+        child: PcLinesEditor(
+          rows: rows,
+          kind: PcStepKind.inquiry,
+          onChanged: () => setState(() {}),
+          onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), rows, r),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        FilledButton(key: const ValueKey('oline-fix-save'), onPressed: _saving || _row.isBlank ? null : _save, child: Text(l.ordFixSave)),
       ],
     );
   }

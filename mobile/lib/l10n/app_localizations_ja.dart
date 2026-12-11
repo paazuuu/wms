@@ -3666,4 +3666,60 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get prAll => 'これまでの変化をすべて';
+
+  @override
+  String get wipSave => '一時保存';
+
+  @override
+  String wipSaved(String no) {
+    return '一時保存しました（$no）。注文一覧の「作成中」から続きができます';
+  }
+
+  @override
+  String wipRestored(int n) {
+    return '一時保存した表を開きました（$n 行）。続きから直せます';
+  }
+
+  @override
+  String uncheckedAskTitle(int n) {
+    return '確認できていない行が $n 行あります';
+  }
+
+  @override
+  String get uncheckedAskBody =>
+      'このまま保存すると、注文の画面に赤で「未処理」と出ます（あとから注文の画面の「直す」で直せます）。あとで直すなら「一時保存」してください。';
+
+  @override
+  String get uncheckedAskWip => '一時保存する';
+
+  @override
+  String get uncheckedAskSave => 'このまま発注を保存';
+
+  @override
+  String ordUnchecked(int n) {
+    return '未処理項目あり（$n 行）';
+  }
+
+  @override
+  String get ordUncheckedHelp =>
+      '品番でも JAN でも確かめられないまま保存された行です。行の「直す」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。';
+
+  @override
+  String get ordUncheckedMark => '未処理';
+
+  @override
+  String get ordFixLine => '直す';
+
+  @override
+  String ordFixTitle(int no) {
+    return '行 $no を直す';
+  }
+
+  @override
+  String get ordFixSave => '直した内容で保存';
+
+  @override
+  String ordFixed(int n) {
+    return '行を直しました（案件の明細 $n 件にも反映）';
+  }
 }

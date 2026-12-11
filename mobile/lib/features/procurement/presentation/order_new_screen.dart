@@ -74,6 +74,13 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   PcDoc? _sheet;
   bool _fromOwnSheet = false;
 
+  /// 一時保存 (0276): the file kept with the order already (so the order
+  /// need not keep it again), and, brought back from the table kept, the
+  /// file's name and the rows its reading left out.
+  bool _fileKept = false;
+  String? _keptFileName;
+  List<int> _keptUnread = const [];
+
   @override
   void initState() {
     super.initState();
@@ -94,8 +101,74 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           if (_cls.text.trim().isEmpty && data.classCode != null) _cls.text = data.classCode!;
           _warehouseId = data.warehouseId ?? _warehouseId;
           _wish = data.wishDate ?? _wish;
+          if (data.wip != null && _rows.isEmpty) _restoreWip(data.wip!);
         }
       });
+      if (fill && data.wip != null && mounted) pcToast(context, AppLocalizations.of(context).wipRestored(_rows.length));
+    }
+  }
+
+  /// The table kept with 一時保存 brought back (0276): its rows as they were
+  /// left — what was found, what was settled — the suppliers chosen, the
+  /// file it came from.
+  void _restoreWip(Map<String, dynamic> w) {
+    _rows.addAll([
+      for (final e in (w['rows'] is List ? w['rows'] as List : const [])) if (e is Map) PcEditRow.fromWip(e.cast<String, dynamic>()),
+    ]);
+    pcMarkJanWarnings(_rows, AppLocalizations.of(context));
+    if (_note.text.trim().isEmpty) _note.text = '${w['note'] ?? ''}';
+    for (final e in (w['suppliers'] is List ? w['suppliers'] as List : const [])) {
+      if (e is! Map || e['id'] is! num) continue;
+      final id = (e['id'] as num).toInt();
+      if (_suppliers.any((x) => x.id == id)) continue;
+      _suppliers.add(Named(id, '${e['name'] ?? ''}'));
+      if (e['how'] != null) _how[id] = '${e['how']}';
+      if (e['found'] != null) _foundAs[id] = '${e['found']}';
+    }
+    _keptFileName = w['file_name'] as String?;
+    _fileKept = w['file_kept'] == true;
+    _keptUnread = [for (final v in (w['unread'] is List ? w['unread'] as List : const [])) if (v is num) v.toInt()];
+  }
+
+  /// 一時保存 (0276): the table kept as it is — rows not yet shown right
+  /// among them — with the order (made now when it is not yet), to come
+  /// back to from 注文一覧 (作成中) and finish.
+  Future<void> _saveWip() async {
+    final l = AppLocalizations.of(context);
+    if (_rows.every((r) => r.isBlank)) return pcToast(context, l.pcErrNoLines);
+    setState(() => _saving = true);
+    final repo = ref.read(procurementRepositoryProvider);
+    if (!await _ensureOrder()) {
+      if (mounted) setState(() => _saving = false);
+      return;
+    }
+    if (_file != null && !_fileKept && !_fromOwnSheet) {
+      final kept = await repo.addDoc(PcDocOwner.order(_orderId!), 'order_sheet', _file!.name, _file!.bytes, title: l.pcWishListFile);
+      if (kept is ApiSuccess) _fileKept = true;
+    }
+    if (!mounted) return;
+    String two(int v) => v.toString().padLeft(2, '0');
+    final ok = await pcRun(
+        context,
+        repo.saveOrderWip(_orderId!, {
+          'title': _title.text.trim(),
+          'class_code': _cls.text.trim(),
+          'warehouse_id': _warehouseId,
+          if (_wish != null) 'wish_date': '${_wish!.year}-${two(_wish!.month)}-${two(_wish!.day)}',
+          'note': _note.text.trim(),
+          'file_name': _file?.name ?? _keptFileName,
+          'file_kept': _fileKept || _fromOwnSheet,
+          'unread': _file?.read.unreadRows ?? _keptUnread,
+          'suppliers': [
+            for (final s in _suppliers) {'id': s.id, 'name': s.name, 'how': _how[s.id], 'found': _foundAs[s.id]}
+          ],
+          'rows': [for (final r in _rows) if (!r.isBlank) r.toWip()],
+        }));
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (ok == true) {
+      ref.invalidate(pcOrdersProvider);
+      pcToast(context, l.wipSaved(_orderNo ?? ''));
     }
   }
 
@@ -380,6 +453,27 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
+    // Rows no one has looked at yet: kept for later (一時保存), or saved
+    // marked 未処理 — red on the order, to be put right there (0276).
+    final open = _rows.where((r) => r.needsCheck).length;
+    if (open > 0) {
+      final go = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          key: const ValueKey('unchecked-ask'),
+          icon: Icon(Icons.error_outline, color: Theme.of(ctx).colorScheme.error),
+          title: Text(l.uncheckedAskTitle(open)),
+          content: Text(l.uncheckedAskBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l.pcCancel)),
+            OutlinedButton(key: const ValueKey('unchecked-wip'), onPressed: () => Navigator.of(ctx).pop('wip'), child: Text(l.uncheckedAskWip)),
+            FilledButton(key: const ValueKey('unchecked-save'), onPressed: () => Navigator.of(ctx).pop('save'), child: Text(l.uncheckedAskSave)),
+          ],
+        ),
+      );
+      if (!mounted || go == null) return;
+      if (go == 'wip') return _saveWip();
+    }
     final lines = [
       for (final r in _rows)
         if (!r.isBlank) r.toLine(PcStepKind.inquiry)
@@ -399,7 +493,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           wishDate: _wish ?? DateTime.now(),
           title: _title.text.trim().isEmpty ? null : _title.text.trim(),
           note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-          fileName: _file?.name,
+          fileName: _file?.name ?? _keptFileName,
           at: _at,
           supplierDetect: {
             'file_name': _file?.name,
@@ -417,7 +511,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
       await pcKeepPrices(repo, _rows,
           supplierId: _suppliers.single.id, supplierName: _suppliers.single.name, source: 'order', orderId: id, fileName: _file?.name);
     }
-    if (id != null && _file != null && !_fromOwnSheet) {
+    if (id != null && _file != null && !_fromOwnSheet && !_fileKept) {
       // The wish list kept with the order (its 発注書, its next version);
       // one read from the order's own 発注表 is kept already.
       await repo.addDoc(PcDocOwner.order(id), 'order_sheet', _file!.name, _file!.bytes, title: l.pcWishListFile);
@@ -468,6 +562,16 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         title: Text(l.pcNewInquiry),
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
         actions: [
+          // 一時保存: to come back and finish (rows not yet shown right too).
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: OutlinedButton.icon(
+              key: const ValueKey('order-wip'),
+              onPressed: _saving || _rows.isEmpty ? null : _saveWip,
+              icon: const Icon(Icons.save_outlined),
+              label: Text(l.wipSave),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.icon(
@@ -681,13 +785,13 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
             ),
           ]),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (_file != null)
+            if (_file != null || _keptFileName != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
+                child: Text(l.pcFromFile(_file?.name ?? _keptFileName!), style: Theme.of(context).textTheme.bodySmall),
               ),
             if (_rows.isNotEmpty) ...[
-              PcUnfinishedCard(rows: _rows, unread: _file?.read.unreadRows ?? const []),
+              PcUnfinishedCard(rows: _rows, unread: _file?.read.unreadRows ?? _keptUnread),
               const SizedBox(height: 8),
             ],
             if (_rows.isEmpty)
@@ -791,16 +895,21 @@ class _NextHint extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final l = AppLocalizations.of(context);
+    // A yellow hand pointing at what to do next, the block set in a little.
     return Container(
       key: const ValueKey('order-next-hint'),
+      margin: const EdgeInsets.only(left: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: (ready ? t.colorScheme.primaryContainer : t.colorScheme.secondaryContainer).withValues(alpha: 0.6),
+        color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+        border: const Border(left: BorderSide(color: pcNowColor, width: 4)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(children: [
-        Icon(ready ? Icons.check_circle_outline : Icons.lightbulb_outline),
-        const SizedBox(width: 12),
+        ready
+            ? const Icon(Icons.check_circle_outline, color: pcNowColor)
+            : const RotatedBox(quarterTurns: 1, child: Icon(Icons.pan_tool_alt, color: pcNowColor, size: 28)),
+        const SizedBox(width: 16),
         Expanded(child: Text(text)),
         if (ready) ...[
           const SizedBox(width: 12),

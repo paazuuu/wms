@@ -329,6 +329,15 @@ abstract class ProcurementRepository {
   /// A line's JAN set to the one found for its 品番 (kept as a correction).
   Future<ApiResult<int>> takeFoundJan(int lineId);
 
+  /// The new-order table kept as it is on an order not saved yet (一時保存,
+  /// 0276).
+  Future<ApiResult<bool>> saveOrderWip(int orderId, Map<String, dynamic> wip);
+
+  /// An order's line put right after it was saved (0276): on the order's
+  /// line and every case's line from it, the 未処理 mark let go. How many
+  /// case lines.
+  Future<ApiResult<int>> fixOrderLine(int orderLineId, PcLine line);
+
   /// The prices a supplier gave in a file kept where they changed (0275):
   /// [lines] as pc_prices_record takes them. How many were kept.
   Future<ApiResult<int>> recordPrices(Map<String, dynamic> p);
@@ -841,6 +850,21 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<int>> takeFoundJan(int lineId) =>
       _rpc('pc_line_take_found_jan', {'p_id': lineId}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> saveOrderWip(int orderId, Map<String, dynamic> wip) =>
+      _rpc('pc_order_wip_save', {'p_id': orderId, 'p': wip}, (d) => d == true);
+
+  @override
+  Future<ApiResult<int>> fixOrderLine(int orderLineId, PcLine line) => _rpc(
+      'pc_order_line_fix',
+      {
+        'p': {
+          'order_line_id': orderLineId, 'jan_code': line.janCode, 'product_code': line.productCode, 'maker': line.maker,
+          'name': line.name, 'jan_found': line.janFound, if (line.fix != null) 'fix': line.fix!.toJson(),
+        }
+      },
+      (d) => (d as num).toInt());
 
   @override
   Future<ApiResult<int>> recordPrices(Map<String, dynamic> p) => _rpc('pc_prices_record', {'p': p}, (d) => (d as num).toInt());

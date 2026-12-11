@@ -294,6 +294,12 @@ class PcFixMark extends StatelessWidget {
 /// The colour of what a person settled by hand (0272).
 const pcFixColor = Color(0xFF1E88E5);
 
+/// Where the person is and what to do next (今ここ, 次にやること): yellow —
+/// with red (what is wrong) and blue (settled by hand), the only colours
+/// marking the screens.
+const pcNowColor = Color(0xFFFFC107);
+const pcNowInk = Color(0xFF3A2A00);
+
 String pcMissLabel(AppLocalizations l, String? miss) => switch (miss) {
       'recent_miss' => l.pcJanMissRecent,
       'no_code' => l.pcJanMissNoCode,

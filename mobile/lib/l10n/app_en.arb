@@ -1079,5 +1079,19 @@
   "prOlder": "{n} before",
   "prShowHistory": "Before ({n})",
   "prHideHistory": "Hide",
-  "prAll": "Every change so far"
+  "prAll": "Every change so far",
+  "wipSave": "Save for later",
+  "wipSaved": "Saved for later ({no}). Carry on from 作成中 in the orders",
+  "wipRestored": "The table saved for later is open ({n} rows): carry on",
+  "uncheckedAskTitle": "{n} rows are not shown right yet",
+  "uncheckedAskBody": "Saved as they are, they show red as 未処理 on the order (put right later with 直す there). To finish later, save for later.",
+  "uncheckedAskWip": "Save for later",
+  "uncheckedAskSave": "Save the order as it is",
+  "ordUnchecked": "Not yet put right ({n} rows)",
+  "ordUncheckedHelp": "Saved before their 品番 or JAN showed them right. Check each with 直す; the cases' lines change with it.",
+  "ordUncheckedMark": "Unchecked",
+  "ordFixLine": "Fix",
+  "ordFixTitle": "Fix row {no}",
+  "ordFixSave": "Save as fixed",
+  "ordFixed": "Row fixed ({n} case lines too)"
 }

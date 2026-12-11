@@ -6562,6 +6562,90 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'これまでの変化をすべて'**
   String get prAll;
+
+  /// No description provided for @wipSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'一時保存'**
+  String get wipSave;
+
+  /// No description provided for @wipSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'一時保存しました（{no}）。注文一覧の「作成中」から続きができます'**
+  String wipSaved(String no);
+
+  /// No description provided for @wipRestored.
+  ///
+  /// In ja, this message translates to:
+  /// **'一時保存した表を開きました（{n} 行）。続きから直せます'**
+  String wipRestored(int n);
+
+  /// No description provided for @uncheckedAskTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認できていない行が {n} 行あります'**
+  String uncheckedAskTitle(int n);
+
+  /// No description provided for @uncheckedAskBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'このまま保存すると、注文の画面に赤で「未処理」と出ます（あとから注文の画面の「直す」で直せます）。あとで直すなら「一時保存」してください。'**
+  String get uncheckedAskBody;
+
+  /// No description provided for @uncheckedAskWip.
+  ///
+  /// In ja, this message translates to:
+  /// **'一時保存する'**
+  String get uncheckedAskWip;
+
+  /// No description provided for @uncheckedAskSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'このまま発注を保存'**
+  String get uncheckedAskSave;
+
+  /// No description provided for @ordUnchecked.
+  ///
+  /// In ja, this message translates to:
+  /// **'未処理項目あり（{n} 行）'**
+  String ordUnchecked(int n);
+
+  /// No description provided for @ordUncheckedHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番でも JAN でも確かめられないまま保存された行です。行の「直す」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。'**
+  String get ordUncheckedHelp;
+
+  /// No description provided for @ordUncheckedMark.
+  ///
+  /// In ja, this message translates to:
+  /// **'未処理'**
+  String get ordUncheckedMark;
+
+  /// No description provided for @ordFixLine.
+  ///
+  /// In ja, this message translates to:
+  /// **'直す'**
+  String get ordFixLine;
+
+  /// No description provided for @ordFixTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'行 {no} を直す'**
+  String ordFixTitle(int no);
+
+  /// No description provided for @ordFixSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'直した内容で保存'**
+  String get ordFixSave;
+
+  /// No description provided for @ordFixed.
+  ///
+  /// In ja, this message translates to:
+  /// **'行を直しました（案件の明細 {n} 件にも反映）'**
+  String ordFixed(int n);
 }
 
 class _AppLocalizationsDelegate

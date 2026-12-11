@@ -3745,4 +3745,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prAll => 'Every change so far';
+
+  @override
+  String get wipSave => 'Save for later';
+
+  @override
+  String wipSaved(String no) {
+    return 'Saved for later ($no). Carry on from 作成中 in the orders';
+  }
+
+  @override
+  String wipRestored(int n) {
+    return 'The table saved for later is open ($n rows): carry on';
+  }
+
+  @override
+  String uncheckedAskTitle(int n) {
+    return '$n rows are not shown right yet';
+  }
+
+  @override
+  String get uncheckedAskBody =>
+      'Saved as they are, they show red as 未処理 on the order (put right later with 直す there). To finish later, save for later.';
+
+  @override
+  String get uncheckedAskWip => 'Save for later';
+
+  @override
+  String get uncheckedAskSave => 'Save the order as it is';
+
+  @override
+  String ordUnchecked(int n) {
+    return 'Not yet put right ($n rows)';
+  }
+
+  @override
+  String get ordUncheckedHelp =>
+      'Saved before their 品番 or JAN showed them right. Check each with 直す; the cases\' lines change with it.';
+
+  @override
+  String get ordUncheckedMark => 'Unchecked';
+
+  @override
+  String get ordFixLine => 'Fix';
+
+  @override
+  String ordFixTitle(int no) {
+    return 'Fix row $no';
+  }
+
+  @override
+  String get ordFixSave => 'Save as fixed';
+
+  @override
+  String ordFixed(int n) {
+    return 'Row fixed ($n case lines too)';
+  }
 }

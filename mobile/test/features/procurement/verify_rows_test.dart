@@ -90,6 +90,11 @@ void main() {
     await tester.tap(find.text('テスト商事').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('order-save')));
+    // Rows not shown right: saved as they are, marked 未処理 (0276).
+    await tester.pump(const Duration(milliseconds: 300));
+    if (find.byKey(const ValueKey('unchecked-save')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const ValueKey('unchecked-save')));
+    }
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -97,6 +102,8 @@ void main() {
     final lines = (json['lines'] as List).cast<Map>();
     expect((lines[1]['code_found'], lines[1]['code_found_source']), ('TN-200B', 'knowledge'));
     expect(lines[0].containsKey('code_found'), isFalse);
+    // The rows no one put right go marked 未処理, to show red on the order.
+    expect(lines.where((x) => x['check'] == 'unconfirmed'), isNotEmpty);
   });
 
   testWidgets('a sheet kept in 書類 (made or edited in ONLYOFFICE) is chosen and read like a file', (tester) async {

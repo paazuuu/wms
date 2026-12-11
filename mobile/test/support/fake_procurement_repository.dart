@@ -168,6 +168,22 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess(lineId);
   }
 
+  /// 一時保存 (0276): order id → table; and the order lines put right.
+  final wips = <int, Map<String, dynamic>>{};
+  final fixedOrderLines = <(int, PcLine)>[];
+
+  @override
+  Future<ApiResult<bool>> saveOrderWip(int orderId, Map<String, dynamic> wip) async {
+    wips[orderId] = wip;
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<int>> fixOrderLine(int orderLineId, PcLine line) async {
+    fixedOrderLines.add((orderLineId, line));
+    return const ApiSuccess(1);
+  }
+
   /// The prices kept (0275), and what a search gives.
   final recordedPrices = <Map<String, dynamic>>[];
   List<PcSupplierPrice> prices = [];

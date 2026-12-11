@@ -37,7 +37,8 @@ class PcFlowStepper extends StatelessWidget {
       final (Color bg, Color fg, IconData icon) = switch ((done, x.skipped, x.state, here)) {
         (true, true, _, _) => (s.secondaryContainer, s.onSecondaryContainer, Icons.fast_forward),
         (true, false, _, _) => (s.primary, s.onPrimary, Icons.check),
-        (_, _, _, true) => (s.primaryContainer, s.onPrimaryContainer, pcStageIcon(x.stage)),
+        // 今ここ: yellow.
+        (_, _, _, true) => (pcNowColor, pcNowInk, pcStageIcon(x.stage)),
         (_, _, PcStageState.partial, _) => (s.tertiaryContainer, s.onTertiaryContainer, pcStageIcon(x.stage)),
         _ => (s.surfaceContainerHighest, s.onSurfaceVariant, pcStageIcon(x.stage)),
       };
@@ -63,8 +64,8 @@ class PcFlowStepper extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: bg,
                   shape: BoxShape.circle,
-                  border: here ? Border.all(color: s.primary, width: 3) : null,
-                  boxShadow: here ? [BoxShadow(color: s.primary.withValues(alpha: 0.35), blurRadius: 10)] : null,
+                  border: here ? Border.all(color: pcNowColor, width: 3) : null,
+                  boxShadow: here ? [BoxShadow(color: pcNowColor.withValues(alpha: 0.5), blurRadius: 12)] : null,
                 ),
                 child: Icon(icon, size: dot * 0.5, color: fg),
               ),
@@ -76,13 +77,14 @@ class PcFlowStepper extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               style: (compact ? t.textTheme.labelMedium : t.textTheme.titleSmall)
-                  ?.copyWith(fontWeight: FontWeight.w700, color: here ? s.primary : null)),
+                  ?.copyWith(fontWeight: FontWeight.w700, color: here ? pcNowColor : null)),
           const SizedBox(height: 2),
           here
               ? Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-                  decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(999)),
-                  child: Text(status, style: t.textTheme.labelSmall?.copyWith(color: s.onPrimary, fontWeight: FontWeight.w700)),
+                  key: const ValueKey('flow-now'),
+                  decoration: BoxDecoration(color: pcNowColor, borderRadius: BorderRadius.circular(999)),
+                  child: Text(status, style: t.textTheme.labelSmall?.copyWith(color: pcNowInk, fontWeight: FontWeight.w800)),
                 )
               : Text(status,
                   style: t.textTheme.labelSmall?.copyWith(

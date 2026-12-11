@@ -54,7 +54,11 @@ class PcLine extends Equatable {
     this.extra = const {},
     this.fix,
     this.priceInfo = const {},
+    this.checkState,
   });
+
+  /// 'unconfirmed': saved before its 品番 or JAN showed it right (未処理, 0276).
+  final String? checkState;
 
   /// What the supplier asks for it as its sheet said (定価 list_price, 掛率
   /// rate, 単位 unit; 0275) — read, kept as the supplier's prices on saving.
@@ -169,7 +173,18 @@ class PcLine extends Equatable {
         extra: pcExtra(j['extra']),
         fix: PcLineFix.fromJson(j['fix']),
         priceInfo: pcExtra(j['price_info']),
+        checkState: _s(j['check_state']),
       );
+
+  /// As the new-order table keeps it (一時保存, 0276): what identifies it, its
+  /// count, and what its file gave besides.
+  Map<String, dynamic> toWipJson() => {
+        'jan_code': janCode, 'maker': maker, 'product_code': productCode, 'name': name, 'name_en': nameEn,
+        'class_code': classCode, 'wished_qty': wished, 'available': available, 'available_qty': availableQty,
+        'unit_price': unitPrice, 'note': note,
+        if (extra.isNotEmpty) 'extra': extra,
+        if (priceInfo.isNotEmpty) 'price_info': priceInfo,
+      };
 
   /// As a step sends it: what identifies it, and the count of [kind].
   Map<String, dynamic> toStepJson(PcStepKind kind) => {
@@ -183,6 +198,7 @@ class PcLine extends Equatable {
         if (codeFound != null) ...{'code_found': codeFound, 'code_found_source': codeFoundSource, 'code_found_url': codeFoundUrl},
         if (extra.isNotEmpty) 'extra': extra,
         if (fix != null) 'fix': fix!.toJson(),
+        if (checkState != null) 'check': checkState,
         'class_code': classCode,
         'note': note,
         if (unitPrice != null) 'unit_price': unitPrice,
@@ -213,6 +229,7 @@ class PcLine extends Equatable {
         nameEn: nameEn, classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
         planned: planned, janFound: janFound, janFoundSource: janFoundSource, janFoundUrl: janFoundUrl,
         codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl, extra: extra, fix: fix,
+        checkState: checkState,
         wished: kind == PcStepKind.inquiry ? v : wished,
         availableQty: kind == PcStepKind.answer ? v : availableQty,
         available: kind == PcStepKind.answer && v != null
@@ -758,6 +775,9 @@ class PcFoundCode extends Equatable {
 
   bool get confirms => code != null && (match == 'same' || match == 'similar');
   bool get differs => code != null && match == 'different';
+
+  Map<String, dynamic> toJson() =>
+      {'code': code, 'name': name, 'maker': maker, 'source': source, 'url': url, 'match': match, 'miss': miss};
 
   factory PcFoundCode.fromJson(Map<String, dynamic> j) => PcFoundCode(
         code: _s(j['code']),
@@ -1431,6 +1451,12 @@ class PcFoundJan extends Equatable {
       (widthMm != null && depthMm != null && heightMm != null ? '${fmtNum(widthMm!)}×${fmtNum(depthMm!)}×${fmtNum(heightMm!)}mm' : null);
 
   static String fmtNum(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  Map<String, dynamic> toJson() => {
+        'jan': jan, 'source': source, 'url': url, 'note': note, 'miss': miss, 'name': name, 'maker': maker,
+        'weight_g': weightG, 'width_mm': widthMm, 'depth_mm': depthMm, 'height_mm': heightMm, 'size_text': sizeText,
+        'catalog': catalog, 'page': page, 'sources': sources,
+      };
 
   factory PcFoundJan.fromJson(Map<String, dynamic> j) {
     final src = (j['sources'] is Map ? j['sources'] as Map : const {}).map((k, v) => MapEntry('$k', '$v'));

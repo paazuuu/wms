@@ -77,6 +77,11 @@ void main() {
     expect(find.text('新東光通商株式会社'), findsOneWidget);
     expect(find.byIcon(Icons.auto_awesome), findsWidgets);
     await tester.tap(find.byKey(const ValueKey('order-save')));
+    // Rows not shown right: saved as they are, marked 未処理 (0276).
+    await tester.pump(const Duration(milliseconds: 300));
+    if (find.byKey(const ValueKey('unchecked-save')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const ValueKey('unchecked-save')));
+    }
     await _settle(tester);
     final d = repo.createdOrders.single;
     expect(d.suppliers.single.$1, 43);
@@ -126,6 +131,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('新東光通商株式会社'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('order-save')));
+    // Rows not shown right: saved as they are, marked 未処理 (0276).
+    await tester.pump(const Duration(milliseconds: 300));
+    if (find.byKey(const ValueKey('unchecked-save')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const ValueKey('unchecked-save')));
+    }
     await _settle(tester);
     final d = repo.createdOrders.single;
     expect((d.suppliers.single.$1, d.supplierDetect!['changed']), (5, true));

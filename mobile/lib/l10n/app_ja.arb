@@ -2580,5 +2580,61 @@
     }
   },
   "prHideHistory": "閉じる",
-  "prAll": "これまでの変化をすべて"
+  "prAll": "これまでの変化をすべて",
+  "wipSave": "一時保存",
+  "wipSaved": "一時保存しました（{no}）。注文一覧の「作成中」から続きができます",
+  "@wipSaved": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "wipRestored": "一時保存した表を開きました（{n} 行）。続きから直せます",
+  "@wipRestored": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "uncheckedAskTitle": "確認できていない行が {n} 行あります",
+  "@uncheckedAskTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "uncheckedAskBody": "このまま保存すると、注文の画面に赤で「未処理」と出ます（あとから注文の画面の「直す」で直せます）。あとで直すなら「一時保存」してください。",
+  "uncheckedAskWip": "一時保存する",
+  "uncheckedAskSave": "このまま発注を保存",
+  "ordUnchecked": "未処理項目あり（{n} 行）",
+  "@ordUnchecked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ordUncheckedHelp": "品番でも JAN でも確かめられないまま保存された行です。行の「直す」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。",
+  "ordUncheckedMark": "未処理",
+  "ordFixLine": "直す",
+  "ordFixTitle": "行 {no} を直す",
+  "@ordFixTitle": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "ordFixSave": "直した内容で保存",
+  "ordFixed": "行を直しました（案件の明細 {n} 件にも反映）",
+  "@ordFixed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

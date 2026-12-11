@@ -87,6 +87,7 @@ class PcOrderLine extends Equatable {
     this.janFound,
     this.janFoundSource,
     this.fix,
+    this.checkState,
   });
 
   final int id;
@@ -94,6 +95,9 @@ class PcOrderLine extends Equatable {
 
   /// How a person settled its JAN or 品番 (0272), if they did.
   final PcLineFix? fix;
+
+  /// 'unconfirmed': saved before its 品番 or JAN showed it right (未処理, 0276).
+  final String? checkState;
   final String? janCode;
 
   /// The JAN its 品番 has (0238), beside the one the file gave.
@@ -145,11 +149,12 @@ class PcOrderLine extends Equatable {
         janFound: _s(j['jan_found']),
         janFoundSource: _s(j['jan_found_source']),
         fix: PcLineFix.fromJson(j['fix']),
+        checkState: _s(j['check_state']),
       );
 
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, availableQty,
-        confirmed, delivered, shipped, per, janFound, janFoundSource, fix];
+        confirmed, delivered, shipped, per, janFound, janFoundSource, fix, checkState];
 }
 
 /// An order whole: its wish, the cases sent for it (one per supplier), the
@@ -175,7 +180,15 @@ class PcOrder extends Equatable {
     this.cases = const [],
     this.shipments = const [],
     this.docs = const [],
+    this.wip,
   });
+
+  /// The new-order table kept with 一時保存 (0276), on an order not saved yet.
+  final Map<String, dynamic>? wip;
+
+  /// Lines saved while neither their 品番 nor their JAN showed them right
+  /// (未処理, 0276): to fix.
+  List<PcOrderLine> get unchecked => [for (final x in lines) if (x.checkState != null) x];
 
   final int id;
   final String orderNo;
@@ -224,11 +237,12 @@ class PcOrder extends Equatable {
         cases: [for (final e in _list(j['cases'])) PcCase.fromJson(e)],
         shipments: [for (final e in _list(j['shipments'])) PcShipment.fromJson(e)],
         docs: [for (final e in _list(j['docs'])) PcDoc.fromJson(e)],
+        wip: j['wip'] is Map ? (j['wip'] as Map).cast<String, dynamic>() : null,
       );
 
   @override
   List<Object?> get props => [id, orderNo, classCode, warehouseId, warehouseName, wishDate, title, note, fileName,
-        sourceOrderNo, sourceOrderId, createdAt, closedAt, draft, lines, extras, cases, shipments, docs];
+        sourceOrderNo, sourceOrderId, createdAt, closedAt, draft, lines, extras, cases, shipments, docs, wip];
 }
 
 /// An order as the list shows it.
