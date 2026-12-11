@@ -417,7 +417,7 @@ Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository rep
   if (!w.stopped && notShown().isNotEmpty) {
     w.title.value = l.pcVerifyByJan;
     w.say(l.vfByJan(notShown().length));
-    await _codesByJanRounds(repo, notShown(), w.progress, () => w.stopped, onRound: round);
+    await _codesByJanRounds(repo, notShown(), w.progress, () => w.stopped, onRound: round, from: (s) => pcJanSourceLabel(l, s));
   }
   // 3. The rows still not shown right, asked of a stronger model — once by
   // the 品番 and once by the JAN at most, within a few minutes.
@@ -431,7 +431,9 @@ Future<int> pcVerifyWithProgress(BuildContext context, ProcurementRepository rep
     final until = DateTime.now().add(pcStrongBudget);
     bool over() => w.stopped || DateTime.now().isAfter(until);
     await pcApplyFoundJans(repo, left, l, progress: round, cancelled: over, strong: true);
-    if (!over()) await _codesByJanRounds(repo, notShown(), w.progress, over, strong: true, onRound: round);
+    if (!over()) {
+      await _codesByJanRounds(repo, notShown(), w.progress, over, strong: true, onRound: round, from: (s) => pcJanSourceLabel(l, s));
+    }
     for (final r in left) {
       w.say(r.confirmed ? l.vfRowOk(pcRowLabel(rows, r)) : l.vfRowMiss(pcRowLabel(rows, r)),
           state: r.confirmed ? WorkLogState.done : WorkLogState.failed);
@@ -473,7 +475,7 @@ Future<bool> pcRecheckRow(BuildContext context, ProcurementRepository repo, List
   }
   if (RegExp(r'^\d{8,14}$').hasMatch(jan)) {
     w.say(l.rcByJan(jan));
-    await _codesByJanRounds(repo, [r], w.progress, () => false, strong: true);
+    await _codesByJanRounds(repo, [r], w.progress, () => false, strong: true, from: (s) => pcJanSourceLabel(l, s));
     final c = r.foundCode;
     if (c?.code != null) {
       w.say(l.rcJanFound(c!.code!, pcJanSourceLabel(l, c.source)), state: WorkLogState.done);
@@ -508,7 +510,7 @@ const pcStrongBudget = Duration(minutes: 3);
 /// The 品番 each row's JAN belongs to (0257), asked in rounds; a row with no
 /// JAN of 8–14 digits is left. What is not found leaves what was before.
 Future<void> _codesByJanRounds(ProcurementRepository repo, List<PcEditRow> rows, ValueNotifier<(int, int)> done, bool Function() cancelled,
-    {bool strong = false, void Function(int done, int total)? onRound}) async {
+    {bool strong = false, void Function(int done, int total)? onRound, String Function(String? source)? from}) async {
   final byJan = <int, PcEditRow>{
     for (final (i, r) in rows.indexed)
       if (RegExp(r'^\d{8,14}$').hasMatch(r.jan.text.trim())) i: r,
@@ -525,7 +527,16 @@ Future<void> _codesByJanRounds(ProcurementRepository repo, List<PcEditRow> rows,
       ApiSuccess(:final data) => () {
           for (final e in data.$1.entries) {
             final r = byJan[e.key];
-            if (r != null && !data.$2.contains(e.key) && (e.value.code != null || r.foundCode?.code == null)) r.foundCode = e.value;
+            if (r != null && !data.$2.contains(e.key) && (e.value.code != null || r.foundCode?.code == null)) {
+              r.foundCode = e.value;
+              // A row with no 品番 (the file gave a wholesaler's own code, or
+              // none): the 品番 its JAN belongs to filled in (0274).
+              final c = e.value.code;
+              if (c != null && r.code.text.trim().isEmpty && !r.fixed) {
+                r.code.text = c;
+                r.filled['code'] = from?.call(e.value.source) ?? '';
+              }
+            }
           }
           return data.$2;
         }(),

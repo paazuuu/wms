@@ -1,5 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { englishPrompt, expectSection, fillFromExpect, jansFromRows, rowsToText, sheetRowsOf, tableRead, tidyAnswer, tidyEnglish, wishDateFromName } from "./procurement_read.ts";
+import {
+  columnPlanPrompt, columnProfiles, englishPrompt, expectSection, fillFromExpect, guardColumns, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName,
+} from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
   assertEquals(wishDateFromName("20261113_4,945,930_テスト商事_請求書.pdf"), "2026-11-13");
@@ -113,4 +115,87 @@ Deno.test("a purchase order's count is its 確定数, not the 発注数量 besid
   assertEquals(tableRead(reply, "reply")!.lines[0].reply_qty, 8);
   const answer = [["品番", "発注数量", "在庫", "提供可能数"], ["TN-1", "10", "○", "6"]];
   assertEquals(tableRead(answer, "answer")!.lines[0].available_qty, 6);
+});
+
+// 0274: the columns thought over before the sheet is copied.
+Deno.test("a wholesaler's own code (digits only, a JAN beside it) is not taken as the 品番; the JAN is the column that checks", () => {
+  const rows = [
+    ["No", "商品コード", "JANコード", "商品名", "回答数"],
+    ["1", "506745", "4909999000014", "ｻﾗｻR0.5", "1000"],
+    ["2", "550721", "4909999000021", "ｻﾗｻ3", "100"],
+    ["3", "550722", "4909999000038", "ｻﾗｻ3", "100"],
+  ];
+  const heads = tableHeads(rows, "inquiry")!;
+  assertEquals(heads.col.code, 1);
+  const prof = columnProfiles(rows, heads.h);
+  assertEquals(prof.find((p) => p.index === 1)!.digits, 1);
+  assertEquals(prof.find((p) => p.index === 2)!.jan, 1);
+  const g = guardColumns(heads.col, prof);
+  assertEquals(g.col.code, undefined);
+  assertEquals(g.col.jan, 2);
+  const t = tableRead(rows, "inquiry", { h: heads.h, col: g.col })!;
+  assertEquals(t.lines[1].product_code, null);
+  assertEquals(t.lines[1].jan_code, "4909999000021");
+  // Kept behind with the line, under its heading.
+  assertEquals(t.lines[1].extra, { "商品コード": "550721" });
+});
+
+Deno.test("with a maker's 品番 column as well, that one is the 品番", () => {
+  const rows = [
+    ["商品コード", "メーカー品番", "JAN", "数量"],
+    ["550721", "J3J2-BK", "4909999000014", "100"],
+    ["550722", "J3J2-BL", "4909999000021", "100"],
+  ];
+  const heads = tableHeads(rows, "inquiry")!;
+  const g = guardColumns(heads.col, columnProfiles(rows, heads.h));
+  assertEquals(g.col.code, 1);
+  assertEquals(tableRead(rows, "inquiry", { h: heads.h, col: g.col })!.lines[0].product_code, "J3J2-BK");
+});
+
+Deno.test("the AI's plan: one column for each field, a wholesaler's code not copied, the prompt shows what is in each column", () => {
+  const rows = [["注番", "メーカー", "品番", "ジャパンコード", "発注数量"], ["HL", "pentel", "BLN125-C", "4909999000014", "400"]];
+  const prof = columnProfiles(rows, 0);
+  const prompt = columnPlanPrompt(prof, "inquiry");
+  assert(prompt.includes("2（C列）「品番」 例: BLN125-C"));
+  assert(prompt.includes("JANとして正しい 100%"));
+  const t = tidyColumnPlan({
+    columns: [
+      { index: 0, field: "cls", why: "HL のような短い英字" }, { index: 2, field: "code" }, { index: 3, field: "jan" },
+      { index: 4, field: "qty" }, { index: 1, field: "maker" }, { index: 2, field: "supplier_code" }, { index: 9, field: "name" },
+    ],
+  }, prof);
+  assertEquals(t.col, { cls: 0, code: 2, jan: 3, qty: 4, maker: 1 });
+  assertEquals(t.why.length, 1);
+  // A sheet that maps well by its headings is left as it is.
+  assertEquals(guardColumns(t.col, prof), { col: t.col, notes: [] });
+});
+
+Deno.test("a supplier's answer sheet: 品番 over 商品コード, ブランド名 the maker, 行備考 of HL/BL the 識別コード, an unheaded キャンセル the note", () => {
+  const rows = [
+    ["件名", "商品コード", "ブランド名", "品番", "商品名", "数量", "単位", "定価", "見積単価", "掛率", "見積金額", "行備考", "JANコード", ""],
+    ["【12B】注文書", "506745", "テストメーカー", "AB12-R1-BK2", "ﾃｽﾄR0.5", "1000", "ﾎﾝ", "120", "58.8", "0.49", "58800", "HL", "4909999000014", "キャンセル"],
+    ["【12B】注文書", "550721", "テストメーカー", "AB34-BK ｸﾛ", "ﾃｽﾄ3", "100", "ﾎﾝ", "400", "196", "在庫なし", "19600", "BL", "4909999000021", ""],
+    ["【12B】注文書", "550722", "テストメーカー", "AB34-BL ｱｵ", "ﾃｽﾄ3", "100", "ﾎﾝ", "400", "196", "0.49", "19600", "BL", "4909999000038", ""],
+  ];
+  const heads = tableHeads(rows, "answer")!;
+  assertEquals(heads.col.code, 3);
+  const g = guardColumns(heads.col, columnProfiles(rows, heads.h));
+  assertEquals([g.col.maker, g.col.code, g.col.jan, g.col.qty, g.col.price, g.col.cls, g.col.note], [2, 3, 12, 5, 8, 11, 13]);
+  const t = tableRead(rows, "answer", { h: heads.h, col: g.col })!;
+  const [a, b, c] = t.lines;
+  assertEquals([a.product_code, a.class_code, a.note, a.available, a.available_qty], ["AB12-R1-BK2", "HL", "キャンセル", "no", 0]);
+  assertEquals([b.product_code, b.extra?.["品番の後ろの語"], b.available], ["AB34-BK", "ｸﾛ", "no"]);
+  assertEquals([c.product_code, c.maker, c.unit_price, c.available, c.available_qty, c.extra?.["商品コード"]], ["AB34-BL", "テストメーカー", 196, "yes", 100, "550722"]);
+  assertEquals(splitCode("JJS15-FB"), ["JJS15-FB", null]);
+});
+
+Deno.test("a plan that took the wholesaler's code is put right: the 品番 column, not a 件名 repeated on each row", () => {
+  const rows = [
+    ["件名", "商品コード", "品番", "JANコード", "数量"],
+    ["【12B】注文書", "506745", "AB12-BK", "4909999000014", "10"],
+    ["【12B】注文書", "550721", "AB34-BK ｸﾛ", "4909999000021", "20"],
+    ["【12B】注文書", "550722", "AB34-BL ｱｵ", "4909999000038", "30"],
+  ];
+  const g = guardColumns({ code: 1, jan: 3, qty: 4 }, columnProfiles(rows, 0));
+  assertEquals(g.col.code, 2);
 });

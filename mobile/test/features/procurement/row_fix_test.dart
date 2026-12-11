@@ -111,4 +111,30 @@ void main() {
     expect(pcFixText(lookupAppLocalizations(const Locale('ja')), const PcLineFix(PcFixKind.code, fileJan: '4909999000014', fileCode: 'J3J2-BL')),
         '手動で更新: 品番を優先\n読み取った値: JAN 4909999000014・品番 J3J2-BL');
   });
+
+  testWidgets('a row with no 品番 (the file had only a wholesaler\'s code) takes the 品番 its JAN belongs to, and is not asked of the stronger AI', (tester) async {
+    final repo = FakeProcurementRepository()
+      ..codes = {'4909999000014': const PcFoundCode(code: 'J3J2-BK', name: 'サラサ3 黒', source: 'knowledge')};
+    const read = PcLine(janCode: '4909999000014', wished: 100, extra: {'商品コード': '550721'});
+    final rows = [PcEditRow(read, count: 100, fromFile: true, read: read)..rowNo = 3];
+    await pumpPc(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+                key: const ValueKey('go'), onPressed: () => pcVerifyWithProgress(context, repo, rows), child: const Text('go')),
+          ),
+        ),
+        repo);
+    await tester.tap(find.byKey(const ValueKey('go')));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final r = rows.single;
+    expect((r.code.text, r.filled['code'], r.confirmed), ('J3J2-BK', 'ナレッジ', true));
+    expect(repo.findRounds, isEmpty);
+    expect(repo.strongFindRounds, isEmpty);
+    expect(repo.strongCodeRounds, isEmpty);
+    expect(r.toLine(PcStepKind.inquiry).extra, {'商品コード': '550721'});
+  });
 }

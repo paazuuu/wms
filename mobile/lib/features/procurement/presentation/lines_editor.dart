@@ -56,6 +56,8 @@ class PcEditRow {
       fix != null ||
       (found?.jan != null && !janMismatch) ||
       (foundCode?.confirms ?? false) ||
+      // The 品番 filled in from what its JAN belongs to (0274).
+      (filled['code'] != null && foundCode?.code != null && foundCode!.code == _t(code)) ||
       (fixed && base.janCode != null);
 
   void _settle(PcFixKind kind) {
@@ -138,7 +140,7 @@ class PcEditRow {
     if (r == null) return !fixed && !isBlank;
     String? n(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
     return (n(jan.text) != n(r.janCode) && filled['jan'] == null) ||
-        n(code.text) != n(r.productCode) ||
+        (n(code.text) != n(r.productCode) && filled['code'] == null) ||
         (n(maker.text) != n(r.maker) && filled['maker'] == null) ||
         (n(name.text) != n(r.name) && filled['name'] == null) ||
         count != r.wished;
@@ -397,7 +399,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                     widget.onChanged();
                   }, key: ValueKey('found-$i'))),
                   cell(wMaker, field(r.maker, enabled: !r.fixed, filledBy: r.filled['maker'], key: 'pc-maker-$i')),
-                  cell(wCode, field(r.code, enabled: !r.fixed, key: 'pc-code-$i', fix: r.fix)),
+                  cell(wCode, field(r.code, enabled: !r.fixed, filledBy: r.filled['code'], key: 'pc-code-$i', fix: r.fix)),
                   cell(wCodeFound, PcFoundCodeCell(r, key: ValueKey('code-found-$i'))),
                   cell(wName,
                       r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i', fix: r.fix)),
