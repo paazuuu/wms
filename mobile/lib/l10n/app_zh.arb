@@ -1063,5 +1063,21 @@
   "vfRowMiss": "第 {row} 行：未找到",
   "vfRowOk": "第 {row} 行：已确认",
   "vfDone": "检查完成（需确认 {n} 行）",
-  "rdTable": "正在读取表格…"
+  "rdTable": "正在读取表格…",
+  "prSection": "各供应商的单价・折扣率",
+  "prHelp": "从供应商文件（回复・报价・请款单等）读取的单价・定价・折扣率，仅在变化时记录。最新为当前值，也可查看上次・上上次。",
+  "prNoQuery": "在上方搜索栏输入品番・JAN・品名，即可显示各供应商的单价・折扣率",
+  "prEmpty": "此商品尚无供应商单价・折扣率记录",
+  "prColSupplier": "供应商",
+  "prColList": "定价",
+  "prColRate": "折扣率",
+  "prColUnit": "单位",
+  "prColOn": "日期",
+  "prLatest": "最新",
+  "prPrev": "上次",
+  "prPrev2": "上上次",
+  "prOlder": "{n} 次前",
+  "prShowHistory": "以前 ({n})",
+  "prHideHistory": "收起",
+  "prAll": "显示所有变化"
 }

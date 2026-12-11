@@ -3583,4 +3583,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rdTable => '正在读取表格…';
+
+  @override
+  String get prSection => '各供应商的单价・折扣率';
+
+  @override
+  String get prHelp =>
+      '从供应商文件（回复・报价・请款单等）读取的单价・定价・折扣率，仅在变化时记录。最新为当前值，也可查看上次・上上次。';
+
+  @override
+  String get prNoQuery => '在上方搜索栏输入品番・JAN・品名，即可显示各供应商的单价・折扣率';
+
+  @override
+  String get prEmpty => '此商品尚无供应商单价・折扣率记录';
+
+  @override
+  String get prColSupplier => '供应商';
+
+  @override
+  String get prColList => '定价';
+
+  @override
+  String get prColRate => '折扣率';
+
+  @override
+  String get prColUnit => '单位';
+
+  @override
+  String get prColOn => '日期';
+
+  @override
+  String get prLatest => '最新';
+
+  @override
+  String get prPrev => '上次';
+
+  @override
+  String get prPrev2 => '上上次';
+
+  @override
+  String prOlder(int n) {
+    return '$n 次前';
+  }
+
+  @override
+  String prShowHistory(int n) {
+    return '以前 ($n)';
+  }
+
+  @override
+  String get prHideHistory => '收起';
+
+  @override
+  String get prAll => '显示所有变化';
 }

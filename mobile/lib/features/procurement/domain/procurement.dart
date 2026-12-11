@@ -53,7 +53,12 @@ class PcLine extends Equatable {
     this.weightSource,
     this.extra = const {},
     this.fix,
+    this.priceInfo = const {},
   });
+
+  /// What the supplier asks for it as its sheet said (定価 list_price, 掛率
+  /// rate, 単位 unit; 0275) — read, kept as the supplier's prices on saving.
+  final Map<String, String> priceInfo;
 
   /// How a person settled its JAN or 品番 after the check (0272), if they did.
   final PcLineFix? fix;
@@ -163,6 +168,7 @@ class PcLine extends Equatable {
         weightSource: _s((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['source']),
         extra: pcExtra(j['extra']),
         fix: PcLineFix.fromJson(j['fix']),
+        priceInfo: pcExtra(j['price_info']),
       );
 
   /// As a step sends it: what identifies it, and the count of [kind].
@@ -221,6 +227,68 @@ class PcLine extends Equatable {
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available, cancelled,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
         janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra, fix];
+}
+
+/// What one supplier asks for one product (0275): the newest first, then
+/// the changes before it (前回・前々回 …).
+class PcSupplierPrice extends Equatable {
+  const PcSupplierPrice({this.supplierName, this.jan, this.code, this.maker, this.name, this.history = const [], this.total = 0});
+
+  final String? supplierName;
+  final String? jan;
+  final String? code;
+  final String? maker;
+  final String? name;
+
+  /// Newest first.
+  final List<PcPricePoint> history;
+
+  /// How many changes are kept in all.
+  final int total;
+
+  factory PcSupplierPrice.fromJson(Map<String, dynamic> j) => PcSupplierPrice(
+        supplierName: _s(j['supplier_name']),
+        jan: _s(j['jan']),
+        code: _s(j['code']),
+        maker: _s(j['maker']),
+        name: _s(j['name']),
+        history: [
+          for (final e in (j['history'] is List ? j['history'] as List : const []))
+            if (e is Map) PcPricePoint.fromJson(e.cast<String, dynamic>()),
+        ],
+        total: _i(j['total']) ?? 0,
+      );
+
+  @override
+  List<Object?> get props => [supplierName, jan, code, maker, name, history, total];
+}
+
+/// One price a supplier gave, from the day it was read.
+class PcPricePoint extends Equatable {
+  const PcPricePoint({this.on, this.unitPrice, this.listPrice, this.rate, this.unit, this.source, this.fileName});
+
+  final DateTime? on;
+  final double? unitPrice;
+  final double? listPrice;
+
+  /// 0.49 for 49%.
+  final double? rate;
+  final String? unit;
+  final String? source;
+  final String? fileName;
+
+  factory PcPricePoint.fromJson(Map<String, dynamic> j) => PcPricePoint(
+        on: DateTime.tryParse('${j['on'] ?? ''}'),
+        unitPrice: _d(j['unit_price']),
+        listPrice: _d(j['list_price']),
+        rate: _d(j['rate']),
+        unit: _s(j['unit']),
+        source: _s(j['source']),
+        fileName: _s(j['file_name']),
+      );
+
+  @override
+  List<Object?> get props => [on, unitPrice, listPrice, rate, unit, source, fileName];
 }
 
 /// How a person settled a line's JAN or 品番 after the check (0272).

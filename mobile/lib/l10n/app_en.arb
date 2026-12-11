@@ -1063,5 +1063,21 @@
   "vfRowMiss": "Row {row}: not found",
   "vfRowOk": "Row {row}: shown right",
   "vfDone": "Checked ({n} rows to look at)",
-  "rdTable": "Reading the sheet…"
+  "rdTable": "Reading the sheet…",
+  "prSection": "What each supplier asks (price, rate)",
+  "prHelp": "The price, list price and rate read from each supplier's files (answers, quotes, invoices), kept when they change. The newest is what holds now; the ones before can be seen too.",
+  "prNoQuery": "Type a 品番, JAN or name in the search above to see what each supplier asks",
+  "prEmpty": "No supplier prices are kept for this yet",
+  "prColSupplier": "Supplier",
+  "prColList": "List price",
+  "prColRate": "Rate",
+  "prColUnit": "Unit",
+  "prColOn": "Date",
+  "prLatest": "Newest",
+  "prPrev": "Previous",
+  "prPrev2": "The one before",
+  "prOlder": "{n} before",
+  "prShowHistory": "Before ({n})",
+  "prHideHistory": "Hide",
+  "prAll": "Every change so far"
 }

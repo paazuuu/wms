@@ -412,6 +412,11 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         )));
     // What a person settled kept in the knowledge, for the next file (0272).
     if (id != null) await pcKeepFixes(repo, _rows);
+    // What the one supplier asks, from its file (0275).
+    if (id != null && _suppliers.length == 1) {
+      await pcKeepPrices(repo, _rows,
+          supplierId: _suppliers.single.id, supplierName: _suppliers.single.name, source: 'order', orderId: id, fileName: _file?.name);
+    }
     if (id != null && _file != null && !_fromOwnSheet) {
       // The wish list kept with the order (its 発注書, its next version);
       // one read from the order's own 発注表 is kept already.

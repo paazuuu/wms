@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
-  columnPlanPrompt, columnProfiles, englishPrompt, expectSection, fillFromExpect, guardColumns, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName,
+  columnPlanPrompt, columnProfiles, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName,
 } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
@@ -126,7 +126,8 @@ Deno.test("a wholesaler's own code (digits only, a JAN beside it) is not taken a
     ["3", "550722", "4909999000038", "ｻﾗｻ3", "100"],
   ];
   const heads = tableHeads(rows, "inquiry")!;
-  assertEquals(heads.col.code, 1);
+  // 商品コード is the supplier's own number: never a 品番 (0275).
+  assertEquals(heads.col.code, undefined);
   const prof = columnProfiles(rows, heads.h);
   assertEquals(prof.find((p) => p.index === 1)!.digits, 1);
   assertEquals(prof.find((p) => p.index === 2)!.jan, 1);
@@ -198,4 +199,46 @@ Deno.test("a plan that took the wholesaler's code is put right: the 品番 colum
   ];
   const g = guardColumns({ code: 1, jan: 3, qty: 4 }, columnProfiles(rows, 0));
   assertEquals(g.col.code, 2);
+});
+
+Deno.test("a supplier's 商品コード is never the 品番, even when it looks like one; the 識別コード is two letters under any heading", () => {
+  const rows = [
+    ["商品コード", "JANコード", "単位", "注文区分", "数量", "定価", "掛率"],
+    ["AB-100X", "4909999000014", "PC", "QX", "10", "400", "0.49"],
+    ["AB-200X", "4909999000021", "PC", "QX", "20", "400", "0.5"],
+    ["AB-300X", "4909999000038", "PC", "RZ", "30", "120", ""],
+  ];
+  const heads = tableHeads(rows, "inquiry")!;
+  const prof = columnProfiles(rows, heads.h);
+  // Even if the AI took the 商品コード for the 品番, it is put right.
+  const g = guardColumns({ code: 0, jan: 1, qty: 4 }, prof);
+  assertEquals([g.col.code, g.col.jan, g.col.cls], [undefined, 1, 3]);
+  const t = tableRead(rows, "inquiry", { h: heads.h, col: g.col })!;
+  assertEquals([t.lines[0].product_code, t.lines[0].class_code, t.lines[2].class_code], [null, "QX", "RZ"]);
+  assertEquals(t.lines[0].price_info, { list_price: "400", rate: "0.49", unit: "PC" });
+  assertEquals(t.lines[2].price_info, { list_price: "120", unit: "PC" });
+  assertEquals(t.lines[0].extra?.["商品コード"], "AB-100X");
+});
+
+Deno.test("no column is taken by its place: the same sheet with its columns in another order and other headings is read the same", () => {
+  // Headings no list knows; columns shuffled. The heading row is found by
+  // what is under it; the checks find the JAN, the 識別コード and the 品番 by
+  // their values (the AI says the rest — here, the count, as a plan).
+  const rows = [
+    ["注文書 2026/11/27"],
+    ["数", "バーコード番号", "区分記号", "メーカー型式", "仕入先コード"],
+    ["10", "4909999000014", "QX", "AB12-BK", "506745"],
+    ["20", "4909999000021", "HL", "AB34-RD", "550721"],
+    ["30", "4909999000038", "QX", "CD56-BL", "550722"],
+  ];
+  assertEquals(tableHeads(rows, "inquiry"), null);
+  const heads = headerByContent(rows)!;
+  assertEquals(heads.h, 1);
+  const prof = columnProfiles(rows, heads.h);
+  const g = guardColumns({ qty: 0 }, prof);
+  assertEquals([g.col.jan, g.col.cls, g.col.code, g.col.qty], [1, 2, 3, 0]);
+  const t = tableRead(rows, "inquiry", { h: heads.h, col: g.col })!;
+  assertEquals(t.lines.map((l) => [l.product_code, l.jan_code, l.class_code, l.wished_qty]), [
+    ["AB12-BK", "4909999000014", "QX", 10], ["AB34-RD", "4909999000021", "HL", 20], ["CD56-BL", "4909999000038", "QX", 30],
+  ]);
 });

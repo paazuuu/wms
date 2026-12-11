@@ -2550,5 +2550,35 @@
       }
     }
   },
-  "rdTable": "表を読み取っています…"
+  "rdTable": "表を読み取っています…",
+  "prSection": "仕入先ごとの単価・掛率",
+  "prHelp": "仕入先のファイル（回答・見積・請求書など）から読んだ単価・定価・掛率を、変わったときだけ記録しています。最新が今の値で、前回・前々回も見られます。",
+  "prNoQuery": "上の検索欄に品番・JAN・品名を入れると、仕入先ごとの単価・掛率が出ます",
+  "prEmpty": "この商品の仕入先の単価・掛率はまだ記録がありません",
+  "prColSupplier": "仕入先",
+  "prColList": "定価",
+  "prColRate": "掛率",
+  "prColUnit": "単位",
+  "prColOn": "日付",
+  "prLatest": "最新",
+  "prPrev": "前回",
+  "prPrev2": "前々回",
+  "prOlder": "{n} 回前",
+  "@prOlder": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prShowHistory": "前回・前々回 ({n})",
+  "@prShowHistory": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prHideHistory": "閉じる",
+  "prAll": "これまでの変化をすべて"
 }

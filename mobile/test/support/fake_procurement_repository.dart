@@ -168,6 +168,26 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess(lineId);
   }
 
+  /// The prices kept (0275), and what a search gives.
+  final recordedPrices = <Map<String, dynamic>>[];
+  List<PcSupplierPrice> prices = [];
+  final priceQueries = <(String, int)>[];
+
+  @override
+  Future<ApiResult<int>> recordPrices(Map<String, dynamic> p) async {
+    recordedPrices.add(p);
+    return ApiSuccess((p['lines'] as List).length);
+  }
+
+  @override
+  Future<ApiResult<List<PcSupplierPrice>>> findPrices(String q, {int history = 2}) async {
+    priceQueries.add((q, history));
+    return ApiSuccess([
+      for (final x in prices) PcSupplierPrice(supplierName: x.supplierName, jan: x.jan, code: x.code, maker: x.maker, name: x.name,
+          history: x.history.take(history + 1).toList(), total: x.total),
+    ]);
+  }
+
   /// What a person settled, kept in the knowledge: (品番, JAN).
   final confirmedKnowledge = <(String, String)>[];
 

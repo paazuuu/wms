@@ -122,8 +122,14 @@ class _StepScreenState extends ConsumerState<StepScreen> {
     if (id != null && _file != null) {
       await repo.attachFile(widget.pcCase.id, id, _file!.name, _file!.bytes);
     }
-    // What a person settled kept in the knowledge, for the next file (0272).
-    if (id != null) await pcKeepFixes(repo, _rows);
+    // What a person settled kept in the knowledge, for the next file (0272);
+    // what the supplier asks, from its file (0275) — money: 発注・税務 only.
+    if (id != null && ref.read(pcRightsProvider).edit) {
+      await pcKeepFixes(repo, _rows);
+      await pcKeepPrices(repo, _rows,
+          supplierId: widget.pcCase.supplierId, supplierName: widget.pcCase.supplierName, source: widget.kind.name,
+          caseId: widget.pcCase.id, fileName: _file?.name);
+    }
     if (!mounted) return;
     setState(() => _saving = false);
     if (id != null) Navigator.of(context).pop(true);

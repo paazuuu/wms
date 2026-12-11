@@ -10,6 +10,7 @@ import '../../catalog/presentation/catalog_screen.dart' show catReadPdf;
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart' show PcFoundJan;
 import '../../procurement/presentation/pc_ui.dart';
+import '../../procurement/presentation/price_panel.dart';
 import '../data/knowledge_repository.dart';
 import '../domain/knowledge.dart';
 
@@ -180,6 +181,8 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
           chip('size', l.knNoSize, p?.noSize),
         ]),
         const SizedBox(height: 8),
+        // What each supplier asks for what was searched (0275): 発注・税務 only.
+        if (rights.edit) ...[PcPricePanel(q: _f.q), const SizedBox(height: 12)],
         page.when(
           loading: () => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
           error: (e, _) => Padding(

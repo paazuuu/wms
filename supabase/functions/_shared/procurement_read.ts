@@ -28,6 +28,9 @@ export type PcLine = {
   /** The row's other columns, by their heading (0263): what the step does
    * not need is kept behind, not dropped. */
   extra?: Record<string, string> | null;
+  /** What the supplier asks for it, as its sheet says (0275): list_price,
+   * rate, unit — kept as the supplier's prices when the step is saved. */
+  price_info?: Record<string, string> | null;
 };
 
 /** A product of the case, as the reading is told to expect it (0253). */
@@ -147,9 +150,18 @@ const HEAD: Record<string, RegExp> = {
   price: /^(単価|見積単価|仕入単価|卸単価|納入単価|unit\s*price|price)$/i,
   note: /^(備考|行備考|メモ|注記|note|remarks?)$/i,
 };
-/** Headings that may be a 品番 but are more often a wholesaler's own number
- * (商品コード 506745): taken only when no heading above names the 品番. */
-const CODE_WEAK = /^(品目コード|品目番号|商品コード|製品コード|商品番号|item\s*(code|number)|sku)$/i;
+/** A supplier's own number for a product (商品コード 506745 …): theirs, not
+ * ours — never taken as the 品番 (0275); left behind with the line. */
+const SUPPLIER_CODE_HEAD = /^(品目コード|品目番号|商品コード|製品コード|商品番号|社内コード|自社コード|仕入先コード|取引先コード|得意先コード|item\s*(code|number)|sku)$/i;
+/** Headings of what a supplier asks (0275): kept as the line's prices. */
+const PRICE_HEAD: Record<string, RegExp> = {
+  list_price: /^(定価|上代|希望小売価格|メーカー希望小売価格|標準価格|参考上代|list\s*price|retail\s*price)$/i,
+  rate: /^(掛率|掛け率|掛|掛け|仕切率|仕切り率|rate)$/i,
+  unit: /^(単位|unit)$/i,
+};
+/** Headings of a column that is never the 識別コード, though it may hold two
+ * letters (PC, KG, JP …). */
+const NOT_CLS_HEAD = /単位|unit|入数|色|カラー|color|サイズ|size|国|原産|origin|通貨|currency/i;
 /** The count each kind of sheet speaks of, by its heading — the most
  * particular first: a purchase order carries 発注数量 and 確定数, and the
  * 確定数 is its count (0263). */
@@ -193,10 +205,6 @@ export function tableHeads(rows: unknown[][], kind: PcKind): { h: number; col: R
       if (!t) return;
       for (const [k, re] of Object.entries(HEAD)) if (col[k] === undefined && re.test(t)) col[k] = i;
     });
-    if (col.code === undefined) {
-      const weak = heads.findIndex((t, i) => t && CODE_WEAK.test(t) && !Object.values(col).includes(i));
-      if (weak >= 0) col.code = weak;
-    }
     // The count this kind speaks of; else any count (a 注文回答 read as an
     // order: the AI then says which count it is, 0274).
     const qtyHeads = [...QTY_HEAD[kind], ...Object.values(QTY_HEAD).flat()];
@@ -209,6 +217,22 @@ export function tableHeads(rows: unknown[][], kind: PcKind): { h: number; col: R
     }
     if ((col.code === undefined && col.jan === undefined) || col.qty === undefined) continue;
     return { h, col };
+  }
+  return null;
+}
+
+/** The heading row found by what is under it, when no heading names a
+ * 品番, JAN and count (0275): the first of the top rows with three or more
+ * words, under which a column holds JANs or 品番-like values. Its columns
+ * are left for the AI and the checks to say what each is (no column is
+ * taken for granted by its place). */
+export function headerByContent(rows: unknown[][]): { h: number; col: Record<string, number> } | null {
+  for (let h = 0; h < Math.min(rows.length, 15); h++) {
+    const head = (Array.isArray(rows[h]) ? rows[h] : []).map(cellText);
+    const words = head.filter((t) => t && n(t) === null && !janChecks(t.replace(/[\s-]/g, "")));
+    if (words.length < 3) continue;
+    const prof = columnProfiles(rows.slice(0, h + 11), h);
+    if (prof.some((p) => p.jan >= 0.6 || (p.model >= 0.8 && p.distinct >= 0.8))) return { h, col: {} };
   }
   return null;
 }
@@ -226,7 +250,8 @@ export interface ColProfile {
   digits: number;
   model: number;
   num: number;
-  /** Short letter codes (HL, BL): a 識別コード, whatever its heading. */
+  /** Two letters (HL, BL, and others to come): a 識別コード, whatever its
+   * heading (行備考, 注番 …). */
   cls: number;
   /** How many of its values differ (a 品番 differs row by row; a 件名 does not). */
   distinct: number;
@@ -254,7 +279,7 @@ export function columnProfiles(rows: unknown[][], h: number): ColProfile[] {
       digits: share((v) => /^\d{4,9}$/.test(nk(v))),
       model: share((v) => { const k = codeKeyOf(v); return k.length >= 3 && /[A-Z]/.test(k) && /[0-9]/.test(k) && v.length <= 30; }),
       num: share((v) => n(v) !== null),
-      cls: share((v) => /^[A-Za-z]{1,4}[0-9]{0,2}$/.test(v.normalize("NFKC").trim())),
+      cls: share((v) => /^[A-Za-z]{2}$/.test(v.normalize("NFKC").trim())),
       distinct: vals.length ? Math.round((new Set(vals).size / vals.length) * 100) / 100 : 0,
     });
   }
@@ -289,12 +314,14 @@ export const COLUMN_PLAN_SCHEMA = {
 export function columnPlanPrompt(profiles: ColProfile[], kind: PcKind): string {
   return [
     "発注・仕入れの Excel を写す前に、各列が何かを判断してください。見出しの言葉だけで決めず、中身の例と割合を見て判断すること。",
+    "列の位置（何列目か）で決めないこと。ファイルごとに列の並びも見出しの言葉も違う。",
     "field の意味:",
     "- code: メーカーの品番・型番（例 BLN125-C, J3J2-BK, SXN-150-38, CE755M。英字と数字・ハイフンの組み合わせが多い）。",
-    "- supplier_code: 卸・問屋・仕入先・販売店が独自に付けた商品コード・社内コード（数字だけ 5〜8 桁が多い）。メーカーの品番ではないので code にしない。",
-    "  見出しが「商品コード」「品番」でも、中身が数字だけで、別に JAN の列があるなら、ほとんどの場合これ。",
+    "- supplier_code: 卸・問屋・仕入先が独自に付けた商品コード・社内コード。相手の会社の番号なので当社では使わない。code にしない。",
+    "  見出しが「商品コード」なら必ずこれ。見出しが「品番」でも、中身が数字だけで、別に JAN の列があるなら、ほとんどの場合これ。",
     "- jan: JANコード（8 桁か 13 桁の数字。日本の商品は 45/49 で始まることが多い）。「JANとして正しい割合」が高い列。",
-    "- maker: メーカー名・ブランド。 name: 商品名。 cls: 識別コード・注番（HL, BL のような短い英字）。見出しが「行備考」「備考」でも中身が HL・BL のような記号ならこれ。",
+    "- maker: メーカー名・ブランド。 name: 商品名。",
+    "- cls: 識別コード（英字2文字。HL, BL のほか、これから別の2文字も出る）。見出しが「行備考」「注番」「備考」など何でも、中身が英字2文字ならこれ。単位（PC, KG）や国（JP）の列は除く。",
     "- 品番の列の値に色などの言葉が付いていても（例「J3J2-BK ｸﾛ」）品番の列とする。",
     "- 見出しのない列も、中身（キャンセル・欠品などの書き込み）を見て note にしてよい。定価・掛率・金額は other。",
     `- qty: ${QTY_MEANS[kind]}。数量の列がいくつかあるときは、この意味に合う列を 1 つだけ。`,
@@ -304,7 +331,7 @@ export function columnPlanPrompt(profiles: ColProfile[], kind: PcKind): string {
     "列:",
     ...profiles.map((p) =>
       `${p.index}（${p.letter}列）「${p.head || "見出しなし"}」 例: ${p.samples.join(" / ") || "（空）"} ` +
-      `｜JANとして正しい ${Math.round(p.jan * 100)}%・数字だけ ${Math.round(p.digits * 100)}%・英字+数字 ${Math.round(p.model * 100)}%・数値 ${Math.round(p.num * 100)}%・短い英字記号 ${Math.round(p.cls * 100)}%・値の種類 ${Math.round(p.distinct * 100)}%`
+      `｜JANとして正しい ${Math.round(p.jan * 100)}%・数字だけ ${Math.round(p.digits * 100)}%・英字+数字 ${Math.round(p.model * 100)}%・数値 ${Math.round(p.num * 100)}%・英字2文字 ${Math.round(p.cls * 100)}%・値の種類 ${Math.round(p.distinct * 100)}%`
     ),
   ].join("\n");
 }
@@ -351,28 +378,46 @@ export function guardColumns(plan: Record<string, number>, profiles: ColProfile[
     col.jan = bestJan.index;
     notes.push(`JAN は中身が JAN として正しい ${name(bestJan)} にしました`);
   }
+  // A supplier's own code (商品コード) is never the 品番, whoever said it was.
+  let dropped = false;
+  if (P(col.code) && SUPPLIER_CODE_HEAD.test(headKey(P(col.code)!.head))) {
+    notes.push(`${name(P(col.code)!)} は仕入先の社内コードなので使いません`);
+    delete col.code;
+    dropped = true;
+  }
   const code = P(col.code);
   const hasJan = (P(col.jan)?.jan ?? 0) >= 0.5;
   if (code && hasJan && code.digits >= 0.8 && code.model < 0.2) {
     delete col.code;
+    dropped = true;
     notes.push(`${name(code)} は数字だけの仕入先の社内コードなので品番にしません（裏に保存し、品番は JAN から調べます）`);
-    // A column whose heading names the 品番 first, then the most 品番-like;
-    // its values must differ row by row (not a 件名 repeated on each row).
-    const named = (p: ColProfile) => (HEAD.code.test(headKey(p.head)) ? 1 : 0);
-    const alt = profiles.filter((p) => free(p.index) && p.model >= 0.6 && p.jan < 0.2 && p.distinct >= 0.5)
-      .sort((a, b) => named(b) - named(a) || b.model - a.model)[0];
+  }
+  if (col.code === undefined) {
+    // The 品番 looked for: a column headed so (品番, 型番 …) whose values look
+    // like one; else, when one was set aside above, the most 品番-like
+    // column — its values differing row by row (not a 件名 repeated).
+    const named = (p: ColProfile) => HEAD.code.test(headKey(p.head));
+    const ok = (p: ColProfile) => free(p.index) && p.model >= 0.6 && p.jan < 0.2 && p.distinct >= 0.5 &&
+      !SUPPLIER_CODE_HEAD.test(headKey(p.head));
+    const alt = profiles.filter((p) => ok(p) && named(p)).sort((a, b) => b.model - a.model)[0] ??
+      (dropped ? profiles.filter(ok).sort((a, b) => b.model - a.model)[0] : undefined) ??
+      // Whatever its heading: nearly every value 品番-like and each different.
+      profiles.filter((p) => ok(p) && p.model >= 0.8 && p.distinct >= 0.8 && p.head.length > 0).sort((a, b) => b.model - a.model)[0];
     if (alt) {
       col.code = alt.index;
       notes.push(`品番は中身がメーカーの品番らしい ${name(alt)} にしました`);
     }
   }
-  // A column of HL, BL … is the 識別コード, whatever its heading says (行備考).
-  if (P(col.cls) === undefined || (P(col.cls)?.cls ?? 0) < 0.6) {
-    const c = profiles.filter((p) => p.cls >= 0.8 && p.filled >= 1 && (free(p.index) || p.index === col.note)).sort((a, b) => b.cls - a.cls)[0];
-    if (c) {
+  // A column of two letters (HL, BL …) is the 識別コード, whatever its
+  // heading says (行備考, 注番 …) — not a unit or a country.
+  {
+    const c = profiles
+      .filter((p) => p.cls >= 0.6 && p.filled >= 1 && !NOT_CLS_HEAD.test(p.head) && (free(p.index) || p.index === col.note || p.index === col.cls))
+      .sort((a, b) => b.cls - a.cls)[0];
+    if (c && c.index !== col.cls && c.cls > (P(col.cls)?.cls ?? 0)) {
       if (col.note === c.index) delete col.note;
       col.cls = c.index;
-      notes.push(`識別コードは中身が HL・BL のような記号の ${name(c)} にしました`);
+      notes.push(`識別コードは中身が英字2文字（${c.samples.slice(0, 3).join("・")}）の ${name(c)} にしました`);
     }
   }
   // A column with no heading holding words (キャンセル, 欠品 …): the note.
@@ -408,6 +453,9 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
     const extraCols = Array.from({ length: width }, (_, i) => [heads[i] ?? "", i] as const)
       .filter(([t, i]) => !used.has(i) && (t ? !ROW_NO_HEAD.test(t) : rows.slice(h + 1).some((r) => Array.isArray(r) && cellText(r[i]))))
       .map(([t, i]) => [t ? cellText((rows[h] as unknown[])[i]) : `${colLetter(i)}列`, i] as const);
+    const priceCols = Object.entries(PRICE_HEAD)
+      .map(([k, re]) => [k, heads.findIndex((t, i) => t && re.test(t) && !used.has(i))] as const)
+      .filter(([, i]) => i >= 0);
     const lines: PcLine[] = [];
     for (let r = h + 1; r < rows.length; r++) {
       const row = Array.isArray(rows[r]) ? rows[r] : [];
@@ -418,7 +466,7 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
       if (!code && !janRaw) continue;
       if (/合計|小計|総計|total/i.test(row.map(cellText).join(" "))) continue;
       const qty = n(get("qty"));
-      const cls = get("cls");
+      const cls = get("cls").normalize("NFKC").trim();
       const line: PcLine = {
         jan_code: /^\d{8,14}$/.test(janRaw) ? janRaw : null,
         maker: get("maker") || null,
@@ -437,6 +485,13 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
         if (v) extra[head.slice(0, 40)] = v.slice(0, 200);
       }
       if (codeRest) extra["品番の後ろの語"] = codeRest;
+      // What the supplier asks for it (0275): 定価, 掛率, 単位 — for the prices kept.
+      const priceInfo: Record<string, string> = {};
+      for (const [k, i] of priceCols) {
+        const v = cellText(row[i]);
+        if (v) priceInfo[k] = v.slice(0, 40);
+      }
+      if (Object.keys(priceInfo).length) line.price_info = priceInfo;
       if (Object.keys(extra).length) line.extra = extra;
       (line as Record<string, unknown>)[QTY_FIELD[kind]] = qty;
       if (kind === "answer" && qty !== null) line.available = qty > 0 ? "yes" : "no";

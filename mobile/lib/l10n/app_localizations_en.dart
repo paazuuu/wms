@@ -3691,4 +3691,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdTable => 'Reading the sheet…';
+
+  @override
+  String get prSection => 'What each supplier asks (price, rate)';
+
+  @override
+  String get prHelp =>
+      'The price, list price and rate read from each supplier\'s files (answers, quotes, invoices), kept when they change. The newest is what holds now; the ones before can be seen too.';
+
+  @override
+  String get prNoQuery =>
+      'Type a 品番, JAN or name in the search above to see what each supplier asks';
+
+  @override
+  String get prEmpty => 'No supplier prices are kept for this yet';
+
+  @override
+  String get prColSupplier => 'Supplier';
+
+  @override
+  String get prColList => 'List price';
+
+  @override
+  String get prColRate => 'Rate';
+
+  @override
+  String get prColUnit => 'Unit';
+
+  @override
+  String get prColOn => 'Date';
+
+  @override
+  String get prLatest => 'Newest';
+
+  @override
+  String get prPrev => 'Previous';
+
+  @override
+  String get prPrev2 => 'The one before';
+
+  @override
+  String prOlder(int n) {
+    return '$n before';
+  }
+
+  @override
+  String prShowHistory(int n) {
+    return 'Before ($n)';
+  }
+
+  @override
+  String get prHideHistory => 'Hide';
+
+  @override
+  String get prAll => 'Every change so far';
 }

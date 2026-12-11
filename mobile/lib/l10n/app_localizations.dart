@@ -6466,6 +6466,102 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'表を読み取っています…'**
   String get rdTable;
+
+  /// No description provided for @prSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先ごとの単価・掛率'**
+  String get prSection;
+
+  /// No description provided for @prHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先のファイル（回答・見積・請求書など）から読んだ単価・定価・掛率を、変わったときだけ記録しています。最新が今の値で、前回・前々回も見られます。'**
+  String get prHelp;
+
+  /// No description provided for @prNoQuery.
+  ///
+  /// In ja, this message translates to:
+  /// **'上の検索欄に品番・JAN・品名を入れると、仕入先ごとの単価・掛率が出ます'**
+  String get prNoQuery;
+
+  /// No description provided for @prEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'この商品の仕入先の単価・掛率はまだ記録がありません'**
+  String get prEmpty;
+
+  /// No description provided for @prColSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get prColSupplier;
+
+  /// No description provided for @prColList.
+  ///
+  /// In ja, this message translates to:
+  /// **'定価'**
+  String get prColList;
+
+  /// No description provided for @prColRate.
+  ///
+  /// In ja, this message translates to:
+  /// **'掛率'**
+  String get prColRate;
+
+  /// No description provided for @prColUnit.
+  ///
+  /// In ja, this message translates to:
+  /// **'単位'**
+  String get prColUnit;
+
+  /// No description provided for @prColOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'日付'**
+  String get prColOn;
+
+  /// No description provided for @prLatest.
+  ///
+  /// In ja, this message translates to:
+  /// **'最新'**
+  String get prLatest;
+
+  /// No description provided for @prPrev.
+  ///
+  /// In ja, this message translates to:
+  /// **'前回'**
+  String get prPrev;
+
+  /// No description provided for @prPrev2.
+  ///
+  /// In ja, this message translates to:
+  /// **'前々回'**
+  String get prPrev2;
+
+  /// No description provided for @prOlder.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 回前'**
+  String prOlder(int n);
+
+  /// No description provided for @prShowHistory.
+  ///
+  /// In ja, this message translates to:
+  /// **'前回・前々回 ({n})'**
+  String prShowHistory(int n);
+
+  /// No description provided for @prHideHistory.
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get prHideHistory;
+
+  /// No description provided for @prAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'これまでの変化をすべて'**
+  String get prAll;
 }
 
 class _AppLocalizationsDelegate

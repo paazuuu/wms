@@ -3613,4 +3613,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rdTable => '表を読み取っています…';
+
+  @override
+  String get prSection => '仕入先ごとの単価・掛率';
+
+  @override
+  String get prHelp =>
+      '仕入先のファイル（回答・見積・請求書など）から読んだ単価・定価・掛率を、変わったときだけ記録しています。最新が今の値で、前回・前々回も見られます。';
+
+  @override
+  String get prNoQuery => '上の検索欄に品番・JAN・品名を入れると、仕入先ごとの単価・掛率が出ます';
+
+  @override
+  String get prEmpty => 'この商品の仕入先の単価・掛率はまだ記録がありません';
+
+  @override
+  String get prColSupplier => '仕入先';
+
+  @override
+  String get prColList => '定価';
+
+  @override
+  String get prColRate => '掛率';
+
+  @override
+  String get prColUnit => '単位';
+
+  @override
+  String get prColOn => '日付';
+
+  @override
+  String get prLatest => '最新';
+
+  @override
+  String get prPrev => '前回';
+
+  @override
+  String get prPrev2 => '前々回';
+
+  @override
+  String prOlder(int n) {
+    return '$n 回前';
+  }
+
+  @override
+  String prShowHistory(int n) {
+    return '前回・前々回 ($n)';
+  }
+
+  @override
+  String get prHideHistory => '閉じる';
+
+  @override
+  String get prAll => 'これまでの変化をすべて';
 }

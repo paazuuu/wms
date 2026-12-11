@@ -494,6 +494,33 @@ Future<bool> pcRecheckRow(BuildContext context, ProcurementRepository repo, List
 
 String? _orNull(String v) => v.trim().isEmpty ? null : v.trim();
 
+/// The prices the supplier's file gave (単価, 定価, 掛率, 単位; 0275) kept for
+/// each product, where they changed — so what each supplier asks can be
+/// looked up, with the 掛率 before. How many were kept (0 when the file gave
+/// none, or there is no one supplier to keep them for).
+Future<int> pcKeepPrices(ProcurementRepository repo, List<PcEditRow> rows,
+    {int? supplierId, String? supplierName, required String source, int? caseId, int? orderId, String? fileName}) async {
+  if (supplierId == null && (supplierName ?? '').trim().isEmpty) return 0;
+  final lines = [
+    for (final r in rows)
+      if (r.read != null && !r.isBlank && (r.read!.unitPrice != null || r.read!.priceInfo.isNotEmpty))
+        () {
+          final x = r.toLine(PcStepKind.inquiry);
+          final p = r.read!.priceInfo;
+          return {
+            'jan': x.janCode, 'code': x.productCode, 'maker': x.maker, 'name': x.name, 'qty': r.count,
+            'unit_price': r.read!.unitPrice, 'list_price': p['list_price'], 'rate': p['rate'], 'unit': p['unit'],
+          };
+        }(),
+  ];
+  if (lines.isEmpty) return 0;
+  final res = await repo.recordPrices({
+    'supplier_id': supplierId, 'supplier_name': supplierName, 'source': source, 'case_id': caseId, 'order_id': orderId,
+    'file_name': fileName, 'lines': lines,
+  });
+  return res is ApiSuccess<int> ? res.data : 0;
+}
+
 /// The rows a person settled (0272) kept in the knowledge: each 品番 has the
 /// JAN it was given, checked by a person — so the next file finds it.
 Future<void> pcKeepFixes(ProcurementRepository repo, List<PcEditRow> rows) async {

@@ -329,6 +329,14 @@ abstract class ProcurementRepository {
   /// A line's JAN set to the one found for its 品番 (kept as a correction).
   Future<ApiResult<int>> takeFoundJan(int lineId);
 
+  /// The prices a supplier gave in a file kept where they changed (0275):
+  /// [lines] as pc_prices_record takes them. How many were kept.
+  Future<ApiResult<int>> recordPrices(Map<String, dynamic> p);
+
+  /// What each supplier asks for the products [q] finds (品番, JAN, 品名):
+  /// the newest and up to [history] changes before it.
+  Future<ApiResult<List<PcSupplierPrice>>> findPrices(String q, {int history = 2});
+
   /// What a person settled kept in the knowledge (0272): the 品番 (and
   /// maker) has this JAN, checked by a person.
   Future<ApiResult<int>> knowledgeConfirm(String code, String jan, {String? maker, String? name});
@@ -833,6 +841,17 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<int>> takeFoundJan(int lineId) =>
       _rpc('pc_line_take_found_jan', {'p_id': lineId}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<int>> recordPrices(Map<String, dynamic> p) => _rpc('pc_prices_record', {'p': p}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<List<PcSupplierPrice>>> findPrices(String q, {int history = 2}) => _rpc(
+      'pc_prices_find',
+      {
+        'p': {'q': q, 'history': history}
+      },
+      (d) => [for (final e in (d is List ? d : const [])) PcSupplierPrice.fromJson((e as Map).cast<String, dynamic>())]);
 
   @override
   Future<ApiResult<int>> knowledgeConfirm(String code, String jan, {String? maker, String? name}) => _rpc(

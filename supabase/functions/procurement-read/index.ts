@@ -64,7 +64,7 @@ import {
 } from "../_shared/harness.ts";
 import {
   COLUMN_PLAN_SCHEMA, columnPlanPrompt, columnProfiles, ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, guardColumns,
-  jansFromRows, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, sheetRowsOf, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish,
+  headerByContent, jansFromRows, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, sheetRowsOf, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish,
   wishDateFromName,
 } from "../_shared/procurement_read.ts";
 import type { PcExpect, PcKind } from "../_shared/procurement_read.ts";
@@ -241,7 +241,9 @@ Deno.serve(async (req) => {
     // at each heading and what is under it, and says which is the maker's
     // 品番, which a wholesaler's own code, which the JAN, the count …; a
     // plan that does not hold to what the values are is put right.
-    const heads = rows ? tableHeads(rows, kind) : null;
+    // The heading row by its words, else by what is under it: either way the
+    // AI and the checks say what each column is — none by its place.
+    const heads = rows ? (tableHeads(rows, kind) ?? headerByContent(rows)) : null;
     let plan = heads;
     if (rows && heads) {
       const profiles = columnProfiles(rows, heads.h);
