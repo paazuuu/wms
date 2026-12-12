@@ -48,7 +48,8 @@ export function codeByJanPrompt(item: RevItem): string {
     "",
     `JANコード: ${item.jan}`,
     item.maker ? `メーカー（参考）: ${item.maker}` : null,
-    item.code ? `発注ファイルに書かれた品番（参考・合っているとは限らない）: ${item.code}` : null,
+    // The file's 品番 is not given: the answer is set beside it afterwards
+    // (codeMatch), and a search told it could only echo it back.
     "",
     "ルール:",
     "- そのJANコードの商品そのものの品番を答える。似た商品・同じシリーズの別の色やサイズの品番を答えない。",

@@ -1,5 +1,5 @@
-import { assertEquals } from "jsr:@std/assert";
-import { codeMatch, findCodesByJan, parseCodeAnswer } from "./jan_reverse.ts";
+import { assert, assertEquals } from "jsr:@std/assert";
+import { codeByJanPrompt, codeMatch, findCodesByJan, parseCodeAnswer } from "./jan_reverse.ts";
 
 Deno.test("the 品番 found for a JAN against the file's", () => {
   assertEquals(codeMatch("BLN125-C", "BLN125C"), "same");
@@ -64,4 +64,10 @@ Deno.test("by the JAN: the shops before the AI; a JAN the stronger AI gave up on
   assertEquals(out.results[2].miss, "gave_up");
   assertEquals(out.asked, [1]);
   assertEquals(asked.length, 1);
+});
+
+Deno.test("the search for a JAN's 品番 is not told the file's 品番 (it could only echo it back)", () => {
+  const p = codeByJanPrompt({ index: 0, jan: "4909999000014", code: "ZZ-404-WR", maker: "ZEBRA" });
+  assert(p.includes("4909999000014"));
+  assert(!p.includes("ZZ-404-WR"));
 });

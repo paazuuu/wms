@@ -835,8 +835,8 @@
   "pcColCodeFound": "Code (from JAN)",
   "pcExcelRow": "Excel row {n}",
   "pcLineNoShort": "line {n}",
-  "pcUnconfirmedTitle": "Rows not confirmed: {n}",
-  "pcUnconfirmedHelp": "Neither the code gave a JAN nor the JAN a code (or the JAN is another product's). They are framed red in the table.",
+  "pcUnconfirmedTitle": "Rows to check: {n} in all",
+  "pcUnconfirmedHelp": "Each row's 品番 was looked up for its JAN (knowledge → catalogs → web) and set against the file's JAN; where the 品番 gave none, the file's JAN was looked up for its 品番 and set against the file's. These rows disagree or were found by neither (red in the table). Tap one to go to it.",
   "pcUnreadTitle": "Sheet rows not read: {n}",
   "pcUnreadRows": "Rows {rows} (they hold a code or a JAN but became no line)",
   "pcVerifyByJan": "Checking codes from the JANs",
@@ -1118,5 +1118,8 @@
   "nwMore": "Record or fix another step",
   "nwAgainHint": "Answers, orders, deliveries and the rest can be recorded as many times as needed: record each part as it comes, and record a step again to fix it.",
   "nwAllDone": "All steps for this supplier are done",
-  "ordShowAllLines": "Show the other {n} rows"
+  "ordShowAllLines": "Show the other {n} rows",
+  "ufMismatch": "JAN is not the one its 品番 has: {n}",
+  "ufCodeDiff": "The JAN belongs to another 品番: {n}",
+  "ufNotFound": "Found by neither 品番 nor JAN: {n}"
 }

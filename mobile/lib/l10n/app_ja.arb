@@ -1944,7 +1944,7 @@
       }
     }
   },
-  "pcUnconfirmedTitle": "確認できなかった行：計 {n} 行",
+  "pcUnconfirmedTitle": "確認が必要な行：計 {n} 行",
   "@pcUnconfirmedTitle": {
     "placeholders": {
       "n": {
@@ -1952,7 +1952,7 @@
       }
     }
   },
-  "pcUnconfirmedHelp": "品番からJANも、JANから品番も見つからなかった（またはJANが別の商品の）行です。表では赤い枠で示しています。",
+  "pcUnconfirmedHelp": "ファイルの品番からJANを調べ（ナレッジ → カタログ → Web）、ファイルのJANと見比べました。品番から見つからない行は、ファイルのJANから品番を調べ、ファイルの品番と見比べました。食い違う行・どちらからも見つからない行です（表では赤）。押すとその行へ移ります。",
   "pcUnreadTitle": "読み取れなかった Excel の行：計 {n} 行",
   "@pcUnreadTitle": {
     "placeholders": {
@@ -2704,6 +2704,30 @@
   "nwAllDone": "この仕入先の段階はすべて済んでいます",
   "ordShowAllLines": "残り {n} 行を表示",
   "@ordShowAllLines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ufMismatch": "JANが品番から調べたJANと違う：{n} 行",
+  "@ufMismatch": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ufCodeDiff": "JANから調べた品番がファイルの品番と違う：{n} 行",
+  "@ufCodeDiff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ufNotFound": "品番からもJANからも見つからない：{n} 行",
+  "@ufNotFound": {
     "placeholders": {
       "n": {
         "type": "int"

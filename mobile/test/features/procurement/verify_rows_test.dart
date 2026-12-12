@@ -80,7 +80,7 @@ void main() {
     expect(repo.strongCodeRounds.single, ['4909999000045']);
     // The row shown right by its JAN shows its 品番 from the JAN; the last is listed and framed.
     expect(find.byKey(const ValueKey('code-found-1')), findsOneWidget);
-    expect(find.text('確認できなかった行：計 1 行'), findsOneWidget);
+    expect(find.text('確認が必要な行：計 1 行'), findsOneWidget);
     expect(find.textContaining('Excel 9 行目 · TN-400B · 4909999000045'), findsOneWidget);
     expect(find.text('読み取れなかった Excel の行：計 1 行'), findsOneWidget);
     expect(find.textContaining('11 行目'), findsWidgets);
@@ -135,7 +135,7 @@ void main() {
     expect(repo.bytesAsked, ['o1/order_sheet/v3.xlsx']);
     expect(repo.readNames, ['20261201注文_テスト.xlsx']);
     expect(repo.findRounds.single, ['TN-100B']);
-    expect(find.text('確認できなかった行：計 1 行'), findsNothing);
+    expect(find.text('確認が必要な行：計 1 行'), findsNothing);
   });
 
   testWidgets('a new 発注表 made from the 書類 window goes to ONLYOFFICE and is then in the list to read', (tester) async {

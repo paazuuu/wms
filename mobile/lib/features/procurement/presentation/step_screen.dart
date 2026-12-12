@@ -29,12 +29,16 @@ class _StepScreenState extends ConsumerState<StepScreen> {
   PcPicked? _file;
   bool _saving = false;
 
+  /// Scrolls the rows of a long table (the card's chips go to a row).
+  final _rowsCtl = ScrollController();
+
   @override
   void dispose() {
     for (final r in _rows) {
       r.dispose();
     }
     _note.dispose();
+    _rowsCtl.dispose();
     super.dispose();
   }
 
@@ -220,12 +224,16 @@ class _StepScreenState extends ConsumerState<StepScreen> {
               if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 8),
               if (_file != null) ...[
-                PcUnfinishedCard(rows: _rows, unread: _file!.read.unreadRows),
+                PcUnfinishedCard(
+                    rows: _rows,
+                    unread: _file!.read.unreadRows,
+                    onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
                 const SizedBox(height: 8),
               ],
               PcLinesEditor(
                   rows: _rows,
                   kind: widget.kind,
+                  rowsController: _rowsCtl,
                   onChanged: () => setState(() {}),
                   onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
             ]),

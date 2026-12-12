@@ -5096,13 +5096,13 @@ abstract class AppLocalizations {
   /// No description provided for @pcUnconfirmedTitle.
   ///
   /// In ja, this message translates to:
-  /// **'確認できなかった行：計 {n} 行'**
+  /// **'確認が必要な行：計 {n} 行'**
   String pcUnconfirmedTitle(int n);
 
   /// No description provided for @pcUnconfirmedHelp.
   ///
   /// In ja, this message translates to:
-  /// **'品番からJANも、JANから品番も見つからなかった（またはJANが別の商品の）行です。表では赤い枠で示しています。'**
+  /// **'ファイルの品番からJANを調べ（ナレッジ → カタログ → Web）、ファイルのJANと見比べました。品番から見つからない行は、ファイルのJANから品番を調べ、ファイルの品番と見比べました。食い違う行・どちらからも見つからない行です（表では赤）。押すとその行へ移ります。'**
   String get pcUnconfirmedHelp;
 
   /// No description provided for @pcUnreadTitle.
@@ -6796,6 +6796,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'残り {n} 行を表示'**
   String ordShowAllLines(int n);
+
+  /// No description provided for @ufMismatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが品番から調べたJANと違う：{n} 行'**
+  String ufMismatch(int n);
+
+  /// No description provided for @ufCodeDiff.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANから調べた品番がファイルの品番と違う：{n} 行'**
+  String ufCodeDiff(int n);
+
+  /// No description provided for @ufNotFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番からもJANからも見つからない：{n} 行'**
+  String ufNotFound(int n);
 }
 
 class _AppLocalizationsDelegate

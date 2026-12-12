@@ -2796,12 +2796,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcUnconfirmedTitle(int n) {
-    return '未能确认的行：共 $n 行';
+    return '需要确认的行：共 $n 行';
   }
 
   @override
   String get pcUnconfirmedHelp =>
-      '既未能由货号找到JAN，也未能由JAN找到货号（或JAN属于其他商品）的行。表中以红框标出。';
+      '已根据文件中的品番查询JAN（知识库 → 目录 → 网络）并与文件中的JAN比对；品番查不到时，再根据文件中的JAN查询品番并与文件中的品番比对。以下为不一致或均未找到的行（表中为红色）。点击可跳到该行。';
 
   @override
   String pcUnreadTitle(int n) {
@@ -3779,5 +3779,20 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String ordShowAllLines(int n) {
     return '显示其余 $n 行';
+  }
+
+  @override
+  String ufMismatch(int n) {
+    return 'JAN与按品番查到的JAN不同：$n 行';
+  }
+
+  @override
+  String ufCodeDiff(int n) {
+    return '按JAN查到的品番与文件不同：$n 行';
+  }
+
+  @override
+  String ufNotFound(int n) {
+    return '按品番和JAN均未找到：$n 行';
   }
 }

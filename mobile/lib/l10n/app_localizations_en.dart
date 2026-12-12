@@ -2885,12 +2885,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pcUnconfirmedTitle(int n) {
-    return 'Rows not confirmed: $n';
+    return 'Rows to check: $n in all';
   }
 
   @override
   String get pcUnconfirmedHelp =>
-      'Neither the code gave a JAN nor the JAN a code (or the JAN is another product\'s). They are framed red in the table.';
+      'Each row\'s 品番 was looked up for its JAN (knowledge → catalogs → web) and set against the file\'s JAN; where the 品番 gave none, the file\'s JAN was looked up for its 品番 and set against the file\'s. These rows disagree or were found by neither (red in the table). Tap one to go to it.';
 
   @override
   String pcUnreadTitle(int n) {
@@ -3892,5 +3892,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String ordShowAllLines(int n) {
     return 'Show the other $n rows';
+  }
+
+  @override
+  String ufMismatch(int n) {
+    return 'JAN is not the one its 品番 has: $n';
+  }
+
+  @override
+  String ufCodeDiff(int n) {
+    return 'The JAN belongs to another 品番: $n';
+  }
+
+  @override
+  String ufNotFound(int n) {
+    return 'Found by neither 品番 nor JAN: $n';
   }
 }

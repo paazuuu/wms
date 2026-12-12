@@ -247,8 +247,12 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     context.go(AppRoutes.orders);
   }
 
+  /// Scrolls the rows of a long table (the card's chips go to a row).
+  final _rowsCtl = ScrollController();
+
   @override
   void dispose() {
+    _rowsCtl.dispose();
     for (final r in _rows) {
       r.dispose();
     }
@@ -791,7 +795,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
                 child: Text(l.pcFromFile(_file?.name ?? _keptFileName!), style: Theme.of(context).textTheme.bodySmall),
               ),
             if (_rows.isNotEmpty) ...[
-              PcUnfinishedCard(rows: _rows, unread: _file?.read.unreadRows ?? _keptUnread),
+              PcUnfinishedCard(
+                  rows: _rows,
+                  unread: _file?.read.unreadRows ?? _keptUnread,
+                  onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
               const SizedBox(height: 8),
             ],
             if (_rows.isEmpty)
@@ -800,6 +807,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
               PcLinesEditor(
                   rows: _rows,
                   kind: PcStepKind.inquiry,
+                  rowsController: _rowsCtl,
                   onChanged: () => setState(() {}),
                   onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
           ]),

@@ -235,7 +235,11 @@ class PcEditRow {
 /// The table of rows: who each is, what the steps before said, and the
 /// count this step gives (with 有無 for an answer).
 class PcLinesEditor extends StatefulWidget {
-  const PcLinesEditor({super.key, required this.rows, required this.kind, required this.onChanged, this.onRecheck, this.lazy = false});
+  const PcLinesEditor(
+      {super.key, required this.rows, required this.kind, required this.onChanged, this.onRecheck, this.lazy = false, this.rowsController});
+
+  /// Scrolls the rows of a long table (to bring one into view: [pcShowRow]).
+  final ScrollController? rowsController;
 
   /// Fills the height it is given and builds only the rows in sight (a long
   /// table on a screen of its own).
@@ -255,14 +259,25 @@ class PcLinesEditor extends StatefulWidget {
 /// From this many rows a table in a page builds only the rows in sight.
 const _lazyFrom = 30;
 
+/// Whether a table of [n] rows in a page scrolls in a box of its own.
+bool pcLinesLong(int n) => n > _lazyFrom;
+
+/// Row [i] of a long table brought into view through its [c].
+void pcShowRow(ScrollController c, int i, int count) {
+  if (!c.hasClients || count == 0) return;
+  final p = c.position;
+  final each = (p.maxScrollExtent + p.viewportDimension) / count;
+  c.animateTo((each * i - each).clamp(0.0, p.maxScrollExtent), duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+}
+
 class _PcLinesEditorState extends State<PcLinesEditor> {
   final _h = ScrollController();
-  final _v = ScrollController();
+  late final ScrollController _v = widget.rowsController ?? ScrollController();
 
   @override
   void dispose() {
     _h.dispose();
-    _v.dispose();
+    if (widget.rowsController == null) _v.dispose();
     super.dispose();
   }
 
@@ -638,6 +653,17 @@ class PcFoundCodeCell extends StatelessWidget {
   }
 }
 
+/// Why a row is still to look at.
+enum PcCheckKind { mismatch, codeDiff, notFound }
+
+/// The file's JAN is not the one its 品番 has; the JAN belongs to another
+/// 品番; or neither could be found.
+PcCheckKind pcCheckKind(PcEditRow r) {
+  if (r.warning != null || r.janMismatch) return PcCheckKind.mismatch;
+  if (r.foundCode?.match == 'different') return PcCheckKind.codeDiff;
+  return PcCheckKind.notFound;
+}
+
 /// What reading and checking a file could not finish, before anyone saves:
 /// the rows neither the 品番 nor the JAN could show right (by line and Excel
 /// row), and the sheet rows the reading left out — how many, and which.
@@ -654,8 +680,16 @@ class PcUnfinishedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
-    final bad = [for (final (i, r) in rows.indexed) if (r.unconfirmed) (i, r)];
+    // Every row still to look at — the same rows the table shows red — in
+    // three kinds, so what went wrong reads at a glance.
+    final bad = [for (final (i, r) in rows.indexed) if (r.needsCheck) (i, r)];
     if (bad.isEmpty && unread.isEmpty) return const SizedBox();
+    final kinds = <(String, List<(int, PcEditRow)>)>[
+      (l.ufMismatch(0), [for (final x in bad) if (pcCheckKind(x.$2) == PcCheckKind.mismatch) x]),
+      (l.ufCodeDiff(0), [for (final x in bad) if (pcCheckKind(x.$2) == PcCheckKind.codeDiff) x]),
+      (l.ufNotFound(0), [for (final x in bad) if (pcCheckKind(x.$2) == PcCheckKind.notFound) x]),
+    ];
+    String head(int k, int n) => switch (k) { 0 => l.ufMismatch(n), 1 => l.ufCodeDiff(n), _ => l.ufNotFound(n) };
     return Container(
       key: const ValueKey('unfinished-card'),
       width: double.infinity,
@@ -671,21 +705,30 @@ class PcUnfinishedCard extends StatelessWidget {
               key: const ValueKey('unconfirmed-count'), style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.error, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(l.pcUnconfirmedHelp, style: t.textTheme.bodySmall),
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final (i, r) in bad)
-              ActionChip(
-                key: ValueKey('unconfirmed-$i'),
-                avatar: Icon(Icons.crop_square, size: 16, color: t.colorScheme.error),
-                side: BorderSide(color: t.colorScheme.error),
-                label: Text([
-                  r.rowNo == null ? l.pcLineNoShort(i + 1) : l.pcExcelRow(r.rowNo!),
-                  if (r.code.text.trim().isNotEmpty) r.code.text.trim(),
-                  if (r.jan.text.trim().isNotEmpty) r.jan.text.trim(),
-                ].join(' · ')),
-                onPressed: onShow == null ? null : () => onShow!(i),
-              ),
-          ]),
+          for (final (k, (_, xs)) in kinds.indexed)
+            if (xs.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(head(k, xs.length), key: ValueKey('unconfirmed-kind-$k'),
+                  style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.error, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final (i, r) in xs)
+                  ActionChip(
+                    key: ValueKey('unconfirmed-$i'),
+                    avatar: Icon(Icons.crop_square, size: 16, color: t.colorScheme.error),
+                    side: BorderSide(color: t.colorScheme.error),
+                    label: Text([
+                      r.rowNo == null ? l.pcLineNoShort(i + 1) : l.pcExcelRow(r.rowNo!),
+                      if (r.code.text.trim().isNotEmpty) r.code.text.trim(),
+                      if (r.jan.text.trim().isNotEmpty) r.jan.text.trim(),
+                      // What the lookup gave, beside what the file says.
+                      if (k == 0 && r.found?.jan != null) '→ ${r.found!.jan}',
+                      if (k == 1 && r.foundCode?.code != null) '→ ${r.foundCode!.code}',
+                    ].join(' · ')),
+                    onPressed: onShow == null ? null : () => onShow!(i),
+                  ),
+              ]),
+            ],
         ],
         if (unread.isNotEmpty) ...[
           if (bad.isNotEmpty) const SizedBox(height: 10),

@@ -2819,12 +2819,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String pcUnconfirmedTitle(int n) {
-    return '確認できなかった行：計 $n 行';
+    return '確認が必要な行：計 $n 行';
   }
 
   @override
   String get pcUnconfirmedHelp =>
-      '品番からJANも、JANから品番も見つからなかった（またはJANが別の商品の）行です。表では赤い枠で示しています。';
+      'ファイルの品番からJANを調べ（ナレッジ → カタログ → Web）、ファイルのJANと見比べました。品番から見つからない行は、ファイルのJANから品番を調べ、ファイルの品番と見比べました。食い違う行・どちらからも見つからない行です（表では赤）。押すとその行へ移ります。';
 
   @override
   String pcUnreadTitle(int n) {
@@ -3811,5 +3811,20 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String ordShowAllLines(int n) {
     return '残り $n 行を表示';
+  }
+
+  @override
+  String ufMismatch(int n) {
+    return 'JANが品番から調べたJANと違う：$n 行';
+  }
+
+  @override
+  String ufCodeDiff(int n) {
+    return 'JANから調べた品番がファイルの品番と違う：$n 行';
+  }
+
+  @override
+  String ufNotFound(int n) {
+    return '品番からもJANからも見つからない：$n 行';
   }
 }
