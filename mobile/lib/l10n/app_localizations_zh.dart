@@ -3692,4 +3692,87 @@ class AppLocalizationsZh extends AppLocalizations {
   String ordFixed(int n) {
     return '已修改（同时反映到 $n 条案件明细）';
   }
+
+  @override
+  String get oeEditLines => '编辑商品';
+
+  @override
+  String oeTitle(String no) {
+    return '编辑订单 $no 的商品';
+  }
+
+  @override
+  String get oeHelp =>
+      '修改的品番、JAN、数量也会同步到各供应商的案件。新增的商品会以“询价”加入每个未关闭的供应商。已入库或已出货的商品（锁标记）无法移除。';
+
+  @override
+  String get oeSave => '保存';
+
+  @override
+  String oeSaved(int up, int add, int out) {
+    return '修改 $up 件、新增 $add 件、移除 $out 件';
+  }
+
+  @override
+  String get oeNothing => '没有更改';
+
+  @override
+  String get oeVerify => '核对 JAN 和品番';
+
+  @override
+  String get oeGoodsLocked => '已入库或出货（无法移除）';
+
+  @override
+  String get oeErrHasGoods => '已入库或已出货的商品无法移除。';
+
+  @override
+  String get orRemove => '删除订单';
+
+  @override
+  String orRemoveTitle(String no) {
+    return '要删除订单 $no 吗？';
+  }
+
+  @override
+  String get orRemoveHelp => '将不再需要的订单从列表中移除，并关闭各供应商的案件。记录会保留，可随时从“已删除的订单”恢复。';
+
+  @override
+  String get orRemoveReason => '原因（可选）';
+
+  @override
+  String get orRemoveDo => '删除';
+
+  @override
+  String get orRemoved => '订单已删除';
+
+  @override
+  String get orErrHasGoods => '已有入库或出货的商品，无法删除。已完成的订单请使用“关闭”。';
+
+  @override
+  String orRemovedBanner(String date) {
+    return '此订单已于 $date 删除，不在列表中显示。';
+  }
+
+  @override
+  String orRemovedReason(String r) {
+    return '原因：$r';
+  }
+
+  @override
+  String get orRestore => '恢复';
+
+  @override
+  String get orRestored => '订单已恢复';
+
+  @override
+  String get pcFilterRemoved => '已删除的订单';
+
+  @override
+  String get nwMore => '记录或修改其他阶段';
+
+  @override
+  String get nwAgainHint => '回复、正式订单、到货等可以多次记录：分批到达时逐批记录，记错时可再次记录同一阶段来修正。';
+
+  @override
+  String get nwAllDone => '此供应商的所有阶段均已完成';
 }

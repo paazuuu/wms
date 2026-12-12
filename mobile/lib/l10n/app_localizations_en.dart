@@ -3801,4 +3801,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String ordFixed(int n) {
     return 'Row fixed ($n case lines too)';
   }
+
+  @override
+  String get oeEditLines => 'Edit products';
+
+  @override
+  String oeTitle(String no) {
+    return 'Edit the products of order $no';
+  }
+
+  @override
+  String get oeHelp =>
+      'Changes to 品番, JAN and quantities also go to each supplier\'s case. Added products join every open supplier as an inquiry. Products already received or shipped (lock mark) cannot be taken off.';
+
+  @override
+  String get oeSave => 'Save';
+
+  @override
+  String oeSaved(int up, int add, int out) {
+    return '$up changed, $add added, $out taken off';
+  }
+
+  @override
+  String get oeNothing => 'Nothing changed';
+
+  @override
+  String get oeVerify => 'Check JAN and 品番';
+
+  @override
+  String get oeGoodsLocked => 'Received or shipped (cannot be taken off)';
+
+  @override
+  String get oeErrHasGoods =>
+      'Products already received or shipped cannot be taken off.';
+
+  @override
+  String get orRemove => 'Remove order';
+
+  @override
+  String orRemoveTitle(String no) {
+    return 'Remove order $no?';
+  }
+
+  @override
+  String get orRemoveHelp =>
+      'The order no longer needed leaves the lists and its suppliers\' cases are closed. The records stay, so you can put it back any time from \"Removed orders\".';
+
+  @override
+  String get orRemoveReason => 'Reason (optional)';
+
+  @override
+  String get orRemoveDo => 'Remove';
+
+  @override
+  String get orRemoved => 'The order was removed';
+
+  @override
+  String get orErrHasGoods =>
+      'It cannot be removed: goods have been received or shipped. Close a finished order instead.';
+
+  @override
+  String orRemovedBanner(String date) {
+    return 'This order was removed on $date and is not in the lists.';
+  }
+
+  @override
+  String orRemovedReason(String r) {
+    return 'Reason: $r';
+  }
+
+  @override
+  String get orRestore => 'Put back';
+
+  @override
+  String get orRestored => 'The order was put back';
+
+  @override
+  String get pcFilterRemoved => 'Removed orders';
+
+  @override
+  String get nwMore => 'Record or fix another step';
+
+  @override
+  String get nwAgainHint =>
+      'Answers, orders, deliveries and the rest can be recorded as many times as needed: record each part as it comes, and record a step again to fix it.';
+
+  @override
+  String get nwAllDone => 'All steps for this supplier are done';
 }

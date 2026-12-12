@@ -109,7 +109,7 @@ void main() {
 
   testWidgets('an order: its steps, its suppliers side by side, its products and timeline', (tester) async {
     final repo = FakeProcurementRepository(orderList: [_order()]);
-    await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 1400));
+    await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 2200));
     expect(find.text('OD-000001'), findsOneWidget);
     expect(find.text('1. 発注'), findsOneWidget);
     expect(find.text('9. インボイス作成'), findsOneWidget);

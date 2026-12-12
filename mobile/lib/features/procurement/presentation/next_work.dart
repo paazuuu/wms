@@ -85,6 +85,9 @@ Future<bool> pcOpenStep(BuildContext context, PcCase c, PcStepKind k) async {
   return ok == true;
 }
 
+/// The steps a supplier's case can be given again, in the order of the work.
+const _again = [PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm, PcStepKind.invoice, PcStepKind.delivery, PcStepKind.note];
+
 bool _may(PcRights r, PcStepKind k) => k == PcStepKind.delivery ? r.receive : r.edit;
 
 /// What passing [k] without a file records, in a sentence.
@@ -388,7 +391,9 @@ class PcOrderNextWork extends ConsumerWidget {
     final t = Theme.of(context);
     final rights = ref.watch(pcRightsProvider);
     if (o.closed) return Text(l.pcStatusClosed);
-    final open = [for (final c in o.cases) if (pcNextStep(c) != null) c];
+    // Every supplier not closed: its next step, and any other step again
+    // (each step can take several passes: parts that come apart, a fix).
+    final open = [for (final c in o.cases) if (c.status != PcStatus.closed) c];
     final stock = o.lines.fold<int>(0, (a, x) => a + (x.stock > 0 ? x.stock : 0));
     final planned = o.shipments.where((s) => s.status != 'shipped').length;
     final rows = <Widget>[
@@ -402,7 +407,7 @@ class PcOrderNextWork extends ConsumerWidget {
             ),
             PcStatusPill(c.status),
           ]),
-          hint: pcNextHint(l, c),
+          hint: pcNextStep(c) == null ? l.nwAllDone : pcNextHint(l, c),
           actions: [
             if (pcSendDoc(c) case final d?)
               FilledButton.tonal(
@@ -435,6 +440,31 @@ class PcOrderNextWork extends ConsumerWidget {
                 label: Text(l.pcRecordStep(pcStepLabel(l, k))),
               ),
             ],
+            if ([for (final k in _again) if (k != pcNextStep(c) && _may(rights, k)) k] case final more when more.isNotEmpty)
+              PopupMenuButton<PcStepKind>(
+                key: ValueKey('next-more-${c.id}'),
+                tooltip: l.nwMore,
+                itemBuilder: (_) => [
+                  for (final k in more)
+                    PopupMenuItem(
+                      key: ValueKey('next-more-${c.id}-${k.name}'),
+                      value: k,
+                      child: ListTile(dense: true, leading: Icon(pcStepIcon(k), size: 18), title: Text(l.pcRecordStep(pcStepLabel(l, k)))),
+                    ),
+                ],
+                onSelected: (k) async {
+                  if (!await pcOpenStep(context, c, k)) return;
+                  onChanged();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.more_horiz, size: 18, color: t.colorScheme.primary),
+                    const SizedBox(width: 4),
+                    Text(l.nwMore, style: TextStyle(color: t.colorScheme.primary)),
+                  ]),
+                ),
+              ),
           ],
         ),
       if (stock > 0)
@@ -454,8 +484,14 @@ class PcOrderNextWork extends ConsumerWidget {
         ),
     ];
     if (rows.isEmpty) return Text(l.nextWorkNone, style: t.textTheme.bodyMedium);
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final (i, r) in rows.indexed) ...[if (i > 0) const Divider(height: 1), r],
+      if (open.isNotEmpty && rights.edit)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(l.nwAgainHint, key: const ValueKey('next-again-hint'),
+              style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+        ),
     ]);
   }
 }

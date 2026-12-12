@@ -395,9 +395,10 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                       : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
                 ),
                 // Drawn over the row, so it takes no room from it.
-                foregroundDecoration: r.unconfirmed
-                    ? BoxDecoration(border: Border.all(color: t.colorScheme.error, width: 2))
-                    : null,
+                // Always there (only its colour changes), so typing that turns
+                // the frame on or off keeps the field and its focus.
+                foregroundDecoration:
+                    BoxDecoration(border: Border.all(color: r.unconfirmed ? t.colorScheme.error : Colors.transparent, width: 2)),
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [
                   cell(

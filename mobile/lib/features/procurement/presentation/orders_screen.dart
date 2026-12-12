@@ -80,7 +80,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         ]);
     final entry = widget.waiting == null ? null : navFor('/orders?waiting=${widget.waiting}').$2;
     final rights = ref.watch(pcRightsProvider);
-    final statuses = <(String?, String)>[('open', l.pcFilterOpen), ('closed', l.pcStatusClosed), (null, l.pcFilterAll)];
+    final statuses = <(String?, String)>[('open', l.pcFilterOpen), ('closed', l.pcStatusClosed), (null, l.pcFilterAll), ('removed', l.pcFilterRemoved)];
     return Scaffold(
       floatingActionButton: rights.edit
           ? FloatingActionButton.extended(

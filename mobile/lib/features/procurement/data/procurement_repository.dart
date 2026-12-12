@@ -338,6 +338,19 @@ abstract class ProcurementRepository {
   /// case lines.
   Future<ApiResult<int>> fixOrderLine(int orderLineId, PcLine line);
 
+  /// A saved order's products put right, added and taken off (0277):
+  /// [lines] as pc_order_lines_edit takes them (with 'order_line_id' for
+  /// those already on it), [removed] the order lines taken off. What was
+  /// done: (changed, added, taken off).
+  Future<ApiResult<(int, int, int)>> editOrderLines(int orderId, List<Map<String, dynamic>> lines, List<int> removed);
+
+  /// An order no longer needed taken back (0277): out of the lists, closed,
+  /// with its cases. Refused once goods came in or went out.
+  Future<ApiResult<bool>> removeOrder(int id, {String? reason});
+
+  /// An order taken back put back (0277).
+  Future<ApiResult<bool>> restoreOrder(int id);
+
   /// The prices a supplier gave in a file kept where they changed (0275):
   /// [lines] as pc_prices_record takes them. How many were kept.
   Future<ApiResult<int>> recordPrices(Map<String, dynamic> p);
@@ -865,6 +878,25 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
         }
       },
       (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<(int, int, int)>> editOrderLines(int orderId, List<Map<String, dynamic>> lines, List<int> removed) => _rpc(
+      'pc_order_lines_edit',
+      {
+        'p': {'order_id': orderId, 'lines': lines, 'removed': removed}
+      },
+      (d) {
+        final m = d is Map ? d : const {};
+        int n(String k) => (m[k] as num?)?.toInt() ?? 0;
+        return (n('updated'), n('added'), n('removed'));
+      });
+
+  @override
+  Future<ApiResult<bool>> removeOrder(int id, {String? reason}) =>
+      _rpc('pc_order_remove', {'p_id': id, 'p_reason': reason}, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> restoreOrder(int id) => _rpc('pc_order_restore', {'p_id': id}, (d) => d == true);
 
   @override
   Future<ApiResult<int>> recordPrices(Map<String, dynamic> p) => _rpc('pc_prices_record', {'p': p}, (d) => (d as num).toInt());

@@ -3722,4 +3722,89 @@ class AppLocalizationsJa extends AppLocalizations {
   String ordFixed(int n) {
     return '行を直しました（案件の明細 $n 件にも反映）';
   }
+
+  @override
+  String get oeEditLines => '商品を編集';
+
+  @override
+  String oeTitle(String no) {
+    return '注文 $no の商品を編集';
+  }
+
+  @override
+  String get oeHelp =>
+      '直した品番・JAN・数量などは仕入先ごとの案件にも写ります。足した商品は、閉じていない各仕入先に「問い合わせ」として加わります。入荷・出荷が済んだ商品（鍵の印）は外せません。';
+
+  @override
+  String get oeSave => '保存';
+
+  @override
+  String oeSaved(int up, int add, int out) {
+    return '直した $up 件・足した $add 件・外した $out 件';
+  }
+
+  @override
+  String get oeNothing => '変更はありません';
+
+  @override
+  String get oeVerify => 'JANと品番を確かめる';
+
+  @override
+  String get oeGoodsLocked => '入荷・出荷済み（外せません）';
+
+  @override
+  String get oeErrHasGoods => '入荷・出荷が済んだ商品は外せません。';
+
+  @override
+  String get orRemove => '注文を削除';
+
+  @override
+  String orRemoveTitle(String no) {
+    return '注文 $no を削除しますか？';
+  }
+
+  @override
+  String get orRemoveHelp =>
+      '要らなくなった注文を一覧から外し、仕入先ごとの案件も閉じます。記録は残るので、「削除した注文」からいつでも元に戻せます。';
+
+  @override
+  String get orRemoveReason => '理由（任意）';
+
+  @override
+  String get orRemoveDo => '削除する';
+
+  @override
+  String get orRemoved => '注文を削除しました';
+
+  @override
+  String get orErrHasGoods => '入荷・出荷が済んだ商品があるため削除できません。終わった注文は「完了にする」で閉じてください。';
+
+  @override
+  String orRemovedBanner(String date) {
+    return 'この注文は $date に削除されています。一覧には出ません。';
+  }
+
+  @override
+  String orRemovedReason(String r) {
+    return '理由: $r';
+  }
+
+  @override
+  String get orRestore => '元に戻す';
+
+  @override
+  String get orRestored => '注文を元に戻しました';
+
+  @override
+  String get pcFilterRemoved => '削除した注文';
+
+  @override
+  String get nwMore => 'ほかの段階を記録・直す';
+
+  @override
+  String get nwAgainHint =>
+      '回答・正式発注・納品などは何回でも記録できます。分けて届いたときは届いた分ずつ記録し、間違えたときは同じ段階をもう一度記録して直せます。';
+
+  @override
+  String get nwAllDone => 'この仕入先の段階はすべて済んでいます';
 }

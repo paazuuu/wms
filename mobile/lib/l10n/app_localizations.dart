@@ -6646,6 +6646,150 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行を直しました（案件の明細 {n} 件にも反映）'**
   String ordFixed(int n);
+
+  /// No description provided for @oeEditLines.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品を編集'**
+  String get oeEditLines;
+
+  /// No description provided for @oeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {no} の商品を編集'**
+  String oeTitle(String no);
+
+  /// No description provided for @oeHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'直した品番・JAN・数量などは仕入先ごとの案件にも写ります。足した商品は、閉じていない各仕入先に「問い合わせ」として加わります。入荷・出荷が済んだ商品（鍵の印）は外せません。'**
+  String get oeHelp;
+
+  /// No description provided for @oeSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get oeSave;
+
+  /// No description provided for @oeSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'直した {up} 件・足した {add} 件・外した {out} 件'**
+  String oeSaved(int up, int add, int out);
+
+  /// No description provided for @oeNothing.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更はありません'**
+  String get oeNothing;
+
+  /// No description provided for @oeVerify.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANと品番を確かめる'**
+  String get oeVerify;
+
+  /// No description provided for @oeGoodsLocked.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷・出荷済み（外せません）'**
+  String get oeGoodsLocked;
+
+  /// No description provided for @oeErrHasGoods.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷・出荷が済んだ商品は外せません。'**
+  String get oeErrHasGoods;
+
+  /// No description provided for @orRemove.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文を削除'**
+  String get orRemove;
+
+  /// No description provided for @orRemoveTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {no} を削除しますか？'**
+  String orRemoveTitle(String no);
+
+  /// No description provided for @orRemoveHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'要らなくなった注文を一覧から外し、仕入先ごとの案件も閉じます。記録は残るので、「削除した注文」からいつでも元に戻せます。'**
+  String get orRemoveHelp;
+
+  /// No description provided for @orRemoveReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由（任意）'**
+  String get orRemoveReason;
+
+  /// No description provided for @orRemoveDo.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除する'**
+  String get orRemoveDo;
+
+  /// No description provided for @orRemoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文を削除しました'**
+  String get orRemoved;
+
+  /// No description provided for @orErrHasGoods.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷・出荷が済んだ商品があるため削除できません。終わった注文は「完了にする」で閉じてください。'**
+  String get orErrHasGoods;
+
+  /// No description provided for @orRemovedBanner.
+  ///
+  /// In ja, this message translates to:
+  /// **'この注文は {date} に削除されています。一覧には出ません。'**
+  String orRemovedBanner(String date);
+
+  /// No description provided for @orRemovedReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由: {r}'**
+  String orRemovedReason(String r);
+
+  /// No description provided for @orRestore.
+  ///
+  /// In ja, this message translates to:
+  /// **'元に戻す'**
+  String get orRestore;
+
+  /// No description provided for @orRestored.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文を元に戻しました'**
+  String get orRestored;
+
+  /// No description provided for @pcFilterRemoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除した注文'**
+  String get pcFilterRemoved;
+
+  /// No description provided for @nwMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの段階を記録・直す'**
+  String get nwMore;
+
+  /// No description provided for @nwAgainHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'回答・正式発注・納品などは何回でも記録できます。分けて届いたときは届いた分ずつ記録し、間違えたときは同じ段階をもう一度記録して直せます。'**
+  String get nwAgainHint;
+
+  /// No description provided for @nwAllDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'この仕入先の段階はすべて済んでいます'**
+  String get nwAllDone;
 }
 
 class _AppLocalizationsDelegate

@@ -88,10 +88,12 @@ class PcOrderLine extends Equatable {
     this.janFoundSource,
     this.fix,
     this.checkState,
+    this.note,
   });
 
   final int id;
   final int lineNo;
+  final String? note;
 
   /// How a person settled its JAN or 品番 (0272), if they did.
   final PcLineFix? fix;
@@ -150,11 +152,15 @@ class PcOrderLine extends Equatable {
         janFoundSource: _s(j['jan_found_source']),
         fix: PcLineFix.fromJson(j['fix']),
         checkState: _s(j['check_state']),
+        note: _s(j['note']),
       );
+
+  /// Goods came in or went out for it: it stays on the order (0277).
+  bool get hasGoods => delivered > 0 || shipped > 0;
 
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, availableQty,
-        confirmed, delivered, shipped, per, janFound, janFoundSource, fix, checkState];
+        confirmed, delivered, shipped, per, janFound, janFoundSource, fix, checkState, note];
 }
 
 /// An order whole: its wish, the cases sent for it (one per supplier), the
@@ -181,7 +187,18 @@ class PcOrder extends Equatable {
     this.shipments = const [],
     this.docs = const [],
     this.wip,
+    this.removedAt,
+    this.removedReason,
   });
+
+  /// Taken back because it was no longer needed (取り下げ, 0277): out of the
+  /// lists, closed, and can be put back.
+  final DateTime? removedAt;
+  final String? removedReason;
+  bool get removed => removedAt != null;
+
+  /// Goods came in or went out for it: it cannot be taken back.
+  bool get hasGoods => lines.any((x) => x.hasGoods) || shipments.isNotEmpty;
 
   /// The new-order table kept with 一時保存 (0276), on an order not saved yet.
   final Map<String, dynamic>? wip;
@@ -238,11 +255,14 @@ class PcOrder extends Equatable {
         shipments: [for (final e in _list(j['shipments'])) PcShipment.fromJson(e)],
         docs: [for (final e in _list(j['docs'])) PcDoc.fromJson(e)],
         wip: j['wip'] is Map ? (j['wip'] as Map).cast<String, dynamic>() : null,
+        removedAt: _at(j['removed_at']),
+        removedReason: _s(j['removed_reason']),
       );
 
   @override
   List<Object?> get props => [id, orderNo, classCode, warehouseId, warehouseName, wishDate, title, note, fileName,
-        sourceOrderNo, sourceOrderId, createdAt, closedAt, draft, lines, extras, cases, shipments, docs, wip];
+        sourceOrderNo, sourceOrderId, createdAt, closedAt, draft, lines, extras, cases, shipments, docs, wip, removedAt,
+        removedReason];
 }
 
 /// An order as the list shows it.

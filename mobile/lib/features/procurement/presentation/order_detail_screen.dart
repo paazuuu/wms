@@ -16,6 +16,7 @@ import 'case_detail_screen.dart' show pcFillEnglishNames;
 import 'flow_stepper.dart';
 import 'next_work.dart';
 import 'order_complete.dart';
+import 'order_edit.dart';
 import 'pc_timeline.dart';
 import 'order_prep.dart';
 import 'lines_editor.dart';
@@ -44,13 +45,21 @@ class OrderDetailScreen extends ConsumerWidget {
           leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
           title: Row(children: [
             Text(o.orderNo),
-            if (o.closed) ...[const SizedBox(width: 8), StatusPill(tone: StatusTone.neutral, label: l.pcStatusClosed, dense: true)],
+            if (o.removed)
+              ...[const SizedBox(width: 8), StatusPill(tone: StatusTone.danger, label: l.pcFilterRemoved, dense: true)]
+            else if (o.closed)
+              ...[const SizedBox(width: 8), StatusPill(tone: StatusTone.neutral, label: l.pcStatusClosed, dense: true)],
           ]),
           actions: [_Actions(o), const SizedBox(width: 8)],
         ),
         body: RefreshIndicator(
           onRefresh: () async => ref.invalidate(pcOrderProvider(id)),
           child: ListView(padding: const EdgeInsets.all(16), children: [
+            // 削除した注文 (0277): said first, with 元に戻す.
+            if (o.removed) ...[
+              PcRemovedBanner(o, onChanged: () => _refreshOrder(ref, o.id)),
+              const SizedBox(height: 16),
+            ],
             if (o.draft && !o.closed) ...[
               MaterialBanner(
                 key: const ValueKey('order-draft-banner'),
@@ -123,12 +132,22 @@ class OrderDetailScreen extends ConsumerWidget {
             PcSection(
               title: '${l.pcLines} (${o.lines.length})',
               padding: false,
-              trailing: TextButton.icon(
-                key: const ValueKey('order-stock'),
-                onPressed: () => context.go(AppRoutes.stockFor(o.id)),
-                icon: const Icon(Icons.inventory_outlined),
-                label: Text(l.stOpenStock),
-              ),
+              trailing: Wrap(spacing: 4, children: [
+                // 発注のあとも (0277): the products put right, added, taken off.
+                if (ref.watch(pcRightsProvider).edit && !o.closed)
+                  TextButton.icon(
+                    key: const ValueKey('order-edit-lines-btn'),
+                    onPressed: () => _editLines(context, ref, o),
+                    icon: const Icon(Icons.edit_note),
+                    label: Text(l.oeEditLines),
+                  ),
+                TextButton.icon(
+                  key: const ValueKey('order-stock'),
+                  onPressed: () => context.go(AppRoutes.stockFor(o.id)),
+                  icon: const Icon(Icons.inventory_outlined),
+                  label: Text(l.stOpenStock),
+                ),
+              ]),
               child: _Products(o),
             ),
             const SizedBox(height: 16),
@@ -187,6 +206,10 @@ void _refreshOrder(WidgetRef ref, int id) {
   ref.invalidate(pcAlertsProvider);
 }
 
+Future<void> _editLines(BuildContext context, WidgetRef ref, PcOrder o) async {
+  if (await pcEditOrderLines(context, o)) _refreshOrder(ref, o.id);
+}
+
 Future<void> _addSupplier(BuildContext context, WidgetRef ref, PcOrder o) async {
   final id = await showDialog<int>(context: context, builder: (_) => _AddSupplierDialog(o));
   if (id != null) _refreshOrder(ref, o.id);
@@ -207,7 +230,12 @@ class _Actions extends ConsumerWidget {
       icon: const Icon(Icons.more_vert),
       itemBuilder: (_) => [
         PopupMenuItem(value: 'compare', child: ListTile(leading: const Icon(Icons.table_view), title: Text(l.pcExportComparison))),
-        if (rights.edit) ...[
+        if (rights.edit && !o.removed) ...[
+          if (!o.closed)
+            PopupMenuItem(
+                key: const ValueKey('order-action-lines'),
+                value: 'lines',
+                child: ListTile(leading: const Icon(Icons.edit_note), title: Text(l.oeEditLines))),
           PopupMenuItem(value: 'english', child: ListTile(leading: const Icon(Icons.translate), title: Text(l.pcFillEnglish))),
           PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.pcEditOrder))),
           PopupMenuItem(value: 'reorder', child: ListTile(leading: const Icon(Icons.replay), title: Text(l.pcReorder))),
@@ -218,6 +246,16 @@ class _Actions extends ConsumerWidget {
               title: Text(o.closed ? l.pcReopen : l.pcClose),
             ),
           ),
+          // 注文を削除 (0277): only while no goods came in or went out.
+          if (!o.hasGoods)
+            PopupMenuItem(
+              key: const ValueKey('order-action-remove'),
+              value: 'remove',
+              child: ListTile(
+                leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+                title: Text(l.orRemove, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+            ),
         ],
       ],
       onSelected: (v) async {
@@ -247,6 +285,13 @@ class _Actions extends ConsumerWidget {
           case 'close':
             final ok = await pcRun(context, repo.setOrderClosed(o.id, !o.closed));
             if (ok != null) _refreshOrder(ref, o.id);
+          case 'lines':
+            await _editLines(context, ref, o);
+          case 'remove':
+            if (!await pcRemoveOrder(context, ref, o)) return;
+            _refreshOrder(ref, o.id);
+            ref.invalidate(pcCasesProvider);
+            if (context.mounted) context.go(AppRoutes.orders);
         }
       },
     );

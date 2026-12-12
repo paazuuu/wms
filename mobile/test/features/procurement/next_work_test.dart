@@ -107,7 +107,11 @@ void main() {
     expect(find.descendant(of: next, matching: find.text('発注書（Excel①）を出力')), findsOneWidget);
     expect(find.descendant(of: next, matching: find.text('最終案を出力')), findsOneWidget);
     expect(find.descendant(of: next, matching: find.text('正式発注書を出力')), findsOneWidget);
-    expect(find.byKey(const ValueKey('next-4')), findsNothing); // delivered and paid: nothing left
+    // Delivered and paid: nothing waits, but any step can still be recorded again.
+    expect(find.byKey(const ValueKey('next-step-4')), findsNothing);
+    expect(find.descendant(of: find.byKey(const ValueKey('next-4')), matching: find.text('この仕入先の段階はすべて済んでいます')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('next-more-4')), findsOneWidget);
     expect(find.descendant(of: next, matching: find.text('納品済みで未出庫 4 点')), findsOneWidget);
 
     // The final offer goes out and is kept as a version of the 発注書.

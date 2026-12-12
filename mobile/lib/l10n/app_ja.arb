@@ -2636,5 +2636,70 @@
         "type": "int"
       }
     }
-  }
+  },
+  "oeEditLines": "商品を編集",
+  "oeTitle": "注文 {no} の商品を編集",
+  "@oeTitle": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "oeHelp": "直した品番・JAN・数量などは仕入先ごとの案件にも写ります。足した商品は、閉じていない各仕入先に「問い合わせ」として加わります。入荷・出荷が済んだ商品（鍵の印）は外せません。",
+  "oeSave": "保存",
+  "oeSaved": "直した {up} 件・足した {add} 件・外した {out} 件",
+  "@oeSaved": {
+    "placeholders": {
+      "up": {
+        "type": "int"
+      },
+      "add": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
+  "oeNothing": "変更はありません",
+  "oeVerify": "JANと品番を確かめる",
+  "oeGoodsLocked": "入荷・出荷済み（外せません）",
+  "oeErrHasGoods": "入荷・出荷が済んだ商品は外せません。",
+  "orRemove": "注文を削除",
+  "orRemoveTitle": "注文 {no} を削除しますか？",
+  "@orRemoveTitle": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "orRemoveHelp": "要らなくなった注文を一覧から外し、仕入先ごとの案件も閉じます。記録は残るので、「削除した注文」からいつでも元に戻せます。",
+  "orRemoveReason": "理由（任意）",
+  "orRemoveDo": "削除する",
+  "orRemoved": "注文を削除しました",
+  "orErrHasGoods": "入荷・出荷が済んだ商品があるため削除できません。終わった注文は「完了にする」で閉じてください。",
+  "orRemovedBanner": "この注文は {date} に削除されています。一覧には出ません。",
+  "@orRemovedBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orRemovedReason": "理由: {r}",
+  "@orRemovedReason": {
+    "placeholders": {
+      "r": {
+        "type": "String"
+      }
+    }
+  },
+  "orRestore": "元に戻す",
+  "orRestored": "注文を元に戻しました",
+  "pcFilterRemoved": "削除した注文",
+  "nwMore": "ほかの段階を記録・直す",
+  "nwAgainHint": "回答・正式発注・納品などは何回でも記録できます。分けて届いたときは届いた分ずつ記録し、間違えたときは同じ段階をもう一度記録して直せます。",
+  "nwAllDone": "この仕入先の段階はすべて済んでいます"
 }

@@ -184,6 +184,33 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess(1);
   }
 
+  /// 0277: the order lines edited (order id, lines, taken off), the orders
+  /// taken back (id, reason) and put back; [removeOrderError] refuses.
+  final editedOrderLines = <(int, List<Map<String, dynamic>>, List<int>)>[];
+  final removedOrders = <(int, String?)>[];
+  final restoredOrders = <int>[];
+  String? removeOrderError;
+
+  @override
+  Future<ApiResult<(int, int, int)>> editOrderLines(int orderId, List<Map<String, dynamic>> lines, List<int> removed) async {
+    editedOrderLines.add((orderId, lines, removed));
+    final added = lines.where((e) => e['order_line_id'] == null).length;
+    return ApiSuccess((lines.length - added, added, removed.length));
+  }
+
+  @override
+  Future<ApiResult<bool>> removeOrder(int id, {String? reason}) async {
+    if (removeOrderError != null) return ApiFailure(message: removeOrderError!);
+    removedOrders.add((id, reason));
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<bool>> restoreOrder(int id) async {
+    restoredOrders.add(id);
+    return const ApiSuccess(true);
+  }
+
   /// The prices kept (0275), and what a search gives.
   final recordedPrices = <Map<String, dynamic>>[];
   List<PcSupplierPrice> prices = [];
