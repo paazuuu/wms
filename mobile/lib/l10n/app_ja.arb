@@ -2701,5 +2701,13 @@
   "pcFilterRemoved": "削除した注文",
   "nwMore": "ほかの段階を記録・直す",
   "nwAgainHint": "回答・正式発注・納品などは何回でも記録できます。分けて届いたときは届いた分ずつ記録し、間違えたときは同じ段階をもう一度記録して直せます。",
-  "nwAllDone": "この仕入先の段階はすべて済んでいます"
+  "nwAllDone": "この仕入先の段階はすべて済んでいます",
+  "ordShowAllLines": "残り {n} 行を表示",
+  "@ordShowAllLines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

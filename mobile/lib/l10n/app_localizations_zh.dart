@@ -3775,4 +3775,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nwAllDone => '此供应商的所有阶段均已完成';
+
+  @override
+  String ordShowAllLines(int n) {
+    return '显示其余 $n 行';
+  }
 }

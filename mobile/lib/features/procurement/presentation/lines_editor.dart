@@ -235,7 +235,11 @@ class PcEditRow {
 /// The table of rows: who each is, what the steps before said, and the
 /// count this step gives (with 有無 for an answer).
 class PcLinesEditor extends StatefulWidget {
-  const PcLinesEditor({super.key, required this.rows, required this.kind, required this.onChanged, this.onRecheck});
+  const PcLinesEditor({super.key, required this.rows, required this.kind, required this.onChanged, this.onRecheck, this.lazy = false});
+
+  /// Fills the height it is given and builds only the rows in sight (a long
+  /// table on a screen of its own).
+  final bool lazy;
 
   final List<PcEditRow> rows;
   final PcStepKind kind;
@@ -248,12 +252,17 @@ class PcLinesEditor extends StatefulWidget {
   State<PcLinesEditor> createState() => _PcLinesEditorState();
 }
 
+/// From this many rows a table in a page builds only the rows in sight.
+const _lazyFrom = 30;
+
 class _PcLinesEditorState extends State<PcLinesEditor> {
   final _h = ScrollController();
+  final _v = ScrollController();
 
   @override
   void dispose() {
     _h.dispose();
+    _v.dispose();
     super.dispose();
   }
 
@@ -355,6 +364,172 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       PcStepKind.delivery => (PcLine x) => x.confirmed ?? x.reply ?? x.availableQty ?? x.wished,
       _ => (PcLine x) => null,
     };
+    Widget rowAt(int i, PcEditRow r) => Container(
+      key: ObjectKey(r),
+      // Neither its 品番 nor its JAN could show it right: a red frame.
+      decoration: BoxDecoration(
+        color: r.warning != null || r.unconfirmed
+            ? t.colorScheme.errorContainer.withValues(alpha: 0.45)
+            : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
+      ),
+      // Drawn over the row, so it takes no room from it.
+      // Always there (only its colour changes), so typing that turns
+      // the frame on or off keeps the field and its focus.
+      foregroundDecoration:
+          BoxDecoration(border: Border.all(color: r.unconfirmed ? t.colorScheme.error : Colors.transparent, width: 2)),
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(children: [
+        cell(
+          wNo,
+          Tooltip(
+            message: r.rowNo == null ? '' : l.pcExcelRow(r.rowNo!),
+            child: Text(r.fixed ? '${r.base.lineNo}' : (r.rowNo == null ? '+' : '${r.rowNo}'),
+                key: ValueKey('row-no-$i'),
+                style: t.textTheme.bodySmall?.copyWith(
+                    color: r.unconfirmed ? t.colorScheme.error : null, fontWeight: r.unconfirmed ? FontWeight.w700 : null)),
+          ),
+        ),
+        cell(
+          wFix,
+          r.fixed
+              ? const SizedBox()
+              : Row(children: [
+                  fixMenu(i, r),
+                  if (r.fix != null) PcFixMark(r.fix!, key: ValueKey('fix-mark-$i')),
+                ]),
+        ),
+        cell(
+          wJan,
+          r.warning == null
+              ? field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i', fix: r.fix)
+              : Row(children: [
+                  Tooltip(
+                    message: r.warning!,
+                    child: Icon(Icons.warning_amber_rounded, size: 18, color: t.colorScheme.error,
+                        key: ValueKey('jan-warning-$i')),
+                  ),
+                  const SizedBox(width: 2),
+                  Expanded(child: field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i')),
+                ]),
+        ),
+        // «: 品番を優先 at once (the JAN found for the 品番 taken, 0272).
+        cell(wFound, PcFoundJanCell(r, onTake: r.fixed ? null : () {
+          setState(r.preferCode);
+          widget.onChanged();
+        }, key: ValueKey('found-$i'))),
+        cell(wMaker, field(r.maker, enabled: !r.fixed, filledBy: r.filled['maker'], key: 'pc-maker-$i')),
+        cell(wCode, field(r.code, enabled: !r.fixed, filledBy: r.filled['code'], key: 'pc-code-$i', fix: r.fix)),
+        cell(wCodeFound, PcFoundCodeCell(r, key: ValueKey('code-found-$i'))),
+        cell(wName,
+            r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i', fix: r.fix)),
+        cell(wCls, field(r.cls, enabled: !r.fixed)),
+        for (final (_, f) in before) cell(wRef, Text(fmtQty(f(r.base)), textAlign: TextAlign.end)),
+        if (answer)
+          cell(
+            wAvail,
+            DropdownButton<String?>(
+              isDense: true,
+              isExpanded: true,
+              value: r.available,
+              items: [
+                const DropdownMenuItem(value: null, child: Text('—')),
+                for (final a in const ['yes', 'partial', 'no'])
+                  DropdownMenuItem(value: a, child: Text(pcAvailableLabel(l, a))),
+              ],
+              onChanged: (v) {
+                setState(() => r.available = v);
+                widget.onChanged();
+              },
+            ),
+          ),
+        cell(wQty, field(r.qty, number: true, key: 'pc-qty-$i')),
+        if (widget.kind != PcStepKind.inquiry)
+          cell(
+            wGap,
+            Align(
+              alignment: Alignment.centerRight,
+              child: GapText(r.count == null || gapRef(r.base) == null
+                  ? null
+                  : (widget.kind == PcStepKind.delivery ? (r.base.delivered ?? 0) + r.count! : r.count!) -
+                      gapRef(r.base)!),
+            ),
+          ),
+        cell(
+          wDel,
+          r.fixed
+              ? const SizedBox()
+              : IconButton(
+                  tooltip: l.pcRemoveRow,
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: () {
+                    final gone = widget.rows.removeAt(i);
+                    setState(() {});
+                    widget.onChanged();
+                    WidgetsBinding.instance.addPostFrameCallback((_) => gone.dispose());
+                  },
+                ),
+        ),
+      ]),
+    );
+
+    final top = <Widget>[
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          cell(wNo, Text(l.pcColNo, style: head)),
+          cell(wFix, const SizedBox()),
+          cell(wJan, Text(l.pcColJan, style: head)),
+          cell(wFound, Text(l.pcColJanFound, style: head)),
+          cell(wMaker, Text(l.pcColMaker, style: head)),
+          cell(wCode, Text(l.pcColProductCode, style: head)),
+          cell(wCodeFound, Text(l.pcColCodeFound, style: head)),
+          cell(wName, Text(l.pcColName, style: head)),
+          cell(wCls, Text(l.pcClassCode, style: head)),
+          for (final (h, _) in before) cell(wRef, Text(h, style: head, textAlign: TextAlign.end)),
+          if (answer) cell(wAvail, Text(l.pcColAvailable, style: head)),
+          cell(wQty, Text(widget.kind == PcStepKind.delivery ? l.pcColDeliveredNow : pcCountLabel(l, widget.kind),
+              style: head?.copyWith(color: t.colorScheme.primary), textAlign: TextAlign.end)),
+          if (widget.kind != PcStepKind.inquiry) cell(wGap, Text(l.pcColGap, style: head, textAlign: TextAlign.end)),
+          cell(wDel, const SizedBox()),
+        ]),
+      ),
+      const Divider(height: 1),
+    ];
+    // Many rows (an order of a hundred products): only those in sight are
+    // built, so opening, typing and going back stay quick.
+    // A long table inside a page (the new order, a step): a box of its own
+    // that scrolls, most of the screen high.
+    final long = !widget.lazy && widget.rows.length > _lazyFrom;
+    if (widget.lazy || long) {
+      final table = Scrollbar(
+        controller: _h,
+        thumbVisibility: true,
+        notificationPredicate: (n) => n.depth == 0 && n.metrics.axis == Axis.horizontal,
+        child: SingleChildScrollView(
+          controller: _h,
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: width,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ...top,
+              Expanded(
+                child: Scrollbar(
+                  controller: _v,
+                  thumbVisibility: true,
+                  child: ListView.builder(
+                    key: const ValueKey('pc-rows'),
+                    controller: _v,
+                    itemCount: widget.rows.length,
+                    itemBuilder: (_, i) => rowAt(i, widget.rows[i]),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+      return long ? SizedBox(height: MediaQuery.sizeOf(context).height * 0.72, child: table) : table;
+    }
     return Scrollbar(
       controller: _h,
       thumbVisibility: true,
@@ -364,135 +539,8 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
         child: SizedBox(
           width: width,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(children: [
-                cell(wNo, Text(l.pcColNo, style: head)),
-                cell(wFix, const SizedBox()),
-                cell(wJan, Text(l.pcColJan, style: head)),
-                cell(wFound, Text(l.pcColJanFound, style: head)),
-                cell(wMaker, Text(l.pcColMaker, style: head)),
-                cell(wCode, Text(l.pcColProductCode, style: head)),
-                cell(wCodeFound, Text(l.pcColCodeFound, style: head)),
-                cell(wName, Text(l.pcColName, style: head)),
-                cell(wCls, Text(l.pcClassCode, style: head)),
-                for (final (h, _) in before) cell(wRef, Text(h, style: head, textAlign: TextAlign.end)),
-                if (answer) cell(wAvail, Text(l.pcColAvailable, style: head)),
-                cell(wQty, Text(widget.kind == PcStepKind.delivery ? l.pcColDeliveredNow : pcCountLabel(l, widget.kind),
-                    style: head?.copyWith(color: t.colorScheme.primary), textAlign: TextAlign.end)),
-                if (widget.kind != PcStepKind.inquiry) cell(wGap, Text(l.pcColGap, style: head, textAlign: TextAlign.end)),
-                cell(wDel, const SizedBox()),
-              ]),
-            ),
-            const Divider(height: 1),
-            for (final (i, r) in widget.rows.indexed)
-              Container(
-                key: ObjectKey(r),
-                // Neither its 品番 nor its JAN could show it right: a red frame.
-                decoration: BoxDecoration(
-                  color: r.warning != null || r.unconfirmed
-                      ? t.colorScheme.errorContainer.withValues(alpha: 0.45)
-                      : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
-                ),
-                // Drawn over the row, so it takes no room from it.
-                // Always there (only its colour changes), so typing that turns
-                // the frame on or off keeps the field and its focus.
-                foregroundDecoration:
-                    BoxDecoration(border: Border.all(color: r.unconfirmed ? t.colorScheme.error : Colors.transparent, width: 2)),
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(children: [
-                  cell(
-                    wNo,
-                    Tooltip(
-                      message: r.rowNo == null ? '' : l.pcExcelRow(r.rowNo!),
-                      child: Text(r.fixed ? '${r.base.lineNo}' : (r.rowNo == null ? '+' : '${r.rowNo}'),
-                          key: ValueKey('row-no-$i'),
-                          style: t.textTheme.bodySmall?.copyWith(
-                              color: r.unconfirmed ? t.colorScheme.error : null, fontWeight: r.unconfirmed ? FontWeight.w700 : null)),
-                    ),
-                  ),
-                  cell(
-                    wFix,
-                    r.fixed
-                        ? const SizedBox()
-                        : Row(children: [
-                            fixMenu(i, r),
-                            if (r.fix != null) PcFixMark(r.fix!, key: ValueKey('fix-mark-$i')),
-                          ]),
-                  ),
-                  cell(
-                    wJan,
-                    r.warning == null
-                        ? field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i', fix: r.fix)
-                        : Row(children: [
-                            Tooltip(
-                              message: r.warning!,
-                              child: Icon(Icons.warning_amber_rounded, size: 18, color: t.colorScheme.error,
-                                  key: ValueKey('jan-warning-$i')),
-                            ),
-                            const SizedBox(width: 2),
-                            Expanded(child: field(r.jan, enabled: !r.fixed, filledBy: r.filled['jan'], key: 'pc-jan-$i')),
-                          ]),
-                  ),
-                  // «: 品番を優先 at once (the JAN found for the 品番 taken, 0272).
-                  cell(wFound, PcFoundJanCell(r, onTake: r.fixed ? null : () {
-                    setState(r.preferCode);
-                    widget.onChanged();
-                  }, key: ValueKey('found-$i'))),
-                  cell(wMaker, field(r.maker, enabled: !r.fixed, filledBy: r.filled['maker'], key: 'pc-maker-$i')),
-                  cell(wCode, field(r.code, enabled: !r.fixed, filledBy: r.filled['code'], key: 'pc-code-$i', fix: r.fix)),
-                  cell(wCodeFound, PcFoundCodeCell(r, key: ValueKey('code-found-$i'))),
-                  cell(wName,
-                      r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i', fix: r.fix)),
-                  cell(wCls, field(r.cls, enabled: !r.fixed)),
-                  for (final (_, f) in before) cell(wRef, Text(fmtQty(f(r.base)), textAlign: TextAlign.end)),
-                  if (answer)
-                    cell(
-                      wAvail,
-                      DropdownButton<String?>(
-                        isDense: true,
-                        isExpanded: true,
-                        value: r.available,
-                        items: [
-                          const DropdownMenuItem(value: null, child: Text('—')),
-                          for (final a in const ['yes', 'partial', 'no'])
-                            DropdownMenuItem(value: a, child: Text(pcAvailableLabel(l, a))),
-                        ],
-                        onChanged: (v) {
-                          setState(() => r.available = v);
-                          widget.onChanged();
-                        },
-                      ),
-                    ),
-                  cell(wQty, field(r.qty, number: true, key: 'pc-qty-$i')),
-                  if (widget.kind != PcStepKind.inquiry)
-                    cell(
-                      wGap,
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: GapText(r.count == null || gapRef(r.base) == null
-                            ? null
-                            : (widget.kind == PcStepKind.delivery ? (r.base.delivered ?? 0) + r.count! : r.count!) -
-                                gapRef(r.base)!),
-                      ),
-                    ),
-                  cell(
-                    wDel,
-                    r.fixed
-                        ? const SizedBox()
-                        : IconButton(
-                            tooltip: l.pcRemoveRow,
-                            icon: const Icon(Icons.close, size: 18),
-                            onPressed: () {
-                              final gone = widget.rows.removeAt(i);
-                              setState(() {});
-                              widget.onChanged();
-                              WidgetsBinding.instance.addPostFrameCallback((_) => gone.dispose());
-                            },
-                          ),
-                  ),
-                ]),
-              ),
+            ...top,
+            for (final (i, r) in widget.rows.indexed) rowAt(i, r),
           ]),
         ),
       ),

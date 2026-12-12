@@ -403,13 +403,25 @@ class _Suppliers extends StatelessWidget {
 
 /// The products wished, each against what every supplier can give and was
 /// ordered, and what came, left and is held.
-class _Products extends StatelessWidget {
+class _Products extends StatefulWidget {
   const _Products(this.o);
 
   final PcOrder o;
 
   @override
+  State<_Products> createState() => _ProductsState();
+}
+
+/// A long order shows its first rows; the rest on asking, so the screen
+/// opens and comes back quickly.
+const _productsFirst = 30;
+
+class _ProductsState extends State<_Products> {
+  bool _all = false;
+
+  @override
   Widget build(BuildContext context) {
+    final o = widget.o;
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final cases = o.cases;
@@ -447,7 +459,7 @@ class _Products extends StatelessWidget {
             col(l.pcColStock),
           ],
           rows: [
-            for (final x in o.lines)
+            for (final x in _all ? o.lines : o.lines.take(_productsFirst))
               DataRow(key: ValueKey('oline-${x.id}'), cells: [
                 DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
                   Text('${x.lineNo}'),
@@ -482,6 +494,19 @@ class _Products extends StatelessWidget {
           ],
         ),
       ),
+      if (!_all && o.lines.length > _productsFirst)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: const ValueKey('order-products-all'),
+              onPressed: () => setState(() => _all = true),
+              icon: const Icon(Icons.expand_more),
+              label: Text(l.ordShowAllLines(o.lines.length - _productsFirst)),
+            ),
+          ),
+        ),
       if (o.extras.isNotEmpty)
         Padding(
           padding: const EdgeInsets.all(16),

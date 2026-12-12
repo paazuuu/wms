@@ -12,7 +12,14 @@ import 'pc_ui.dart';
 /// off, as many times as the work needs. Opens full screen; true when
 /// something was saved.
 Future<bool> pcEditOrderLines(BuildContext context, PcOrder o) async =>
-    await Navigator.of(context).push<bool>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => PcOrderLinesEditScreen(o))) ==
+    await Navigator.of(context).push<bool>(PageRouteBuilder(
+      // A short fade both ways: the order's screen does not show through
+      // for long while the table comes or goes.
+      transitionDuration: const Duration(milliseconds: 120),
+      reverseTransitionDuration: const Duration(milliseconds: 90),
+      pageBuilder: (_, __, ___) => PcOrderLinesEditScreen(o),
+      transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+    )) ==
     true;
 
 /// The order's products in the same table as when ordering: each row can be
@@ -140,7 +147,10 @@ class _PcOrderLinesEditScreenState extends ConsumerState<PcOrderLinesEditScreen>
           ),
         ],
       ),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      // The table fills the screen and builds only the rows in sight.
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(l.oeHelp, key: const ValueKey('oe-help'), style: t.textTheme.bodyMedium),
         if (locked > 0) ...[
           const SizedBox(height: 6),
@@ -154,7 +164,8 @@ class _PcOrderLinesEditScreenState extends ConsumerState<PcOrderLinesEditScreen>
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton.icon(
             key: const ValueKey('oe-add-row'),
-            onPressed: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
+            // At the top, in sight (a long order's end is far down).
+            onPressed: () => setState(() => _rows.insert(0, PcEditRow(const PcLine()))),
             icon: const Icon(Icons.add),
             label: Text(l.pcAddRow),
           ),
@@ -169,13 +180,17 @@ class _PcOrderLinesEditScreenState extends ConsumerState<PcOrderLinesEditScreen>
           ),
         ]),
         const SizedBox(height: 12),
-        PcLinesEditor(
-          rows: _rows,
-          kind: PcStepKind.inquiry,
-          onChanged: () => setState(() {}),
-          onRecheck: (r) => pcRecheckRow(context, repo, _rows, r),
+        Expanded(
+          child: PcLinesEditor(
+            rows: _rows,
+            kind: PcStepKind.inquiry,
+            lazy: true,
+            onChanged: () => setState(() {}),
+            onRecheck: (r) => pcRecheckRow(context, repo, _rows, r),
+          ),
         ),
       ]),
+      ),
     );
   }
 }

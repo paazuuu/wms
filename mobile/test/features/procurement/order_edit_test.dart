@@ -47,8 +47,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('oe-add-row')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('pc-qty-2')), '2');
-    await tester.enterText(find.byKey(const ValueKey('pc-code-2')), 'AB-3');
+    // The new row comes at the top, in sight.
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-0')), '2');
+    await tester.enterText(find.byKey(const ValueKey('pc-code-0')), 'AB-3');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('oe-save')));
     await tester.pumpAndSettle();
@@ -63,6 +64,33 @@ void main() {
     final added = lines.firstWhere((e) => e['order_line_id'] == null);
     expect((added['product_code'], added['wished_qty']), ('AB-3', 2));
     expect(find.text('直した 1 件・足した 1 件・外した 1 件'), findsOneWidget);
+  });
+
+  testWidgets('a long order opens quickly: only the rows in sight are built, and typing changes only that row', (tester) async {
+    final repo = FakeProcurementRepository(orderList: [
+      PcOrder(id: 1, orderNo: 'OD-000001', cases: [_case(11, PcStatus.inquiry)], lines: [
+        for (var i = 1; i <= 120; i++) PcOrderLine(id: 100 + i, lineNo: i, productCode: 'P-$i', janCode: '49099990000${i % 10}', wished: i),
+      ]),
+    ]);
+    await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1900, 1200));
+    await tester.pumpAndSettle();
+    // The order shows its first 30 products; the rest on asking.
+    await tester.scrollUntilVisible(find.text('残り 90 行を表示'), 500, scrollable: find.byType(Scrollable).first);
+    expect(find.text('P-30'), findsWidgets);
+    expect(find.text('P-31'), findsNothing);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('order-edit-lines-btn')), -500, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byKey(const ValueKey('order-edit-lines-btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pc-rows')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pc-qty-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pc-qty-119')), findsNothing); // not built until scrolled to
+    expect(find.byType(TextField).evaluate().length, lessThan(300));
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-1')), '99');
+    await tester.tap(find.byKey(const ValueKey('oe-save')));
+    await tester.pumpAndSettle();
+    final (_, lines, removed) = repo.editedOrderLines.single;
+    expect((lines.single['order_line_id'], lines.single['wished_qty']), (102, 99));
+    expect(removed, isEmpty);
   });
 
   testWidgets('saving with nothing changed sends nothing', (tester) async {

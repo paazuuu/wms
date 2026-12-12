@@ -3807,4 +3807,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nwAllDone => 'この仕入先の段階はすべて済んでいます';
+
+  @override
+  String ordShowAllLines(int n) {
+    return '残り $n 行を表示';
+  }
 }

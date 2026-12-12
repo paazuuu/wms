@@ -1117,5 +1117,6 @@
   "pcFilterRemoved": "已删除的订单",
   "nwMore": "记录或修改其他阶段",
   "nwAgainHint": "回复、正式订单、到货等可以多次记录：分批到达时逐批记录，记错时可再次记录同一阶段来修正。",
-  "nwAllDone": "此供应商的所有阶段均已完成"
+  "nwAllDone": "此供应商的所有阶段均已完成",
+  "ordShowAllLines": "显示其余 {n} 行"
 }

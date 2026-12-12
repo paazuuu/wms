@@ -3888,4 +3888,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nwAllDone => 'All steps for this supplier are done';
+
+  @override
+  String ordShowAllLines(int n) {
+    return 'Show the other $n rows';
+  }
 }

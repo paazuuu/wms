@@ -1117,5 +1117,6 @@
   "pcFilterRemoved": "Removed orders",
   "nwMore": "Record or fix another step",
   "nwAgainHint": "Answers, orders, deliveries and the rest can be recorded as many times as needed: record each part as it comes, and record a step again to fix it.",
-  "nwAllDone": "All steps for this supplier are done"
+  "nwAllDone": "All steps for this supplier are done",
+  "ordShowAllLines": "Show the other {n} rows"
 }

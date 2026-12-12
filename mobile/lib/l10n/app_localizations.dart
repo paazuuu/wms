@@ -6790,6 +6790,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この仕入先の段階はすべて済んでいます'**
   String get nwAllDone;
+
+  /// No description provided for @ordShowAllLines.
+  ///
+  /// In ja, this message translates to:
+  /// **'残り {n} 行を表示'**
+  String ordShowAllLines(int n);
 }
 
 class _AppLocalizationsDelegate
