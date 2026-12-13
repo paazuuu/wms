@@ -45,4 +45,22 @@ void main() {
     content.jan.text = '4909999000014';
     expect(content.needsCheck, isFalse);
   });
+
+  testWidgets('rows whose name was not found are listed for reference (blue), not as errors', (tester) async {
+    final named = PcEditRow(const PcLine(productCode: 'ZZ-1', janCode: '4909999000014', name: 'テスト商品'));
+    final noName = PcEditRow(const PcLine(productCode: 'BZN200SLA', janCode: '4909999000021'));
+    final blank = PcEditRow(const PcLine());
+    final shown = <int>[];
+    await pumpPc(tester, Scaffold(body: PcNoNameCard(rows: [named, noName, blank], onShow: shown.add)), FakeProcurementRepository());
+    await tester.pumpAndSettle();
+    expect(find.text('商品名が見つからなかった行（参考）：1 行'), findsOneWidget);
+    expect(find.textContaining('BZN200SLA'), findsOneWidget);
+    expect(find.byKey(const ValueKey('no-name-0')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('no-name-1')));
+    expect(shown, [1]);
+    // Not a row to check: saving is not held up by it.
+    expect(noName.needsCheck, isFalse);
+    noName.name.text = 'ボールペン';
+    expect(pcNoName(noName), isFalse);
+  });
 }

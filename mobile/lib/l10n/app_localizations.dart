@@ -7012,6 +7012,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'品番からもJANからも見つからない'**
   String get ckrKindNotFound;
+
+  /// No description provided for @nnTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品名が見つからなかった行（参考）：{n} 行'**
+  String nnTitle(int n);
+
+  /// No description provided for @nnHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルに商品名がなく、品番・JANからナレッジ・カタログ・Webでも見つからなかった行です。保存には影響しません。必要なら商品名の欄に入力するか、行の左の「この行を直す → AIでもう一度」で探し直せます（Webは一度調べた品番を自動では繰り返し調べません）。'**
+  String get nnHelp;
+
+  /// No description provided for @nnCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品名なし'**
+  String get nnCount;
 }
 
 class _AppLocalizationsDelegate

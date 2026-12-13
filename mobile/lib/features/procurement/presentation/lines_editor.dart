@@ -666,6 +666,66 @@ class PcFoundCodeCell extends StatelessWidget {
   }
 }
 
+/// 商品名が見つからなかった行 (for reference, not an error): rows with a 品番
+/// or JAN but no name, from the file or from any lookup — in blue, each
+/// going to its row when tapped.
+class PcNoNameCard extends StatelessWidget {
+  const PcNoNameCard({super.key, required this.rows, this.onShow});
+
+  final List<PcEditRow> rows;
+  final void Function(int i)? onShow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final none = [for (final (i, r) in rows.indexed) if (pcNoName(r)) (i, r)];
+    if (none.isEmpty) return const SizedBox();
+    return Container(
+      key: const ValueKey('no-name-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: pcFixColor.withValues(alpha: 0.08),
+        border: Border.all(color: pcFixColor),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.info_outline, size: 18, color: pcFixColor),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(l.nnTitle(none.length),
+                key: const ValueKey('no-name-count'), style: t.textTheme.titleSmall?.copyWith(color: pcFixColor, fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        const SizedBox(height: 2),
+        Text(l.nnHelp, style: t.textTheme.bodySmall),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final (i, r) in none)
+            ActionChip(
+              key: ValueKey('no-name-$i'),
+              side: const BorderSide(color: pcFixColor),
+              label: Text([
+                r.rowNo == null ? l.pcLineNoShort(i + 1) : l.pcExcelRow(r.rowNo!),
+                if (r.code.text.trim().isNotEmpty) r.code.text.trim(),
+                if (r.jan.text.trim().isNotEmpty) r.jan.text.trim(),
+              ].join(' · ')),
+              onPressed: onShow == null ? null : () => onShow!(i),
+            ),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// A row that says what it is (品番 or JAN) but has no name — and is not
+/// already among the rows to check (listed there in red).
+bool pcNoName(PcEditRow r) =>
+    !r.isBlank && !r.needsCheck && (r.code.text.trim().isNotEmpty || r.jan.text.trim().isNotEmpty) &&
+    (r.fixed ? (r.base.name ?? '').trim().isEmpty : r.name.text.trim().isEmpty);
+
 /// Why a row is still to look at.
 enum PcCheckKind { content, mismatch, codeDiff, notFound }
 

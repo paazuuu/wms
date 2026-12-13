@@ -808,6 +808,11 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
                   unread: _file?.read.unreadRows ?? _keptUnread,
                   onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
               const SizedBox(height: 8),
+              // 商品名が見つからなかった行: shown for reference, not as an error.
+              if (_rows.any(pcNoName)) ...[
+                PcNoNameCard(rows: _rows, onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
+                const SizedBox(height: 8),
+              ],
             ],
             if (_rows.isEmpty)
               Padding(padding: const EdgeInsets.all(12), child: Text(l.pcLinesEmptyHint))

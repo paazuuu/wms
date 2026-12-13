@@ -4011,4 +4011,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ckrKindNotFound => 'Found by neither';
+
+  @override
+  String nnTitle(int n) {
+    return 'Rows with no product name found (for reference): $n';
+  }
+
+  @override
+  String get nnHelp =>
+      'The file gave no name, and none was found by 品番 or JAN in the knowledge, catalogs or the web. Saving is not affected. Type one in, or use \"Fix this row → ask the AI again\" (the web is not asked again on its own for a 品番 it was asked about).';
+
+  @override
+  String get nnCount => 'No name';
 }

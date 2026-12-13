@@ -3897,4 +3897,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ckrKindNotFound => '均未找到';
+
+  @override
+  String nnTitle(int n) {
+    return '未找到商品名的行（参考）：$n 行';
+  }
+
+  @override
+  String get nnHelp =>
+      '文件中没有商品名，按品番・JAN在知识库・目录・网络中也未找到。不影响保存。如需要可在商品名栏输入，或用行左侧的“修正此行 → 再次询问AI”重新查找（已查过的品番不会自动重复查询网络）。';
+
+  @override
+  String get nnCount => '无商品名';
 }

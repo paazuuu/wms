@@ -1154,5 +1154,8 @@
   "ckrKindContent": "File values wrong",
   "ckrKindMismatch": "JAN is not the 品番's",
   "ckrKindCodeDiff": "JAN belongs to another 品番",
-  "ckrKindNotFound": "Found by neither"
+  "ckrKindNotFound": "Found by neither",
+  "nnTitle": "Rows with no product name found (for reference): {n}",
+  "nnHelp": "The file gave no name, and none was found by 品番 or JAN in the knowledge, catalogs or the web. Saving is not affected. Type one in, or use \"Fix this row → ask the AI again\" (the web is not asked again on its own for a 品番 it was asked about).",
+  "nnCount": "No name"
 }

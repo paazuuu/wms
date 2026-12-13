@@ -240,6 +240,11 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
+                // 商品名が見つからなかった行: shown for reference, not as an error.
+                if (_rows.any(pcNoName)) ...[
+                  PcNoNameCard(rows: _rows, onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
+                  const SizedBox(height: 8),
+                ],
               ],
               PcLinesEditor(
                   rows: _rows,

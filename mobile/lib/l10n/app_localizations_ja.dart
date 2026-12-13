@@ -3929,4 +3929,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ckrKindNotFound => '品番からもJANからも見つからない';
+
+  @override
+  String nnTitle(int n) {
+    return '商品名が見つからなかった行（参考）：$n 行';
+  }
+
+  @override
+  String get nnHelp =>
+      'ファイルに商品名がなく、品番・JANからナレッジ・カタログ・Webでも見つからなかった行です。保存には影響しません。必要なら商品名の欄に入力するか、行の左の「この行を直す → AIでもう一度」で探し直せます（Webは一度調べた品番を自動では繰り返し調べません）。';
+
+  @override
+  String get nnCount => '商品名なし';
 }

@@ -96,7 +96,7 @@ Uint8List pcCheckReportXlsx(AppLocalizations l, List<PcEditRow> rows, {String? f
         [l.ckrTitle],
         [l.ckrFile, fileName ?? ''],
         [l.ckrAt, fmtAt(at ?? DateTime.now())],
-        [l.ckrRows, all.length, l.ckrNeeds, needs],
+        [l.ckrRows, all.length, l.ckrNeeds, needs, l.nnCount, all.where(pcNoName).length],
         [l.ckrHow, l.ckrHowText],
         [l.ckrLegend],
         [],
