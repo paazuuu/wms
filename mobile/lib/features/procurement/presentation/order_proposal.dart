@@ -26,6 +26,17 @@ enum PcProposeWhy { yes, partial, no, none }
   return (qty: q, why: q > 0 ? PcProposeWhy.yes : PcProposeWhy.no);
 }
 
+/// Today as the file name starts (20261214), so the 正式発注書 sent each
+/// day is told apart.
+String pcDayStamp([DateTime? d]) {
+  final t = d ?? DateTime.now();
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${t.year}${two(t.month)}${two(t.day)}';
+}
+
+/// The file name of the 正式発注書: `20261214_正式発注書.xlsx`.
+String pcPurchaseOrderFileName(AppLocalizations l, [DateTime? d]) => '${pcDayStamp(d)}_${l.purchaseOrderHeading}.xlsx';
+
 /// One product of the proposal: the case's line, the count to order and why.
 typedef PcProposalLine = ({PcLine line, int qty, String why, bool partial});
 
@@ -132,8 +143,7 @@ class _PcProposalScreenState extends ConsumerState<PcProposalScreen> {
     final l = AppLocalizations.of(context);
     final repo = ref.read(procurementRepositoryProvider);
     final owner = ref.read(pcRightsProvider).edit ? PcDocOwner.pcCase(widget.c.id) : null;
-    await pcKeepDoc(context, repo, owner, 'order_sheet', '${widget.c.caseNo}_${l.purchaseOrderHeading}.xlsx',
-        pcProposalXlsx(l, widget.c, _proposal(l)),
+    await pcKeepDoc(context, repo, owner, 'order_sheet', pcPurchaseOrderFileName(l), pcProposalXlsx(l, widget.c, _proposal(l)),
         title: l.purchaseOrderHeading);
   }
 
@@ -142,7 +152,13 @@ class _PcProposalScreenState extends ConsumerState<PcProposalScreen> {
     final lines = [for (final x in _lines) x.withCount(PcStepKind.confirm, _now(x))];
     if (!lines.any((x) => (x.confirmed ?? 0) > 0)) return pcToast(context, l.ppNone);
     setState(() => _busy = true);
-    final id = await pcRun(context, ref.read(procurementRepositoryProvider).recordStep(widget.c.id, PcStepKind.confirm, lines));
+    final repo = ref.read(procurementRepositoryProvider);
+    // The proposal as it stands is the 正式発注書: recorded as the order, its
+    // Excel kept with that step (and offered to send).
+    final name = pcPurchaseOrderFileName(l);
+    final bytes = pcProposalXlsx(l, widget.c, _proposal(l));
+    final id = await pcRun(context, repo.recordStep(widget.c.id, PcStepKind.confirm, lines, fileName: name));
+    if (id != null) await repo.attachFile(widget.c.id, id, name, bytes);
     if (!mounted) return;
     setState(() => _busy = false);
     if (id == null) return;

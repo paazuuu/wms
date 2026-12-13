@@ -7238,13 +7238,13 @@ abstract class AppLocalizations {
   /// No description provided for @ppRecord.
   ///
   /// In ja, this message translates to:
-  /// **'この数で正式発注を記録'**
+  /// **'正式発注書として登録'**
   String get ppRecord;
 
   /// No description provided for @ppRecorded.
   ///
   /// In ja, this message translates to:
-  /// **'正式発注を記録しました'**
+  /// **'正式発注書として登録しました'**
   String get ppRecorded;
 
   /// No description provided for @ppNone.
@@ -7318,6 +7318,120 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'発注日'**
   String get ppOrderedOn;
+
+  /// No description provided for @chButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注を直す（追加・取り消し）'**
+  String get chButton;
+
+  /// No description provided for @chTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{no} · 正式発注を直す'**
+  String chTitle(String no);
+
+  /// No description provided for @chHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'数を減らすと、その分がキャンセル（一部キャンセル）になります。0 にすると商品ごとキャンセルになり、取り消し線で下に移ります。数を増やすことも、商品を足すこともできます。納品済みの数より少なくはできません。保存すると、直した正式発注書と、キャンセルがあればキャンセルのお知らせ（どちらも Excel）を出し、案件の書類に残します。'**
+  String get chHelp;
+
+  /// No description provided for @chOrderSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注する商品：{n} 行・計 {qty} 個'**
+  String chOrderSection(int n, String qty);
+
+  /// No description provided for @chCancelSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'取り消した商品（キャンセル）：{n} 行'**
+  String chCancelSection(int n);
+
+  /// No description provided for @chAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品を追加'**
+  String get chAdd;
+
+  /// No description provided for @chNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセルの理由（任意・例: 納期に間に合わない）'**
+  String get chNote;
+
+  /// No description provided for @chSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更を保存'**
+  String get chSave;
+
+  /// No description provided for @chSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注を直しました'**
+  String get chSaved;
+
+  /// No description provided for @chErrBelow.
+  ///
+  /// In ja, this message translates to:
+  /// **'{code} は納品済み {n} より少なくできません'**
+  String chErrBelow(String code, int n);
+
+  /// No description provided for @chNoChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更はありません'**
+  String get chNoChange;
+
+  /// No description provided for @chCancelQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル {n}'**
+  String chCancelQty(String n);
+
+  /// No description provided for @chCancelAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品ごとキャンセル'**
+  String get chCancelAll;
+
+  /// No description provided for @chUp.
+  ///
+  /// In ja, this message translates to:
+  /// **'増やす +{n}'**
+  String chUp(String n);
+
+  /// No description provided for @chAddedRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get chAddedRow;
+
+  /// No description provided for @chCancelledBefore.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル済み {n}'**
+  String chCancelledBefore(String n);
+
+  /// No description provided for @chColNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'確定数'**
+  String get chColNow;
+
+  /// No description provided for @chColDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品済み'**
+  String get chColDelivered;
+
+  /// No description provided for @chColNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注数'**
+  String get chColNew;
 }
 
 class _AppLocalizationsDelegate

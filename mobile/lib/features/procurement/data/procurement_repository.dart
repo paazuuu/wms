@@ -201,6 +201,10 @@ abstract class ProcurementRepository {
   /// off their 確定数 and kept in 修正履歴 with [note]. The lines done.
   Future<ApiResult<int>> cancelLines(int caseId, List<(int, int)> lines, {String? note});
 
+  /// Products added to one supplier's case after its order was decided
+  /// (0280), tied to the order: the new lines' ids.
+  Future<ApiResult<List<int>>> addCaseLines(int caseId, List<PcLine> lines);
+
   /// The settings a system administrator sets (0271): (due days, red days).
   Future<ApiResult<(int, int)>> settings();
   Future<ApiResult<bool>> saveSettings({int? dueDays, int? warnDays});
@@ -440,6 +444,14 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<List<Map<String, dynamic>>>> orderChanges(int id) => _rpc('pc_order_changes', {'p_id': id}, _list);
+
+  @override
+  Future<ApiResult<List<int>>> addCaseLines(int caseId, List<PcLine> lines) => _rpc(
+      'pc_case_lines_add',
+      {
+        'p': {'case_id': caseId, 'lines': [for (final x in lines) x.toStepJson(PcStepKind.inquiry)]}
+      },
+      (d) => [for (final v in (d is List ? d : const [])) (v as num).toInt()]);
 
   @override
   Future<ApiResult<int>> cancelLines(int caseId, List<(int, int)> lines, {String? note}) => _rpc(

@@ -1,12 +1,35 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/procurement/presentation/order_change.dart';
 import 'package:wms_mobile/features/procurement/presentation/order_proposal.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
+
+/// Saved files: their names.
+class _Picker extends FilePicker {
+  final saved = <String>[];
+
+  @override
+  Future<String?> saveFile({
+    String? dialogTitle,
+    String? fileName,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Uint8List? bytes,
+    bool lockParentWindow = false,
+  }) async {
+    saved.add(fileName ?? '');
+    return fileName;
+  }
+}
 
 // After the supplier's answer: one in stock, one in part, one none, one not answered.
 const _c = PcCase(
@@ -23,6 +46,8 @@ const _c = PcCase(
 );
 
 void main() {
+  final picker = _Picker();
+  setUpAll(() => FilePicker.platform = picker);
   test('what to order after the answer: all of what is in stock, all it can give of a part, nothing of none or no answer', () {
     expect(_c.lines.map((x) => pcPropose(x).qty), [50, 1400, 0, 0]);
     expect(_c.lines.map((x) => pcPropose(x).why),
@@ -75,6 +100,70 @@ void main() {
     expect((caseId, kind), (1, PcStepKind.confirm));
     expect(lines.map((x) => (x.id, x.confirmed)), [(11, 0), (12, 1400), (13, 0), (14, 20)]);
     expect(recorded, isTrue);
+    // Registered as the 正式発注書: its Excel, named by today, kept with the step.
+    expect(repo.attached.single.$3, matches(RegExp(r'^\d{8}_正式発注書\.xlsx$')));
     expect(find.byKey(const ValueKey('proposal-screen')), findsNothing);
+  });
+
+  test('the 正式発注書 is named by today', () {
+    expect(pcPurchaseOrderFileName(AppLocalizationsJa(), DateTime(2026, 12, 14)), '20261214_正式発注書.xlsx');
+  });
+
+  testWidgets('after the order: a part cancelled, a product cancelled whole, a product added — never below what came', (tester) async {
+    const c = PcCase(
+      id: 2,
+      caseNo: 'PC-000040',
+      supplierName: '新東光',
+      status: PcStatus.confirmed,
+      lines: [
+        PcLine(id: 21, lineNo: 1, productCode: 'TN-100B', janCode: '4909999000014', wished: 100, confirmed: 100),
+        PcLine(id: 22, lineNo: 2, productCode: 'TN-200B', janCode: '4909999000021', wished: 50, confirmed: 50, delivered: 20),
+        PcLine(id: 23, lineNo: 3, productCode: 'TN-300B', janCode: '4909999000038', wished: 30, confirmed: 30),
+      ],
+    );
+    final repo = FakeProcurementRepository(cases: [c]);
+    await pumpPc(
+        tester,
+        Builder(
+          builder: (context) => Center(child: TextButton(onPressed: () => pcOpenOrderChange(context, c), child: const Text('open'))),
+        ),
+        repo,
+        size: const Size(1700, 1400));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('正式発注する商品：3 行・計 180 個'), findsOneWidget);
+    // Not below the 20 delivered.
+    await tester.enterText(find.byKey(const ValueKey('ch-qty-22')), '10');
+    await tester.tap(find.byKey(const ValueKey('ch-save')));
+    await tester.pump();
+    expect(find.text('TN-200B は納品済み 20 より少なくできません'), findsOneWidget);
+    expect(repo.cancelled, isEmpty);
+    // A part of line 1, line 3 whole, and a product added.
+    await tester.enterText(find.byKey(const ValueKey('ch-qty-22')), '50');
+    await tester.enterText(find.byKey(const ValueKey('ch-qty-21')), '60');
+    await tester.enterText(find.byKey(const ValueKey('ch-qty-23')), '0');
+    await tester.enterText(find.byKey(const ValueKey('ch-note')), '納期に間に合わない');
+    await tester.tap(find.byKey(const ValueKey('ch-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('ch-add-code-0')), 'ZZ-1');
+    await tester.enterText(find.byKey(const ValueKey('ch-add-qty-0')), '5');
+    await tester.pump();
+    expect(find.text('取り消した商品（キャンセル）：1 行'), findsOneWidget);
+    expect(find.text('キャンセル 40'), findsOneWidget);
+    expect(find.text('商品ごとキャンセル'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('ch-save')));
+    await tester.pumpAndSettle();
+    final (caseId, cuts, note) = repo.cancelled.single;
+    expect((caseId, note), (2, '納期に間に合わない'));
+    expect(cuts, [(21, 40), (23, 30)]);
+    expect(repo.addedCaseLines.single.$2.single.productCode, 'ZZ-1');
+    final (_, kind, lines, _) = repo.steps.single;
+    expect(kind, PcStepKind.confirm);
+    expect(lines.map((x) => (x.id, x.confirmed)), [(900, 5)]);
+    expect(repo.attached.single.$3, matches(RegExp(r'^\d{8}_正式発注書\.xlsx$')));
+    expect(find.byKey(const ValueKey('order-change-screen')), findsNothing);
+    // Given to send: the 正式発注書 as it now stands, and the cancellation notice.
+    expect(picker.saved.any((n) => RegExp(r'^\d{8}_正式発注書\.xlsx$').hasMatch(n)), isTrue);
+    expect(picker.saved.any((n) => n.endsWith('_キャンセルのご連絡.xlsx')), isTrue);
   });
 }

@@ -4067,10 +4067,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ppSave => 'Excelで保存（仕入先へ送る）';
 
   @override
-  String get ppRecord => 'この数で正式発注を記録';
+  String get ppRecord => '正式発注書として登録';
 
   @override
-  String get ppRecorded => '正式発注を記録しました';
+  String get ppRecorded => '正式発注書として登録しました';
 
   @override
   String get ppNone => '発注する商品がありません';
@@ -4109,4 +4109,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ppOrderedOn => '発注日';
+
+  @override
+  String get chButton => '正式発注を直す（追加・取り消し）';
+
+  @override
+  String chTitle(String no) {
+    return '$no · 正式発注を直す';
+  }
+
+  @override
+  String get chHelp =>
+      '数を減らすと、その分がキャンセル（一部キャンセル）になります。0 にすると商品ごとキャンセルになり、取り消し線で下に移ります。数を増やすことも、商品を足すこともできます。納品済みの数より少なくはできません。保存すると、直した正式発注書と、キャンセルがあればキャンセルのお知らせ（どちらも Excel）を出し、案件の書類に残します。';
+
+  @override
+  String chOrderSection(int n, String qty) {
+    return '正式発注する商品：$n 行・計 $qty 個';
+  }
+
+  @override
+  String chCancelSection(int n) {
+    return '取り消した商品（キャンセル）：$n 行';
+  }
+
+  @override
+  String get chAdd => '商品を追加';
+
+  @override
+  String get chNote => 'キャンセルの理由（任意・例: 納期に間に合わない）';
+
+  @override
+  String get chSave => '変更を保存';
+
+  @override
+  String get chSaved => '正式発注を直しました';
+
+  @override
+  String chErrBelow(String code, int n) {
+    return '$code は納品済み $n より少なくできません';
+  }
+
+  @override
+  String get chNoChange => '変更はありません';
+
+  @override
+  String chCancelQty(String n) {
+    return 'キャンセル $n';
+  }
+
+  @override
+  String get chCancelAll => '商品ごとキャンセル';
+
+  @override
+  String chUp(String n) {
+    return '増やす +$n';
+  }
+
+  @override
+  String get chAddedRow => '追加';
+
+  @override
+  String chCancelledBefore(String n) {
+    return 'キャンセル済み $n';
+  }
+
+  @override
+  String get chColNow => '確定数';
+
+  @override
+  String get chColDelivered => '納品済み';
+
+  @override
+  String get chColNew => '正式発注数';
 }

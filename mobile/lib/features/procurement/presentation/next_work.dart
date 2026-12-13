@@ -11,6 +11,7 @@ import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'flow_stepper.dart';
 import 'invoice_screen.dart';
+import 'order_change.dart';
 import 'order_proposal.dart';
 import 'pc_ui.dart';
 import 'step_screen.dart';
@@ -346,6 +347,16 @@ class PcCaseNextWork extends ConsumerWidget {
                 icon: const Icon(Icons.playlist_add_check),
                 label: Text(l.ppButton),
               ),
+            // 正式発注を直す (0280): add, raise, cancel a part or a product.
+            if (pcCanChangeOrder(c) && rights.edit)
+              OutlinedButton.icon(
+                key: const ValueKey('order-change'),
+                onPressed: () async {
+                  if (await pcOpenOrderChange(context, c, orderNo: c.orderNo)) onChanged();
+                },
+                icon: const Icon(Icons.edit_note),
+                label: Text(l.chButton),
+              ),
             if (doc != null)
               FilledButton.tonalIcon(
                 key: ValueKey('send-${doc.name}'),
@@ -433,6 +444,15 @@ class PcOrderNextWork extends ConsumerWidget {
                 },
                 icon: const Icon(Icons.playlist_add_check, size: 18),
                 label: Text(l.ppButton),
+              ),
+            if (pcCanChangeOrder(c) && rights.edit)
+              OutlinedButton.icon(
+                key: ValueKey('next-change-${c.id}'),
+                onPressed: () async {
+                  if (await pcOpenOrderChange(context, c, orderNo: o.orderNo)) onChanged();
+                },
+                icon: const Icon(Icons.edit_note, size: 18),
+                label: Text(l.chButton),
               ),
             if (pcSendDoc(c) case final d?)
               FilledButton.tonal(

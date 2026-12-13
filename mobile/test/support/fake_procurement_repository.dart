@@ -90,7 +90,13 @@ class FakeProcurementRepository implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes) async => const ApiSuccess(true);
+  Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes) async {
+    attached.add((caseId, stepId, fileName));
+    return const ApiSuccess(true);
+  }
+
+  /// Files attached to a step (case, step, file name).
+  final attached = <(int, int, String)>[];
 
   @override
   Future<ApiResult<Uint8List>> fileBytes(String path) async {
@@ -182,6 +188,15 @@ class FakeProcurementRepository implements ProcurementRepository {
   Future<ApiResult<int>> fixOrderLine(int orderLineId, PcLine line) async {
     fixedOrderLines.add((orderLineId, line));
     return const ApiSuccess(1);
+  }
+
+  /// 0280: products added to a case after its order (case, lines).
+  final addedCaseLines = <(int, List<PcLine>)>[];
+
+  @override
+  Future<ApiResult<List<int>>> addCaseLines(int caseId, List<PcLine> lines) async {
+    addedCaseLines.add((caseId, lines));
+    return ApiSuccess([for (var i = 0; i < lines.length; i++) 900 + i]);
   }
 
   /// 0277: the order lines edited (order id, lines, taken off), the orders

@@ -4034,10 +4034,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ppSave => '保存为Excel（发给供应商）';
 
   @override
-  String get ppRecord => '按此数量记录正式订单';
+  String get ppRecord => '登记为正式订单';
 
   @override
-  String get ppRecorded => '已记录正式订单';
+  String get ppRecorded => '已登记为正式订单';
 
   @override
   String get ppNone => '没有要订购的商品';
@@ -4076,4 +4076,76 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ppOrderedOn => '订购日';
+
+  @override
+  String get chButton => '修改正式订单（追加・取消）';
+
+  @override
+  String chTitle(String no) {
+    return '$no · 修改正式订单';
+  }
+
+  @override
+  String get chHelp =>
+      '减少数量即取消相应部分（部分取消）；改为0则整件商品取消，加删除线移到下方。也可增加数量或追加商品。不能少于已到货数量。保存后输出修改后的正式订单，若有取消也输出取消通知（均为Excel），并保存在案件文件中。';
+
+  @override
+  String chOrderSection(int n, String qty) {
+    return '正式订购的商品：$n 行・共 $qty 个';
+  }
+
+  @override
+  String chCancelSection(int n) {
+    return '已取消的商品：$n 行';
+  }
+
+  @override
+  String get chAdd => '追加商品';
+
+  @override
+  String get chNote => '取消原因（可选，例：赶不上交期）';
+
+  @override
+  String get chSave => '保存修改';
+
+  @override
+  String get chSaved => '已修改正式订单';
+
+  @override
+  String chErrBelow(String code, int n) {
+    return '$code 不能少于已到货的 $n';
+  }
+
+  @override
+  String get chNoChange => '没有修改';
+
+  @override
+  String chCancelQty(String n) {
+    return '取消 $n';
+  }
+
+  @override
+  String get chCancelAll => '整件取消';
+
+  @override
+  String chUp(String n) {
+    return '增加 +$n';
+  }
+
+  @override
+  String get chAddedRow => '追加';
+
+  @override
+  String chCancelledBefore(String n) {
+    return '已取消 $n';
+  }
+
+  @override
+  String get chColNow => '确定数';
+
+  @override
+  String get chColDelivered => '已到货';
+
+  @override
+  String get chColNew => '正式订购数';
 }

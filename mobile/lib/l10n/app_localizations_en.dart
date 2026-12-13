@@ -4149,10 +4149,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ppSave => 'Save as Excel (to send)';
 
   @override
-  String get ppRecord => 'Record the order with these counts';
+  String get ppRecord => 'Register as the purchase order';
 
   @override
-  String get ppRecorded => 'The purchase order was recorded';
+  String get ppRecorded => 'Registered as the purchase order';
 
   @override
   String get ppNone => 'Nothing to order';
@@ -4192,4 +4192,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ppOrderedOn => 'Ordered on';
+
+  @override
+  String get chButton => 'Change the order (add, cancel)';
+
+  @override
+  String chTitle(String no) {
+    return '$no · Change the order';
+  }
+
+  @override
+  String get chHelp =>
+      'Lowering a count cancels that much (a part); 0 cancels the product, struck through below. Counts can go up and products can be added. A count cannot go below what was delivered. Saving gives the changed purchase order and, for a cancellation, the notice (both Excel), kept with the case.';
+
+  @override
+  String chOrderSection(int n, String qty) {
+    return 'Ordered: $n rows, $qty in all';
+  }
+
+  @override
+  String chCancelSection(int n) {
+    return 'Cancelled: $n';
+  }
+
+  @override
+  String get chAdd => 'Add a product';
+
+  @override
+  String get chNote => 'Why cancelled (optional, e.g. not in time)';
+
+  @override
+  String get chSave => 'Save the changes';
+
+  @override
+  String get chSaved => 'The order was changed';
+
+  @override
+  String chErrBelow(String code, int n) {
+    return '$code: not below the $n delivered';
+  }
+
+  @override
+  String get chNoChange => 'Nothing changed';
+
+  @override
+  String chCancelQty(String n) {
+    return 'Cancel $n';
+  }
+
+  @override
+  String get chCancelAll => 'Cancel the product';
+
+  @override
+  String chUp(String n) {
+    return 'Up +$n';
+  }
+
+  @override
+  String get chAddedRow => 'Added';
+
+  @override
+  String chCancelledBefore(String n) {
+    return 'Cancelled before: $n';
+  }
+
+  @override
+  String get chColNow => 'Ordered';
+
+  @override
+  String get chColDelivered => 'Delivered';
+
+  @override
+  String get chColNew => 'New count';
 }
