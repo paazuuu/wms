@@ -4122,4 +4122,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ocResMissing => 'Not in the file (no answer)';
+
+  @override
+  String get ppButton => 'Proposed purchase order';
+
+  @override
+  String ppTitle(String no) {
+    return '$no · Proposed purchase order';
+  }
+
+  @override
+  String get ppHelp =>
+      'Made from the supplier\'s answer: in stock as wished, part of it up to what can be given, none and no answer struck through below. The counts can be changed (0 moves a row down; a count moves one up).';
+
+  @override
+  String ppOrderSection(int n, String qty) {
+    return 'To order: $n rows, $qty in all';
+  }
+
+  @override
+  String ppCancelSection(int n) {
+    return 'Not ordered (none, no answer, cancelled): $n';
+  }
+
+  @override
+  String get ppSave => 'Save as Excel (to send)';
+
+  @override
+  String get ppRecord => 'Record the order with these counts';
+
+  @override
+  String get ppRecorded => 'The purchase order was recorded';
+
+  @override
+  String get ppNone => 'Nothing to order';
+
+  @override
+  String get ppWhyYes => 'In stock';
+
+  @override
+  String ppWhyPartial(String a, String w) {
+    return 'Part (can give $a of $w)';
+  }
+
+  @override
+  String get ppWhyNo => 'None';
+
+  @override
+  String get ppWhyNone => 'No answer';
+
+  @override
+  String get ppWhyZero => 'Set to 0';
+
+  @override
+  String get ppWhyHand => 'Count typed';
+
+  @override
+  String get ppColQty => 'Order qty';
+
+  @override
+  String get ppColWhy => 'Why';
+
+  @override
+  String get ppCancelHeading => 'Not ordered (cancelled)';
+
+  @override
+  String get ppSheetNote =>
+      'Products given in part are ordered as far as they can be given. Struck-through products are not ordered.';
+
+  @override
+  String get ppOrderedOn => 'Ordered on';
 }

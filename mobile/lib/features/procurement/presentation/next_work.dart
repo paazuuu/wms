@@ -11,6 +11,7 @@ import '../domain/order.dart';
 import '../domain/procurement.dart';
 import 'flow_stepper.dart';
 import 'invoice_screen.dart';
+import 'order_proposal.dart';
 import 'pc_ui.dart';
 import 'step_screen.dart';
 
@@ -30,6 +31,10 @@ PcStepKind? pcNextStep(PcCase c) => switch (c.status) {
       PcStatus.confirmed => c.isPaid ? PcStepKind.delivery : PcStepKind.invoice,
       PcStatus.delivered => c.isPaid ? null : PcStepKind.invoice,
     };
+
+/// Whether the supplier has answered and nothing is ordered yet: the
+/// proposal of the order can be made (0280).
+bool pcCanPropose(PcCase c) => c.status == PcStatus.answered || c.status == PcStatus.replied;
 
 /// The paper to send out where the case stands (null: none).
 PcSendDoc? pcSendDoc(PcCase c) => switch (c.status) {
@@ -331,6 +336,16 @@ class PcCaseNextWork extends ConsumerWidget {
           Text(pcNextHint(l, c), style: t.textTheme.bodyMedium),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
+            // 正式発注の提案 (0280): from the supplier's answer, once it came.
+            if (pcCanPropose(c) && rights.edit)
+              FilledButton.tonalIcon(
+                key: const ValueKey('proposal'),
+                onPressed: () async {
+                  if (await pcOpenProposal(context, c)) onChanged();
+                },
+                icon: const Icon(Icons.playlist_add_check),
+                label: Text(l.ppButton),
+              ),
             if (doc != null)
               FilledButton.tonalIcon(
                 key: ValueKey('send-${doc.name}'),
@@ -409,6 +424,16 @@ class PcOrderNextWork extends ConsumerWidget {
           ]),
           hint: pcNextStep(c) == null ? l.nwAllDone : pcNextHint(l, c),
           actions: [
+            // 正式発注の提案 (0280): from the supplier's answer, once it came.
+            if (pcCanPropose(c) && rights.edit)
+              FilledButton.tonalIcon(
+                key: ValueKey('next-proposal-${c.id}'),
+                onPressed: () async {
+                  if (await pcOpenProposal(context, c)) onChanged();
+                },
+                icon: const Icon(Icons.playlist_add_check, size: 18),
+                label: Text(l.ppButton),
+              ),
             if (pcSendDoc(c) case final d?)
               FilledButton.tonal(
                 key: ValueKey('next-send-${c.id}'),

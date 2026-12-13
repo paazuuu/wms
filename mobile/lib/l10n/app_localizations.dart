@@ -7198,6 +7198,126 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ファイルになかった（未回答）'**
   String get ocResMissing;
+
+  /// No description provided for @ppButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注の提案'**
+  String get ppButton;
+
+  /// No description provided for @ppTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{no} · 正式発注の提案'**
+  String ppTitle(String no);
+
+  /// No description provided for @ppHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の回答から作りました。「あり」は希望数のまま、「一部」は提供可能な数まで、「なし」と「未回答」は取り消し線を引いて下に分けています。数は直せます（0 にすると下へ、下の行に数を入れると上へ移ります）。'**
+  String get ppHelp;
+
+  /// No description provided for @ppOrderSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注する商品：{n} 行・計 {qty} 個'**
+  String ppOrderSection(int n, String qty);
+
+  /// No description provided for @ppCancelSection.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注しない商品（なし・未回答・取り消し）：{n} 行'**
+  String ppCancelSection(int n);
+
+  /// No description provided for @ppSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excelで保存（仕入先へ送る）'**
+  String get ppSave;
+
+  /// No description provided for @ppRecord.
+  ///
+  /// In ja, this message translates to:
+  /// **'この数で正式発注を記録'**
+  String get ppRecord;
+
+  /// No description provided for @ppRecorded.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注を記録しました'**
+  String get ppRecorded;
+
+  /// No description provided for @ppNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注する商品がありません'**
+  String get ppNone;
+
+  /// No description provided for @ppWhyYes.
+  ///
+  /// In ja, this message translates to:
+  /// **'あり'**
+  String get ppWhyYes;
+
+  /// No description provided for @ppWhyPartial.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部（提供可能 {a} / 希望 {w}）'**
+  String ppWhyPartial(String a, String w);
+
+  /// No description provided for @ppWhyNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get ppWhyNo;
+
+  /// No description provided for @ppWhyNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'未回答'**
+  String get ppWhyNone;
+
+  /// No description provided for @ppWhyZero.
+  ///
+  /// In ja, this message translates to:
+  /// **'0 に直した'**
+  String get ppWhyZero;
+
+  /// No description provided for @ppWhyHand.
+  ///
+  /// In ja, this message translates to:
+  /// **'数を入れた'**
+  String get ppWhyHand;
+
+  /// No description provided for @ppColQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注数'**
+  String get ppColQty;
+
+  /// No description provided for @ppColWhy.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由'**
+  String get ppColWhy;
+
+  /// No description provided for @ppCancelHeading.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注しない商品（取り消し）'**
+  String get ppCancelHeading;
+
+  /// No description provided for @ppSheetNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部の商品は提供可能な数で発注します。取り消し線の商品は発注しません。'**
+  String get ppSheetNote;
+
+  /// No description provided for @ppOrderedOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注日'**
+  String get ppOrderedOn;
 }
 
 class _AppLocalizationsDelegate

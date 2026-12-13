@@ -4040,4 +4040,73 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ocResMissing => 'ファイルになかった（未回答）';
+
+  @override
+  String get ppButton => '正式発注の提案';
+
+  @override
+  String ppTitle(String no) {
+    return '$no · 正式発注の提案';
+  }
+
+  @override
+  String get ppHelp =>
+      '仕入先の回答から作りました。「あり」は希望数のまま、「一部」は提供可能な数まで、「なし」と「未回答」は取り消し線を引いて下に分けています。数は直せます（0 にすると下へ、下の行に数を入れると上へ移ります）。';
+
+  @override
+  String ppOrderSection(int n, String qty) {
+    return '発注する商品：$n 行・計 $qty 個';
+  }
+
+  @override
+  String ppCancelSection(int n) {
+    return '発注しない商品（なし・未回答・取り消し）：$n 行';
+  }
+
+  @override
+  String get ppSave => 'Excelで保存（仕入先へ送る）';
+
+  @override
+  String get ppRecord => 'この数で正式発注を記録';
+
+  @override
+  String get ppRecorded => '正式発注を記録しました';
+
+  @override
+  String get ppNone => '発注する商品がありません';
+
+  @override
+  String get ppWhyYes => 'あり';
+
+  @override
+  String ppWhyPartial(String a, String w) {
+    return '一部（提供可能 $a / 希望 $w）';
+  }
+
+  @override
+  String get ppWhyNo => 'なし';
+
+  @override
+  String get ppWhyNone => '未回答';
+
+  @override
+  String get ppWhyZero => '0 に直した';
+
+  @override
+  String get ppWhyHand => '数を入れた';
+
+  @override
+  String get ppColQty => '正式発注数';
+
+  @override
+  String get ppColWhy => '理由';
+
+  @override
+  String get ppCancelHeading => '発注しない商品（取り消し）';
+
+  @override
+  String get ppSheetNote => '一部の商品は提供可能な数で発注します。取り消し線の商品は発注しません。';
+
+  @override
+  String get ppOrderedOn => '発注日';
 }

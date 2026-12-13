@@ -2866,5 +2866,59 @@
   "ocResJan": "JANが発注と違う",
   "ocResBoth": "品番とJANが発注と違う",
   "ocResExtra": "発注にない商品",
-  "ocResMissing": "ファイルになかった（未回答）"
+  "ocResMissing": "ファイルになかった（未回答）",
+  "ppButton": "正式発注の提案",
+  "ppTitle": "{no} · 正式発注の提案",
+  "@ppTitle": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "ppHelp": "仕入先の回答から作りました。「あり」は希望数のまま、「一部」は提供可能な数まで、「なし」と「未回答」は取り消し線を引いて下に分けています。数は直せます（0 にすると下へ、下の行に数を入れると上へ移ります）。",
+  "ppOrderSection": "発注する商品：{n} 行・計 {qty} 個",
+  "@ppOrderSection": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "ppCancelSection": "発注しない商品（なし・未回答・取り消し）：{n} 行",
+  "@ppCancelSection": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ppSave": "Excelで保存（仕入先へ送る）",
+  "ppRecord": "この数で正式発注を記録",
+  "ppRecorded": "正式発注を記録しました",
+  "ppNone": "発注する商品がありません",
+  "ppWhyYes": "あり",
+  "ppWhyPartial": "一部（提供可能 {a} / 希望 {w}）",
+  "@ppWhyPartial": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "w": {
+        "type": "String"
+      }
+    }
+  },
+  "ppWhyNo": "なし",
+  "ppWhyNone": "未回答",
+  "ppWhyZero": "0 に直した",
+  "ppWhyHand": "数を入れた",
+  "ppColQty": "正式発注数",
+  "ppColWhy": "理由",
+  "ppCancelHeading": "発注しない商品（取り消し）",
+  "ppSheetNote": "一部の商品は提供可能な数で発注します。取り消し線の商品は発注しません。",
+  "ppOrderedOn": "発注日"
 }

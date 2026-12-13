@@ -4007,4 +4007,73 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ocResMissing => '文件中没有（未回复）';
+
+  @override
+  String get ppButton => '正式订单建议';
+
+  @override
+  String ppTitle(String no) {
+    return '$no · 正式订单建议';
+  }
+
+  @override
+  String get ppHelp =>
+      '根据供应商的回复生成：“有”按希望数量，“部分”按可提供数量，“无”和“未回复”加删除线并分到下方。数量可修改（改为0移到下方，在下方输入数量移到上方）。';
+
+  @override
+  String ppOrderSection(int n, String qty) {
+    return '要订购的商品：$n 行・共 $qty 个';
+  }
+
+  @override
+  String ppCancelSection(int n) {
+    return '不订购的商品（无・未回复・取消）：$n 行';
+  }
+
+  @override
+  String get ppSave => '保存为Excel（发给供应商）';
+
+  @override
+  String get ppRecord => '按此数量记录正式订单';
+
+  @override
+  String get ppRecorded => '已记录正式订单';
+
+  @override
+  String get ppNone => '没有要订购的商品';
+
+  @override
+  String get ppWhyYes => '有';
+
+  @override
+  String ppWhyPartial(String a, String w) {
+    return '部分（可提供 $a / 希望 $w）';
+  }
+
+  @override
+  String get ppWhyNo => '无';
+
+  @override
+  String get ppWhyNone => '未回复';
+
+  @override
+  String get ppWhyZero => '已改为0';
+
+  @override
+  String get ppWhyHand => '已输入数量';
+
+  @override
+  String get ppColQty => '正式订购数';
+
+  @override
+  String get ppColWhy => '原因';
+
+  @override
+  String get ppCancelHeading => '不订购的商品（取消）';
+
+  @override
+  String get ppSheetNote => '部分可提供的商品按可提供数量订购。加删除线的商品不订购。';
+
+  @override
+  String get ppOrderedOn => '订购日';
 }

@@ -26,9 +26,19 @@ class XlsxSheet {
     this.bottom = const [],
     this.lists = const [],
     this.landscape = false,
+    this.struck = const {},
+    this.boldRows = const {},
   });
 
   final String name;
+
+  /// Rows (0-based over [rows]) drawn struck through and grey: what is
+  /// cancelled, kept in sight.
+  final Set<int> struck;
+
+  /// Rows (0-based over [rows]) in bold: a total or a section's heading
+  /// among the rows.
+  final Set<int> boldRows;
 
   /// Printed on A4 landscape, fitted to the page's width.
   final bool landscape;
@@ -127,7 +137,8 @@ String _sheetXml(XlsxSheet x) {
   for (final (r, row) in x.rows.indexed) {
     sheet.write('<row r="${head + r + 2}">');
     for (var c = 0; c < x.headers.length; c++) {
-      sheet.write(cell(head + r + 1, c, c < row.length ? row[c] : null, x.flagged.contains((r, c)) ? 2 : 0));
+      final style = x.struck.contains(r) ? 4 : (x.boldRows.contains(r) ? 3 : (x.flagged.contains((r, c)) ? 2 : 0));
+      sheet.write(cell(head + r + 1, c, c < row.length ? row[c] : null, style));
     }
     sheet.write('</row>');
   }
@@ -160,16 +171,18 @@ String _sheetXml(XlsxSheet x) {
 Uint8List buildXlsxBook(List<XlsxSheet> sheets) {
   const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-      '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+      '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font>'
+      '<font><strike/><sz val="11"/><color rgb="FF808080"/><name val="Calibri"/></font></fonts>'
       '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
       '<fill><patternFill patternType="solid"><fgColor rgb="FFE7EEF7"/><bgColor indexed="64"/></patternFill></fill>'
       '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2A8"/><bgColor indexed="64"/></patternFill></fill></fills>'
       '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-      '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+      '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
       '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
       '<xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/>'
-      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
       '</styleSheet>';
   return xlsxPackage([for (final x in sheets) x.name], [for (final x in sheets) _sheetXml(x)], styles);
 }
