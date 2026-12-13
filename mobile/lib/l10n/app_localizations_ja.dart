@@ -3827,4 +3827,106 @@ class AppLocalizationsJa extends AppLocalizations {
   String ufNotFound(int n) {
     return '品番からもJANからも見つからない：$n 行';
   }
+
+  @override
+  String ufContent(int n) {
+    return 'ファイルの中身がおかしい（JANの桁・重なり）：$n 行';
+  }
+
+  @override
+  String get ckrButton => '確認結果をExcelで保存';
+
+  @override
+  String get ckrTitle => '読み取りと確認の結果';
+
+  @override
+  String get ckrSheetAll => '全行';
+
+  @override
+  String get ckrSheetNeeds => '要確認の行';
+
+  @override
+  String get ckrFile => 'ファイル';
+
+  @override
+  String get ckrAt => '作成日時';
+
+  @override
+  String get ckrRows => '行数';
+
+  @override
+  String get ckrHow => '見比べ方';
+
+  @override
+  String get ckrHowText =>
+      'ファイルの中身を判定（JANの桁・チェック桁・重なり）→ 品番からJANを調べてファイルのJANと見比べ → 品番から見つからない行はJANから品番を調べてファイルの品番と見比べ';
+
+  @override
+  String get ckrLegend => '黄色: ファイルから変わった値・食い違う値・要確認の判定';
+
+  @override
+  String get ckrColNo => 'No';
+
+  @override
+  String get ckrColRow => 'Excel行';
+
+  @override
+  String get ckrColStatus => '判定';
+
+  @override
+  String get ckrColWhy => '分類・理由';
+
+  @override
+  String get ckrColCodeFile => '品番（ファイル）';
+
+  @override
+  String get ckrColCodeNow => '品番（いま）';
+
+  @override
+  String get ckrColJanFile => 'JAN（ファイル）';
+
+  @override
+  String get ckrColJanNow => 'JAN（いま）';
+
+  @override
+  String get ckrColJanFound => 'JAN（品番から調べた）';
+
+  @override
+  String get ckrColCodeFound => '品番（JANから調べた）';
+
+  @override
+  String get ckrColSource => '出どころ';
+
+  @override
+  String get ckrColContent => '中身の判定';
+
+  @override
+  String get ckrColFix => '人が確定した内容';
+
+  @override
+  String get ckrColFilled => '補充した項目';
+
+  @override
+  String get ckrOk => '確認済み';
+
+  @override
+  String get ckrNeeds => '要確認';
+
+  @override
+  String get ckrFixed => '手動で確定';
+
+  @override
+  String get ckrUnchecked => '未確認（まだ調べていない）';
+
+  @override
+  String get ckrKindContent => 'ファイルの中身がおかしい';
+
+  @override
+  String get ckrKindMismatch => 'JANが品番のJANと違う';
+
+  @override
+  String get ckrKindCodeDiff => 'JANの品番がファイルと違う';
+
+  @override
+  String get ckrKindNotFound => '品番からもJANからも見つからない';
 }

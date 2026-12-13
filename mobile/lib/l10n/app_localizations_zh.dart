@@ -3795,4 +3795,106 @@ class AppLocalizationsZh extends AppLocalizations {
   String ufNotFound(int n) {
     return '按品番和JAN均未找到：$n 行';
   }
+
+  @override
+  String ufContent(int n) {
+    return '文件内容有误（JAN位数・重复）：$n 行';
+  }
+
+  @override
+  String get ckrButton => '将核对结果保存为Excel';
+
+  @override
+  String get ckrTitle => '读取与核对结果';
+
+  @override
+  String get ckrSheetAll => '全部行';
+
+  @override
+  String get ckrSheetNeeds => '需确认的行';
+
+  @override
+  String get ckrFile => '文件';
+
+  @override
+  String get ckrAt => '生成时间';
+
+  @override
+  String get ckrRows => '行数';
+
+  @override
+  String get ckrHow => '核对方法';
+
+  @override
+  String get ckrHowText =>
+      '判定文件内容（JAN位数・校验位・重复）→ 按品番查询JAN并与文件比对 → 查不到时按JAN查询品番并与文件比对';
+
+  @override
+  String get ckrLegend => '黄色：与文件不同、不一致或需确认';
+
+  @override
+  String get ckrColNo => 'No';
+
+  @override
+  String get ckrColRow => 'Excel行';
+
+  @override
+  String get ckrColStatus => '判定';
+
+  @override
+  String get ckrColWhy => '分类与原因';
+
+  @override
+  String get ckrColCodeFile => '品番（文件）';
+
+  @override
+  String get ckrColCodeNow => '品番（当前）';
+
+  @override
+  String get ckrColJanFile => 'JAN（文件）';
+
+  @override
+  String get ckrColJanNow => 'JAN（当前）';
+
+  @override
+  String get ckrColJanFound => 'JAN（按品番查到）';
+
+  @override
+  String get ckrColCodeFound => '品番（按JAN查到）';
+
+  @override
+  String get ckrColSource => '来源';
+
+  @override
+  String get ckrColContent => '内容判定';
+
+  @override
+  String get ckrColFix => '人工确认的内容';
+
+  @override
+  String get ckrColFilled => '补充的项目';
+
+  @override
+  String get ckrOk => '已确认';
+
+  @override
+  String get ckrNeeds => '需确认';
+
+  @override
+  String get ckrFixed => '已人工确认';
+
+  @override
+  String get ckrUnchecked => '未确认（尚未查询）';
+
+  @override
+  String get ckrKindContent => '文件内容有误';
+
+  @override
+  String get ckrKindMismatch => 'JAN与品番的JAN不同';
+
+  @override
+  String get ckrKindCodeDiff => 'JAN对应的品番与文件不同';
+
+  @override
+  String get ckrKindNotFound => '均未找到';
 }

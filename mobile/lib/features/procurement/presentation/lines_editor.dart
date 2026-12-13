@@ -118,9 +118,19 @@ class PcEditRow {
   /// at by hand.
   bool get unconfirmed => checked && !isBlank && !confirmed;
 
-  /// Still to be looked at by a person: not shown right, or its JAN not its
-  /// 品番's — and not settled by one (0276).
-  bool get needsCheck => !fixed && fix == null && !isBlank && (unconfirmed || warning != null);
+  /// What judging the file's own values found (中身の判定, 0279), while the
+  /// row still says what the file said (typing the right JAN or 品番 lets
+  /// it go).
+  List<String> get contentNotes {
+    final r = read;
+    if (r == null || r.contentNotes.isEmpty || fixed) return const [];
+    String n(String? v) => (v ?? '').trim().toUpperCase();
+    return n(jan.text) == n(r.janCode) && n(code.text) == n(r.productCode) ? r.contentNotes : const [];
+  }
+
+  /// Still to be looked at by a person: not shown right, its JAN not its
+  /// 品番's, or the file's own values wrong — and not settled by one (0276).
+  bool get needsCheck => !fixed && fix == null && !isBlank && (unconfirmed || warning != null || contentNotes.isNotEmpty);
 
   /// The row as the new-order table keeps it (一時保存, 0276).
   Map<String, dynamic> toWip() => {
@@ -383,7 +393,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       key: ObjectKey(r),
       // Neither its 品番 nor its JAN could show it right: a red frame.
       decoration: BoxDecoration(
-        color: r.warning != null || r.unconfirmed
+        color: r.warning != null || r.unconfirmed || (r.fix == null && r.contentNotes.isNotEmpty)
             ? t.colorScheme.errorContainer.withValues(alpha: 0.45)
             : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
       ),
@@ -391,13 +401,16 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       // Always there (only its colour changes), so typing that turns
       // the frame on or off keeps the field and its focus.
       foregroundDecoration:
-          BoxDecoration(border: Border.all(color: r.unconfirmed ? t.colorScheme.error : Colors.transparent, width: 2)),
+          BoxDecoration(
+              border: Border.all(
+                  color: r.unconfirmed || (r.fix == null && r.contentNotes.isNotEmpty) ? t.colorScheme.error : Colors.transparent,
+                  width: 2)),
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(children: [
         cell(
           wNo,
           Tooltip(
-            message: r.rowNo == null ? '' : l.pcExcelRow(r.rowNo!),
+            message: [if (r.rowNo != null) l.pcExcelRow(r.rowNo!), ...r.contentNotes].join('\n'),
             child: Text(r.fixed ? '${r.base.lineNo}' : (r.rowNo == null ? '+' : '${r.rowNo}'),
                 key: ValueKey('row-no-$i'),
                 style: t.textTheme.bodySmall?.copyWith(
@@ -654,11 +667,13 @@ class PcFoundCodeCell extends StatelessWidget {
 }
 
 /// Why a row is still to look at.
-enum PcCheckKind { mismatch, codeDiff, notFound }
+enum PcCheckKind { content, mismatch, codeDiff, notFound }
 
-/// The file's JAN is not the one its 品番 has; the JAN belongs to another
-/// 品番; or neither could be found.
+/// The file's own values are wrong (a JAN that cannot be one …); its JAN is
+/// not the one its 品番 has; the JAN belongs to another 品番; or neither
+/// could be found.
 PcCheckKind pcCheckKind(PcEditRow r) {
+  if (r.contentNotes.isNotEmpty) return PcCheckKind.content;
   if (r.warning != null || r.janMismatch) return PcCheckKind.mismatch;
   if (r.foundCode?.match == 'different') return PcCheckKind.codeDiff;
   return PcCheckKind.notFound;
@@ -685,11 +700,12 @@ class PcUnfinishedCard extends StatelessWidget {
     final bad = [for (final (i, r) in rows.indexed) if (r.needsCheck) (i, r)];
     if (bad.isEmpty && unread.isEmpty) return const SizedBox();
     final kinds = <(String, List<(int, PcEditRow)>)>[
+      (l.ufContent(0), [for (final x in bad) if (pcCheckKind(x.$2) == PcCheckKind.content) x]),
       (l.ufMismatch(0), [for (final x in bad) if (pcCheckKind(x.$2) == PcCheckKind.mismatch) x]),
       (l.ufCodeDiff(0), [for (final x in bad) if (pcCheckKind(x.$2) == PcCheckKind.codeDiff) x]),
       (l.ufNotFound(0), [for (final x in bad) if (pcCheckKind(x.$2) == PcCheckKind.notFound) x]),
     ];
-    String head(int k, int n) => switch (k) { 0 => l.ufMismatch(n), 1 => l.ufCodeDiff(n), _ => l.ufNotFound(n) };
+    String head(int k, int n) => switch (k) { 0 => l.ufContent(n), 1 => l.ufMismatch(n), 2 => l.ufCodeDiff(n), _ => l.ufNotFound(n) };
     return Container(
       key: const ValueKey('unfinished-card'),
       width: double.infinity,
@@ -722,8 +738,9 @@ class PcUnfinishedCard extends StatelessWidget {
                       if (r.code.text.trim().isNotEmpty) r.code.text.trim(),
                       if (r.jan.text.trim().isNotEmpty) r.jan.text.trim(),
                       // What the lookup gave, beside what the file says.
-                      if (k == 0 && r.found?.jan != null) '→ ${r.found!.jan}',
-                      if (k == 1 && r.foundCode?.code != null) '→ ${r.foundCode!.code}',
+                      if (k == 0) r.contentNotes.first,
+                      if (k <= 1 && r.found?.jan != null) '→ ${r.found!.jan}',
+                      if (k == 2 && r.foundCode?.code != null) '→ ${r.foundCode!.code}',
                     ].join(' · ')),
                     onPressed: onShow == null ? null : () => onShow!(i),
                   ),

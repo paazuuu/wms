@@ -63,7 +63,7 @@ import {
   readChecks,
 } from "../_shared/harness.ts";
 import {
-  COLUMN_PLAN_SCHEMA, columnPlanPrompt, columnProfiles, ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, guardColumns,
+  COLUMN_PLAN_SCHEMA, columnPlanPrompt, columnProfiles, contentChecks, ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, guardColumns,
   headerByContent, jansFromRows, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, sheetRowsOf, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish,
   wishDateFromName,
 } from "../_shared/procurement_read.ts";
@@ -269,11 +269,15 @@ Deno.serve(async (req) => {
       if (table.extra_columns.length) {
         await say("info", `この段階で使わない列は裏に保存します: ${table.extra_columns.slice(0, 8).join("・")}`);
       }
-      const lines = fillFromExpect(table.lines, expect);
+      const judged = contentChecks(fillFromExpect(table.lines, expect));
+      const lines = judged.lines;
       const tChecks = readChecks(lines, kind, rows);
       await say("done", `${lines.length} 行を読み取りました（Excel ${lines[0].row_no}〜${lines[lines.length - 1].row_no} 行目）`);
       for (const c of hFailing(tChecks)) await say(c.severity === "error" ? "failed" : "info", `チェック: ${c.message}`);
       if (!hFailing(tChecks).length) await say("done", "チェック: 問題なし（明細・数量・JAN・重なり・読み漏れ）");
+      // 中身の判定 (0279): the file's own values, row by row.
+      for (const n of judged.notes) await say("failed", n);
+      if (!judged.flagged) await say("done", "中身の判定: JANの桁・チェック桁・JANと品番の重なりに問題なし");
       const { unread } = sheetRowsOf(lines, rows);
       await say("done", "読み取りが終わりました");
       return json({
@@ -375,8 +379,13 @@ Deno.serve(async (req) => {
     // read the file more than once).
     if (rows) unread = sheetRowsOf(read.lines, rows).unread;
     if (unread.length) await say("failed", `読み取れなかった行: Excel ${unread.slice(0, 10).join("・")} 行目（計 ${unread.length} 行）`);
+    // 中身の判定 (0279): what the AI read, judged the same way.
+    const judged = contentChecks(read.lines);
+    for (const n of judged.notes) await say("failed", n);
+    if (!judged.flagged) await say("done", "中身の判定: JANの桁・チェック桁・JANと品番の重なりに問題なし");
     await say("done", "読み取りが終わりました");
-    const { header, lines } = read;
+    const { header } = read;
+    const lines = judged.lines;
     return json({
       data: {
         header, lines, wish_date: wishDateFromName(fileName), ai_failure: lightFailure(),

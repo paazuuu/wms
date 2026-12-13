@@ -3908,4 +3908,107 @@ class AppLocalizationsEn extends AppLocalizations {
   String ufNotFound(int n) {
     return 'Found by neither 品番 nor JAN: $n';
   }
+
+  @override
+  String ufContent(int n) {
+    return 'The file\'s own values are wrong (JAN digits, repeats): $n';
+  }
+
+  @override
+  String get ckrButton => 'Save the check as Excel';
+
+  @override
+  String get ckrTitle => 'Reading and check';
+
+  @override
+  String get ckrSheetAll => 'All rows';
+
+  @override
+  String get ckrSheetNeeds => 'Rows to check';
+
+  @override
+  String get ckrFile => 'File';
+
+  @override
+  String get ckrAt => 'Made';
+
+  @override
+  String get ckrRows => 'Rows';
+
+  @override
+  String get ckrHow => 'How it was checked';
+
+  @override
+  String get ckrHowText =>
+      'The file\'s own values judged (JAN digits, check digit, repeats) → each 品番 looked up for its JAN and set against the file\'s → where none, the JAN looked up for its 品番 and set against the file\'s';
+
+  @override
+  String get ckrLegend =>
+      'Yellow: changed from the file, disagreeing, or to check';
+
+  @override
+  String get ckrColNo => 'No';
+
+  @override
+  String get ckrColRow => 'Sheet row';
+
+  @override
+  String get ckrColStatus => 'Verdict';
+
+  @override
+  String get ckrColWhy => 'Kind and reason';
+
+  @override
+  String get ckrColCodeFile => '品番 (file)';
+
+  @override
+  String get ckrColCodeNow => '品番 (now)';
+
+  @override
+  String get ckrColJanFile => 'JAN (file)';
+
+  @override
+  String get ckrColJanNow => 'JAN (now)';
+
+  @override
+  String get ckrColJanFound => 'JAN (from 品番)';
+
+  @override
+  String get ckrColCodeFound => '品番 (from JAN)';
+
+  @override
+  String get ckrColSource => 'Source';
+
+  @override
+  String get ckrColContent => 'Content check';
+
+  @override
+  String get ckrColFix => 'Settled by a person';
+
+  @override
+  String get ckrColFilled => 'Filled in';
+
+  @override
+  String get ckrOk => 'Shown right';
+
+  @override
+  String get ckrNeeds => 'To check';
+
+  @override
+  String get ckrFixed => 'Settled by hand';
+
+  @override
+  String get ckrUnchecked => 'Not looked up yet';
+
+  @override
+  String get ckrKindContent => 'File values wrong';
+
+  @override
+  String get ckrKindMismatch => 'JAN is not the 品番\'s';
+
+  @override
+  String get ckrKindCodeDiff => 'JAN belongs to another 品番';
+
+  @override
+  String get ckrKindNotFound => 'Found by neither';
 }

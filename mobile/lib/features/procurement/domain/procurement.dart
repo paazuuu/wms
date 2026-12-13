@@ -55,7 +55,12 @@ class PcLine extends Equatable {
     this.fix,
     this.priceInfo = const {},
     this.checkState,
+    this.contentNotes = const [],
   });
+
+  /// What judging the file's own values found wrong with it (中身の判定,
+  /// 0279): a JAN that cannot be one, a JAN on two 品番 … — read only.
+  final List<String> contentNotes;
 
   /// 'unconfirmed': saved before its 品番 or JAN showed it right (未処理, 0276).
   final String? checkState;
@@ -174,6 +179,7 @@ class PcLine extends Equatable {
         fix: PcLineFix.fromJson(j['fix']),
         priceInfo: pcExtra(j['price_info']),
         checkState: _s(j['check_state']),
+        contentNotes: [for (final v in (j['content'] is List ? j['content'] as List : const [])) if ('$v'.trim().isNotEmpty) '$v'],
       );
 
   /// As the new-order table keeps it (一時保存, 0276): what identifies it, its
@@ -184,6 +190,7 @@ class PcLine extends Equatable {
         'unit_price': unitPrice, 'note': note,
         if (extra.isNotEmpty) 'extra': extra,
         if (priceInfo.isNotEmpty) 'price_info': priceInfo,
+        if (contentNotes.isNotEmpty) 'content': contentNotes,
       };
 
   /// As a step sends it: what identifies it, and the count of [kind].
@@ -243,7 +250,7 @@ class PcLine extends Equatable {
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available, cancelled,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
-        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra, fix];
+        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra, fix, contentNotes];
 }
 
 /// What one supplier asks for one product (0275): the newest first, then

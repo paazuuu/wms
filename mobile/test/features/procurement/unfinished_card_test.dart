@@ -22,12 +22,18 @@ void main() {
     final none = row('ZZ-600', '4909999000014');
     // Shown right: not listed.
     final ok = row('ZZ-700', '4909999000014')..found = const PcFoundJan(jan: '4909999000014', source: 'web');
-    final rows = [ok, mismatch, codeDiff, none];
+    // The file's own JAN cannot be one (中身の判定): listed first, until the
+    // JAN is typed right.
+    final content = PcEditRow(const PcLine(productCode: 'ZZ-800', janCode: '4909999000015'),
+        read: const PcLine(productCode: 'ZZ-800', janCode: '4909999000015', contentNotes: ['JANのチェック桁が合わない（4909999000015）']));
+    final rows = [ok, mismatch, codeDiff, none, content];
     final shown = <int>[];
     await pumpPc(tester, Scaffold(body: PcUnfinishedCard(rows: rows, onShow: shown.add)), FakeProcurementRepository());
     await tester.pumpAndSettle();
-    expect(rows.where((r) => r.needsCheck).length, 3);
-    expect(find.text('確認が必要な行：計 3 行'), findsOneWidget);
+    expect(rows.where((r) => r.needsCheck).length, 4);
+    expect(find.text('確認が必要な行：計 4 行'), findsOneWidget);
+    expect(find.text('ファイルの中身がおかしい（JANの桁・重なり）：1 行'), findsOneWidget);
+    expect(find.textContaining('チェック桁が合わない'), findsOneWidget);
     expect(find.text('JANが品番から調べたJANと違う：1 行'), findsOneWidget);
     expect(find.text('JANから調べた品番がファイルの品番と違う：1 行'), findsOneWidget);
     expect(find.text('品番からもJANからも見つからない：1 行'), findsOneWidget);
@@ -36,5 +42,7 @@ void main() {
     expect(find.byKey(const ValueKey('unconfirmed-0')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('unconfirmed-1')));
     expect(shown, [1]);
+    content.jan.text = '4909999000014';
+    expect(content.needsCheck, isFalse);
   });
 }

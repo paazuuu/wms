@@ -2733,5 +2733,45 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ufContent": "ファイルの中身がおかしい（JANの桁・重なり）：{n} 行",
+  "@ufContent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ckrButton": "確認結果をExcelで保存",
+  "ckrTitle": "読み取りと確認の結果",
+  "ckrSheetAll": "全行",
+  "ckrSheetNeeds": "要確認の行",
+  "ckrFile": "ファイル",
+  "ckrAt": "作成日時",
+  "ckrRows": "行数",
+  "ckrHow": "見比べ方",
+  "ckrHowText": "ファイルの中身を判定（JANの桁・チェック桁・重なり）→ 品番からJANを調べてファイルのJANと見比べ → 品番から見つからない行はJANから品番を調べてファイルの品番と見比べ",
+  "ckrLegend": "黄色: ファイルから変わった値・食い違う値・要確認の判定",
+  "ckrColNo": "No",
+  "ckrColRow": "Excel行",
+  "ckrColStatus": "判定",
+  "ckrColWhy": "分類・理由",
+  "ckrColCodeFile": "品番（ファイル）",
+  "ckrColCodeNow": "品番（いま）",
+  "ckrColJanFile": "JAN（ファイル）",
+  "ckrColJanNow": "JAN（いま）",
+  "ckrColJanFound": "JAN（品番から調べた）",
+  "ckrColCodeFound": "品番（JANから調べた）",
+  "ckrColSource": "出どころ",
+  "ckrColContent": "中身の判定",
+  "ckrColFix": "人が確定した内容",
+  "ckrColFilled": "補充した項目",
+  "ckrOk": "確認済み",
+  "ckrNeeds": "要確認",
+  "ckrFixed": "手動で確定",
+  "ckrUnchecked": "未確認（まだ調べていない）",
+  "ckrKindContent": "ファイルの中身がおかしい",
+  "ckrKindMismatch": "JANが品番のJANと違う",
+  "ckrKindCodeDiff": "JANの品番がファイルと違う",
+  "ckrKindNotFound": "品番からもJANからも見つからない"
 }

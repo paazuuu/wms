@@ -31,6 +31,9 @@ export type PcLine = {
   /** What the supplier asks for it, as its sheet says (0275): list_price,
    * rate, unit — kept as the supplier's prices when the step is saved. */
   price_info?: Record<string, string> | null;
+  /** What judging the file's own values found wrong with the line (0279):
+   * shown on the row before anything is looked up. */
+  content?: string[] | null;
 };
 
 /** A product of the case, as the reading is told to expect it (0253). */
@@ -677,4 +680,63 @@ export function englishPrompt(names: string[]): string {
 export function tidyEnglish(raw: Record<string, unknown>, count: number): (string | null)[] {
   const got = Array.isArray(raw.names) ? raw.names : [];
   return Array.from({ length: count }, (_, i) => s(got[i])?.slice(0, 120) ?? null);
+}
+
+/** A GTIN (JAN-8, JAN-13 …) whose last digit checks. */
+export function gtinOk(d: string): boolean {
+  if (!/^\d{8,14}$/.test(d)) return false;
+  let sum = 0;
+  for (let i = d.length - 2, w = 3; i >= 0; i--, w = w === 3 ? 1 : 3) sum += Number(d[i]) * w;
+  return (10 - (sum % 10)) % 10 === Number(d[d.length - 1]);
+}
+
+/** 中身の判定 (0279): every file read, by its headings or by the AI, has
+ * its own values judged before anything is looked up — a JAN that cannot
+ * be one (its length, its check digit), one JAN given to two 品番, one 品番
+ * given two JANs. Each line keeps what was found ([content]); [notes] says
+ * it in a few lines for the work log. */
+export function contentChecks(lines: PcLine[]): { lines: PcLine[]; notes: string[]; flagged: number } {
+  const ck = (v: unknown) => String(v ?? "").normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const dg = (v: unknown) => String(v ?? "").normalize("NFKC").replace(/[^0-9]/g, "");
+  const byJan = new Map<string, Set<string>>(), byCode = new Map<string, Set<string>>();
+  const codeOf = new Map<string, string>();
+  for (const l of lines) {
+    const jan = dg(l.jan_code), code = ck(l.product_code);
+    if (!jan || !code) continue;
+    codeOf.set(code, l.product_code ?? code);
+    if (!byJan.has(jan)) byJan.set(jan, new Set());
+    byJan.get(jan)!.add(code);
+    if (!byCode.has(code)) byCode.set(code, new Set());
+    byCode.get(code)!.add(jan);
+  }
+  let badDigit = 0, badLength = 0, sharedJan = 0, twoJans = 0;
+  const out = lines.map((l) => {
+    const f: string[] = [];
+    const jan = dg(l.jan_code), code = ck(l.product_code);
+    if (jan) {
+      if (jan.length !== 13 && jan.length !== 8) {
+        f.push(`JANの桁数が ${jan.length} 桁（13桁のはず）`);
+        badLength++;
+      } else if (!gtinOk(jan)) {
+        f.push(`JANのチェック桁が合わない（${jan}）: 書き写しの誤りの可能性`);
+        badDigit++;
+      }
+    }
+    if (jan && code && (byJan.get(jan)?.size ?? 0) > 1) {
+      f.push(`同じJAN（${jan}）が別の品番にも: ${[...byJan.get(jan)!].filter((c) => c !== code).map((c) => codeOf.get(c) ?? c).join("・")}`);
+      sharedJan++;
+    }
+    if (jan && code && (byCode.get(code)?.size ?? 0) > 1) {
+      f.push(`同じ品番に別のJANも: ${[...byCode.get(code)!].filter((j) => j !== jan).join("・")}`);
+      twoJans++;
+    }
+    return f.length ? { ...l, content: f } : l;
+  });
+  const notes: string[] = [];
+  if (badDigit) notes.push(`中身の判定: JANのチェック桁が合わない行 ${badDigit} 行`);
+  if (badLength) notes.push(`中身の判定: JANの桁数がおかしい行 ${badLength} 行`);
+  if (sharedJan) notes.push(`中身の判定: 同じJANが別の品番に付いている行 ${sharedJan} 行`);
+  if (twoJans) notes.push(`中身の判定: 同じ品番に別のJANが付いている行 ${twoJans} 行`);
+  const flagged = out.filter((l) => l.content?.length).length;
+  return { lines: out, notes, flagged };
 }

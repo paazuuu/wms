@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
-  columnPlanPrompt, columnProfiles, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName,
+  columnPlanPrompt, columnProfiles, contentChecks, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName,
 } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
@@ -241,4 +241,31 @@ Deno.test("no column is taken by its place: the same sheet with its columns in a
   assertEquals(t.lines.map((l) => [l.product_code, l.jan_code, l.class_code, l.wished_qty]), [
     ["AB12-BK", "4909999000014", "QX", 10], ["AB34-RD", "4909999000021", "HL", 20], ["CD56-BL", "4909999000038", "QX", 30],
   ]);
+});
+
+Deno.test("中身の判定: a JAN that cannot be one, one JAN on two 品番, one 品番 with two JANs", () => {
+  const line = (code: string, jan: string) => ({
+    jan_code: jan, maker: "M", product_code: code, name: null, name_en: null, class_code: null, wished_qty: 1, available: null,
+    available_qty: null, reply_qty: null, confirmed_qty: null, delivered_qty: null, unit_price: null, note: null,
+  });
+  assert(gtinOk("4909999000014"));
+  assert(!gtinOk("4909999000015"));
+  assert(gtinOk("49123456"));
+  const { lines, notes, flagged } = contentChecks([
+    line("ZZ-1", "4909999000014"), // right
+    line("ZZ-2", "4909999000015"), // a digit miscopied
+    line("ZZ-3", "490999900002"), // a digit left out
+    line("ZZ-4", "4909999000038"),
+    line("ZZ-5", "4909999000038"), // the same JAN as ZZ-4
+    line("ZZ-6", "4909999000045"),
+    line("ZZ-6", "4909999000021"), // ZZ-6 again, another JAN
+  ]);
+  assertEquals(lines[0].content, undefined);
+  assert(lines[1].content![0].includes("チェック桁"));
+  assert(lines[2].content![0].includes("12 桁"));
+  assert(lines[3].content![0].includes("ZZ-5"));
+  assert(lines[4].content![0].includes("ZZ-4"));
+  assert(lines[5].content![0].includes("4909999000021"));
+  assertEquals(flagged, 6);
+  assertEquals(notes.length, 4);
 });

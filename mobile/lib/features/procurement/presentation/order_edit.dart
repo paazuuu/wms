@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
+import 'check_report.dart';
 import 'lines_editor.dart';
 import 'pc_ui.dart';
 
@@ -177,6 +178,12 @@ class _PcOrderLinesEditScreenState extends ConsumerState<PcOrderLinesEditScreen>
             },
             icon: const Icon(Icons.fact_check_outlined),
             label: Text(l.oeVerify),
+          ),
+          OutlinedButton.icon(
+            key: const ValueKey('oe-save-check'),
+            onPressed: () => pcSaveCheckReport(l, _rows, fileName: widget.o.orderNo),
+            icon: const Icon(Icons.file_download_outlined),
+            label: Text(l.ckrButton),
           ),
         ]),
         const SizedBox(height: 12),

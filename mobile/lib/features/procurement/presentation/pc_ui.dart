@@ -208,10 +208,20 @@ class PcSection extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
-          child: Row(children: [
-            Expanded(child: Text(title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-            if (trailing != null) trailing!,
-          ]),
+          // The title and the buttons side by side; when they do not fit, the
+          // buttons go below and wrap (a narrow window, many buttons).
+          child: trailing == null
+              ? Text(title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))
+              : Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 6,
+                  spacing: 12,
+                  children: [
+                    Text(title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    trailing!,
+                  ],
+                ),
         ),
         if (padding) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: child) else child,
       ]),

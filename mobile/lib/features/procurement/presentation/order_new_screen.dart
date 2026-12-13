@@ -15,6 +15,7 @@ import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
+import 'check_report.dart';
 import 'code_search_panel.dart';
 import 'flow_guide.dart';
 import 'lines_editor.dart';
@@ -768,6 +769,13 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
               onPressed: _rows.isEmpty ? null : _saveCompleted,
               icon: const Icon(Icons.file_download_outlined),
               label: Text(l.saveCompleted),
+            ),
+            // 読み取りと確認の結果 (0279): what was read and found, to show someone.
+            OutlinedButton.icon(
+              key: const ValueKey('order-save-check'),
+              onPressed: _rows.isEmpty ? null : () => pcSaveCheckReport(l, _rows, fileName: _file?.name ?? _keptFileName),
+              icon: const Icon(Icons.fact_check_outlined),
+              label: Text(l.ckrButton),
             ),
             OutlinedButton.icon(
               key: const ValueKey('order-read'),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
+import 'check_report.dart';
 import 'lines_editor.dart';
 import 'pc_file_read.dart';
 import 'pc_ui.dart';
@@ -228,6 +229,16 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                     rows: _rows,
                     unread: _file!.read.unreadRows,
                     onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
+                // 読み取りと確認の結果 (0279): what was read and found, to show someone.
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: const ValueKey('step-save-check'),
+                    onPressed: () => pcSaveCheckReport(l, _rows, fileName: _file!.name),
+                    icon: const Icon(Icons.fact_check_outlined),
+                    label: Text(l.ckrButton),
+                  ),
+                ),
                 const SizedBox(height: 8),
               ],
               PcLinesEditor(

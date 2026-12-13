@@ -6814,6 +6814,204 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'品番からもJANからも見つからない：{n} 行'**
   String ufNotFound(int n);
+
+  /// No description provided for @ufContent.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの中身がおかしい（JANの桁・重なり）：{n} 行'**
+  String ufContent(int n);
+
+  /// No description provided for @ckrButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認結果をExcelで保存'**
+  String get ckrButton;
+
+  /// No description provided for @ckrTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りと確認の結果'**
+  String get ckrTitle;
+
+  /// No description provided for @ckrSheetAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'全行'**
+  String get ckrSheetAll;
+
+  /// No description provided for @ckrSheetNeeds.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認の行'**
+  String get ckrSheetNeeds;
+
+  /// No description provided for @ckrFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル'**
+  String get ckrFile;
+
+  /// No description provided for @ckrAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成日時'**
+  String get ckrAt;
+
+  /// No description provided for @ckrRows.
+  ///
+  /// In ja, this message translates to:
+  /// **'行数'**
+  String get ckrRows;
+
+  /// No description provided for @ckrHow.
+  ///
+  /// In ja, this message translates to:
+  /// **'見比べ方'**
+  String get ckrHow;
+
+  /// No description provided for @ckrHowText.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの中身を判定（JANの桁・チェック桁・重なり）→ 品番からJANを調べてファイルのJANと見比べ → 品番から見つからない行はJANから品番を調べてファイルの品番と見比べ'**
+  String get ckrHowText;
+
+  /// No description provided for @ckrLegend.
+  ///
+  /// In ja, this message translates to:
+  /// **'黄色: ファイルから変わった値・食い違う値・要確認の判定'**
+  String get ckrLegend;
+
+  /// No description provided for @ckrColNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'No'**
+  String get ckrColNo;
+
+  /// No description provided for @ckrColRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel行'**
+  String get ckrColRow;
+
+  /// No description provided for @ckrColStatus.
+  ///
+  /// In ja, this message translates to:
+  /// **'判定'**
+  String get ckrColStatus;
+
+  /// No description provided for @ckrColWhy.
+  ///
+  /// In ja, this message translates to:
+  /// **'分類・理由'**
+  String get ckrColWhy;
+
+  /// No description provided for @ckrColCodeFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番（ファイル）'**
+  String get ckrColCodeFile;
+
+  /// No description provided for @ckrColCodeNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番（いま）'**
+  String get ckrColCodeNow;
+
+  /// No description provided for @ckrColJanFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN（ファイル）'**
+  String get ckrColJanFile;
+
+  /// No description provided for @ckrColJanNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN（いま）'**
+  String get ckrColJanNow;
+
+  /// No description provided for @ckrColJanFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN（品番から調べた）'**
+  String get ckrColJanFound;
+
+  /// No description provided for @ckrColCodeFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番（JANから調べた）'**
+  String get ckrColCodeFound;
+
+  /// No description provided for @ckrColSource.
+  ///
+  /// In ja, this message translates to:
+  /// **'出どころ'**
+  String get ckrColSource;
+
+  /// No description provided for @ckrColContent.
+  ///
+  /// In ja, this message translates to:
+  /// **'中身の判定'**
+  String get ckrColContent;
+
+  /// No description provided for @ckrColFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'人が確定した内容'**
+  String get ckrColFix;
+
+  /// No description provided for @ckrColFilled.
+  ///
+  /// In ja, this message translates to:
+  /// **'補充した項目'**
+  String get ckrColFilled;
+
+  /// No description provided for @ckrOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認済み'**
+  String get ckrOk;
+
+  /// No description provided for @ckrNeeds.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認'**
+  String get ckrNeeds;
+
+  /// No description provided for @ckrFixed.
+  ///
+  /// In ja, this message translates to:
+  /// **'手動で確定'**
+  String get ckrFixed;
+
+  /// No description provided for @ckrUnchecked.
+  ///
+  /// In ja, this message translates to:
+  /// **'未確認（まだ調べていない）'**
+  String get ckrUnchecked;
+
+  /// No description provided for @ckrKindContent.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの中身がおかしい'**
+  String get ckrKindContent;
+
+  /// No description provided for @ckrKindMismatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが品番のJANと違う'**
+  String get ckrKindMismatch;
+
+  /// No description provided for @ckrKindCodeDiff.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANの品番がファイルと違う'**
+  String get ckrKindCodeDiff;
+
+  /// No description provided for @ckrKindNotFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番からもJANからも見つからない'**
+  String get ckrKindNotFound;
 }
 
 class _AppLocalizationsDelegate
