@@ -128,6 +128,31 @@ class PcEditRow {
     return n(jan.text) == n(r.janCode) && n(code.text) == n(r.productCode) ? r.contentNotes : const [];
   }
 
+  /// 発注との見比べ (a supplier's answer and the steps after): the file's 品番
+  /// and JAN set against those of the product ordered it was matched to.
+  bool get codeDiffersFromOrder {
+    String k(String? v) => (v ?? '').toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    final f = k(read?.productCode), o = k(base.productCode);
+    return fixed && f.isNotEmpty && o.isNotEmpty && f != o;
+  }
+
+  bool get janDiffersFromOrder {
+    String d(String? v) => (v ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+    final f = d(read?.janCode), o = d(base.janCode);
+    return fixed && f.isNotEmpty && o.isNotEmpty && f != o;
+  }
+
+  bool get differsFromOrder => codeDiffersFromOrder || janDiffersFromOrder;
+
+  /// 有無 from the count against what was wished (0279): none, a part (一部),
+  /// or all of it.
+  void availableFromCount() {
+    final c = count;
+    if (c == null) return;
+    final w = base.wished;
+    available = c <= 0 ? 'no' : (w != null && c < w ? 'partial' : 'yes');
+  }
+
   /// Still to be looked at by a person: not shown right, its JAN not its
   /// 品番's, or the file's own values wrong — and not settled by one (0276).
   bool get needsCheck => !fixed && fix == null && !isBlank && (unconfirmed || warning != null || contentNotes.isNotEmpty);
@@ -308,12 +333,16 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
     final answer = widget.kind == PcStepKind.answer;
     final head = t.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: t.colorScheme.onSurfaceVariant);
     Widget cell(double w, Widget c) => SizedBox(width: w, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: c));
-    Widget field(TextEditingController c, {bool number = false, bool enabled = true, String? key, String? filledBy, PcLineFix? fix}) {
+    Widget field(TextEditingController c,
+        {bool number = false, bool enabled = true, String? key, String? filledBy, PcLineFix? fix, VoidCallback? onEdit}) {
       final box = TextField(
         key: key == null ? null : ValueKey(key),
         controller: c,
         enabled: enabled,
-        onChanged: (_) => widget.onChanged(),
+        onChanged: (_) {
+          onEdit?.call();
+          widget.onChanged();
+        },
         keyboardType: number ? TextInputType.number : null,
         inputFormatters: number ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))] : null,
         textAlign: number ? TextAlign.end : TextAlign.start,
@@ -393,7 +422,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       key: ObjectKey(r),
       // Neither its 品番 nor its JAN could show it right: a red frame.
       decoration: BoxDecoration(
-        color: r.warning != null || r.unconfirmed || (r.fix == null && r.contentNotes.isNotEmpty)
+        color: r.warning != null || r.unconfirmed || (r.fix == null && r.contentNotes.isNotEmpty) || r.differsFromOrder
             ? t.colorScheme.errorContainer.withValues(alpha: 0.45)
             : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
       ),
@@ -403,14 +432,21 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       foregroundDecoration:
           BoxDecoration(
               border: Border.all(
-                  color: r.unconfirmed || (r.fix == null && r.contentNotes.isNotEmpty) ? t.colorScheme.error : Colors.transparent,
+                  color: r.unconfirmed || (r.fix == null && r.contentNotes.isNotEmpty) || r.differsFromOrder
+                      ? t.colorScheme.error
+                      : Colors.transparent,
                   width: 2)),
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(children: [
         cell(
           wNo,
           Tooltip(
-            message: [if (r.rowNo != null) l.pcExcelRow(r.rowNo!), ...r.contentNotes].join('\n'),
+            message: [
+              if (r.rowNo != null) l.pcExcelRow(r.rowNo!),
+              ...r.contentNotes,
+              if (r.codeDiffersFromOrder) l.ocRowCode(r.base.productCode ?? '', r.read?.productCode ?? ''),
+              if (r.janDiffersFromOrder) l.ocRowJan(r.base.janCode ?? '', r.read?.janCode ?? ''),
+            ].join('\n'),
             child: Text(r.fixed ? '${r.base.lineNo}' : (r.rowNo == null ? '+' : '${r.rowNo}'),
                 key: ValueKey('row-no-$i'),
                 style: t.textTheme.bodySmall?.copyWith(
@@ -460,7 +496,8 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
               isExpanded: true,
               value: r.available,
               items: [
-                const DropdownMenuItem(value: null, child: Text('—')),
+                // No line of the file answered it: 未回答.
+                DropdownMenuItem(value: null, child: Text(l.pcAvailNone)),
                 for (final a in const ['yes', 'partial', 'no'])
                   DropdownMenuItem(value: a, child: Text(pcAvailableLabel(l, a))),
               ],
@@ -470,7 +507,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
               },
             ),
           ),
-        cell(wQty, field(r.qty, number: true, key: 'pc-qty-$i')),
+        cell(wQty, field(r.qty, number: true, key: 'pc-qty-$i', onEdit: answer ? r.availableFromCount : null)),
         if (widget.kind != PcStepKind.inquiry)
           cell(
             wGap,
@@ -715,6 +752,81 @@ class PcNoNameCard extends StatelessWidget {
               onPressed: onShow == null ? null : () => onShow!(i),
             ),
         ]),
+      ]),
+    );
+  }
+}
+
+/// 発注との見比べ (a supplier's answer and the steps after, 0279): the file
+/// set against the products ordered, by 品番 and JAN only — nothing looked
+/// up on the web. Rows whose 品番 or JAN is not the order's, rows only in
+/// the file, and the products ordered the file did not speak of.
+class PcOrderCheckCard extends StatelessWidget {
+  const PcOrderCheckCard({super.key, required this.rows, this.onShow});
+
+  final List<PcEditRow> rows;
+  final void Function(int i)? onShow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final red = t.colorScheme.error;
+    final code = [for (final (i, r) in rows.indexed) if (r.codeDiffersFromOrder) (i, r)];
+    final jan = [for (final (i, r) in rows.indexed) if (r.janDiffersFromOrder && !r.codeDiffersFromOrder) (i, r)];
+    final extra = [for (final (i, r) in rows.indexed) if (!r.fixed && r.fromFile && !r.isBlank) (i, r)];
+    final missing = [for (final (i, r) in rows.indexed) if (r.fixed && r.read == null) (i, r)];
+    final same = rows.where((r) => r.fixed && r.read != null && !r.differsFromOrder).length;
+    final bad = code.isNotEmpty || jan.isNotEmpty || extra.isNotEmpty;
+    final ink = bad ? red : pcFixColor;
+    String label(int i, PcEditRow r) => [
+          r.fixed ? l.pcLineNoShort(r.base.lineNo) : (r.rowNo == null ? l.pcLineNoShort(i + 1) : l.pcExcelRow(r.rowNo!)),
+          (r.fixed ? r.base.productCode : r.code.text.trim()) ?? '',
+          (r.fixed ? r.base.janCode : r.jan.text.trim()) ?? '',
+        ].where((x) => x.isNotEmpty).join(' · ');
+    Widget group(String key, String head, List<(int, PcEditRow)> xs, String Function(int, PcEditRow) text, Color c) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 8),
+            Text(head, key: ValueKey('order-check-$key'), style: t.textTheme.labelLarge?.copyWith(color: c, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final (i, r) in xs)
+                ActionChip(
+                  key: ValueKey('order-check-$key-$i'),
+                  side: BorderSide(color: c),
+                  label: Text(text(i, r)),
+                  onPressed: onShow == null ? null : () => onShow!(i),
+                ),
+            ]),
+          ],
+        );
+    return Container(
+      key: const ValueKey('order-check-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: bad ? 0.12 : 0.08),
+        border: Border.all(color: ink, width: bad ? 2 : 1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.ocTitle, style: t.textTheme.titleSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 2),
+        Text(l.ocHelp, style: t.textTheme.bodySmall),
+        if (!bad) ...[
+          const SizedBox(height: 6),
+          Text(l.ocAllSame(same), key: const ValueKey('order-check-same'), style: t.textTheme.bodyMedium?.copyWith(color: pcFixColor)),
+        ],
+        if (code.isNotEmpty)
+          group('code', l.ocCodeDiff(code.length), code,
+              (i, r) => '${l.pcLineNoShort(r.base.lineNo)} · ${l.ocOrder} ${r.base.productCode} → ${l.ocFile} ${r.read?.productCode}', red),
+        if (jan.isNotEmpty)
+          group('jan', l.ocJanDiff(jan.length), jan,
+              (i, r) => '${l.pcLineNoShort(r.base.lineNo)} · ${r.base.productCode ?? ''} · ${l.ocOrder} ${r.base.janCode} → ${l.ocFile} ${r.read?.janCode}',
+              red),
+        if (extra.isNotEmpty) group('extra', l.ocExtra(extra.length), extra, label, red),
+        if (missing.isNotEmpty) group('missing', l.ocMissing(missing.length), missing, label, t.colorScheme.onSurfaceVariant),
       ]),
     );
   }

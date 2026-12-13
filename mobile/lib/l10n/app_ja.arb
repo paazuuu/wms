@@ -2783,5 +2783,72 @@
     }
   },
   "nnHelp": "ファイルに商品名がなく、品番・JANからナレッジ・カタログ・Webでも見つからなかった行です。保存には影響しません。必要なら商品名の欄に入力するか、行の左の「この行を直す → AIでもう一度」で探し直せます（Webは一度調べた品番を自動では繰り返し調べません）。",
-  "nnCount": "商品名なし"
+  "nnCount": "商品名なし",
+  "ocTitle": "発注との見比べ",
+  "ocHelp": "読み込んだファイルの品番・JANを、発注した商品の品番・JANと見比べました（Webでは調べません）。押すとその行へ移ります。",
+  "ocAllSame": "発注した商品と、品番・JANがすべて一致しました（{n} 行）",
+  "@ocAllSame": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ocCodeDiff": "品番が発注と違う：{n} 行",
+  "@ocCodeDiff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ocJanDiff": "JANが発注と違う：{n} 行",
+  "@ocJanDiff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ocExtra": "発注にない商品（ファイルにだけある行）：{n} 行",
+  "@ocExtra": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ocMissing": "このファイルになかった発注の商品：{n} 行",
+  "@ocMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ocOrder": "発注",
+  "ocFile": "ファイル",
+  "ocRowCode": "品番が発注と違う（発注 {o} / ファイル {f}）",
+  "@ocRowCode": {
+    "placeholders": {
+      "o": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      }
+    }
+  },
+  "ocRowJan": "JANが発注と違う（発注 {o} / ファイル {f}）",
+  "@ocRowJan": {
+    "placeholders": {
+      "o": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      }
+    }
+  },
+  "pcAvailNone": "未回答"
 }

@@ -87,7 +87,17 @@ class _StepScreenState extends ConsumerState<StepScreen> {
           matched++;
           row.read = x;
           if (count != null) row.qty.text = '$count';
-          if (widget.kind == PcStepKind.answer) row.available = x.available ?? (count == null ? row.available : (count > 0 ? 'yes' : 'no'));
+          // 有無: what the file said of none (キャンセル・欠品 …) kept; else from
+          // the count against what was wished — none, a part (一部), all.
+          if (widget.kind == PcStepKind.answer) {
+            if (x.available == 'no') {
+              row.available = 'no';
+            } else if (count != null) {
+              row.availableFromCount();
+            } else {
+              row.available = x.available ?? row.available;
+            }
+          }
         } else {
           added++;
           _rows.add(PcEditRow(x, count: count, available: x.available, fromFile: true, read: x)..rowNo = got.read.rowOf(i));
@@ -95,16 +105,12 @@ class _StepScreenState extends ConsumerState<StepScreen> {
       }
     });
     final l = AppLocalizations.of(context);
-    // Only what the case did not order is looked up (the rest is known).
-    final unknown = [for (final r in _rows) if (!r.fixed) r];
-    final warned = unknown.isEmpty ? 0 : await pcVerifyWithProgress(context, ref.read(procurementRepositoryProvider), unknown);
-    if (!mounted) return;
-    setState(() {});
+    // Nothing is looked up on the web here (0279): the file is set against
+    // the products ordered, by 品番 and JAN (発注との見比べ).
     pcToast(
         context,
         [
           l.pcReadMatched(matched, added),
-          if (warned > 0) l.pcJanWarnings(warned),
           if (got.read.aiFailure != null) '(${got.read.aiFailure})',
         ].join(' '));
   }
@@ -240,11 +246,9 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                // 商品名が見つからなかった行: shown for reference, not as an error.
-                if (_rows.any(pcNoName)) ...[
-                  PcNoNameCard(rows: _rows, onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
-                  const SizedBox(height: 8),
-                ],
+                // 発注との見比べ: the file's 品番 and JAN against the order's.
+                PcOrderCheckCard(rows: _rows, onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
+                const SizedBox(height: 8),
               ],
               PcLinesEditor(
                   rows: _rows,

@@ -1157,5 +1157,17 @@
   "ckrKindNotFound": "Found by neither",
   "nnTitle": "Rows with no product name found (for reference): {n}",
   "nnHelp": "The file gave no name, and none was found by 品番 or JAN in the knowledge, catalogs or the web. Saving is not affected. Type one in, or use \"Fix this row → ask the AI again\" (the web is not asked again on its own for a 品番 it was asked about).",
-  "nnCount": "No name"
+  "nnCount": "No name",
+  "ocTitle": "Against the order",
+  "ocHelp": "The file's 品番 and JAN were set against those of the products ordered (nothing looked up on the web). Tap one to go to its row.",
+  "ocAllSame": "Every 品番 and JAN is the order's ({n} rows)",
+  "ocCodeDiff": "品番 not the order's: {n}",
+  "ocJanDiff": "JAN not the order's: {n}",
+  "ocExtra": "Not in the order (only in the file): {n}",
+  "ocMissing": "Ordered but not in this file: {n}",
+  "ocOrder": "order",
+  "ocFile": "file",
+  "ocRowCode": "品番 not the order's (order {o} / file {f})",
+  "ocRowJan": "JAN not the order's (order {o} / file {f})",
+  "pcAvailNone": "No answer"
 }

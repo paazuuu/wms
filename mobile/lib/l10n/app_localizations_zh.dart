@@ -3909,4 +3909,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nnCount => '无商品名';
+
+  @override
+  String get ocTitle => '与订单比对';
+
+  @override
+  String get ocHelp => '已将读取文件中的品番・JAN与订单商品的品番・JAN比对（不进行网络查询）。点击可跳到该行。';
+
+  @override
+  String ocAllSame(int n) {
+    return '品番・JAN与订单全部一致（$n 行）';
+  }
+
+  @override
+  String ocCodeDiff(int n) {
+    return '品番与订单不同：$n 行';
+  }
+
+  @override
+  String ocJanDiff(int n) {
+    return 'JAN与订单不同：$n 行';
+  }
+
+  @override
+  String ocExtra(int n) {
+    return '订单中没有的商品（仅文件中有）：$n 行';
+  }
+
+  @override
+  String ocMissing(int n) {
+    return '此文件中没有的订单商品：$n 行';
+  }
+
+  @override
+  String get ocOrder => '订单';
+
+  @override
+  String get ocFile => '文件';
+
+  @override
+  String ocRowCode(String o, String f) {
+    return '品番与订单不同（订单 $o / 文件 $f）';
+  }
+
+  @override
+  String ocRowJan(String o, String f) {
+    return 'JAN与订单不同（订单 $o / 文件 $f）';
+  }
+
+  @override
+  String get pcAvailNone => '未回复';
 }

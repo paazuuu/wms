@@ -3941,4 +3941,55 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nnCount => '商品名なし';
+
+  @override
+  String get ocTitle => '発注との見比べ';
+
+  @override
+  String get ocHelp =>
+      '読み込んだファイルの品番・JANを、発注した商品の品番・JANと見比べました（Webでは調べません）。押すとその行へ移ります。';
+
+  @override
+  String ocAllSame(int n) {
+    return '発注した商品と、品番・JANがすべて一致しました（$n 行）';
+  }
+
+  @override
+  String ocCodeDiff(int n) {
+    return '品番が発注と違う：$n 行';
+  }
+
+  @override
+  String ocJanDiff(int n) {
+    return 'JANが発注と違う：$n 行';
+  }
+
+  @override
+  String ocExtra(int n) {
+    return '発注にない商品（ファイルにだけある行）：$n 行';
+  }
+
+  @override
+  String ocMissing(int n) {
+    return 'このファイルになかった発注の商品：$n 行';
+  }
+
+  @override
+  String get ocOrder => '発注';
+
+  @override
+  String get ocFile => 'ファイル';
+
+  @override
+  String ocRowCode(String o, String f) {
+    return '品番が発注と違う（発注 $o / ファイル $f）';
+  }
+
+  @override
+  String ocRowJan(String o, String f) {
+    return 'JANが発注と違う（発注 $o / ファイル $f）';
+  }
+
+  @override
+  String get pcAvailNone => '未回答';
 }

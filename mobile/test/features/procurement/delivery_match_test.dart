@@ -34,7 +34,7 @@ void main() {
   final picker = _Picker();
   setUpAll(() => FilePicker.platform = picker);
 
-  testWidgets('a delivery note is read against the case\'s own products: matched by the AI, only the unordered looked up',
+  testWidgets('a delivery note is read against the case\'s own products: matched by the AI, set against the order, nothing looked up',
       (tester) async {
     const c = PcCase(
       id: 1,
@@ -73,8 +73,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(repo.expected.single.map((x) => x.lineNo), [1, 2]);
-    // Line 2 got the count; the unordered one is a new row, and only it was looked up.
+    // Line 2 got the count; the unordered one is a new row. Nothing is looked
+    // up on the web (0279): the file is set against the order instead.
     expect(tester.widget<TextField>(find.byKey(const ValueKey('pc-qty-1'))).controller!.text, '4');
-    expect(repo.findRounds.single, ['ZZ-9']);
+    expect(repo.findRounds, isEmpty);
+    expect(find.byKey(const ValueKey('order-check-card')), findsOneWidget);
+    // The supplier's T200 is not the order's TN-200B; ZZ-9 was not ordered;
+    // line 1 is not in the file.
+    expect(find.textContaining('発注 TN-200B → ファイル T200'), findsOneWidget);
+    expect(find.byKey(const ValueKey('order-check-extra')), findsOneWidget);
+    expect(find.text('このファイルになかった発注の商品：1 行'), findsOneWidget);
   });
 }

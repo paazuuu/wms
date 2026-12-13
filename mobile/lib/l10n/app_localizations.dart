@@ -7030,6 +7030,78 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'商品名なし'**
   String get nnCount;
+
+  /// No description provided for @ocTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注との見比べ'**
+  String get ocTitle;
+
+  /// No description provided for @ocHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込んだファイルの品番・JANを、発注した商品の品番・JANと見比べました（Webでは調べません）。押すとその行へ移ります。'**
+  String get ocHelp;
+
+  /// No description provided for @ocAllSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注した商品と、品番・JANがすべて一致しました（{n} 行）'**
+  String ocAllSame(int n);
+
+  /// No description provided for @ocCodeDiff.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番が発注と違う：{n} 行'**
+  String ocCodeDiff(int n);
+
+  /// No description provided for @ocJanDiff.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが発注と違う：{n} 行'**
+  String ocJanDiff(int n);
+
+  /// No description provided for @ocExtra.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注にない商品（ファイルにだけある行）：{n} 行'**
+  String ocExtra(int n);
+
+  /// No description provided for @ocMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'このファイルになかった発注の商品：{n} 行'**
+  String ocMissing(int n);
+
+  /// No description provided for @ocOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注'**
+  String get ocOrder;
+
+  /// No description provided for @ocFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル'**
+  String get ocFile;
+
+  /// No description provided for @ocRowCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番が発注と違う（発注 {o} / ファイル {f}）'**
+  String ocRowCode(String o, String f);
+
+  /// No description provided for @ocRowJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが発注と違う（発注 {o} / ファイル {f}）'**
+  String ocRowJan(String o, String f);
+
+  /// No description provided for @pcAvailNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'未回答'**
+  String get pcAvailNone;
 }
 
 class _AppLocalizationsDelegate

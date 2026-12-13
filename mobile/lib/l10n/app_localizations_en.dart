@@ -4023,4 +4023,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nnCount => 'No name';
+
+  @override
+  String get ocTitle => 'Against the order';
+
+  @override
+  String get ocHelp =>
+      'The file\'s 品番 and JAN were set against those of the products ordered (nothing looked up on the web). Tap one to go to its row.';
+
+  @override
+  String ocAllSame(int n) {
+    return 'Every 品番 and JAN is the order\'s ($n rows)';
+  }
+
+  @override
+  String ocCodeDiff(int n) {
+    return '品番 not the order\'s: $n';
+  }
+
+  @override
+  String ocJanDiff(int n) {
+    return 'JAN not the order\'s: $n';
+  }
+
+  @override
+  String ocExtra(int n) {
+    return 'Not in the order (only in the file): $n';
+  }
+
+  @override
+  String ocMissing(int n) {
+    return 'Ordered but not in this file: $n';
+  }
+
+  @override
+  String get ocOrder => 'order';
+
+  @override
+  String get ocFile => 'file';
+
+  @override
+  String ocRowCode(String o, String f) {
+    return '品番 not the order\'s (order $o / file $f)';
+  }
+
+  @override
+  String ocRowJan(String o, String f) {
+    return 'JAN not the order\'s (order $o / file $f)';
+  }
+
+  @override
+  String get pcAvailNone => 'No answer';
 }
