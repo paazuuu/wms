@@ -1169,5 +1169,21 @@
   "ocFile": "文件",
   "ocRowCode": "品番与订单不同（订单 {o} / 文件 {f}）",
   "ocRowJan": "JAN与订单不同（订单 {o} / 文件 {f}）",
-  "pcAvailNone": "未回复"
+  "pcAvailNone": "未回复",
+  "ocButton": "将比对结果保存为Excel",
+  "ocSheetAll": "比对",
+  "ocSheetDiff": "有差异的行",
+  "ocDiffCount": "有差异的行",
+  "ocColResult": "比对结果",
+  "ocColCodeOrder": "品番（订单）",
+  "ocColCodeFile": "品番（文件）",
+  "ocColJanOrder": "JAN（订单）",
+  "ocColJanFile": "JAN（文件）",
+  "ocColDiff": "差",
+  "ocSame": "一致",
+  "ocResCode": "品番与订单不同",
+  "ocResJan": "JAN与订单不同",
+  "ocResBoth": "品番和JAN均与订单不同",
+  "ocResExtra": "订单中没有的商品",
+  "ocResMissing": "文件中没有（未回复）"
 }

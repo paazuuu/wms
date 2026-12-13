@@ -4074,4 +4074,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcAvailNone => 'No answer';
+
+  @override
+  String get ocButton => 'Save the comparison as Excel';
+
+  @override
+  String get ocSheetAll => 'Comparison';
+
+  @override
+  String get ocSheetDiff => 'Rows that differ';
+
+  @override
+  String get ocDiffCount => 'Rows that differ';
+
+  @override
+  String get ocColResult => 'Result';
+
+  @override
+  String get ocColCodeOrder => '品番 (order)';
+
+  @override
+  String get ocColCodeFile => '品番 (file)';
+
+  @override
+  String get ocColJanOrder => 'JAN (order)';
+
+  @override
+  String get ocColJanFile => 'JAN (file)';
+
+  @override
+  String get ocColDiff => 'Difference';
+
+  @override
+  String get ocSame => 'Same';
+
+  @override
+  String get ocResCode => '品番 not the order\'s';
+
+  @override
+  String get ocResJan => 'JAN not the order\'s';
+
+  @override
+  String get ocResBoth => '品番 and JAN not the order\'s';
+
+  @override
+  String get ocResExtra => 'Not in the order';
+
+  @override
+  String get ocResMissing => 'Not in the file (no answer)';
 }

@@ -3992,4 +3992,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcAvailNone => '未回答';
+
+  @override
+  String get ocButton => '見比べの結果をExcelで保存';
+
+  @override
+  String get ocSheetAll => '見比べ';
+
+  @override
+  String get ocSheetDiff => '違いのある行';
+
+  @override
+  String get ocDiffCount => '違いのある行';
+
+  @override
+  String get ocColResult => '見比べの結果';
+
+  @override
+  String get ocColCodeOrder => '品番（発注）';
+
+  @override
+  String get ocColCodeFile => '品番（ファイル）';
+
+  @override
+  String get ocColJanOrder => 'JAN（発注）';
+
+  @override
+  String get ocColJanFile => 'JAN（ファイル）';
+
+  @override
+  String get ocColDiff => '差';
+
+  @override
+  String get ocSame => '一致';
+
+  @override
+  String get ocResCode => '品番が発注と違う';
+
+  @override
+  String get ocResJan => 'JANが発注と違う';
+
+  @override
+  String get ocResBoth => '品番とJANが発注と違う';
+
+  @override
+  String get ocResExtra => '発注にない商品';
+
+  @override
+  String get ocResMissing => 'ファイルになかった（未回答）';
 }

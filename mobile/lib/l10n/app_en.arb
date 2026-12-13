@@ -1169,5 +1169,21 @@
   "ocFile": "file",
   "ocRowCode": "品番 not the order's (order {o} / file {f})",
   "ocRowJan": "JAN not the order's (order {o} / file {f})",
-  "pcAvailNone": "No answer"
+  "pcAvailNone": "No answer",
+  "ocButton": "Save the comparison as Excel",
+  "ocSheetAll": "Comparison",
+  "ocSheetDiff": "Rows that differ",
+  "ocDiffCount": "Rows that differ",
+  "ocColResult": "Result",
+  "ocColCodeOrder": "品番 (order)",
+  "ocColCodeFile": "品番 (file)",
+  "ocColJanOrder": "JAN (order)",
+  "ocColJanFile": "JAN (file)",
+  "ocColDiff": "Difference",
+  "ocSame": "Same",
+  "ocResCode": "品番 not the order's",
+  "ocResJan": "JAN not the order's",
+  "ocResBoth": "品番 and JAN not the order's",
+  "ocResExtra": "Not in the order",
+  "ocResMissing": "Not in the file (no answer)"
 }

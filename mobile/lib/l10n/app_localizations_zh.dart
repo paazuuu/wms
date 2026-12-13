@@ -3959,4 +3959,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcAvailNone => '未回复';
+
+  @override
+  String get ocButton => '将比对结果保存为Excel';
+
+  @override
+  String get ocSheetAll => '比对';
+
+  @override
+  String get ocSheetDiff => '有差异的行';
+
+  @override
+  String get ocDiffCount => '有差异的行';
+
+  @override
+  String get ocColResult => '比对结果';
+
+  @override
+  String get ocColCodeOrder => '品番（订单）';
+
+  @override
+  String get ocColCodeFile => '品番（文件）';
+
+  @override
+  String get ocColJanOrder => 'JAN（订单）';
+
+  @override
+  String get ocColJanFile => 'JAN（文件）';
+
+  @override
+  String get ocColDiff => '差';
+
+  @override
+  String get ocSame => '一致';
+
+  @override
+  String get ocResCode => '品番与订单不同';
+
+  @override
+  String get ocResJan => 'JAN与订单不同';
+
+  @override
+  String get ocResBoth => '品番和JAN均与订单不同';
+
+  @override
+  String get ocResExtra => '订单中没有的商品';
+
+  @override
+  String get ocResMissing => '文件中没有（未回复）';
 }

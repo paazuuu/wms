@@ -40,4 +40,35 @@ void main() {
     expect(all(1), isNot(contains('ZZ-1|')));
     expect(all(1), isNot(contains('ZZ-4')));
   });
+
+  test('the comparison with the order as Excel: each row\'s 品番 and JAN beside the order\'s, 一部, 未回答, and a sheet of what differs', () {
+    final l = AppLocalizationsJa();
+    PcEditRow ordered(int id, String code, String jan, int wished) =>
+        PcEditRow(PcLine(id: id, lineNo: id, productCode: code, janCode: jan, wished: wished));
+    final same = ordered(1, 'TN-100B', '4909999000014', 7000)
+      ..read = const PcLine(productCode: 'TN-100B', janCode: '4909999000014')
+      ..qty.text = '1400'
+      ..availableFromCount();
+    final janDiff = ordered(2, 'TN-200B', '4909999000021', 50)
+      ..read = const PcLine(productCode: 'TN-200B', janCode: '4909999000045')
+      ..qty.text = '50'
+      ..availableFromCount();
+    final missing = ordered(3, 'TN-300B', '4909999000038', 50);
+    final extra = PcEditRow(const PcLine(productCode: 'ZZ-9', janCode: '4909999000052'), count: 5, fromFile: true);
+    final sheets = readXlsxSheets(
+        pcOrderCheckXlsx(l, [same, janDiff, missing, extra], PcStepKind.answer, fileName: '回答.xlsx', caseNo: 'PC-000001'),
+        keepRowNumbers: false);
+    expect(sheets.map((s) => s.name), ['見比べ', '違いのある行']);
+    String all(int i) => sheets[i].rows.map((r) => r.join('|')).join('\n');
+    expect(all(0), contains('一致|TN-100B|TN-100B|4909999000014|4909999000014'));
+    expect(all(0), contains('一部|1400|-5600'));
+    expect(all(0), contains('JANが発注と違う|TN-200B|TN-200B|4909999000021|4909999000045'));
+    expect(all(0), contains('ファイルになかった（未回答）'));
+    expect(all(0), contains('未回答'));
+    expect(all(0), contains('発注にない商品'));
+    expect(all(1), isNot(contains('TN-100B')));
+    expect(all(1), contains('TN-200B'));
+    expect(all(1), contains('TN-300B'));
+    expect(all(1), contains('ZZ-9'));
+  });
 }

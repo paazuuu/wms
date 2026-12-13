@@ -7102,6 +7102,102 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'未回答'**
   String get pcAvailNone;
+
+  /// No description provided for @ocButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'見比べの結果をExcelで保存'**
+  String get ocButton;
+
+  /// No description provided for @ocSheetAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'見比べ'**
+  String get ocSheetAll;
+
+  /// No description provided for @ocSheetDiff.
+  ///
+  /// In ja, this message translates to:
+  /// **'違いのある行'**
+  String get ocSheetDiff;
+
+  /// No description provided for @ocDiffCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'違いのある行'**
+  String get ocDiffCount;
+
+  /// No description provided for @ocColResult.
+  ///
+  /// In ja, this message translates to:
+  /// **'見比べの結果'**
+  String get ocColResult;
+
+  /// No description provided for @ocColCodeOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番（発注）'**
+  String get ocColCodeOrder;
+
+  /// No description provided for @ocColCodeFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番（ファイル）'**
+  String get ocColCodeFile;
+
+  /// No description provided for @ocColJanOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN（発注）'**
+  String get ocColJanOrder;
+
+  /// No description provided for @ocColJanFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN（ファイル）'**
+  String get ocColJanFile;
+
+  /// No description provided for @ocColDiff.
+  ///
+  /// In ja, this message translates to:
+  /// **'差'**
+  String get ocColDiff;
+
+  /// No description provided for @ocSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'一致'**
+  String get ocSame;
+
+  /// No description provided for @ocResCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番が発注と違う'**
+  String get ocResCode;
+
+  /// No description provided for @ocResJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが発注と違う'**
+  String get ocResJan;
+
+  /// No description provided for @ocResBoth.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番とJANが発注と違う'**
+  String get ocResBoth;
+
+  /// No description provided for @ocResExtra.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注にない商品'**
+  String get ocResExtra;
+
+  /// No description provided for @ocResMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルになかった（未回答）'**
+  String get ocResMissing;
 }
 
 class _AppLocalizationsDelegate

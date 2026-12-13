@@ -240,9 +240,9 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     key: const ValueKey('step-save-check'),
-                    onPressed: () => pcSaveCheckReport(l, _rows, fileName: _file!.name),
+                    onPressed: () => pcSaveOrderCheck(l, _rows, widget.kind, fileName: _file!.name, caseNo: widget.pcCase.caseNo),
                     icon: const Icon(Icons.fact_check_outlined),
-                    label: Text(l.ckrButton),
+                    label: Text(l.ocButton),
                   ),
                 ),
                 const SizedBox(height: 8),

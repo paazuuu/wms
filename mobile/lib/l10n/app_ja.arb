@@ -2850,5 +2850,21 @@
       }
     }
   },
-  "pcAvailNone": "未回答"
+  "pcAvailNone": "未回答",
+  "ocButton": "見比べの結果をExcelで保存",
+  "ocSheetAll": "見比べ",
+  "ocSheetDiff": "違いのある行",
+  "ocDiffCount": "違いのある行",
+  "ocColResult": "見比べの結果",
+  "ocColCodeOrder": "品番（発注）",
+  "ocColCodeFile": "品番（ファイル）",
+  "ocColJanOrder": "JAN（発注）",
+  "ocColJanFile": "JAN（ファイル）",
+  "ocColDiff": "差",
+  "ocSame": "一致",
+  "ocResCode": "品番が発注と違う",
+  "ocResJan": "JANが発注と違う",
+  "ocResBoth": "品番とJANが発注と違う",
+  "ocResExtra": "発注にない商品",
+  "ocResMissing": "ファイルになかった（未回答）"
 }
