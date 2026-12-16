@@ -54,7 +54,7 @@ services:
       HINDSIGHT_API_DATABASE_URL: postgresql://hindsight:${MEMORY_DB_PASSWORD}@memory-db:5432/hindsight
       HINDSIGHT_API_LLM_PROVIDER: ${MEMORY_LLM_PROVIDER:-gemini}
       HINDSIGHT_API_LLM_API_KEY: ${MEMORY_LLM_API_KEY:-}
-      HINDSIGHT_API_LLM_MODEL: ${MEMORY_LLM_MODEL:-gemini-2.5-flash}
+      HINDSIGHT_API_LLM_MODEL: ${MEMORY_LLM_MODEL:-gemini-3.8-flash}
       HINDSIGHT_API_HOST: 0.0.0.0
       HINDSIGHT_API_PORT: "8888"
     ports:

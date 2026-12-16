@@ -324,7 +324,9 @@ Future<void> pcRememberAll(BuildContext context, ProviderContainer box) async {
     return;
   }
   var kept = 0;
-  for (final row in list.data) {
+  for (final (i, row) in list.data.indexed) {
+    // A little apart: the AI's free tier counts requests a minute.
+    if (i > 0) await Future<void>.delayed(const Duration(seconds: 3));
     final o = await repo.order(row.id);
     if (o is ApiSuccess<PcOrder> && await pcRememberOrder(box, o.data)) kept++;
   }
