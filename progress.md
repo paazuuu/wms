@@ -143,8 +143,8 @@
 - 参考の 2 通は件名・日付・本文を正しく取り出せた。
 
 ### 残っていること
-- [ ] 本番の `procurement-read` は v18 のまま（未反映）。このPCの Supabase CLI のアカウントに本番プロジェクトの権限がなく 403。権限のあるアカウントで `supabase login` してから
-  `supabase functions deploy procurement-read --project-ref vjunicsfobglmncjucbb`
-  （反映前の v18 の全 9 ファイルは、変更前のリポジトリと一致することを確認済み。verify_jwt は有効のまま。）
+- [x] 本番の `procurement-read` を v19 に反映（2026-12-16、クラウドの作業環境から全 11 ファイルを送信。verify_jwt は有効のまま）。
+  ログインなしの呼び出しに 403（not permitted）を返すことを確認。あわせて `_shared/harness.ts` の `pickBest` を型付きにして、
+  `deno check procurement-read/index.ts` の型エラー（HCandidate に read がない）を解消。
 - [ ] アプリの更新。
 - [ ] 実際の AI で参考の 2 通（`JJ31.eml`・`見積書.eml`）の読み取りを確かめる（まだ試していない）。

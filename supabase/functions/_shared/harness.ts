@@ -196,7 +196,7 @@ export function acceptEdit(oldMd: string, raw: Record<string, unknown>): string 
 
 /** The candidate to keep: the fewest problems; the unchanged harness wins
  * a tie, then INV before DOM. */
-export function pickBest(cands: HCandidate[]): HCandidate {
+export function pickBest<T extends HCandidate>(cands: T[]): T {
   const order = { base: 0, inv: 1, dom: 2 };
   return [...cands].filter((c) => c.score !== null)
     .sort((a, b) => (a.score! - b.score!) || (order[a.label] - order[b.label]))[0] ?? cands[0];
