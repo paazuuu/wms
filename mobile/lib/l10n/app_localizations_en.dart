@@ -4291,4 +4291,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foWhyZero => '0 in the final offer (not ordered)';
+
+  @override
+  String get pcMailHint =>
+      'A mail downloaded from Gmail (.eml) can be read too: what it says is applied to the final offer\'s counts, as the final purchase order.';
+
+  @override
+  String pcMailNote(String subject) {
+    return 'Mail: $subject';
+  }
+
+  @override
+  String pcMailChanged(int count) {
+    return 'Products the mail speaks of: $count (the rest as planned)';
+  }
+
+  @override
+  String get pcMailUnmatched =>
+      'Instructions that match no product (please check)';
+
+  @override
+  String pcMailAttachments(String names) {
+    return 'Attachments not read: $names';
+  }
+
+  @override
+  String get pcErrMailEmpty => 'The mail has no text';
 }

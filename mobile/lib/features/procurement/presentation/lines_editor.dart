@@ -27,6 +27,9 @@ class PcEditRow {
   /// What the file said of this row (to check its 品番 against its JAN).
   PcLine? read;
 
+  /// What a mail said of this row, kept in its note.
+  String? mailNote;
+
   /// Something to look at before saving (a JAN that is not the 品番's).
   String? warning;
 
@@ -249,7 +252,9 @@ class PcEditRow {
       confirmed: base.confirmed,
       delivered: base.delivered,
       unitPrice: base.unitPrice,
-      note: base.note,
+      note: mailNote == null || (base.note?.contains(mailNote!) ?? false)
+          ? base.note
+          : [if (base.note != null) base.note!, mailNote!].join(' / '),
     ).withCount(kind, count);
     if (kind != PcStepKind.answer || available == null) return l;
     return PcLine(

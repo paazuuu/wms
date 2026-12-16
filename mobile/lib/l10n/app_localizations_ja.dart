@@ -4207,4 +4207,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get foWhyZero => '最終案で 0（発注しない）';
+
+  @override
+  String get pcMailHint =>
+      'Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめて、正式発注の最終版にします。';
+
+  @override
+  String pcMailNote(String subject) {
+    return 'メール: $subject';
+  }
+
+  @override
+  String pcMailChanged(int count) {
+    return 'メールで指示のあった商品: $count 件（ほかは予定通り）';
+  }
+
+  @override
+  String get pcMailUnmatched => 'どの商品にも当てはめられなかった指示（確かめてください）';
+
+  @override
+  String pcMailAttachments(String names) {
+    return '読んでいない添付ファイル: $names';
+  }
+
+  @override
+  String get pcErrMailEmpty => 'メールの本文がありません';
 }

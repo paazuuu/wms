@@ -1199,7 +1199,7 @@ String _isoDay(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.to
 class PcRead {
   const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure,
       this.invoiceNo, this.amount, this.harness, this.matchNos = const [], this.rowNos = const [], this.unreadRows = const [],
-      this.source});
+      this.source, this.mail});
 
   final List<PcLine> lines;
   final String? supplier;
@@ -1232,8 +1232,12 @@ class PcRead {
   /// reading left out, as Excel numbers them.
   final List<int> unreadRows;
 
-  /// table: read by the sheet's headings, without the AI; ai: by the AI.
+  /// table: read by the sheet's headings, without the AI; ai: by the AI;
+  /// mail: a mail's instructions applied to the case's lines.
   final String? source;
+
+  /// The mail read (.eml), to check the lines against.
+  final PcMail? mail;
 
   factory PcRead.fromJson(Map<String, dynamic> j) {
     final h = (j['header'] is Map ? j['header'] as Map : const {}).cast<String, dynamic>();
@@ -1253,6 +1257,40 @@ class PcRead {
       rowNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['row_no'])],
       unreadRows: [for (final v in (j['unread_rows'] is List ? j['unread_rows'] as List : const [])) if (_i(v) != null) _i(v)!],
       source: _s(j['source']),
+      mail: PcMail.fromJson(j['mail']),
+    );
+  }
+}
+
+/// A mail read for the 正式発注: what was written, what the AI took it to
+/// say, and what it could not set against a line.
+class PcMail {
+  const PcMail({this.subject, this.from, this.date, this.body, this.summary, this.unmatched = const [], this.changed = 0,
+      this.unreadAttachments = const []});
+
+  final String? subject;
+  final String? from;
+  final DateTime? date;
+  final String? body;
+  final String? summary;
+  final List<String> unmatched;
+
+  /// Lines the mail spoke of.
+  final int changed;
+  final List<String> unreadAttachments;
+
+  static PcMail? fromJson(Object? j) {
+    if (j is! Map) return null;
+    List<String> list(Object? v) => [for (final e in (v is List ? v : const [])) '$e'];
+    return PcMail(
+      subject: _s(j['subject']),
+      from: _s(j['from']),
+      date: _day(j['date'])?.toLocal(),
+      body: _s(j['body']),
+      summary: _s(j['summary']),
+      unmatched: list(j['unmatched']),
+      changed: _i(j['changed']) ?? 0,
+      unreadAttachments: list(j['attachments_unread']),
     );
   }
 }

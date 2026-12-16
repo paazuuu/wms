@@ -4174,4 +4174,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get foWhyZero => '最终方案为 0（不订购）';
+
+  @override
+  String get pcMailHint =>
+      '也可以读取从 Gmail 下载的邮件（.eml）。把邮件里的指示套用到最终方案的数量上，作为正式订单的最终版。';
+
+  @override
+  String pcMailNote(String subject) {
+    return '邮件：$subject';
+  }
+
+  @override
+  String pcMailChanged(int count) {
+    return '邮件中提到的商品：$count 项（其余按原计划）';
+  }
+
+  @override
+  String get pcMailUnmatched => '无法对应到任何商品的指示（请确认）';
+
+  @override
+  String pcMailAttachments(String names) {
+    return '未读取的附件：$names';
+  }
+
+  @override
+  String get pcErrMailEmpty => '邮件没有正文';
 }

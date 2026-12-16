@@ -21,6 +21,12 @@
 //        line's row is put back when it left it out. Each line keeps its
 //        sheet row (row_no); [unread_rows]: rows with a 品番 or a JAN no
 //        line came from.
+//   POST /procurement-read {kind: "confirm", file_name, mime: "message/rfc822",
+//        file_base64, expect: [{no, jan, code, maker, name, cls, note, qty,
+//        delivered}]} — a mail downloaded from Gmail (.eml): what it says
+//        applied to the case's lines, so every line comes back with its final
+//        count; [mail]: {subject, from, to, date, body, summary, unmatched,
+//        changed, attachments_unread}.
 //   With [strong] (0259) the knowledge and codes_by_jan modes ask the web
 //   with AI設定's model for documents (stronger than the light one), and
 //   ask again for a 品番 looked for lately and not found. A row is asked of
@@ -67,6 +73,8 @@ import {
   headerByContent, jansFromRows, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, sheetRowsOf, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish,
   wishDateFromName,
 } from "../_shared/procurement_read.ts";
+import { parseEml } from "../_shared/eml.ts";
+import { applyMail, MAIL_SCHEMA, type MailBase, mailPrompt } from "../_shared/pc_mail.ts";
 import type { PcExpect, PcKind } from "../_shared/procurement_read.ts";
 
 const cors = {
@@ -79,6 +87,46 @@ function json(body: unknown, status = 200): Response {
 }
 
 const MAX_PDF = 80 * 1024 * 1024;
+/** Pictures and PDFs attached to a mail that the AI is shown, at most. */
+const MAIL_ATTACHMENTS = 5;
+
+/** A mail (.eml) about the order read as the 正式発注 (ステップ④): every line
+ * of the case with its final count, and the mail itself to check against. */
+async function readMail(body: Record<string, unknown>, say: (state: "running" | "done" | "info", text: string) => Promise<unknown>) {
+  const mail = parseEml(Uint8Array.from(atob(String(body.file_base64)), (c) => c.charCodeAt(0)));
+  const base = (Array.isArray(body.expect) ? body.expect : [])
+    .filter((e): e is MailBase => !!e && typeof e === "object" && Number.isFinite(Number((e as MailBase).no)))
+    .slice(0, 400)
+    .map((e) => ({ ...e, no: Number(e.no) }));
+  if (!mail.text) return json({ message: "eml_no_text" }, 422);
+  if (!base.length) return json({ message: "eml_no_lines" }, 400);
+  await say("done", `メールを開きました（件名: ${mail.subject || "なし"}・本文 ${mail.text.length} 字）`);
+  const shown = mail.attachments.filter((a) => /^(image\/(png|jpeg|webp|heic)|application\/pdf)$/.test(a.mime)).slice(0, MAIL_ATTACHMENTS);
+  const notShown = mail.attachments.filter((a) => !shown.includes(a));
+  const parts: unknown[] = [{ text: mailPrompt(mail, base) }];
+  for (const a of shown) {
+    let bin = "";
+    for (let i = 0; i < a.bytes.length; i += 0x8000) bin += String.fromCharCode(...a.bytes.subarray(i, i + 0x8000));
+    parts.push({ inline_data: { mime_type: a.mime, data: btoa(bin) } });
+  }
+  await say("running", `AIがメールの指示を、この案件の明細 ${base.length} 件に当てはめています`);
+  const raw = await geminiLight(parts, MAIL_SCHEMA, "pc_mail", true);
+  const out = applyMail(base, raw);
+  await say("done", `${out.changed} 件の明細に指示がありました（ほかは予定通り）`);
+  for (const u of out.unmatched) await say("info", `明細に当てはまらない指示: ${u}`);
+  await say("done", "読み取りが終わりました");
+  return json({
+    data: {
+      header: { supplier: null, doc_date: null, class_code: null, title: mail.subject || null, invoice_no: null, amount: null },
+      lines: out.lines, wish_date: null, ai_failure: lightFailure(), matched: base.length, source: "mail", unread_rows: [],
+      mail: {
+        subject: mail.subject, from: mail.from, to: mail.to, date: mail.date, body: mail.text,
+        summary: typeof raw.summary === "string" ? raw.summary.slice(0, 600) : null,
+        unmatched: out.unmatched, changed: out.changed, attachments_unread: notShown.map((a) => a.name),
+      },
+    },
+  });
+}
 
 /** A PDF catalog from the web kept in the catalog folder, as the person
  * calling (who must be allowed to keep catalogs). */
@@ -218,6 +266,10 @@ Deno.serve(async (req) => {
     const job = typeof body.job === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(body.job) ? body.job : null;
     const say = (state: "running" | "done" | "failed" | "info", text: string) =>
       job ? callerRpc(req, "ai_progress_add", { p_job: job, p_state: state, p_text: text }) : Promise.resolve(null);
+    if (!rows && mime === "message/rfc822") {
+      if (kind !== "confirm") return json({ message: "eml_confirm_only" }, 400);
+      return await readMail(body, say);
+    }
     await say("done", rows ? `表を受け取りました（${rows.length} 行）` : `書類を受け取りました（${mime.includes("pdf") ? "PDF" : "画像"}）`);
     // The products of the case, to match the lines to (0253).
     const expect: PcExpect[] = (Array.isArray(body.expect) ? body.expect : [])

@@ -87,6 +87,7 @@ class _StepScreenState extends ConsumerState<StepScreen> {
           matched++;
           row.read = x;
           if (count != null) row.qty.text = '$count';
+          row.mailNote = got.read.mail == null ? null : x.note;
           // 有無: what the file said of none (キャンセル・欠品 …) kept; else from
           // the count against what was wished — none, a part (一部), all.
           if (widget.kind == PcStepKind.answer) {
@@ -105,6 +106,14 @@ class _StepScreenState extends ConsumerState<StepScreen> {
       }
     });
     final l = AppLocalizations.of(context);
+    final mail = got.read.mail;
+    if (mail != null) {
+      // The step happened when the mail was sent, and is named by it.
+      setState(() {
+        if (mail.date != null) _at = mail.date!;
+        if (_note.text.trim().isEmpty) _note.text = l.pcMailNote(mail.subject ?? got.name);
+      });
+    }
     // Nothing is looked up on the web here (0279): the file is set against
     // the products ordered, by 品番 and JAN (発注との見比べ).
     pcToast(
@@ -228,7 +237,9 @@ class _StepScreenState extends ConsumerState<StepScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(widget.kind == PcStepKind.delivery ? l.pcDeliveryHint : l.pcStepHint,
                   style: Theme.of(context).textTheme.bodySmall),
+              if (widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
               if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
+              if (_file?.read.mail != null) ...[_MailCard(_file!.read.mail!, rows: _rows), const SizedBox(height: 8)],
               const SizedBox(height: 8),
               if (_file != null) ...[
                 PcUnfinishedCard(
@@ -260,6 +271,46 @@ class _StepScreenState extends ConsumerState<StepScreen> {
           ),
         ],
       ]),
+    );
+  }
+}
+
+/// The mail read for the 正式発注: its words beside the counts taken from
+/// them, the lines it changed, and what could not be set against any line.
+class _MailCard extends StatelessWidget {
+  const _MailCard(this.mail, {required this.rows});
+
+  final PcMail mail;
+  final List<PcEditRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final changed = [for (final r in rows) if (r.mailNote != null) r];
+    return Card(
+      key: const ValueKey('step-mail'),
+      margin: const EdgeInsets.only(top: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(mail.subject ?? '', style: t.textTheme.titleSmall),
+          Text([if (mail.from != null) mail.from!, if (mail.date != null) fmtAt(mail.date!)].join(' · '), style: t.textTheme.bodySmall),
+          const SizedBox(height: 8),
+          SelectableText(mail.body ?? ''),
+          const Divider(),
+          if (mail.summary != null) Text(mail.summary!),
+          Text(l.pcMailChanged(mail.changed), style: t.textTheme.bodySmall),
+          for (final r in changed) Text('• ${r.code.text.isEmpty ? r.name.text : r.code.text}  ${r.mailNote}'),
+          if (mail.unmatched.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(l.pcMailUnmatched, style: TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.bold)),
+            for (final u in mail.unmatched) Text('• $u', style: TextStyle(color: t.colorScheme.error)),
+          ],
+          if (mail.unreadAttachments.isNotEmpty)
+            Text(l.pcMailAttachments(mail.unreadAttachments.join(', ')), style: TextStyle(color: t.colorScheme.error)),
+        ]),
+      ),
     );
   }
 }

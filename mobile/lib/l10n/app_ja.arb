@@ -3012,5 +3012,14 @@
   "foNone": "最終案に発注する数量がありません",
   "foDone": "最終案を正式発注として登録しました。正式発注書を保存しました",
   "foWhyFinal": "最終案のとおり",
-  "foWhyZero": "最終案で 0（発注しない）"
+  "foWhyZero": "最終案で 0（発注しない）",
+  "pcMailHint": "Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめて、正式発注の最終版にします。",
+  "pcMailNote": "メール: {subject}",
+  "@pcMailNote": {"placeholders": {"subject": {"type": "String"}}},
+  "pcMailChanged": "メールで指示のあった商品: {count} 件（ほかは予定通り）",
+  "@pcMailChanged": {"placeholders": {"count": {"type": "int"}}},
+  "pcMailUnmatched": "どの商品にも当てはめられなかった指示（確かめてください）",
+  "pcMailAttachments": "読んでいない添付ファイル: {names}",
+  "@pcMailAttachments": {"placeholders": {"names": {"type": "String"}}},
+  "pcErrMailEmpty": "メールの本文がありません"
 }

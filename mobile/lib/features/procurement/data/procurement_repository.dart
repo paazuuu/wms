@@ -702,6 +702,14 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
                     'maker': x.maker,
                     'name': x.name,
                     'qty': x.confirmed ?? x.reply ?? x.availableQty ?? x.wished,
+                    // A mail changes the counts as they stand: what it may
+                    // point at, and what has already arrived.
+                    if (mime == 'message/rfc822') ...{
+                      'qty': x.confirmed ?? x.reply ?? (x.available == 'no' ? 0 : x.availableQty ?? x.wished),
+                      'cls': x.classCode,
+                      'note': x.note,
+                      'delivered': x.delivered,
+                    },
                   },
               ],
           },

@@ -1232,5 +1232,14 @@
   "foNone": "The final offer has nothing to order",
   "foDone": "Recorded the final offer as the order and saved the purchase order",
   "foWhyFinal": "As in the final offer",
-  "foWhyZero": "0 in the final offer (not ordered)"
+  "foWhyZero": "0 in the final offer (not ordered)",
+  "pcMailHint": "A mail downloaded from Gmail (.eml) can be read too: what it says is applied to the final offer's counts, as the final purchase order.",
+  "pcMailNote": "Mail: {subject}",
+  "@pcMailNote": {"placeholders": {"subject": {"type": "String"}}},
+  "pcMailChanged": "Products the mail speaks of: {count} (the rest as planned)",
+  "@pcMailChanged": {"placeholders": {"count": {"type": "int"}}},
+  "pcMailUnmatched": "Instructions that match no product (please check)",
+  "pcMailAttachments": "Attachments not read: {names}",
+  "@pcMailAttachments": {"placeholders": {"names": {"type": "String"}}},
+  "pcErrMailEmpty": "The mail has no text"
 }

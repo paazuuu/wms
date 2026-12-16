@@ -32,7 +32,11 @@ const pcFileExtensions = ['xlsx', 'xlsm', 'csv', 'tsv', 'txt', 'pdf', 'png', 'jp
 /// (the person is told).
 /// [expect]: the case's lines, for the AI to match what it reads to (0253).
 Future<PcPicked?> pcPickAndRead(BuildContext context, WidgetRef ref, PcStepKind kind, {List<PcLine> expect = const []}) async {
-  final r = await FilePicker.platform.pickFiles(withData: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
+  final r = await FilePicker.platform.pickFiles(
+      withData: true,
+      type: FileType.custom,
+      // The 正式発注 may be the mail itself, as downloaded from Gmail.
+      allowedExtensions: kind == PcStepKind.confirm ? [...pcFileExtensions, 'eml'] : pcFileExtensions);
   final f = r?.files.firstOrNull;
   if (f?.bytes == null || !context.mounted) return null;
   return pcReadBytes(context, ref, kind, f!.name, f.bytes!, expect: expect);

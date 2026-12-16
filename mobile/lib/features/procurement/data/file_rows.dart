@@ -23,6 +23,8 @@ String? documentMime(String fileName) {
   if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
   if (lower.endsWith('.webp')) return 'image/webp';
   if (lower.endsWith('.heic')) return 'image/heic';
+  // A mail downloaded from Gmail: read for the 正式発注 only.
+  if (lower.endsWith('.eml')) return 'message/rfc822';
   return null;
 }
 

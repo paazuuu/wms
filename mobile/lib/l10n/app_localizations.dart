@@ -7480,6 +7480,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'最終案で 0（発注しない）'**
   String get foWhyZero;
+
+  /// No description provided for @pcMailHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめて、正式発注の最終版にします。'**
+  String get pcMailHint;
+
+  /// No description provided for @pcMailNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'メール: {subject}'**
+  String pcMailNote(String subject);
+
+  /// No description provided for @pcMailChanged.
+  ///
+  /// In ja, this message translates to:
+  /// **'メールで指示のあった商品: {count} 件（ほかは予定通り）'**
+  String pcMailChanged(int count);
+
+  /// No description provided for @pcMailUnmatched.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの商品にも当てはめられなかった指示（確かめてください）'**
+  String get pcMailUnmatched;
+
+  /// No description provided for @pcMailAttachments.
+  ///
+  /// In ja, this message translates to:
+  /// **'読んでいない添付ファイル: {names}'**
+  String pcMailAttachments(String names);
+
+  /// No description provided for @pcErrMailEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'メールの本文がありません'**
+  String get pcErrMailEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -1232,5 +1232,14 @@
   "foNone": "最终方案中没有要订购的数量",
   "foDone": "已将最终方案登记为正式订单，并保存了正式订单",
   "foWhyFinal": "按最终方案",
-  "foWhyZero": "最终方案为 0（不订购）"
+  "foWhyZero": "最终方案为 0（不订购）",
+  "pcMailHint": "也可以读取从 Gmail 下载的邮件（.eml）。把邮件里的指示套用到最终方案的数量上，作为正式订单的最终版。",
+  "pcMailNote": "邮件：{subject}",
+  "@pcMailNote": {"placeholders": {"subject": {"type": "String"}}},
+  "pcMailChanged": "邮件中提到的商品：{count} 项（其余按原计划）",
+  "@pcMailChanged": {"placeholders": {"count": {"type": "int"}}},
+  "pcMailUnmatched": "无法对应到任何商品的指示（请确认）",
+  "pcMailAttachments": "未读取的附件：{names}",
+  "@pcMailAttachments": {"placeholders": {"names": {"type": "String"}}},
+  "pcErrMailEmpty": "邮件没有正文"
 }
