@@ -9,8 +9,10 @@ import '../domain/procurement.dart';
 // in: who sends and who receives, the terms, the goods, the totals, a line
 // to sign on — in English, as customs and the forwarder read them. What is
 // missing (an English name, a price, a weight, a size) is filled yellow, to
-// be seen to before they go. Each has a second sheet for us (明細・社内用):
-// every line with its Japanese name, JAN, case and the columns kept behind.
+// be seen to before they go. They are 社外用: only what goes out. What is
+// ours — every line with its Japanese name, JAN, case and the columns kept
+// behind, and what to put right before they go — is its own file, the
+// 社内確認 (buildShipmentCheckXlsx), never sent.
 
 const _months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -254,7 +256,6 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceT
 
   return buildStyledXlsx([
     XStyledSheet(name: 'Invoice', widths: const [6, 40, 12, 11, 8, 15, 17], rows: rows, heights: heights),
-    _invoiceDetail(l, s),
   ]);
 }
 
@@ -294,7 +295,7 @@ XStyledSheet _invoiceDetail(AppLocalizations l, PcShipment s) {
     ]);
   }
   return styledTable(
-    name: l.ivInternalSheet,
+    name: l.shcInvDetail,
     headers: [
       l.pcColNo, l.pcColDescriptionEn, l.pcColName, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcColUnitPrice,
       l.pcColAmount, l.pkUnitG, l.pkNetKg, l.pcColPallet, l.pcClassCode, l.pcCaseNo, l.ivColExtra,
@@ -448,7 +449,6 @@ Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms
   return buildStyledXlsx([
     XStyledSheet(
         name: 'Packing List', widths: const [7, 34, 18, 9, 10, 10, 7, 7, 7, 9, 12, 12], rows: rows, heights: heights, landscape: true),
-    _packingDetail(l, s),
   ]);
 }
 
@@ -468,7 +468,7 @@ XStyledSheet _packingDetail(AppLocalizations l, PcShipment s) {
     ]);
   }
   return styledTable(
-    name: l.ivInternalSheet,
+    name: l.shcPlDetail,
     headers: [
       l.pcColPallet, l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode,
       l.pcCaseNo, l.pcColPalletSize, l.pcColWeight, l.pkUnitG, l.pkLineKg, l.ivColExtra,
@@ -479,4 +479,84 @@ XStyledSheet _packingDetail(AppLocalizations l, PcShipment s) {
       _r(s.goodsKg, 3), ''],
     widths: const [8, 32, 24, 14, 16, 16, 9, 11, 12, 14, 11, 11, 11, 30],
   );
+}
+
+/// The INV's total: each line's quantity by its unit price (a line with no
+/// price counts nothing).
+double shipmentAmount(PcShipment s) => _r(s.lines.fold<double>(0, (a, x) => a + (x.unitPrice ?? 0) * x.qty), 2);
+
+/// 1,234,567.
+String _groups(num v) {
+  final t = v.round().abs().toString();
+  final b = StringBuffer(v < 0 ? '-' : '');
+  for (var i = 0; i < t.length; i++) {
+    if (i > 0 && (t.length - i) % 3 == 0) b.write(',');
+    b.write(t[i]);
+  }
+  return b.toString();
+}
+
+/// A shipping paper's name as the papers are kept: the day, the INV's
+/// amount, who it goes to, 売上高 and what it is —
+/// 20261211_393,280_贝塔乐(天津)贸易有限公司_売上高_INV.xlsx. [kind]: PL, INV …
+String shipDocName(AppLocalizations l, PcShipment s, PcInvoiceTerms? terms, String kind, {String ext = 'xlsx', DateTime? on}) {
+  final t = terms ?? s.invoice;
+  final d = on ?? t.invoiceDate ?? s.shippedOn ?? DateTime.now();
+  String two(int v) => v.toString().padLeft(2, '0');
+  final who = (t.consigneeName ?? '').split('\n').first.replaceAll(RegExp(r'[\\/:*?"<>|]'), ' ').trim();
+  final parts = [
+    '${d.year}${two(d.month)}${two(d.day)}',
+    _groups(shipmentAmount(s)),
+    if (who.isNotEmpty) who else s.shipNo,
+    l.shcSales,
+    kind,
+  ];
+  return '${parts.join('_')}.$ext';
+}
+
+/// What to put right (red) or look at (yellow) before the PL and the INV go.
+List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
+  final t = terms ?? s.invoice;
+  final out = <(bool, String)>[];
+  final noEnglish = s.lines.where((x) => (x.nameEn ?? '').trim().isEmpty).length;
+  final noPrice = s.lines.where((x) => x.unitPrice == null).length;
+  if ((t.consigneeName ?? '').trim().isEmpty) out.add((true, l.shcNoConsignee));
+  if (noEnglish > 0) out.add((true, l.shcNoEnglish(noEnglish)));
+  if (noPrice > 0) out.add((true, l.shcNoPrice(noPrice)));
+  if (s.unweighed > 0) out.add((false, l.shcNoWeight(s.unweighed)));
+  final pallets = {for (final p in s.pallets) p.no: p};
+  final nos = {...s.lines.map((e) => e.pallet)}.toList()..sort();
+  final bare = nos.where((n) => (pallets[n]?.size ?? '').trim().isEmpty || pallets[n]?.weightKg == null).length;
+  if (bare > 0) out.add((false, l.shcBoxNoSize(bare)));
+  if (nos.isNotEmpty) {
+    final missing = [for (var n = 1; n < nos.last; n++) if (!nos.contains(n)) n];
+    if (missing.isNotEmpty) out.add((false, l.shcBoxGap(missing.take(10).join('・'))));
+  }
+  if ([t.terms, t.mode, t.portLoading, t.portDischarge].any((v) => (v ?? '').trim().isEmpty)) out.add((false, l.shcNoTerms));
+  return out;
+}
+
+/// The 社内確認 of a shipment's papers (never sent): what to put right
+/// before they go, the INV's lines and the PL's, with all that is ours.
+Uint8List buildShipmentCheckXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
+  final checks = shipmentChecks(l, s, terms: terms);
+  final boxes = {...s.lines.map((e) => e.pallet)}.length;
+  final qty = s.lines.fold<int>(0, (a, x) => a + x.qty);
+  final rows = <List<Object?>>[
+    for (final (red, text) in checks) [red ? l.lgLevelRed : l.lgLevelYellow, text],
+    if (checks.isEmpty) ['', l.shcAllGood],
+    ['', l.shcTotals(qty, boxes, _groups(shipmentAmount(s)))],
+  ];
+  return buildStyledXlsx([
+    styledTable(
+      name: l.shcSheet,
+      headers: [l.lgColLevel, l.lgColCheck],
+      rows: rows,
+      flagged: {for (var i = 0; i < checks.length; i++) (i, 0)},
+      widths: const [10, 80],
+      landscape: false,
+    ),
+    _invoiceDetail(l, s),
+    _packingDetail(l, s),
+  ]);
 }

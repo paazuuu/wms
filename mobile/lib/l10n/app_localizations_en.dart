@@ -4317,4 +4317,253 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcErrMailEmpty => 'The mail has no text';
+
+  @override
+  String get lgTitle => 'Product ledger (internal check)';
+
+  @override
+  String get lgHint =>
+      'Each product and supplier from order to shipping, side by side: what does not add up, and what has ended nowhere (left out). For internal use, not sent out.';
+
+  @override
+  String lgSummary(int products, int closed, int red, int yellow) {
+    return '$closed of $products products done · $red rows to fix · $yellow to check';
+  }
+
+  @override
+  String get lgAllGood => 'Nothing left out, nothing that does not add up';
+
+  @override
+  String get lgOpen => 'Open the ledger';
+
+  @override
+  String get lgSaveXlsx => 'Save the internal check (Excel)';
+
+  @override
+  String get lgOnlyIssues => 'To check only';
+
+  @override
+  String get lgColSupplier => 'Supplier';
+
+  @override
+  String get lgColState => 'State';
+
+  @override
+  String get lgColLevel => 'Verdict';
+
+  @override
+  String get lgColCheck => 'To check';
+
+  @override
+  String get lgColOwed => 'Owed';
+
+  @override
+  String get lgColPlanned => 'On pallets (planned)';
+
+  @override
+  String get lgLevelRed => 'Fix';
+
+  @override
+  String get lgLevelYellow => 'Check';
+
+  @override
+  String get lgStAsking => 'Being asked';
+
+  @override
+  String lgStWaiting(String n) {
+    return '$n owed';
+  }
+
+  @override
+  String lgStInStock(String n) {
+    return '$n in stock (not shipped)';
+  }
+
+  @override
+  String get lgStShipped => 'Shipped';
+
+  @override
+  String get lgStCancelled => 'Cancelled';
+
+  @override
+  String get lgStNotOrdered => 'Not ordered';
+
+  @override
+  String get lgStNowhere => 'Not arranged';
+
+  @override
+  String get lgIsNotAsked => 'Asked of no supplier';
+
+  @override
+  String get lgIsNoAnswer => 'Not in the answer (no answer)';
+
+  @override
+  String lgIsShort(String n) {
+    return 'Ordered $n less than wished, and asked of no other supplier';
+  }
+
+  @override
+  String lgIsOfferedNotOrdered(String n) {
+    return 'The answer offered $n, and none was ordered';
+  }
+
+  @override
+  String lgIsOverDelivered(String n) {
+    return '$n more came than was ordered';
+  }
+
+  @override
+  String lgIsDeliveredNotOrdered(String n) {
+    return '$n came of a product not ordered';
+  }
+
+  @override
+  String lgIsOverShipped(String n) {
+    return '$n more shipped (or on pallets) than came';
+  }
+
+  @override
+  String get lgIsNoPrice => 'No unit price: cannot be checked against the bill';
+
+  @override
+  String get lgIsJanMismatch => 'The JAN is not the one its item number has';
+
+  @override
+  String get lgIsUnconfirmed => 'Saved with its item number or JAN unconfirmed';
+
+  @override
+  String get lgSheetIssues => 'To check';
+
+  @override
+  String get lgSheetAll => 'All lines';
+
+  @override
+  String get lgSheetTotals => 'Totals and money';
+
+  @override
+  String get lgSheetChanges => 'Changes';
+
+  @override
+  String get lgStage => 'Step';
+
+  @override
+  String get lgCount => 'Total quantity';
+
+  @override
+  String get lgOrderedAmount => 'Ordered amount (before tax)';
+
+  @override
+  String get lgUnpriced => 'Rows without price';
+
+  @override
+  String get lgBilled => 'Billed';
+
+  @override
+  String get lgBillCheck => 'Bill vs order';
+
+  @override
+  String get lgPaid => 'Paid';
+
+  @override
+  String get lgPaidCheck => 'Paid vs billed';
+
+  @override
+  String get lgMatch => 'Matches';
+
+  @override
+  String get lgNoMatch => 'Does not match';
+
+  @override
+  String get lgCannot => 'Cannot check';
+
+  @override
+  String get lgFile => 'Product ledger';
+
+  @override
+  String get lgInternalMark => '[Internal]';
+
+  @override
+  String get lgChangeAt => 'When';
+
+  @override
+  String get lgChangeBy => 'By';
+
+  @override
+  String get lgChangeField => 'Field';
+
+  @override
+  String get lgChangeBefore => 'Before';
+
+  @override
+  String get lgChangeAfter => 'After';
+
+  @override
+  String get lgColCancelled => 'Cancelled';
+
+  @override
+  String get shcTitle => 'Shipping papers (PL, INV): internal check';
+
+  @override
+  String get shcButton => 'Internal check (Excel)';
+
+  @override
+  String get shcSheet => 'To check';
+
+  @override
+  String get shcInvDetail => 'INV lines';
+
+  @override
+  String get shcPlDetail => 'PL lines';
+
+  @override
+  String shcNoEnglish(int n) {
+    return '$n rows have no English name (the INV and PL show none)';
+  }
+
+  @override
+  String shcNoPrice(int n) {
+    return '$n rows have no unit price (the INV cannot be totalled)';
+  }
+
+  @override
+  String shcNoWeight(int n) {
+    return '$n rows have no weight';
+  }
+
+  @override
+  String shcBoxNoSize(int n) {
+    return '$n boxes have no size or weight';
+  }
+
+  @override
+  String shcBoxGap(String nos) {
+    return 'Box numbers skip ($nos missing)';
+  }
+
+  @override
+  String get shcNoConsignee => 'No consignee (TO)';
+
+  @override
+  String get shcNoTerms =>
+      'Terms, transport, port of loading or discharge is empty';
+
+  @override
+  String shcTotals(int qty, int boxes, String amount) {
+    return 'PL and INV: $qty pcs, $boxes boxes, amount $amount';
+  }
+
+  @override
+  String get shcAllGood => 'Nothing to put right before sending';
+
+  @override
+  String get shcSales => 'Sales';
+
+  @override
+  String get docAudOut => 'To send';
+
+  @override
+  String get docAudIn => 'Internal (not sent)';
+
+  @override
+  String get docAudReceived => 'Received';
 }

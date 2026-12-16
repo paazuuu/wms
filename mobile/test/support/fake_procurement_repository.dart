@@ -463,9 +463,13 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess(78);
   }
 
+  /// The slot each kept document was given (null: the first).
+  final docSlots = <int?>[];
+
   @override
-  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
+  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title, int? slot}) async {
     docs.add((owner, kind, fileName));
+    docSlots.add(slot);
     return ApiSuccess((id: 900 + docs.length, version: docs.length));
   }
 

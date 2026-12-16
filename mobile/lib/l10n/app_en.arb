@@ -1235,11 +1235,102 @@
   "foWhyZero": "0 in the final offer (not ordered)",
   "pcMailHint": "A mail downloaded from Gmail (.eml) can be read too: what it says is applied to the final offer's counts, as the final purchase order.",
   "pcMailNote": "Mail: {subject}",
-  "@pcMailNote": {"placeholders": {"subject": {"type": "String"}}},
+  "@pcMailNote": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
   "pcMailChanged": "Products the mail speaks of: {count} (the rest as planned)",
-  "@pcMailChanged": {"placeholders": {"count": {"type": "int"}}},
+  "@pcMailChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pcMailUnmatched": "Instructions that match no product (please check)",
   "pcMailAttachments": "Attachments not read: {names}",
-  "@pcMailAttachments": {"placeholders": {"names": {"type": "String"}}},
-  "pcErrMailEmpty": "The mail has no text"
+  "@pcMailAttachments": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pcErrMailEmpty": "The mail has no text",
+  "lgTitle": "Product ledger (internal check)",
+  "lgHint": "Each product and supplier from order to shipping, side by side: what does not add up, and what has ended nowhere (left out). For internal use, not sent out.",
+  "lgSummary": "{closed} of {products} products done · {red} rows to fix · {yellow} to check",
+  "lgAllGood": "Nothing left out, nothing that does not add up",
+  "lgOpen": "Open the ledger",
+  "lgSaveXlsx": "Save the internal check (Excel)",
+  "lgOnlyIssues": "To check only",
+  "lgColSupplier": "Supplier",
+  "lgColState": "State",
+  "lgColLevel": "Verdict",
+  "lgColCheck": "To check",
+  "lgColOwed": "Owed",
+  "lgColPlanned": "On pallets (planned)",
+  "lgLevelRed": "Fix",
+  "lgLevelYellow": "Check",
+  "lgStAsking": "Being asked",
+  "lgStWaiting": "{n} owed",
+  "lgStInStock": "{n} in stock (not shipped)",
+  "lgStShipped": "Shipped",
+  "lgStCancelled": "Cancelled",
+  "lgStNotOrdered": "Not ordered",
+  "lgStNowhere": "Not arranged",
+  "lgIsNotAsked": "Asked of no supplier",
+  "lgIsNoAnswer": "Not in the answer (no answer)",
+  "lgIsShort": "Ordered {n} less than wished, and asked of no other supplier",
+  "lgIsOfferedNotOrdered": "The answer offered {n}, and none was ordered",
+  "lgIsOverDelivered": "{n} more came than was ordered",
+  "lgIsDeliveredNotOrdered": "{n} came of a product not ordered",
+  "lgIsOverShipped": "{n} more shipped (or on pallets) than came",
+  "lgIsNoPrice": "No unit price: cannot be checked against the bill",
+  "lgIsJanMismatch": "The JAN is not the one its item number has",
+  "lgIsUnconfirmed": "Saved with its item number or JAN unconfirmed",
+  "lgSheetIssues": "To check",
+  "lgSheetAll": "All lines",
+  "lgSheetTotals": "Totals and money",
+  "lgSheetChanges": "Changes",
+  "lgStage": "Step",
+  "lgCount": "Total quantity",
+  "lgOrderedAmount": "Ordered amount (before tax)",
+  "lgUnpriced": "Rows without price",
+  "lgBilled": "Billed",
+  "lgBillCheck": "Bill vs order",
+  "lgPaid": "Paid",
+  "lgPaidCheck": "Paid vs billed",
+  "lgMatch": "Matches",
+  "lgNoMatch": "Does not match",
+  "lgCannot": "Cannot check",
+  "lgFile": "Product ledger",
+  "lgInternalMark": "[Internal]",
+  "lgChangeAt": "When",
+  "lgChangeBy": "By",
+  "lgChangeField": "Field",
+  "lgChangeBefore": "Before",
+  "lgChangeAfter": "After",
+  "lgColCancelled": "Cancelled",
+  "shcTitle": "Shipping papers (PL, INV): internal check",
+  "shcButton": "Internal check (Excel)",
+  "shcSheet": "To check",
+  "shcInvDetail": "INV lines",
+  "shcPlDetail": "PL lines",
+  "shcNoEnglish": "{n} rows have no English name (the INV and PL show none)",
+  "shcNoPrice": "{n} rows have no unit price (the INV cannot be totalled)",
+  "shcNoWeight": "{n} rows have no weight",
+  "shcBoxNoSize": "{n} boxes have no size or weight",
+  "shcBoxGap": "Box numbers skip ({nos} missing)",
+  "shcNoConsignee": "No consignee (TO)",
+  "shcNoTerms": "Terms, transport, port of loading or discharge is empty",
+  "shcTotals": "PL and INV: {qty} pcs, {boxes} boxes, amount {amount}",
+  "shcAllGood": "Nothing to put right before sending",
+  "shcSales": "Sales",
+  "docAudOut": "To send",
+  "docAudIn": "Internal (not sent)",
+  "docAudReceived": "Received"
 }

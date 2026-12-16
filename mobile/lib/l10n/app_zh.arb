@@ -1235,11 +1235,102 @@
   "foWhyZero": "最终方案为 0（不订购）",
   "pcMailHint": "也可以读取从 Gmail 下载的邮件（.eml）。把邮件里的指示套用到最终方案的数量上，作为正式订单的最终版。",
   "pcMailNote": "邮件：{subject}",
-  "@pcMailNote": {"placeholders": {"subject": {"type": "String"}}},
+  "@pcMailNote": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
   "pcMailChanged": "邮件中提到的商品：{count} 项（其余按原计划）",
-  "@pcMailChanged": {"placeholders": {"count": {"type": "int"}}},
+  "@pcMailChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pcMailUnmatched": "无法对应到任何商品的指示（请确认）",
   "pcMailAttachments": "未读取的附件：{names}",
-  "@pcMailAttachments": {"placeholders": {"names": {"type": "String"}}},
-  "pcErrMailEmpty": "邮件没有正文"
+  "@pcMailAttachments": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pcErrMailEmpty": "邮件没有正文",
+  "lgTitle": "商品台账（内部核对）",
+  "lgHint": "按商品、按供应商列出从下单到出库的数量，找出对不上的地方和没有着落的商品（遗漏）。仅供内部使用，不对外发送。",
+  "lgSummary": "商品 {products} 件中已完成 {closed} 件、需修正 {red} 行、需确认 {yellow} 行",
+  "lgAllGood": "没有遗漏，也没有不一致",
+  "lgOpen": "打开台账",
+  "lgSaveXlsx": "保存内部核对Excel",
+  "lgOnlyIssues": "只看需确认",
+  "lgColSupplier": "供应商",
+  "lgColState": "状态",
+  "lgColLevel": "判定",
+  "lgColCheck": "需确认的内容",
+  "lgColOwed": "未到货",
+  "lgColPlanned": "托盘（计划）",
+  "lgLevelRed": "需修正",
+  "lgLevelYellow": "需确认",
+  "lgStAsking": "询价中",
+  "lgStWaiting": "未到货 {n}",
+  "lgStInStock": "库存 {n}（未出库）",
+  "lgStShipped": "已出库",
+  "lgStCancelled": "已取消",
+  "lgStNotOrdered": "未下单",
+  "lgStNowhere": "未安排",
+  "lgIsNotAsked": "没有发给任何供应商",
+  "lgIsNoAnswer": "回复中没有（未回复）",
+  "lgIsShort": "正式订单比需求数少 {n}，且未发给其他供应商",
+  "lgIsOfferedNotOrdered": "回复可供 {n}，但没有下单",
+  "lgIsOverDelivered": "到货比正式订单多 {n}",
+  "lgIsDeliveredNotOrdered": "未下单的商品到货了 {n}",
+  "lgIsOverShipped": "出库（含托盘计划）比到货多 {n}",
+  "lgIsNoPrice": "没有单价，无法与账单核对",
+  "lgIsJanMismatch": "JAN与型号对应的JAN不同",
+  "lgIsUnconfirmed": "型号或JAN未确认就已保存",
+  "lgSheetIssues": "需确认",
+  "lgSheetAll": "全部明细",
+  "lgSheetTotals": "合计与金额",
+  "lgSheetChanges": "修改记录",
+  "lgStage": "阶段",
+  "lgCount": "数量合计",
+  "lgOrderedAmount": "正式订单金额（不含税）",
+  "lgUnpriced": "无单价的行",
+  "lgBilled": "账单金额",
+  "lgBillCheck": "账单与订单",
+  "lgPaid": "付款金额",
+  "lgPaidCheck": "付款与账单",
+  "lgMatch": "一致",
+  "lgNoMatch": "不一致",
+  "lgCannot": "无法核对",
+  "lgFile": "商品台账",
+  "lgInternalMark": "【内部核对】",
+  "lgChangeAt": "时间",
+  "lgChangeBy": "操作人",
+  "lgChangeField": "项目",
+  "lgChangeBefore": "修改前",
+  "lgChangeAfter": "修改后",
+  "lgColCancelled": "已取消",
+  "shcTitle": "出货文件（PL、INV）的内部核对",
+  "shcButton": "内部核对Excel",
+  "shcSheet": "需确认",
+  "shcInvDetail": "INV明细",
+  "shcPlDetail": "PL明细",
+  "shcNoEnglish": "有 {n} 行商品没有英文名称（INV和PL的品名会是空的）",
+  "shcNoPrice": "有 {n} 行商品没有单价（INV无法计算金额）",
+  "shcNoWeight": "有 {n} 行商品重量不明",
+  "shcBoxNoSize": "有 {n} 个箱子没有尺寸或重量",
+  "shcBoxGap": "箱号不连续（缺少 {nos}）",
+  "shcNoConsignee": "没有填写收货人（TO）",
+  "shcNoTerms": "贸易条件、运输方式、装货港、卸货港中有空项",
+  "shcTotals": "PL、INV合计：{qty} 个、{boxes} 箱、金额 {amount}",
+  "shcAllGood": "发送前没有需要修改的地方",
+  "shcSales": "销售额",
+  "docAudOut": "对外用",
+  "docAudIn": "内部用（不发送）",
+  "docAudReceived": "收到的"
 }

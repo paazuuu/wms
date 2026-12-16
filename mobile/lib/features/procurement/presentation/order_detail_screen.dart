@@ -15,6 +15,7 @@ import '../domain/procurement.dart';
 import 'case_detail_screen.dart' show pcFillEnglishNames;
 import 'flow_stepper.dart';
 import 'next_work.dart';
+import 'ledger_screen.dart';
 import 'order_complete.dart';
 import 'order_edit.dart';
 import 'pc_timeline.dart';
@@ -107,6 +108,11 @@ class OrderDetailScreen extends ConsumerWidget {
             if (pcUndelivered(o).isNotEmpty) ...[
               const SizedBox(height: 16),
               PcUndeliveredSection(o, onChanged: () => _refreshOrder(ref, o.id)),
+            ],
+            // 商品台帳 (社内確認): what does not add up, what has ended nowhere.
+            if (ref.watch(pcRightsProvider).edit && !o.draft && o.lines.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              PcLedgerCard(o),
             ],
             if (pcOrderCompletable(o)) ...[
               const SizedBox(height: 16),

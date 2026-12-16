@@ -28,9 +28,14 @@ class XlsxSheet {
     this.landscape = false,
     this.struck = const {},
     this.boldRows = const {},
+    this.red = const {},
   });
 
   final String name;
+
+  /// Cells (row, column over [rows]) in red: what must be put right, set
+  /// apart from the yellow ones only to be looked at.
+  final Set<(int, int)> red;
 
   /// Rows (0-based over [rows]) drawn struck through and grey: what is
   /// cancelled, kept in sight.
@@ -137,7 +142,9 @@ String _sheetXml(XlsxSheet x) {
   for (final (r, row) in x.rows.indexed) {
     sheet.write('<row r="${head + r + 2}">');
     for (var c = 0; c < x.headers.length; c++) {
-      final style = x.struck.contains(r) ? 4 : (x.boldRows.contains(r) ? 3 : (x.flagged.contains((r, c)) ? 2 : 0));
+      final style = x.struck.contains(r)
+          ? 4
+          : (x.boldRows.contains(r) ? 3 : (x.red.contains((r, c)) ? 5 : (x.flagged.contains((r, c)) ? 2 : 0)));
       sheet.write(cell(head + r + 1, c, c < row.length ? row[c] : null, style));
     }
     sheet.write('</row>');
@@ -173,16 +180,18 @@ Uint8List buildXlsxBook(List<XlsxSheet> sheets) {
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
       '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font>'
       '<font><strike/><sz val="11"/><color rgb="FF808080"/><name val="Calibri"/></font></fonts>'
-      '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+      '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
       '<fill><patternFill patternType="solid"><fgColor rgb="FFE7EEF7"/><bgColor indexed="64"/></patternFill></fill>'
-      '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2A8"/><bgColor indexed="64"/></patternFill></fill></fills>'
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2A8"/><bgColor indexed="64"/></patternFill></fill>'
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/><bgColor indexed="64"/></patternFill></fill></fills>'
       '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-      '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+      '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
       '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
       '<xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/>'
       '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
-      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+      '<xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/></cellXfs>'
       '</styleSheet>';
   return xlsxPackage([for (final x in sheets) x.name], [for (final x in sheets) _sheetXml(x)], styles);
 }

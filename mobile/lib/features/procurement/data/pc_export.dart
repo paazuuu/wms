@@ -7,7 +7,9 @@ import '../domain/procurement.dart';
 import '../presentation/order_fill.dart';
 import '../presentation/pc_ui.dart';
 
-export 'shipment_docs.dart' show buildPackingListXlsx, buildShipmentInvoiceXlsx, cartonCm, numberWords, sayTotal;
+export 'shipment_docs.dart'
+    show buildPackingListXlsx, buildShipmentCheckXlsx, buildShipmentInvoiceXlsx, cartonCm, numberWords, sayTotal, shipDocName,
+        shipmentAmount, shipmentChecks;
 
 String _d(DateTime? d) => d == null ? '' : fmtDay(d);
 

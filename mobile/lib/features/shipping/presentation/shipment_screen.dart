@@ -254,11 +254,11 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
 
   /// A packing list or invoice made: downloaded, and — once the shipment is
   /// saved — kept with it as its next version (on each order's timeline).
-  Future<void> _keep(String kind, String fileName, Uint8List bytes) async {
+  Future<void> _keep(String kind, String fileName, Uint8List bytes, {String? title}) async {
     final id = widget.id ?? _loaded?.id;
     final rights = ref.read(pcRightsProvider);
     await pcKeepDoc(context, ref.read(procurementRepositoryProvider),
-        id != null && (rights.ship || rights.receive) ? PcDocOwner.shipment(id) : null, kind, fileName, bytes);
+        id != null && (rights.ship || rights.receive) ? PcDocOwner.shipment(id) : null, kind, fileName, bytes, title: title);
     if (id != null && mounted) {
       final r = await ref.read(procurementRepositoryProvider).shipment(id);
       if (!mounted) return;
@@ -399,8 +399,18 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final l = AppLocalizations.of(context);
     final t = await _editTerms();
     if (t == null || !mounted) return;
-    await _keep(
-        'invoice', '${_loaded?.shipNo ?? 'shipment'}_invoice.xlsx', buildShipmentInvoiceXlsx(l, _current(), terms: t.over(_defaults)));
+    final terms = t.over(_defaults);
+    await _keep('invoice', shipDocName(l, _current(), terms, 'INV'), buildShipmentInvoiceXlsx(l, _current(), terms: terms));
+  }
+
+  /// 社内確認 of the PL and the INV: what to put right before they go, and
+  /// all their lines with what is ours — kept, never sent.
+  Future<void> _makeCheck() async {
+    final l = AppLocalizations.of(context);
+    final terms = _terms.over(_defaults);
+    await _keep('comparison', '${l.lgInternalMark}${shipDocName(l, _current(), terms, 'PL・INV')}',
+        buildShipmentCheckXlsx(l, _current(), terms: terms),
+        title: l.shcTitle);
   }
 
   @override
@@ -476,11 +486,12 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           busy: _busy,
           canEdit: rights.edit,
           onEnglish: _fillEnglish,
-          onPackingXlsx: () => _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.xlsx',
+          onPackingXlsx: () => _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL'),
               buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults))),
-          onPackingPdf: () async =>
-              _keep('packing_list', '${_loaded?.shipNo ?? 'packing'}_${l.pcPackingList}.pdf', await buildPackingListPdf(l, _current())),
+          onPackingPdf: () async => _keep(
+              'packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'), await buildPackingListPdf(l, _current())),
           onInvoice: _makeInvoice,
+          onCheck: _makeCheck,
           onUpload: _uploadPaper,
         ),
         const SizedBox(height: 16),
@@ -1010,6 +1021,7 @@ class _ShipSteps extends StatelessWidget {
     required this.onPackingXlsx,
     required this.onPackingPdf,
     required this.onInvoice,
+    required this.onCheck,
     required this.onUpload,
   });
 
@@ -1029,6 +1041,9 @@ class _ShipSteps extends StatelessWidget {
   final VoidCallback onPackingXlsx;
   final VoidCallback onPackingPdf;
   final VoidCallback onInvoice;
+
+  /// The 社内確認 of the PL and the INV.
+  final VoidCallback onCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -1076,6 +1091,13 @@ class _ShipSteps extends StatelessWidget {
                 onPressed: none ? null : onInvoice,
                 icon: const Icon(Icons.request_page_outlined, size: 18),
                 label: Text(l.pcExportShipmentInvoice),
+              ),
+            if (canEdit)
+              OutlinedButton.icon(
+                key: const ValueKey('shipment-check'),
+                onPressed: none ? null : onCheck,
+                icon: const Icon(Icons.fact_check_outlined, size: 18),
+                label: Text(l.shcButton),
               ),
             if (shipment != null && canEdit)
               OutlinedButton.icon(

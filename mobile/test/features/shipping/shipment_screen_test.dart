@@ -163,7 +163,7 @@ void main() {
     expect(repo.savedShipments.last['invoice'], containsPair('port_loading', 'NARITA'));
     expect(repo.savedShipments.last['invoice'], containsPair('invoice_no', 'INV-9'));
     expect(repo.docs.last.$2, 'invoice');
-    expect(picker.saved.last, 'SH-000005_invoice.xlsx');
+    expect(picker.saved.last, matches(RegExp(r'^\d{8}_150_Buyer Ltd\._売上高_INV\.xlsx$')));
   });
 
   testWidgets('the same product of one 識別コード is taken from the oldest order first; orders can be left out', (tester) async {

@@ -7516,6 +7516,444 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'メールの本文がありません'**
   String get pcErrMailEmpty;
+
+  /// No description provided for @lgTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品台帳（社内確認）'**
+  String get lgTitle;
+
+  /// No description provided for @lgHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注から出庫まで、商品ごと・仕入先ごとに数を並べ、合わない所と、どこにも行き着いていない商品（抜け落ち）を出します。社外には送らない社内用です。'**
+  String get lgHint;
+
+  /// No description provided for @lgSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品 {products} 件のうち完了 {closed} 件・要修正 {red} 行・確認 {yellow} 行'**
+  String lgSummary(int products, int closed, int red, int yellow);
+
+  /// No description provided for @lgAllGood.
+  ///
+  /// In ja, this message translates to:
+  /// **'抜け落ち・食い違いはありません'**
+  String get lgAllGood;
+
+  /// No description provided for @lgOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'台帳を開く'**
+  String get lgOpen;
+
+  /// No description provided for @lgSaveXlsx.
+  ///
+  /// In ja, this message translates to:
+  /// **'社内確認Excelを保存'**
+  String get lgSaveXlsx;
+
+  /// No description provided for @lgOnlyIssues.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認だけ'**
+  String get lgOnlyIssues;
+
+  /// No description provided for @lgColSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get lgColSupplier;
+
+  /// No description provided for @lgColState.
+  ///
+  /// In ja, this message translates to:
+  /// **'状態'**
+  String get lgColState;
+
+  /// No description provided for @lgColLevel.
+  ///
+  /// In ja, this message translates to:
+  /// **'判定'**
+  String get lgColLevel;
+
+  /// No description provided for @lgColCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認すること'**
+  String get lgColCheck;
+
+  /// No description provided for @lgColOwed.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納'**
+  String get lgColOwed;
+
+  /// No description provided for @lgColPlanned.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット（予定）'**
+  String get lgColPlanned;
+
+  /// No description provided for @lgLevelRed.
+  ///
+  /// In ja, this message translates to:
+  /// **'要修正'**
+  String get lgLevelRed;
+
+  /// No description provided for @lgLevelYellow.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認'**
+  String get lgLevelYellow;
+
+  /// No description provided for @lgStAsking.
+  ///
+  /// In ja, this message translates to:
+  /// **'手配中'**
+  String get lgStAsking;
+
+  /// No description provided for @lgStWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納 {n}'**
+  String lgStWaiting(String n);
+
+  /// No description provided for @lgStInStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫 {n}（未出庫）'**
+  String lgStInStock(String n);
+
+  /// No description provided for @lgStShipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫済み'**
+  String get lgStShipped;
+
+  /// No description provided for @lgStCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get lgStCancelled;
+
+  /// No description provided for @lgStNotOrdered.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注せず'**
+  String get lgStNotOrdered;
+
+  /// No description provided for @lgStNowhere.
+  ///
+  /// In ja, this message translates to:
+  /// **'未手配'**
+  String get lgStNowhere;
+
+  /// No description provided for @lgIsNotAsked.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの仕入先にも出していません'**
+  String get lgIsNotAsked;
+
+  /// No description provided for @lgIsNoAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'返信に載っていません（未回答）'**
+  String get lgIsNoAnswer;
+
+  /// No description provided for @lgIsShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注が希望数より {n} 少なく、ほかの仕入先にも出していません'**
+  String lgIsShort(String n);
+
+  /// No description provided for @lgIsOfferedNotOrdered.
+  ///
+  /// In ja, this message translates to:
+  /// **'返信では {n} 出せるのに、発注していません'**
+  String lgIsOfferedNotOrdered(String n);
+
+  /// No description provided for @lgIsOverDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注より {n} 多く納品されています'**
+  String lgIsOverDelivered(String n);
+
+  /// No description provided for @lgIsDeliveredNotOrdered.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注していない商品が {n} 納品されています'**
+  String lgIsDeliveredNotOrdered(String n);
+
+  /// No description provided for @lgIsOverShipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品より {n} 多く出庫（パレットの予定を含む）しています'**
+  String lgIsOverShipped(String n);
+
+  /// No description provided for @lgIsNoPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価がなく、請求書と照合できません'**
+  String get lgIsNoPrice;
+
+  /// No description provided for @lgIsJanMismatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが品番のJANと違います'**
+  String get lgIsJanMismatch;
+
+  /// No description provided for @lgIsUnconfirmed.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JANが未確認のまま保存されています'**
+  String get lgIsUnconfirmed;
+
+  /// No description provided for @lgSheetIssues.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認'**
+  String get lgSheetIssues;
+
+  /// No description provided for @lgSheetAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'全明細'**
+  String get lgSheetAll;
+
+  /// No description provided for @lgSheetTotals.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計と金額'**
+  String get lgSheetTotals;
+
+  /// No description provided for @lgSheetChanges.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更履歴'**
+  String get lgSheetChanges;
+
+  /// No description provided for @lgStage.
+  ///
+  /// In ja, this message translates to:
+  /// **'段階'**
+  String get lgStage;
+
+  /// No description provided for @lgCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'数量の合計'**
+  String get lgCount;
+
+  /// No description provided for @lgOrderedAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注の金額（税抜）'**
+  String get lgOrderedAmount;
+
+  /// No description provided for @lgUnpriced.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価なしの行'**
+  String get lgUnpriced;
+
+  /// No description provided for @lgBilled.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求額'**
+  String get lgBilled;
+
+  /// No description provided for @lgBillCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求と発注'**
+  String get lgBillCheck;
+
+  /// No description provided for @lgPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払額'**
+  String get lgPaid;
+
+  /// No description provided for @lgPaidCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払と請求'**
+  String get lgPaidCheck;
+
+  /// No description provided for @lgMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'一致'**
+  String get lgMatch;
+
+  /// No description provided for @lgNoMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'合わない'**
+  String get lgNoMatch;
+
+  /// No description provided for @lgCannot.
+  ///
+  /// In ja, this message translates to:
+  /// **'照合できず'**
+  String get lgCannot;
+
+  /// No description provided for @lgFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品台帳'**
+  String get lgFile;
+
+  /// No description provided for @lgInternalMark.
+  ///
+  /// In ja, this message translates to:
+  /// **'【社内確認】'**
+  String get lgInternalMark;
+
+  /// No description provided for @lgChangeAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'日時'**
+  String get lgChangeAt;
+
+  /// No description provided for @lgChangeBy.
+  ///
+  /// In ja, this message translates to:
+  /// **'担当'**
+  String get lgChangeBy;
+
+  /// No description provided for @lgChangeField.
+  ///
+  /// In ja, this message translates to:
+  /// **'項目'**
+  String get lgChangeField;
+
+  /// No description provided for @lgChangeBefore.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更前'**
+  String get lgChangeBefore;
+
+  /// No description provided for @lgChangeAfter.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更後'**
+  String get lgChangeAfter;
+
+  /// No description provided for @lgColCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get lgColCancelled;
+
+  /// No description provided for @shcTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷書類（PL・INV）の社内確認'**
+  String get shcTitle;
+
+  /// No description provided for @shcButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'社内確認Excel'**
+  String get shcButton;
+
+  /// No description provided for @shcSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認'**
+  String get shcSheet;
+
+  /// No description provided for @shcInvDetail.
+  ///
+  /// In ja, this message translates to:
+  /// **'INVの明細'**
+  String get shcInvDetail;
+
+  /// No description provided for @shcPlDetail.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLの明細'**
+  String get shcPlDetail;
+
+  /// No description provided for @shcNoEnglish.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語名のない商品が {n} 行あります（INVとPLの品名が空になります）'**
+  String shcNoEnglish(int n);
+
+  /// No description provided for @shcNoPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価のない商品が {n} 行あります（INVの金額が出せません）'**
+  String shcNoPrice(int n);
+
+  /// No description provided for @shcNoWeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さの分からない商品が {n} 行あります'**
+  String shcNoWeight(int n);
+
+  /// No description provided for @shcBoxNoSize.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズか重さのない箱が {n} 個あります'**
+  String shcBoxNoSize(int n);
+
+  /// No description provided for @shcBoxGap.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱番号が飛んでいます（{nos} がありません）'**
+  String shcBoxGap(String nos);
+
+  /// No description provided for @shcNoConsignee.
+  ///
+  /// In ja, this message translates to:
+  /// **'宛先（TO）が入っていません'**
+  String get shcNoConsignee;
+
+  /// No description provided for @shcNoTerms.
+  ///
+  /// In ja, this message translates to:
+  /// **'取引条件・輸送方法・積地・揚地のどれかが空です'**
+  String get shcNoTerms;
+
+  /// No description provided for @shcTotals.
+  ///
+  /// In ja, this message translates to:
+  /// **'PL・INV の合計: {qty} 個・{boxes} 箱・金額 {amount}'**
+  String shcTotals(int qty, int boxes, String amount);
+
+  /// No description provided for @shcAllGood.
+  ///
+  /// In ja, this message translates to:
+  /// **'送る前に直すところはありません'**
+  String get shcAllGood;
+
+  /// No description provided for @shcSales.
+  ///
+  /// In ja, this message translates to:
+  /// **'売上高'**
+  String get shcSales;
+
+  /// No description provided for @docAudOut.
+  ///
+  /// In ja, this message translates to:
+  /// **'社外用'**
+  String get docAudOut;
+
+  /// No description provided for @docAudIn.
+  ///
+  /// In ja, this message translates to:
+  /// **'社内用（送らない）'**
+  String get docAudIn;
+
+  /// No description provided for @docAudReceived.
+  ///
+  /// In ja, this message translates to:
+  /// **'受け取り'**
+  String get docAudReceived;
 }
 
 class _AppLocalizationsDelegate

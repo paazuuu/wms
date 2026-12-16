@@ -4199,4 +4199,251 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcErrMailEmpty => '邮件没有正文';
+
+  @override
+  String get lgTitle => '商品台账（内部核对）';
+
+  @override
+  String get lgHint => '按商品、按供应商列出从下单到出库的数量，找出对不上的地方和没有着落的商品（遗漏）。仅供内部使用，不对外发送。';
+
+  @override
+  String lgSummary(int products, int closed, int red, int yellow) {
+    return '商品 $products 件中已完成 $closed 件、需修正 $red 行、需确认 $yellow 行';
+  }
+
+  @override
+  String get lgAllGood => '没有遗漏，也没有不一致';
+
+  @override
+  String get lgOpen => '打开台账';
+
+  @override
+  String get lgSaveXlsx => '保存内部核对Excel';
+
+  @override
+  String get lgOnlyIssues => '只看需确认';
+
+  @override
+  String get lgColSupplier => '供应商';
+
+  @override
+  String get lgColState => '状态';
+
+  @override
+  String get lgColLevel => '判定';
+
+  @override
+  String get lgColCheck => '需确认的内容';
+
+  @override
+  String get lgColOwed => '未到货';
+
+  @override
+  String get lgColPlanned => '托盘（计划）';
+
+  @override
+  String get lgLevelRed => '需修正';
+
+  @override
+  String get lgLevelYellow => '需确认';
+
+  @override
+  String get lgStAsking => '询价中';
+
+  @override
+  String lgStWaiting(String n) {
+    return '未到货 $n';
+  }
+
+  @override
+  String lgStInStock(String n) {
+    return '库存 $n（未出库）';
+  }
+
+  @override
+  String get lgStShipped => '已出库';
+
+  @override
+  String get lgStCancelled => '已取消';
+
+  @override
+  String get lgStNotOrdered => '未下单';
+
+  @override
+  String get lgStNowhere => '未安排';
+
+  @override
+  String get lgIsNotAsked => '没有发给任何供应商';
+
+  @override
+  String get lgIsNoAnswer => '回复中没有（未回复）';
+
+  @override
+  String lgIsShort(String n) {
+    return '正式订单比需求数少 $n，且未发给其他供应商';
+  }
+
+  @override
+  String lgIsOfferedNotOrdered(String n) {
+    return '回复可供 $n，但没有下单';
+  }
+
+  @override
+  String lgIsOverDelivered(String n) {
+    return '到货比正式订单多 $n';
+  }
+
+  @override
+  String lgIsDeliveredNotOrdered(String n) {
+    return '未下单的商品到货了 $n';
+  }
+
+  @override
+  String lgIsOverShipped(String n) {
+    return '出库（含托盘计划）比到货多 $n';
+  }
+
+  @override
+  String get lgIsNoPrice => '没有单价，无法与账单核对';
+
+  @override
+  String get lgIsJanMismatch => 'JAN与型号对应的JAN不同';
+
+  @override
+  String get lgIsUnconfirmed => '型号或JAN未确认就已保存';
+
+  @override
+  String get lgSheetIssues => '需确认';
+
+  @override
+  String get lgSheetAll => '全部明细';
+
+  @override
+  String get lgSheetTotals => '合计与金额';
+
+  @override
+  String get lgSheetChanges => '修改记录';
+
+  @override
+  String get lgStage => '阶段';
+
+  @override
+  String get lgCount => '数量合计';
+
+  @override
+  String get lgOrderedAmount => '正式订单金额（不含税）';
+
+  @override
+  String get lgUnpriced => '无单价的行';
+
+  @override
+  String get lgBilled => '账单金额';
+
+  @override
+  String get lgBillCheck => '账单与订单';
+
+  @override
+  String get lgPaid => '付款金额';
+
+  @override
+  String get lgPaidCheck => '付款与账单';
+
+  @override
+  String get lgMatch => '一致';
+
+  @override
+  String get lgNoMatch => '不一致';
+
+  @override
+  String get lgCannot => '无法核对';
+
+  @override
+  String get lgFile => '商品台账';
+
+  @override
+  String get lgInternalMark => '【内部核对】';
+
+  @override
+  String get lgChangeAt => '时间';
+
+  @override
+  String get lgChangeBy => '操作人';
+
+  @override
+  String get lgChangeField => '项目';
+
+  @override
+  String get lgChangeBefore => '修改前';
+
+  @override
+  String get lgChangeAfter => '修改后';
+
+  @override
+  String get lgColCancelled => '已取消';
+
+  @override
+  String get shcTitle => '出货文件（PL、INV）的内部核对';
+
+  @override
+  String get shcButton => '内部核对Excel';
+
+  @override
+  String get shcSheet => '需确认';
+
+  @override
+  String get shcInvDetail => 'INV明细';
+
+  @override
+  String get shcPlDetail => 'PL明细';
+
+  @override
+  String shcNoEnglish(int n) {
+    return '有 $n 行商品没有英文名称（INV和PL的品名会是空的）';
+  }
+
+  @override
+  String shcNoPrice(int n) {
+    return '有 $n 行商品没有单价（INV无法计算金额）';
+  }
+
+  @override
+  String shcNoWeight(int n) {
+    return '有 $n 行商品重量不明';
+  }
+
+  @override
+  String shcBoxNoSize(int n) {
+    return '有 $n 个箱子没有尺寸或重量';
+  }
+
+  @override
+  String shcBoxGap(String nos) {
+    return '箱号不连续（缺少 $nos）';
+  }
+
+  @override
+  String get shcNoConsignee => '没有填写收货人（TO）';
+
+  @override
+  String get shcNoTerms => '贸易条件、运输方式、装货港、卸货港中有空项';
+
+  @override
+  String shcTotals(int qty, int boxes, String amount) {
+    return 'PL、INV合计：$qty 个、$boxes 箱、金额 $amount';
+  }
+
+  @override
+  String get shcAllGood => '发送前没有需要修改的地方';
+
+  @override
+  String get shcSales => '销售额';
+
+  @override
+  String get docAudOut => '对外用';
+
+  @override
+  String get docAudIn => '内部用（不发送）';
+
+  @override
+  String get docAudReceived => '收到的';
 }

@@ -82,10 +82,12 @@ void main() {
     final pen = rows.firstWhere((r) => r.length > 4 && r[1] == 'Ballpoint Pen' && r[0] == '');
     expect(pen.sublist(1, 5), ['Ballpoint Pen', '', '70', '17.5']); // summed by description
     expect(rows.firstWhere((r) => r.length > 2 && r[1] == 'Chargeable Weight').sublist(1, 4), ['Chargeable Weight', '28.66', 'KG']);
-    // Ours: every line with its Japanese name.
-    final detail = readXlsxSheets(bytes, keepRowNumbers: false)[1];
-    expect(detail.name, '明細（社内用）');
-    expect(detail.rows.where((r) => r.contains('商品A')).length, 2);
+    // 社外用: the packing list alone; ours (every line with its Japanese
+    // name) is the 社内確認, a file of its own.
+    expect(readXlsxSheets(bytes, keepRowNumbers: false).length, 1);
+    final check = readXlsxSheets(buildShipmentCheckXlsx(l, s, terms: terms), keepRowNumbers: false);
+    expect(check.map((x) => x.name), ['要確認', 'INVの明細', 'PLの明細']);
+    expect(check[2].rows.where((r) => r.contains('商品A')).length, 2);
   });
 
   test('a size is read in cm, or in mm when it is marked or large', () {
@@ -130,8 +132,9 @@ void main() {
     expect(box('Net Weight (N.W.)'), '10.00 KG');
     expect(box('Gross Weight (G.W.)'), '32.50 KG'); // pallet 1 as weighed (30) + pallet 2's goods (2.5)
     expect(flat, contains('Authorized Signature'));
-    // Ours: per product, the Japanese name and what was kept behind.
-    final detail = readXlsxSheets(bytes, keepRowNumbers: false)[1];
+    // Ours (社内確認): per product, the Japanese name and what was kept behind.
+    expect(readXlsxSheets(bytes, keepRowNumbers: false).length, 1);
+    final detail = readXlsxSheets(buildShipmentCheckXlsx(l, s, terms: terms), keepRowNumbers: false)[1];
     expect(detail.rows.firstWhere((r) => r.contains('商品C')).last, '原産国: CHINA / 単位: PCS');
   });
 
@@ -141,5 +144,31 @@ void main() {
     expect(numberWords(100), 'ONE HUNDRED');
     expect(numberWords(1234567), 'ONE MILLION TWO HUNDRED THIRTY-FOUR THOUSAND FIVE HUNDRED SIXTY-SEVEN');
     expect(sayTotal(1950.5, 'usd'), 'SAY TOTAL US DOLLARS ONE THOUSAND NINE HUNDRED FIFTY AND CENTS FIFTY ONLY');
+  });
+
+  test('shipping papers named as they are kept, and what to put right before they go', () {
+    const s = PcShipment(
+      id: 1,
+      shipNo: 'SH-000009',
+      status: 'planned',
+      pallets: [PcPallet(no: 1, size: '36.5*33*31', weightKg: 12.25)],
+      lines: [
+        PcPackLine(lineId: 1, pallet: 1, qty: 1000, caseNo: 'PC-1', label: '替芯', productCode: 'HRG10RPL5', nameEn: 'Pencil lead', unitPrice: 160,
+            unitWeightG: 5),
+        PcPackLine(lineId: 2, pallet: 3, qty: 100, caseNo: 'PC-1', label: 'ボールペン', productCode: 'BAC30MFMG'),
+      ],
+    );
+    const terms = PcInvoiceTerms(consigneeName: '贝塔乐(天津)贸易有限公司\nNo.101', terms: 'FOB', mode: 'AVIATION', portLoading: 'KIX');
+    expect(shipDocName(l, s, terms, 'INV', on: DateTime(2026, 12, 11)), '20261211_160,000_贝塔乐(天津)贸易有限公司_売上高_INV.xlsx');
+    expect(shipDocName(l, s, const PcInvoiceTerms(), 'PL', on: DateTime(2026, 12, 11)), '20261211_160,000_SH-000009_売上高_PL.xlsx');
+    final checks = shipmentChecks(l, s, terms: terms).map((c) => '${c.$1 ? 'red' : 'yellow'} ${c.$2}').toList();
+    expect(checks, [
+      'red 英語名のない商品が 1 行あります（INVとPLの品名が空になります）',
+      'red 単価のない商品が 1 行あります（INVの金額が出せません）',
+      'yellow 重さの分からない商品が 1 行あります',
+      'yellow サイズか重さのない箱が 1 個あります',
+      'yellow 箱番号が飛んでいます（2 がありません）',
+      'yellow 取引条件・輸送方法・積地・揚地のどれかが空です',
+    ]);
   });
 }

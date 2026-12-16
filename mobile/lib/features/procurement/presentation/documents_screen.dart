@@ -23,6 +23,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   static const _kinds = ['order_sheet', 'comparison', 'received', 'invoice', 'packing_list', 'other'];
   final _q = TextEditingController();
   String? _kind;
+  PcAudience? _audience;
   String? _word;
   bool _latest = true;
 
@@ -71,6 +72,15 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 selected: _kind == k,
                 onSelected: (_) => setState(() => _kind = _kind == k ? null : k),
               ),
+            // 社外用・社内用・受け取り: what goes out kept apart from what is ours.
+            for (final a in PcAudience.values)
+              ChoiceChip(
+                key: ValueKey('docs-aud-${a.name}'),
+                avatar: const Icon(Icons.filter_alt_outlined, size: 16),
+                label: Text(pcAudienceLabel(l, a)),
+                selected: _audience == a,
+                onSelected: (_) => setState(() => _audience = _audience == a ? null : a),
+              ),
             FilterChip(
               key: const ValueKey('docs-all-versions'),
               label: Text(l.docsAllVersions),
@@ -84,7 +94,11 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           child: list.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcDocsProvider(key))),
-            data: (all) => pcDocsFor(ref.watch(pcRightsProvider), all).isEmpty
+            data: (got) {
+              final all = _audience == null
+                  ? got
+                  : [for (final x in got) if (pcDocAudience(x.doc.kind, received: x.received) == _audience) x];
+              return pcDocsFor(ref.watch(pcRightsProvider), all).isEmpty
                 ? EmptyStateView(icon: Icons.folder_copy_outlined, title: l.docsNone, message: l.docsNoneHelp)
                 : RefreshIndicator(
                     onRefresh: () async => ref.invalidate(pcDocsProvider(key)),
@@ -95,7 +109,8 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                       itemBuilder: (_, i) => _DocRowTile(pcDocsFor(ref.watch(pcRightsProvider), all)[i],
                           onChanged: () => ref.invalidate(pcDocsProvider(key))),
                     ),
-                  ),
+                  );
+            },
           ),
         ),
       ]),
@@ -125,7 +140,8 @@ class _DocRowTile extends StatelessWidget {
         row.received
             ? PcDocTile(d, label: pcReceivedLabel(l, row.sub), readOnly: true)
             : PcDocTile(d, who: row.versions > 1 ? l.docsVersions(row.versions) : null, onChanged: onChanged),
-        Wrap(spacing: 6, runSpacing: 4, children: [
+        Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          PcAudienceMark(pcDocAudience(d.kind, received: row.received)),
           if (row.orderNo != null && d.orderId == null) Chip(visualDensity: VisualDensity.compact, label: Text(row.orderNo!)),
           for (final (icon, label, path) in links)
             ActionChip(

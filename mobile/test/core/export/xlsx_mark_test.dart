@@ -29,7 +29,7 @@ void main() {
     expect(sheet, contains('<f>B3*C3</f>'));
     final styles = file('xl/styles.xml');
     expect(styles, contains('FFFFC7CE'));
-    expect(styles, contains('<fills count="5">'));
+    expect(styles, contains('<fills count="6">'));
     // The marked row's cells point at a copy of their format with the red fill.
     final row3 = RegExp(r'<row r="3"[^>]*>(.*?)</row>').firstMatch(sheet)!.group(1)!;
     final ids = RegExp(r' s="(\d+)"').allMatches(row3).map((m) => int.parse(m.group(1)!)).toSet();

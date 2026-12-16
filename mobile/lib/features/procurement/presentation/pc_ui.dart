@@ -653,6 +653,46 @@ String pcDocLabel(AppLocalizations l, String kind) => switch (kind) {
       _ => l.pcDocOther,
     };
 
+/// Who a document is for: 社外用 (made to send — 発注書, 正式発注書, PL,
+/// INV, キャンセルのご連絡), 社内用 (比較表 and every 社内確認: never sent), or
+/// 受け取り (what came from the supplier, customs or the forwarder).
+enum PcAudience { outward, inward, received }
+
+PcAudience pcDocAudience(String kind, {bool received = false}) {
+  if (received || kind == 'received' || kind == 'other:export_permit' || kind == 'other:bl_awb') return PcAudience.received;
+  if (kind == 'comparison') return PcAudience.inward;
+  return PcAudience.outward;
+}
+
+String pcAudienceLabel(AppLocalizations l, PcAudience a) => switch (a) {
+      PcAudience.outward => l.docAudOut,
+      PcAudience.inward => l.docAudIn,
+      PcAudience.received => l.docAudReceived,
+    };
+
+/// The audience as a small mark: blue to send, yellow ours, grey received.
+class PcAudienceMark extends StatelessWidget {
+  const PcAudienceMark(this.audience, {super.key});
+
+  final PcAudience audience;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final color = switch (audience) {
+      PcAudience.outward => t.colorScheme.primary,
+      PcAudience.inward => pcNowColor,
+      PcAudience.received => t.colorScheme.onSurfaceVariant,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(border: Border.all(color: color), borderRadius: BorderRadius.circular(10)),
+      child: Text(pcAudienceLabel(AppLocalizations.of(context), audience),
+          style: t.textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
 /// What a file that came from the supplier is: by the step it came with.
 String pcReceivedLabel(AppLocalizations l, String? sub) => switch (sub) {
       'invoice_file' => l.pcInvoiceFile,
@@ -665,10 +705,10 @@ String pcReceivedLabel(AppLocalizations l, String? sub) => switch (sub) {
 /// what it belongs to as its next version (for the order's timeline, and
 /// for editing in the office later). Says which version it became.
 Future<void> pcKeepDoc(BuildContext context, ProcurementRepository repo, PcDocOwner? owner, String kind, String fileName, Uint8List bytes,
-    {String? title}) async {
+    {String? title, int? slot}) async {
   await saveBytes(fileName, bytes);
   if (owner == null || !context.mounted) return;
-  final v = await pcRun(context, repo.addDoc(owner, kind, fileName, bytes, title: title));
+  final v = await pcRun(context, repo.addDoc(owner, kind, fileName, bytes, title: title, slot: slot));
   if (v != null && context.mounted) {
     final l = AppLocalizations.of(context);
     final doc = PcDoc(id: v.id, kind: kind, version: v.version, fileName: fileName, path: '', at: DateTime.now(), title: title);

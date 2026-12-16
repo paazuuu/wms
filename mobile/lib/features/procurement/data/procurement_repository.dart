@@ -248,7 +248,10 @@ abstract class ProcurementRepository {
 
   /// A document kept (uploaded, then recorded with its next version): its id
   /// and version.
-  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title});
+  ///
+  /// [slot] (0264, 1–10) keeps a document's versions apart from another of
+  /// the same kind: the 商品台帳 (社内確認) is a 比較表 of its own.
+  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title, int? slot});
 
   /// A 作業用の書類 (0261): a sheet of no order yet — a new 発注表 to make in
   /// ONLYOFFICE, or a file from the computer to edit there — kept in its own
@@ -538,7 +541,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       'pc_docs_list', {'p': {'kind': kind, 'q': q, 'latest': latest}}, (d) => [for (final e in _list(d)) PcDocRow.fromJson(e)]);
 
   @override
-  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title}) async {
+  Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title, int? slot}) async {
     final up = await _upload(owner.folder, kind.replaceAll(':', '-'), fileName, bytes);
     return switch (up) {
       ApiSuccess(:final data) => _rpc(
@@ -552,6 +555,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
               'title': title,
               'file_name': fileName,
               'storage_path': data,
+              if (slot != null) 'slot': slot,
             }
           },
           (d) => (id: ((d as Map)['id'] as num).toInt(), version: (d['version'] as num).toInt())),

@@ -4232,4 +4232,252 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcErrMailEmpty => 'メールの本文がありません';
+
+  @override
+  String get lgTitle => '商品台帳（社内確認）';
+
+  @override
+  String get lgHint =>
+      '発注から出庫まで、商品ごと・仕入先ごとに数を並べ、合わない所と、どこにも行き着いていない商品（抜け落ち）を出します。社外には送らない社内用です。';
+
+  @override
+  String lgSummary(int products, int closed, int red, int yellow) {
+    return '商品 $products 件のうち完了 $closed 件・要修正 $red 行・確認 $yellow 行';
+  }
+
+  @override
+  String get lgAllGood => '抜け落ち・食い違いはありません';
+
+  @override
+  String get lgOpen => '台帳を開く';
+
+  @override
+  String get lgSaveXlsx => '社内確認Excelを保存';
+
+  @override
+  String get lgOnlyIssues => '要確認だけ';
+
+  @override
+  String get lgColSupplier => '仕入先';
+
+  @override
+  String get lgColState => '状態';
+
+  @override
+  String get lgColLevel => '判定';
+
+  @override
+  String get lgColCheck => '確認すること';
+
+  @override
+  String get lgColOwed => '未納';
+
+  @override
+  String get lgColPlanned => 'パレット（予定）';
+
+  @override
+  String get lgLevelRed => '要修正';
+
+  @override
+  String get lgLevelYellow => '確認';
+
+  @override
+  String get lgStAsking => '手配中';
+
+  @override
+  String lgStWaiting(String n) {
+    return '未納 $n';
+  }
+
+  @override
+  String lgStInStock(String n) {
+    return '在庫 $n（未出庫）';
+  }
+
+  @override
+  String get lgStShipped => '出庫済み';
+
+  @override
+  String get lgStCancelled => 'キャンセル';
+
+  @override
+  String get lgStNotOrdered => '発注せず';
+
+  @override
+  String get lgStNowhere => '未手配';
+
+  @override
+  String get lgIsNotAsked => 'どの仕入先にも出していません';
+
+  @override
+  String get lgIsNoAnswer => '返信に載っていません（未回答）';
+
+  @override
+  String lgIsShort(String n) {
+    return '正式発注が希望数より $n 少なく、ほかの仕入先にも出していません';
+  }
+
+  @override
+  String lgIsOfferedNotOrdered(String n) {
+    return '返信では $n 出せるのに、発注していません';
+  }
+
+  @override
+  String lgIsOverDelivered(String n) {
+    return '正式発注より $n 多く納品されています';
+  }
+
+  @override
+  String lgIsDeliveredNotOrdered(String n) {
+    return '発注していない商品が $n 納品されています';
+  }
+
+  @override
+  String lgIsOverShipped(String n) {
+    return '納品より $n 多く出庫（パレットの予定を含む）しています';
+  }
+
+  @override
+  String get lgIsNoPrice => '単価がなく、請求書と照合できません';
+
+  @override
+  String get lgIsJanMismatch => 'JANが品番のJANと違います';
+
+  @override
+  String get lgIsUnconfirmed => '品番・JANが未確認のまま保存されています';
+
+  @override
+  String get lgSheetIssues => '要確認';
+
+  @override
+  String get lgSheetAll => '全明細';
+
+  @override
+  String get lgSheetTotals => '合計と金額';
+
+  @override
+  String get lgSheetChanges => '変更履歴';
+
+  @override
+  String get lgStage => '段階';
+
+  @override
+  String get lgCount => '数量の合計';
+
+  @override
+  String get lgOrderedAmount => '正式発注の金額（税抜）';
+
+  @override
+  String get lgUnpriced => '単価なしの行';
+
+  @override
+  String get lgBilled => '請求額';
+
+  @override
+  String get lgBillCheck => '請求と発注';
+
+  @override
+  String get lgPaid => '支払額';
+
+  @override
+  String get lgPaidCheck => '支払と請求';
+
+  @override
+  String get lgMatch => '一致';
+
+  @override
+  String get lgNoMatch => '合わない';
+
+  @override
+  String get lgCannot => '照合できず';
+
+  @override
+  String get lgFile => '商品台帳';
+
+  @override
+  String get lgInternalMark => '【社内確認】';
+
+  @override
+  String get lgChangeAt => '日時';
+
+  @override
+  String get lgChangeBy => '担当';
+
+  @override
+  String get lgChangeField => '項目';
+
+  @override
+  String get lgChangeBefore => '変更前';
+
+  @override
+  String get lgChangeAfter => '変更後';
+
+  @override
+  String get lgColCancelled => 'キャンセル';
+
+  @override
+  String get shcTitle => '出荷書類（PL・INV）の社内確認';
+
+  @override
+  String get shcButton => '社内確認Excel';
+
+  @override
+  String get shcSheet => '要確認';
+
+  @override
+  String get shcInvDetail => 'INVの明細';
+
+  @override
+  String get shcPlDetail => 'PLの明細';
+
+  @override
+  String shcNoEnglish(int n) {
+    return '英語名のない商品が $n 行あります（INVとPLの品名が空になります）';
+  }
+
+  @override
+  String shcNoPrice(int n) {
+    return '単価のない商品が $n 行あります（INVの金額が出せません）';
+  }
+
+  @override
+  String shcNoWeight(int n) {
+    return '重さの分からない商品が $n 行あります';
+  }
+
+  @override
+  String shcBoxNoSize(int n) {
+    return 'サイズか重さのない箱が $n 個あります';
+  }
+
+  @override
+  String shcBoxGap(String nos) {
+    return '箱番号が飛んでいます（$nos がありません）';
+  }
+
+  @override
+  String get shcNoConsignee => '宛先（TO）が入っていません';
+
+  @override
+  String get shcNoTerms => '取引条件・輸送方法・積地・揚地のどれかが空です';
+
+  @override
+  String shcTotals(int qty, int boxes, String amount) {
+    return 'PL・INV の合計: $qty 個・$boxes 箱・金額 $amount';
+  }
+
+  @override
+  String get shcAllGood => '送る前に直すところはありません';
+
+  @override
+  String get shcSales => '売上高';
+
+  @override
+  String get docAudOut => '社外用';
+
+  @override
+  String get docAudIn => '社内用（送らない）';
+
+  @override
+  String get docAudReceived => '受け取り';
 }
