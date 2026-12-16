@@ -130,3 +130,21 @@
 - **HomeScreen**: 認証後 14 機能すべて ready（Soon バッジ無し）、挨拶 "E2E Test User"、3 グループ描画 ✓。
 - **結論**: 自動テスト 98/98 緑に加え、live backend で Home[ナビ] / Picking[インタラクティブ check-off] / Reports[データ豊富な DataTable] を実 UI で確認。他機能は同一 Repository/feature recipe の read-only ブラウズで均質、パース/widget テストで担保済み。検品・Stock Count は org2 で 0 件のため空ステート表示（想定通り）。
 - **注記**: E2E 用にローカル Docker test DB に DemoDataSeeder 実行 + テスト注文 1 件を作成（dev/test セットアップ、本番影響なし）。
+
+## Session 2026-12-16 — ステップ④（正式発注）で Gmail のメール（.eml）を読む
+### やったこと
+- 参考ファイル 268 件（ステップ①〜⑨）を `参考ファィル/` に追加。先にリポジトリを非公開にした（請求書・振込受付書・輸出許可通知書・担当者の連絡先が入っているため。公開に戻さないこと）。
+- 正式発注の画面で `.eml` を読めるようにした。メールの指示を最終案の数量に当てはめ、全明細の確定数を最終版にする。
+  - サーバー: `supabase/functions/_shared/eml.ts`（件名・本文・引用・添付。UTF-8 / ISO-2022-JP / Shift_JIS）、`pc_mail.ts`（AI は指示のあった点だけを答え、数量はコードで計算。納品済みは取り消さない）、`procurement-read/index.ts`。
+  - アプリ: メール本文・変わった商品・当てはまらなかった指示を表示。日時とメモはメールから、指示の理由は明細の備考へ。
+
+### 確認したこと
+- `flutter analyze` 問題なし、`flutter test` 240 件成功。`deno test --no-check _shared/` 172 件成功（型チェックありでは、今回触っていないファイルに型エラーがある）。
+- 参考の 2 通は件名・日付・本文を正しく取り出せた。
+
+### 残っていること
+- [ ] 本番の `procurement-read` は v18 のまま（未反映）。このPCの Supabase CLI のアカウントに本番プロジェクトの権限がなく 403。権限のあるアカウントで `supabase login` してから
+  `supabase functions deploy procurement-read --project-ref vjunicsfobglmncjucbb`
+  （反映前の v18 の全 9 ファイルは、変更前のリポジトリと一致することを確認済み。verify_jwt は有効のまま。）
+- [ ] アプリの更新。
+- [ ] 実際の AI で参考の 2 通（`JJ31.eml`・`見積書.eml`）の読み取りを確かめる（まだ試していない）。
