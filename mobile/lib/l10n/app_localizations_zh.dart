@@ -142,11 +142,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String copiedValue(String value) {
-    return '已复制「$value」';
+    return '已复制“$value”';
   }
 
   @override
-  String get siUndoBelowZero => '该商品库存已因出库・移动等减少，撤销验货会使库存变为负数。请先确认库存。';
+  String get siUndoBelowZero => '该商品库存已因出库、移动等减少，撤销验货会使库存变为负数。请先确认库存。';
 
   @override
   String get errUninspectCovered => '此行为计划外入货中已入库的部分。如需撤销，请撤销整个发票导入。';
@@ -158,7 +158,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errUnplannedNoProducts => '商品库中没有任何商品，无法入库';
 
   @override
-  String get errCoverUnavailable => '要关联的计划外入货已与其他发票关联或已撤销，请重新加载画面。';
+  String get errCoverUnavailable => '要关联的计划外入货已与其他发票关联或已撤销，请重新加载页面。';
 
   @override
   String get errInvoiceMixedWarehouses => '不同仓库的计划外入货无法用一张发票汇总，请按仓库分别登记。';
@@ -200,7 +200,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ofErrNotShipped => '此出库尚未出库';
 
   @override
-  String get ofErrNotEditable => '此出库已出库或已撤销，无法修改内容。如需修改，请先「恢复为出库预定」。';
+  String get ofErrNotEditable => '此出库已出库或已撤销，无法修改内容。如需修改，请先“恢复为出库预定”。';
 
   @override
   String get themeMenu => '设计';
@@ -264,7 +264,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rqErrShipRate => '有人民币的行，但未设定汇率（1元=?日元）。请在“货币・汇率”中设定。';
+  String get rqErrShipRate => '有人民币的行，但未设定汇率（1元=?日元）。请在“货币、汇率”中设定。';
 
   @override
   String get ocLocked => '已出库：只有系统管理员可以修改费用和凭证。';
@@ -285,19 +285,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcNavCases => '订单';
 
   @override
-  String get pcNavShipments => '出库・装箱';
+  String get pcNavShipments => '出库、装箱';
 
   @override
-  String get pcStatusInquiry => '等待回信';
+  String get pcStatusInquiry => '等待回复';
 
   @override
-  String get pcStatusAnswered => '已回信';
+  String get pcStatusAnswered => '已回复';
 
   @override
-  String get pcStatusReplied => '已发终版方案';
+  String get pcStatusReplied => '已发送最终方案';
 
   @override
-  String get pcStatusConfirmed => '已正式发注';
+  String get pcStatusConfirmed => '已正式下单';
 
   @override
   String get pcStatusDelivered => '已到货';
@@ -306,19 +306,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcStatusClosed => '已完成';
 
   @override
-  String get pcStepInquiry => '发注（询价）';
+  String get pcStepInquiry => '下单（询价）';
 
   @override
-  String get pcStepAnswer => '供方回信';
+  String get pcStepAnswer => '供应商回复';
 
   @override
-  String get pcStepReply => '回信修正（方案终版）';
+  String get pcStepReply => '最终方案（数量调整）';
 
   @override
-  String get pcStepConfirm => '正式发注';
+  String get pcStepConfirm => '正式下单';
 
   @override
-  String get pcStepDelivery => '纳品';
+  String get pcStepDelivery => '到货';
 
   @override
   String get pcStepShipment => '出库';
@@ -336,7 +336,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcColMaker => '厂商';
 
   @override
-  String get pcColProductCode => '货号';
+  String get pcColProductCode => '型号';
 
   @override
   String get pcColName => '商品名称';
@@ -345,7 +345,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcColNote => '备注';
 
   @override
-  String get pcColWished => '希望数';
+  String get pcColWished => '需求数';
 
   @override
   String get pcColAvailable => '有无';
@@ -354,13 +354,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcColAvailableQty => '可供数';
 
   @override
-  String get pcColOfferGap => '差(可供−希望)';
+  String get pcColOfferGap => '差(可供−需求)';
 
   @override
   String get pcColReply => '终版数';
 
   @override
-  String get pcColConfirmed => '正式发注数';
+  String get pcColConfirmed => '正式下单数';
 
   @override
   String get pcColDelivered => '到货数';
@@ -408,7 +408,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcErrOverStock => '超出该订单的库存';
 
   @override
-  String get pcErrCaseClosed => '该案件已完成（请先重新打开）';
+  String get pcErrCaseClosed => '该采购单已完成（请先重新打开）';
 
   @override
   String get pcErrNoLines => '没有商品行';
@@ -420,7 +420,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcErrShipmentNotPlanned => '已出库或已取消，无法修改';
 
   @override
-  String get pcErrFileKind => '无法读取该文件（Excel・CSV・PDF・图片）';
+  String get pcErrFileKind => '无法读取该文件（Excel、CSV、PDF、图片）';
 
   @override
   String get pcErrNotPermitted => '没有该操作的权限';
@@ -449,7 +449,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcCaseNo => '案件编号';
+  String get pcCaseNo => '采购单号';
 
   @override
   String get pcStatus => '状态';
@@ -470,7 +470,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcHappenedAt => '日期时间';
 
   @override
-  String get pcCaseHeader => '案件';
+  String get pcCaseHeader => '采购单';
 
   @override
   String get pcLines => '商品';
@@ -496,10 +496,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcInquiryHeading => '发注（库存・供货询价）';
+  String get pcInquiryHeading => '下单（库存、供货询价）';
 
   @override
-  String get pcComparisonHeading => '希望・回复・确定・到货对比';
+  String get pcComparisonHeading => '需求、回复、确定、到货对比';
 
   @override
   String get pcComparison => '对比表';
@@ -536,7 +536,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcAlertsTitle(int n) {
-    return '自发注日起$n天以上未出库的商品';
+    return '自下单日起$n天以上未出库的商品';
   }
 
   @override
@@ -551,7 +551,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcOpenCases => '进行中的案件';
+  String get pcOpenCases => '进行中的采购单';
 
   @override
   String get pcStockLines => '待出库库存(行)';
@@ -566,7 +566,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcFilterAll => '全部';
 
   @override
-  String get pcSearchHint => '案件编号・供应商・JAN・货号・名称';
+  String get pcSearchHint => '采购单号、供应商、JAN、型号、名称';
 
   @override
   String get pcDeliveredRange => '到货日';
@@ -578,7 +578,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcNoCases => '没有订单';
 
   @override
-  String get pcNewInquiry => '新建发注';
+  String get pcNewInquiry => '新建下单';
 
   @override
   String pcCasesShown(int n) {
@@ -595,7 +595,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcReorderAllConfirm(int n, String s) {
-    return '将按到货数量再次订购$n个订单（发注日 $s）。';
+    return '将按到货数量再次订购$n个订单（下单日 $s）。';
   }
 
   @override
@@ -609,7 +609,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcSaveInquiry => '保存发注';
+  String get pcSaveInquiry => '保存下单';
 
   @override
   String get pcNeedSupplier => '请选择供应商';
@@ -629,7 +629,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcLinesEmptyHint => '请读取希望清单（Excel・CSV・PDF）或添加行。';
+  String get pcLinesEmptyHint => '请读取需求清单（Excel、CSV、PDF）或添加行。';
 
   @override
   String pcReadDone(int n) {
@@ -638,7 +638,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcReadMatched(int a, int b) {
-    return '$a行已对应案件商品，新增$b行';
+    return '$a行已对应采购单商品，新增$b行';
   }
 
   @override
@@ -646,7 +646,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcReadingElapsed(String s) {
-    return '已用 $s（PDF约需1〜3分钟）';
+    return '已用 $s（PDF约需1～3分钟）';
   }
 
   @override
@@ -688,13 +688,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcFile => '文件';
 
   @override
-  String get pcExportInquiry => '发注用Excel';
+  String get pcExportInquiry => '下单用Excel';
 
   @override
   String get pcExportComparison => '对比表Excel';
 
   @override
-  String get pcEditHeader => '编辑案件';
+  String get pcEditHeader => '编辑采购单';
 
   @override
   String get pcClose => '设为完成';
@@ -703,7 +703,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcReopen => '重新打开';
 
   @override
-  String get pcClosedHint => '该案件已完成。如需记录请从菜单重新打开。';
+  String get pcClosedHint => '该采购单已完成。如需记录请从菜单重新打开。';
 
   @override
   String get pcNoShipments => '没有装箱单';
@@ -767,7 +767,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcShipConfirmBody(String day, String qty) {
-    return '于 $day 出库合计 $qty，并从各案件库存中扣除。';
+    return '于 $day 出库合计 $qty，并从各采购单库存中扣除。';
   }
 
   @override
@@ -780,10 +780,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcExportPackingXlsx => '装箱单（Excel）';
 
   @override
-  String get pcExportPackingPdf => '装箱单（PDF・打印用）';
+  String get pcExportPackingPdf => '装箱单（PDF、打印用）';
 
   @override
-  String get pcStepInvoice => '请求书・支付';
+  String get pcStepInvoice => '账单与付款';
 
   @override
   String get pcColUnitPrice => '单价';
@@ -798,28 +798,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcColAmount => '金额';
 
   @override
-  String get pcInvoiced => '已收请求书';
+  String get pcInvoiced => '已收到账单';
 
   @override
   String get pcPaid => '已支付';
 
   @override
-  String get pcInvoiceSection => '请求书';
+  String get pcInvoiceSection => '账单';
 
   @override
   String get pcPaymentSection => '支付（汇款）';
 
   @override
-  String get pcInvoicedAt => '收到请求书时间';
+  String get pcInvoicedAt => '收到账单时间';
 
   @override
-  String get pcInvoiceNo => '请求书编号';
+  String get pcInvoiceNo => '账单编号';
 
   @override
-  String get pcInvoiceAmount => '请求金额';
+  String get pcInvoiceAmount => '账单金额';
 
   @override
-  String get pcInvoiceFile => '请求书文件';
+  String get pcInvoiceFile => '账单文件';
 
   @override
   String get pcPaidAt => '支付时间';
@@ -831,7 +831,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcPaymentFile => '汇款凭证';
 
   @override
-  String get pcPaidInFull => '按请求金额支付';
+  String get pcPaidInFull => '按账单金额支付';
 
   @override
   String get pcNotYet => '未';
@@ -843,7 +843,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcChooseFile => '选择文件';
 
   @override
-  String get pcReadInvoice => '读取请求书';
+  String get pcReadInvoice => '读取账单';
 
   @override
   String pcInvoiceRead(int n) {
@@ -859,7 +859,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcEventInvoice => '收到请求书';
+  String get pcEventInvoice => '收到账单';
 
   @override
   String get pcEventPayment => '已支付（汇款）';
@@ -879,7 +879,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcCorrectHint => '只有拥有发注管理权限的人可以修正。修正前内容和原因会记录在经过中。';
+  String get pcCorrectHint => '只有拥有下单管理权限的人可以修正。修正前内容和原因会记录在经过中。';
 
   @override
   String get pcCorrectWhy => '修正原因（例：读取错误）';
@@ -897,7 +897,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcJanDiffersCase(String a, String b) {
-    return '已按货号对应，但文件JAN $a 与案件JAN $b 不一致';
+    return '已按型号对应，但文件JAN $a 与采购单JAN $b 不一致';
   }
 
   @override
@@ -909,7 +909,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcExportShipmentInvoice => '发货发票（Excel）';
 
   @override
-  String get pcPickByCodeHint => '输入/扫描货号或JAN，按回车装载';
+  String get pcPickByCodeHint => '输入/扫描型号或JAN，按回车装载';
 
   @override
   String pcCodeManyHits(int n) {
@@ -925,22 +925,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pcStageOrder => '发注';
+  String get pcStageOrder => '下单';
 
   @override
-  String get pcStageAnswer => '回信';
+  String get pcStageAnswer => '回复';
 
   @override
-  String get pcStageReply => '回信修正';
+  String get pcStageReply => '最终方案';
 
   @override
-  String get pcStageConfirm => '正式发注';
+  String get pcStageConfirm => '正式下单';
 
   @override
-  String get pcStageInvoice => '请求・支付';
+  String get pcStageInvoice => '请款与付款';
 
   @override
-  String get pcStageDelivery => '纳品';
+  String get pcStageDelivery => '到货';
 
   @override
   String get pcStagePacking => '库存整理（托盘）';
@@ -981,16 +981,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcSuppliersAsked => '询价的供应商';
 
   @override
-  String get pcSuppliersAskedHelp => '向每个所选供应商发送同一发注清单';
+  String get pcSuppliersAskedHelp => '向每个所选供应商发送同一订购清单';
 
   @override
   String get pcAskForLines => '询价的商品';
 
   @override
-  String get pcSendInquiry => '创建发注（询价）';
+  String get pcSendInquiry => '创建下单（询价）';
 
   @override
-  String get pcShipmentsSection => '出库・装箱';
+  String get pcShipmentsSection => '出库、装箱';
 
   @override
   String get pcNoShipmentsForOrder => '尚无出库';
@@ -1010,7 +1010,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcDownload => '下载';
 
   @override
-  String get pcDocOrderSheet => '发注书';
+  String get pcDocOrderSheet => '订购单';
 
   @override
   String get pcDocComparison => '对比表';
@@ -1048,19 +1048,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcEditOrder => '编辑订单';
 
   @override
-  String get pcEditOrderHint => '识别码・仓库・发注日也会同步到各供应商的案件';
+  String get pcEditOrderHint => '识别码、仓库、下单日也会同步到各供应商的采购单';
 
   @override
-  String get pcColOrderGap => '差(正式发注−发注)';
+  String get pcColOrderGap => '差(正式下单−下单)';
 
   @override
-  String get pcPerSupplierHint => '供应商列：可供 / 正式发注';
+  String get pcPerSupplierHint => '供应商列：可供 / 正式下单';
 
   @override
-  String get pcExtrasTitle => '供应商追加提案（发注中没有的商品）';
+  String get pcExtrasTitle => '供应商追加提案（下单中没有的商品）';
 
   @override
-  String get pcWishListFile => '发注清单（原文件）';
+  String get pcWishListFile => '订购清单（原文件）';
 
   @override
   String get pcOpenOrders => '进行中的订单';
@@ -1069,13 +1069,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcShipmentOrdersDocs => '订单和文件';
 
   @override
-  String get pcColJanFound => 'JAN（按货号）';
+  String get pcColJanFound => 'JAN（按型号）';
 
   @override
   String get pcTakeFoundJan => '改为此JAN';
 
   @override
-  String get pcTookFoundJanNote => '改为按货号找到的JAN';
+  String get pcTookFoundJanNote => '改为按型号找到的JAN';
 
   @override
   String get pcJanSrcLibrary => '商品主数据';
@@ -1099,26 +1099,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcJanMissRecent => '近期查找未找到';
 
   @override
-  String get pcJanMissNoCode => '无货号';
+  String get pcJanMissNoCode => '无型号';
 
   @override
   String get pcJanMissError => '无法搜索';
 
   @override
   String pcJanMismatch(String jan, String found, String src) {
-    return 'JAN $jan 与货号的JAN $found（$src）不一致';
+    return 'JAN $jan 与型号的JAN $found（$src）不一致';
   }
 
   @override
   String pcJanMismatchBanner(int n) {
-    return '有$n个商品的JAN与货号的JAN不一致（红色行）。请点击该行确认并修正。';
+    return '有$n个商品的JAN与型号的JAN不一致（红色行）。请点击该行确认并修正。';
   }
 
   @override
-  String get pcFindingJans => '正在按货号确认JAN';
+  String get pcFindingJans => '正在按型号确认JAN';
 
   @override
-  String get pcFindingJansHint => '先查商品主数据・供应商编码・目录，剩下的由AI上网搜索（每件约10〜20秒）。';
+  String get pcFindingJansHint => '先查商品主数据、供应商编码、目录，剩下的由AI上网搜索（每件约10～20秒）。';
 
   @override
   String pcFindingJansCount(int a, int b) {
@@ -1129,19 +1129,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcStopHere => '到此停止';
 
   @override
-  String get pcCheckJans => '按货号确认JAN';
+  String get pcCheckJans => '按型号确认JAN';
 
   @override
   String pcCheckedJansNote(int n, int bad) {
-    return '按货号确认JAN：找到$n件，不一致$bad件';
+    return '按型号确认JAN：找到$n件，不一致$bad件';
   }
 
   @override
-  String get pcTakeAllFound => '统一为货号的JAN';
+  String get pcTakeAllFound => '统一为型号的JAN';
 
   @override
   String pcTakeAllFoundConfirm(int n) {
-    return '将$n个JAN修正为按货号找到的JAN（会记录在修正历史中）。';
+    return '将$n个JAN修正为按型号找到的JAN（会记录在修正历史中）。';
   }
 
   @override
@@ -1169,7 +1169,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catTitle => '目录';
 
   @override
-  String get catHint => '按年度和厂商存放的厂商目录（PDF、价格表等）。PDF会读取JAN，用于按货号确认JAN。';
+  String get catHint => '按年度和厂商存放的厂商目录（PDF、价格表等）。PDF会读取JAN，用于按型号确认JAN。';
 
   @override
   String get catUpload => '添加目录';
@@ -1197,7 +1197,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catName => '目录名称';
 
   @override
-  String get catFilterHint => '按目录名・厂商筛选';
+  String get catFilterHint => '按目录名、厂商筛选';
 
   @override
   String get catShowHidden => '显示已收起的';
@@ -1249,12 +1249,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String catReadingPages(int page, int pages, int entries) {
-    return '$page / $pages 页 · JAN $entries件';
+    return '$page / $pages 页 、 JAN $entries件';
   }
 
   @override
   String catReadDone(int n) {
-    return '已读取$n个JAN，将用于按货号确认JAN。';
+    return '已读取$n个JAN，将用于按型号确认JAN。';
   }
 
   @override
@@ -1264,13 +1264,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catReadJansOnUpload => '读取PDF中的JAN';
 
   @override
-  String get catReadJansOnUploadHint => '提取货号与JAN的对应，用于JAN确认（可能需要数分钟）';
+  String get catReadJansOnUploadHint => '提取型号与JAN的对应，用于JAN确认（可能需要数分钟）';
 
   @override
   String get catSearchTitle => '在目录中搜索';
 
   @override
-  String get catSearchHint => '品名（用空格分隔词语）・品号・JAN';
+  String get catSearchHint => '品名（用空格分隔词语）、型号、JAN';
 
   @override
   String catHits(int n) {
@@ -1294,7 +1294,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navGroupOrders => '订单';
 
   @override
-  String get navOrders => '订单一览';
+  String get navOrders => '订单列表';
 
   @override
   String get navOrdersHelp => '每个订单从下单到出库的进度';
@@ -1330,13 +1330,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navWaitDeliveryHelp => '已下单但尚未到货';
 
   @override
-  String get navPacking => '整理库存・装箱';
+  String get navPacking => '整理库存、装箱';
 
   @override
   String get navPackingHelp => '将到货商品装板并创建出库';
 
   @override
-  String get navShipments => '出库・发票';
+  String get navShipments => '出库、发票';
 
   @override
   String get navShipmentsHelp => '出库与国内配送发票';
@@ -1378,7 +1378,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navMenu => '菜单';
 
   @override
-  String get navSearchHint => '按订单号、品番、JAN、供应商搜索';
+  String get navSearchHint => '按订单号、型号、JAN、供应商搜索';
 
   @override
   String get navAllAlerts => '查看全部提醒';
@@ -1436,7 +1436,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hintReplied => '导出最终方案发给供应商，确认后登记正式下单';
 
   @override
-  String get hintPay => '导出正式订单，收到发票与转账凭证后登记请款・付款';
+  String get hintPay => '导出正式订单，收到账单与转账凭证后，登记请款与付款';
 
   @override
   String get hintWaitDelivery => '收到供应商装箱单后登记到货';
@@ -1491,14 +1491,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shipSaveFirst => '请先保存为计划，文件才会记录在出库履历中';
 
   @override
-  String get codeSearchTitle => '按货号查找并添加';
+  String get codeSearchTitle => '按型号查找并添加';
 
   @override
   String get codeSearchHelp =>
       '从商品库、以往订单、厂商目录和网络查询结果中查找。选中后自动填入JAN、厂商、品名（黄色为补充项）。';
 
   @override
-  String get codeSearchHint => '货号的一部分（例: AW-165）';
+  String get codeSearchHint => '型号的一部分（例: AW-165）';
 
   @override
   String get codeSearchMaker => '厂商（可选）';
@@ -1514,7 +1514,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String fillDone(int jan, int maker, int name) {
-    return '已补充: JAN $jan条・厂商 $maker条・品名 $name条';
+    return '已补充: JAN $jan条、厂商 $maker条、品名 $name条';
   }
 
   @override
@@ -1540,7 +1540,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filledFromHeading => '补充来源';
 
   @override
-  String get flowOrderTitle => '订单流程（下单希望 → 发票）';
+  String get flowOrderTitle => '订单流程（下单需求 → 发票）';
 
   @override
   String get flowCaseTitle => '该供应商的流程';
@@ -1595,7 +1595,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skipNoteDefault => '无文件（电话、口头等）';
 
   @override
-  String get skipAnswer => '无回复文件继续：可供数量按希望数量（已有回复的按回复）登记。';
+  String get skipAnswer => '无回复文件继续：可供数量按需求数量（已有回复的按回复）登记。';
 
   @override
   String get skipReply => '无修改继续：最终方案按回复数量登记。';
@@ -1613,33 +1613,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get knNav => '商品知识库';
 
   @override
-  String get knNavHelp => '按品番记住的JAN・品名・重量・尺寸';
+  String get knNavHelp => '按型号记住的JAN、品名、重量、尺寸';
 
   @override
   String get knHelp =>
-      '按品番查到的JAN、品名、重量、尺寸会被记住，下次直接使用，无需再查目录或网络。缺少的信息按“知识库 → 目录 → 网络（可信网站）”顺序查找并补充。';
+      '按型号查到的JAN、品名、重量、尺寸会被记住，下次直接使用，无需再查目录或网络。缺少的信息按“知识库 → 目录 → 网络（可信网站）”顺序查找并补充。';
 
   @override
-  String get knLookup => '按品番查询';
+  String get knLookup => '按型号查询';
 
   @override
   String get knLookupGo => '查询并记住';
 
   @override
-  String get knLookupHint => '每行一个品番（也可“厂商<Tab>品番”或“厂商,品番”）。';
+  String get knLookupHint => '每行一个型号（也可“厂商<Tab>型号”或“厂商,型号”）。';
 
   @override
   String get knMakerAll => '厂商（所有行通用，可选）';
 
   @override
-  String get knLooking => '正在查询品番';
+  String get knLooking => '正在查询型号';
 
   @override
   String get knLookingHint => '按知识库 → 目录 → 网络的顺序查询（网络每次数条），查到的会被记住。';
 
   @override
   String knLookupDone(int n, int jan, int weight) {
-    return '已查询$n条（JAN $jan条・重量 $weight条）';
+    return '已查询$n条（JAN $jan条、重量 $weight条）';
   }
 
   @override
@@ -1674,7 +1674,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get knPdfShelf => 'PDF目录存放处';
 
   @override
-  String get knSearchHint => '品番、JAN、品名、厂商';
+  String get knSearchHint => '型号、JAN、品名、厂商';
 
   @override
   String get knNoJan => '无JAN';
@@ -1719,7 +1719,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get knVerified => '已确认（手动）';
 
   @override
-  String get knEmpty => '尚无记录。读取订单文件或“按品番查询”后会增加。';
+  String get knEmpty => '尚无记录。读取订单文件或“按型号查询”后会增加。';
 
   @override
   String get knSources => '已记住的目录和网站';
@@ -1731,7 +1731,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get knArchive => '不再使用此条';
 
   @override
-  String get knCodeRequired => '请输入品番';
+  String get knCodeRequired => '请输入型号';
 
   @override
   String get knYear => '年度';
@@ -1834,7 +1834,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pkaWarning => '请确认';
 
   @override
-  String get pkaEditHint => '如需修改，请修改此文件后通过「用修改后的文件采用」上传。';
+  String get pkaEditHint => '如需修改，请修改此文件后通过“用修改后的文件采用”上传。';
 
   @override
   String get pkaReason => '理由';
@@ -1864,7 +1864,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pkaCounts(int pallets, int lines) {
-    return '$pallets托盘·$lines行';
+    return '$pallets托盘、$lines行';
   }
 
   @override
@@ -1938,14 +1938,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pkaDecideHint =>
-      '保存Excel并确认。如有修改，请通过「用修改后的文件采用」上传：AI会分析差异，写入规则（MD），用于下次方案。';
+      '保存Excel并确认。如有修改，请通过“用修改后的文件采用”上传：AI会分析差异，写入规则（MD），用于下次方案。';
 
   @override
   String get pkaDiffTitle => '方案与采用结果的差异';
 
   @override
   String pkaDiffSummary(int p, int t, int same, int n) {
-    return '托盘数 方案$p→采用$t·相同$same种·不同$n种';
+    return '托盘数 方案$p→采用$t、相同$same种、不同$n种';
   }
 
   @override
@@ -1990,7 +1990,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pkaExampleSaved(int o, int p, int n) {
-    return '已登记案例（订单$o行·装箱$p行·$n托盘）';
+    return '已登记案例（订单$o行、装箱$p行、$n托盘）';
   }
 
   @override
@@ -2004,7 +2004,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pkaExampleCounts(int o, int p, int n) {
-    return '订单$o行·装箱$p行·$n托盘';
+    return '订单$o行、装箱$p行、$n托盘';
   }
 
   @override
@@ -2042,7 +2042,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ivaHelp =>
-      'AI参考过去的装箱单与发票案例、同一货号以往填写的英文品名·HS编码·原产国·单价，以及根据人工修改完善的规则（MD），为出库提出发票方案。是否采用由人查看文件后决定。';
+      'AI参考过去的装箱单与发票案例、同一型号以往填写的英文品名、HS编码、原产国、单价，以及根据人工修改完善的规则（MD），为出库提出发票方案。是否采用由人查看文件后决定。';
 
   @override
   String get ivaTabExamples => '案例（装箱＋发票）';
@@ -2083,30 +2083,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ivaConstraintsHint => '例：美元计价，FOB，收货人测试商事';
 
   @override
-  String get ivaEditHint => '如需修改，请修改此文件后通过「用修改后的文件采用」上传。';
+  String get ivaEditHint => '如需修改，请修改此文件后通过“用修改后的文件采用”上传。';
 
   @override
   String get ivaDecideHint =>
-      '保存Excel并确认。如有修改，请通过「用修改后的文件采用」上传：AI会分析差异写入规则（MD），各货号的英文品名·HS编码下次也会使用。';
+      '保存Excel并确认。如有修改，请通过“用修改后的文件采用”上传：AI会分析差异写入规则（MD），各型号的英文品名、HS编码下次也会使用。';
 
   @override
   String get ivaNothingRead => '未能读取发票的行。';
 
   @override
   String get ivaExamplesHelp =>
-      '将过去的装箱单与其发票成套登记后，AI会在类似出库的方案中参考，并参考同一货号的英文品名·HS编码·原产国·单价。被采用的方案也会自动成为案例。';
+      '将过去的装箱单与其发票成套登记后，AI会在类似出库的方案中参考，并参考同一型号的英文品名、HS编码、原产国、单价。被采用的方案也会自动成为案例。';
 
   @override
   String get ivaAddExampleHelp => '请选择装箱单（可选）和发票（必填）。AI读取后作为案例保存。';
 
   @override
   String ivaExampleSaved(int p, int i) {
-    return '已登记案例（装箱$p行·发票$i行）';
+    return '已登记案例（装箱$p行、发票$i行）';
   }
 
   @override
   String ivaExampleCounts(int p, int i) {
-    return '装箱$p行·发票$i行';
+    return '装箱$p行、发票$i行';
   }
 
   @override
@@ -2124,7 +2124,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ivaDiffSummary(int p, int t, int same, int n) {
-    return '行数 方案$p→采用$t·相同$same种·差异$n处';
+    return '行数 方案$p→采用$t、相同$same种、差异$n处';
   }
 
   @override
@@ -2183,7 +2183,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ivaKnowledgeSaved(int n) {
-    return '已将$n种商品的英文品名·HS编码·原产国写入商品知识库';
+    return '已将$n种商品的英文品名、HS编码、原产国写入商品知识库';
   }
 
   @override
@@ -2227,10 +2227,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ofcPanelBody =>
-      '在本系统中生成的文件（订货希望、比较表、装箱单、发票等）可通过各文件的「用ONLYOFFICE编辑」直接在浏览器中编辑。保存后会作为新版本回到本系统。无需直接打开编辑服务器的地址。';
+      '在本系统中生成的文件（订购需求、对比表、装箱单、发票等）可通过各文件的“用ONLYOFFICE编辑”直接在浏览器中编辑。保存后会作为新版本回到本系统。无需直接打开编辑服务器的地址。';
 
   @override
-  String get ofcStep1 => '生成文件（订单·出库画面）';
+  String get ofcStep1 => '生成文件（订单、出库页面）';
 
   @override
   String get ofcStep2 => '用ONLYOFFICE编辑';
@@ -2269,7 +2269,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get ofcHint => 'Excel・Word文件可通过「用ONLYOFFICE编辑」直接编辑（保存后成为新版本）';
+  String get ofcHint => 'Excel、Word文件可通过“用ONLYOFFICE编辑”直接编辑（保存后成为新版本）';
 
   @override
   String get ofcBarNote => '编辑会自动保存。关闭此标签后，将作为新版本回到Chongko的文件中。';
@@ -2282,26 +2282,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get docsNoneHelp =>
-      '在订单画面（订货希望·比较表）和出库画面（装箱单·发票）生成的文件会显示在这里，可用ONLYOFFICE编辑。';
+      '在订单页面（订购需求、对比表）和出库页面（装箱单、发票）生成的文件会显示在这里，可用ONLYOFFICE编辑。';
 
   @override
   String get flowGuideTitle => '从订货到发票的流程';
 
   @override
-  String get flowGuideSub => '各项工作在哪个画面进行（点击前往）';
+  String get flowGuideSub => '各项工作在哪个页面进行（点击前往）';
 
   @override
   String get flowG1 =>
-      '读取订货文件（AI读取货号·数量·JAN·供应商·订货日），或按货号查找制作订货文件。保存后按供应商生成案件。';
+      '读取订货文件（AI读取型号、数量、JAN、供应商、订货日），或按型号查找制作订货文件。保存后按供应商生成采购单。';
 
   @override
-  String get flowG2 => '在订单画面的「下一步」中制作并发送订货单，读取供应商返回的回复文件。';
+  String get flowG2 => '在订单页面的“下一步”中制作并发送订货单，读取供应商返回的回复文件。';
 
   @override
-  String get flowG3 => '确认回复的数量（不足部分转向其他供应商），记录正式订货。';
+  String get flowG3 => '确认回复的数量（不足部分转向其他供应商），登记正式下单。';
 
   @override
-  String get flowG4 => '读取供应商的请求书并记录付款。';
+  String get flowG4 => '读取供应商的账单并记录付款。';
 
   @override
   String get flowG5 => '记录到货数量（验货）。';
@@ -2310,7 +2310,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get flowG6 => '将到货商品装到托盘上。装箱AI会参考过去的做法提出装箱单方案。';
 
   @override
-  String get flowG7 => '制作出库，输出装箱单（Excel·PDF），记录出货。';
+  String get flowG7 => '制作出库，输出装箱单（Excel、PDF），记录出货。';
 
   @override
   String get flowG8 => '发票AI根据出库提出发票方案。文件可直接用ONLYOFFICE编辑。';
@@ -2323,56 +2323,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onStartFileBody =>
-      '读取Excel·CSV·PDF后，AI会读取货号·数量·JAN·订货日，并根据文件名或文件中的名称选择供应商。';
+      '读取Excel、CSV、PDF后，AI会读取型号、数量、JAN、订货日，并根据文件名或文件中的名称选择供应商。';
 
   @override
   String get onStartFileBtn => '选择文件读取';
 
   @override
-  String get onStartMakeTitle => '没有文件·现在制作';
+  String get onStartMakeTitle => '没有文件、现在制作';
 
   @override
-  String get onStartMakeBody => '按货号查找并添加商品，补充缺少的项目（JAN·厂商·品名），制作发给供应商的订货文件。';
+  String get onStartMakeBody => '按型号查找并添加商品，补充缺少的项目（JAN、厂商、品名），制作发给供应商的订货文件。';
 
   @override
-  String get onStartMakeBtn => '按货号查找';
+  String get onStartMakeBtn => '按型号查找';
 
   @override
   String get onStartRowBtn => '手动添加行';
 
   @override
-  String get onNextRows => '下一步：请添加商品（读取文件或按货号查找）';
+  String get onNextRows => '下一步：请添加商品（读取文件或按型号查找）';
 
   @override
   String onNextUnknown(String name) {
-    return '下一步：请登记供应商「$name」或关联到已登记的供应商';
+    return '下一步：请登记供应商“$name”或关联到已登记的供应商';
   }
 
   @override
-  String get onNextSupplier => '下一步：请选择供应商（「添加供应商」）';
+  String get onNextSupplier => '下一步：请选择供应商（“添加供应商”）';
 
   @override
   String get onNextWarehouse => '下一步：请选择收货仓库';
 
   @override
   String onNextMissing(int n) {
-    return '下一步：有$n行JAN为空。可通过「补充缺少的项目」查找（为空也可保存）';
+    return '下一步：有$n行JAN为空。可通过“补充缺少的项目”查找（为空也可保存）';
   }
 
   @override
-  String get onNextReady => '准备完毕。保存后按供应商生成案件，下一步在订单画面制作并发送订货单。';
+  String get onNextReady => '准备完毕。保存后按供应商生成采购单，下一步在订单页面制作并发送订货单。';
 
   @override
   String get supHelp => 'AI会根据文件名或文件中的供应商名选择。不对时点击更改，按×移除。';
 
   @override
   String supFromFileName(String name) {
-    return '根据文件名中的「$name」选择';
+    return '根据文件名中的“$name”选择';
   }
 
   @override
   String supFromContent(String name) {
-    return '根据文件中的「$name」选择';
+    return '根据文件中的“$name”选择';
   }
 
   @override
@@ -2389,17 +2389,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String supUnknownName(String name) {
-    return '文件名中有「$name」，但尚未登记为供应商。';
+    return '文件名中有“$name”，但尚未登记为供应商。';
   }
 
   @override
   String supUnknownContent(String name) {
-    return '文件中写有供应商「$name」，但尚未登记。';
+    return '文件中写有供应商“$name”，但尚未登记。';
   }
 
   @override
   String supRegister(String name) {
-    return '登记「$name」并使用';
+    return '登记“$name”并使用';
   }
 
   @override
@@ -2407,12 +2407,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String supLinked(String found, String supplier) {
-    return '已将「$found」记为$supplier的称呼';
+    return '已将“$found”记为$supplier的称呼';
   }
 
   @override
   String supRegistered(String name) {
-    return '已登记供应商「$name」';
+    return '已登记供应商“$name”';
   }
 
   @override
@@ -2448,7 +2448,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hxReadRulesHelp =>
-      'AI 读取订单文件（希望清单、回复、订单等）时遵守的规则。读取检查（是否读到明细、数量空缺、JAN 校验位、重复行、表中 JAN 漏读）出现问题时，AI 提出规则修改并重新读取。保存该订单后修改成为下一版。也可以手动改写。';
+      'AI 读取订单文件（需求清单、回复、订单等）时遵守的规则。读取检查（是否读到明细、数量空缺、JAN 校验位、重复行、表中 JAN 漏读）出现问题时，AI 提出规则修改并重新读取。保存该订单后修改成为下一版。也可以手动改写。';
 
   @override
   String get hxPackingRulesHelp =>
@@ -2537,11 +2537,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stNav => '库存与交货差异';
 
   @override
-  String get stNavHelp => '所有案件（或一个订单）的库存及订货与交货的差异';
+  String get stNavHelp => '所有采购单（或一个订单）的库存及订货与交货的差异';
 
   @override
   String get stHelp =>
-      '库存＝到货数减去出库数。同一商品跨案件合计，展开可看各案件明细。“订货与交货差异”一目了然地显示未到、部分到货、多到及未订购的商品。';
+      '库存＝到货数减去出库数。同一商品跨采购单合计，展开可看各采购单明细。“订货与交货差异”一目了然地显示未到、部分到货、多到及未订购的商品。';
 
   @override
   String get stTabStock => '库存（按商品）';
@@ -2550,7 +2550,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stTabDiff => '订货与交货差异';
 
   @override
-  String get stAllOrders => '全部案件';
+  String get stAllOrders => '全部采购单';
 
   @override
   String stForOrder(String no) {
@@ -2558,7 +2558,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get stSearch => '按货号・JAN・品名筛选';
+  String get stSearch => '按型号、JAN、品名筛选';
 
   @override
   String get stOnlyInStock => '仅有库存';
@@ -2589,7 +2589,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String stTotals(int stock, int awaiting, int n) {
-    return '合计：库存 $stock・未到 $awaiting・商品 $n 种';
+    return '合计：库存 $stock、未到 $awaiting、商品 $n 种';
   }
 
   @override
@@ -2598,7 +2598,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String stDiffSummary(
       int waiting, int partial, int over, int extra, int complete) {
-    return '未到 $waiting・部分 $partial・多到 $over・未订购 $extra・已齐 $complete';
+    return '未到 $waiting、部分 $partial、多到 $over、未订购 $extra、已齐 $complete';
   }
 
   @override
@@ -2670,7 +2670,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String alLast(String action, String by, String at) {
-    return '$action（$by・$at）';
+    return '$action（$by、$at）';
   }
 
   @override
@@ -2731,7 +2731,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ntOverdue(int n, int cases, int days) {
-    return '【致负责人】有 $n 件商品下单超过35天仍未完成（$cases 个案件・最久 $days 天）。请在仪表盘决定处理方式。';
+    return '【致负责人】有 $n 件商品下单超过35天仍未完成（$cases 个采购单、最久 $days 天）。请在仪表盘决定处理方式。';
   }
 
   @override
@@ -2742,12 +2742,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String prepStatus(int jan, int weight, int n) {
-    return 'JAN $jan/$n・重量 $weight/$n';
+    return 'JAN $jan/$n、重量 $weight/$n';
   }
 
   @override
   String get prepHelp =>
-      '在后台按知识库→目录→网络的顺序查询并记住所订商品的JAN、品名、重量、尺寸。读取交货单时从本案件商品中匹配，更快更准。';
+      '在后台按知识库→目录→网络的顺序查询并记住所订商品的JAN、品名、重量、尺寸。读取交货单时从本采购单商品中匹配，更快更准。';
 
   @override
   String get prepRun => '查询剩余';
@@ -2772,7 +2772,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String rdExpect(int n) {
-    return '同时发送了本案件的 $n 件商品作为匹配候选';
+    return '同时发送了本采购单的 $n 件商品作为匹配候选';
   }
 
   @override
@@ -2782,7 +2782,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rdLogTitle => 'AI 工作日志';
 
   @override
-  String get pcColCodeFound => '货号（由JAN）';
+  String get pcColCodeFound => '型号（由JAN）';
 
   @override
   String pcExcelRow(int n) {
@@ -2801,7 +2801,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcUnconfirmedHelp =>
-      '已根据文件中的品番查询JAN（知识库 → 目录 → 网络）并与文件中的JAN比对；品番查不到时，再根据文件中的JAN查询品番并与文件中的品番比对。以下为不一致或均未找到的行（表中为红色）。点击可跳到该行。';
+      '已根据文件中的型号查询JAN（知识库 → 目录 → 网络）并与文件中的JAN比对；型号查不到时，再根据文件中的JAN查询型号并与文件中的型号比对。以下为不一致或均未找到的行（表中为红色）。点击可跳到该行。';
 
   @override
   String pcUnreadTitle(int n) {
@@ -2810,15 +2810,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcUnreadRows(String rows) {
-    return '第 $rows 行（有货号或JAN但未成为明细）';
+    return '第 $rows 行（有型号或JAN但未成为明细）';
   }
 
   @override
-  String get pcVerifyByJan => '正在由JAN确认货号';
+  String get pcVerifyByJan => '正在由JAN确认型号';
 
   @override
   String get pcVerifyHint =>
-      '先按品番查找JAN（知识库、目录、网店（Yahoo!购物），其余由AI上网查找）并与文件中的JAN核对。仅对不一致的行按JAN查找品番。仍未找到的行由更强的AI每行最多查2次（品番、JAN），总共最多3分钟，找不到就放弃。';
+      '先按型号查找JAN（知识库、目录、网店（Yahoo!购物），其余由AI上网查找）并与文件中的JAN核对。仅对不一致的行按JAN查找型号。仍未找到的行由更强的AI每行最多查2次（型号、JAN），总共最多3分钟，找不到就放弃。';
 
   @override
   String get pcReadByTable => '已根据表头直接读取（未使用AI）';
@@ -2836,14 +2836,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcFromDocsHint =>
-      '从文档（在ONLYOFFICE中创建或修改的最新版本）读取。新建时：「在ONLYOFFICE中新建订货表」→ 在ONLYOFFICE中输入并保存（Ctrl+S）→ 回到这里从列表中选择（未显示时请重新载入）。';
+      '从文档（在ONLYOFFICE中创建或修改的最新版本）读取。新建时：“在ONLYOFFICE中新建订货表”→ 在ONLYOFFICE中输入并保存（Ctrl+S）→ 回到这里从列表中选择（未显示时请重新载入）。';
 
   @override
   String get pcFromDocsSearch => '按文件名、订单号或供应商搜索';
 
   @override
   String get pcFromDocsNone =>
-      '还没有可读取的文档（Excel、CSV、PDF、图片）。请从上方「在ONLYOFFICE中新建订货表」或「将电脑中的文件放入文档」开始。';
+      '还没有可读取的文档（Excel、CSV、PDF、图片）。请从上方“在ONLYOFFICE中新建订货表”或“将电脑中的文件放入文档”开始。';
 
   @override
   String get pcJanSrcShop => 'Yahoo!购物（Web Services by Yahoo! JAPAN）';
@@ -2881,7 +2881,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String catSitesTitle(int n) {
-    return '厂商官网・产品列表（$n个）';
+    return '厂商官网、产品列表（$n个）';
   }
 
   @override
@@ -2903,13 +2903,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catUrlKindPdf => '作为PDF目录导入并读取JAN';
 
   @override
-  String get catUrlKindSite => '作为厂商官网・产品列表登记（AI搜索时优先）';
+  String get catUrlKindSite => '作为厂商官网、产品列表登记（AI搜索时优先）';
 
   @override
   String get catUrlBad => '请输入以 https:// 开头的网址';
 
   @override
-  String get catSeries => '主要系列・备注';
+  String get catSeries => '主要系列、备注';
 
   @override
   String get catAddSite => '添加网站';
@@ -2925,7 +2925,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String catRemoveConfirm(String name) {
-    return '要删除「$name」及从中读取的JAN吗？无法恢复。';
+    return '要删除“$name”及从中读取的JAN吗？无法恢复。';
   }
 
   @override
@@ -2938,7 +2938,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catFieldName => '品名';
 
   @override
-  String get catFieldCode => '品号';
+  String get catFieldCode => '型号';
 
   @override
   String get catFieldJan => 'JAN';
@@ -2960,17 +2960,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pcWorkDocKept(String name) {
-    return '已将「$name」放入文档';
+    return '已将“$name”放入文档';
   }
 
   @override
-  String get shColClass => '注番';
+  String get shColClass => '识别码';
 
   @override
   String get shColMaker => '厂商';
 
   @override
-  String get shColCode => '品号';
+  String get shColCode => '型号';
 
   @override
   String get shColJan => 'JAN码';
@@ -3039,7 +3039,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ivMode => '运输方式（BY AIR / BY SEA / COURIER）';
 
   @override
-  String get ivTerms => '贸易条件（FOB・CIF・EXW 等）';
+  String get ivTerms => '贸易条件（FOB、CIF、EXW 等）';
 
   @override
   String get ivPayment => '付款方式（T/T 等）';
@@ -3119,7 +3119,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ordDraftBanner(String no) {
-    return '订单 $no 制作中（还没有内容）。请在“新订单”画面继续。';
+    return '订单 $no 制作中（还没有内容）。请在“新订单”页面继续。';
   }
 
   @override
@@ -3132,7 +3132,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String crLine(int c, int d, int r) {
-    return '确定 $c・交货 $d・剩余 $r';
+    return '确定 $c、交货 $d、剩余 $r';
   }
 
   @override
@@ -3184,7 +3184,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get docExportPermit => '出口许可通知书';
 
   @override
-  String get docBlAwb => '提单・空运单';
+  String get docBlAwb => '提单、空运单';
 
   @override
   String get cnTitle => '取消通知';
@@ -3201,7 +3201,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cnDate => '日期';
 
   @override
-  String get cnRef => '订单号・案件号';
+  String get cnRef => '订单号、采购单号';
 
   @override
   String get cnReason => '原因';
@@ -3219,7 +3219,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cnTotal => '合计';
 
   @override
-  String get tbButton => '全套文件（出口・税务）';
+  String get tbButton => '全套文件（出口、税务）';
 
   @override
   String get tbMaking => '正在汇总文件…';
@@ -3310,13 +3310,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tbPayment => '付款记录';
 
   @override
-  String get tbAbout1 => '此文件汇总了一笔交易（订货〜发票）的文件和记录。';
+  String get tbAbout1 => '此文件汇总了一笔交易（订货～发票）的文件和记录。';
 
   @override
-  String get tbAbout2 => '出口消费税免税・退税需保存海关出口许可通知书（出口证明）及采购账簿和合格发票。原则上保存 7 年。';
+  String get tbAbout2 => '出口消费税免税、退税需保存海关出口许可通知书（出口证明）及采购账簿和合格发票。原则上保存 7 年。';
 
   @override
-  String get tbAbout3 => '通过邮件等收到的发票以电子形式保存，并可按日期・金额・交易方检索（目录各列）。';
+  String get tbAbout3 => '通过邮件等收到的发票以电子形式保存，并可按日期、金额、交易方检索（目录各列）。';
 
   @override
   String get tbAbout4 => '具体要求请向税理士或税务署确认。';
@@ -3325,7 +3325,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tbUploadPermit => '添加出口许可通知书';
 
   @override
-  String get tbUploadBl => '添加提单・空运单';
+  String get tbUploadBl => '添加提单、空运单';
 
   @override
   String get tbPermitNo => '许可编号（可选）';
@@ -3441,29 +3441,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setSaved => '设置已保存';
 
   @override
-  String get setOnlyAdmin => '仅系统管理员可使用此画面';
+  String get setOnlyAdmin => '仅系统管理员可使用此页面';
 
   @override
-  String get setRange => '天数超出范围（期限 1〜365，变红 0〜90）';
+  String get setRange => '天数超出范围（期限 1～365，变红 0～90）';
 
   @override
   String get fixMenu => '修正此行';
 
   @override
   String fixPreferCode(String jan) {
-    return '以品番为准（JAN 改为 $jan）';
+    return '以型号为准（JAN 改为 $jan）';
   }
 
   @override
-  String get fixPreferCodeOff => '以品番为准（尚未找到该品番的 JAN）';
+  String get fixPreferCodeOff => '以型号为准（尚未找到该型号的 JAN）';
 
   @override
   String fixPreferJan(String code) {
-    return '以 JAN 为准（品番改为 $code）';
+    return '以 JAN 为准（型号改为 $code）';
   }
 
   @override
-  String get fixPreferJanOff => '以 JAN 为准（尚未找到该 JAN 的品番）';
+  String get fixPreferJanOff => '以 JAN 为准（尚未找到该 JAN 的型号）';
 
   @override
   String get fixManual => '按当前内容确认（手动修正）';
@@ -3475,7 +3475,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fixUndo => '撤销（恢复读取的值）';
 
   @override
-  String get fixKindCode => '手动更新：以品番为准';
+  String get fixKindCode => '手动更新：以型号为准';
 
   @override
   String get fixKindJan => '手动更新：以 JAN 为准';
@@ -3485,7 +3485,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String fixWas(String jan, String code) {
-    return '读取的值：JAN $jan・品番 $code';
+    return '读取的值：JAN $jan、型号 $code';
   }
 
   @override
@@ -3496,59 +3496,59 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String rcStart(String row, String code, String jan) {
-    return '重新查找第 $row 行（品番 $code・JAN $jan）';
+    return '重新查找第 $row 行（型号 $code、JAN $jan）';
   }
 
   @override
   String rcByCode(String code) {
-    return '正在用更强的 AI 查找品番 $code 的 JAN・品名・重量・尺寸（目录・网络）';
+    return '正在用更强的 AI 查找型号 $code 的 JAN、品名、重量、尺寸（目录、网络）';
   }
 
   @override
   String rcCodeFound(String jan, String src) {
-    return '从品番找到 JAN $jan（$src）';
+    return '从型号找到 JAN $jan（$src）';
   }
 
   @override
   String rcCodeMiss(String why) {
-    return '未能从品番找到 JAN（$why）';
+    return '未能从型号找到 JAN（$why）';
   }
 
   @override
   String rcByJan(String jan) {
-    return '正在用更强的 AI 查找 JAN $jan 的品番';
+    return '正在用更强的 AI 查找 JAN $jan 的型号';
   }
 
   @override
   String rcJanFound(String code, String src) {
-    return '从 JAN 找到品番 $code（$src）';
+    return '从 JAN 找到型号 $code（$src）';
   }
 
   @override
   String rcJanMiss(String why) {
-    return '未能从 JAN 找到品番（$why）';
+    return '未能从 JAN 找到型号（$why）';
   }
 
   @override
-  String get rcSame => '品番与 JAN 一致';
+  String get rcSame => '型号与 JAN 一致';
 
   @override
-  String get rcDiffer => '品番与 JAN 不一致 — 请在「修正此行」中选择「以品番为准」或「以 JAN 为准」';
+  String get rcDiffer => '型号与 JAN 不一致 — 请在“修正此行”中选择“以型号为准”或“以 JAN 为准”';
 
   @override
-  String get rcNone => '两者都无法确认 — 请手动修正后「确认」';
+  String get rcNone => '两者都无法确认 — 请手动修正后“确认”';
 
   @override
   String get rcClose => '关闭';
 
   @override
   String vfStart(int n) {
-    return '检查 $n 行（品番 → JAN → 更强的 AI）';
+    return '检查 $n 行（型号 → JAN → 更强的 AI）';
   }
 
   @override
   String vfByCode(int n) {
-    return '正在从品番查找 JAN（$n 件）';
+    return '正在从型号查找 JAN（$n 件）';
   }
 
   @override
@@ -3558,7 +3558,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String vfByJan(int n) {
-    return '正在从 JAN 查找品番未能确认的 $n 行';
+    return '正在从 JAN 查找型号未能确认的 $n 行';
   }
 
   @override
@@ -3585,17 +3585,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rdTable => '正在读取表格…';
 
   @override
-  String get prSection => '各供应商的单价・折扣率';
+  String get prSection => '各供应商的单价、折扣率';
 
   @override
   String get prHelp =>
-      '从供应商文件（回复・报价・请款单等）读取的单价・定价・折扣率，仅在变化时记录。最新为当前值，也可查看上次・上上次。';
+      '从供应商文件（回复、报价、请款单等）读取的单价、定价、折扣率，仅在变化时记录。最新为当前值，也可查看上次、上上次。';
 
   @override
-  String get prNoQuery => '在上方搜索栏输入品番・JAN・品名，即可显示各供应商的单价・折扣率';
+  String get prNoQuery => '在上方搜索栏输入型号、JAN、品名，即可显示各供应商的单价、折扣率';
 
   @override
-  String get prEmpty => '此商品尚无供应商单价・折扣率记录';
+  String get prEmpty => '此商品尚无供应商单价、折扣率记录';
 
   @override
   String get prColSupplier => '供应商';
@@ -3642,7 +3642,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String wipSaved(String no) {
-    return '已暂存（$no）。可从订单一览的「作成中」继续';
+    return '已暂存（$no）。可从订单列表的“草稿”继续';
   }
 
   @override
@@ -3657,7 +3657,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uncheckedAskBody =>
-      '若直接保存，订单画面会以红色显示「未处理」（之后可在订单画面的「修改」中修正）。若之后再改，请「暂存」。';
+      '若直接保存，订单页面会以红色显示“未处理”（之后可在订单页面的“修改”中修正）。若之后再改，请“暂存”。';
 
   @override
   String get uncheckedAskWip => '暂存';
@@ -3672,7 +3672,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ordUncheckedHelp =>
-      '这些行在品番和JAN都未确认的情况下保存。请通过「修改」确认JAN・品番，修改后也会反映到案件明细。';
+      '这些行在型号和JAN都未确认的情况下保存。请通过“修改”确认JAN、型号，修改后也会反映到采购单明细。';
 
   @override
   String get ordUncheckedMark => '未处理';
@@ -3690,7 +3690,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ordFixed(int n) {
-    return '已修改（同时反映到 $n 条案件明细）';
+    return '已修改（同时反映到 $n 条采购单明细）';
   }
 
   @override
@@ -3703,7 +3703,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get oeHelp =>
-      '修改的品番、JAN、数量也会同步到各供应商的案件。新增的商品会以“询价”加入每个未关闭的供应商。已入库或已出货的商品（锁标记）无法移除。';
+      '修改的型号、JAN、数量也会同步到各供应商的采购单。新增的商品会以“询价”加入每个未关闭的供应商。已入库或已出货的商品（锁标记）无法移除。';
 
   @override
   String get oeSave => '保存';
@@ -3717,7 +3717,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get oeNothing => '没有更改';
 
   @override
-  String get oeVerify => '核对 JAN 和品番';
+  String get oeVerify => '核对 JAN 和型号';
 
   @override
   String get oeGoodsLocked => '已入库或出货（无法移除）';
@@ -3734,7 +3734,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get orRemoveHelp => '将不再需要的订单从列表中移除，并关闭各供应商的案件。记录会保留，可随时从“已删除的订单”恢复。';
+  String get orRemoveHelp => '将不再需要的订单从列表中移除，并关闭各供应商的采购单。记录会保留，可随时从“已删除的订单”恢复。';
 
   @override
   String get orRemoveReason => '原因（可选）';
@@ -3783,22 +3783,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ufMismatch(int n) {
-    return 'JAN与按品番查到的JAN不同：$n 行';
+    return 'JAN与按型号查到的JAN不同：$n 行';
   }
 
   @override
   String ufCodeDiff(int n) {
-    return '按JAN查到的品番与文件不同：$n 行';
+    return '按JAN查到的型号与文件不同：$n 行';
   }
 
   @override
   String ufNotFound(int n) {
-    return '按品番和JAN均未找到：$n 行';
+    return '按型号和JAN均未找到：$n 行';
   }
 
   @override
   String ufContent(int n) {
-    return '文件内容有误（JAN位数・重复）：$n 行';
+    return '文件内容有误（JAN位数、重复）：$n 行';
   }
 
   @override
@@ -3827,7 +3827,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ckrHowText =>
-      '判定文件内容（JAN位数・校验位・重复）→ 按品番查询JAN并与文件比对 → 查不到时按JAN查询品番并与文件比对';
+      '判定文件内容（JAN位数、校验位、重复）→ 按型号查询JAN并与文件比对 → 查不到时按JAN查询型号并与文件比对';
 
   @override
   String get ckrLegend => '黄色：与文件不同、不一致或需确认';
@@ -3845,10 +3845,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ckrColWhy => '分类与原因';
 
   @override
-  String get ckrColCodeFile => '品番（文件）';
+  String get ckrColCodeFile => '型号（文件）';
 
   @override
-  String get ckrColCodeNow => '品番（当前）';
+  String get ckrColCodeNow => '型号（当前）';
 
   @override
   String get ckrColJanFile => 'JAN（文件）';
@@ -3857,10 +3857,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ckrColJanNow => 'JAN（当前）';
 
   @override
-  String get ckrColJanFound => 'JAN（按品番查到）';
+  String get ckrColJanFound => 'JAN（按型号查到）';
 
   @override
-  String get ckrColCodeFound => '品番（按JAN查到）';
+  String get ckrColCodeFound => '型号（按JAN查到）';
 
   @override
   String get ckrColSource => '来源';
@@ -3890,10 +3890,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ckrKindContent => '文件内容有误';
 
   @override
-  String get ckrKindMismatch => 'JAN与品番的JAN不同';
+  String get ckrKindMismatch => 'JAN与型号的JAN不同';
 
   @override
-  String get ckrKindCodeDiff => 'JAN对应的品番与文件不同';
+  String get ckrKindCodeDiff => 'JAN对应的型号与文件不同';
 
   @override
   String get ckrKindNotFound => '均未找到';
@@ -3905,7 +3905,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nnHelp =>
-      '文件中没有商品名，按品番・JAN在知识库・目录・网络中也未找到。不影响保存。如需要可在商品名栏输入，或用行左侧的“修正此行 → 再次询问AI”重新查找（已查过的品番不会自动重复查询网络）。';
+      '文件中没有商品名，按型号、JAN在知识库、目录、网络中也未找到。不影响保存。如需要可在商品名栏输入，或用行左侧的“修正此行 → 再次询问AI”重新查找（已查过的型号不会自动重复查询网络）。';
 
   @override
   String get nnCount => '无商品名';
@@ -3914,16 +3914,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ocTitle => '与订单比对';
 
   @override
-  String get ocHelp => '已将读取文件中的品番・JAN与订单商品的品番・JAN比对（不进行网络查询）。点击可跳到该行。';
+  String get ocHelp => '已将读取文件中的型号、JAN与订单商品的型号、JAN比对（不进行网络查询）。点击可跳到该行。';
 
   @override
   String ocAllSame(int n) {
-    return '品番・JAN与订单全部一致（$n 行）';
+    return '型号、JAN与订单全部一致（$n 行）';
   }
 
   @override
   String ocCodeDiff(int n) {
-    return '品番与订单不同：$n 行';
+    return '型号与订单不同：$n 行';
   }
 
   @override
@@ -3949,7 +3949,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ocRowCode(String o, String f) {
-    return '品番与订单不同（订单 $o / 文件 $f）';
+    return '型号与订单不同（订单 $o / 文件 $f）';
   }
 
   @override
@@ -3976,10 +3976,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ocColResult => '比对结果';
 
   @override
-  String get ocColCodeOrder => '品番（订单）';
+  String get ocColCodeOrder => '型号（订单）';
 
   @override
-  String get ocColCodeFile => '品番（文件）';
+  String get ocColCodeFile => '型号（文件）';
 
   @override
   String get ocColJanOrder => 'JAN（订单）';
@@ -3994,13 +3994,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ocSame => '一致';
 
   @override
-  String get ocResCode => '品番与订单不同';
+  String get ocResCode => '型号与订单不同';
 
   @override
   String get ocResJan => 'JAN与订单不同';
 
   @override
-  String get ocResBoth => '品番和JAN均与订单不同';
+  String get ocResBoth => '型号和JAN均与订单不同';
 
   @override
   String get ocResExtra => '订单中没有的商品';
@@ -4013,21 +4013,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ppTitle(String no) {
-    return '$no · 正式订单建议';
+    return '$no 、 正式订单建议';
   }
 
   @override
   String get ppHelp =>
-      '根据供应商的回复生成：“有”按希望数量，“部分”按可提供数量，“无”和“未回复”加删除线并分到下方。数量可修改（改为0移到下方，在下方输入数量移到上方）。';
+      '根据供应商的回复生成：“有”按需求数量，“部分”按可提供数量，“无”和“未回复”加删除线并分到下方。数量可修改（改为0移到下方，在下方输入数量移到上方）。';
 
   @override
   String ppOrderSection(int n, String qty) {
-    return '要订购的商品：$n 行・共 $qty 个';
+    return '要订购的商品：$n 行、共 $qty 个';
   }
 
   @override
   String ppCancelSection(int n) {
-    return '不订购的商品（无・未回复・取消）：$n 行';
+    return '不订购的商品（无、未回复、取消）：$n 行';
   }
 
   @override
@@ -4047,7 +4047,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ppWhyPartial(String a, String w) {
-    return '部分（可提供 $a / 希望 $w）';
+    return '部分（可提供 $a / 需求 $w）';
   }
 
   @override
@@ -4078,20 +4078,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ppOrderedOn => '订购日';
 
   @override
-  String get chButton => '修改正式订单（追加・取消）';
+  String get chButton => '修改正式订单（追加、取消）';
 
   @override
   String chTitle(String no) {
-    return '$no · 修改正式订单';
+    return '$no 、 修改正式订单';
   }
 
   @override
   String get chHelp =>
-      '减少数量即取消相应部分（部分取消）；改为0则整件商品取消，加删除线移到下方。也可增加数量或追加商品。不能少于已到货数量。保存后输出修改后的正式订单，若有取消也输出取消通知（均为Excel），并保存在案件文件中。';
+      '减少数量即取消相应部分（部分取消）；改为0则整件商品取消，加删除线移到下方。也可增加数量或追加商品。不能少于已到货数量。保存后输出修改后的正式订单，若有取消也输出取消通知（均为Excel），并保存在采购单文件中。';
 
   @override
   String chOrderSection(int n, String qty) {
-    return '正式订购的商品：$n 行・共 $qty 个';
+    return '正式订购的商品：$n 行、共 $qty 个';
   }
 
   @override

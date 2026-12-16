@@ -56,8 +56,8 @@ void main() {
     final st = pcOrderStages(_order());
     expect([for (final s in st) s.state], [
       PcStageState.done, // 発注
-      PcStageState.done, // 回信 (B, let go, no longer counts)
-      PcStageState.done, // 回信修正: A went past it
+      PcStageState.done, // 返信 (B, let go, no longer counts)
+      PcStageState.done, // 最終案: A went past it
       PcStageState.done, // 正式発注
       PcStageState.done, // 請求・支払: A paid
       PcStageState.done, // 納品: all A was ordered came

@@ -631,13 +631,13 @@ abstract class AppLocalizations {
   /// No description provided for @pcStatusInquiry.
   ///
   /// In ja, this message translates to:
-  /// **'回信待ち'**
+  /// **'返信待ち'**
   String get pcStatusInquiry;
 
   /// No description provided for @pcStatusAnswered.
   ///
   /// In ja, this message translates to:
-  /// **'回信あり'**
+  /// **'返信あり'**
   String get pcStatusAnswered;
 
   /// No description provided for @pcStatusReplied.
@@ -673,13 +673,13 @@ abstract class AppLocalizations {
   /// No description provided for @pcStepAnswer.
   ///
   /// In ja, this message translates to:
-  /// **'仕入先の回信'**
+  /// **'仕入先の返信'**
   String get pcStepAnswer;
 
   /// No description provided for @pcStepReply.
   ///
   /// In ja, this message translates to:
-  /// **'回信修正（最終案）'**
+  /// **'最終案（数量の調整）'**
   String get pcStepReply;
 
   /// No description provided for @pcStepConfirm.
@@ -1783,13 +1783,13 @@ abstract class AppLocalizations {
   /// No description provided for @pcStageAnswer.
   ///
   /// In ja, this message translates to:
-  /// **'回信'**
+  /// **'返信'**
   String get pcStageAnswer;
 
   /// No description provided for @pcStageReply.
   ///
   /// In ja, this message translates to:
-  /// **'回信修正'**
+  /// **'最終案'**
   String get pcStageReply;
 
   /// No description provided for @pcStageConfirm.
@@ -2449,13 +2449,13 @@ abstract class AppLocalizations {
   /// No description provided for @navWaitAnswer.
   ///
   /// In ja, this message translates to:
-  /// **'回信待ち'**
+  /// **'返信待ち'**
   String get navWaitAnswer;
 
   /// No description provided for @navWaitAnswerHelp.
   ///
   /// In ja, this message translates to:
-  /// **'仕入先からの回信（Excel②）がまだの注文'**
+  /// **'仕入先からの返信（Excel②）がまだの注文'**
   String get navWaitAnswerHelp;
 
   /// No description provided for @navWaitConfirm.
@@ -2467,7 +2467,7 @@ abstract class AppLocalizations {
   /// No description provided for @navWaitConfirmHelp.
   ///
   /// In ja, this message translates to:
-  /// **'回信は来たが、まだ正式発注していない注文'**
+  /// **'返信は来たが、まだ正式発注していない注文'**
   String get navWaitConfirmHelp;
 
   /// No description provided for @navWaitPay.
@@ -2539,7 +2539,7 @@ abstract class AppLocalizations {
   /// No description provided for @navDocumentsHelp.
   ///
   /// In ja, this message translates to:
-  /// **'注文書・回信・請求書・パッキングリストなど全ての書類'**
+  /// **'注文書・返信・請求書・パッキングリストなど全ての書類'**
   String get navDocumentsHelp;
 
   /// No description provided for @navCatalogsHelp.
@@ -2689,13 +2689,13 @@ abstract class AppLocalizations {
   /// No description provided for @hintInquiry.
   ///
   /// In ja, this message translates to:
-  /// **'発注書（Excel①）を出力して仕入先へ送り、回信（Excel②）が来たら記録します'**
+  /// **'発注書（Excel①）を出力して仕入先へ送り、返信（Excel②）が来たら記録します'**
   String get hintInquiry;
 
   /// No description provided for @hintAnswered.
   ///
   /// In ja, this message translates to:
-  /// **'回信と比較表を確かめ、数量を直して最終案を記録します'**
+  /// **'返信と比較表を確かめ、数量を直して最終案を記録します'**
   String get hintAnswered;
 
   /// No description provided for @hintReplied.
@@ -2749,7 +2749,7 @@ abstract class AppLocalizations {
   /// No description provided for @finalOfferHeading.
   ///
   /// In ja, this message translates to:
-  /// **'回信修正（最終案）'**
+  /// **'最終案（数量の調整）'**
   String get finalOfferHeading;
 
   /// No description provided for @purchaseOrderHeading.
@@ -2983,13 +2983,13 @@ abstract class AppLocalizations {
   /// No description provided for @skipAnswer.
   ///
   /// In ja, this message translates to:
-  /// **'回信のファイルなしで進めます。提供可能数は、回信で数が入っている行はその数、ほかは希望数のままとして記録します。'**
+  /// **'返信のファイルなしで進めます。提供可能数は、返信で数が入っている行はその数、ほかは希望数のままとして記録します。'**
   String get skipAnswer;
 
   /// No description provided for @skipReply.
   ///
   /// In ja, this message translates to:
-  /// **'回信の修正なしで進めます。最終案は回信の数量のままとして記録します。'**
+  /// **'数量の調整なしで進めます。最終案は返信の数量のままとして記録します。'**
   String get skipReply;
 
   /// No description provided for @skipConfirm.
@@ -4249,13 +4249,13 @@ abstract class AppLocalizations {
   /// No description provided for @flowG2.
   ///
   /// In ja, this message translates to:
-  /// **'注文の画面の「次にやること」から仕入先に送る発注書を作って送り、返ってきた回信ファイルを読み込みます。'**
+  /// **'注文の画面の「次にやること」から仕入先に送る発注書を作って送り、届いた返信のファイルを読み込みます。'**
   String get flowG2;
 
   /// No description provided for @flowG3.
   ///
   /// In ja, this message translates to:
-  /// **'回信の数量を確かめ（足りない分は他の仕入先へ）、正式発注を記録します。'**
+  /// **'返信の数量を確かめ（足りない分は他の仕入先へ）、正式発注を記録します。'**
   String get flowG3;
 
   /// No description provided for @flowG4.

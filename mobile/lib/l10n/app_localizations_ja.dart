@@ -296,10 +296,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcNavShipments => '出庫・パッキング';
 
   @override
-  String get pcStatusInquiry => '回信待ち';
+  String get pcStatusInquiry => '返信待ち';
 
   @override
-  String get pcStatusAnswered => '回信あり';
+  String get pcStatusAnswered => '返信あり';
 
   @override
   String get pcStatusReplied => '最終案を送付';
@@ -317,10 +317,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcStepInquiry => '発注（問い合わせ）';
 
   @override
-  String get pcStepAnswer => '仕入先の回信';
+  String get pcStepAnswer => '仕入先の返信';
 
   @override
-  String get pcStepReply => '回信修正（最終案）';
+  String get pcStepReply => '最終案（数量の調整）';
 
   @override
   String get pcStepConfirm => '正式発注';
@@ -936,10 +936,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcStageOrder => '発注';
 
   @override
-  String get pcStageAnswer => '回信';
+  String get pcStageAnswer => '返信';
 
   @override
-  String get pcStageReply => '回信修正';
+  String get pcStageReply => '最終案';
 
   @override
   String get pcStageConfirm => '正式発注';
@@ -1314,16 +1314,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navOrderNewHelp => '発注Excelを読み込み、注文を作る';
 
   @override
-  String get navWaitAnswer => '回信待ち';
+  String get navWaitAnswer => '返信待ち';
 
   @override
-  String get navWaitAnswerHelp => '仕入先からの回信（Excel②）がまだの注文';
+  String get navWaitAnswerHelp => '仕入先からの返信（Excel②）がまだの注文';
 
   @override
   String get navWaitConfirm => '正式発注待ち';
 
   @override
-  String get navWaitConfirmHelp => '回信は来たが、まだ正式発注していない注文';
+  String get navWaitConfirmHelp => '返信は来たが、まだ正式発注していない注文';
 
   @override
   String get navWaitPay => '支払待ち';
@@ -1359,7 +1359,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navDocuments => '書類';
 
   @override
-  String get navDocumentsHelp => '注文書・回信・請求書・パッキングリストなど全ての書類';
+  String get navDocumentsHelp => '注文書・返信・請求書・パッキングリストなど全ての書類';
 
   @override
   String get navCatalogsHelp => 'Webカタログと PDF カタログ';
@@ -1438,10 +1438,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nextWorkDone => 'この仕入先の作業は済みました';
 
   @override
-  String get hintInquiry => '発注書（Excel①）を出力して仕入先へ送り、回信（Excel②）が来たら記録します';
+  String get hintInquiry => '発注書（Excel①）を出力して仕入先へ送り、返信（Excel②）が来たら記録します';
 
   @override
-  String get hintAnswered => '回信と比較表を確かめ、数量を直して最終案を記録します';
+  String get hintAnswered => '返信と比較表を確かめ、数量を直して最終案を記録します';
 
   @override
   String get hintReplied => '最終案を出力して仕入先へ送り、了承されたら正式発注を記録します';
@@ -1468,7 +1468,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get docSendPurchaseOrder => '正式発注書を出力';
 
   @override
-  String get finalOfferHeading => '回信修正（最終案）';
+  String get finalOfferHeading => '最終案（数量の調整）';
 
   @override
   String get purchaseOrderHeading => '正式発注書';
@@ -1607,10 +1607,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get skipAnswer =>
-      '回信のファイルなしで進めます。提供可能数は、回信で数が入っている行はその数、ほかは希望数のままとして記録します。';
+      '返信のファイルなしで進めます。提供可能数は、返信で数が入っている行はその数、ほかは希望数のままとして記録します。';
 
   @override
-  String get skipReply => '回信の修正なしで進めます。最終案は回信の数量のままとして記録します。';
+  String get skipReply => '数量の調整なしで進めます。最終案は返信の数量のままとして記録します。';
 
   @override
   String get skipConfirm => '正式発注のファイルなしで進めます。最終案の数量で正式発注したとして記録します。';
@@ -2313,10 +2313,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '発注ファイルを読み込む（AIが品番・数量・JAN・仕入先・発注日を読み取ります）か、品番で探して発注ファイルを作ります。保存すると仕入先ごとの案件ができます。';
 
   @override
-  String get flowG2 => '注文の画面の「次にやること」から仕入先に送る発注書を作って送り、返ってきた回信ファイルを読み込みます。';
+  String get flowG2 => '注文の画面の「次にやること」から仕入先に送る発注書を作って送り、届いた返信のファイルを読み込みます。';
 
   @override
-  String get flowG3 => '回信の数量を確かめ（足りない分は他の仕入先へ）、正式発注を記録します。';
+  String get flowG3 => '返信の数量を確かめ（足りない分は他の仕入先へ）、正式発注を記録します。';
 
   @override
   String get flowG4 => '仕入先の請求書を読み込み、支払（振込）を記録します。';

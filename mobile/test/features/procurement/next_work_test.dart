@@ -90,7 +90,7 @@ void main() {
       PcLine(id: 2, lineNo: 2, janCode: '4909999000021', productCode: 'TN-2', name: '商品B', wished: 5, availableQty: 0, reply: 0),
     ]);
     final offer = readXlsx(buildOrderSheetXlsx(l, c, PcStepKind.reply)).map((r) => r.join('|')).join('\n');
-    expect(offer, contains('回信修正（最終案）'));
+    expect(offer, contains('最終案（数量の調整）'));
     expect(offer, contains('OD-000001'));
     expect(offer, contains('TN-2')); // every line, even the one at 0
     final po = readXlsx(buildOrderSheetXlsx(l, c, PcStepKind.confirm));
@@ -119,13 +119,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.docs.single.$2, 'order_sheet');
     expect(repo.docs.single.$1.caseId, 2);
-    expect(repo.docs.single.$3, 'PC-000002_回信修正（最終案）.xlsx');
+    expect(repo.docs.single.$3, 'PC-000002_最終案（数量の調整）.xlsx');
 
-    // 回信 recorded from the order itself.
+    // 返信 recorded from the order itself.
     await tester.tap(find.byKey(const ValueKey('next-step-1')));
     await tester.pumpAndSettle();
-    expect(find.text('PC-000001 · 仕入先の回信'), findsOneWidget);
-    expect(picker.saved, contains('PC-000002_回信修正（最終案）.xlsx'));
+    expect(find.text('PC-000001 · 仕入先の返信'), findsOneWidget);
+    expect(picker.saved, contains('PC-000002_最終案（数量の調整）.xlsx'));
   });
 
   testWidgets('packing starts from the order with its 識別コード', (tester) async {
@@ -157,7 +157,7 @@ void main() {
             received: true, sub: 'payment_file'),
       ];
     await pumpPc(tester, const DocumentsScreen(), repo);
-    expect(find.text('仕入先の回信'), findsOneWidget);
+    expect(find.text('仕入先の返信'), findsOneWidget);
     expect(find.text('振込控え'), findsOneWidget);
     expect(find.byKey(const ValueKey('doc-office-0')), findsNothing);
     expect(find.byKey(const ValueKey('doc-upload-0')), findsNothing);

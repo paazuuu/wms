@@ -49,7 +49,7 @@ PcOrderRow _row(int id, {Set<PcStage> reached = const {}, List<(int, String, PcS
     PcOrderRow(id: id, orderNo: 'OD-00000$id', suppliers: suppliers, reached: reached, warehouseId: wh);
 
 final _rows = [
-  _row(1, suppliers: [(1, 'A商事', PcStatus.inquiry, false, false)], wh: 1), // 回信待ち
+  _row(1, suppliers: [(1, 'A商事', PcStatus.inquiry, false, false)], wh: 1), // 返信待ち
   _row(2, reached: {PcStage.answer}, suppliers: [(2, 'B商事', PcStatus.answered, false, false)], wh: 2), // 正式発注待ち
   _row(3,
       reached: {PcStage.answer, PcStage.confirm},
@@ -150,7 +150,7 @@ void main() {
     expect(find.byKey(const ValueKey('nav-wait_answer')), findsOneWidget);
     // Not allowed to ship: no packing.
     expect(find.byKey(const ValueKey('nav-packing')), findsNothing);
-    // One order waits at each of 回信, 正式発注, 支払, 納品.
+    // One order waits at each of 返信, 正式発注, 支払, 納品.
     for (final id in ['wait_answer', 'wait_confirm', 'wait_pay', 'wait_delivery']) {
       expect(find.descendant(of: find.byKey(ValueKey('nav-$id')), matching: find.text('1')), findsOneWidget, reason: id);
     }

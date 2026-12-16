@@ -1581,7 +1581,7 @@ class PcDocRow extends Equatable {
   final String? shipNo;
   final int versions;
 
-  /// A file that came from the supplier (回信, 納品書, 請求書, 振込控え), kept
+  /// A file that came from the supplier (返信, 納品書, 請求書, 振込控え), kept
   /// with its step or invoice: read only, without versions.
   final bool received;
 

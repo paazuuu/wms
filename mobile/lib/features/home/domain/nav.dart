@@ -32,7 +32,7 @@ class NavGroup {
   final List<NavEntry> entries;
 }
 
-/// The menu: 注文（発注 → 回信 → 正式発注 → 請求・支払）, 倉庫作業（納品 →
+/// The menu: 注文（発注 → 返信 → 正式発注 → 請求・支払）, 倉庫作業（納品 →
 /// 在庫整理・パッキング → 出庫・インボイス）, 資料（書類・商品ナレッジ・カタログ）.
 final List<NavGroup> navGroups = [
   NavGroup('orders', (l) => l.navGroupOrders, [

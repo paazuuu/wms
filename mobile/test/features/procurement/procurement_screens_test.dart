@@ -85,7 +85,7 @@ void main() {
     expect(find.text('2026/11/16 15:30'), findsNWidgets(2));
     expect(find.text('+3日'), findsOneWidget);
     // The next step stands out.
-    expect(find.widgetWithText(FilledButton, '回信修正（最終案）を記録'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '最終案（数量の調整）を記録'), findsOneWidget);
   });
 
   testWidgets('recording a delivery: fill with the rest, change one, send only the filled', (tester) async {
@@ -189,7 +189,7 @@ void main() {
     await pumpPc(tester, CaseDetailScreen(id: withMore.id), FakeProcurementRepository(cases: [withMore]), size: const Size(1400, 2600));
     expect(find.text('請求書あり'), findsOneWidget);
     expect(find.text('支払済み'), findsOneWidget);
-    final titles = ['仕入先の回信', '修正', '請求書を受領', '支払（振込）'];
+    final titles = ['仕入先の返信', '修正', '請求書を受領', '支払（振込）'];
     final ys = [for (final t in titles) tester.getTopLeft(find.text(t).last).dy];
     expect(ys, orderedEquals([...ys]..sort((a, b) => b.compareTo(a))));
     expect(find.text('請求書.pdf'), findsOneWidget);

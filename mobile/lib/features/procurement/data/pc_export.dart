@@ -37,7 +37,7 @@ Uint8List buildInquiryXlsx(AppLocalizations l, PcCase c) => buildXlsx(
     );
 
 /// The order sheet sent back to the supplier after its answer: the final
-/// offer (回信修正・最終案, [stage] reply) or the purchase order (正式発注書,
+/// offer (最終案, [stage] reply) or the purchase order (正式発注書,
 /// [stage] confirm) — the order sheet's columns, what the supplier can give,
 /// and the count now asked for (返答数 / 確定数); nothing else (0263).
 Uint8List buildOrderSheetXlsx(AppLocalizations l, PcCase c, PcStepKind stage) {

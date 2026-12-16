@@ -384,7 +384,7 @@ DateTime? _max(Iterable<DateTime> xs) => xs.isEmpty ? null : xs.reduce((a, b) =>
 /// Each stage of [o]: done, under way or not begun, and when.
 ///
 /// * 発注: always done (when the inquiries went).
-/// * 回信 / 回信修正 / 正式発注: per supplier still in play (not closed, or
+/// * 返信 / 最終案 / 正式発注: per supplier still in play (not closed, or
 ///   closed after it was ordered from); a supplier further on counts as past
 ///   the earlier steps.
 /// * 請求・支払, 納品: over the suppliers ordered from — paid; all that was
@@ -484,7 +484,7 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
   ];
 }
 
-/// One supplier's way, as stages: 発注 → 回信 → 回信修正 → 正式発注 →
+/// One supplier's way, as stages: 発注 → 返信 → 最終案 → 正式発注 →
 /// 請求・支払 → 納品 — each done, under way, skipped or not begun, and when.
 List<PcStageInfo> pcCaseStages(PcCase c) {
   List<PcStep> of(PcStepKind k) => [for (final s in c.steps) if (s.kind == k) s];

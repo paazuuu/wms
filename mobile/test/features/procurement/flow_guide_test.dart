@@ -57,10 +57,10 @@ void main() {
     expect(find.descendant(of: find.byKey(const ValueKey('flow-reply')), matching: find.text('今ここ')), findsOneWidget);
     expect(find.descendant(of: flow, matching: find.text('済')), findsNWidgets(2));
 
-    // 回信修正: no file — skipped, the counts carried on.
+    // 最終案: no file — skipped, the counts carried on.
     await tester.tap(find.byKey(const ValueKey('skip-step-reply')));
     await tester.pumpAndSettle();
-    expect(find.text('「回信修正（最終案）」を飛ばしますか？'), findsOneWidget);
+    expect(find.text('「最終案（数量の調整）」を飛ばしますか？'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('skip-confirm')));
     await tester.pumpAndSettle();
     expect(repo.skipped.single.$2, PcStepKind.reply);
@@ -68,7 +68,7 @@ void main() {
 
     // The window: done, where it stands, what is next.
     final guide = find.byKey(const ValueKey('step-done-dialog'));
-    expect(find.descendant(of: guide, matching: find.text('「回信修正（最終案）」を飛ばしました')), findsOneWidget);
+    expect(find.descendant(of: guide, matching: find.text('「最終案（数量の調整）」を飛ばしました')), findsOneWidget);
     expect(find.descendant(of: guide, matching: find.text('次は「正式発注」です')), findsOneWidget);
     expect(find.descendant(of: guide, matching: find.text('スキップ')), findsOneWidget);
 
@@ -101,7 +101,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('step-save')));
     await tester.pumpAndSettle();
     expect(repo.steps.single.$2, PcStepKind.answer);
-    expect(find.text('「仕入先の回信」が終わりました'), findsOneWidget);
+    expect(find.text('「仕入先の返信」が終わりました'), findsOneWidget);
     expect(find.byKey(const ValueKey('guide-next')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('guide-later')));
     await tester.pumpAndSettle();
