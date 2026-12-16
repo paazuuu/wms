@@ -1371,5 +1371,22 @@
   "odThis": "{day}: {n} rows (this order)",
   "odOther": "{day}: {n} rows (another order)",
   "odNone": "No order day: {n} rows",
-  "odHint": "Each row's order day tells which order it is of: record another order's rows with that order."
+  "odHint": "Each row's order day and the order number in its note (10E in \"BL 10E\") tell which order it is of: record another order's rows with that order.",
+  "odCode": "(order no. {code})",
+  "memTitle": "Ask the AI (this order's memory)",
+  "memTitleAll": "Ask the AI (every order's memory)",
+  "memButton": "Ask the AI",
+  "memUpdate": "Update the memory",
+  "memKept": "This order's record is now in the AI's memory",
+  "memNotKept": "Could not keep it in the AI's memory (check the server settings)",
+  "memKeepAll": "Keep every order",
+  "memKeptAll": "{n} of {total} orders kept",
+  "memNotSetUp": "The AI's memory (Hindsight) is not set up yet: run Hindsight on the VPS and set HINDSIGHT_URL and HINDSIGHT_TOKEN in Supabase's secrets (deploy/cloudflare/README, \"AIの記憶\").",
+  "memHintOrder": "Answered from this order's record (each supplier's steps, every product's counts, what does not add up, the money, shipments, papers). The memory is updated as the order changes.",
+  "memHintAll": "Answered from every order kept in the memory.",
+  "memExampleOrder": "e.g. How did this order go? Anything still owed? Do the bill and payment agree?",
+  "memExampleAll": "e.g. Which goods of October's orders have not come? Which orders' bills and payments disagree?",
+  "memAsk": "Ask",
+  "memNoAnswer": "No answer found in the records",
+  "memFacts": "Records the answer went by"
 }

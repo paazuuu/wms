@@ -140,12 +140,20 @@ void main() {
     expect(cellDate('BL 10E'), isNull);
     expect(orderDayOf({'行備考': 'BL 10E', '注文日チュウモンビ': '46311'}), DateTime(2026, 10, 16));
     final days = pcOrderDays([
-      {'注文日チュウモンビ': '46311'},
-      {'注文日チュウモンビ': '46311'},
-      {'注文日チュウモンビ': '46323'},
+      {'注文日': '2026/10/16', '注番': '10E'},
+      {'注文日': '2026/10/16', '注番': '10E'},
+      {'注文日チュウモンビ': '46323', '注番': '11B'},
       {'行備考': '納品済み'},
     ]);
-    expect(days, [(DateTime(2026, 10, 16), 2), (DateTime(2026, 10, 28), 1), (null, 1)]);
+    expect(days, [(DateTime(2026, 10, 16), '10E', 2), (DateTime(2026, 10, 28), '11B', 1), (null, null, 1)]);
+    // 「BL        10E」: the 識別コード and the supplier's number for the order.
+    final x = const PcLine(note: 'BL        10E').withNoteCodes();
+    expect((x.classCode, x.extra['注番'], x.orderCode), ('BL', '10E', '10E'));
+    expect(const PcLine(note: '納品済み').withNoteCodes().classCode, isNull);
+    // The order's number from its answer's 件名.
+    expect(pcCaseOrderCode(const PcCase(id: 1, caseNo: 'PC-1', status: PcStatus.answered, lines: [
+      PcLine(extra: {'件名': '【10E】１０月１６日注文書'}),
+    ])), '10E');
   });
 
   testWidgets('shown under the file chosen: what the name says, and the order days of a delivery note', (tester) async {
@@ -158,13 +166,15 @@ void main() {
             PcOrderDaysCard(extras: const [
               {'注文日': '46311'},
               {'注文日': '46323'},
-            ], orderDay: DateTime(2026, 10, 16)),
+              {'注文日': '46311', '注番': '10E'},
+            ], orderDay: DateTime(2026, 10, 16), orderCode: '10E'),
           ]),
         ),
         FakeProcurementRepository());
     expect(find.text('ファイル名から: 2026/10/09・テスト通商・注文回答の修正・版 3'), findsOneWidget);
     expect(find.text('確かめてください'), findsOneWidget);
     expect(find.text('2026/10/16: 1 行（この注文）'), findsOneWidget);
+    expect(find.text('2026/10/16 （注番 10E）: 1 行（この注文）'), findsOneWidget);
     expect(find.text('2026/10/28: 1 行（別の注文の分）'), findsOneWidget);
   });
 }

@@ -181,6 +181,9 @@ class PcDocOwner {
 }
 
 /// The ONLYOFFICE editor: set up (its place and secret), where, answering.
+/// What the memory answered, and the facts it went by.
+typedef PcMemoryAnswer = ({String answer, List<String> facts});
+
 typedef PcOfficeStatus = ({bool configured, String? server, bool ok});
 
 /// A document just kept: its id and version.
@@ -189,6 +192,16 @@ typedef PcDocAdded = ({int id, int version});
 abstract class ProcurementRepository {
   Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter);
   Future<ApiResult<PcOrder>> order(int id);
+
+  /// AIの記憶 (Hindsight, order-memory): whether it is set up on the server.
+  Future<ApiResult<bool>> memoryStatus();
+
+  /// Keeps [text] — the order's record — as the order's memory (replacing
+  /// the one before).
+  Future<ApiResult<bool>> rememberOrder(int orderId, String orderNo, String text, {List<String> tags = const []});
+
+  /// A question answered from the memories: of one order ([orderNo]) or of all.
+  Future<ApiResult<PcMemoryAnswer>> askMemory(String question, {String? orderNo});
   Future<ApiResult<int>> createOrder(PcOrderDraft draft);
 
   /// An order made first, nothing in it yet (作成中, 0265): its id and number.
@@ -524,6 +537,43 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   Future<ApiResult<bool>> supplierLearn(int supplierId, String alias) => _rpc('pc_supplier_learn', {
         'p': {'supplier_id': supplierId, 'alias': alias},
       }, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> memoryStatus() async {
+    try {
+      final r = await _functions.post('/order-memory', data: {'mode': 'status'});
+      return ApiSuccess((((r.data as Map)['data'] as Map)['configured']) == true);
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<bool>> rememberOrder(int orderId, String orderNo, String text, {List<String> tags = const []}) async {
+    try {
+      await _functions.post('/order-memory',
+          data: {'mode': 'retain', 'order_id': orderId, 'order_no': orderNo, 'text': text, 'tags': tags},
+          options: Options(receiveTimeout: const Duration(seconds: 120)));
+      return const ApiSuccess(true);
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
+
+  @override
+  Future<ApiResult<PcMemoryAnswer>> askMemory(String question, {String? orderNo}) async {
+    try {
+      final r = await _functions.post('/order-memory',
+          data: {'mode': 'ask', 'question': question, 'order_no': orderNo}, options: Options(receiveTimeout: const Duration(seconds: 150)));
+      final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
+      return ApiSuccess((
+        answer: '${d['answer'] ?? ''}',
+        facts: [for (final f in (d['facts'] is List ? d['facts'] as List : const [])) '$f'],
+      ));
+    } on DioException catch (e) {
+      return mapDioError(e);
+    }
+  }
 
   @override
   Future<ApiResult<PcOfficeStatus>> officeStatus() async {

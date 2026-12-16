@@ -1,0 +1,11 @@
+# AIの記憶（Hindsight）の入口。Chongko の Edge Function（order-memory）だけが
+# 合言葉（MEMORY_TOKEN = Supabase の HINDSIGHT_TOKEN）を付けて呼ぶ。
+# 合言葉のない要求は 401。HTTPS は Cloudflare が受け持つ。
+:80 {
+	@ok header Authorization "Bearer {$MEMORY_TOKEN}"
+	handle @ok {
+		request_header -Authorization
+		reverse_proxy memory:8888
+	}
+	respond 401
+}

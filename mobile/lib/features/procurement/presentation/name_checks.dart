@@ -174,30 +174,54 @@ DateTime? pcCaseOrderDay(PcCase c) =>
         if (s.kind == PcStepKind.inquiry && (s.fileName ?? '').isNotEmpty) parseDocName(s.fileName!).date,
     ].whereType<DateTime>().firstOrNull;
 
-/// The rows of a delivery note by the order day each names: how many are of
-/// this order, how many of others (to be recorded with those).
-List<(DateTime?, int)> pcOrderDays(Iterable<Map<String, String>> extras) {
-  final by = <DateTime?, int>{};
-  for (final e in extras) {
-    final d = orderDayOf(e);
-    by[d] = (by[d] ?? 0) + 1;
+/// The supplier's number for [c]'s order, as its answer's 件名 gave it
+/// (【10E】１０月１６日注文書 → 10E), or a line's 注番.
+String? pcCaseOrderCode(PcCase c) {
+  final re = RegExp(r'【(\d{1,2}[A-Za-z])】');
+  for (final x in c.lines) {
+    for (final v in x.extra.values) {
+      final m = re.firstMatch(v);
+      if (m != null) return m.group(1)!.toUpperCase();
+    }
   }
-  final days = by.keys.whereType<DateTime>().toList()..sort();
-  return [for (final d in days) (d, by[d]!), if (by.containsKey(null)) (null, by[null]!)];
+  return null;
+}
+
+/// The rows of a delivery note by the order each names — its 注文日 and the
+/// supplier's order number (行備考 「BL 10E」 → 10E): how many are of this
+/// order, how many of others (to be recorded with those).
+List<(DateTime?, String?, int)> pcOrderDays(Iterable<Map<String, String>> extras) {
+  final by = <(DateTime?, String?), int>{};
+  for (final e in extras) {
+    final k = (orderDayOf(e), e['注番']);
+    by[k] = (by[k] ?? 0) + 1;
+  }
+  final keys = by.keys.toList()
+    ..sort((a, b) {
+      if (a.$1 == null || b.$1 == null) return a.$1 == null ? (b.$1 == null ? 0 : 1) : -1;
+      final c = a.$1!.compareTo(b.$1!);
+      return c != 0 ? c : (a.$2 ?? '').compareTo(b.$2 ?? '');
+    });
+  return [for (final k in keys) (k.$1, k.$2, by[k]!)];
 }
 
 class PcOrderDaysCard extends StatelessWidget {
-  const PcOrderDaysCard({super.key, required this.extras, this.orderDay});
+  const PcOrderDaysCard({super.key, required this.extras, this.orderDay, this.orderCode});
 
   final List<Map<String, String>> extras;
   final DateTime? orderDay;
+
+  /// The supplier's number for this order (10E), when known.
+  final String? orderCode;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final days = pcOrderDays(extras);
-    if (days.every((d) => d.$1 == null)) return const SizedBox.shrink();
+    if (days.every((d) => d.$1 == null && d.$2 == null)) return const SizedBox.shrink();
+    bool ours(DateTime? d, String? code) =>
+        (orderCode != null && code != null) ? code == orderCode : (orderDay != null && d != null && d == orderDay);
     return Card(
       key: const ValueKey('order-days'),
       margin: const EdgeInsets.only(bottom: 8),
@@ -210,14 +234,18 @@ class PcOrderDaysCard extends StatelessWidget {
           Text(l.odHint, style: t.textTheme.bodySmall),
           const SizedBox(height: 6),
           Wrap(spacing: 12, runSpacing: 4, children: [
-            for (final (d, n) in days)
-              Text(
-                d == null ? l.odNone(n) : (orderDay != null && d == orderDay ? l.odThis(fmtDay(d), n) : l.odOther(fmtDay(d), n)),
-                style: t.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: d == null ? null : (orderDay != null && d == orderDay ? t.colorScheme.primary : pcNowColor),
-                ),
-              ),
+            for (final (d, code, n) in days)
+              () {
+                final label = [if (d != null) fmtDay(d), if (code != null) l.odCode(code)].join(' ');
+                final known = d != null || code != null;
+                return Text(
+                  !known ? l.odNone(n) : (ours(d, code) ? l.odThis(label, n) : l.odOther(label, n)),
+                  style: t.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: !known ? null : (ours(d, code) ? t.colorScheme.primary : pcNowColor),
+                  ),
+                );
+              }(),
           ]),
         ]),
       ),

@@ -11,6 +11,7 @@ import '../../home/domain/nav.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
 import 'flow_guide.dart';
+import 'order_memory.dart';
 import 'pc_ui.dart';
 
 /// The 注文: each with its suppliers and how far it has come (発注 → … →
@@ -122,6 +123,13 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                 onSubmitted: (_) => _apply(),
               ),
             ),
+            if (ref.watch(pcRightsProvider).edit)
+              OutlinedButton.icon(
+                key: const ValueKey('orders-memory'),
+                icon: const Icon(Icons.psychology_outlined, size: 18),
+                label: Text(l.memButton),
+                onPressed: () => pcOpenAskAll(context, ref),
+              ),
             OutlinedButton.icon(
               key: const ValueKey('orders-undelivered'),
               icon: const Icon(Icons.hourglass_bottom, size: 18),

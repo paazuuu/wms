@@ -611,6 +611,29 @@ List<XlsxSheetRows> readXlsxSheets(Uint8List bytes, {bool keepRowNumbers = true,
     }
   }
 
+  // The cell formats that show a number as a day (Excel's built-in date
+  // formats, a Japanese 10月16日, or a format of y, m, d): such a cell reads
+  // as the day it shows (2026/10/16), not as the number it holds (46311).
+  final dayStyle = <bool>[];
+  final styles = text('xl/styles.xml');
+  if (styles != null) {
+    final doc = XmlDocument.parse(styles);
+    final custom = <int, String>{
+      for (final f in doc.findAllElements('numFmt'))
+        if (int.tryParse(f.getAttribute('numFmtId') ?? '') case final id?) id: f.getAttribute('formatCode') ?? '',
+    };
+    final xfs = doc.findAllElements('cellXfs').firstOrNull;
+    for (final xf in xfs?.findElements('xf') ?? const <XmlElement>[]) {
+      final id = int.tryParse(xf.getAttribute('numFmtId') ?? '') ?? 0;
+      dayStyle.add(xlsxDayFormat(id, custom[id]));
+    }
+  }
+
+  bool isDay(XmlElement c) {
+    final st = int.tryParse(c.getAttribute('s') ?? '');
+    return st != null && st < dayStyle.length && dayStyle[st];
+  }
+
   String number(String v) {
     final d = double.tryParse(v);
     if (d == null) return v;
@@ -649,6 +672,7 @@ List<XlsxSheetRows> readXlsxSheets(Uint8List bytes, {bool keepRowNumbers = true,
           'inlineStr' => c.findAllElements('t').map((t) => t.innerText).join(),
           'str' || 'e' => v,
           'b' => v == '1' ? 'TRUE' : 'FALSE',
+          _ when isDay(c) => xlsxDayText(v) ?? number(v),
           _ => number(v),
         };
         cells[col] = value.trim();
@@ -664,6 +688,30 @@ List<XlsxSheetRows> readXlsxSheets(Uint8List bytes, {bool keepRowNumbers = true,
   }
   if (out.isEmpty) throw const FormatException('the workbook has no sheet');
   return out;
+}
+
+/// Whether a number format shows a day: Excel's built-in date formats (14–17,
+/// 22, 27–36, 50–58 in Japanese), or a format code with a year, a month
+/// with a day, or 年月日 — not a time alone.
+bool xlsxDayFormat(int id, [String? code]) {
+  if ((id >= 14 && id <= 17) || id == 22 || (id >= 27 && id <= 36) || (id >= 50 && id <= 58)) return true;
+  if (code == null || code.isEmpty) return false;
+  // Quoted text and [colour, locale] left out; 年月日 kept apart as words.
+  final bare = code.replaceAll(RegExp(r'"[^"]*"|\\.|\[[^\]]*\]'), '').toLowerCase();
+  final quoted = RegExp(r'"([^"]*)"').allMatches(code).map((m) => m.group(1)!).join();
+  if (RegExp(r'[年月日]').hasMatch(quoted) && RegExp(r'[ymd]').hasMatch(bare)) return true;
+  return bare.contains('y') || bare.contains('d');
+}
+
+/// Excel's day number as the day it is: 46311 → 2026/10/16 (with the time
+/// when it has one). Null when it is not a day number.
+String? xlsxDayText(String v) {
+  final d = double.tryParse(v);
+  if (d == null || d < 1 || d >= 2958466) return null;
+  final t = DateTime.utc(1899, 12, 30).add(Duration(milliseconds: (d * 86400000).round()));
+  String two(int n) => n.toString().padLeft(2, '0');
+  final day = '${t.year}/${two(t.month)}/${two(t.day)}';
+  return t.hour == 0 && t.minute == 0 ? day : '$day ${two(t.hour)}:${two(t.minute)}';
 }
 
 /// When an .xlsx file was last saved (docProps/core.xml, dcterms:modified),

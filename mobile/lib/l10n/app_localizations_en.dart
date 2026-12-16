@@ -4723,5 +4723,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odHint =>
-      'Each row\'s order day tells which order it is of: record another order\'s rows with that order.';
+      'Each row\'s order day and the order number in its note (10E in \"BL 10E\") tell which order it is of: record another order\'s rows with that order.';
+
+  @override
+  String odCode(String code) {
+    return '(order no. $code)';
+  }
+
+  @override
+  String get memTitle => 'Ask the AI (this order\'s memory)';
+
+  @override
+  String get memTitleAll => 'Ask the AI (every order\'s memory)';
+
+  @override
+  String get memButton => 'Ask the AI';
+
+  @override
+  String get memUpdate => 'Update the memory';
+
+  @override
+  String get memKept => 'This order\'s record is now in the AI\'s memory';
+
+  @override
+  String get memNotKept =>
+      'Could not keep it in the AI\'s memory (check the server settings)';
+
+  @override
+  String get memKeepAll => 'Keep every order';
+
+  @override
+  String memKeptAll(int n, int total) {
+    return '$n of $total orders kept';
+  }
+
+  @override
+  String get memNotSetUp =>
+      'The AI\'s memory (Hindsight) is not set up yet: run Hindsight on the VPS and set HINDSIGHT_URL and HINDSIGHT_TOKEN in Supabase\'s secrets (deploy/cloudflare/README, \"AIの記憶\").';
+
+  @override
+  String get memHintOrder =>
+      'Answered from this order\'s record (each supplier\'s steps, every product\'s counts, what does not add up, the money, shipments, papers). The memory is updated as the order changes.';
+
+  @override
+  String get memHintAll => 'Answered from every order kept in the memory.';
+
+  @override
+  String get memExampleOrder =>
+      'e.g. How did this order go? Anything still owed? Do the bill and payment agree?';
+
+  @override
+  String get memExampleAll =>
+      'e.g. Which goods of October\'s orders have not come? Which orders\' bills and payments disagree?';
+
+  @override
+  String get memAsk => 'Ask';
+
+  @override
+  String get memNoAnswer => 'No answer found in the records';
+
+  @override
+  String get memFacts => 'Records the answer went by';
 }

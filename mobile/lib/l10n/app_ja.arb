@@ -3424,5 +3424,39 @@
       }
     }
   },
-  "odHint": "行ごとの「注文日」で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。"
+  "odHint": "行ごとの「注文日」と行備考の注番（「BL 10E」の 10E）で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。",
+  "odCode": "（注番 {code}）",
+  "@odCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "memTitle": "AIに聞く（この注文の記憶）",
+  "memTitleAll": "AIに聞く（全注文の記憶）",
+  "memButton": "AIに聞く",
+  "memUpdate": "記憶を更新",
+  "memKept": "この注文の記録をAIの記憶に入れました",
+  "memNotKept": "AIの記憶に入れられませんでした（サーバーの設定を確かめてください）",
+  "memKeepAll": "全注文を記憶に入れる",
+  "memKeptAll": "{n} / {total} 件の注文を記憶に入れました",
+  "@memKeptAll": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "memNotSetUp": "AIの記憶（Hindsight）はまだ設定されていません。VPS に Hindsight を置き、Supabase の Secrets に HINDSIGHT_URL と HINDSIGHT_TOKEN を入れると使えます（deploy/cloudflare/README の「AIの記憶」）。",
+  "memHintOrder": "この注文の記録（仕入先ごとの段階、商品ごとの数、食い違い、金額、出荷、書類）から答えます。注文が変わると記憶も自動で更新されます。",
+  "memHintAll": "記憶に入っている全注文の記録から答えます。",
+  "memExampleOrder": "例: この注文はどうなった？ 未納はある？ 新東光の請求と支払は合っている？",
+  "memExampleAll": "例: 新東光の 10 月の注文で、まだ届いていない商品は？ 請求と支払が合わない注文は？",
+  "memAsk": "聞く",
+  "memNoAnswer": "記録の中に答えが見つかりませんでした",
+  "memFacts": "答えの根拠にした記録"
 }

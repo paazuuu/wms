@@ -4635,5 +4635,63 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get odHint => '行ごとの「注文日」で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。';
+  String get odHint =>
+      '行ごとの「注文日」と行備考の注番（「BL 10E」の 10E）で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。';
+
+  @override
+  String odCode(String code) {
+    return '（注番 $code）';
+  }
+
+  @override
+  String get memTitle => 'AIに聞く（この注文の記憶）';
+
+  @override
+  String get memTitleAll => 'AIに聞く（全注文の記憶）';
+
+  @override
+  String get memButton => 'AIに聞く';
+
+  @override
+  String get memUpdate => '記憶を更新';
+
+  @override
+  String get memKept => 'この注文の記録をAIの記憶に入れました';
+
+  @override
+  String get memNotKept => 'AIの記憶に入れられませんでした（サーバーの設定を確かめてください）';
+
+  @override
+  String get memKeepAll => '全注文を記憶に入れる';
+
+  @override
+  String memKeptAll(int n, int total) {
+    return '$n / $total 件の注文を記憶に入れました';
+  }
+
+  @override
+  String get memNotSetUp =>
+      'AIの記憶（Hindsight）はまだ設定されていません。VPS に Hindsight を置き、Supabase の Secrets に HINDSIGHT_URL と HINDSIGHT_TOKEN を入れると使えます（deploy/cloudflare/README の「AIの記憶」）。';
+
+  @override
+  String get memHintOrder =>
+      'この注文の記録（仕入先ごとの段階、商品ごとの数、食い違い、金額、出荷、書類）から答えます。注文が変わると記憶も自動で更新されます。';
+
+  @override
+  String get memHintAll => '記憶に入っている全注文の記録から答えます。';
+
+  @override
+  String get memExampleOrder => '例: この注文はどうなった？ 未納はある？ 新東光の請求と支払は合っている？';
+
+  @override
+  String get memExampleAll => '例: 新東光の 10 月の注文で、まだ届いていない商品は？ 請求と支払が合わない注文は？';
+
+  @override
+  String get memAsk => '聞く';
+
+  @override
+  String get memNoAnswer => '記録の中に答えが見つかりませんでした';
+
+  @override
+  String get memFacts => '答えの根拠にした記録';
 }

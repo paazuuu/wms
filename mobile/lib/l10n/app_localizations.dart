@@ -8186,8 +8186,110 @@ abstract class AppLocalizations {
   /// No description provided for @odHint.
   ///
   /// In ja, this message translates to:
-  /// **'行ごとの「注文日」で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。'**
+  /// **'行ごとの「注文日」と行備考の注番（「BL 10E」の 10E）で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。'**
   String get odHint;
+
+  /// No description provided for @odCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'（注番 {code}）'**
+  String odCode(String code);
+
+  /// No description provided for @memTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIに聞く（この注文の記憶）'**
+  String get memTitle;
+
+  /// No description provided for @memTitleAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIに聞く（全注文の記憶）'**
+  String get memTitleAll;
+
+  /// No description provided for @memButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIに聞く'**
+  String get memButton;
+
+  /// No description provided for @memUpdate.
+  ///
+  /// In ja, this message translates to:
+  /// **'記憶を更新'**
+  String get memUpdate;
+
+  /// No description provided for @memKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'この注文の記録をAIの記憶に入れました'**
+  String get memKept;
+
+  /// No description provided for @memNotKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの記憶に入れられませんでした（サーバーの設定を確かめてください）'**
+  String get memNotKept;
+
+  /// No description provided for @memKeepAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'全注文を記憶に入れる'**
+  String get memKeepAll;
+
+  /// No description provided for @memKeptAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} / {total} 件の注文を記憶に入れました'**
+  String memKeptAll(int n, int total);
+
+  /// No description provided for @memNotSetUp.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの記憶（Hindsight）はまだ設定されていません。VPS に Hindsight を置き、Supabase の Secrets に HINDSIGHT_URL と HINDSIGHT_TOKEN を入れると使えます（deploy/cloudflare/README の「AIの記憶」）。'**
+  String get memNotSetUp;
+
+  /// No description provided for @memHintOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'この注文の記録（仕入先ごとの段階、商品ごとの数、食い違い、金額、出荷、書類）から答えます。注文が変わると記憶も自動で更新されます。'**
+  String get memHintOrder;
+
+  /// No description provided for @memHintAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'記憶に入っている全注文の記録から答えます。'**
+  String get memHintAll;
+
+  /// No description provided for @memExampleOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: この注文はどうなった？ 未納はある？ 新東光の請求と支払は合っている？'**
+  String get memExampleOrder;
+
+  /// No description provided for @memExampleAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: 新東光の 10 月の注文で、まだ届いていない商品は？ 請求と支払が合わない注文は？'**
+  String get memExampleAll;
+
+  /// No description provided for @memAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'聞く'**
+  String get memAsk;
+
+  /// No description provided for @memNoAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録の中に答えが見つかりませんでした'**
+  String get memNoAnswer;
+
+  /// No description provided for @memFacts.
+  ///
+  /// In ja, this message translates to:
+  /// **'答えの根拠にした記録'**
+  String get memFacts;
 }
 
 class _AppLocalizationsDelegate

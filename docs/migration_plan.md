@@ -10729,6 +10729,18 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
   - 出荷: 輸出許可通知書のファイル名の金額が INV の合計と違えば赤、日付が 10 日より離れていれば黄（出荷画面と社内確認Excel）。
   - 書類一覧: 「同じ案件の書類 N」で、日付・金額・相手が同じ書類だけに絞り込める。
 
+## AIの記憶（Hindsight）と、納品明細の注文日・注番
+
+- 「BL        10E」は文字のセル（全文が入っている）で、10E は新東光の注文番号（注文回答の件名「【10E】１０月１６日注文書」）。行備考を識別コード BL と注番 10E に分ける（`PcLine.withNoteCodes`、`注番` として裏に保存）。
+- 注文日の列は数値 46311 に日付の書式（組み込みの 56 = m月d日）が付いていた。Excel の読み取りで、日付の書式のセルは表示どおりの日付（2026/10/16）で読むようにした（`xlsxDayFormat`・`xlsxDayText`。組み込み 14–17・22・27–36・50–58、y/d を含む独自の書式、年月日）。
+- 納品の記録: 納品明細の行を「注文日＋注番」で分け、この注文（件名の【注番】または注文日が一致）の分と別の注文の分を行数で表示。
+- 請求・支払は 1 件の請求に 1 件の支払いのまま。ファイル名からの食い違いは表示だけ。
+- AIの記憶（Hindsight, MIT）:
+  - VPS（deploy/cloudflare）に Hindsight・pgvector・入口（memory-gate、合言葉 MEMORY_TOKEN）を追加。`.env` に `MEMORY_LLM_API_KEY` を入れて setup.sh を流すと `COMPOSE_PROFILES=memory` で起動（入れなければ今までどおり ONLYOFFICE だけ）。公開ホスト名 `memory.aitelin.com → memory-gate:80`。
+  - Edge Function `order-memory`（新規、v1 を反映済み）: `status`・`retain`（閲覧できる注文だけ、注文 1 件 1 記憶 `order-ID` を置き換え、タグ `order:番号`・`supplier:…`）・`ask`（Hindsight の reflect、注文を指定すればタグで絞る）。Secrets: `HINDSIGHT_URL`・`HINDSIGHT_TOKEN`（任意 `HINDSIGHT_BANK`、既定 wms-orders）。記憶の置き場には「記録だけを根拠に、推測しない、質問と同じ言語で答える」という役目を設定。
+  - アプリ: 注文ごとの記録文（日本語固定: 段階、仕入先ごとの記録とファイル、請求と支払、金額の照合、商品ごとの数と状態と確認事項、出荷、書類、変更履歴）を作り、注文の画面を開いたとき内容が変わっていれば自動で送る。注文の画面に「AIに聞く（この注文の記憶）」、注文一覧に「AIに聞く」（全注文に質問、全注文を記憶に入れる）。未設定なら設定方法を表示。発注・税務の権限の人だけ。
+  - 本番で確認: 未設定の状態で `status` は `configured: false`、権限のない `ask` は 403。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

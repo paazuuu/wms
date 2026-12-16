@@ -248,7 +248,10 @@ class _StepScreenState extends ConsumerState<StepScreen> {
               if (_file?.read.mail != null) ...[_MailCard(_file!.read.mail!, rows: _rows), const SizedBox(height: 8)],
               // 納品明細: the order each row is of, by its 注文日.
               if (_file != null && widget.kind == PcStepKind.delivery)
-                PcOrderDaysCard(extras: [for (final r in _rows) r.base.extra], orderDay: pcCaseOrderDay(widget.pcCase)),
+                PcOrderDaysCard(
+                    extras: [for (final r in _rows) r.base.extra],
+                    orderDay: pcCaseOrderDay(widget.pcCase),
+                    orderCode: pcCaseOrderCode(widget.pcCase)),
               const SizedBox(height: 8),
               if (_file != null) ...[
                 PcUnfinishedCard(

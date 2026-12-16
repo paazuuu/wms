@@ -4601,5 +4601,63 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get odHint => '根据每行的“下单日期”区分属于哪个订单。其他订单的行请记录到该订单的到货中。';
+  String get odHint =>
+      '根据每行的“下单日期”和行备注中的订单号（“BL 10E”中的 10E）区分属于哪个订单。其他订单的行请记录到该订单的到货中。';
+
+  @override
+  String odCode(String code) {
+    return '（订单号 $code）';
+  }
+
+  @override
+  String get memTitle => '问AI（本订单的记忆）';
+
+  @override
+  String get memTitleAll => '问AI（全部订单的记忆）';
+
+  @override
+  String get memButton => '问AI';
+
+  @override
+  String get memUpdate => '更新记忆';
+
+  @override
+  String get memKept => '已将本订单的记录存入AI记忆';
+
+  @override
+  String get memNotKept => '未能存入AI记忆（请检查服务器设置）';
+
+  @override
+  String get memKeepAll => '将全部订单存入记忆';
+
+  @override
+  String memKeptAll(int n, int total) {
+    return '已存入 $n / $total 个订单';
+  }
+
+  @override
+  String get memNotSetUp =>
+      'AI记忆（Hindsight）尚未设置。在VPS上部署Hindsight，并在Supabase的Secrets中设置 HINDSIGHT_URL 和 HINDSIGHT_TOKEN 后即可使用（deploy/cloudflare/README 的“AIの記憶”）。';
+
+  @override
+  String get memHintOrder =>
+      '根据本订单的记录（各供应商的阶段、每个商品的数量、不一致之处、金额、出货、文件）回答。订单变化时记忆会自动更新。';
+
+  @override
+  String get memHintAll => '根据记忆中全部订单的记录回答。';
+
+  @override
+  String get memExampleOrder => '例：这个订单怎么样了？有未到货吗？账单与付款一致吗？';
+
+  @override
+  String get memExampleAll => '例：10月的订单中还有哪些商品未到货？哪些订单的账单与付款不一致？';
+
+  @override
+  String get memAsk => '提问';
+
+  @override
+  String get memNoAnswer => '记录中没有找到答案';
+
+  @override
+  String get memFacts => '回答依据的记录';
 }

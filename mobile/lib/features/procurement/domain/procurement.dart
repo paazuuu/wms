@@ -231,6 +231,28 @@ class PcLine extends Equatable {
         PcStepKind.note => null,
       };
 
+  /// A supplier's 行備考 of 識別コード and its order's number (「BL        10E」:
+  /// BL, and 10E — the order it named 【10E】１０月１６日注文書): the 識別コード
+  /// set when the line had none, the order's number kept behind as 注番.
+  static final _codeAndOrder = RegExp(r'^([A-Za-z]{2})[\s　]+(\d{1,2}[A-Za-z])$');
+
+  /// The supplier's order number (10E) the line names, if it does.
+  String? get orderCode => extra['注番'] ?? _codeAndOrder.firstMatch((note ?? '').trim())?.group(2)?.toUpperCase();
+
+  PcLine withNoteCodes() {
+    final m = _codeAndOrder.firstMatch((note ?? '').trim());
+    if (m == null || extra.containsKey('注番')) return this;
+    return PcLine(
+      id: id, lineNo: lineNo, janCode: janCode, maker: maker, productCode: productCode, name: name, nameEn: nameEn,
+      classCode: classCode ?? m.group(1)!.toUpperCase(), wished: wished, available: available, availableQty: availableQty,
+      reply: reply, confirmed: confirmed, delivered: delivered, shipped: shipped, planned: planned, cancelled: cancelled,
+      unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, janFound: janFound, janFoundSource: janFoundSource,
+      janFoundUrl: janFoundUrl, codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl,
+      unitWeightG: unitWeightG, weightSource: weightSource, extra: {...extra, '注番': m.group(2)!.toUpperCase()}, fix: fix,
+      priceInfo: priceInfo, checkState: checkState, contentNotes: contentNotes,
+    );
+  }
+
   PcLine withCount(PcStepKind kind, int? v) => PcLine(
         id: id, lineNo: lineNo, janCode: janCode, maker: maker, productCode: productCode, name: name,
         nameEn: nameEn, classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
@@ -1243,7 +1265,10 @@ class PcRead {
     final h = (j['header'] is Map ? j['header'] as Map : const {}).cast<String, dynamic>();
     final f = j['ai_failure'];
     return PcRead(
-      lines: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) PcLine.fromJson(e.cast())],
+      // 「BL 10E」 in a 行備考: the 識別コード and the order's number.
+      lines: [
+        for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) PcLine.fromJson(e.cast()).withNoteCodes(),
+      ],
       supplier: _s(h['supplier']),
       docDate: _day(h['doc_date']),
       classCode: _s(h['class_code']),
