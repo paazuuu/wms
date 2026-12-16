@@ -436,7 +436,7 @@
   "nextWorkDone": "All done with this supplier",
   "hintInquiry": "Send the order sheet (Excel ①) and record the answer (Excel ②) when it comes",
   "hintAnswered": "Check the answer and the comparison, then record the final offer",
-  "hintReplied": "Send the final offer and record the formal order once agreed",
+  "hintReplied": "Send the final offer; once agreed, use \"Order as the final offer\" to record the formal order",
   "hintPay": "Send the purchase order, then record the invoice and payment",
   "hintWaitDelivery": "Record the delivery when the supplier's packing list comes",
   "hintDelivered": "Delivered — pack it and ship it from the warehouse",
@@ -1224,5 +1224,13 @@
   "chCancelledBefore": "Cancelled before: {n}",
   "chColNow": "Ordered",
   "chColDelivered": "Delivered",
-  "chColNew": "New count"
+  "chColNew": "New count",
+  "foButton": "Order as the final offer",
+  "foTitle": "Order as the final offer",
+  "foBody": "The final offer's counts are recorded as the order ({rows} rows, {total} pieces). Products at 0 in the final offer are not ordered and are listed struck through below on the purchase order. The purchase order (Excel) is saved and kept with this step.",
+  "foDo": "Record",
+  "foNone": "The final offer has nothing to order",
+  "foDone": "Recorded the final offer as the order and saved the purchase order",
+  "foWhyFinal": "As in the final offer",
+  "foWhyZero": "0 in the final offer (not ordered)"
 }

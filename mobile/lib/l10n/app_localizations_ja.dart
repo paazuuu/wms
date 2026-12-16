@@ -1444,7 +1444,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hintAnswered => '返信と比較表を確かめ、数量を直して最終案を記録します';
 
   @override
-  String get hintReplied => '最終案を出力して仕入先へ送り、了承されたら正式発注を記録します';
+  String get hintReplied => '最終案を出力して仕入先へ送り、了承されたら「最終案のまま正式発注に登録」で正式発注にします';
 
   @override
   String get hintPay => '正式発注書を出力し、請求書と振込控えが揃ったら請求・支払を記録します';
@@ -4181,4 +4181,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chColNew => '正式発注数';
+
+  @override
+  String get foButton => '最終案のまま正式発注に登録';
+
+  @override
+  String get foTitle => '最終案を正式発注に登録';
+
+  @override
+  String foBody(int rows, String total) {
+    return '最終案の数量のまま、正式発注として登録します（$rows 行・計 $total 個）。最終案で 0 の商品は発注せず、正式発注書の下側に取り消し線で載せます。正式発注書（Excel）は保存し、この段階の書類として残します。';
+  }
+
+  @override
+  String get foDo => '登録する';
+
+  @override
+  String get foNone => '最終案に発注する数量がありません';
+
+  @override
+  String get foDone => '最終案を正式発注として登録しました。正式発注書を保存しました';
+
+  @override
+  String get foWhyFinal => '最終案のとおり';
+
+  @override
+  String get foWhyZero => '最終案で 0（発注しない）';
 }

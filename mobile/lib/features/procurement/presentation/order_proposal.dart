@@ -98,6 +98,64 @@ Uint8List pcProposalXlsx(AppLocalizations l, PcCase c, List<PcProposalLine> line
 Future<bool> pcOpenProposal(BuildContext context, PcCase c) async =>
     await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => PcProposalScreen(c))) == true;
 
+/// Whether [c]'s 最終案 is recorded and orders something, and nothing is
+/// ordered yet: it can become the 正式発注 as it is, in one go.
+bool pcCanOrderFinal(PcCase c) => c.status == PcStatus.replied && c.lines.any((x) => (x.reply ?? 0) > 0);
+
+/// The 最終案 as the products of the 正式発注書: its count each, those at 0
+/// struck through below.
+List<PcProposalLine> pcFinalOrderLines(AppLocalizations l, PcCase c) => [
+      for (final x in c.lines)
+        (
+          line: x,
+          qty: x.reply ?? 0,
+          why: (x.reply ?? 0) > 0 ? l.foWhyFinal : l.foWhyZero,
+          partial: x.wished != null && (x.reply ?? 0) > 0 && x.reply! < x.wished!,
+        ),
+    ];
+
+/// 最終案のまま正式発注 (one button): after asking, records the 最終案's
+/// counts as the 正式発注, keeps the 正式発注書 (named by today) with that
+/// step and gives it to save. True when it was recorded.
+Future<bool> pcOrderFinal(BuildContext context, PcCase c) async {
+  final l = AppLocalizations.of(context);
+  final lines = pcFinalOrderLines(l, c);
+  final order = [for (final x in lines) if (x.qty > 0) x];
+  if (order.isEmpty) {
+    pcToast(context, l.foNone);
+    return false;
+  }
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      key: const ValueKey('final-order-dialog'),
+      icon: const Icon(Icons.verified_outlined),
+      title: Text(l.foTitle),
+      content: SizedBox(width: 480, child: Text(l.foBody(order.length, fmtQty(order.fold<int>(0, (a, x) => a + x.qty))))),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.pcCancel)),
+        FilledButton.icon(
+          key: const ValueKey('final-order-do'),
+          onPressed: () => Navigator.of(ctx).pop(true),
+          icon: const Icon(Icons.check),
+          label: Text(l.foDo),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return false;
+  final repo = ProviderScope.containerOf(context).read(procurementRepositoryProvider);
+  final name = pcPurchaseOrderFileName(l);
+  final bytes = pcProposalXlsx(l, c, lines);
+  final id = await pcRun(context,
+      repo.recordStep(c.id, PcStepKind.confirm, [for (final x in lines) x.line.withCount(PcStepKind.confirm, x.qty)], fileName: name));
+  if (id == null) return false;
+  await repo.attachFile(c.id, id, name, bytes);
+  await pcSaveOnly(name, bytes);
+  if (context.mounted) pcToast(context, l.foDone);
+  return true;
+}
+
 class PcProposalScreen extends ConsumerStatefulWidget {
   const PcProposalScreen(this.c, {super.key});
 

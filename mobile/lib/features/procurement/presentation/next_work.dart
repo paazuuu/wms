@@ -197,6 +197,13 @@ Future<void> pcGuideAfter(BuildContext context, int caseId, PcStepKind done,
         }
         onChanged();
         (last, wasSkipped, announce) = (next, true, true);
+      case 'final':
+        if (!await pcOrderFinal(nav.context, c)) {
+          announce = false;
+          continue;
+        }
+        onChanged();
+        (last, wasSkipped, announce) = (PcStepKind.confirm, false, true);
       case 'doc':
         await _sendOut(nav.context, box, c, pcSendDoc(c)!);
         onChanged();
@@ -263,6 +270,13 @@ class _StepDoneDialog extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop('doc'),
             icon: const Icon(Icons.file_download_outlined, size: 18),
             label: Text(pcSendDocLabel(l, doc)),
+          ),
+        if (pcCanOrderFinal(c) && rights.edit)
+          FilledButton.tonalIcon(
+            key: const ValueKey('guide-final-order'),
+            onPressed: () => Navigator.of(context).pop('final'),
+            icon: const Icon(Icons.verified_outlined, size: 18),
+            label: Text(l.foButton),
           ),
         if (next != null && _may(rights, next!)) ...[
           OutlinedButton.icon(
@@ -337,6 +351,18 @@ class PcCaseNextWork extends ConsumerWidget {
           Text(pcNextHint(l, c), style: t.textTheme.bodyMedium),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
+            // 最終案のまま正式発注: the 最終案 recorded becomes the order in one go.
+            if (pcCanOrderFinal(c) && rights.edit)
+              FilledButton.icon(
+                key: const ValueKey('final-order'),
+                onPressed: () async {
+                  if (!await pcOrderFinal(context, c)) return;
+                  onChanged();
+                  if (context.mounted) await pcGuideAfter(context, c.id, PcStepKind.confirm, onChanged: onChanged);
+                },
+                icon: const Icon(Icons.verified_outlined),
+                label: Text(l.foButton),
+              ),
             // 正式発注の提案 (0280): from the supplier's answer, once it came.
             if (pcCanPropose(c) && rights.edit)
               FilledButton.tonalIcon(
@@ -435,6 +461,17 @@ class PcOrderNextWork extends ConsumerWidget {
           ]),
           hint: pcNextStep(c) == null ? l.nwAllDone : pcNextHint(l, c),
           actions: [
+            if (pcCanOrderFinal(c) && rights.edit)
+              FilledButton.icon(
+                key: ValueKey('next-final-order-${c.id}'),
+                onPressed: () async {
+                  if (!await pcOrderFinal(context, c)) return;
+                  onChanged();
+                  if (context.mounted) await pcGuideAfter(context, c.id, PcStepKind.confirm, onChanged: onChanged);
+                },
+                icon: const Icon(Icons.verified_outlined, size: 18),
+                label: Text(l.foButton),
+              ),
             // 正式発注の提案 (0280): from the supplier's answer, once it came.
             if (pcCanPropose(c) && rights.edit)
               FilledButton.tonalIcon(

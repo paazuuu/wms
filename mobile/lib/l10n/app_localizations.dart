@@ -2701,7 +2701,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintReplied.
   ///
   /// In ja, this message translates to:
-  /// **'最終案を出力して仕入先へ送り、了承されたら正式発注を記録します'**
+  /// **'最終案を出力して仕入先へ送り、了承されたら「最終案のまま正式発注に登録」で正式発注にします'**
   String get hintReplied;
 
   /// No description provided for @hintPay.
@@ -7432,6 +7432,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'正式発注数'**
   String get chColNew;
+
+  /// No description provided for @foButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案のまま正式発注に登録'**
+  String get foButton;
+
+  /// No description provided for @foTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案を正式発注に登録'**
+  String get foTitle;
+
+  /// No description provided for @foBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案の数量のまま、正式発注として登録します（{rows} 行・計 {total} 個）。最終案で 0 の商品は発注せず、正式発注書の下側に取り消し線で載せます。正式発注書（Excel）は保存し、この段階の書類として残します。'**
+  String foBody(int rows, String total);
+
+  /// No description provided for @foDo.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録する'**
+  String get foDo;
+
+  /// No description provided for @foNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案に発注する数量がありません'**
+  String get foNone;
+
+  /// No description provided for @foDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案を正式発注として登録しました。正式発注書を保存しました'**
+  String get foDone;
+
+  /// No description provided for @foWhyFinal.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案のとおり'**
+  String get foWhyFinal;
+
+  /// No description provided for @foWhyZero.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案で 0（発注しない）'**
+  String get foWhyZero;
 }
 
 class _AppLocalizationsDelegate

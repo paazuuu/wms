@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/procurement/presentation/next_work.dart';
 import 'package:wms_mobile/features/procurement/presentation/order_change.dart';
 import 'package:wms_mobile/features/procurement/presentation/order_proposal.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
@@ -165,5 +166,73 @@ void main() {
     // Given to send: the 正式発注書 as it now stands, and the cancellation notice.
     expect(picker.saved.any((n) => RegExp(r'^\d{8}_正式発注書\.xlsx$').hasMatch(n)), isTrue);
     expect(picker.saved.any((n) => n.endsWith('_キャンセルのご連絡.xlsx')), isTrue);
+  });
+  testWidgets('the 最終案 is recorded as the 正式発注 in one go: its counts, those at 0 struck below, the 正式発注書 kept and saved', (tester) async {
+    const c = PcCase(
+      id: 3,
+      caseNo: 'PC-000041',
+      supplierName: '新東光',
+      status: PcStatus.replied,
+      lines: [
+        PcLine(id: 31, lineNo: 1, productCode: 'TN-100B', janCode: '4909999000014', wished: 50, available: 'yes', availableQty: 50, reply: 50),
+        PcLine(id: 32, lineNo: 2, productCode: 'TN-200B', janCode: '4909999000021', wished: 7000, available: 'partial', availableQty: 1400, reply: 1400),
+        PcLine(id: 33, lineNo: 3, productCode: 'TN-300B', janCode: '4909999000038', wished: 30, available: 'no', availableQty: 0, reply: 0),
+      ],
+    );
+    expect(pcCanOrderFinal(c), isTrue);
+    expect(pcCanOrderFinal(_c), isFalse);
+    final l = AppLocalizationsJa();
+    final rows = readXlsxSheets(pcProposalXlsx(l, c, pcFinalOrderLines(l, c)), keepRowNumbers: false).single.rows.map((r) => r.join('|')).toList();
+    final cancel = rows.indexWhere((r) => r.startsWith('発注しない商品（取り消し）'));
+    expect(rows.indexWhere((r) => r.contains('TN-300B')) > cancel, isTrue);
+    expect(rows.firstWhere((r) => r.contains('TN-100B')), contains('最終案のとおり'));
+
+    final repo = FakeProcurementRepository(cases: [c]);
+    var recorded = false;
+    picker.saved.clear();
+    await pumpPc(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+              body: Center(
+                  child: TextButton(onPressed: () async => recorded = await pcOrderFinal(context, c), child: const Text('open')))),
+        ),
+        repo,
+        size: const Size(1400, 1000));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 行・計 1,450 個'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('final-order-do')));
+    await tester.pumpAndSettle();
+    final (caseId, kind, lines, _) = repo.steps.single;
+    expect((caseId, kind), (3, PcStepKind.confirm));
+    expect(lines.map((x) => (x.id, x.confirmed)), [(31, 50), (32, 1400), (33, 0)]);
+    expect(repo.attached.single.$3, matches(RegExp(r'^\d{8}_正式発注書\.xlsx$')));
+    expect(picker.saved.single, matches(RegExp(r'^\d{8}_正式発注書\.xlsx$')));
+    expect(recorded, isTrue);
+    expect(find.text('最終案を正式発注として登録しました。正式発注書を保存しました'), findsOneWidget);
+  });
+  testWidgets('the case shows the one button once the 最終案 is recorded, and goes on to the next step after it', (tester) async {
+    const c = PcCase(
+      id: 4,
+      caseNo: 'PC-000042',
+      supplierName: '新東光',
+      status: PcStatus.replied,
+      lines: [PcLine(id: 41, lineNo: 1, productCode: 'TN-100B', janCode: '4909999000014', wished: 50, reply: 40)],
+    );
+    final repo = FakeProcurementRepository(cases: [c]);
+    var changed = 0;
+    await pumpPc(tester, Scaffold(body: SingleChildScrollView(child: PcCaseNextWork(c, onChanged: () => changed++))), repo,
+        size: const Size(1600, 1000));
+    expect(find.byKey(const ValueKey('final-order')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('final-order')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('final-order-do')));
+    await tester.pumpAndSettle();
+    expect(repo.steps.single.$3.single.confirmed, 40);
+    expect(find.byKey(const ValueKey('step-done-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('guide-later')));
+    await tester.pumpAndSettle();
+    expect(changed, greaterThan(0));
   });
 }

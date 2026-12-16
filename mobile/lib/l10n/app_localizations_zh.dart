@@ -1433,7 +1433,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hintAnswered => '核对回复与对比表，修改数量并登记最终方案';
 
   @override
-  String get hintReplied => '导出最终方案发给供应商，确认后登记正式下单';
+  String get hintReplied => '导出最终方案发给供应商，确认后点击“按最终方案登记为正式订单”即可正式下单';
 
   @override
   String get hintPay => '导出正式订单，收到账单与转账凭证后，登记请款与付款';
@@ -4148,4 +4148,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chColNew => '正式订购数';
+
+  @override
+  String get foButton => '按最终方案登记为正式订单';
+
+  @override
+  String get foTitle => '将最终方案登记为正式订单';
+
+  @override
+  String foBody(int rows, String total) {
+    return '按最终方案的数量登记为正式订单（$rows 行、共 $total 个）。最终方案中为 0 的商品不订购，以删除线列在正式订单下方。正式订单（Excel）会保存，并作为此阶段的文件留存。';
+  }
+
+  @override
+  String get foDo => '登记';
+
+  @override
+  String get foNone => '最终方案中没有要订购的数量';
+
+  @override
+  String get foDone => '已将最终方案登记为正式订单，并保存了正式订单';
+
+  @override
+  String get foWhyFinal => '按最终方案';
+
+  @override
+  String get foWhyZero => '最终方案为 0（不订购）';
 }

@@ -1478,7 +1478,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hintReplied =>
-      'Send the final offer and record the formal order once agreed';
+      'Send the final offer; once agreed, use \"Order as the final offer\" to record the formal order';
 
   @override
   String get hintPay =>
@@ -4264,4 +4264,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chColNew => 'New count';
+
+  @override
+  String get foButton => 'Order as the final offer';
+
+  @override
+  String get foTitle => 'Order as the final offer';
+
+  @override
+  String foBody(int rows, String total) {
+    return 'The final offer\'s counts are recorded as the order ($rows rows, $total pieces). Products at 0 in the final offer are not ordered and are listed struck through below on the purchase order. The purchase order (Excel) is saved and kept with this step.';
+  }
+
+  @override
+  String get foDo => 'Record';
+
+  @override
+  String get foNone => 'The final offer has nothing to order';
+
+  @override
+  String get foDone =>
+      'Recorded the final offer as the order and saved the purchase order';
+
+  @override
+  String get foWhyFinal => 'As in the final offer';
+
+  @override
+  String get foWhyZero => '0 in the final offer (not ordered)';
 }
