@@ -9,7 +9,7 @@ import '../presentation/pc_ui.dart';
 
 export 'shipment_docs.dart'
     show buildPackingListXlsx, buildShipmentCheckXlsx, buildShipmentInvoiceXlsx, cartonCm, numberWords, sayTotal, shipDocName,
-        shipmentAmount, shipmentChecks;
+        shipmentAmount, shipmentChecks, shipmentPermitChecks;
 
 String _d(DateTime? d) => d == null ? '' : fmtDay(d);
 

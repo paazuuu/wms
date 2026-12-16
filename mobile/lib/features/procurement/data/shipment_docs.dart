@@ -4,6 +4,7 @@ import '../../../core/export/xlsx.dart';
 import '../../../core/export/xlsx_styled.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/procurement.dart';
+import 'doc_name.dart';
 
 // The invoice and the packing list of a shipment, in the form they go out
 // in: who sends and who receives, the terms, the goods, the totals, a line
@@ -533,6 +534,27 @@ List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, {PcInvoice
     if (missing.isNotEmpty) out.add((false, l.shcBoxGap(missing.take(10).join('・'))));
   }
   if ([t.terms, t.mode, t.portLoading, t.portDischarge].any((v) => (v ?? '').trim().isEmpty)) out.add((false, l.shcNoTerms));
+  out.addAll(shipmentPermitChecks(l, s, terms: t));
+  return out;
+}
+
+/// The 輸出許可通知書 kept with the shipment, by its name (20260318_12,998,063_
+/// 輸出許可通知書.pdf): its amount is the INV's total, and its day near the
+/// INV's — else red (the amount) or yellow (the day).
+List<(bool, String)> shipmentPermitChecks(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
+  final t = terms ?? s.invoice;
+  final total = shipmentAmount(s);
+  final day = t.invoiceDate ?? s.shippedOn;
+  final out = <(bool, String)>[];
+  for (final d in s.docs.where((d) => d.kind == 'other:export_permit')) {
+    final n = parseDocName(d.fileName);
+    if (n.amount == null) continue;
+    if ((n.amount! - total).abs() >= 1) {
+      out.add((true, l.nmPermitAmount(_groups(n.amount!), _groups(total))));
+    } else if (day != null && n.date != null && n.date!.difference(day).inDays.abs() > 10) {
+      out.add((false, l.nmPermitLate(n.date!.difference(day).inDays.abs())));
+    }
+  }
   return out;
 }
 

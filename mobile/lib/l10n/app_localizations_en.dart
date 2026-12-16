@@ -4566,4 +4566,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docAudReceived => 'Received';
+
+  @override
+  String nmFromName(String what) {
+    return 'From the file name: $what';
+  }
+
+  @override
+  String get nmOrder => 'Order';
+
+  @override
+  String get nmAnswer => 'Answer';
+
+  @override
+  String get nmAnswerFix => 'Revised answer';
+
+  @override
+  String get nmDelivery => 'Delivery note';
+
+  @override
+  String get nmBill => 'Bill';
+
+  @override
+  String get nmTransfer => 'Transfer receipt';
+
+  @override
+  String get nmQuote => 'Quotation';
+
+  @override
+  String get nmPl => 'PL';
+
+  @override
+  String get nmInv => 'INV';
+
+  @override
+  String get nmPermit => 'Export permit';
+
+  @override
+  String get nmBl => 'B/L';
+
+  @override
+  String nmVersion(int n) {
+    return 'version $n';
+  }
+
+  @override
+  String nmRefund(String day) {
+    return 'refund of the payment of $day';
+  }
+
+  @override
+  String get nmRest => 'the rest';
+
+  @override
+  String nmKindOther(String kind, String step) {
+    return 'The name says $kind: is it a file of this step ($step)?';
+  }
+
+  @override
+  String nmPartyOther(String name, String supplier) {
+    return 'The name\'s party \"$name\" is not this supplier \"$supplier\"';
+  }
+
+  @override
+  String nmOlderVersion(String file) {
+    return 'The same or an older version than \"$file\", already recorded';
+  }
+
+  @override
+  String nmDateOther(String day) {
+    return 'Not the order\'s day ($day): it may be of another order';
+  }
+
+  @override
+  String nmSameCase(String day) {
+    return 'The order\'s day ($day) and party: the same case';
+  }
+
+  @override
+  String get nmBillIsTransfer => 'A transfer receipt is chosen as the bill';
+
+  @override
+  String get nmTransferIsBill => 'A bill is chosen as the transfer receipt';
+
+  @override
+  String nmBillAmount(String name, String entered) {
+    return 'The name\'s amount $name is not the amount billed $entered';
+  }
+
+  @override
+  String nmPaidAmount(String name, String entered) {
+    return 'The name\'s amount $name is not the amount paid $entered';
+  }
+
+  @override
+  String get nmSameDeal =>
+      'The bill and the transfer are one deal (amount and party agree)';
+
+  @override
+  String nmRestPaid(String bill, String paid) {
+    return 'A transfer of the rest (billed $bill, now $paid)';
+  }
+
+  @override
+  String nmDealOther(String bill, String paid) {
+    return 'The bill and the transfer differ (billed $bill, paid $paid): if several bills were paid at once, or the rest, check how';
+  }
+
+  @override
+  String nmRefundNote(String what) {
+    return 'A refund ($what)';
+  }
+
+  @override
+  String nmPermitAmount(String permit, String inv) {
+    return 'The export permit\'s amount $permit is not the INV total $inv';
+  }
+
+  @override
+  String nmPermitLate(int n) {
+    return 'The export permit is $n days from the INV';
+  }
+
+  @override
+  String get nmPermitOk => 'The export permit\'s amount is the INV total';
+
+  @override
+  String docSameDeal(int n) {
+    return '$n papers of the same deal';
+  }
+
+  @override
+  String get docSameDealOnly => 'Showing the papers of one deal';
+
+  @override
+  String get docSameDealHelp =>
+      'Papers whose names share the day, amount and party, and differ only in the last word (bill, transfer, PL, INV, export permit …)';
+
+  @override
+  String get odTitle => 'The orders in this delivery note (by order day)';
+
+  @override
+  String odThis(String day, int n) {
+    return '$day: $n rows (this order)';
+  }
+
+  @override
+  String odOther(String day, int n) {
+    return '$day: $n rows (another order)';
+  }
+
+  @override
+  String odNone(int n) {
+    return 'No order day: $n rows';
+  }
+
+  @override
+  String get odHint =>
+      'Each row\'s order day tells which order it is of: record another order\'s rows with that order.';
 }

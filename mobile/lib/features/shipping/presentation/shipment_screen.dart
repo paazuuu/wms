@@ -1121,6 +1121,16 @@ class _ShipSteps extends StatelessWidget {
               ),
             ],
           ]),
+          // The 輸出許可通知書's name against the INV: its amount, its day.
+          if (canEdit && shipment != null)
+            for (final (red, text) in shipmentPermitChecks(l, shipment!))
+              Padding(
+                key: const ValueKey('shipment-permit-check'),
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(text,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: red ? Theme.of(context).colorScheme.error : pcNowColor, fontWeight: FontWeight.w600)),
+              ),
           if (canEdit && shipment != null && shipment!.status == 'shipped' && !docs.any((d) => d.kind == 'other:export_permit')) ...[
             const SizedBox(height: 8),
             Text(l.tbMissingPermit,

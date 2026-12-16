@@ -7954,6 +7954,240 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'受け取り'**
   String get docAudReceived;
+
+  /// No description provided for @nmFromName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名から: {what}'**
+  String nmFromName(String what);
+
+  /// No description provided for @nmOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get nmOrder;
+
+  /// No description provided for @nmAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文回答'**
+  String get nmAnswer;
+
+  /// No description provided for @nmAnswerFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文回答の修正'**
+  String get nmAnswerFix;
+
+  /// No description provided for @nmDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品明細'**
+  String get nmDelivery;
+
+  /// No description provided for @nmBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書'**
+  String get nmBill;
+
+  /// No description provided for @nmTransfer.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込受付書'**
+  String get nmTransfer;
+
+  /// No description provided for @nmQuote.
+  ///
+  /// In ja, this message translates to:
+  /// **'見積書'**
+  String get nmQuote;
+
+  /// No description provided for @nmPl.
+  ///
+  /// In ja, this message translates to:
+  /// **'PL'**
+  String get nmPl;
+
+  /// No description provided for @nmInv.
+  ///
+  /// In ja, this message translates to:
+  /// **'INV'**
+  String get nmInv;
+
+  /// No description provided for @nmPermit.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書'**
+  String get nmPermit;
+
+  /// No description provided for @nmBl.
+  ///
+  /// In ja, this message translates to:
+  /// **'B/L'**
+  String get nmBl;
+
+  /// No description provided for @nmVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'版 {n}'**
+  String nmVersion(int n);
+
+  /// No description provided for @nmRefund.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の支払いの返金'**
+  String nmRefund(String day);
+
+  /// No description provided for @nmRest.
+  ///
+  /// In ja, this message translates to:
+  /// **'残金'**
+  String get nmRest;
+
+  /// No description provided for @nmKindOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名は「{kind}」です。この段階（{step}）のファイルか確かめてください'**
+  String nmKindOther(String kind, String step);
+
+  /// No description provided for @nmPartyOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名の相手「{name}」が、この仕入先「{supplier}」と違います'**
+  String nmPartyOther(String name, String supplier);
+
+  /// No description provided for @nmOlderVersion.
+  ///
+  /// In ja, this message translates to:
+  /// **'すでに記録した「{file}」と同じか古い版です'**
+  String nmOlderVersion(String file);
+
+  /// No description provided for @nmDateOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文（{day}）と日付が違います。別の注文のファイルかもしれません'**
+  String nmDateOther(String day);
+
+  /// No description provided for @nmSameCase.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文（{day}）と同じ日付・同じ相手です（同じ案件）'**
+  String nmSameCase(String day);
+
+  /// No description provided for @nmBillIsTransfer.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書の欄に振込受付書が選ばれています'**
+  String get nmBillIsTransfer;
+
+  /// No description provided for @nmTransferIsBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込受付書の欄に請求書が選ばれています'**
+  String get nmTransferIsBill;
+
+  /// No description provided for @nmBillAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名の金額 {name} と請求額 {entered} が違います'**
+  String nmBillAmount(String name, String entered);
+
+  /// No description provided for @nmPaidAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名の金額 {name} と支払額 {entered} が違います'**
+  String nmPaidAmount(String name, String entered);
+
+  /// No description provided for @nmSameDeal.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書と振込受付書は同じ取引です（金額・相手が一致）'**
+  String get nmSameDeal;
+
+  /// No description provided for @nmRestPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'残金の振込です（請求 {bill}・今回 {paid}）'**
+  String nmRestPaid(String bill, String paid);
+
+  /// No description provided for @nmDealOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書と振込受付書の金額が違います（請求 {bill}・振込 {paid}）。まとめての振込や残金なら、その内訳を確かめてください'**
+  String nmDealOther(String bill, String paid);
+
+  /// No description provided for @nmRefundNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'返金のファイルです（{what}）'**
+  String nmRefundNote(String what);
+
+  /// No description provided for @nmPermitAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書の金額 {permit} が INV の合計 {inv} と違います'**
+  String nmPermitAmount(String permit, String inv);
+
+  /// No description provided for @nmPermitLate.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書の日付が INV から {n} 日離れています'**
+  String nmPermitLate(int n);
+
+  /// No description provided for @nmPermitOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書の金額が INV の合計と一致しています'**
+  String get nmPermitOk;
+
+  /// No description provided for @docSameDeal.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ案件の書類 {n}'**
+  String docSameDeal(int n);
+
+  /// No description provided for @docSameDealOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ案件の書類だけを表示中'**
+  String get docSameDealOnly;
+
+  /// No description provided for @docSameDealHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名の日付・金額・相手が同じで、語尾（請求書・振込受付書・PL・INV・輸出許可通知書…）だけが違う書類です'**
+  String get docSameDealHelp;
+
+  /// No description provided for @odTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'この納品明細に入っている注文（注文日ごと）'**
+  String get odTitle;
+
+  /// No description provided for @odThis.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day}: {n} 行（この注文）'**
+  String odThis(String day, int n);
+
+  /// No description provided for @odOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day}: {n} 行（別の注文の分）'**
+  String odOther(String day, int n);
+
+  /// No description provided for @odNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日のない行: {n} 行'**
+  String odNone(int n);
+
+  /// No description provided for @odHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'行ごとの「注文日」で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。'**
+  String get odHint;
 }
 
 class _AppLocalizationsDelegate

@@ -4480,4 +4480,160 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get docAudReceived => '受け取り';
+
+  @override
+  String nmFromName(String what) {
+    return 'ファイル名から: $what';
+  }
+
+  @override
+  String get nmOrder => '注文';
+
+  @override
+  String get nmAnswer => '注文回答';
+
+  @override
+  String get nmAnswerFix => '注文回答の修正';
+
+  @override
+  String get nmDelivery => '納品明細';
+
+  @override
+  String get nmBill => '請求書';
+
+  @override
+  String get nmTransfer => '振込受付書';
+
+  @override
+  String get nmQuote => '見積書';
+
+  @override
+  String get nmPl => 'PL';
+
+  @override
+  String get nmInv => 'INV';
+
+  @override
+  String get nmPermit => '輸出許可通知書';
+
+  @override
+  String get nmBl => 'B/L';
+
+  @override
+  String nmVersion(int n) {
+    return '版 $n';
+  }
+
+  @override
+  String nmRefund(String day) {
+    return '$day の支払いの返金';
+  }
+
+  @override
+  String get nmRest => '残金';
+
+  @override
+  String nmKindOther(String kind, String step) {
+    return 'ファイル名は「$kind」です。この段階（$step）のファイルか確かめてください';
+  }
+
+  @override
+  String nmPartyOther(String name, String supplier) {
+    return 'ファイル名の相手「$name」が、この仕入先「$supplier」と違います';
+  }
+
+  @override
+  String nmOlderVersion(String file) {
+    return 'すでに記録した「$file」と同じか古い版です';
+  }
+
+  @override
+  String nmDateOther(String day) {
+    return '注文（$day）と日付が違います。別の注文のファイルかもしれません';
+  }
+
+  @override
+  String nmSameCase(String day) {
+    return '注文（$day）と同じ日付・同じ相手です（同じ案件）';
+  }
+
+  @override
+  String get nmBillIsTransfer => '請求書の欄に振込受付書が選ばれています';
+
+  @override
+  String get nmTransferIsBill => '振込受付書の欄に請求書が選ばれています';
+
+  @override
+  String nmBillAmount(String name, String entered) {
+    return 'ファイル名の金額 $name と請求額 $entered が違います';
+  }
+
+  @override
+  String nmPaidAmount(String name, String entered) {
+    return 'ファイル名の金額 $name と支払額 $entered が違います';
+  }
+
+  @override
+  String get nmSameDeal => '請求書と振込受付書は同じ取引です（金額・相手が一致）';
+
+  @override
+  String nmRestPaid(String bill, String paid) {
+    return '残金の振込です（請求 $bill・今回 $paid）';
+  }
+
+  @override
+  String nmDealOther(String bill, String paid) {
+    return '請求書と振込受付書の金額が違います（請求 $bill・振込 $paid）。まとめての振込や残金なら、その内訳を確かめてください';
+  }
+
+  @override
+  String nmRefundNote(String what) {
+    return '返金のファイルです（$what）';
+  }
+
+  @override
+  String nmPermitAmount(String permit, String inv) {
+    return '輸出許可通知書の金額 $permit が INV の合計 $inv と違います';
+  }
+
+  @override
+  String nmPermitLate(int n) {
+    return '輸出許可通知書の日付が INV から $n 日離れています';
+  }
+
+  @override
+  String get nmPermitOk => '輸出許可通知書の金額が INV の合計と一致しています';
+
+  @override
+  String docSameDeal(int n) {
+    return '同じ案件の書類 $n';
+  }
+
+  @override
+  String get docSameDealOnly => '同じ案件の書類だけを表示中';
+
+  @override
+  String get docSameDealHelp =>
+      'ファイル名の日付・金額・相手が同じで、語尾（請求書・振込受付書・PL・INV・輸出許可通知書…）だけが違う書類です';
+
+  @override
+  String get odTitle => 'この納品明細に入っている注文（注文日ごと）';
+
+  @override
+  String odThis(String day, int n) {
+    return '$day: $n 行（この注文）';
+  }
+
+  @override
+  String odOther(String day, int n) {
+    return '$day: $n 行（別の注文の分）';
+  }
+
+  @override
+  String odNone(int n) {
+    return '注文日のない行: $n 行';
+  }
+
+  @override
+  String get odHint => '行ごとの「注文日」で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。';
 }

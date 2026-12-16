@@ -4446,4 +4446,160 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get docAudReceived => '收到的';
+
+  @override
+  String nmFromName(String what) {
+    return '从文件名看：$what';
+  }
+
+  @override
+  String get nmOrder => '订单';
+
+  @override
+  String get nmAnswer => '订单回复';
+
+  @override
+  String get nmAnswerFix => '订单回复修改';
+
+  @override
+  String get nmDelivery => '到货明细';
+
+  @override
+  String get nmBill => '账单';
+
+  @override
+  String get nmTransfer => '转账凭证';
+
+  @override
+  String get nmQuote => '报价单';
+
+  @override
+  String get nmPl => 'PL';
+
+  @override
+  String get nmInv => 'INV';
+
+  @override
+  String get nmPermit => '出口许可通知书';
+
+  @override
+  String get nmBl => 'B/L';
+
+  @override
+  String nmVersion(int n) {
+    return '第 $n 版';
+  }
+
+  @override
+  String nmRefund(String day) {
+    return '$day 付款的退款';
+  }
+
+  @override
+  String get nmRest => '余款';
+
+  @override
+  String nmKindOther(String kind, String step) {
+    return '文件名显示为“$kind”，请确认是否为此阶段（$step）的文件';
+  }
+
+  @override
+  String nmPartyOther(String name, String supplier) {
+    return '文件名中的对方“$name”与此供应商“$supplier”不同';
+  }
+
+  @override
+  String nmOlderVersion(String file) {
+    return '与已记录的“$file”相同或更旧';
+  }
+
+  @override
+  String nmDateOther(String day) {
+    return '与订单日期（$day）不同，可能是其他订单的文件';
+  }
+
+  @override
+  String nmSameCase(String day) {
+    return '与订单（$day）日期、对方相同（同一订单）';
+  }
+
+  @override
+  String get nmBillIsTransfer => '账单栏中选择了转账凭证';
+
+  @override
+  String get nmTransferIsBill => '转账凭证栏中选择了账单';
+
+  @override
+  String nmBillAmount(String name, String entered) {
+    return '文件名金额 $name 与账单金额 $entered 不同';
+  }
+
+  @override
+  String nmPaidAmount(String name, String entered) {
+    return '文件名金额 $name 与付款金额 $entered 不同';
+  }
+
+  @override
+  String get nmSameDeal => '账单与转账凭证为同一笔交易（金额、对方一致）';
+
+  @override
+  String nmRestPaid(String bill, String paid) {
+    return '这是余款转账（账单 $bill、本次 $paid）';
+  }
+
+  @override
+  String nmDealOther(String bill, String paid) {
+    return '账单与转账金额不同（账单 $bill、转账 $paid）。如为合并付款或余款，请确认明细';
+  }
+
+  @override
+  String nmRefundNote(String what) {
+    return '这是退款文件（$what）';
+  }
+
+  @override
+  String nmPermitAmount(String permit, String inv) {
+    return '出口许可通知书金额 $permit 与INV合计 $inv 不同';
+  }
+
+  @override
+  String nmPermitLate(int n) {
+    return '出口许可通知书日期与INV相差 $n 天';
+  }
+
+  @override
+  String get nmPermitOk => '出口许可通知书金额与INV合计一致';
+
+  @override
+  String docSameDeal(int n) {
+    return '同一订单的文件 $n';
+  }
+
+  @override
+  String get docSameDealOnly => '仅显示同一订单的文件';
+
+  @override
+  String get docSameDealHelp =>
+      '文件名中日期、金额、对方相同，只有结尾（账单、转账凭证、PL、INV、出口许可通知书……）不同的文件';
+
+  @override
+  String get odTitle => '此到货明细包含的订单（按下单日期）';
+
+  @override
+  String odThis(String day, int n) {
+    return '$day：$n 行（本订单）';
+  }
+
+  @override
+  String odOther(String day, int n) {
+    return '$day：$n 行（其他订单）';
+  }
+
+  @override
+  String odNone(int n) {
+    return '没有下单日期的行：$n 行';
+  }
+
+  @override
+  String get odHint => '根据每行的“下单日期”区分属于哪个订单。其他订单的行请记录到该订单的到货中。';
 }

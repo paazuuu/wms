@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/doc_name.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'pc_ui.dart';
@@ -24,6 +25,9 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   final _q = TextEditingController();
   String? _kind;
   PcAudience? _audience;
+
+  /// The paper whose deal is shown alone: those named like it (doc_name.dart).
+  PcDocRow? _deal;
   String? _word;
   bool _latest = true;
 
@@ -81,6 +85,14 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 selected: _audience == a,
                 onSelected: (_) => setState(() => _audience = _audience == a ? null : a),
               ),
+            if (_deal != null)
+              InputChip(
+                key: const ValueKey('docs-deal-clear'),
+                avatar: const Icon(Icons.link, size: 16),
+                label: Text(l.docSameDealOnly),
+                tooltip: l.docSameDealHelp,
+                onDeleted: () => setState(() => _deal = null),
+              ),
             FilterChip(
               key: const ValueKey('docs-all-versions'),
               label: Text(l.docsAllVersions),
@@ -95,9 +107,15 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcDocsProvider(key))),
             data: (got) {
+              final names = {for (final x in got) x.doc.id: parseDocName(x.doc.fileName)};
+              List<PcDocRow> dealOf(PcDocRow r) => [
+                    for (final x in got)
+                      if (x.doc.id != r.doc.id && !names[r.doc.id]!.blank && sameDeal(names[r.doc.id]!, names[x.doc.id]!)) x,
+                  ];
+              final shown = _deal == null ? got : [_deal!, ...dealOf(_deal!)];
               final all = _audience == null
-                  ? got
-                  : [for (final x in got) if (pcDocAudience(x.doc.kind, received: x.received) == _audience) x];
+                  ? shown
+                  : [for (final x in shown) if (pcDocAudience(x.doc.kind, received: x.received) == _audience) x];
               return pcDocsFor(ref.watch(pcRightsProvider), all).isEmpty
                 ? EmptyStateView(icon: Icons.folder_copy_outlined, title: l.docsNone, message: l.docsNoneHelp)
                 : RefreshIndicator(
@@ -106,8 +124,13 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
                       itemCount: pcDocsFor(ref.watch(pcRightsProvider), all).length,
                       separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (_, i) => _DocRowTile(pcDocsFor(ref.watch(pcRightsProvider), all)[i],
-                          onChanged: () => ref.invalidate(pcDocsProvider(key))),
+                      itemBuilder: (_, i) {
+                        final row = pcDocsFor(ref.watch(pcRightsProvider), all)[i];
+                        return _DocRowTile(row,
+                            deal: dealOf(row).length,
+                            onDeal: () => setState(() => _deal = _deal?.doc.id == row.doc.id ? null : row),
+                            onChanged: () => ref.invalidate(pcDocsProvider(key)));
+                      },
                     ),
                   );
             },
@@ -119,10 +142,14 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
 }
 
 class _DocRowTile extends StatelessWidget {
-  const _DocRowTile(this.row, {required this.onChanged});
+  const _DocRowTile(this.row, {required this.onChanged, this.deal = 0, this.onDeal});
 
   final PcDocRow row;
   final VoidCallback onChanged;
+
+  /// How many other papers are of the same deal, by their names.
+  final int deal;
+  final VoidCallback? onDeal;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +169,15 @@ class _DocRowTile extends StatelessWidget {
             : PcDocTile(d, who: row.versions > 1 ? l.docsVersions(row.versions) : null, onChanged: onChanged),
         Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           PcAudienceMark(pcDocAudience(d.kind, received: row.received)),
+          if (deal > 0)
+            ActionChip(
+              key: ValueKey('docs-deal-${d.id}'),
+              visualDensity: VisualDensity.compact,
+              avatar: const Icon(Icons.link, size: 16),
+              label: Text(l.docSameDeal(deal)),
+              tooltip: l.docSameDealHelp,
+              onPressed: onDeal,
+            ),
           if (row.orderNo != null && d.orderId == null) Chip(visualDensity: VisualDensity.compact, label: Text(row.orderNo!)),
           for (final (icon, label, path) in links)
             ActionChip(

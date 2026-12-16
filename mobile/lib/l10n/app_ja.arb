@@ -3225,5 +3225,204 @@
   "shcSales": "売上高",
   "docAudOut": "社外用",
   "docAudIn": "社内用（送らない）",
-  "docAudReceived": "受け取り"
+  "docAudReceived": "受け取り",
+  "nmFromName": "ファイル名から: {what}",
+  "@nmFromName": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "nmOrder": "注文",
+  "nmAnswer": "注文回答",
+  "nmAnswerFix": "注文回答の修正",
+  "nmDelivery": "納品明細",
+  "nmBill": "請求書",
+  "nmTransfer": "振込受付書",
+  "nmQuote": "見積書",
+  "nmPl": "PL",
+  "nmInv": "INV",
+  "nmPermit": "輸出許可通知書",
+  "nmBl": "B/L",
+  "nmVersion": "版 {n}",
+  "@nmVersion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nmRefund": "{day} の支払いの返金",
+  "@nmRefund": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nmRest": "残金",
+  "nmKindOther": "ファイル名は「{kind}」です。この段階（{step}）のファイルか確かめてください",
+  "@nmKindOther": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "nmPartyOther": "ファイル名の相手「{name}」が、この仕入先「{supplier}」と違います",
+  "@nmPartyOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "supplier": {
+        "type": "String"
+      }
+    }
+  },
+  "nmOlderVersion": "すでに記録した「{file}」と同じか古い版です",
+  "@nmOlderVersion": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "nmDateOther": "注文（{day}）と日付が違います。別の注文のファイルかもしれません",
+  "@nmDateOther": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nmSameCase": "注文（{day}）と同じ日付・同じ相手です（同じ案件）",
+  "@nmSameCase": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nmBillIsTransfer": "請求書の欄に振込受付書が選ばれています",
+  "nmTransferIsBill": "振込受付書の欄に請求書が選ばれています",
+  "nmBillAmount": "ファイル名の金額 {name} と請求額 {entered} が違います",
+  "@nmBillAmount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "entered": {
+        "type": "String"
+      }
+    }
+  },
+  "nmPaidAmount": "ファイル名の金額 {name} と支払額 {entered} が違います",
+  "@nmPaidAmount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "entered": {
+        "type": "String"
+      }
+    }
+  },
+  "nmSameDeal": "請求書と振込受付書は同じ取引です（金額・相手が一致）",
+  "nmRestPaid": "残金の振込です（請求 {bill}・今回 {paid}）",
+  "@nmRestPaid": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "nmDealOther": "請求書と振込受付書の金額が違います（請求 {bill}・振込 {paid}）。まとめての振込や残金なら、その内訳を確かめてください",
+  "@nmDealOther": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "nmRefundNote": "返金のファイルです（{what}）",
+  "@nmRefundNote": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "nmPermitAmount": "輸出許可通知書の金額 {permit} が INV の合計 {inv} と違います",
+  "@nmPermitAmount": {
+    "placeholders": {
+      "permit": {
+        "type": "String"
+      },
+      "inv": {
+        "type": "String"
+      }
+    }
+  },
+  "nmPermitLate": "輸出許可通知書の日付が INV から {n} 日離れています",
+  "@nmPermitLate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nmPermitOk": "輸出許可通知書の金額が INV の合計と一致しています",
+  "docSameDeal": "同じ案件の書類 {n}",
+  "@docSameDeal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docSameDealOnly": "同じ案件の書類だけを表示中",
+  "docSameDealHelp": "ファイル名の日付・金額・相手が同じで、語尾（請求書・振込受付書・PL・INV・輸出許可通知書…）だけが違う書類です",
+  "odTitle": "この納品明細に入っている注文（注文日ごと）",
+  "odThis": "{day}: {n} 行（この注文）",
+  "@odThis": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "odOther": "{day}: {n} 行（別の注文の分）",
+  "@odOther": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "odNone": "注文日のない行: {n} 行",
+  "@odNone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "odHint": "行ごとの「注文日」で、どの注文の分かを見分けます。別の注文の分は、その注文の納品として記録してください。"
 }

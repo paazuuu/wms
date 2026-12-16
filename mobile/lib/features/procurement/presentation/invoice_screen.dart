@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../data/doc_name.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
+import 'name_checks.dart';
 import 'pc_file_read.dart';
 import 'pc_ui.dart';
 
@@ -56,6 +58,7 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
     var n = 0;
     setState(() {
       _invoiceFile = (got.name, got.bytes);
+      _fromName(got.name, bill: true);
       if (got.read.invoiceNo != null) _no.text = got.read.invoiceNo!;
       if (got.read.amount != null) _amount.text = _num(got.read.amount);
       if (got.read.docDate != null) _invoicedAt = got.read.docDate;
@@ -67,6 +70,31 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
       }
     });
     pcToast(context, AppLocalizations.of(context).pcInvoiceRead(n));
+  }
+
+  /// A bill or a transfer chosen: what its name gives (the amount, the day)
+  /// fills what is still empty.
+  void _fromName(String name, {required bool bill}) {
+    final n = parseDocName(name);
+    if (n.amount == null && n.date == null) return;
+    final amount = bill ? _amount : _paidAmount;
+    if (amount.text.trim().isEmpty && n.amount != null && !n.refund) amount.text = _num(n.amount!.abs());
+    if (n.date != null) {
+      if (bill && (widget.invoice?.invoicedAt == null)) _invoicedAt = n.date;
+      if (!bill && _paidAt == null) _paidAt = n.date;
+    }
+  }
+
+  List<PcNameNote> _nameNotes(AppLocalizations l) {
+    final bill = _invoiceFile?.$1 ?? widget.invoice?.invoiceFileName;
+    final pay = _paymentFile?.$1 ?? widget.invoice?.paymentFileName;
+    if (bill == null && pay == null) return const [];
+    return pcBillNameNotes(l,
+        bill: bill == null ? null : parseDocName(bill),
+        transfer: pay == null ? null : parseDocName(pay),
+        billed: _parse(_amount.text),
+        paid: _parse(_paidAmount.text),
+        supplier: widget.pcCase.supplierName);
   }
 
   Future<(String, Uint8List)?> _pick() async {
@@ -189,8 +217,14 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
             const SizedBox(height: 12),
             fileRow(l.pcInvoiceFile, widget.invoice?.invoiceFileName, _invoiceFile, () async {
               final f = await _pick();
-              if (f != null) setState(() => _invoiceFile = f);
+              if (f != null) {
+                setState(() {
+                  _invoiceFile = f;
+                  _fromName(f.$1, bill: true);
+                });
+              }
             }, onRead: _readInvoice, key: const ValueKey('invoice-file')),
+            if ((_invoiceFile?.$1 ?? widget.invoice?.invoiceFileName) case final name?) PcNameNotes(parseDocName(name), const []),
           ]),
         ),
         const SizedBox(height: 16),
@@ -204,6 +238,7 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
                 child: TextField(
                   key: const ValueKey('paid-amount'),
                   controller: _paidAmount,
+                  onChanged: (_) => setState(() {}),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))],
                   decoration: InputDecoration(labelText: l.pcPaidAmount, border: const OutlineInputBorder()),
@@ -221,8 +256,16 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
             const SizedBox(height: 12),
             fileRow(l.pcPaymentFile, widget.invoice?.paymentFileName, _paymentFile, () async {
               final f = await _pick();
-              if (f != null) setState(() => _paymentFile = f);
+              if (f != null) {
+                setState(() {
+                  _paymentFile = f;
+                  _fromName(f.$1, bill: false);
+                });
+              }
             }, key: const ValueKey('payment-file')),
+            // The bill and the transfer by their names: one deal, as entered.
+            if (_nameNotes(l).isNotEmpty || (_paymentFile?.$1 ?? widget.invoice?.paymentFileName) != null)
+              PcNameNotes(parseDocName(_paymentFile?.$1 ?? widget.invoice?.paymentFileName ?? ''), _nameNotes(l)),
             const SizedBox(height: 12),
             SizedBox(
               width: 480,

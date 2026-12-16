@@ -7,6 +7,8 @@ import '../domain/procurement.dart';
 import 'check_report.dart';
 import 'lines_editor.dart';
 import 'pc_file_read.dart';
+import '../data/doc_name.dart';
+import 'name_checks.dart';
 import 'pc_ui.dart';
 
 /// One step of a case recorded: the supplier's answer (有無 and 提供可能数),
@@ -239,7 +241,14 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                   style: Theme.of(context).textTheme.bodySmall),
               if (widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
               if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
+              // What the file's name says: another step's paper, another supplier,
+              // an older version, another order's day — or the same case.
+              if (_file != null)
+                PcNameNotes(parseDocName(_file!.name), pcStepNameNotes(l, parseDocName(_file!.name), widget.kind, widget.pcCase)),
               if (_file?.read.mail != null) ...[_MailCard(_file!.read.mail!, rows: _rows), const SizedBox(height: 8)],
+              // 納品明細: the order each row is of, by its 注文日.
+              if (_file != null && widget.kind == PcStepKind.delivery)
+                PcOrderDaysCard(extras: [for (final r in _rows) r.base.extra], orderDay: pcCaseOrderDay(widget.pcCase)),
               const SizedBox(height: 8),
               if (_file != null) ...[
                 PcUnfinishedCard(
