@@ -9,10 +9,12 @@ import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/alert_panel.dart';
 import '../../procurement/presentation/flow_guide.dart';
+import '../../procurement/presentation/order_ask_card.dart';
 import '../../procurement/presentation/pc_ui.dart';
 
 /// Where things stand: the cases at each step, what waits to be shipped,
-/// and — first — the lines still not out 35 days after their first wish.
+/// and — first — the lines still not out 35 days after their first wish;
+/// and the 注文AI, to ask of the orders in plain words.
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
@@ -42,6 +44,9 @@ class DashboardScreen extends ConsumerWidget {
             error: (e, _) => Text('$e'),
             data: (d) => _Tiles(d),
           ),
+          const SizedBox(height: 16),
+          // 注文AI: a loose question about orders, answered from them.
+          const PcAskCard(),
           const SizedBox(height: 16),
           const PcFlowGuide(expanded: false),
           const SizedBox(height: 16),

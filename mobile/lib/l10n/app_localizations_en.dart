@@ -4731,57 +4731,131 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memTitle => 'Ask the AI (this order\'s memory)';
+  String get askTitle => 'Ask the AI about orders';
 
   @override
-  String get memTitleAll => 'Ask the AI (every order\'s memory)';
+  String get askHint =>
+      'Ask with what you know: product code, JAN, name, supplier, when';
 
   @override
-  String get memButton => 'Ask the AI';
+  String get askExample =>
+      'e.g. When did ABC-123, ordered in October, ship? / What did 4909999000014 cost last time? / Which of テスト通商\'s plush toys have not arrived?';
 
   @override
-  String get memUpdate => 'Update the memory';
+  String get askGo => 'Ask';
 
   @override
-  String get memKept => 'This order\'s record is now in the AI\'s memory';
+  String get askAsking => 'Looking through the orders…';
 
   @override
-  String get memNotKept =>
-      'Could not keep it in the AI\'s memory (check the server settings)';
+  String get askSearched => 'Searched for';
 
   @override
-  String get memKeepAll => 'Keep every order';
+  String get askGoTo => 'Go and look';
 
   @override
-  String memKeptAll(int n, int total) {
-    return '$n of $total orders kept';
+  String askLines(int n) {
+    return '$n lines found';
   }
 
   @override
-  String get memNotSetUp =>
-      'The AI\'s memory (Hindsight) is not set up yet: run Hindsight on the VPS and set HINDSIGHT_URL and HINDSIGHT_TOKEN in Supabase\'s secrets (deploy/cloudflare/README, \"AIの記憶\").';
+  String askLinesShown(int shown, int total) {
+    return 'Showing the top $shown of $total';
+  }
 
   @override
-  String get memHintOrder =>
-      'Answered from this order\'s record (each supplier\'s steps, every product\'s counts, what does not add up, the money, shipments, papers). The memory is updated as the order changes.';
+  String get askPrices => 'Prices seen before';
 
   @override
-  String get memHintAll => 'Answered from every order kept in the memory.';
+  String get askNothing =>
+      'Nothing was found. Try another product code, JAN, name or time.';
 
   @override
-  String get memExampleOrder =>
-      'e.g. How did this order go? Anything still owed? Do the bill and payment agree?';
+  String askNoAi(String reason) {
+    return 'The AI could not be used, so only what the question\'s words found is shown ($reason)';
+  }
 
   @override
-  String get memExampleAll =>
-      'e.g. Which goods of October\'s orders have not come? Which orders\' bills and payments disagree?';
+  String get askAiQuota => 'the AI\'s free limit';
 
   @override
-  String get memAsk => 'Ask';
+  String get askAiNoKey => 'no AI key is set';
 
   @override
-  String get memNoAnswer => 'No answer found in the records';
+  String get askWidenDays => 'Nothing in that time, so the dates were left out';
 
   @override
-  String get memFacts => 'Records the answer went by';
+  String get askWidenSupplier =>
+      'Nothing from that supplier, so the supplier was left out';
+
+  @override
+  String get askWidenCodes =>
+      'The name\'s words were also tried as product codes';
+
+  @override
+  String get askCodes => 'Code / JAN';
+
+  @override
+  String get askWords => 'Name words';
+
+  @override
+  String get askSuppliers => 'Supplier';
+
+  @override
+  String get askOrderNos => 'Order';
+
+  @override
+  String get askShipNos => 'Shipment';
+
+  @override
+  String askDays(String range, String on) {
+    return '$range ($on)';
+  }
+
+  @override
+  String get askOnOrder => 'order date';
+
+  @override
+  String get askOnAnswer => 'answer date';
+
+  @override
+  String get askOnConfirm => 'final order date';
+
+  @override
+  String get askOnDelivery => 'delivery date';
+
+  @override
+  String get askOnInvoice => 'bill or payment date';
+
+  @override
+  String get askOnShipment => 'shipment date';
+
+  @override
+  String get askOnAny => 'any date';
+
+  @override
+  String askNums(
+      String wished, String confirmed, String delivered, String shipped) {
+    return 'Wished $wished · final $confirmed · delivered $delivered · shipped $shipped';
+  }
+
+  @override
+  String askShipLine(String no, String day, String to, String qty) {
+    return '$no $day $to $qty pcs';
+  }
+
+  @override
+  String get askPlanned => 'planned';
+
+  @override
+  String get askNotSent => 'not sent';
+
+  @override
+  String get askKindOrder => 'Order';
+
+  @override
+  String get askKindCase => 'Case';
+
+  @override
+  String get askKindShipment => 'Shipment';
 }

@@ -1,7 +1,6 @@
 # Chongko を VPS から Cloudflare Tunnel で公開する構成。
 #   wms.aitelin.com    → web（Chongko の画面: Flutter Web 版）
 #   office.aitelin.com → onlyoffice（ONLYOFFICE Docs: 書類の編集）
-#   memory.aitelin.com → memory-gate → memory（Hindsight: AIの記憶。合言葉が要る）
 # VPS のポートは 1 つも開けない（cloudflared が外向きに Cloudflare へつなぐ）。
 # HTTPS の証明書は Cloudflare が受け持つ。データ・ログインは Supabase のまま。
 services:
@@ -31,48 +30,6 @@ services:
       # Chongko のプラグイン「品番から JAN を埋める」（0264）。Excel を開くと左に出る。
       - ./onlyoffice-plugins/{6F1B6C1E-3A57-4C1D-9E4B-0C7A2D5E8B31}:/var/www/onlyoffice/documentserver/sdkjs-plugins/{6F1B6C1E-3A57-4C1D-9E4B-0C7A2D5E8B31}:ro
 
-  # AIの記憶（Hindsight, MIT）: 注文ごとの記録を覚え、「あの注文はどうなった？」に答える。
-  # .env に MEMORY_LLM_API_KEY を入れて setup.sh を流すと動く（COMPOSE_PROFILES=memory）。
-  # 外からは memory-gate（合言葉 MEMORY_TOKEN を確かめる）を通してだけ届く。
-  # 管理画面（9999）はこの VPS の中だけ（ssh -L 9999:localhost:9999 で見る）。
-  memory-db:
-    image: pgvector/pgvector:pg17
-    profiles: [memory]
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: hindsight
-      POSTGRES_PASSWORD: ${MEMORY_DB_PASSWORD:-}
-      POSTGRES_DB: hindsight
-    volumes:
-      - memory_db:/var/lib/postgresql/data
-
-  memory:
-    image: images.hindsight.ai/hindsight:${HINDSIGHT_VERSION:-latest}
-    profiles: [memory]
-    restart: unless-stopped
-    environment:
-      HINDSIGHT_API_DATABASE_URL: postgresql://hindsight:${MEMORY_DB_PASSWORD}@memory-db:5432/hindsight
-      HINDSIGHT_API_LLM_PROVIDER: ${MEMORY_LLM_PROVIDER:-gemini}
-      HINDSIGHT_API_LLM_API_KEY: ${MEMORY_LLM_API_KEY:-}
-      HINDSIGHT_API_LLM_MODEL: ${MEMORY_LLM_MODEL:-gemini-3.8-flash}
-      HINDSIGHT_API_HOST: 0.0.0.0
-      HINDSIGHT_API_PORT: "8888"
-    ports:
-      - "127.0.0.1:9999:9999"
-    depends_on:
-      - memory-db
-
-  memory-gate:
-    image: caddy:2
-    profiles: [memory]
-    restart: unless-stopped
-    environment:
-      MEMORY_TOKEN: ${MEMORY_TOKEN:-}
-    volumes:
-      - ./Caddyfile.memory:/etc/caddy/Caddyfile:ro
-    depends_on:
-      - memory
-
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
@@ -84,7 +41,6 @@ services:
       - onlyoffice
 
 volumes:
-  memory_db:
   onlyoffice_data:
   onlyoffice_logs:
   onlyoffice_cache:

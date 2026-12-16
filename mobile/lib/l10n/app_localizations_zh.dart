@@ -4610,54 +4610,127 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get memTitle => '问AI（本订单的记忆）';
+  String get askTitle => '向AI询问订单';
 
   @override
-  String get memTitleAll => '问AI（全部订单的记忆）';
+  String get askHint => '用已知的信息提问：品番、JAN、品名、供应商、时间等';
 
   @override
-  String get memButton => '问AI';
+  String get askExample =>
+      '例：10月订的 ABC-123 什么时候出货的？／4909999000014 上次的单价是多少？／テスト通商的毛绒玩具哪些还没到？';
 
   @override
-  String get memUpdate => '更新记忆';
+  String get askGo => '提问';
 
   @override
-  String get memKept => '已将本订单的记录存入AI记忆';
+  String get askAsking => '正在查找订单数据…';
 
   @override
-  String get memNotKept => '未能存入AI记忆（请检查服务器设置）';
+  String get askSearched => '查找条件';
 
   @override
-  String get memKeepAll => '将全部订单存入记忆';
+  String get askGoTo => '前往查看';
 
   @override
-  String memKeptAll(int n, int total) {
-    return '已存入 $n / $total 个订单';
+  String askLines(int n) {
+    return '找到 $n 条明细';
   }
 
   @override
-  String get memNotSetUp =>
-      'AI记忆（Hindsight）尚未设置。在VPS上部署Hindsight，并在Supabase的Secrets中设置 HINDSIGHT_URL 和 HINDSIGHT_TOKEN 后即可使用（deploy/cloudflare/README 的“AIの記憶”）。';
+  String askLinesShown(int shown, int total) {
+    return '显示前 $shown 条（共 $total 条）';
+  }
 
   @override
-  String get memHintOrder =>
-      '根据本订单的记录（各供应商的阶段、每个商品的数量、不一致之处、金额、出货、文件）回答。订单变化时记忆会自动更新。';
+  String get askPrices => '以往单价';
 
   @override
-  String get memHintAll => '根据记忆中全部订单的记录回答。';
+  String get askNothing => '没有找到。请换个品番、JAN、品名或时间再问。';
 
   @override
-  String get memExampleOrder => '例：这个订单怎么样了？有未到货吗？账单与付款一致吗？';
+  String askNoAi(String reason) {
+    return 'AI 无法使用，仅显示按提问中的词语找到的结果（$reason）';
+  }
 
   @override
-  String get memExampleAll => '例：10月的订单中还有哪些商品未到货？哪些订单的账单与付款不一致？';
+  String get askAiQuota => 'AI 免费额度已用完';
 
   @override
-  String get memAsk => '提问';
+  String get askAiNoKey => '未设置 AI 密钥';
 
   @override
-  String get memNoAnswer => '记录中没有找到答案';
+  String get askWidenDays => '该期间内没有找到，因此去掉日期条件查找';
 
   @override
-  String get memFacts => '回答依据的记录';
+  String get askWidenSupplier => '该供应商下没有找到，因此去掉供应商条件查找';
+
+  @override
+  String get askWidenCodes => '也把品名中的词当作品番查找';
+
+  @override
+  String get askCodes => '品番・JAN';
+
+  @override
+  String get askWords => '品名词语';
+
+  @override
+  String get askSuppliers => '供应商';
+
+  @override
+  String get askOrderNos => '订单';
+
+  @override
+  String get askShipNos => '出货';
+
+  @override
+  String askDays(String range, String on) {
+    return '$range（$on）';
+  }
+
+  @override
+  String get askOnOrder => '下单日期';
+
+  @override
+  String get askOnAnswer => '回复日期';
+
+  @override
+  String get askOnConfirm => '正式下单日期';
+
+  @override
+  String get askOnDelivery => '到货日期';
+
+  @override
+  String get askOnInvoice => '请款・付款日期';
+
+  @override
+  String get askOnShipment => '出货日期';
+
+  @override
+  String get askOnAny => '任一日期';
+
+  @override
+  String askNums(
+      String wished, String confirmed, String delivered, String shipped) {
+    return '希望 $wished・正式 $confirmed・到货 $delivered・出货 $shipped';
+  }
+
+  @override
+  String askShipLine(String no, String day, String to, String qty) {
+    return '$no $day $to $qty 个';
+  }
+
+  @override
+  String get askPlanned => '计划';
+
+  @override
+  String get askNotSent => '未下单';
+
+  @override
+  String get askKindOrder => '订单';
+
+  @override
+  String get askKindCase => '案件';
+
+  @override
+  String get askKindShipment => '出货';
 }

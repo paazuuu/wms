@@ -8,6 +8,7 @@ import '../../../core/api/api_error_mapper.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/api/clients.dart';
 import '../domain/order.dart';
+import '../domain/order_ask.dart';
 import '../domain/procurement.dart';
 import 'file_rows.dart';
 
@@ -181,8 +182,6 @@ class PcDocOwner {
 }
 
 /// The ONLYOFFICE editor: set up (its place and secret), where, answering.
-/// What the memory answered, and the facts it went by.
-typedef PcMemoryAnswer = ({String answer, List<String> facts});
 
 typedef PcOfficeStatus = ({bool configured, String? server, bool ok});
 
@@ -193,15 +192,6 @@ abstract class ProcurementRepository {
   Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter);
   Future<ApiResult<PcOrder>> order(int id);
 
-  /// AIの記憶 (Hindsight, order-memory): whether it is set up on the server.
-  Future<ApiResult<bool>> memoryStatus();
-
-  /// Keeps [text] — the order's record — as the order's memory (replacing
-  /// the one before).
-  Future<ApiResult<bool>> rememberOrder(int orderId, String orderNo, String text, {List<String> tags = const []});
-
-  /// A question answered from the memories: of one order ([orderNo]) or of all.
-  Future<ApiResult<PcMemoryAnswer>> askMemory(String question, {String? orderNo});
   Future<ApiResult<int>> createOrder(PcOrderDraft draft);
 
   /// An order made first, nothing in it yet (作成中, 0265): its id and number.
@@ -242,6 +232,11 @@ abstract class ProcurementRepository {
   /// Whether the ONLYOFFICE editor is set up, where it is, and whether it
   /// answers.
   Future<ApiResult<PcOfficeStatus>> officeStatus();
+
+  /// 注文AI (order-ask, 0281): a loose question about orders — a 品番, a
+  /// JAN, a name, a month, a supplier — answered from the database, with
+  /// the orders to go and look at.
+  Future<ApiResult<PcAsk>> askOrders(String question);
 
   /// The suppliers a file may be from: by its name and the supplier read
   /// inside it (0251).
@@ -539,37 +534,11 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       }, (d) => d == true);
 
   @override
-  Future<ApiResult<bool>> memoryStatus() async {
+  Future<ApiResult<PcAsk>> askOrders(String question) async {
     try {
-      final r = await _functions.post('/order-memory', data: {'mode': 'status'});
-      return ApiSuccess((((r.data as Map)['data'] as Map)['configured']) == true);
-    } on DioException catch (e) {
-      return mapDioError(e);
-    }
-  }
-
-  @override
-  Future<ApiResult<bool>> rememberOrder(int orderId, String orderNo, String text, {List<String> tags = const []}) async {
-    try {
-      await _functions.post('/order-memory',
-          data: {'mode': 'retain', 'order_id': orderId, 'order_no': orderNo, 'text': text, 'tags': tags},
-          options: Options(receiveTimeout: const Duration(seconds: 120)));
-      return const ApiSuccess(true);
-    } on DioException catch (e) {
-      return mapDioError(e);
-    }
-  }
-
-  @override
-  Future<ApiResult<PcMemoryAnswer>> askMemory(String question, {String? orderNo}) async {
-    try {
-      final r = await _functions.post('/order-memory',
-          data: {'mode': 'ask', 'question': question, 'order_no': orderNo}, options: Options(receiveTimeout: const Duration(seconds: 150)));
-      final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
-      return ApiSuccess((
-        answer: '${d['answer'] ?? ''}',
-        facts: [for (final f in (d['facts'] is List ? d['facts'] as List : const [])) '$f'],
-      ));
+      final r = await _functions.post('/order-ask',
+          data: {'question': question}, options: Options(receiveTimeout: const Duration(seconds: 120)));
+      return ApiSuccess(PcAsk.fromJson(((r.data as Map)['data'] as Map).cast<String, dynamic>()));
     } on DioException catch (e) {
       return mapDioError(e);
     }

@@ -16,7 +16,6 @@ import 'case_detail_screen.dart' show pcFillEnglishNames;
 import 'flow_stepper.dart';
 import 'next_work.dart';
 import 'ledger_screen.dart';
-import 'order_memory.dart';
 import 'order_complete.dart';
 import 'order_edit.dart';
 import 'pc_timeline.dart';
@@ -114,11 +113,6 @@ class OrderDetailScreen extends ConsumerWidget {
             if (ref.watch(pcRightsProvider).edit && !o.draft && o.lines.isNotEmpty) ...[
               const SizedBox(height: 16),
               PcLedgerCard(o),
-            ],
-            // AIの記憶 (Hindsight): ask how the order went; its record kept by itself.
-            if (ref.watch(pcRightsProvider).edit && !o.draft) ...[
-              const SizedBox(height: 16),
-              PcMemoryCard(o),
             ],
             if (pcOrderCompletable(o)) ...[
               const SizedBox(height: 16),

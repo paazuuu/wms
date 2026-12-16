@@ -4644,54 +4644,127 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memTitle => 'AIに聞く（この注文の記憶）';
+  String get askTitle => 'AIに注文を聞く';
 
   @override
-  String get memTitleAll => 'AIに聞く（全注文の記憶）';
+  String get askHint => '品番・JAN・品名・仕入先・時期など、わかることだけで聞けます';
 
   @override
-  String get memButton => 'AIに聞く';
+  String get askExample =>
+      '例: 10月に頼んだ ABC-123 はいつ出荷した？／4909999000014 の前回の単価は？／テスト通商のぬいぐるみ、まだ届いていないのは？';
 
   @override
-  String get memUpdate => '記憶を更新';
+  String get askGo => '聞く';
 
   @override
-  String get memKept => 'この注文の記録をAIの記憶に入れました';
+  String get askAsking => '注文のデータを探しています…';
 
   @override
-  String get memNotKept => 'AIの記憶に入れられませんでした（サーバーの設定を確かめてください）';
+  String get askSearched => '探した条件';
 
   @override
-  String get memKeepAll => '全注文を記憶に入れる';
+  String get askGoTo => '見に行く';
 
   @override
-  String memKeptAll(int n, int total) {
-    return '$n / $total 件の注文を記憶に入れました';
+  String askLines(int n) {
+    return '見つかった明細 $n 件';
   }
 
   @override
-  String get memNotSetUp =>
-      'AIの記憶（Hindsight）はまだ設定されていません。VPS に Hindsight を置き、Supabase の Secrets に HINDSIGHT_URL と HINDSIGHT_TOKEN を入れると使えます（deploy/cloudflare/README の「AIの記憶」）。';
+  String askLinesShown(int shown, int total) {
+    return '上位 $shown 件を表示（全 $total 件）';
+  }
 
   @override
-  String get memHintOrder =>
-      'この注文の記録（仕入先ごとの段階、商品ごとの数、食い違い、金額、出荷、書類）から答えます。注文が変わると記憶も自動で更新されます。';
+  String get askPrices => '過去の単価';
 
   @override
-  String get memHintAll => '記憶に入っている全注文の記録から答えます。';
+  String get askNothing => '見つかりませんでした。品番・JAN・品名・時期を変えて聞いてみてください。';
 
   @override
-  String get memExampleOrder => '例: この注文はどうなった？ 未納はある？ 新東光の請求と支払は合っている？';
+  String askNoAi(String reason) {
+    return 'AIが使えなかったため、質問の語で探した結果だけを表示しています（$reason）';
+  }
 
   @override
-  String get memExampleAll => '例: 新東光の 10 月の注文で、まだ届いていない商品は？ 請求と支払が合わない注文は？';
+  String get askAiQuota => 'AIの無料枠の上限';
 
   @override
-  String get memAsk => '聞く';
+  String get askAiNoKey => 'AIのキーが未設定';
 
   @override
-  String get memNoAnswer => '記録の中に答えが見つかりませんでした';
+  String get askWidenDays => 'その期間には見つからなかったため、日付の条件を外して探しました';
 
   @override
-  String get memFacts => '答えの根拠にした記録';
+  String get askWidenSupplier => 'その仕入先では見つからなかったため、仕入先の条件を外して探しました';
+
+  @override
+  String get askWidenCodes => '品名の語を品番としても探しました';
+
+  @override
+  String get askCodes => '品番・JAN';
+
+  @override
+  String get askWords => '品名の語';
+
+  @override
+  String get askSuppliers => '仕入先';
+
+  @override
+  String get askOrderNos => '注文';
+
+  @override
+  String get askShipNos => '出荷';
+
+  @override
+  String askDays(String range, String on) {
+    return '$range（$on）';
+  }
+
+  @override
+  String get askOnOrder => '注文日';
+
+  @override
+  String get askOnAnswer => '返信日';
+
+  @override
+  String get askOnConfirm => '正式発注日';
+
+  @override
+  String get askOnDelivery => '納品日';
+
+  @override
+  String get askOnInvoice => '請求・支払日';
+
+  @override
+  String get askOnShipment => '出荷日';
+
+  @override
+  String get askOnAny => 'いずれかの日付';
+
+  @override
+  String askNums(
+      String wished, String confirmed, String delivered, String shipped) {
+    return '希望 $wished・正式 $confirmed・納品 $delivered・出荷 $shipped';
+  }
+
+  @override
+  String askShipLine(String no, String day, String to, String qty) {
+    return '$no $day $to $qty 個';
+  }
+
+  @override
+  String get askPlanned => '予定';
+
+  @override
+  String get askNotSent => '未発注';
+
+  @override
+  String get askKindOrder => '注文';
+
+  @override
+  String get askKindCase => '案件';
+
+  @override
+  String get askKindShipment => '出荷';
 }

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:wms_mobile/core/api/api_result.dart';
 import 'package:wms_mobile/features/procurement/data/procurement_repository.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
+import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 
 /// 仕入れ案件 in memory: what is given back, and what was asked.
@@ -463,28 +464,6 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess(78);
   }
 
-  /// AIの記憶: whether it is set up, what was kept (order id, number, text),
-  /// what was asked (question, order) and the answer given.
-  bool memoryOn = true;
-  final remembered = <(int, String, String)>[];
-  final asked = <(String, String?)>[];
-  PcMemoryAnswer memoryReply = (answer: 'OD-000031 は 400 個が未納です。', facts: const ['OD-000031: 未納 400']);
-
-  @override
-  Future<ApiResult<bool>> memoryStatus() async => ApiSuccess(memoryOn);
-
-  @override
-  Future<ApiResult<bool>> rememberOrder(int orderId, String orderNo, String text, {List<String> tags = const []}) async {
-    remembered.add((orderId, orderNo, text));
-    return const ApiSuccess(true);
-  }
-
-  @override
-  Future<ApiResult<PcMemoryAnswer>> askMemory(String question, {String? orderNo}) async {
-    asked.add((question, orderNo));
-    return ApiSuccess(memoryReply);
-  }
-
   /// The slot each kept document was given (null: the first).
   final docSlots = <int?>[];
 
@@ -509,6 +488,16 @@ class FakeProcurementRepository implements ProcurementRepository {
 
   /// What officeStatus answers.
   PcOfficeStatus officeState = (configured: true, server: 'https://office.example.test', ok: true);
+
+  /// 注文AI: the questions asked, and the answer given.
+  final askQuestions = <String>[];
+  PcAsk askReply = const PcAsk();
+
+  @override
+  Future<ApiResult<PcAsk>> askOrders(String question) async {
+    askQuestions.add(question);
+    return ApiSuccess(askReply);
+  }
 
   @override
   Future<ApiResult<PcOfficeStatus>> officeStatus() async => ApiSuccess(officeState);

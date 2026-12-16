@@ -124,32 +124,6 @@ docker compose up -d onlyoffice      # 入れ直し（数十秒）
 - **デスクトップ版（ONLYOFFICE Desktop Editors）**: これまで通り使えます。VPS の ONLYOFFICE とは別物で、つながりはしません。Chongko からダウンロードしたファイルを手元で直し、「新しい版をアップロード」で戻す使い方になります。
 - **パソコンで Docker の ONLYOFFICE Docs（サーバー版）を動かしている場合**: Chongko がつなぐのは Supabase に入れた `ONLYOFFICE_URL` の 1 か所だけなので、VPS 版に切り替えたあとは Chongko からは使われません（試験用にはそのまま残して構いません）。試験で使いたいときは、同じ手順でトンネルを作って `ONLYOFFICE_URL` をそちらに向けます。
 
-## AIの記憶（Hindsight）: 「あの注文はどうなった？」を AI に聞く
-
-[Hindsight](https://github.com/hindsightai/hindsight)（MIT）を同じ VPS で動かし、注文ごとの記録（仕入先ごとの段階、商品ごとの数と状態、食い違い、請求と支払、出荷、書類）を覚えさせます。注文の画面と注文一覧の「AIに聞く」から質問すると、記憶から答えます。
-
-1. `.env` に AI のキーを入れる（Gemini なら Chongko の AI設定と同じキーでよい）:
-   ```
-   MEMORY_LLM_PROVIDER=gemini
-   MEMORY_LLM_API_KEY=（キー）
-   ```
-2. `bash setup.sh` をもう一度流す。合言葉（`MEMORY_TOKEN`）とデータベースのパスワードが作られ、Hindsight・その専用データベース（pgvector）・入口（memory-gate）が起動します。画面に出た合言葉を控える。
-3. Cloudflare のトンネルに公開ホスト名を 1 つ足す:
-
-   | サブドメイン | ドメイン | サービス |
-   |---|---|---|
-   | `memory` | `aitelin.com` | `HTTP` `memory-gate:80` |
-
-4. Supabase の **Edge Function Secrets** に入れる:
-   - `HINDSIGHT_URL` = `https://memory.aitelin.com`
-   - `HINDSIGHT_TOKEN` = 2. の合言葉
-5. 注文一覧の「AIに聞く」→「全注文を記憶に入れる」で、今までの注文を一度まとめて覚えさせる。あとは注文の画面を開くたび、変わった注文だけが自動で記憶し直されます。
-
-- 合言葉のない要求は入口（memory-gate）で 401 になります。Hindsight の管理画面（9999）は VPS の中だけ。見るときは `ssh -L 9999:localhost:9999 VPS` でつなぎ、手元のブラウザで `http://localhost:9999`。
-- 記憶は注文 1 件につき 1 つ（`order-注文ID`）で、更新すると置き換わります。タグ `order:注文番号`・`supplier:仕入先` が付きます。
-- 記憶の整理と答えには `MEMORY_LLM_*` の AI を使います。Chongko の AI設定と同じ Gemini のキー（gemini-3.8-flash）でよく、そのキーが無料枠なら無料枠の中で動きます（料金がかかるのは、キーに支払いを設定している場合だけ）。
-- 無料枠の 1 日・1 分あたりの回数は、Chongko の読み取りと Hindsight で分け合います。Hindsight は 1 件の記憶に何度か AI を使うので、「全注文を記憶に入れる」は注文ごとに少し間を空けて送ります。無料枠では、送った内容が Google の改善に使われることがある点にも注意してください。
-
 ## うまくいかないとき
 
 - 「ONLYOFFICE がまだ設定されていません」: 3. の Secrets が入っていない。

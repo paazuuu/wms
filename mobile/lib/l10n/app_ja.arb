@@ -3433,17 +3433,25 @@
       }
     }
   },
-  "memTitle": "AIに聞く（この注文の記憶）",
-  "memTitleAll": "AIに聞く（全注文の記憶）",
-  "memButton": "AIに聞く",
-  "memUpdate": "記憶を更新",
-  "memKept": "この注文の記録をAIの記憶に入れました",
-  "memNotKept": "AIの記憶に入れられませんでした（サーバーの設定を確かめてください）",
-  "memKeepAll": "全注文を記憶に入れる",
-  "memKeptAll": "{n} / {total} 件の注文を記憶に入れました",
-  "@memKeptAll": {
+  "askTitle": "AIに注文を聞く",
+  "askHint": "品番・JAN・品名・仕入先・時期など、わかることだけで聞けます",
+  "askExample": "例: 10月に頼んだ ABC-123 はいつ出荷した？／4909999000014 の前回の単価は？／テスト通商のぬいぐるみ、まだ届いていないのは？",
+  "askGo": "聞く",
+  "askAsking": "注文のデータを探しています…",
+  "askSearched": "探した条件",
+  "askGoTo": "見に行く",
+  "askLines": "見つかった明細 {n} 件",
+  "@askLines": {
     "placeholders": {
       "n": {
+        "type": "int"
+      }
+    }
+  },
+  "askLinesShown": "上位 {shown} 件を表示（全 {total} 件）",
+  "@askLinesShown": {
+    "placeholders": {
+      "shown": {
         "type": "int"
       },
       "total": {
@@ -3451,12 +3459,81 @@
       }
     }
   },
-  "memNotSetUp": "AIの記憶（Hindsight）はまだ設定されていません。VPS に Hindsight を置き、Supabase の Secrets に HINDSIGHT_URL と HINDSIGHT_TOKEN を入れると使えます（deploy/cloudflare/README の「AIの記憶」）。",
-  "memHintOrder": "この注文の記録（仕入先ごとの段階、商品ごとの数、食い違い、金額、出荷、書類）から答えます。注文が変わると記憶も自動で更新されます。",
-  "memHintAll": "記憶に入っている全注文の記録から答えます。",
-  "memExampleOrder": "例: この注文はどうなった？ 未納はある？ 新東光の請求と支払は合っている？",
-  "memExampleAll": "例: 新東光の 10 月の注文で、まだ届いていない商品は？ 請求と支払が合わない注文は？",
-  "memAsk": "聞く",
-  "memNoAnswer": "記録の中に答えが見つかりませんでした",
-  "memFacts": "答えの根拠にした記録"
+  "askPrices": "過去の単価",
+  "askNothing": "見つかりませんでした。品番・JAN・品名・時期を変えて聞いてみてください。",
+  "askNoAi": "AIが使えなかったため、質問の語で探した結果だけを表示しています（{reason}）",
+  "@askNoAi": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "askAiQuota": "AIの無料枠の上限",
+  "askAiNoKey": "AIのキーが未設定",
+  "askWidenDays": "その期間には見つからなかったため、日付の条件を外して探しました",
+  "askWidenSupplier": "その仕入先では見つからなかったため、仕入先の条件を外して探しました",
+  "askWidenCodes": "品名の語を品番としても探しました",
+  "askCodes": "品番・JAN",
+  "askWords": "品名の語",
+  "askSuppliers": "仕入先",
+  "askOrderNos": "注文",
+  "askShipNos": "出荷",
+  "askDays": "{range}（{on}）",
+  "@askDays": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "on": {
+        "type": "String"
+      }
+    }
+  },
+  "askOnOrder": "注文日",
+  "askOnAnswer": "返信日",
+  "askOnConfirm": "正式発注日",
+  "askOnDelivery": "納品日",
+  "askOnInvoice": "請求・支払日",
+  "askOnShipment": "出荷日",
+  "askOnAny": "いずれかの日付",
+  "askNums": "希望 {wished}・正式 {confirmed}・納品 {delivered}・出荷 {shipped}",
+  "@askNums": {
+    "placeholders": {
+      "wished": {
+        "type": "String"
+      },
+      "confirmed": {
+        "type": "String"
+      },
+      "delivered": {
+        "type": "String"
+      },
+      "shipped": {
+        "type": "String"
+      }
+    }
+  },
+  "askShipLine": "{no} {day} {to} {qty} 個",
+  "@askShipLine": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "askPlanned": "予定",
+  "askNotSent": "未発注",
+  "askKindOrder": "注文",
+  "askKindCase": "案件",
+  "askKindShipment": "出荷"
 }

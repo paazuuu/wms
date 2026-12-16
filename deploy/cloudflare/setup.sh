@@ -26,20 +26,6 @@ if ! grep -q '^ONLYOFFICE_JWT_SECRET=.\+' .env; then
   echo "== 合言葉を作りました（.env の ONLYOFFICE_JWT_SECRET）。Supabase にも同じ値を入れてください:"
   echo "   ${secret}"
 fi
-# AIの記憶（Hindsight）: AI のキーがあれば、合言葉とパスワードを作って動かす。
-for k in COMPOSE_PROFILES MEMORY_TOKEN MEMORY_DB_PASSWORD MEMORY_LLM_API_KEY; do
-  grep -q "^${k}=" .env || echo "${k}=" >> .env
-done
-if grep -q '^MEMORY_LLM_API_KEY=.\+' .env; then
-  if ! grep -q '^MEMORY_TOKEN=.\+' .env; then
-    token="$(openssl rand -hex 32)"
-    sed -i "s/^MEMORY_TOKEN=.*/MEMORY_TOKEN=${token}/" .env
-    echo "== AIの記憶の合言葉を作りました（.env の MEMORY_TOKEN）。Supabase の HINDSIGHT_TOKEN に同じ値を入れてください:"
-    echo "   ${token}"
-  fi
-  grep -q '^MEMORY_DB_PASSWORD=.\+' .env || sed -i "s/^MEMORY_DB_PASSWORD=.*/MEMORY_DB_PASSWORD=$(openssl rand -hex 24)/" .env
-  sed -i "s/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=memory/" .env
-fi
 if ! grep -q '^TUNNEL_TOKEN=.\+' .env; then
   echo "!! .env の TUNNEL_TOKEN が空です。Cloudflare でトンネルを作り、トークンを入れてから再実行してください。"
   exit 1

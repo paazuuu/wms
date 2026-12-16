@@ -8195,101 +8195,228 @@ abstract class AppLocalizations {
   /// **'（注番 {code}）'**
   String odCode(String code);
 
-  /// No description provided for @memTitle.
+  /// No description provided for @askTitle.
   ///
   /// In ja, this message translates to:
-  /// **'AIに聞く（この注文の記憶）'**
-  String get memTitle;
+  /// **'AIに注文を聞く'**
+  String get askTitle;
 
-  /// No description provided for @memTitleAll.
+  /// No description provided for @askHint.
   ///
   /// In ja, this message translates to:
-  /// **'AIに聞く（全注文の記憶）'**
-  String get memTitleAll;
+  /// **'品番・JAN・品名・仕入先・時期など、わかることだけで聞けます'**
+  String get askHint;
 
-  /// No description provided for @memButton.
+  /// No description provided for @askExample.
   ///
   /// In ja, this message translates to:
-  /// **'AIに聞く'**
-  String get memButton;
+  /// **'例: 10月に頼んだ ABC-123 はいつ出荷した？／4909999000014 の前回の単価は？／テスト通商のぬいぐるみ、まだ届いていないのは？'**
+  String get askExample;
 
-  /// No description provided for @memUpdate.
-  ///
-  /// In ja, this message translates to:
-  /// **'記憶を更新'**
-  String get memUpdate;
-
-  /// No description provided for @memKept.
-  ///
-  /// In ja, this message translates to:
-  /// **'この注文の記録をAIの記憶に入れました'**
-  String get memKept;
-
-  /// No description provided for @memNotKept.
-  ///
-  /// In ja, this message translates to:
-  /// **'AIの記憶に入れられませんでした（サーバーの設定を確かめてください）'**
-  String get memNotKept;
-
-  /// No description provided for @memKeepAll.
-  ///
-  /// In ja, this message translates to:
-  /// **'全注文を記憶に入れる'**
-  String get memKeepAll;
-
-  /// No description provided for @memKeptAll.
-  ///
-  /// In ja, this message translates to:
-  /// **'{n} / {total} 件の注文を記憶に入れました'**
-  String memKeptAll(int n, int total);
-
-  /// No description provided for @memNotSetUp.
-  ///
-  /// In ja, this message translates to:
-  /// **'AIの記憶（Hindsight）はまだ設定されていません。VPS に Hindsight を置き、Supabase の Secrets に HINDSIGHT_URL と HINDSIGHT_TOKEN を入れると使えます（deploy/cloudflare/README の「AIの記憶」）。'**
-  String get memNotSetUp;
-
-  /// No description provided for @memHintOrder.
-  ///
-  /// In ja, this message translates to:
-  /// **'この注文の記録（仕入先ごとの段階、商品ごとの数、食い違い、金額、出荷、書類）から答えます。注文が変わると記憶も自動で更新されます。'**
-  String get memHintOrder;
-
-  /// No description provided for @memHintAll.
-  ///
-  /// In ja, this message translates to:
-  /// **'記憶に入っている全注文の記録から答えます。'**
-  String get memHintAll;
-
-  /// No description provided for @memExampleOrder.
-  ///
-  /// In ja, this message translates to:
-  /// **'例: この注文はどうなった？ 未納はある？ 新東光の請求と支払は合っている？'**
-  String get memExampleOrder;
-
-  /// No description provided for @memExampleAll.
-  ///
-  /// In ja, this message translates to:
-  /// **'例: 新東光の 10 月の注文で、まだ届いていない商品は？ 請求と支払が合わない注文は？'**
-  String get memExampleAll;
-
-  /// No description provided for @memAsk.
+  /// No description provided for @askGo.
   ///
   /// In ja, this message translates to:
   /// **'聞く'**
-  String get memAsk;
+  String get askGo;
 
-  /// No description provided for @memNoAnswer.
+  /// No description provided for @askAsking.
   ///
   /// In ja, this message translates to:
-  /// **'記録の中に答えが見つかりませんでした'**
-  String get memNoAnswer;
+  /// **'注文のデータを探しています…'**
+  String get askAsking;
 
-  /// No description provided for @memFacts.
+  /// No description provided for @askSearched.
   ///
   /// In ja, this message translates to:
-  /// **'答えの根拠にした記録'**
-  String get memFacts;
+  /// **'探した条件'**
+  String get askSearched;
+
+  /// No description provided for @askGoTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'見に行く'**
+  String get askGoTo;
+
+  /// No description provided for @askLines.
+  ///
+  /// In ja, this message translates to:
+  /// **'見つかった明細 {n} 件'**
+  String askLines(int n);
+
+  /// No description provided for @askLinesShown.
+  ///
+  /// In ja, this message translates to:
+  /// **'上位 {shown} 件を表示（全 {total} 件）'**
+  String askLinesShown(int shown, int total);
+
+  /// No description provided for @askPrices.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の単価'**
+  String get askPrices;
+
+  /// No description provided for @askNothing.
+  ///
+  /// In ja, this message translates to:
+  /// **'見つかりませんでした。品番・JAN・品名・時期を変えて聞いてみてください。'**
+  String get askNothing;
+
+  /// No description provided for @askNoAi.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが使えなかったため、質問の語で探した結果だけを表示しています（{reason}）'**
+  String askNoAi(String reason);
+
+  /// No description provided for @askAiQuota.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの無料枠の上限'**
+  String get askAiQuota;
+
+  /// No description provided for @askAiNoKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIのキーが未設定'**
+  String get askAiNoKey;
+
+  /// No description provided for @askWidenDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'その期間には見つからなかったため、日付の条件を外して探しました'**
+  String get askWidenDays;
+
+  /// No description provided for @askWidenSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'その仕入先では見つからなかったため、仕入先の条件を外して探しました'**
+  String get askWidenSupplier;
+
+  /// No description provided for @askWidenCodes.
+  ///
+  /// In ja, this message translates to:
+  /// **'品名の語を品番としても探しました'**
+  String get askWidenCodes;
+
+  /// No description provided for @askCodes.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JAN'**
+  String get askCodes;
+
+  /// No description provided for @askWords.
+  ///
+  /// In ja, this message translates to:
+  /// **'品名の語'**
+  String get askWords;
+
+  /// No description provided for @askSuppliers.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get askSuppliers;
+
+  /// No description provided for @askOrderNos.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get askOrderNos;
+
+  /// No description provided for @askShipNos.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷'**
+  String get askShipNos;
+
+  /// No description provided for @askDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'{range}（{on}）'**
+  String askDays(String range, String on);
+
+  /// No description provided for @askOnOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日'**
+  String get askOnOrder;
+
+  /// No description provided for @askOnAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'返信日'**
+  String get askOnAnswer;
+
+  /// No description provided for @askOnConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注日'**
+  String get askOnConfirm;
+
+  /// No description provided for @askOnDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品日'**
+  String get askOnDelivery;
+
+  /// No description provided for @askOnInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求・支払日'**
+  String get askOnInvoice;
+
+  /// No description provided for @askOnShipment.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷日'**
+  String get askOnShipment;
+
+  /// No description provided for @askOnAny.
+  ///
+  /// In ja, this message translates to:
+  /// **'いずれかの日付'**
+  String get askOnAny;
+
+  /// No description provided for @askNums.
+  ///
+  /// In ja, this message translates to:
+  /// **'希望 {wished}・正式 {confirmed}・納品 {delivered}・出荷 {shipped}'**
+  String askNums(
+      String wished, String confirmed, String delivered, String shipped);
+
+  /// No description provided for @askShipLine.
+  ///
+  /// In ja, this message translates to:
+  /// **'{no} {day} {to} {qty} 個'**
+  String askShipLine(String no, String day, String to, String qty);
+
+  /// No description provided for @askPlanned.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定'**
+  String get askPlanned;
+
+  /// No description provided for @askNotSent.
+  ///
+  /// In ja, this message translates to:
+  /// **'未発注'**
+  String get askNotSent;
+
+  /// No description provided for @askKindOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get askKindOrder;
+
+  /// No description provided for @askKindCase.
+  ///
+  /// In ja, this message translates to:
+  /// **'案件'**
+  String get askKindCase;
+
+  /// No description provided for @askKindShipment.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷'**
+  String get askKindShipment;
 }
 
 class _AppLocalizationsDelegate
