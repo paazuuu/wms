@@ -152,7 +152,8 @@ void main() {
     expect(repo.docs.single.$2, 'comparison');
     expect(repo.docs.single.$3, matches(RegExp(r'^【社内確認】\d{8}_OD-000031_商品台帳\.xlsx$')));
     expect(repo.docSlots.single, pcLedgerSlot);
-    expect(picker.saved.last, repo.docs.single.$3);
+    // Saved under its number in the order (0284).
+    expect(picker.saved.last, 'OD-000001-001_${repo.docs.single.$3}');
     // The whole ledger, and only what to look at.
     await tester.tap(find.byKey(const ValueKey('ledger-open')));
     await tester.pumpAndSettle();

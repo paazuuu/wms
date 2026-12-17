@@ -347,3 +347,13 @@ DateTime? orderDayOf(Map<String, String> extra) {
   }
   return null;
 }
+
+/// A file of an order as it is downloaded (0284): its number in the order
+/// before its name — 「OD-000037-012_納品明細.xlsx」 — so one deal's papers
+/// sort together, whatever each was called. As it is with no number, or
+/// when it is already named so.
+String pcNumbered(String? label, String fileName) {
+  if (label == null || label.isEmpty || fileName.startsWith(label)) return fileName;
+  final slash = fileName.lastIndexOf('/');
+  return slash < 0 ? '${label}_$fileName' : '${fileName.substring(0, slash + 1)}${label}_${fileName.substring(slash + 1)}';
+}

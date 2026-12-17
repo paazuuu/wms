@@ -186,7 +186,7 @@ class PcDocOwner {
 typedef PcOfficeStatus = ({bool configured, String? server, bool ok});
 
 /// A document just kept: its id and version.
-typedef PcDocAdded = ({int id, int version});
+typedef PcDocAdded = ({int id, int version, String? label});
 
 abstract class ProcurementRepository {
   Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter);
@@ -287,6 +287,10 @@ abstract class ProcurementRepository {
   /// The file a step came in, kept with it.
   Future<ApiResult<bool>> attachFile(int caseId, int stepId, String fileName, Uint8List bytes);
   Future<ApiResult<Uint8List>> fileBytes(String path);
+
+  /// 案件の通し番号 (0284): the number of each stored file in its order
+  /// (OD-000037-012), given now to one that has none. {path: label}.
+  Future<ApiResult<Map<String, String>>> fileLabels(List<String> paths);
   Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false, String? changeNote});
   Future<ApiResult<bool>> setClosed(int id, bool closed);
   Future<ApiResult<int>> reorder(int id, {DateTime? wishDate});
@@ -584,7 +588,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
               if (slot != null) 'slot': slot,
             }
           },
-          (d) => (id: ((d as Map)['id'] as num).toInt(), version: (d['version'] as num).toInt())),
+          (d) => (id: ((d as Map)['id'] as num).toInt(), version: (d['version'] as num).toInt(), label: d['label'] as String?)),
       ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
     };
   }
@@ -662,6 +666,10 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
     };
   }
+
+  @override
+  Future<ApiResult<Map<String, String>>> fileLabels(List<String> paths) => _rpc('pc_file_labels', {'p_paths': paths},
+      (d) => d is Map ? {for (final e in d.entries) '${e.key}': '${e.value}'} : const <String, String>{});
 
   @override
   Future<ApiResult<Uint8List>> fileBytes(String path) async {

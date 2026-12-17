@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/export/save_bytes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
@@ -215,10 +214,7 @@ class _PcTimelineState extends ConsumerState<PcTimeline> {
                 for (final (name, path) in s.files)
                   TextButton.icon(
                     style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
-                    onPressed: () async {
-                      final b = await pcRun(context, ref.read(procurementRepositoryProvider).fileBytes(path));
-                      if (b != null) await saveBytes(name, b);
-                    },
+                    onPressed: () => pcSaveStored(context, ref.read(procurementRepositoryProvider), path, name),
                     icon: const Icon(Icons.attach_file, size: 16),
                     label: Text(name),
                   ),

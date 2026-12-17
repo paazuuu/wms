@@ -164,7 +164,8 @@ void main() {
     expect(repo.attached.single.$3, matches(RegExp(r'^\d{8}_正式発注書\.xlsx$')));
     expect(find.byKey(const ValueKey('order-change-screen')), findsNothing);
     // Given to send: the 正式発注書 as it now stands, and the cancellation notice.
-    expect(picker.saved.any((n) => RegExp(r'^\d{8}_正式発注書\.xlsx$').hasMatch(n)), isTrue);
+    // Kept with the case, so saved under its number in the order (0284).
+    expect(picker.saved.any((n) => RegExp(r'^OD-\d{6}-\d{3}_\d{8}_正式発注書\.xlsx$').hasMatch(n)), isTrue);
     expect(picker.saved.any((n) => n.endsWith('_キャンセルのご連絡.xlsx')), isTrue);
   });
   testWidgets('the 最終案 is recorded as the 正式発注 in one go: its counts, those at 0 struck below, the 正式発注書 kept and saved', (tester) async {

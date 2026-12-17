@@ -125,7 +125,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('next-step-1')));
     await tester.pumpAndSettle();
     expect(find.text('PC-000001 · 仕入先の返信'), findsOneWidget);
-    expect(picker.saved, contains('PC-000002_最終案（数量の調整）.xlsx'));
+    expect(picker.saved, contains('OD-000001-001_PC-000002_最終案（数量の調整）.xlsx'));
   });
 
   testWidgets('packing starts from the order with its 識別コード', (tester) async {

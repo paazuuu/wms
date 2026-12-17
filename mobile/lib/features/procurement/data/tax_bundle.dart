@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
 import '../presentation/pc_ui.dart';
+import 'doc_name.dart' show pcNumbered;
 
 // 書類一式（輸出・税務）: one order's documents and records in one ZIP, for
 // keeping (7 years) and for the consumption tax refund on exports — the
@@ -222,7 +223,7 @@ Uint8List pcBundleIndexXlsx(AppLocalizations l, PcOrder o, PcBundlePlan plan, Li
 /// The ZIP: the index first, then each file as [fetch] gives it (one it
 /// cannot give is left out and listed as missing).
 Future<(Uint8List, int, int)> pcBundleZip(AppLocalizations l, PcOrder o, Future<Uint8List?> Function(String path) fetch,
-    List<Map<String, dynamic>> changes) async {
+    List<Map<String, dynamic>> changes, {Map<String, String> labels = const {}}) async {
   final plan = pcBundlePlan(l, o);
   final got = <(PcBundleFile, Uint8List)>[];
   final missing = [...plan.missing];
@@ -233,10 +234,12 @@ Future<(Uint8List, int, int)> pcBundleZip(AppLocalizations l, PcOrder o, Future<
       missing.add((f.doc, f.path));
       continue;
     }
-    // Two files of one name in one folder: the second numbered.
-    var path = f.path;
+    // Under its number in the order (0284); two of one name in one folder:
+    // the second numbered.
+    final named = pcNumbered(labels[f.storagePath], f.path);
+    var path = named;
     for (var n = 2; used.contains(path); n++) {
-      path = f.path.replaceFirstMapped(RegExp(r'(\.[^./]+)?$'), (m) => '($n)${m[1] ?? ''}');
+      path = named.replaceFirstMapped(RegExp(r'(\.[^./]+)?$'), (m) => '($n)${m[1] ?? ''}');
     }
     used.add(path);
     got.add((

@@ -108,6 +108,13 @@ class FakeProcurementRepository implements ProcurementRepository {
   /// The stored files asked for.
   final bytesAsked = <String>[];
 
+  /// 案件の通し番号: the labels of stored files.
+  Map<String, String> labels = {};
+
+  @override
+  Future<ApiResult<Map<String, String>>> fileLabels(List<String> paths) async =>
+      ApiSuccess({for (final p in paths) if (labels[p] != null) p: labels[p]!});
+
   @override
   Future<ApiResult<int>> saveLine(int caseId, PcLine line, {bool removed = false, String? changeNote}) async {
     savedLines.add((line, removed, changeNote));
@@ -471,7 +478,7 @@ class FakeProcurementRepository implements ProcurementRepository {
   Future<ApiResult<PcDocAdded>> addDoc(PcDocOwner owner, String kind, String fileName, Uint8List bytes, {String? title, int? slot}) async {
     docs.add((owner, kind, fileName));
     docSlots.add(slot);
-    return ApiSuccess((id: 900 + docs.length, version: docs.length));
+    return ApiSuccess((id: 900 + docs.length, version: docs.length, label: 'OD-000001-${docs.length.toString().padLeft(3, '0')}'));
   }
 
   /// The 作業用の書類 made (0261): file name, kind.

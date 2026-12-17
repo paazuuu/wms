@@ -11,6 +11,7 @@ import '../../../core/ui/open_window.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
+import '../data/doc_name.dart' show pcNumbered;
 import '../data/procurement_repository.dart';
 import '../../../core/export/save_bytes.dart';
 import '../domain/order.dart';
@@ -706,9 +707,13 @@ String pcReceivedLabel(AppLocalizations l, String? sub) => switch (sub) {
 /// for editing in the office later). Says which version it became.
 Future<void> pcKeepDoc(BuildContext context, ProcurementRepository repo, PcDocOwner? owner, String kind, String fileName, Uint8List bytes,
     {String? title, int? slot}) async {
-  await saveBytes(fileName, bytes);
-  if (owner == null || !context.mounted) return;
+  if (owner == null) {
+    await saveBytes(fileName, bytes);
+    return;
+  }
+  // Kept first, so it is downloaded under its number in the order (0284).
   final v = await pcRun(context, repo.addDoc(owner, kind, fileName, bytes, title: title, slot: slot));
+  await saveBytes(pcNumbered(v?.label, fileName), bytes);
   if (v != null && context.mounted) {
     final l = AppLocalizations.of(context);
     final doc = PcDoc(id: v.id, kind: kind, version: v.version, fileName: fileName, path: '', at: DateTime.now(), title: title);
@@ -719,6 +724,16 @@ Future<void> pcKeepDoc(BuildContext context, ProcurementRepository repo, PcDocOw
       action: pcOfficeKind(fileName) == null ? null : SnackBarAction(label: l.ofcEdit, onPressed: () => pcOpenInOffice(context, repo, doc)),
     ));
   }
+}
+
+/// A stored file of an order downloaded under its number in the order
+/// (0284): 「OD-000037-012_its name」.
+Future<void> pcSaveStored(BuildContext context, ProcurementRepository repo, String path, String fileName) async {
+  final b = await pcRun(context, repo.fileBytes(path));
+  if (b == null) return;
+  final got = await repo.fileLabels([path]);
+  final label = got is ApiSuccess<Map<String, String>> ? got.data[path] : null;
+  await saveBytes(pcNumbered(label, fileName), b);
 }
 
 /// Whether ONLYOFFICE opens a file (by its extension): 'edit', 'view' (PDF),
@@ -924,10 +939,7 @@ class PcDocTile extends ConsumerWidget {
         IconButton(
           tooltip: l.pcDownload,
           icon: const Icon(Icons.download),
-          onPressed: () async {
-            final b = await pcRun(context, repo.fileBytes(doc.path));
-            if (b != null) await pcSaveOnly(doc.fileName, b);
-          },
+          onPressed: () => pcSaveStored(context, repo, doc.path, doc.fileName),
         ),
         if (!readOnly && (rights.edit || rights.ship || rights.receive))
           IconButton(

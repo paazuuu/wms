@@ -177,4 +177,11 @@ void main() {
     expect(find.text('2026/10/16 （注番 10E）: 1 行（この注文）'), findsOneWidget);
     expect(find.text('2026/10/28: 1 行（別の注文の分）'), findsOneWidget);
   });
+
+  test('a file of an order is downloaded under its number in the order', () {
+    expect(pcNumbered('OD-000037-012', '納品明細.xlsx'), 'OD-000037-012_納品明細.xlsx');
+    expect(pcNumbered('OD-000037-012', 'OD-000037-012_納品明細.xlsx'), 'OD-000037-012_納品明細.xlsx');
+    expect(pcNumbered(null, '納品明細.xlsx'), '納品明細.xlsx');
+    expect(pcNumbered('OD-000037-003', '02_仕入/請求書.pdf'), '02_仕入/OD-000037-003_請求書.pdf');
+  });
 }

@@ -293,6 +293,8 @@ Future<void> pcSaveBundle(BuildContext context, WidgetRef ref, PcOrder o) async 
   final repo = ref.read(procurementRepositoryProvider);
   pcToast(context, l.tbMaking);
   final changes = await repo.orderChanges(o.id);
+  final paths = [for (final f in pcBundlePlan(l, o).files) f.storagePath];
+  final labels = await repo.fileLabels(paths);
   final (zip, files, missing) = await pcBundleZip(
     l,
     o,
@@ -301,6 +303,7 @@ Future<void> pcSaveBundle(BuildContext context, WidgetRef ref, PcOrder o) async 
       _ => null,
     },
     changes is ApiSuccess<List<Map<String, dynamic>>> ? changes.data : const [],
+    labels: labels is ApiSuccess<Map<String, String>> ? labels.data : const {},
   );
   await saveBytes('${o.orderNo}_${l.tbButton}.zip', zip);
   if (context.mounted) pcToast(context, missing == 0 ? l.tbDone(files) : l.tbDoneMissing(files, missing));
