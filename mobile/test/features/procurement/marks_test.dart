@@ -6,10 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
 import 'package:wms_mobile/core/ui/file_drop.dart';
 import 'package:wms_mobile/features/procurement/data/doc_name.dart';
+import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/presentation/delivery_plan.dart';
 import 'package:wms_mobile/features/procurement/presentation/invoice_screen.dart';
 import 'package:wms_mobile/features/procurement/presentation/lines_editor.dart';
+import 'package:wms_mobile/features/procurement/presentation/order_detail_screen.dart';
 import 'package:wms_mobile/features/procurement/presentation/reply_proposal.dart';
 import 'package:wms_mobile/features/procurement/presentation/step_screen.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
@@ -240,5 +242,32 @@ void main() {
     await tester.pumpAndSettle();
     expect((repo.docs.single.$2, repo.docSlots.single), ('comparison', 4));
     expect(repo.docs.single.$3, endsWith('_PC-000001_納品予定リスト.xlsx'));
+  });
+
+  testWidgets('the order is grouped; parts fold and open with their heading, and stay so', (tester) async {
+    final repo = FakeProcurementRepository(orderList: [
+      PcOrder(id: 1, orderNo: 'OD-000001', cases: [_case()], lines: const [
+        PcOrderLine(id: 101, lineNo: 1, productCode: 'ABC-1', janCode: '4909999000014', wished: 100),
+      ]),
+    ]);
+    await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 2400));
+    await tester.pumpAndSettle();
+    for (final g in [l.grpNow, l.grpContent, l.grpShipDocs]) {
+      expect(find.text(g), findsOneWidget);
+    }
+    // 商品 starts folded: its heading only.
+    expect(find.byKey(const ValueKey('fold-order-products')), findsOneWidget);
+    expect(find.byKey(const ValueKey('order-edit-lines-btn')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('fold-order-products')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('order-edit-lines-btn')), findsOneWidget);
+    // 次にやること folds too, and is kept folded when the screen comes back.
+    await tester.tap(find.byKey(const ValueKey('fold-order-next-work')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('next-work-hand')), findsNothing);
+    await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 2400));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('next-work-hand')), findsNothing);
+    expect(find.byKey(const ValueKey('order-edit-lines-btn')), findsOneWidget);
   });
 }

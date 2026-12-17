@@ -157,6 +157,26 @@ void main() {
     expect(find.text('倉庫 太郎'), findsOneWidget);
   });
 
+  testWidgets('a category of the menu folds and opens; a fold shows what waits in it, the filter still finds all', (tester) async {
+    await _pumpShell(tester, FakeProcurementRepository(orderRows: _rows));
+    expect(find.byKey(const ValueKey('nav-wait_delivery')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('nav-group-warehouse')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('nav-wait_delivery')), findsNothing);
+    expect(find.byKey(const ValueKey('nav-stock')), findsNothing);
+    // What waits inside is still counted on the heading.
+    expect(find.descendant(of: find.byKey(const ValueKey('nav-group-warehouse')), matching: find.text('1')), findsOneWidget);
+    // Looking for a menu shows it, folded or not.
+    await tester.enterText(find.byKey(const ValueKey('menu-filter')), '在庫と');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('nav-stock')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('menu-filter')), '');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nav-group-warehouse')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('nav-wait_delivery')), findsOneWidget);
+  });
+
   testWidgets('a waiting view lists only the orders waiting there, with the trail and a tab', (tester) async {
     final router = await _pumpShell(tester, FakeProcurementRepository(orderRows: _rows));
     await tester.tap(find.byKey(const ValueKey('nav-wait_pay')));

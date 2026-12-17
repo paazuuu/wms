@@ -6,6 +6,7 @@ import 'package:wms_mobile/features/procurement/presentation/order_detail_screen
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
+import '../../support/folds.dart';
 
 PcStep _s(int id, PcStepKind k, DateTime at) => PcStep(id: id, kind: k, at: at);
 
@@ -52,6 +53,7 @@ PcOrder _order({List<PcShipment> shipments = const []}) => PcOrder(
     );
 
 void main() {
+  setUp(openAllFolds);
   test('the nine steps: done, under way, not begun — and when', () {
     final st = pcOrderStages(_order());
     expect([for (final s in st) s.state], [

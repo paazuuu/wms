@@ -6,6 +6,7 @@ import 'package:wms_mobile/features/procurement/presentation/order_detail_screen
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
+import '../../support/folds.dart';
 
 PcCase _case(int id, PcStatus st) => PcCase(
       id: id,
@@ -32,6 +33,7 @@ PcOrder _order({DateTime? removedAt, String? reason, List<PcCase>? cases, int de
     );
 
 void main() {
+  setUp(openAllFolds);
   testWidgets('after the order is saved its products are changed, added and taken off; goods-came rows stay', (tester) async {
     final repo = FakeProcurementRepository(orderList: [_order()]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1900, 1600));
@@ -79,6 +81,8 @@ void main() {
     expect(find.text('P-30'), findsWidgets);
     expect(find.text('P-31'), findsNothing);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('order-edit-lines-btn')), -500, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const ValueKey('order-edit-lines-btn')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('order-edit-lines-btn')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('pc-rows')), findsOneWidget);

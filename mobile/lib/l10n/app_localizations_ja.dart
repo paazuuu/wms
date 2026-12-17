@@ -5139,4 +5139,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String dpLeftNow(String left, String now, String rest) {
     return '予定 $left・今回 $now・残り $rest';
   }
+
+  @override
+  String get grpNow => 'いまの状況';
+
+  @override
+  String get grpCheck => '確認（社内用）';
+
+  @override
+  String get grpContent => '注文の内容';
+
+  @override
+  String get grpShipDocs => '出荷・書類・記録';
+
+  @override
+  String get navFoldHint => '押すと畳む・開く';
 }

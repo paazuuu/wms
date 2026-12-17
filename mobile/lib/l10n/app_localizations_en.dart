@@ -5239,4 +5239,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String dpLeftNow(String left, String now, String rest) {
     return 'expected $left · now $now · left $rest';
   }
+
+  @override
+  String get grpNow => 'Where it stands';
+
+  @override
+  String get grpCheck => 'Checks (internal)';
+
+  @override
+  String get grpContent => 'The order';
+
+  @override
+  String get grpShipDocs => 'Shipments, documents, history';
+
+  @override
+  String get navFoldHint => 'Tap to fold or open';
 }

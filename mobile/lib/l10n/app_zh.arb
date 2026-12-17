@@ -1507,5 +1507,10 @@
   "dpCountMore": "多于预计 {n}",
   "dpRestWaiting": "未到的 {n} 项在期限 {due} 前为等待到货（可能分批到达）。",
   "dpRestPast": "未到的 {n} 项已过期限，视为未到货（将提醒并列为取消候选）。",
-  "dpLeftNow": "预计 {left}・本次 {now}・剩余 {rest}"
+  "dpLeftNow": "预计 {left}・本次 {now}・剩余 {rest}",
+  "grpNow": "当前状况",
+  "grpCheck": "核对（内部用）",
+  "grpContent": "订单内容",
+  "grpShipDocs": "出货・文件・记录",
+  "navFoldHint": "点击折叠或展开"
 }

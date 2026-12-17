@@ -52,6 +52,7 @@ class PcUndeliveredSection extends ConsumerWidget {
     final settings = ref.watch(pcSettingsProvider).valueOrNull ?? (35, 7);
     return PcSection(
       key: const ValueKey('order-undelivered'),
+      foldKey: 'order-undelivered',
       title: l.crTitle(groups.fold<int>(0, (a, g) => a + g.$2.length)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(l.unRule(settings.$1), style: t.textTheme.bodySmall),

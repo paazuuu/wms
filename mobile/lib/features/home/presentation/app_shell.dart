@@ -6,6 +6,7 @@ import '../../../app.dart';
 import '../../../core/l10n/language_menu.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/ui/local_prefs.dart';
 import '../../../core/theme/text_scale_menu.dart';
 import '../../../core/theme/theme_menu.dart';
 import '../../../l10n/app_localizations.dart';
@@ -208,15 +209,45 @@ class _SidebarState extends ConsumerState<_Sidebar> {
             for (final g in navGroups) ...() {
               final entries = [for (final e in g.entries) if (_may(rights, e.right) && matches(e.label(l))) e];
               if (entries.isEmpty) return const <Widget>[];
+              // A category folds (0285): its heading tapped; kept so in this
+              // browser. Searching, the narrow bar and the page you are on
+              // still show what is in it.
+              final folded = !collapsed &&
+                  _q.trim().isEmpty &&
+                  readLocalPref('nav.fold.${g.id}') == '1' &&
+                  !entries.any((e) => current?.id == e.id);
+              final waiting = folded ? entries.fold<int>(0, (a, e) => a + (count(e) ?? 0)) : 0;
               return [
                 if (collapsed)
                   const Divider(height: 16, indent: 12, endIndent: 12)
                 else
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
-                    child: Text(g.title(l),
-                        style: t.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                  Tooltip(
+                    message: l.navFoldHint,
+                    waitDuration: const Duration(milliseconds: 800),
+                    child: InkWell(
+                      key: ValueKey('nav-group-${g.id}'),
+                      borderRadius: BorderRadius.circular(6),
+                      onTap: () => setState(() => writeLocalPref('nav.fold.${g.id}', folded ? '0' : '1')),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 14, 8, 4),
+                        child: Row(children: [
+                          Expanded(
+                            child: Text(g.title(l),
+                                style: t.textTheme.labelSmall
+                                    ?.copyWith(color: s.onSurfaceVariant, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                          ),
+                          if (waiting > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: Text('$waiting',
+                                  style: t.textTheme.labelSmall?.copyWith(color: s.primary, fontWeight: FontWeight.w700)),
+                            ),
+                          Icon(folded ? Icons.chevron_right : Icons.expand_more, size: 18, color: s.onSurfaceVariant),
+                        ]),
+                      ),
+                    ),
                   ),
+                if (!folded)
                 for (final e in entries)
                   item(e.icon, e.label(l), e.help?.call(l), current?.id == e.id && !isDetailLocation(widget.location) || (current?.id == e.id && e.id == 'orders'),
                       () => widget.onGo(e.path), badge: count(e), key: ValueKey('nav-${e.id}')),

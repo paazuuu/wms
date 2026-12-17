@@ -228,6 +228,8 @@ class PcLedgerCard extends ConsumerWidget {
       ..sort((a, b) => a.$2.level.index.compareTo(b.$2.level.index));
     return PcSection(
       key: const ValueKey('order-ledger'),
+      foldKey: 'order-ledger',
+      open: false,
       title: l.lgTitle,
       trailing: Wrap(spacing: 4, children: [
         TextButton.icon(

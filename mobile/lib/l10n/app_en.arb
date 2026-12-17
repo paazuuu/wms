@@ -1507,5 +1507,10 @@
   "dpCountMore": "More: {n}",
   "dpRestWaiting": "The {n} that did not come are waited for until {due} (they may come in parts).",
   "dpRestPast": "The {n} that did not come are past due: not delivered (alerted, and offered for cancelling).",
-  "dpLeftNow": "expected {left} · now {now} · left {rest}"
+  "dpLeftNow": "expected {left} · now {now} · left {rest}",
+  "grpNow": "Where it stands",
+  "grpCheck": "Checks (internal)",
+  "grpContent": "The order",
+  "grpShipDocs": "Shipments, documents, history",
+  "navFoldHint": "Tap to fold or open"
 }

@@ -76,9 +76,12 @@ class OrderDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
             ],
+            // いまの状況 (0285): the screen grouped, each part folding (アコーディオン).
+            PcGroupLabel(l.grpNow),
             // The whole way, from the wish list to the invoice, large and first.
             PcSection(
               key: const ValueKey('order-flow'),
+              foldKey: 'order-flow',
               title: l.flowOrderTitle,
               child: PcFlowStepper(stages: pcOrderStages(o), now: pcOrderNow(pcOrderStages(o))),
             ),
@@ -91,6 +94,7 @@ class OrderDetailScreen extends ConsumerWidget {
             // 次にやること: a yellow hand pointing at it, set in a little.
             PcSection(
               key: const ValueKey('order-next-work'),
+              foldKey: 'order-next-work',
               title: l.nextWorkTitle,
               child: Padding(
                 padding: const EdgeInsets.only(left: 8),
@@ -110,19 +114,22 @@ class OrderDetailScreen extends ConsumerWidget {
               PcUndeliveredSection(o, onChanged: () => _refreshOrder(ref, o.id)),
             ],
             // 商品台帳 (社内確認): what does not add up, what has ended nowhere.
-            if (ref.watch(pcRightsProvider).edit && !o.draft && o.lines.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              PcLedgerCard(o),
-            ],
             if (pcOrderCompletable(o)) ...[
               const SizedBox(height: 16),
               PcCompleteBanner(o, onChanged: () => _refreshOrder(ref, o.id)),
             ],
+            if (ref.watch(pcRightsProvider).edit && !o.draft && o.lines.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              PcGroupLabel(l.grpCheck),
+              PcLedgerCard(o),
+            ],
             const SizedBox(height: 16),
+            PcGroupLabel(l.grpContent),
             _Header(o),
             const SizedBox(height: 16),
             PcSection(
               title: l.pcSuppliersSection(o.cases.length),
+              foldKey: 'order-suppliers',
               padding: false,
               trailing: ref.watch(pcRightsProvider).edit && !o.closed
                   ? TextButton.icon(
@@ -137,6 +144,8 @@ class OrderDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             PcSection(
               title: '${l.pcLines} (${o.lines.length})',
+              foldKey: 'order-products',
+              open: false,
               padding: false,
               trailing: Wrap(spacing: 4, children: [
                 // 発注のあとも (0277): the products put right, added, taken off.
@@ -159,6 +168,8 @@ class OrderDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             PcSection(
               key: const ValueKey('order-prep'),
+              foldKey: 'order-prep',
+              open: false,
               title: l.prepTitle,
               child: PcPrepCard(orderId: o.id, items: [
                 for (final x in o.lines)
@@ -166,8 +177,10 @@ class OrderDetailScreen extends ConsumerWidget {
               ]),
             ),
             const SizedBox(height: 16),
+            PcGroupLabel(l.grpShipDocs),
             PcSection(
               title: l.pcShipmentsSection,
+              foldKey: 'order-shipments',
               trailing: ref.watch(pcRightsProvider).ship && !o.closed
                   ? TextButton.icon(
                       key: const ValueKey('order-new-shipment'),
@@ -181,6 +194,8 @@ class OrderDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             PcSection(
               title: l.pcDocsSection,
+              foldKey: 'order-docs',
+              open: false,
               // 書類一式（輸出・税務）: 発注・税務 only (0271).
               trailing: ref.watch(pcRightsProvider).edit
                   ? TextButton.icon(
@@ -195,6 +210,8 @@ class OrderDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             PcSection(
               title: l.pcTimeline,
+              foldKey: 'order-timeline',
+              open: false,
               child: PcTimeline(pcOrderEvents(l, o, openShipment: (sid) => context.go(AppRoutes.shipment(sid)))),
             ),
           ]),
@@ -323,6 +340,7 @@ class _Header extends StatelessWidget {
     final days = o.wishDate == null ? null : DateTime.now().difference(o.wishDate!).inDays;
     return PcSection(
       title: o.title ?? l.pcOrderHeader,
+      foldKey: 'order-header',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: 16, runSpacing: 12, children: [
           kv(l.pcWishDate, '${fmtDay(o.wishDate)}${days == null ? '' : '  (${l.pcDaysSince(days)})'}'),

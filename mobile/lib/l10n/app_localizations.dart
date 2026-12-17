@@ -9005,6 +9005,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'予定 {left}・今回 {now}・残り {rest}'**
   String dpLeftNow(String left, String now, String rest);
+
+  /// No description provided for @grpNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'いまの状況'**
+  String get grpNow;
+
+  /// No description provided for @grpCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認（社内用）'**
+  String get grpCheck;
+
+  /// No description provided for @grpContent.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文の内容'**
+  String get grpContent;
+
+  /// No description provided for @grpShipDocs.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷・書類・記録'**
+  String get grpShipDocs;
+
+  /// No description provided for @navFoldHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'押すと畳む・開く'**
+  String get navFoldHint;
 }
 
 class _AppLocalizationsDelegate

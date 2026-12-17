@@ -5100,4 +5100,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String dpLeftNow(String left, String now, String rest) {
     return '预计 $left・本次 $now・剩余 $rest';
   }
+
+  @override
+  String get grpNow => '当前状况';
+
+  @override
+  String get grpCheck => '核对（内部用）';
+
+  @override
+  String get grpContent => '订单内容';
+
+  @override
+  String get grpShipDocs => '出货・文件・记录';
+
+  @override
+  String get navFoldHint => '点击折叠或展开';
 }

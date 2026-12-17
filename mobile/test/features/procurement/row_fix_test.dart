@@ -9,6 +9,7 @@ import 'package:wms_mobile/features/procurement/presentation/pc_ui.dart';
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
+import '../../support/folds.dart';
 
 // A row read from a file whose JAN and 品番 disagree, settled by a person (0272).
 PcEditRow _row() {
@@ -21,6 +22,7 @@ PcEditRow _row() {
 }
 
 void main() {
+  setUp(openAllFolds);
   test('品番を優先: the JAN found for the 品番 written over the one read, with its name; marked 手動 and kept on the line', () {
     final r = _row();
     expect(r.confirmed, isFalse);

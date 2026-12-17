@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/ui/ai_work_log.dart';
+import '../../../core/ui/local_prefs.dart';
 import '../../../core/ui/open_window.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
@@ -193,40 +194,96 @@ Future<T?> pcRun<T>(BuildContext context, Future<ApiResult<T>> call) async {
 
 void pcToast(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-/// A card with a heading, for sections of a screen.
-class PcSection extends StatelessWidget {
-  const PcSection({super.key, required this.title, required this.child, this.trailing, this.padding = true});
+/// A card with a heading, for sections of a screen. With [foldKey] it folds
+/// (アコーディオン, 0285): its heading opened and closed with a tap, and
+/// kept so in this browser; [open] is how it starts the first time.
+class PcSection extends StatefulWidget {
+  const PcSection(
+      {super.key, required this.title, required this.child, this.trailing, this.padding = true, this.foldKey, this.open = true});
 
   final String title;
   final Widget child;
   final Widget? trailing;
   final bool padding;
+  final String? foldKey;
+  final bool open;
+
+  @override
+  State<PcSection> createState() => _PcSectionState();
+}
+
+class _PcSectionState extends State<PcSection> {
+  late bool _open = switch (widget.foldKey == null ? null : readLocalPref('fold.${widget.foldKey}')) {
+    '1' => true,
+    '0' => false,
+    _ => widget.open,
+  };
+
+  void _toggle() {
+    setState(() => _open = !_open);
+    writeLocalPref('fold.${widget.foldKey}', _open ? '1' : '0');
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
+    final folds = widget.foldKey != null;
+    final title = Text(widget.title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700));
+    final heading = !folds
+        ? title
+        : InkWell(
+            key: ValueKey('fold-${widget.foldKey}'),
+            onTap: _toggle,
+            borderRadius: BorderRadius.circular(6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(_open ? Icons.expand_more : Icons.chevron_right, size: 22, color: t.colorScheme.onSurfaceVariant),
+              const SizedBox(width: 4),
+              Flexible(child: title),
+            ]),
+          );
+    final shown = !folds || _open;
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+          padding: EdgeInsets.fromLTRB(folds ? 8 : 16, 12, 12, shown ? 8 : 12),
           // The title and the buttons side by side; when they do not fit, the
           // buttons go below and wrap (a narrow window, many buttons).
-          child: trailing == null
-              ? Text(title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))
+          child: widget.trailing == null || !shown
+              ? Align(alignment: Alignment.centerLeft, child: heading)
               : Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   runSpacing: 6,
                   spacing: 12,
-                  children: [
-                    Text(title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    trailing!,
-                  ],
+                  children: [heading, widget.trailing!],
                 ),
         ),
-        if (padding) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: child) else child,
+        if (shown)
+          if (widget.padding) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: widget.child) else widget.child,
+      ]),
+    );
+  }
+}
+
+/// A heading over sections that go together (いまの状況, 注文の内容 …).
+class PcGroupLabel extends StatelessWidget {
+  const PcGroupLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+      child: Row(children: [
+        Text(text,
+            style: t.textTheme.labelLarge
+                ?.copyWith(color: t.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
+        const SizedBox(width: 10),
+        Expanded(child: Divider(color: t.colorScheme.outlineVariant)),
       ]),
     );
   }

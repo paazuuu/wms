@@ -13,6 +13,7 @@ import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
+import '../../support/folds.dart';
 
 class _Picker extends FilePicker {
   final saved = <String>[];
@@ -76,6 +77,7 @@ final ledgerOrder = PcOrder(
 );
 
 void main() {
+  setUp(openAllFolds);
   final picker = _Picker();
   setUpAll(() => FilePicker.platform = picker);
 

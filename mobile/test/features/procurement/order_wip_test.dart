@@ -11,6 +11,7 @@ import 'package:wms_mobile/features/procurement/presentation/order_new_screen.da
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
+import '../../support/folds.dart';
 
 class _Picker extends FilePicker {
   final toPick = <PlatformFile>[];
@@ -48,6 +49,7 @@ FakeProcurementRepository _repo() => FakeProcurementRepository(
     )..found = {'TN-100B': const PcFoundJan(jan: '4909999000014', source: 'knowledge')};
 
 void main() {
+  setUp(openAllFolds);
   final picker = _Picker();
   setUpAll(() => FilePicker.platform = picker);
 
