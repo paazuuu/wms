@@ -3966,12 +3966,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String ocExtra(int n) {
-    return '発注にない商品（ファイルにだけある行）：$n 行';
+    return 'この注文にない商品（ファイルにだけある行）：$n 行';
   }
 
   @override
   String ocMissing(int n) {
-    return 'このファイルになかった発注の商品：$n 行';
+    return 'この注文の商品で、ファイルに載っていないもの：$n 行';
   }
 
   @override
@@ -4870,4 +4870,165 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get plNeedLines =>
       'パレットに商品を積むと、パッキングリストのダウンロードとONLYOFFICEで開くことができます（「AIでパッキングを提案」も使えます）';
+
+  @override
+  String ocWrongFile(int n, int total) {
+    return 'ファイルの $total 行のうち、この注文の商品と合ったのは $n 行だけです。別の注文や別の仕入先のファイルを選んでいないか確かめてください。';
+  }
+
+  @override
+  String trNotOrdered(int n) {
+    return '注文しなかった（提供不可・最終案なし・正式発注0）$n 行';
+  }
+
+  @override
+  String trDown(int n) {
+    return '希望より減った $n 行';
+  }
+
+  @override
+  String trUp(int n) {
+    return '希望より増えた・追加 $n 行';
+  }
+
+  @override
+  String get crPickHelp => 'キャンセルする商品にチェックを入れてください（数は変えられます）';
+
+  @override
+  String crPicked(int n, int total) {
+    return '選んだ商品 $n / $total';
+  }
+
+  @override
+  String get crPickAll => 'すべて選ぶ';
+
+  @override
+  String get crPickWhole => '全数未納だけ選ぶ';
+
+  @override
+  String get crPickNone => '選択を外す';
+
+  @override
+  String get crSearch => '品番・JAN・品名で絞る';
+
+  @override
+  String crCancelPicked(int n) {
+    return '選んだ $n 件をキャンセル';
+  }
+
+  @override
+  String get rpTitle => '最終案の提案';
+
+  @override
+  String rpShort(String n) {
+    return '$n 足りない';
+  }
+
+  @override
+  String rpMore(String n) {
+    return '希望より $n 多い';
+  }
+
+  @override
+  String rpJan(String jan, String found) {
+    return 'JAN の食い違い（$jan ／ 品番からは $found）';
+  }
+
+  @override
+  String rpCode(String code, String found) {
+    return '品番の食い違い（$code ／ JANからは $found）';
+  }
+
+  @override
+  String get rpAdded => '返信で増えた商品（発注になかった）';
+
+  @override
+  String get rpSecAll => '■ 提供可能（全数）';
+
+  @override
+  String get rpSecShort => '■ 一部のみ（数量が足りない）';
+
+  @override
+  String get rpSecNo => '■ 提供不可（取り消し線。まとめて削除できます）';
+
+  @override
+  String get rpSecNone => '■ 未回答（取り消し線）';
+
+  @override
+  String rpSummary(int all, int short, int no, int none) {
+    return '提供可能 $all 品目・一部のみ $short 品目・提供不可 $no 品目・未回答 $none 品目';
+  }
+
+  @override
+  String get rpSheetNote =>
+      '仕入先の返信で提供可能な数をすべて受け入れた案です。黄色は希望より少ない数、赤は読み取り・照合で食い違ったところ、取り消し線は提供不可・未回答（下の行はまとめて削除できます）。';
+
+  @override
+  String get rpColQty => '最終案（提案）';
+
+  @override
+  String get rpColNotes => '食い違い・メモ';
+
+  @override
+  String get rpCardTitle => '最終案の提案（提供可能をすべて受け入れる）';
+
+  @override
+  String get rpCardHelp =>
+      '表の最終案に、提供可能な数をすべて入れました（提供不可・未回答は 0）。このまま記録するか、直してから記録してください。';
+
+  @override
+  String rpCountAll(int n) {
+    return '提供可能（全数）$n';
+  }
+
+  @override
+  String rpCountShort(int n) {
+    return '一部のみ（不足）$n';
+  }
+
+  @override
+  String rpCountNo(int n) {
+    return '提供不可 $n';
+  }
+
+  @override
+  String rpCountNone(int n) {
+    return '未回答 $n';
+  }
+
+  @override
+  String rpOdd(int n) {
+    return '読み取り・照合の食い違い $n 件';
+  }
+
+  @override
+  String get rpDownload => '提案をダウンロード（Excel）';
+
+  @override
+  String get rpOffice => '提案をONLYOFFICEで開く';
+
+  @override
+  String get rpAccept => '提供可能をすべて受け入れる（AI提案）';
+
+  @override
+  String get ivChooseAndRead => 'ファイルを選ぶ（AIが読み取り）';
+
+  @override
+  String get ivReadAgain => '読み直す';
+
+  @override
+  String get ivAutoRead =>
+      '請求書のファイルを選ぶと、AIが請求書番号・金額・日付・単価を読み取って入れます。違っていれば手で直してください。';
+
+  @override
+  String get ivByAi => 'AIが読み取り（違えば直す）';
+
+  @override
+  String get ivPaymentRead => '振込控えを読み取りました（支払金額・支払日）。違っていれば直してください。';
+
+  @override
+  String get ivPayLater => '支払いは後で（請求だけ記録）';
+
+  @override
+  String get ivPayLaterHelp => '注文一覧では「未払い」として赤く表示されます。払ったら、ここで支払いを記録してください。';
 }

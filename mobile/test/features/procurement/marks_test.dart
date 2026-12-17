@@ -1,0 +1,179 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wms_mobile/core/export/xlsx.dart';
+import 'package:wms_mobile/features/procurement/data/doc_name.dart';
+import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/procurement/presentation/invoice_screen.dart';
+import 'package:wms_mobile/features/procurement/presentation/lines_editor.dart';
+import 'package:wms_mobile/features/procurement/presentation/reply_proposal.dart';
+import 'package:wms_mobile/features/procurement/presentation/step_screen.dart';
+import 'package:wms_mobile/l10n/app_localizations_ja.dart';
+
+import '../../support/fake_procurement_repository.dart';
+import '../../support/pump.dart';
+
+final l = AppLocalizationsJa();
+
+class _Picker extends FilePicker {
+  final saved = <String>[];
+  (String, Uint8List)? next;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    final f = next;
+    if (f == null) return null;
+    return FilePickerResult([PlatformFile(name: f.$1, size: f.$2.length, bytes: f.$2)]);
+  }
+
+  @override
+  Future<String?> saveFile({
+    String? dialogTitle,
+    String? fileName,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Uint8List? bytes,
+    bool lockParentWindow = false,
+  }) async {
+    saved.add(fileName ?? '');
+    return fileName;
+  }
+}
+
+PcCase _case() => const PcCase(
+      id: 1,
+      caseNo: 'PC-000001',
+      status: PcStatus.answered,
+      supplierName: 'テスト通商',
+      classCode: 'AB12',
+      lines: [
+        PcLine(id: 11, lineNo: 1, productCode: 'ABC-1', janCode: '4909999000014', name: '商品A', wished: 100, available: 'yes', availableQty: 100),
+        PcLine(id: 12, lineNo: 2, productCode: 'ABC-2', janCode: '4909999000021', name: '商品B', wished: 50, available: 'partial', availableQty: 30),
+        PcLine(id: 13, lineNo: 3, productCode: 'ABC-3', janCode: '4909999000038', name: '商品C', wished: 20, available: 'no', availableQty: 0),
+        PcLine(id: 14, lineNo: 4, productCode: 'ABC-4', janCode: '4909999000045', name: '商品D', wished: 10),
+        PcLine(
+            id: 15, lineNo: 5, productCode: 'ABC-5', janCode: '4909999000052', janFound: '4909999000069', name: '商品E', wished: 5,
+            available: 'yes', availableQty: 5),
+      ],
+    );
+
+void main() {
+  final picker = _Picker();
+  setUpAll(() => FilePicker.platform = picker);
+
+  test('a step mark put before a file name is not taken for its partner', () {
+    final n = parseDocName('⑥_20261023納品明細＿テスト通商.xlsx');
+    expect(n.partner, 'テスト通商');
+    expect(n.date, DateTime(2026, 10, 23));
+  });
+
+  test('how a line moved from what was wished: not ordered, fewer, more, added', () {
+    const wished = PcLine(wished: 10, available: 'yes', availableQty: 10);
+    expect(pcLineTrend(wished, PcStepKind.reply), PcTrend.same);
+    expect(pcLineTrend(const PcLine(wished: 10, available: 'no', availableQty: 0), PcStepKind.reply), PcTrend.notOrdered);
+    expect(pcLineTrend(const PcLine(wished: 10, availableQty: 6), PcStepKind.reply), PcTrend.down);
+    expect(pcLineTrend(const PcLine(wished: 10, reply: 10, confirmed: 0), PcStepKind.delivery), PcTrend.notOrdered);
+    expect(pcLineTrend(const PcLine(wished: 10, reply: 12, confirmed: 12), PcStepKind.delivery), PcTrend.up);
+    expect(pcLineTrend(const PcLine(availableQty: 5), PcStepKind.confirm), PcTrend.up);
+    expect(pcLineTrend(wished, PcStepKind.answer), PcTrend.same);
+  });
+
+  test('the take-all proposal: all it can give, a part short, none and no answer apart, what did not agree', () {
+    final lines = pcReplyLines(l, _case());
+    expect([for (final x in lines) (x.qty, x.kind)], [
+      (100, PcReplyKind.all),
+      (30, PcReplyKind.short),
+      (0, PcReplyKind.no),
+      (0, PcReplyKind.none),
+      (5, PcReplyKind.all),
+    ]);
+    expect(lines[1].notes, ['20 足りない']);
+    expect(lines[4].notes.single, startsWith('JAN の食い違い'));
+    final rows = readXlsx(pcReplyProposalXlsx(l, _case(), lines));
+    final text = rows.map((r) => r.join('|')).join('\n');
+    // Can give first, then the part, the total; none and no answer below.
+    expect(text.indexOf('■ 提供可能（全数）'), lessThan(text.indexOf('■ 一部のみ')));
+    expect(text.indexOf('■ 一部のみ'), lessThan(text.indexOf('■ 提供不可')));
+    expect(text.indexOf('■ 提供不可'), lessThan(text.indexOf('■ 未回答')));
+    expect(text, contains('提供可能 2 品目・一部のみ 1 品目・提供不可 1 品目・未回答 1 品目'));
+  });
+
+  testWidgets('the final step: take all it can give fills the counts, marks the rows and offers the proposal', (tester) async {
+    final repo = FakeProcurementRepository();
+    await pumpPc(tester, StepScreen(pcCase: _case(), kind: PcStepKind.reply), repo, size: const Size(1800, 1200));
+    // Marks from the answer: B fewer, C not ordered.
+    expect(find.byKey(const ValueKey('trend-legend')), findsOneWidget);
+    expect(find.byKey(const ValueKey('row-down-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('row-not-ordered-2')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('step-accept-all')));
+    await tester.pumpAndSettle();
+    String qty(int i) => tester.widget<TextField>(find.byKey(ValueKey('pc-qty-$i'))).controller!.text;
+    expect([qty(0), qty(1), qty(2), qty(3), qty(4)], ['100', '30', '0', '0', '5']);
+    expect(find.byKey(const ValueKey('reply-proposal')), findsOneWidget);
+    expect(find.text('読み取り・照合の食い違い 1 件'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('reply-proposal-xlsx')));
+    await tester.pumpAndSettle();
+    final (owner, kind, name) = repo.docs.single;
+    expect((owner.caseId, kind, repo.docSlots.single), (1, 'comparison', 3));
+    expect(name, endsWith('_PC-000001_最終案の提案.xlsx'));
+  });
+
+  testWidgets('a bill chosen is read by the AI at once and filled in (marked); the slip too; pay later records the bill only',
+      (tester) async {
+    const c = PcCase(id: 1, caseNo: 'PC-000001', status: PcStatus.confirmed, supplierName: 'テスト通商', lines: [
+      PcLine(id: 11, lineNo: 1, productCode: 'ABC-1', name: '商品A', confirmed: 10),
+    ]);
+    final repo = FakeProcurementRepository(cases: [c])
+      ..readResult = PcRead(invoiceNo: 'INV-9', amount: 33000, docDate: DateTime(2026, 11, 20), lines: const [
+        PcLine(productCode: 'ABC-1', unitPrice: 3000),
+      ]);
+    await pumpPc(
+        tester,
+        Builder(
+            builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const InvoiceScreen(pcCase: c))),
+                child: const Text('open'))),
+        repo);
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    picker.next = ('請求書.pdf', Uint8List.fromList([1, 2, 3]));
+    await tester.tap(find.byKey(const ValueKey('invoice-file')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('invoice-no'))).controller!.text, 'INV-9');
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('invoice-amount'))).controller!.text, '33000');
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('price-11'))).controller!.text, '3000');
+    expect(find.text('AIが読み取り（違えば直す）'), findsWidgets);
+    // Changed by hand: no longer marked as the AI's.
+    await tester.enterText(find.byKey(const ValueKey('invoice-no')), 'INV-10');
+    await tester.pump();
+    // The slip: the amount and day paid.
+    repo.readResult = PcRead(amount: 33000, docDate: DateTime(2026, 11, 25));
+    picker.next = ('振込受付書.pdf', Uint8List.fromList([4, 5]));
+    await tester.tap(find.byKey(const ValueKey('payment-file')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('paid-amount'))).controller!.text, '33000');
+    // Not paid yet after all: the bill only.
+    await tester.ensureVisible(find.byKey(const ValueKey('pay-later')));
+    await tester.tap(find.byKey(const ValueKey('pay-later')));
+    await tester.pumpAndSettle();
+    final p = repo.invoices.single;
+    expect([p['invoice_no'], p['amount'], p['paid_at'], p['paid_amount']], ['INV-10', 33000, null, null]);
+    picker.next = null;
+  });
+}

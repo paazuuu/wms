@@ -107,6 +107,8 @@ PcDocName parseDocName(String fileName) {
   // The extension, and one written again before it (請求書pdf.pdf).
   base = base.replaceFirst(RegExp(r'\.[A-Za-z0-9]{1,5}$'), '');
   base = base.replaceFirst(RegExp(r'(?<=[^\x00-\x7F])(pdf|xlsx|xls|csv)$', caseSensitive: false), '');
+  // A step mark put before the name when files were sorted (⑥_20261023…).
+  base = base.replaceFirst(RegExp(r'^[①-⑳]+[_₋＿\-\s]*'), '');
   final upper = base.toUpperCase();
   final kinds = <PcNameKind>{};
   var rest = upper;

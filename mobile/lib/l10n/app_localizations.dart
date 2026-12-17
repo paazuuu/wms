@@ -7064,13 +7064,13 @@ abstract class AppLocalizations {
   /// No description provided for @ocExtra.
   ///
   /// In ja, this message translates to:
-  /// **'発注にない商品（ファイルにだけある行）：{n} 行'**
+  /// **'この注文にない商品（ファイルにだけある行）：{n} 行'**
   String ocExtra(int n);
 
   /// No description provided for @ocMissing.
   ///
   /// In ja, this message translates to:
-  /// **'このファイルになかった発注の商品：{n} 行'**
+  /// **'この注文の商品で、ファイルに載っていないもの：{n} 行'**
   String ocMissing(int n);
 
   /// No description provided for @ocOrder.
@@ -8579,6 +8579,258 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'パレットに商品を積むと、パッキングリストのダウンロードとONLYOFFICEで開くことができます（「AIでパッキングを提案」も使えます）'**
   String get plNeedLines;
+
+  /// No description provided for @ocWrongFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの {total} 行のうち、この注文の商品と合ったのは {n} 行だけです。別の注文や別の仕入先のファイルを選んでいないか確かめてください。'**
+  String ocWrongFile(int n, int total);
+
+  /// No description provided for @trNotOrdered.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文しなかった（提供不可・最終案なし・正式発注0）{n} 行'**
+  String trNotOrdered(int n);
+
+  /// No description provided for @trDown.
+  ///
+  /// In ja, this message translates to:
+  /// **'希望より減った {n} 行'**
+  String trDown(int n);
+
+  /// No description provided for @trUp.
+  ///
+  /// In ja, this message translates to:
+  /// **'希望より増えた・追加 {n} 行'**
+  String trUp(int n);
+
+  /// No description provided for @crPickHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセルする商品にチェックを入れてください（数は変えられます）'**
+  String get crPickHelp;
+
+  /// No description provided for @crPicked.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ商品 {n} / {total}'**
+  String crPicked(int n, int total);
+
+  /// No description provided for @crPickAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて選ぶ'**
+  String get crPickAll;
+
+  /// No description provided for @crPickWhole.
+  ///
+  /// In ja, this message translates to:
+  /// **'全数未納だけ選ぶ'**
+  String get crPickWhole;
+
+  /// No description provided for @crPickNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'選択を外す'**
+  String get crPickNone;
+
+  /// No description provided for @crSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JAN・品名で絞る'**
+  String get crSearch;
+
+  /// No description provided for @crCancelPicked.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ {n} 件をキャンセル'**
+  String crCancelPicked(int n);
+
+  /// No description provided for @rpTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案の提案'**
+  String get rpTitle;
+
+  /// No description provided for @rpShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 足りない'**
+  String rpShort(String n);
+
+  /// No description provided for @rpMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'希望より {n} 多い'**
+  String rpMore(String n);
+
+  /// No description provided for @rpJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'JAN の食い違い（{jan} ／ 品番からは {found}）'**
+  String rpJan(String jan, String found);
+
+  /// No description provided for @rpCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番の食い違い（{code} ／ JANからは {found}）'**
+  String rpCode(String code, String found);
+
+  /// No description provided for @rpAdded.
+  ///
+  /// In ja, this message translates to:
+  /// **'返信で増えた商品（発注になかった）'**
+  String get rpAdded;
+
+  /// No description provided for @rpSecAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'■ 提供可能（全数）'**
+  String get rpSecAll;
+
+  /// No description provided for @rpSecShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'■ 一部のみ（数量が足りない）'**
+  String get rpSecShort;
+
+  /// No description provided for @rpSecNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'■ 提供不可（取り消し線。まとめて削除できます）'**
+  String get rpSecNo;
+
+  /// No description provided for @rpSecNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'■ 未回答（取り消し線）'**
+  String get rpSecNone;
+
+  /// No description provided for @rpSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'提供可能 {all} 品目・一部のみ {short} 品目・提供不可 {no} 品目・未回答 {none} 品目'**
+  String rpSummary(int all, int short, int no, int none);
+
+  /// No description provided for @rpSheetNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の返信で提供可能な数をすべて受け入れた案です。黄色は希望より少ない数、赤は読み取り・照合で食い違ったところ、取り消し線は提供不可・未回答（下の行はまとめて削除できます）。'**
+  String get rpSheetNote;
+
+  /// No description provided for @rpColQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案（提案）'**
+  String get rpColQty;
+
+  /// No description provided for @rpColNotes.
+  ///
+  /// In ja, this message translates to:
+  /// **'食い違い・メモ'**
+  String get rpColNotes;
+
+  /// No description provided for @rpCardTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案の提案（提供可能をすべて受け入れる）'**
+  String get rpCardTitle;
+
+  /// No description provided for @rpCardHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'表の最終案に、提供可能な数をすべて入れました（提供不可・未回答は 0）。このまま記録するか、直してから記録してください。'**
+  String get rpCardHelp;
+
+  /// No description provided for @rpCountAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'提供可能（全数）{n}'**
+  String rpCountAll(int n);
+
+  /// No description provided for @rpCountShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部のみ（不足）{n}'**
+  String rpCountShort(int n);
+
+  /// No description provided for @rpCountNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'提供不可 {n}'**
+  String rpCountNo(int n);
+
+  /// No description provided for @rpCountNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'未回答 {n}'**
+  String rpCountNone(int n);
+
+  /// No description provided for @rpOdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取り・照合の食い違い {n} 件'**
+  String rpOdd(int n);
+
+  /// No description provided for @rpDownload.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案をダウンロード（Excel）'**
+  String get rpDownload;
+
+  /// No description provided for @rpOffice.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案をONLYOFFICEで開く'**
+  String get rpOffice;
+
+  /// No description provided for @rpAccept.
+  ///
+  /// In ja, this message translates to:
+  /// **'提供可能をすべて受け入れる（AI提案）'**
+  String get rpAccept;
+
+  /// No description provided for @ivChooseAndRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを選ぶ（AIが読み取り）'**
+  String get ivChooseAndRead;
+
+  /// No description provided for @ivReadAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み直す'**
+  String get ivReadAgain;
+
+  /// No description provided for @ivAutoRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書のファイルを選ぶと、AIが請求書番号・金額・日付・単価を読み取って入れます。違っていれば手で直してください。'**
+  String get ivAutoRead;
+
+  /// No description provided for @ivByAi.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが読み取り（違えば直す）'**
+  String get ivByAi;
+
+  /// No description provided for @ivPaymentRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込控えを読み取りました（支払金額・支払日）。違っていれば直してください。'**
+  String get ivPaymentRead;
+
+  /// No description provided for @ivPayLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払いは後で（請求だけ記録）'**
+  String get ivPayLater;
+
+  /// No description provided for @ivPayLaterHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文一覧では「未払い」として赤く表示されます。払ったら、ここで支払いを記録してください。'**
+  String get ivPayLaterHelp;
 }
 
 class _AppLocalizationsDelegate

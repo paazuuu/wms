@@ -2810,7 +2810,7 @@
       }
     }
   },
-  "ocExtra": "発注にない商品（ファイルにだけある行）：{n} 行",
+  "ocExtra": "この注文にない商品（ファイルにだけある行）：{n} 行",
   "@ocExtra": {
     "placeholders": {
       "n": {
@@ -2818,7 +2818,7 @@
       }
     }
   },
-  "ocMissing": "このファイルになかった発注の商品：{n} 行",
+  "ocMissing": "この注文の商品で、ファイルに載っていないもの：{n} 行",
   "@ocMissing": {
     "placeholders": {
       "n": {
@@ -3641,5 +3641,180 @@
   },
   "upOnlyTip": "未払いのある注文だけを表示",
   "plOffice": "パッキングリストをONLYOFFICEで開く",
-  "plNeedLines": "パレットに商品を積むと、パッキングリストのダウンロードとONLYOFFICEで開くことができます（「AIでパッキングを提案」も使えます）"
+  "plNeedLines": "パレットに商品を積むと、パッキングリストのダウンロードとONLYOFFICEで開くことができます（「AIでパッキングを提案」も使えます）",
+  "ocWrongFile": "ファイルの {total} 行のうち、この注文の商品と合ったのは {n} 行だけです。別の注文や別の仕入先のファイルを選んでいないか確かめてください。",
+  "@ocWrongFile": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "trNotOrdered": "注文しなかった（提供不可・最終案なし・正式発注0）{n} 行",
+  "@trNotOrdered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trDown": "希望より減った {n} 行",
+  "@trDown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trUp": "希望より増えた・追加 {n} 行",
+  "@trUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "crPickHelp": "キャンセルする商品にチェックを入れてください（数は変えられます）",
+  "crPicked": "選んだ商品 {n} / {total}",
+  "@crPicked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "crPickAll": "すべて選ぶ",
+  "crPickWhole": "全数未納だけ選ぶ",
+  "crPickNone": "選択を外す",
+  "crSearch": "品番・JAN・品名で絞る",
+  "crCancelPicked": "選んだ {n} 件をキャンセル",
+  "@crCancelPicked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpTitle": "最終案の提案",
+  "rpShort": "{n} 足りない",
+  "@rpShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rpMore": "希望より {n} 多い",
+  "@rpMore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rpJan": "JAN の食い違い（{jan} ／ 品番からは {found}）",
+  "@rpJan": {
+    "placeholders": {
+      "jan": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCode": "品番の食い違い（{code} ／ JANからは {found}）",
+  "@rpCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "found": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAdded": "返信で増えた商品（発注になかった）",
+  "rpSecAll": "■ 提供可能（全数）",
+  "rpSecShort": "■ 一部のみ（数量が足りない）",
+  "rpSecNo": "■ 提供不可（取り消し線。まとめて削除できます）",
+  "rpSecNone": "■ 未回答（取り消し線）",
+  "rpSummary": "提供可能 {all} 品目・一部のみ {short} 品目・提供不可 {no} 品目・未回答 {none} 品目",
+  "@rpSummary": {
+    "placeholders": {
+      "all": {
+        "type": "int"
+      },
+      "short": {
+        "type": "int"
+      },
+      "no": {
+        "type": "int"
+      },
+      "none": {
+        "type": "int"
+      }
+    }
+  },
+  "rpSheetNote": "仕入先の返信で提供可能な数をすべて受け入れた案です。黄色は希望より少ない数、赤は読み取り・照合で食い違ったところ、取り消し線は提供不可・未回答（下の行はまとめて削除できます）。",
+  "rpColQty": "最終案（提案）",
+  "rpColNotes": "食い違い・メモ",
+  "rpCardTitle": "最終案の提案（提供可能をすべて受け入れる）",
+  "rpCardHelp": "表の最終案に、提供可能な数をすべて入れました（提供不可・未回答は 0）。このまま記録するか、直してから記録してください。",
+  "rpCountAll": "提供可能（全数）{n}",
+  "@rpCountAll": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpCountShort": "一部のみ（不足）{n}",
+  "@rpCountShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpCountNo": "提供不可 {n}",
+  "@rpCountNo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpCountNone": "未回答 {n}",
+  "@rpCountNone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpOdd": "読み取り・照合の食い違い {n} 件",
+  "@rpOdd": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpDownload": "提案をダウンロード（Excel）",
+  "rpOffice": "提案をONLYOFFICEで開く",
+  "rpAccept": "提供可能をすべて受け入れる（AI提案）",
+  "ivChooseAndRead": "ファイルを選ぶ（AIが読み取り）",
+  "ivReadAgain": "読み直す",
+  "ivAutoRead": "請求書のファイルを選ぶと、AIが請求書番号・金額・日付・単価を読み取って入れます。違っていれば手で直してください。",
+  "ivByAi": "AIが読み取り（違えば直す）",
+  "ivPaymentRead": "振込控えを読み取りました（支払金額・支払日）。違っていれば直してください。",
+  "ivPayLater": "支払いは後で（請求だけ記録）",
+  "ivPayLaterHelp": "注文一覧では「未払い」として赤く表示されます。払ったら、ここで支払いを記録してください。"
 }

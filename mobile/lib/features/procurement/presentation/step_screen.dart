@@ -10,6 +10,7 @@ import 'pc_file_read.dart';
 import '../data/doc_name.dart';
 import 'name_checks.dart';
 import 'pc_ui.dart';
+import 'reply_proposal.dart';
 
 /// One step of a case recorded: the supplier's answer (有無 and 提供可能数),
 /// our reply, the settled counts, or a delivery — with its day and time,
@@ -31,6 +32,9 @@ class _StepScreenState extends ConsumerState<StepScreen> {
   DateTime _at = DateTime.now();
   PcPicked? _file;
   bool _saving = false;
+
+  /// 最終案: all the supplier can give taken (0284), its proposal shown.
+  bool _proposed = false;
 
   /// Scrolls the rows of a long table (the card's chips go to a row).
   final _rowsCtl = ScrollController();
@@ -65,6 +69,18 @@ class _StepScreenState extends ConsumerState<StepScreen> {
         r.qty.text = v?.toString() ?? '';
         if (widget.kind == PcStepKind.answer && v != null) r.available = v > 0 ? 'yes' : 'no';
       }
+    });
+  }
+
+  /// 最終案の提案: every count the supplier can give taken as it is; なし
+  /// and 未回答 at 0.
+  void _acceptAll() {
+    final l = AppLocalizations.of(context);
+    setState(() {
+      for (final r in _rows.where((r) => r.fixed)) {
+        r.qty.text = '${pcReplyLine(l, r.base).qty}';
+      }
+      _proposed = true;
     });
   }
 
@@ -212,6 +228,13 @@ class _StepScreenState extends ConsumerState<StepScreen> {
           PcSection(
             title: '${l.pcLines} · ${pcCountLabel(l, widget.kind)} ${fmtQty(total)}',
             trailing: Wrap(spacing: 8, runSpacing: 8, children: [
+              if (widget.kind == PcStepKind.reply)
+                FilledButton.tonalIcon(
+                  key: const ValueKey('step-accept-all'),
+                  onPressed: _acceptAll,
+                  icon: const Icon(Icons.auto_awesome, size: 18),
+                  label: Text(l.rpAccept),
+                ),
               OutlinedButton.icon(
                 key: const ValueKey('step-read'),
                 onPressed: _read,
@@ -241,6 +264,7 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                   style: Theme.of(context).textTheme.bodySmall),
               if (widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
               if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
+              if (_proposed) ...[const SizedBox(height: 8), PcReplyProposalCard(widget.pcCase), const SizedBox(height: 8)],
               // What the file's name says: another step's paper, another supplier,
               // an older version, another order's day — or the same case.
               if (_file != null)

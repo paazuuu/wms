@@ -44,6 +44,9 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
   (String, Uint8List)? _paymentFile;
   bool _saving = false;
 
+  /// What the AI read and filled in (0284): marked until a person changes it.
+  final _byAi = <String>{};
+
   @override
   void dispose() {
     for (final c in [_no, _amount, _paidAmount, _note, ..._prices.values]) {
@@ -52,16 +55,30 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
     super.dispose();
   }
 
-  Future<void> _readInvoice() async {
-    final got = await pcPickAndRead(context, ref, PcStepKind.invoice);
+  /// The bill chosen (picked or dropped): kept, its name read, then read by
+  /// the AI at once — its number, amount, day and unit prices filled in, to
+  /// put right by hand where the AI was wrong.
+  Future<void> _takeBill((String, Uint8List) f) async {
+    setState(() {
+      _invoiceFile = f;
+      _fromName(f.$1, bill: true);
+    });
+    final got = await pcReadBytes(context, ref, PcStepKind.invoice, f.$1, f.$2);
     if (got == null || !mounted) return;
     var n = 0;
     setState(() {
-      _invoiceFile = (got.name, got.bytes);
-      _fromName(got.name, bill: true);
-      if (got.read.invoiceNo != null) _no.text = got.read.invoiceNo!;
-      if (got.read.amount != null) _amount.text = _num(got.read.amount);
-      if (got.read.docDate != null) _invoicedAt = got.read.docDate;
+      if (got.read.invoiceNo != null) {
+        _no.text = got.read.invoiceNo!;
+        _byAi.add('no');
+      }
+      if (got.read.amount != null) {
+        _amount.text = _num(got.read.amount);
+        _byAi.add('amount');
+      }
+      if (got.read.docDate != null) {
+        _invoicedAt = got.read.docDate;
+        _byAi.add('at');
+      }
       for (final x in got.read.lines) {
         final m = pcMatch(widget.pcCase.lines, x);
         if (m == null || x.unitPrice == null) continue;
@@ -70,6 +87,39 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
       }
     });
     pcToast(context, AppLocalizations.of(context).pcInvoiceRead(n));
+  }
+
+  /// The transfer slip chosen: kept, and read by the AI for the amount paid
+  /// and the day (the slip's total and date).
+  Future<void> _takePayment((String, Uint8List) f) async {
+    setState(() {
+      _paymentFile = f;
+      _fromName(f.$1, bill: false);
+    });
+    final got = await pcReadBytes(context, ref, PcStepKind.invoice, f.$1, f.$2);
+    if (got == null || !mounted) return;
+    setState(() {
+      if (got.read.amount != null) {
+        _paidAmount.text = _num(got.read.amount);
+        _byAi.add('paid');
+      }
+      if (got.read.docDate != null) {
+        _paidAt = got.read.docDate;
+        _byAi.add('paidAt');
+      }
+    });
+    pcToast(context, AppLocalizations.of(context).ivPaymentRead);
+  }
+
+  /// 支払いは後で: the bill recorded with no payment — shown as 未払い in the
+  /// order list until it is paid.
+  Future<void> _payLater() async {
+    setState(() {
+      _paidAt = null;
+      _paidAmount.clear();
+      _paymentFile = null;
+    });
+    await _save();
   }
 
   /// A bill or a transfer chosen: what its name gives (the amount, the day)
@@ -140,12 +190,22 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
       final q = x.confirmed ?? x.reply ?? x.availableQty ?? x.wished;
       return a + (p == null || q == null ? 0 : p * q);
     });
-    Widget when(String label, DateTime? at, ValueChanged<DateTime?> set, {Key? key}) => SizedBox(
+    InputDecoration aiDeco(String label, String k) => InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          filled: _byAi.contains(k),
+          fillColor: _byAi.contains(k) ? const Color(0x55FFD54F) : null,
+          helperText: _byAi.contains(k) ? l.ivByAi : null,
+        );
+    Widget when(String label, DateTime? at, ValueChanged<DateTime?> set, {Key? key, String? ai}) => SizedBox(
           width: 240,
           child: InputDecorator(
             decoration: InputDecoration(
               labelText: label,
               border: const OutlineInputBorder(),
+              filled: ai != null && _byAi.contains(ai),
+              fillColor: ai != null && _byAi.contains(ai) ? const Color(0x55FFD54F) : null,
+              helperText: ai != null && _byAi.contains(ai) ? l.ivByAi : null,
               suffixIcon: at == null ? null : IconButton(icon: const Icon(Icons.clear, size: 18), onPressed: () => set(null)),
             ),
             child: InkWell(
@@ -158,17 +218,18 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
             ),
           ),
         );
-    Widget fileRow(String label, String? kept, (String, Uint8List)? chosen, VoidCallback onPick, {VoidCallback? onRead, Key? key}) =>
+    Widget fileRow(String label, String? kept, (String, Uint8List)? chosen, VoidCallback onPick,
+            {VoidCallback? onRead, String readKey = 'invoice-read', Key? key}) =>
         Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SizedBox(width: 120, child: Text(label, style: t.textTheme.labelLarge)),
           Text(chosen?.$1 ?? kept ?? l.pcNoFile, style: t.textTheme.bodySmall),
-          OutlinedButton.icon(key: key, onPressed: onPick, icon: const Icon(Icons.attach_file, size: 18), label: Text(l.pcChooseFile)),
+          OutlinedButton.icon(key: key, onPressed: onPick, icon: const Icon(Icons.attach_file, size: 18), label: Text(l.ivChooseAndRead)),
           if (onRead != null)
-            OutlinedButton.icon(
-              key: const ValueKey('invoice-read'),
+            TextButton.icon(
+              key: ValueKey(readKey),
               onPressed: onRead,
               icon: const Icon(Icons.document_scanner_outlined, size: 18),
-              label: Text(l.pcReadInvoice),
+              label: Text(l.ivReadAgain),
             ),
         ]);
     return Scaffold(
@@ -193,13 +254,17 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
           title: l.pcInvoiceSection,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 12, runSpacing: 12, children: [
-              when(l.pcInvoicedAt, _invoicedAt, (d) => setState(() => _invoicedAt = d), key: const ValueKey('invoice-at')),
+              when(l.pcInvoicedAt, _invoicedAt, (d) => setState(() {
+                    _invoicedAt = d;
+                    _byAi.remove('at');
+                  }), key: const ValueKey('invoice-at'), ai: 'at'),
               SizedBox(
                 width: 200,
                 child: TextField(
                   key: const ValueKey('invoice-no'),
                   controller: _no,
-                  decoration: InputDecoration(labelText: l.pcInvoiceNo, border: const OutlineInputBorder()),
+                  onChanged: (_) => setState(() => _byAi.remove('no')),
+                  decoration: aiDeco(l.pcInvoiceNo, 'no'),
                 ),
               ),
               SizedBox(
@@ -207,23 +272,19 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
                 child: TextField(
                   key: const ValueKey('invoice-amount'),
                   controller: _amount,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() => _byAi.remove('amount')),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))],
-                  decoration: InputDecoration(labelText: l.pcInvoiceAmount, border: const OutlineInputBorder()),
+                  decoration: aiDeco(l.pcInvoiceAmount, 'amount'),
                 ),
               ),
             ]),
             const SizedBox(height: 12),
             fileRow(l.pcInvoiceFile, widget.invoice?.invoiceFileName, _invoiceFile, () async {
               final f = await _pick();
-              if (f != null) {
-                setState(() {
-                  _invoiceFile = f;
-                  _fromName(f.$1, bill: true);
-                });
-              }
-            }, onRead: _readInvoice, key: const ValueKey('invoice-file')),
+              if (f != null) await _takeBill(f);
+            }, onRead: _invoiceFile == null ? null : () => _takeBill(_invoiceFile!), key: const ValueKey('invoice-file')),
+            Text(l.ivAutoRead, style: t.textTheme.bodySmall),
             if ((_invoiceFile?.$1 ?? widget.invoice?.invoiceFileName) case final name?) PcNameNotes(parseDocName(name), const []),
           ]),
         ),
@@ -232,16 +293,19 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
           title: l.pcPaymentSection,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 12, runSpacing: 12, children: [
-              when(l.pcPaidAt, _paidAt, (d) => setState(() => _paidAt = d), key: const ValueKey('paid-at')),
+              when(l.pcPaidAt, _paidAt, (d) => setState(() {
+                    _paidAt = d;
+                    _byAi.remove('paidAt');
+                  }), key: const ValueKey('paid-at'), ai: 'paidAt'),
               SizedBox(
                 width: 200,
                 child: TextField(
                   key: const ValueKey('paid-amount'),
                   controller: _paidAmount,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() => _byAi.remove('paid')),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))],
-                  decoration: InputDecoration(labelText: l.pcPaidAmount, border: const OutlineInputBorder()),
+                  decoration: aiDeco(l.pcPaidAmount, 'paid'),
                 ),
               ),
               if (_amount.text.isNotEmpty)
@@ -256,13 +320,18 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
             const SizedBox(height: 12),
             fileRow(l.pcPaymentFile, widget.invoice?.paymentFileName, _paymentFile, () async {
               final f = await _pick();
-              if (f != null) {
-                setState(() {
-                  _paymentFile = f;
-                  _fromName(f.$1, bill: false);
-                });
-              }
-            }, key: const ValueKey('payment-file')),
+              if (f != null) await _takePayment(f);
+            }, onRead: _paymentFile == null ? null : () => _takePayment(_paymentFile!), readKey: 'payment-read', key: const ValueKey('payment-file')),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              OutlinedButton.icon(
+                key: const ValueKey('pay-later'),
+                onPressed: _saving ? null : _payLater,
+                icon: const Icon(Icons.schedule, size: 18),
+                label: Text(l.ivPayLater),
+              ),
+              Text(l.ivPayLaterHelp, style: t.textTheme.bodySmall),
+            ]),
             // The bill and the transfer by their names: one deal, as entered.
             if (_nameNotes(l).isNotEmpty || (_paymentFile?.$1 ?? widget.invoice?.paymentFileName) != null)
               PcNameNotes(parseDocName(_paymentFile?.$1 ?? widget.invoice?.paymentFileName ?? ''), _nameNotes(l)),

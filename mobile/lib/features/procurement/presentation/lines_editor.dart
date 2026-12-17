@@ -296,6 +296,89 @@ class PcLinesEditor extends StatefulWidget {
   State<PcLinesEditor> createState() => _PcLinesEditorState();
 }
 
+/// How a line has moved from what was wished, by the steps before [kind]
+/// (0284): not ordered (nothing offered, nothing in the final, 正式発注 0 —
+/// drawn through), fewer (↘ red), more or added (↗ blue), or as wished.
+enum PcTrend { same, notOrdered, down, up }
+
+PcTrend pcLineTrend(PcLine x, PcStepKind kind) {
+  final decided = switch (kind) {
+    PcStepKind.reply => x.available == 'no' ? 0 : x.availableQty,
+    PcStepKind.confirm => x.reply ?? (x.available == 'no' ? 0 : x.availableQty),
+    PcStepKind.invoice || PcStepKind.delivery || PcStepKind.shipment =>
+      x.confirmed ?? x.reply ?? (x.available == 'no' ? 0 : x.availableQty),
+    _ => null,
+  };
+  if (decided == null) return PcTrend.same;
+  final wished = x.wished ?? 0;
+  if (decided <= 0) return wished > 0 || kind.index >= PcStepKind.confirm.index ? PcTrend.notOrdered : PcTrend.same;
+  if (decided < wished) return PcTrend.down;
+  if (decided > wished) return PcTrend.up;
+  return PcTrend.same;
+}
+
+const pcUpColor = Color(0xFF1E88E5);
+
+/// Two lines through a row not ordered.
+class _StrikePainter extends CustomPainter {
+  const _StrikePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1.4;
+    final y = size.height / 2;
+    canvas.drawLine(Offset(0, y - 2), Offset(size.width, y - 2), p);
+    canvas.drawLine(Offset(0, y + 2), Offset(size.width, y + 2), p);
+  }
+
+  @override
+  bool shouldRepaint(_StrikePainter old) => old.color != color;
+}
+
+/// What the marks on the rows mean, when any row has one.
+class PcTrendLegend extends StatelessWidget {
+  const PcTrendLegend({super.key, required this.trends});
+
+  final Iterable<PcTrend> trends;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final s = t.textTheme.bodySmall;
+    final n = {for (final k in PcTrend.values) k: trends.where((x) => x == k).length};
+    if (n[PcTrend.notOrdered] == 0 && n[PcTrend.down] == 0 && n[PcTrend.up] == 0) return const SizedBox.shrink();
+    return Padding(
+      key: const ValueKey('trend-legend'),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Wrap(spacing: 16, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        if (n[PcTrend.notOrdered]! > 0)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(width: 28, height: 12, child: CustomPaint(painter: _StrikePainter(t.colorScheme.onSurfaceVariant))),
+            const SizedBox(width: 4),
+            Text(l.trNotOrdered(n[PcTrend.notOrdered]!), style: s),
+          ]),
+        if (n[PcTrend.down]! > 0)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.trending_down, size: 18, color: t.colorScheme.error),
+            const SizedBox(width: 4),
+            Text(l.trDown(n[PcTrend.down]!), style: s?.copyWith(color: t.colorScheme.error)),
+          ]),
+        if (n[PcTrend.up]! > 0)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.trending_up, size: 18, color: pcUpColor),
+            const SizedBox(width: 4),
+            Text(l.trUp(n[PcTrend.up]!), style: s?.copyWith(color: pcUpColor)),
+          ]),
+      ]),
+    );
+  }
+}
+
 /// From this many rows a table in a page builds only the rows in sight.
 const _lazyFrom = 30;
 
@@ -414,7 +497,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       );
     }
     const wFound = 190.0, wCodeFound = 170.0, wFix = 116.0;
-    const wNo = 40.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wName = 240.0, wCls = 90.0, wRef = 76.0,
+    const wNo = 56.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wName = 240.0, wCls = 90.0, wRef = 76.0,
         wAvail = 110.0, wQty = 96.0, wGap = 64.0, wDel = 44.0;
     final width = wFix + wFound + wCodeFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
         (widget.kind == PcStepKind.inquiry ? 0 : wGap) + wDel;
@@ -423,13 +506,20 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       PcStepKind.delivery => (PcLine x) => x.confirmed ?? x.reply ?? x.availableQty ?? x.wished,
       _ => (PcLine x) => null,
     };
-    Widget rowAt(int i, PcEditRow r) => Container(
+    PcTrend trendOf(PcEditRow r) => r.fixed ? pcLineTrend(r.base, widget.kind) : PcTrend.same;
+    Widget rowBody(int i, PcEditRow r, PcTrend trend) => Container(
       key: ObjectKey(r),
       // Neither its 品番 nor its JAN could show it right: a red frame.
       decoration: BoxDecoration(
         color: r.warning != null || r.unconfirmed || (r.fix == null && r.contentNotes.isNotEmpty) || r.differsFromOrder
             ? t.colorScheme.errorContainer.withValues(alpha: 0.45)
-            : (r.fromFile && !r.fixed ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35) : null),
+            : (r.fromFile && !r.fixed
+                ? t.colorScheme.tertiaryContainer.withValues(alpha: 0.35)
+                : switch (trend) {
+                    PcTrend.down => t.colorScheme.error.withValues(alpha: 0.07),
+                    PcTrend.up => pcUpColor.withValues(alpha: 0.08),
+                    _ => null,
+                  }),
       ),
       // Drawn over the row, so it takes no room from it.
       // Always there (only its colour changes), so typing that turns
@@ -452,10 +542,15 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
               if (r.codeDiffersFromOrder) l.ocRowCode(r.base.productCode ?? '', r.read?.productCode ?? ''),
               if (r.janDiffersFromOrder) l.ocRowJan(r.base.janCode ?? '', r.read?.janCode ?? ''),
             ].join('\n'),
-            child: Text(r.fixed ? '${r.base.lineNo}' : (r.rowNo == null ? '+' : '${r.rowNo}'),
-                key: ValueKey('row-no-$i'),
-                style: t.textTheme.bodySmall?.copyWith(
-                    color: r.unconfirmed ? t.colorScheme.error : null, fontWeight: r.unconfirmed ? FontWeight.w700 : null)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(r.fixed ? '${r.base.lineNo}' : (r.rowNo == null ? '+' : '${r.rowNo}'),
+                  key: ValueKey('row-no-$i'),
+                  style: t.textTheme.bodySmall?.copyWith(
+                      color: r.unconfirmed ? t.colorScheme.error : null, fontWeight: r.unconfirmed ? FontWeight.w700 : null)),
+              if (trend == PcTrend.down)
+                Icon(Icons.trending_down, size: 16, color: t.colorScheme.error, key: ValueKey('row-down-$i')),
+              if (trend == PcTrend.up) Icon(Icons.trending_up, size: 16, color: pcUpColor, key: ValueKey('row-up-$i')),
+            ]),
           ),
         ),
         cell(
@@ -542,7 +637,20 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       ]),
     );
 
+    Widget rowAt(int i, PcEditRow r) {
+      final trend = trendOf(r);
+      final row = rowBody(i, r, trend);
+      if (trend != PcTrend.notOrdered) return row;
+      // Not ordered: faded, with two lines through it.
+      return Stack(key: ValueKey('row-not-ordered-$i'), children: [
+        Opacity(opacity: 0.5, child: row),
+        Positioned.fill(
+            child: IgnorePointer(child: CustomPaint(painter: _StrikePainter(t.colorScheme.onSurfaceVariant)))),
+      ]);
+    }
+
     final top = <Widget>[
+      PcTrendLegend(trends: [for (final r in widget.rows) trendOf(r)]),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [
@@ -782,6 +890,9 @@ class PcOrderCheckCard extends StatelessWidget {
     final extra = [for (final (i, r) in rows.indexed) if (!r.fixed && r.fromFile && !r.isBlank) (i, r)];
     final missing = [for (final (i, r) in rows.indexed) if (r.fixed && r.read == null) (i, r)];
     final same = rows.where((r) => r.fixed && r.read != null && !r.differsFromOrder).length;
+    // Few of the file's lines are this order's: maybe another order's file.
+    final matched = rows.where((r) => r.fixed && r.read != null).length;
+    final wrongFile = extra.isNotEmpty && matched < (matched + extra.length) * 0.3;
     final bad = code.isNotEmpty || jan.isNotEmpty || extra.isNotEmpty;
     final ink = bad ? red : pcFixColor;
     String label(int i, PcEditRow r) => [
@@ -819,6 +930,17 @@ class PcOrderCheckCard extends StatelessWidget {
         Text(l.ocTitle, style: t.textTheme.titleSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
         Text(l.ocHelp, style: t.textTheme.bodySmall),
+        if (wrongFile) ...[
+          const SizedBox(height: 6),
+          Row(key: const ValueKey('order-check-wrong-file'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.report_outlined, color: red, size: 20),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(l.ocWrongFile(matched, matched + extra.length),
+                  style: t.textTheme.bodyMedium?.copyWith(color: red, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+        ],
         if (!bad) ...[
           const SizedBox(height: 6),
           Text(l.ocAllSame(same), key: const ValueKey('order-check-same'), style: t.textTheme.bodyMedium?.copyWith(color: pcFixColor)),

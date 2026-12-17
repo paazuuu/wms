@@ -57,6 +57,13 @@ void main() {
     expect([items.map((a) => a.lineId).toList(), action, until, note], [[101, 102], 'note', null, '廃番で入荷なし']);
     await tester.tap(find.byKey(const ValueKey('undelivered-cancel-11')));
     await tester.pumpAndSettle();
+    // Of several, none until chosen: one by one, then all.
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('cancel-go'))).onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('cancel-check-102')));
+    await tester.pump();
+    expect(find.text('選んだ商品 1 / 2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('cancel-all')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('cancel-go')));
     await tester.pumpAndSettle();
     final (caseId, lines, _) = repo.cancelled.single;

@@ -4048,12 +4048,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ocExtra(int n) {
-    return 'Not in the order (only in the file): $n';
+    return 'Not in this order (only in the file): $n lines';
   }
 
   @override
   String ocMissing(int n) {
-    return 'Ordered but not in this file: $n';
+    return 'This order\'s products the file does not list: $n lines';
   }
 
   @override
@@ -4964,4 +4964,169 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get plNeedLines =>
       'Put goods on a pallet to download the packing list or open it in ONLYOFFICE (or use the AI packing proposal)';
+
+  @override
+  String ocWrongFile(int n, int total) {
+    return 'Only $n of the file\'s $total lines match this order\'s products. Check that it is not another order\'s or another supplier\'s file.';
+  }
+
+  @override
+  String trNotOrdered(int n) {
+    return 'Not ordered (not offered, not in the final, 0 ordered): $n';
+  }
+
+  @override
+  String trDown(int n) {
+    return 'Fewer than wished: $n';
+  }
+
+  @override
+  String trUp(int n) {
+    return 'More than wished or added: $n';
+  }
+
+  @override
+  String get crPickHelp =>
+      'Tick the products to cancel (the counts can be changed)';
+
+  @override
+  String crPicked(int n, int total) {
+    return '$n of $total chosen';
+  }
+
+  @override
+  String get crPickAll => 'Choose all';
+
+  @override
+  String get crPickWhole => 'Choose those none of which came';
+
+  @override
+  String get crPickNone => 'Clear';
+
+  @override
+  String get crSearch => 'Filter by code, JAN, name';
+
+  @override
+  String crCancelPicked(int n) {
+    return 'Cancel the $n chosen';
+  }
+
+  @override
+  String get rpTitle => 'Final proposal';
+
+  @override
+  String rpShort(String n) {
+    return '$n short';
+  }
+
+  @override
+  String rpMore(String n) {
+    return '$n more than wished';
+  }
+
+  @override
+  String rpJan(String jan, String found) {
+    return 'JAN differs ($jan / by the code $found)';
+  }
+
+  @override
+  String rpCode(String code, String found) {
+    return 'Code differs ($code / by the JAN $found)';
+  }
+
+  @override
+  String get rpAdded => 'Added in the answer (not ordered)';
+
+  @override
+  String get rpSecAll => '■ Can give, all';
+
+  @override
+  String get rpSecShort => '■ Only a part (short)';
+
+  @override
+  String get rpSecNo =>
+      '■ Cannot give (struck through; take them out together)';
+
+  @override
+  String get rpSecNone => '■ Not answered (struck through)';
+
+  @override
+  String rpSummary(int all, int short, int no, int none) {
+    return 'Can give $all · a part $short · cannot $no · not answered $none';
+  }
+
+  @override
+  String get rpSheetNote =>
+      'Every count the supplier can give, taken. Yellow: less than wished; red: what did not agree when read; struck through: cannot give or not answered (the rows below can be taken out together).';
+
+  @override
+  String get rpColQty => 'Final (proposed)';
+
+  @override
+  String get rpColNotes => 'What did not agree · notes';
+
+  @override
+  String get rpCardTitle => 'Proposal: take all the supplier can give';
+
+  @override
+  String get rpCardHelp =>
+      'The final counts in the table are now all the supplier can give (0 where it cannot or did not answer). Record it as it is, or change it first.';
+
+  @override
+  String rpCountAll(int n) {
+    return 'Can give, all: $n';
+  }
+
+  @override
+  String rpCountShort(int n) {
+    return 'Only a part: $n';
+  }
+
+  @override
+  String rpCountNo(int n) {
+    return 'Cannot give: $n';
+  }
+
+  @override
+  String rpCountNone(int n) {
+    return 'Not answered: $n';
+  }
+
+  @override
+  String rpOdd(int n) {
+    return '$n that did not agree when read';
+  }
+
+  @override
+  String get rpDownload => 'Download the proposal (Excel)';
+
+  @override
+  String get rpOffice => 'Open the proposal in ONLYOFFICE';
+
+  @override
+  String get rpAccept => 'Take all it can give (AI proposal)';
+
+  @override
+  String get ivChooseAndRead => 'Choose a file (the AI reads it)';
+
+  @override
+  String get ivReadAgain => 'Read again';
+
+  @override
+  String get ivAutoRead =>
+      'Choose the bill\'s file and the AI fills in its number, amount, day and unit prices. Put right by hand what is wrong.';
+
+  @override
+  String get ivByAi => 'Read by the AI (change it if wrong)';
+
+  @override
+  String get ivPaymentRead =>
+      'The transfer slip was read (amount and day paid). Put right what is wrong.';
+
+  @override
+  String get ivPayLater => 'Pay later (record the bill only)';
+
+  @override
+  String get ivPayLaterHelp =>
+      'The order list shows it in red as unpaid. Record the payment here once paid.';
 }

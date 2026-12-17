@@ -82,6 +82,6 @@ void main() {
     // line 1 is not in the file.
     expect(find.textContaining('発注 TN-200B → ファイル T200'), findsOneWidget);
     expect(find.byKey(const ValueKey('order-check-extra')), findsOneWidget);
-    expect(find.text('このファイルになかった発注の商品：1 行'), findsOneWidget);
+    expect(find.text('この注文の商品で、ファイルに載っていないもの：1 行'), findsOneWidget);
   });
 }

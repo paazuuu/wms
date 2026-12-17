@@ -3933,12 +3933,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ocExtra(int n) {
-    return '订单中没有的商品（仅文件中有）：$n 行';
+    return '本订单中没有的商品（只在文件中）：$n 行';
   }
 
   @override
   String ocMissing(int n) {
-    return '此文件中没有的订单商品：$n 行';
+    return '本订单中、文件里没有的商品：$n 行';
   }
 
   @override
@@ -4835,4 +4835,163 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get plNeedLines =>
       '把商品装上托盘后，即可下载装箱单或用 ONLYOFFICE 打开（也可以使用\"AI 提议装箱\"）';
+
+  @override
+  String ocWrongFile(int n, int total) {
+    return '文件的 $total 行中，与本订单商品一致的只有 $n 行。请确认是否选错了其他订单或其他供应商的文件。';
+  }
+
+  @override
+  String trNotOrdered(int n) {
+    return '未订购（不可提供・无最终方案・正式下单0）$n 行';
+  }
+
+  @override
+  String trDown(int n) {
+    return '比希望减少 $n 行';
+  }
+
+  @override
+  String trUp(int n) {
+    return '比希望增加・追加 $n 行';
+  }
+
+  @override
+  String get crPickHelp => '请勾选要取消的商品（数量可修改）';
+
+  @override
+  String crPicked(int n, int total) {
+    return '已选 $n / $total';
+  }
+
+  @override
+  String get crPickAll => '全选';
+
+  @override
+  String get crPickWhole => '只选全部未到货的';
+
+  @override
+  String get crPickNone => '取消选择';
+
+  @override
+  String get crSearch => '按品番・JAN・品名筛选';
+
+  @override
+  String crCancelPicked(int n) {
+    return '取消所选 $n 件';
+  }
+
+  @override
+  String get rpTitle => '最终方案提议';
+
+  @override
+  String rpShort(String n) {
+    return '缺 $n';
+  }
+
+  @override
+  String rpMore(String n) {
+    return '比希望多 $n';
+  }
+
+  @override
+  String rpJan(String jan, String found) {
+    return 'JAN 不一致（$jan／按品番为 $found）';
+  }
+
+  @override
+  String rpCode(String code, String found) {
+    return '品番不一致（$code／按 JAN 为 $found）';
+  }
+
+  @override
+  String get rpAdded => '回复中新增的商品（未下单）';
+
+  @override
+  String get rpSecAll => '■ 可提供（全数）';
+
+  @override
+  String get rpSecShort => '■ 仅部分（数量不足）';
+
+  @override
+  String get rpSecNo => '■ 不可提供（删除线，可一起删除）';
+
+  @override
+  String get rpSecNone => '■ 未回复（删除线）';
+
+  @override
+  String rpSummary(int all, int short, int no, int none) {
+    return '可提供 $all 项・仅部分 $short 项・不可提供 $no 项・未回复 $none 项';
+  }
+
+  @override
+  String get rpSheetNote =>
+      '按供应商回复全部接受可提供数量的方案。黄色为少于希望的数量，红色为读取・核对时不一致之处，删除线为不可提供・未回复（下方行可一起删除）。';
+
+  @override
+  String get rpColQty => '最终方案（提议）';
+
+  @override
+  String get rpColNotes => '不一致・备注';
+
+  @override
+  String get rpCardTitle => '最终方案提议（全部接受可提供的）';
+
+  @override
+  String get rpCardHelp => '已在表中最终方案填入全部可提供数量（不可提供・未回复为 0）。可直接记录，或修改后记录。';
+
+  @override
+  String rpCountAll(int n) {
+    return '可提供（全数）$n';
+  }
+
+  @override
+  String rpCountShort(int n) {
+    return '仅部分（不足）$n';
+  }
+
+  @override
+  String rpCountNo(int n) {
+    return '不可提供 $n';
+  }
+
+  @override
+  String rpCountNone(int n) {
+    return '未回复 $n';
+  }
+
+  @override
+  String rpOdd(int n) {
+    return '读取・核对不一致 $n 件';
+  }
+
+  @override
+  String get rpDownload => '下载提议（Excel）';
+
+  @override
+  String get rpOffice => '用 ONLYOFFICE 打开提议';
+
+  @override
+  String get rpAccept => '全部接受可提供的（AI 提议）';
+
+  @override
+  String get ivChooseAndRead => '选择文件（AI 读取）';
+
+  @override
+  String get ivReadAgain => '重新读取';
+
+  @override
+  String get ivAutoRead => '选择请款单文件后，AI 会读取并填入单号・金额・日期・单价。如有错误请手动修改。';
+
+  @override
+  String get ivByAi => 'AI 读取（如有误请修改）';
+
+  @override
+  String get ivPaymentRead => '已读取转账凭证（付款金额・付款日）。如有误请修改。';
+
+  @override
+  String get ivPayLater => '稍后付款（仅记录请款）';
+
+  @override
+  String get ivPayLaterHelp => '订单列表中会以红色显示为\"未付款\"。付款后请在此记录付款。';
 }

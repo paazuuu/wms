@@ -112,7 +112,12 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
   late final Map<int, TextEditingController> _qty = {
     for (final x in widget.lines) x.id!: TextEditingController(text: '${x.confirmed! - (x.delivered ?? 0)}'),
   };
+
+  /// The lines ticked to cancel (0284): one line at once; of several, none
+  /// until chosen — all, all of none came, or one by one.
+  late final Set<int> _on = widget.lines.length == 1 ? {widget.lines.single.id!} : <int>{};
   final _note = TextEditingController();
+  final _q = TextEditingController();
   bool _busy = false;
 
   @override
@@ -121,13 +126,23 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
       c.dispose();
     }
     _note.dispose();
+    _q.dispose();
     super.dispose();
+  }
+
+  List<PcLine> get _shown {
+    final q = _q.text.trim().toLowerCase();
+    if (q.isEmpty) return widget.lines;
+    return [
+      for (final x in widget.lines)
+        if ([x.productCode, x.janCode, x.name].whereType<String>().any((v) => v.toLowerCase().contains(q))) x
+    ];
   }
 
   Future<void> _go() async {
     final chosen = [
       for (final x in widget.lines)
-        if ((int.tryParse(_qty[x.id]!.text.trim()) ?? 0) > 0) (x, int.parse(_qty[x.id]!.text.trim())),
+        if (_on.contains(x.id) && (int.tryParse(_qty[x.id]!.text.trim()) ?? 0) > 0) (x, int.parse(_qty[x.id]!.text.trim())),
     ];
     final note = _note.text.trim().isEmpty ? null : _note.text.trim();
     if (chosen.isEmpty) return Navigator.of(context).pop();
@@ -143,47 +158,97 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
+    final shown = _shown;
+    final many = widget.lines.length > 1;
     return AlertDialog(
       title: Text(l.crDialogTitle(widget.c.supplierName ?? widget.c.caseNo)),
       content: SizedBox(
-        width: 520,
-        child: SingleChildScrollView(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(l.crDialogHelp, style: t.textTheme.bodySmall),
-            const SizedBox(height: 12),
-            for (final x in widget.lines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(children: [
-                  Expanded(
-                    child: Text(
-                        '${x.productCode ?? x.janCode ?? '—'}  ${x.name ?? ''}\n'
-                        '${l.crLine(x.confirmed!, x.delivered ?? 0, x.confirmed! - (x.delivered ?? 0))}'
-                        '${(x.delivered ?? 0) == 0 ? '  [${l.cnWhole}]' : ''}',
-                        style: t.textTheme.bodySmall),
-                  ),
-                  SizedBox(
-                    width: 100,
-                    child: TextField(
-                      key: ValueKey('cancel-qty-${x.id}'),
-                      controller: _qty[x.id],
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: l.crQty, border: const OutlineInputBorder(), isDense: true),
-                    ),
-                  ),
-                ]),
+        width: 560,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(l.crDialogHelp, style: t.textTheme.bodySmall),
+          if (many) ...[
+            const SizedBox(height: 8),
+            Text(l.crPickHelp, style: t.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(l.crPicked(_on.length, widget.lines.length), key: const ValueKey('cancel-count')),
+              TextButton(
+                key: const ValueKey('cancel-all'),
+                onPressed: () => setState(() => _on.addAll(shown.map((x) => x.id!))),
+                child: Text(l.crPickAll),
               ),
-            TextField(
-              key: const ValueKey('cancel-note'),
-              controller: _note,
-              decoration: InputDecoration(labelText: l.crNote, border: const OutlineInputBorder(), isDense: true),
+              TextButton(
+                key: const ValueKey('cancel-whole'),
+                onPressed: () => setState(() => _on.addAll([for (final x in shown) if ((x.delivered ?? 0) == 0) x.id!])),
+                child: Text(l.crPickWhole),
+              ),
+              TextButton(key: const ValueKey('cancel-none'), onPressed: () => setState(_on.clear), child: Text(l.crPickNone)),
+              if (widget.lines.length > 8)
+                SizedBox(
+                  width: 200,
+                  child: TextField(
+                    key: const ValueKey('cancel-q'),
+                    controller: _q,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                        isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: l.crSearch, border: const OutlineInputBorder()),
+                  ),
+                ),
+            ]),
+          ],
+          const SizedBox(height: 8),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                for (final x in shown)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(children: [
+                      Checkbox(
+                        key: ValueKey('cancel-check-${x.id}'),
+                        value: _on.contains(x.id),
+                        onChanged: (v) => setState(() => v == true ? _on.add(x.id!) : _on.remove(x.id)),
+                      ),
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => setState(() => _on.contains(x.id) ? _on.remove(x.id) : _on.add(x.id!)),
+                          child: Text(
+                              '${x.productCode ?? x.janCode ?? '—'}  ${x.name ?? ''}\n'
+                              '${l.crLine(x.confirmed!, x.delivered ?? 0, x.confirmed! - (x.delivered ?? 0))}'
+                              '${(x.delivered ?? 0) == 0 ? '  [${l.cnWhole}]' : ''}',
+                              style: t.textTheme.bodySmall?.copyWith(color: _on.contains(x.id) ? null : t.colorScheme.onSurfaceVariant)),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 100,
+                        child: TextField(
+                          key: ValueKey('cancel-qty-${x.id}'),
+                          controller: _qty[x.id],
+                          enabled: _on.contains(x.id),
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(labelText: l.crQty, border: const OutlineInputBorder(), isDense: true),
+                        ),
+                      ),
+                    ]),
+                  ),
+              ]),
             ),
-          ]),
-        ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const ValueKey('cancel-note'),
+            controller: _note,
+            decoration: InputDecoration(labelText: l.crNote, border: const OutlineInputBorder(), isDense: true),
+          ),
+        ]),
       ),
       actions: [
         TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
-        FilledButton(key: const ValueKey('cancel-go'), onPressed: _busy ? null : _go, child: Text(l.crCancelBtn)),
+        FilledButton(
+          key: const ValueKey('cancel-go'),
+          onPressed: _busy || _on.isEmpty ? null : _go,
+          child: Text(many ? l.crCancelPicked(_on.length) : l.crCancelBtn),
+        ),
       ],
     );
   }

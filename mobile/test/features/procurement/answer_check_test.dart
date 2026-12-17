@@ -85,7 +85,7 @@ void main() {
     expect(find.text('未回答'), findsOneWidget);
     // The JAN that is not the order's, and the product not answered.
     expect(find.textContaining('発注 4909999000021 → ファイル 4909999000045'), findsOneWidget);
-    expect(find.text('このファイルになかった発注の商品：1 行'), findsOneWidget);
+    expect(find.text('この注文の商品で、ファイルに載っていないもの：1 行'), findsOneWidget);
     // Typing all of it turns 一部 into あり.
     await tester.enterText(find.byKey(const ValueKey('pc-qty-0')), '7000');
     await tester.pump();
