@@ -1,9 +1,9 @@
-# Writes 参考ファィル_整理後: each deal in a folder by how many papers it lacks,
+# Writes 参考ファィル/整理後: each deal in a folder by how many papers it lacks,
 # named with what it lacks, and README.md listing them all.
 import sys, json, os, shutil, datetime, collections
 plan = json.load(open(sys.argv[1]))
 ROOT = '/home/user/wms/参考ファィル'
-OUT = '/home/user/wms/参考ファィル_整理後'
+OUT = os.path.join(ROOT, '整理後')
 TODAY = datetime.date(2026, 12, 17)
 b = os.path.basename
 STEP = {'ステップ①': '①', 'ステップ②': '②', 'ステップ③': '③', 'ステップ④': '④', 'ステップ⑤': '⑤', 'ステップ⑥': '⑥',
@@ -76,15 +76,16 @@ put(os.path.join(other, '請求書・振込（納品明細と金額が合わな�
 put(os.path.join(other, '納品明細（どの注文か特定できない）'), plan['lone_notes'])
 procs = [os.path.join(dp, f) for dp, _, fs in os.walk(os.path.join(ROOT, 'ステップ⑨', '輸出許可通知書', '手続きの書類')) for f in fs]
 put(os.path.join(other, '消費税還付の手続きの書類'), procs)
-everything = [os.path.join(dp, f) for dp, _, fs in os.walk(ROOT) for f in fs]
+everything = [os.path.join(dp, f) for dp, _, fs in os.walk(ROOT) for f in fs
+              if not os.path.relpath(dp, ROOT).split(os.sep)[0] == '整理後']
 left = [p for p in everything if p not in used]
 put(os.path.join(other, 'どこにも入らなかったファイル'), left)
 
 # ---- README ----
 L = []
 w = L.append
-w('# 参考ファィル 整理後\n')
-w(f'元の `参考ファィル/`（{len(everything)} ファイル）を、**案件ごと**にまとめ直したものです（元のフォルダはそのまま）。'
+w('# 参考ファィル／整理後\n')
+w(f'`参考ファィル/` のステップごとのフォルダ（{len(everything)} ファイル）を、**案件ごと**にまとめ直したものです（元のフォルダはそのまま）。'
   '各案件のフォルダ名に、欠けている書類を（欠け：…）で書いています。ファイル名の先頭の①〜⑨は、元のステップです。'
   '1つのファイルが複数の案件に関わるとき（まとめて届いた納品明細、まとめ払いの振込など）は、それぞれの案件に入れています。\n')
 w('## 案件のそろうべき書類\n')
