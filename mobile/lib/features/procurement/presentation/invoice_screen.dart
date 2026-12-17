@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/doc_name.dart';
 import '../data/procurement_repository.dart';
@@ -250,7 +251,12 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
         ],
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        PcSection(
+        FileDropTarget(
+          key: const ValueKey('invoice-drop'),
+          label: l.dropBill,
+          extensions: pcFileExtensions,
+          onFile: (name, bytes) => _takeBill((name, bytes)),
+          child: PcSection(
           title: l.pcInvoiceSection,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 12, runSpacing: 12, children: [
@@ -288,8 +294,14 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
             if ((_invoiceFile?.$1 ?? widget.invoice?.invoiceFileName) case final name?) PcNameNotes(parseDocName(name), const []),
           ]),
         ),
+        ),
         const SizedBox(height: 16),
-        PcSection(
+        FileDropTarget(
+          key: const ValueKey('payment-drop'),
+          label: l.dropSlip,
+          extensions: pcFileExtensions,
+          onFile: (name, bytes) => _takePayment((name, bytes)),
+          child: PcSection(
           title: l.pcPaymentSection,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 12, runSpacing: 12, children: [
@@ -341,6 +353,7 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
               child: TextField(controller: _note, decoration: InputDecoration(labelText: l.pcNote, border: const OutlineInputBorder())),
             ),
           ]),
+        ),
         ),
         const SizedBox(height: 16),
         PcSection(

@@ -5129,4 +5129,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ivPayLaterHelp =>
       'The order list shows it in red as unpaid. Record the payment here once paid.';
+
+  @override
+  String get dropHere => 'Drop here to read it';
+
+  @override
+  String get dropBill => 'Drop the bill here';
+
+  @override
+  String get dropSlip => 'Drop the transfer slip here';
+
+  @override
+  String get dropHint =>
+      'Choose a file with the button, or drag it from a folder onto this box.';
 }

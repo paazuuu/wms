@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
+import 'package:wms_mobile/core/ui/file_drop.dart';
 import 'package:wms_mobile/features/procurement/data/doc_name.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/presentation/invoice_screen.dart';
@@ -175,5 +176,23 @@ void main() {
     final p = repo.invoices.single;
     expect([p['invoice_no'], p['amount'], p['paid_at'], p['paid_amount']], ['INV-10', 33000, null, null]);
     picker.next = null;
+  });
+
+  testWidgets('a file dragged from a folder: the places show themselves; dropped on the bill, it is read as the bill', (tester) async {
+    const c = PcCase(id: 1, caseNo: 'PC-000001', status: PcStatus.confirmed, lines: [PcLine(id: 11, lineNo: 1, name: '商品A', confirmed: 1)]);
+    final repo = FakeProcurementRepository(cases: [c])..readResult = const PcRead(invoiceNo: 'INV-5', amount: 1100);
+    await pumpPc(tester, const InvoiceScreen(pcCase: c), repo, size: const Size(1400, 1400));
+    final bill = tester.getCenter(find.byKey(const ValueKey('invoice-drop')));
+    FileDropTarget.dragging.value = bill;
+    await tester.pump();
+    expect(find.text('請求書をここにドロップ'), findsOneWidget);
+    expect(find.text('振込控えをここにドロップ'), findsNothing);
+    FileDropTarget.dragging.value = null;
+    // A kind of file not taken is not given.
+    expect(FileDropTarget.drop(bill, [(name: 'memo.docx', bytes: Uint8List(1))]), isFalse);
+    expect(FileDropTarget.drop(bill, [(name: '請求書.pdf', bytes: Uint8List.fromList([1]))]), isTrue);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('invoice-no'))).controller!.text, 'INV-5');
+    expect(find.text('請求書.pdf'), findsOneWidget);
   });
 }

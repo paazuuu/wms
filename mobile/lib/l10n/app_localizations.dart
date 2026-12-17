@@ -8831,6 +8831,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'注文一覧では「未払い」として赤く表示されます。払ったら、ここで支払いを記録してください。'**
   String get ivPayLaterHelp;
+
+  /// No description provided for @dropHere.
+  ///
+  /// In ja, this message translates to:
+  /// **'ここにドロップして読み込む'**
+  String get dropHere;
+
+  /// No description provided for @dropBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書をここにドロップ'**
+  String get dropBill;
+
+  /// No description provided for @dropSlip.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込控えをここにドロップ'**
+  String get dropSlip;
+
+  /// No description provided for @dropHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルはボタンで選ぶほか、フォルダからこの枠へドラッグ＆ドロップでも入れられます。'**
+  String get dropHint;
 }
 
 class _AppLocalizationsDelegate

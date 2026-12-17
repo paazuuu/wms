@@ -4994,4 +4994,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ivPayLaterHelp => '订单列表中会以红色显示为\"未付款\"。付款后请在此记录付款。';
+
+  @override
+  String get dropHere => '拖放到此处读取';
+
+  @override
+  String get dropBill => '将请款单拖放到此处';
+
+  @override
+  String get dropSlip => '将转账凭证拖放到此处';
+
+  @override
+  String get dropHint => '除了用按钮选择文件，也可以从文件夹拖放到此框中。';
 }

@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
@@ -54,10 +57,9 @@ class _StepScreenState extends ConsumerState<StepScreen> {
         PcStepKind.answer => x.wished,
         PcStepKind.reply => x.availableQty ?? x.wished,
         PcStepKind.confirm => x.reply ?? x.availableQty ?? x.wished,
-        PcStepKind.delivery =>
-          (x.confirmed ?? x.reply ?? x.availableQty ?? x.wished) == null
-              ? null
-              : ((x.confirmed ?? x.reply ?? x.availableQty ?? x.wished)! - (x.delivered ?? 0)).clamp(0, 1 << 30),
+        PcStepKind.delivery => (x.confirmed ?? x.reply ?? x.availableQty ?? x.wished) == null
+            ? null
+            : ((x.confirmed ?? x.reply ?? x.availableQty ?? x.wished)! - (x.delivered ?? 0)).clamp(0, 1 << 30),
         _ => null,
       };
 
@@ -84,13 +86,15 @@ class _StepScreenState extends ConsumerState<StepScreen> {
     });
   }
 
-  Future<void> _read({bool fromDocs = false}) async {
+  Future<void> _read({bool fromDocs = false, (String, Uint8List)? dropped}) async {
     // The case's own products go with the file: the AI matches each line to
     // one of them, so little is written and nothing looked up (0253).
     final open = widget.pcCase.lines;
-    final got = fromDocs
-        ? await pcPickDocAndRead(context, ref, widget.kind, expect: open)
-        : await pcPickAndRead(context, ref, widget.kind, expect: open);
+    final got = dropped != null
+        ? await pcReadBytes(context, ref, widget.kind, dropped.$1, dropped.$2, expect: open)
+        : fromDocs
+            ? await pcPickDocAndRead(context, ref, widget.kind, expect: open)
+            : await pcPickAndRead(context, ref, widget.kind, expect: open);
     if (got == null || !mounted) return;
     var matched = 0, added = 0;
     setState(() {
@@ -146,8 +150,7 @@ class _StepScreenState extends ConsumerState<StepScreen> {
     final l = AppLocalizations.of(context);
     final lines = [
       for (final r in _rows)
-        if ((r.fixed && (r.count != null || (widget.kind == PcStepKind.answer && r.available != null))) ||
-            (!r.fixed && !r.isBlank))
+        if ((r.fixed && (r.count != null || (widget.kind == PcStepKind.answer && r.available != null))) || (!r.fixed && !r.isBlank))
           r.toLine(widget.kind),
     ];
     if (lines.isEmpty && widget.kind != PcStepKind.note) return pcToast(context, l.pcErrNoLines);
@@ -165,8 +168,11 @@ class _StepScreenState extends ConsumerState<StepScreen> {
     if (id != null && ref.read(pcRightsProvider).edit) {
       await pcKeepFixes(repo, _rows);
       await pcKeepPrices(repo, _rows,
-          supplierId: widget.pcCase.supplierId, supplierName: widget.pcCase.supplierName, source: widget.kind.name,
-          caseId: widget.pcCase.id, fileName: _file?.name);
+          supplierId: widget.pcCase.supplierId,
+          supplierName: widget.pcCase.supplierName,
+          source: widget.kind.name,
+          caseId: widget.pcCase.id,
+          fileName: _file?.name);
     }
     if (!mounted) return;
     setState(() => _saving = false);
@@ -225,85 +231,89 @@ class _StepScreenState extends ConsumerState<StepScreen> {
         ),
         if (!noLines) ...[
           const SizedBox(height: 16),
-          PcSection(
-            title: '${l.pcLines} · ${pcCountLabel(l, widget.kind)} ${fmtQty(total)}',
-            trailing: Wrap(spacing: 8, runSpacing: 8, children: [
-              if (widget.kind == PcStepKind.reply)
-                FilledButton.tonalIcon(
-                  key: const ValueKey('step-accept-all'),
-                  onPressed: _acceptAll,
-                  icon: const Icon(Icons.auto_awesome, size: 18),
-                  label: Text(l.rpAccept),
-                ),
-              OutlinedButton.icon(
-                key: const ValueKey('step-read'),
-                onPressed: _read,
-                icon: const Icon(Icons.upload_file),
-                label: Text(l.pcReadFile),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('step-read-doc'),
-                onPressed: () => _read(fromDocs: true),
-                icon: const Icon(Icons.folder_open_outlined),
-                label: Text(l.pcReadFromDocs),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('step-fill'),
-                onPressed: _fillFromPrevious,
-                icon: const Icon(Icons.content_copy_outlined),
-                label: Text(widget.kind == PcStepKind.delivery ? l.pcFillRemaining : l.pcFillPrevious),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
-                icon: const Icon(Icons.add),
-                label: Text(l.pcAddRow),
-              ),
-            ]),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(widget.kind == PcStepKind.delivery ? l.pcDeliveryHint : l.pcStepHint,
-                  style: Theme.of(context).textTheme.bodySmall),
-              if (widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
-              if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
-              if (_proposed) ...[const SizedBox(height: 8), PcReplyProposalCard(widget.pcCase), const SizedBox(height: 8)],
-              // What the file's name says: another step's paper, another supplier,
-              // an older version, another order's day — or the same case.
-              if (_file != null)
-                PcNameNotes(parseDocName(_file!.name), pcStepNameNotes(l, parseDocName(_file!.name), widget.kind, widget.pcCase)),
-              if (_file?.read.mail != null) ...[_MailCard(_file!.read.mail!, rows: _rows), const SizedBox(height: 8)],
-              // 納品明細: the order each row is of, by its 注文日.
-              if (_file != null && widget.kind == PcStepKind.delivery)
-                PcOrderDaysCard(
-                    extras: [for (final r in _rows) r.base.extra],
-                    orderDay: pcCaseOrderDay(widget.pcCase),
-                    orderCode: pcCaseOrderCode(widget.pcCase)),
-              const SizedBox(height: 8),
-              if (_file != null) ...[
-                PcUnfinishedCard(
-                    rows: _rows,
-                    unread: _file!.read.unreadRows,
-                    onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
-                // 読み取りと確認の結果 (0279): what was read and found, to show someone.
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    key: const ValueKey('step-save-check'),
-                    onPressed: () => pcSaveOrderCheck(l, _rows, widget.kind, fileName: _file!.name, caseNo: widget.pcCase.caseNo),
-                    icon: const Icon(Icons.fact_check_outlined),
-                    label: Text(l.ocButton),
+          FileDropTarget(
+            key: const ValueKey('step-drop'),
+            onFile: (name, bytes) => _read(dropped: (name, bytes)),
+            child: PcSection(
+              title: '${l.pcLines} · ${pcCountLabel(l, widget.kind)} ${fmtQty(total)}',
+              trailing: Wrap(spacing: 8, runSpacing: 8, children: [
+                if (widget.kind == PcStepKind.reply)
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('step-accept-all'),
+                    onPressed: _acceptAll,
+                    icon: const Icon(Icons.auto_awesome, size: 18),
+                    label: Text(l.rpAccept),
                   ),
+                OutlinedButton.icon(
+                  key: const ValueKey('step-read'),
+                  onPressed: _read,
+                  icon: const Icon(Icons.upload_file),
+                  label: Text(l.pcReadFile),
                 ),
+                OutlinedButton.icon(
+                  key: const ValueKey('step-read-doc'),
+                  onPressed: () => _read(fromDocs: true),
+                  icon: const Icon(Icons.folder_open_outlined),
+                  label: Text(l.pcReadFromDocs),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('step-fill'),
+                  onPressed: _fillFromPrevious,
+                  icon: const Icon(Icons.content_copy_outlined),
+                  label: Text(widget.kind == PcStepKind.delivery ? l.pcFillRemaining : l.pcFillPrevious),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
+                  icon: const Icon(Icons.add),
+                  label: Text(l.pcAddRow),
+                ),
+              ]),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(widget.kind == PcStepKind.delivery ? l.pcDeliveryHint : l.pcStepHint, style: Theme.of(context).textTheme.bodySmall),
+                Text(l.dropHint, style: Theme.of(context).textTheme.bodySmall),
+                if (widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
+                if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
+                if (_proposed) ...[const SizedBox(height: 8), PcReplyProposalCard(widget.pcCase), const SizedBox(height: 8)],
+                // What the file's name says: another step's paper, another supplier,
+                // an older version, another order's day — or the same case.
+                if (_file != null)
+                  PcNameNotes(parseDocName(_file!.name), pcStepNameNotes(l, parseDocName(_file!.name), widget.kind, widget.pcCase)),
+                if (_file?.read.mail != null) ...[_MailCard(_file!.read.mail!, rows: _rows), const SizedBox(height: 8)],
+                // 納品明細: the order each row is of, by its 注文日.
+                if (_file != null && widget.kind == PcStepKind.delivery)
+                  PcOrderDaysCard(
+                      extras: [for (final r in _rows) r.base.extra],
+                      orderDay: pcCaseOrderDay(widget.pcCase),
+                      orderCode: pcCaseOrderCode(widget.pcCase)),
                 const SizedBox(height: 8),
-                // 発注との見比べ: the file's 品番 and JAN against the order's.
-                PcOrderCheckCard(rows: _rows, onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
-                const SizedBox(height: 8),
-              ],
-              PcLinesEditor(
-                  rows: _rows,
-                  kind: widget.kind,
-                  rowsController: _rowsCtl,
-                  onChanged: () => setState(() {}),
-                  onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
-            ]),
+                if (_file != null) ...[
+                  PcUnfinishedCard(
+                      rows: _rows,
+                      unread: _file!.read.unreadRows,
+                      onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
+                  // 読み取りと確認の結果 (0279): what was read and found, to show someone.
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const ValueKey('step-save-check'),
+                      onPressed: () => pcSaveOrderCheck(l, _rows, widget.kind, fileName: _file!.name, caseNo: widget.pcCase.caseNo),
+                      icon: const Icon(Icons.fact_check_outlined),
+                      label: Text(l.ocButton),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // 発注との見比べ: the file's 品番 and JAN against the order's.
+                  PcOrderCheckCard(rows: _rows, onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
+                  const SizedBox(height: 8),
+                ],
+                PcLinesEditor(
+                    rows: _rows,
+                    kind: widget.kind,
+                    rowsController: _rowsCtl,
+                    onChanged: () => setState(() {}),
+                    onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
+              ]),
+            ),
           ),
         ],
       ]),
@@ -323,7 +333,10 @@ class _MailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
-    final changed = [for (final r in rows) if (r.mailNote != null) r];
+    final changed = [
+      for (final r in rows)
+        if (r.mailNote != null) r
+    ];
     return Card(
       key: const ValueKey('step-mail'),
       margin: const EdgeInsets.only(top: 8),

@@ -6,6 +6,7 @@ import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/export/xlsx.dart' show xlsxModified;
 import '../../../core/router/app_router.dart';
+import '../../../core/ui/file_drop.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ai_harness/data/ai_harness_repository.dart';
@@ -755,7 +756,13 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
             title: l.codeSearchTitle,
             child: PcCodeSearchPanel(key: _searchKey, onPick: _addHit)),
         const SizedBox(height: 16),
-        PcSection(
+        FileDropTarget(
+          key: const ValueKey('order-drop'),
+          onFile: (name, bytes) async {
+            final got = await pcReadBytes(context, ref, PcStepKind.inquiry, name, bytes);
+            if (got != null && mounted) await _apply(got);
+          },
+          child: PcSection(
           title: '${l.pcLines} (${_rows.length}) · ${l.pcColWished} ${fmtQty(total)}',
           trailing: Wrap(spacing: 8, runSpacing: 8, children: [
             OutlinedButton.icon(
@@ -825,6 +832,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
                   onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
           ]),
         ),
+        )
       ]),
     );
   }

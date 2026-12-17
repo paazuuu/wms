@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/ui/ai_work_log.dart';
 import '../../../core/ui/reading_swarm.dart';
+import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
@@ -123,11 +124,16 @@ class _PcDocPickDialogState extends ConsumerState<PcDocPickDialog> {
     final r = await FilePicker.platform.pickFiles(withData: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
     final f = r?.files.firstOrNull;
     if (f?.bytes == null || !mounted) return;
+    await _keepWork(f!.name, f.bytes!);
+  }
+
+  /// A file (chosen or dropped) kept as a 作業用の書類.
+  Future<void> _keepWork(String name, Uint8List bytes) async {
     final repo = ref.read(procurementRepositoryProvider);
-    final doc = await pcRun(context, repo.addWorkDoc(f!.name, f.bytes!));
+    final doc = await pcRun(context, repo.addWorkDoc(name, bytes));
     if (doc == null || !mounted) return;
     _reload();
-    pcToast(context, AppLocalizations.of(context).pcWorkDocKept(f.name));
+    pcToast(context, AppLocalizations.of(context).pcWorkDocKept(name));
   }
 
   @override
@@ -140,7 +146,11 @@ class _PcDocPickDialogState extends ConsumerState<PcDocPickDialog> {
       content: SizedBox(
         width: 640,
         height: 460,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: FileDropTarget(
+          key: const ValueKey('doc-drop'),
+          extensions: pcFileExtensions,
+          onFile: _keepWork,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(l.pcFromDocsHint, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -207,6 +217,7 @@ class _PcDocPickDialogState extends ConsumerState<PcDocPickDialog> {
             ),
           ),
         ]),
+        ),
       ),
       actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel))],
     );

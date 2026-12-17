@@ -1478,5 +1478,9 @@
   "ivByAi": "Read by the AI (change it if wrong)",
   "ivPaymentRead": "The transfer slip was read (amount and day paid). Put right what is wrong.",
   "ivPayLater": "Pay later (record the bill only)",
-  "ivPayLaterHelp": "The order list shows it in red as unpaid. Record the payment here once paid."
+  "ivPayLaterHelp": "The order list shows it in red as unpaid. Record the payment here once paid.",
+  "dropHere": "Drop here to read it",
+  "dropBill": "Drop the bill here",
+  "dropSlip": "Drop the transfer slip here",
+  "dropHint": "Choose a file with the button, or drag it from a folder onto this box."
 }

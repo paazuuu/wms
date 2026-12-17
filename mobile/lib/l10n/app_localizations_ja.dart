@@ -5031,4 +5031,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ivPayLaterHelp => '注文一覧では「未払い」として赤く表示されます。払ったら、ここで支払いを記録してください。';
+
+  @override
+  String get dropHere => 'ここにドロップして読み込む';
+
+  @override
+  String get dropBill => '請求書をここにドロップ';
+
+  @override
+  String get dropSlip => '振込控えをここにドロップ';
+
+  @override
+  String get dropHint => 'ファイルはボタンで選ぶほか、フォルダからこの枠へドラッグ＆ドロップでも入れられます。';
 }
