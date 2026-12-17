@@ -5154,4 +5154,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navFoldHint => '押すと畳む・開く';
+
+  @override
+  String get askFilterTitle => '品番・注文日で絞り込む';
+
+  @override
+  String get askCodesField => '品番（いくつでも。スペース・カンマ区切り）';
+
+  @override
+  String get askFrom => '注文日 から';
+
+  @override
+  String get askTo => '注文日 まで';
+
+  @override
+  String get askAnyDay => '指定なし';
+
+  @override
+  String get askClearFilter => '絞り込みを外す';
+
+  @override
+  String get askFilterHelp => '質問を書かなくても探せます。品番と注文日は外さずに探し、見つかった明細から注文を開けます。';
+
+  @override
+  String get askXlsx => '明細をExcelで保存';
+
+  @override
+  String get askXlsxName => '注文の明細';
+
+  @override
+  String get askColOrder => '注文';
+
+  @override
+  String get askColCase => '案件';
+
+  @override
+  String get askColSupplier => '仕入先';
+
+  @override
+  String get askColCode => '品番';
+
+  @override
+  String get askColName => '品名';
+
+  @override
+  String get askColWished => '希望';
+
+  @override
+  String get askColConfirmed => '正式';
+
+  @override
+  String get askColDelivered => '納品';
+
+  @override
+  String get askColShipped => '出荷';
+
+  @override
+  String get askColPrice => '単価';
+
+  @override
+  String get askColShips => '出荷の記録';
 }

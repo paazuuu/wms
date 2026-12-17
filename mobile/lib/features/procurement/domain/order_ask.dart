@@ -183,6 +183,7 @@ class PcAsk {
     this.prices = const [],
     this.ai = false,
     this.aiError,
+    this.filtered = false,
   });
 
   factory PcAsk.fromJson(Map<String, dynamic> j) => PcAsk(
@@ -195,7 +196,11 @@ class PcAsk {
         prices: [for (final p in _maps(j['prices'])) PcAskPrice.fromJson(p)],
         ai: j['ai'] == true,
         aiError: _s(j['ai_error']),
+        filtered: j['filtered'] == true,
       );
+
+  /// Narrowed by 品番・注文日 set by hand (0286): every line found is here.
+  final bool filtered;
 
   /// The AI's answer (null: the AI was not used, or nothing was found).
   final String? answer;

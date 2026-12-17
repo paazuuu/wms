@@ -5115,4 +5115,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navFoldHint => '点击折叠或展开';
+
+  @override
+  String get askFilterTitle => '按货号・下单日期筛选';
+
+  @override
+  String get askCodesField => '货号（可多个，用空格或逗号分隔）';
+
+  @override
+  String get askFrom => '下单日期 从';
+
+  @override
+  String get askTo => '下单日期 至';
+
+  @override
+  String get askAnyDay => '不限';
+
+  @override
+  String get askClearFilter => '清除筛选';
+
+  @override
+  String get askFilterHelp => '不写问题也能查找。货号和下单日期始终保留，可从找到的明细打开订单。';
+
+  @override
+  String get askXlsx => '将明细保存为Excel';
+
+  @override
+  String get askXlsxName => '订单明细';
+
+  @override
+  String get askColOrder => '订单';
+
+  @override
+  String get askColCase => '案件';
+
+  @override
+  String get askColSupplier => '供应商';
+
+  @override
+  String get askColCode => '货号';
+
+  @override
+  String get askColName => '品名';
+
+  @override
+  String get askColWished => '希望';
+
+  @override
+  String get askColConfirmed => '正式';
+
+  @override
+  String get askColDelivered => '到货';
+
+  @override
+  String get askColShipped => '出货';
+
+  @override
+  String get askColPrice => '单价';
+
+  @override
+  String get askColShips => '出货记录';
 }

@@ -1,13 +1,71 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_result.dart';
+import '../../../core/export/xlsx.dart';
 import '../../../core/router/app_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order_ask.dart';
+import 'order_proposal.dart' show pcDayStamp;
 import 'pc_ui.dart';
+
+/// The 品番 typed: one or more, split at spaces and commas.
+List<String> pcAskCodes(String text) => {
+      for (final x in text.split(RegExp(r'[\s,、，;；]+')))
+        if (x.trim().isNotEmpty) x.trim(),
+    }.toList();
+
+/// The lines found as Excel (0286): each with its order, to follow later.
+Uint8List pcAskXlsx(AppLocalizations l, PcAsk a) => buildXlsxBook([
+      XlsxSheet(
+        name: l.askXlsxName,
+        top: [
+          [l.askXlsxName],
+          if (a.plan.codes.isNotEmpty) [l.askCodes, a.plan.codes.join('・')],
+          if (a.plan.from != null || a.plan.to != null)
+            [l.askOnOrder, '${a.plan.from == null ? '' : fmtDay(a.plan.from)}〜${a.plan.to == null ? '' : fmtDay(a.plan.to)}'],
+        ],
+        headers: [
+          l.askColOrder,
+          l.askColCase,
+          l.askColSupplier,
+          l.askOnOrder,
+          l.askColCode,
+          'JAN',
+          l.askColName,
+          l.askColWished,
+          l.askColConfirmed,
+          l.askColDelivered,
+          l.askColShipped,
+          l.askColPrice,
+          l.askColShips,
+        ],
+        rows: [
+          for (final x in a.lines)
+            [
+              x.orderNo,
+              x.caseNo,
+              x.supplier ?? l.askNotSent,
+              x.orderDay == null ? null : fmtDay(x.orderDay),
+              x.code,
+              x.jan,
+              x.name,
+              x.wished,
+              x.confirmed,
+              x.delivered,
+              x.shipped,
+              x.price,
+              [for (final sh in x.ships) l.askShipLine(sh.no ?? '', fmtDay(sh.on), sh.to ?? '', '${sh.qty ?? ''}')].join(' / '),
+            ],
+        ],
+        widths: const [14, 14, 22, 12, 18, 16, 30, 8, 8, 8, 8, 10, 40],
+        landscape: true,
+      ),
+    ]);
 
 /// 注文AI on the dashboard (0281): a loose question — a 品番, a JAN, a name,
 /// a month, a supplier — answered from the orders, with what was looked
@@ -22,6 +80,9 @@ class PcAskCard extends ConsumerStatefulWidget {
 
 class _PcAskCardState extends ConsumerState<PcAskCard> {
   final _q = TextEditingController();
+  final _codes = TextEditingController();
+  DateTime? _from;
+  DateTime? _to;
   bool _busy = false;
   PcAsk? _got;
   String? _error;
@@ -30,17 +91,19 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
   @override
   void dispose() {
     _q.dispose();
+    _codes.dispose();
     super.dispose();
   }
 
   Future<void> _ask() async {
     final q = _q.text.trim();
-    if (q.isEmpty || _busy) return;
+    final codes = pcAskCodes(_codes.text);
+    if ((q.isEmpty && codes.isEmpty && _from == null && _to == null) || _busy) return;
     setState(() {
       _busy = true;
       _error = null;
     });
-    final r = await ref.read(procurementRepositoryProvider).askOrders(q);
+    final r = await ref.read(procurementRepositoryProvider).askOrders(q, codes: codes, from: _from, to: _to);
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -92,6 +155,8 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
             label: Text(l.askGo),
           ),
         ]),
+        const SizedBox(height: 12),
+        _filter(context, l),
         if (_busy) ...[
           const SizedBox(height: 12),
           Text(l.askAsking, style: t.textTheme.bodySmall),
@@ -105,12 +170,64 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
     );
   }
 
+  /// 品番・注文日 set by hand (0286): kept as they are, with or without a
+  /// question.
+  Widget _filter(BuildContext context, AppLocalizations l) {
+    final t = Theme.of(context);
+    final set = _codes.text.trim().isNotEmpty || _from != null || _to != null;
+    Widget day(String key, String label, DateTime? v, void Function(DateTime?) put) => OutlinedButton.icon(
+          key: ValueKey(key),
+          onPressed: () async {
+            final d = await pickDay(context, v);
+            if (d != null) setState(() => put(d));
+          },
+          icon: const Icon(Icons.event_outlined, size: 18),
+          label: Text('$label: ${v == null ? l.askAnyDay : fmtDay(v)}'),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l.askFilterTitle, style: t.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 6),
+      Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        SizedBox(
+          width: 320,
+          child: TextField(
+            key: const ValueKey('ask-codes'),
+            controller: _codes,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => _ask(),
+            decoration: InputDecoration(
+              isDense: true,
+              border: const OutlineInputBorder(),
+              labelText: l.askCodesField,
+              prefixIcon: const Icon(Icons.qr_code_2, size: 18),
+            ),
+          ),
+        ),
+        day('ask-from', l.askFrom, _from, (d) => _from = d),
+        day('ask-to', l.askTo, _to, (d) => _to = d),
+        if (set)
+          TextButton.icon(
+            key: const ValueKey('ask-clear'),
+            onPressed: () => setState(() {
+              _codes.clear();
+              _from = null;
+              _to = null;
+            }),
+            icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+            label: Text(l.askClearFilter),
+          ),
+      ]),
+      const SizedBox(height: 4),
+      Text(l.askFilterHelp, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+    ]);
+  }
+
   List<Widget> _result(BuildContext context, AppLocalizations l, PcAsk a) {
     final t = Theme.of(context);
     final s = t.colorScheme;
     final small = t.textTheme.bodySmall;
     final noAi = !a.ai && a.aiError != null;
-    final lines = _allLines ? a.lines : a.lines.take(8).toList();
+    final lines = _allLines ? a.lines : a.lines.take(a.filtered ? 20 : 8).toList();
     return [
       const SizedBox(height: 16),
       // The answer.
@@ -194,7 +311,16 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
       // The lines found.
       if (a.lines.isNotEmpty) ...[
         const SizedBox(height: 12),
-        Text(l.askLines(a.total), key: const ValueKey('ask-lines'), style: small?.copyWith(fontWeight: FontWeight.w700)),
+        Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(l.askLines(a.total), key: const ValueKey('ask-lines'), style: small?.copyWith(fontWeight: FontWeight.w700)),
+          OutlinedButton.icon(
+            key: const ValueKey('ask-xlsx'),
+            onPressed: () => pcKeepDoc(context, ref.read(procurementRepositoryProvider), null, 'comparison',
+                '${pcDayStamp()}_${l.askXlsxName}.xlsx', pcAskXlsx(l, a)),
+            icon: const Icon(Icons.file_download_outlined, size: 18),
+            label: Text(l.askXlsx),
+          ),
+        ]),
         if (a.total > a.lines.length) Text(l.askLinesShown(a.lines.length, a.total), style: small),
         for (final x in lines) _line(context, l, x),
         if (!_allLines && a.lines.length > lines.length)

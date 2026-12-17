@@ -9035,6 +9035,126 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'押すと畳む・開く'**
   String get navFoldHint;
+
+  /// No description provided for @askFilterTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・注文日で絞り込む'**
+  String get askFilterTitle;
+
+  /// No description provided for @askCodesField.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番（いくつでも。スペース・カンマ区切り）'**
+  String get askCodesField;
+
+  /// No description provided for @askFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日 から'**
+  String get askFrom;
+
+  /// No description provided for @askTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日 まで'**
+  String get askTo;
+
+  /// No description provided for @askAnyDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'指定なし'**
+  String get askAnyDay;
+
+  /// No description provided for @askClearFilter.
+  ///
+  /// In ja, this message translates to:
+  /// **'絞り込みを外す'**
+  String get askClearFilter;
+
+  /// No description provided for @askFilterHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'質問を書かなくても探せます。品番と注文日は外さずに探し、見つかった明細から注文を開けます。'**
+  String get askFilterHelp;
+
+  /// No description provided for @askXlsx.
+  ///
+  /// In ja, this message translates to:
+  /// **'明細をExcelで保存'**
+  String get askXlsx;
+
+  /// No description provided for @askXlsxName.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文の明細'**
+  String get askXlsxName;
+
+  /// No description provided for @askColOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get askColOrder;
+
+  /// No description provided for @askColCase.
+  ///
+  /// In ja, this message translates to:
+  /// **'案件'**
+  String get askColCase;
+
+  /// No description provided for @askColSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get askColSupplier;
+
+  /// No description provided for @askColCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番'**
+  String get askColCode;
+
+  /// No description provided for @askColName.
+  ///
+  /// In ja, this message translates to:
+  /// **'品名'**
+  String get askColName;
+
+  /// No description provided for @askColWished.
+  ///
+  /// In ja, this message translates to:
+  /// **'希望'**
+  String get askColWished;
+
+  /// No description provided for @askColConfirmed.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式'**
+  String get askColConfirmed;
+
+  /// No description provided for @askColDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品'**
+  String get askColDelivered;
+
+  /// No description provided for @askColShipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷'**
+  String get askColShipped;
+
+  /// No description provided for @askColPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価'**
+  String get askColPrice;
+
+  /// No description provided for @askColShips.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷の記録'**
+  String get askColShips;
 }
 
 class _AppLocalizationsDelegate

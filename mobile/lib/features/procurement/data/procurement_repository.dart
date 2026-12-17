@@ -236,7 +236,9 @@ abstract class ProcurementRepository {
   /// 注文AI (order-ask, 0281): a loose question about orders — a 品番, a
   /// JAN, a name, a month, a supplier — answered from the database, with
   /// the orders to go and look at.
-  Future<ApiResult<PcAsk>> askOrders(String question);
+  /// [codes], [from] and [to] (0286): 品番 and a 注文日 range set by hand,
+  /// kept as they are; with them the question may be empty.
+  Future<ApiResult<PcAsk>> askOrders(String question, {List<String> codes = const [], DateTime? from, DateTime? to});
 
   /// The packing proposal a shipment was made from (0282).
   Future<ApiResult<bool>> linkShipmentPacking(int shipmentId, int proposalId);
@@ -545,10 +547,15 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       _rpc('pc_shipment_packing_link', {'p_shipment': shipmentId, 'p_proposal': proposalId}, (d) => d == true);
 
   @override
-  Future<ApiResult<PcAsk>> askOrders(String question) async {
+  Future<ApiResult<PcAsk>> askOrders(String question, {List<String> codes = const [], DateTime? from, DateTime? to}) async {
+    String? day(DateTime? d) => d?.toIso8601String().substring(0, 10);
     try {
       final r = await _functions.post('/order-ask',
-          data: {'question': question}, options: Options(receiveTimeout: const Duration(seconds: 120)));
+          data: {
+            'question': question,
+            if (codes.isNotEmpty || from != null || to != null) 'filter': {'codes': codes, 'from': day(from), 'to': day(to)},
+          },
+          options: Options(receiveTimeout: const Duration(seconds: 120)));
       return ApiSuccess(PcAsk.fromJson(((r.data as Map)['data'] as Map).cast<String, dynamic>()));
     } on DioException catch (e) {
       return mapDioError(e);

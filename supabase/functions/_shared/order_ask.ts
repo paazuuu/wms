@@ -99,13 +99,47 @@ export function fallbackPlan(q: string, today: string): AskPlan {
   return plan;
 }
 
+/** The 品番 and 注文日 range a person set by hand (0286): kept, never
+ * widened away, and laid over what the AI made of the question. */
+export type AskFilter = { codes: string[]; from: string | null; to: string | null };
+export type AskFixed = { codes?: boolean; days?: boolean };
+
+export function cleanFilter(raw: unknown): AskFilter {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const split = (v: unknown) => typeof v === "string" ? v.split(/[\s,、，;；]+/) : v;
+  let from = day(r.from), to = day(r.to);
+  if (from && to && from > to) [from, to] = [to, from];
+  return { codes: list(split(r.codes), 30), from, to };
+}
+
+export function filterEmpty(f: AskFilter): boolean {
+  return !f.codes.length && !f.from && !f.to;
+}
+
+/** [p] narrowed by [f]: its 品番 only (the question's words would let other
+ * lines in), and the 注文日 range. */
+export function withFilter(p: AskPlan, f: AskFilter): { plan: AskPlan; fixed: AskFixed } {
+  const fixed: AskFixed = { codes: f.codes.length > 0, days: !!(f.from || f.to) };
+  return {
+    plan: {
+      ...p,
+      codes: fixed.codes ? f.codes : p.codes,
+      words: fixed.codes ? [] : p.words,
+      from: fixed.days ? f.from : p.from,
+      to: fixed.days ? f.to : p.to,
+      date_of: fixed.days ? "order" : p.date_of,
+    },
+    fixed,
+  };
+}
+
 /** The plans to try, in turn, while nothing is found: as asked, then without
  * the days, then without the supplier, then the words alone as 品番 too.
  * [label]: what was let go (for the person to see). */
-export function widenings(p: AskPlan): { plan: AskPlan; label: string | null }[] {
+export function widenings(p: AskPlan, fixed: AskFixed = {}): { plan: AskPlan; label: string | null }[] {
   const out: { plan: AskPlan; label: string | null }[] = [{ plan: p, label: null }];
   let cur = p;
-  if (cur.from || cur.to) {
+  if ((cur.from || cur.to) && !fixed.days) {
     cur = { ...cur, from: null, to: null };
     out.push({ plan: cur, label: "days" });
   }
@@ -113,7 +147,7 @@ export function widenings(p: AskPlan): { plan: AskPlan; label: string | null }[]
     cur = { ...cur, suppliers: [] };
     out.push({ plan: cur, label: "supplier" });
   }
-  if (cur.words.length) {
+  if (cur.words.length && !fixed.codes) {
     const more = list([...cur.codes, ...cur.words.filter((w) => /[A-Za-z0-9]/.test(w))]);
     if (more.length > cur.codes.length) out.push({ plan: { ...cur, codes: more }, label: "words_as_codes" });
   }

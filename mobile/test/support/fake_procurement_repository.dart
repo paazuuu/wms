@@ -509,9 +509,13 @@ class FakeProcurementRepository implements ProcurementRepository {
   final askQuestions = <String>[];
   PcAsk askReply = const PcAsk();
 
+  /// The 品番・注文日 set by hand with each question (0286).
+  final askFilters = <(List<String>, DateTime?, DateTime?)>[];
+
   @override
-  Future<ApiResult<PcAsk>> askOrders(String question) async {
+  Future<ApiResult<PcAsk>> askOrders(String question, {List<String> codes = const [], DateTime? from, DateTime? to}) async {
     askQuestions.add(question);
+    askFilters.add((codes, from, to));
     return ApiSuccess(askReply);
   }
 

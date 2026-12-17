@@ -5254,4 +5254,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navFoldHint => 'Tap to fold or open';
+
+  @override
+  String get askFilterTitle => 'Narrow by product code and order date';
+
+  @override
+  String get askCodesField =>
+      'Product codes (any number, space or comma separated)';
+
+  @override
+  String get askFrom => 'Ordered from';
+
+  @override
+  String get askTo => 'Ordered until';
+
+  @override
+  String get askAnyDay => 'Any';
+
+  @override
+  String get askClearFilter => 'Clear';
+
+  @override
+  String get askFilterHelp =>
+      'You can search without a question. The product codes and order dates are always kept; open the order from any line found.';
+
+  @override
+  String get askXlsx => 'Save the lines as Excel';
+
+  @override
+  String get askXlsxName => 'Order lines';
+
+  @override
+  String get askColOrder => 'Order';
+
+  @override
+  String get askColCase => 'Case';
+
+  @override
+  String get askColSupplier => 'Supplier';
+
+  @override
+  String get askColCode => 'Product code';
+
+  @override
+  String get askColName => 'Name';
+
+  @override
+  String get askColWished => 'Wished';
+
+  @override
+  String get askColConfirmed => 'Confirmed';
+
+  @override
+  String get askColDelivered => 'Delivered';
+
+  @override
+  String get askColShipped => 'Shipped';
+
+  @override
+  String get askColPrice => 'Unit price';
+
+  @override
+  String get askColShips => 'Shipments';
 }

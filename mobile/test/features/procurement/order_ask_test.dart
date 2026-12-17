@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/home/presentation/dashboard_screen.dart';
 import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
+import 'package:wms_mobile/features/procurement/presentation/order_ask_card.dart';
+import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
 
-PcAsk _reply({bool ai = true}) => PcAsk.fromJson({
+PcAsk _reply({bool ai = true}) => PcAsk.fromJson(_json(ai: ai));
+
+Map<String, dynamic> _json({bool ai = true}) => {
       'answer': ai ? 'OD-000031（テスト通商）の ABC-123 は 2026/11/20 に SH-000007 で 100 個出荷しました。' : null,
       'targets': [
         {'kind': 'order', 'id': 31, 'label': 'OD-000031 · テスト通商 · ABC-123 テストペン', 'why': '出荷済みの注文'},
@@ -50,7 +54,7 @@ PcAsk _reply({bool ai = true}) => PcAsk.fromJson({
       ],
       'ai': ai,
       'ai_error': ai ? null : 'quota',
-    });
+    };
 
 void main() {
   testWidgets('the dashboard asks the order AI and shows the answer and where to go', (tester) async {
@@ -110,5 +114,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('ask-nothing')), findsOneWidget);
     expect(find.text('品番・JAN: ZZZ-9'), findsOneWidget);
+  });
+
+  test('品番 typed with spaces and commas, once each; the lines as Excel', () {
+    expect(pcAskCodes(' ABC-1, ABC-2、ABC-1\nXY 9 '), ['ABC-1', 'ABC-2', 'XY', '9']);
+    expect(pcAskCodes('  '), isEmpty);
+    final bytes = pcAskXlsx(AppLocalizationsJa(), _reply());
+    expect(bytes.length, greaterThan(1000));
+  });
+
+  testWidgets('品番 and 注文日 narrow the search, with no question; each line opens its order', (tester) async {
+    final repo = FakeProcurementRepository()
+      ..askReply = PcAsk.fromJson({
+        ..._json(),
+        'filtered': true,
+        'answer': null,
+        'ai': false,
+        'ai_error': null,
+      });
+    await pumpPc(tester, const DashboardScreen(), repo, size: const Size(1400, 2400));
+    expect(find.text('品番・注文日で絞り込む'), findsOneWidget);
+    // Nothing set, nothing asked.
+    await tester.tap(find.byKey(const ValueKey('ask-go')));
+    await tester.pumpAndSettle();
+    expect(repo.askQuestions, isEmpty);
+    await tester.enterText(find.byKey(const ValueKey('ask-codes')), 'ABC-120, ABC-121');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('ask-from')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1').first);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('注文日 から: 20'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('ask-go')));
+    await tester.pumpAndSettle();
+    expect(repo.askQuestions, ['']);
+    final (codes, from, to) = repo.askFilters.single;
+    expect(codes, ['ABC-120', 'ABC-121']);
+    expect(from?.day, 1);
+    expect(to, isNull);
+    // A filtered list shows 20 lines at first, and saves as Excel.
+    expect(find.textContaining('ABC-129'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ask-xlsx')), findsOneWidget);
+    // A line opens its order.
+    await tester.ensureVisible(find.textContaining('ABC-125'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('ABC-125'));
+    await tester.pumpAndSettle();
+    expect(find.text('at /orders/31'), findsOneWidget);
+  });
+
+  testWidgets('the filter is cleared in one tap', (tester) async {
+    final repo = FakeProcurementRepository()..askReply = _reply();
+    await pumpPc(tester, const DashboardScreen(), repo, size: const Size(1400, 2000));
+    expect(find.byKey(const ValueKey('ask-clear')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('ask-codes')), 'ABC-1');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('ask-clear')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('ask-clear')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('ask-q')), 'ABC-1');
+    await tester.tap(find.byKey(const ValueKey('ask-go')));
+    await tester.pumpAndSettle();
+    final (codes, from, to) = repo.askFilters.single;
+    expect(codes, isEmpty);
+    expect([from, to], [null, null]);
   });
 }

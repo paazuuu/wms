@@ -1,5 +1,16 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { cleanPlan, compactRows, fallbackPlan, questionTokens, targetsFrom, tokyoToday, widenings } from "./order_ask.ts";
+import {
+  cleanFilter,
+  cleanPlan,
+  compactRows,
+  fallbackPlan,
+  filterEmpty,
+  questionTokens,
+  targetsFrom,
+  tokyoToday,
+  widenings,
+  withFilter,
+} from "./order_ask.ts";
 
 Deno.test("the question's own JANs and numbers are taken", () => {
   const t = questionTokens("ＯＤ－３４ と 4909999000014 は SH-3 で出た？ 49099990 も");
@@ -83,4 +94,22 @@ Deno.test("where to go: the picked rows' orders, cases and shipments", () => {
 
 Deno.test("today is Japan's", () => {
   assertEquals(tokyoToday(new Date("2026-12-15T16:00:00Z")), "2026-12-16");
+});
+
+Deno.test("a filter set by hand: 品番 and 注文日 kept, never widened away (0286)", () => {
+  const f = cleanFilter({ codes: "ABC-1, ABC-2\nABC-1", from: "2026-10-31", to: "2026-10-01" });
+  assertEquals(f, { codes: ["ABC-1", "ABC-2"], from: "2026-10-01", to: "2026-10-31" });
+  assertEquals(filterEmpty(cleanFilter({ codes: "  ", from: "2026-13-01" })), true);
+  const p = cleanPlan({ words: ["ぬいぐるみ"], suppliers: ["テスト通商"], from: "2026-01-01", date_of: "shipment" }, "");
+  const { plan, fixed } = withFilter(p, f);
+  assertEquals(plan.codes, ["ABC-1", "ABC-2"]);
+  assertEquals(plan.words, []);
+  assertEquals([plan.from, plan.to, plan.date_of], ["2026-10-01", "2026-10-31", "order"]);
+  // Only the supplier may be let go; the days and the 品番 stay.
+  const w = widenings(plan, fixed);
+  assertEquals(w.map((x) => x.label), [null, "supplier"]);
+  for (const x of w) assertEquals([x.plan.from, x.plan.codes.length], ["2026-10-01", 2]);
+  // Only days: the question's words still look.
+  const d = withFilter(p, cleanFilter({ from: "2026-10-01" }));
+  assertEquals([d.plan.words, d.plan.from, d.plan.to], [["ぬいぐるみ"], "2026-10-01", null]);
 });
