@@ -154,6 +154,40 @@ void main() {
     expect(repo.orderReorders, [1]);
   });
 
+  testWidgets('an order with a bill not paid is red, one with goods and nothing recorded yellow; only the unpaid on a tap',
+      (tester) async {
+    final repo = FakeProcurementRepository(orderRows: [
+      PcOrderRow.fromJson(const {
+        'id': 1,
+        'order_no': 'OD-000001',
+        'suppliers': [
+          {'case_id': 1, 'supplier_name': 'テスト通商', 'status': 'delivered', 'invoiced': true, 'unpaid': 330000, 'unpaid_bills': 1,
+            'delivered': true, 'pay_recorded': true},
+          {'case_id': 2, 'supplier_name': 'テスト玩具', 'status': 'delivered', 'unpaid_bills': 0, 'delivered': true, 'pay_recorded': true},
+        ],
+      }),
+      PcOrderRow.fromJson(const {
+        'id': 2,
+        'order_no': 'OD-000002',
+        'suppliers': [
+          {'case_id': 3, 'supplier_name': 'テスト玩具', 'status': 'delivered', 'unpaid_bills': 0, 'delivered': true, 'pay_recorded': false},
+        ],
+      }),
+      const PcOrderRow(id: 3, orderNo: 'OD-000003'),
+    ]);
+    await pumpPc(tester, const OrdersScreen(), repo);
+    expect(find.text('未払い 330,000円（テスト通商）'), findsOneWidget);
+    expect(find.byKey(const ValueKey('order-unpaid-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('order-unpaid-2')), findsNothing);
+    expect(find.text('納品あり・請求と支払が未記録（テスト玩具）'), findsOneWidget);
+    expect(find.byKey(const ValueKey('order-unrecorded-1')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('orders-unpaid')));
+    await tester.pumpAndSettle();
+    expect(find.text('OD-000001'), findsOneWidget);
+    expect(find.text('OD-000002'), findsNothing);
+    expect(find.text('OD-000003'), findsNothing);
+  });
+
   testWidgets('a misread line corrected by hand: every field, and why', (tester) async {
     final repo = FakeProcurementRepository(cases: [_case()]);
     await pumpPc(tester, const CaseDetailScreen(id: 1), repo);

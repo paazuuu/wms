@@ -804,7 +804,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcSavedToast => 'Saved';
 
   @override
-  String get pcExportPackingXlsx => 'Packing list (Excel)';
+  String get pcExportPackingXlsx => 'Download the packing list (Excel)';
 
   @override
   String get pcExportPackingPdf => 'Packing list (PDF, to print)';
@@ -4934,4 +4934,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String paiPallets(int n) {
     return 'Put on $n pallets';
   }
+
+  @override
+  String upUnpaid(String amount, String who) {
+    return 'Unpaid ¥$amount ($who)';
+  }
+
+  @override
+  String upUnpaidNoAmount(int n, String who) {
+    return '$n unpaid bills ($who)';
+  }
+
+  @override
+  String upUnrecorded(String who) {
+    return 'Goods came, no bill or payment recorded ($who)';
+  }
+
+  @override
+  String upOnly(int n) {
+    return '$n unpaid';
+  }
+
+  @override
+  String get upOnlyTip => 'Show only the orders with something unpaid';
+
+  @override
+  String get plOffice => 'Open the packing list in ONLYOFFICE';
+
+  @override
+  String get plNeedLines =>
+      'Put goods on a pallet to download the packing list or open it in ONLYOFFICE (or use the AI packing proposal)';
 }

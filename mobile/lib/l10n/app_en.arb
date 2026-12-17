@@ -238,7 +238,7 @@
   "pcShipConfirmBody": "Ship {qty} in all on {day}, taken from each case’s stock.",
   "pcShippedToast": "Shipped",
   "pcSavedToast": "Saved",
-  "pcExportPackingXlsx": "Packing list (Excel)",
+  "pcExportPackingXlsx": "Download the packing list (Excel)",
   "pcExportPackingPdf": "Packing list (PDF, to print)",
   "pcStepInvoice": "Invoice & payment",
   "pcColUnitPrice": "Unit price",
@@ -1429,5 +1429,12 @@
   "paiLearned": "The AI weighs the {n} changes you made, for next time",
   "paiWarnings": "Please check",
   "paiFailed": "The AI could not propose: {reason}",
-  "paiPallets": "Put on {n} pallets"
+  "paiPallets": "Put on {n} pallets",
+  "upUnpaid": "Unpaid ¥{amount} ({who})",
+  "upUnpaidNoAmount": "{n} unpaid bills ({who})",
+  "upUnrecorded": "Goods came, no bill or payment recorded ({who})",
+  "upOnly": "{n} unpaid",
+  "upOnlyTip": "Show only the orders with something unpaid",
+  "plOffice": "Open the packing list in ONLYOFFICE",
+  "plNeedLines": "Put goods on a pallet to download the packing list or open it in ONLYOFFICE (or use the AI packing proposal)"
 }

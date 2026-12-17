@@ -777,7 +777,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcSavedToast => '已保存';
 
   @override
-  String get pcExportPackingXlsx => '装箱单（Excel）';
+  String get pcExportPackingXlsx => '下载装箱单（Excel）';
 
   @override
   String get pcExportPackingPdf => '装箱单（PDF、打印用）';
@@ -4805,4 +4805,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String paiPallets(int n) {
     return '已分配到 $n 个托盘';
   }
+
+  @override
+  String upUnpaid(String amount, String who) {
+    return '未付款 $amount日元（$who）';
+  }
+
+  @override
+  String upUnpaidNoAmount(int n, String who) {
+    return '未付款账单 $n 张（$who）';
+  }
+
+  @override
+  String upUnrecorded(String who) {
+    return '已到货，未记录请款和付款（$who）';
+  }
+
+  @override
+  String upOnly(int n) {
+    return '未付款 $n 件';
+  }
+
+  @override
+  String get upOnlyTip => '只显示有未付款的订单';
+
+  @override
+  String get plOffice => '用 ONLYOFFICE 打开装箱单';
+
+  @override
+  String get plNeedLines =>
+      '把商品装上托盘后，即可下载装箱单或用 ONLYOFFICE 打开（也可以使用\"AI 提议装箱\"）';
 }

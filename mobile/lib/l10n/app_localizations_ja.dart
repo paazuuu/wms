@@ -785,7 +785,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcSavedToast => '保存しました';
 
   @override
-  String get pcExportPackingXlsx => 'パッキングリスト（Excel）';
+  String get pcExportPackingXlsx => 'パッキングリストをダウンロード（Excel）';
 
   @override
   String get pcExportPackingPdf => 'パッキングリスト（PDF・印刷用）';
@@ -4840,4 +4840,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String paiPallets(int n) {
     return 'パレット $n 枚に積み分けました';
   }
+
+  @override
+  String upUnpaid(String amount, String who) {
+    return '未払い $amount円（$who）';
+  }
+
+  @override
+  String upUnpaidNoAmount(int n, String who) {
+    return '未払いの請求 $n 件（$who）';
+  }
+
+  @override
+  String upUnrecorded(String who) {
+    return '納品あり・請求と支払が未記録（$who）';
+  }
+
+  @override
+  String upOnly(int n) {
+    return '未払い $n 件';
+  }
+
+  @override
+  String get upOnlyTip => '未払いのある注文だけを表示';
+
+  @override
+  String get plOffice => 'パッキングリストをONLYOFFICEで開く';
+
+  @override
+  String get plNeedLines =>
+      'パレットに商品を積むと、パッキングリストのダウンロードとONLYOFFICEで開くことができます（「AIでパッキングを提案」も使えます）';
 }

@@ -238,7 +238,7 @@
   "pcShipConfirmBody": "于 {day} 出库合计 {qty}，并从各采购单库存中扣除。",
   "pcShippedToast": "已出库",
   "pcSavedToast": "已保存",
-  "pcExportPackingXlsx": "装箱单（Excel）",
+  "pcExportPackingXlsx": "下载装箱单（Excel）",
   "pcExportPackingPdf": "装箱单（PDF、打印用）",
   "pcStepInvoice": "账单与付款",
   "pcColUnitPrice": "单价",
@@ -1429,5 +1429,12 @@
   "paiLearned": "AI 会复查修改的 {n} 处，用于下次提议",
   "paiWarnings": "请确认",
   "paiFailed": "AI 无法提议：{reason}",
-  "paiPallets": "已分配到 {n} 个托盘"
+  "paiPallets": "已分配到 {n} 个托盘",
+  "upUnpaid": "未付款 {amount}日元（{who}）",
+  "upUnpaidNoAmount": "未付款账单 {n} 张（{who}）",
+  "upUnrecorded": "已到货，未记录请款和付款（{who}）",
+  "upOnly": "未付款 {n} 件",
+  "upOnlyTip": "只显示有未付款的订单",
+  "plOffice": "用 ONLYOFFICE 打开装箱单",
+  "plNeedLines": "把商品装上托盘后，即可下载装箱单或用 ONLYOFFICE 打开（也可以使用\"AI 提议装箱\"）"
 }

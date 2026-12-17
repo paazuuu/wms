@@ -10761,6 +10761,12 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - 0282 今までの記録も参考に: 出荷済みの出荷はすべて、そのままパッキングの事例として扱う（ビュー `pc_packing_history`: 手で登録した事例＋出荷済みの出荷。出荷の事例の id は出荷 id のマイナス）。`packing_examples_for` はこのビューから、品番・メーカーの重なりの多い順に選ぶ。採用した提案から作った出荷は、採用時に事例として保存されるので二重にしない。
 - 本番で確認: 出荷済みの出荷を一時的に作り（ロールバック）、その品番で `packing_examples_for` が出荷の事例（パレット・積んだ数）を返すこと。
 
+## 注文一覧の未払い（0283）と、PLをONLYOFFICEで開く
+
+- 0283 `pc_orders_list` の仕入先ごとに `unpaid`（請求があって払っていない額。支払額が請求より少なければその差。スキップした請求は除く）・`unpaid_bills`・`delivered`（納品の記録あり）・`pay_recorded`（請求・支払の記録が1つでもある）・`removed` を追加（DO ブロックで置き換え）。
+- 注文一覧: 未払いのある注文は左に赤い帯と薄い赤の背景、「未払い 330,000円（仕入先）」の赤いラベル（金額のない請求だけなら「未払いの請求 N 件」）。納品はあるのに請求・支払が何も記録されていない注文は黄色の帯とラベル。一覧の件数の横に「未払い N 件」（押すと未払いの注文だけ）。
+- 出荷（パッキングリスト）画面: 「パッキングリストをONLYOFFICEで開く」。新しい出荷や変更中ならまず保存し、PL（社外用の形）を作って出荷の書類（次の版）として残し、ONLYOFFICE で開く。保存した内容は次の版として戻る。ダウンロードは「パッキングリストをダウンロード（Excel）」と「PDF・印刷用」。まだパレットに何も積んでいないときは、その旨と「AIでパッキングを提案」の案内を表示。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

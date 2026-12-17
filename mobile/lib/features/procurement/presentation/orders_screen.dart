@@ -33,6 +33,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   late final _q = TextEditingController(text: widget.q ?? '');
   final _cls = TextEditingController();
 
+  /// Only the orders with a bill not paid (0283).
+  bool _unpaidOnly = false;
+
   static String? _blank(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
 
   @override
@@ -78,6 +81,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           for (final o in all)
             if ((warehouse == null || o.warehouseId == warehouse) && (widget.waiting == null || o.waitingAt(widget.waiting!))) o
         ]);
+    final unpaidN = list.valueOrNull?.where((o) => o.unpaid.isNotEmpty).length ?? 0;
+    final shown = list.whenData((all) => _unpaidOnly ? [for (final o in all) if (o.unpaid.isNotEmpty) o] : all);
     final entry = widget.waiting == null ? null : navFor('/orders?waiting=${widget.waiting}').$2;
     final rights = ref.watch(pcRightsProvider);
     final statuses = <(String?, String)>[('open', l.pcFilterOpen), ('closed', l.pcStatusClosed), (null, l.pcFilterAll), ('removed', l.pcFilterRemoved)];
@@ -158,7 +163,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         ),
         const SizedBox(height: 8),
         Expanded(
-          child: list.when(
+          child: shown.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcOrdersProvider(_f))),
             data: (orders) => orders.isEmpty
@@ -176,7 +181,11 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       itemBuilder: (_, i) => i == 0
                           ? Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: PcFlowGuide(expanded: false, current: _step))
                           : i == 1
-                              ? _ListHead(orders, filter: _f)
+                              ? _ListHead(orders,
+                                  filter: _f,
+                                  unpaid: unpaidN,
+                                  unpaidOnly: _unpaidOnly,
+                                  onUnpaidOnly: (v) => setState(() => _unpaidOnly = v))
                               : _OrderTile(orders[i - 2]),
                     ),
                   ),
@@ -190,10 +199,16 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 /// How many are shown, and — when they are picked by the day goods came
 /// in or by 識別コード — a re-order of them all.
 class _ListHead extends ConsumerWidget {
-  const _ListHead(this.orders, {required this.filter});
+  const _ListHead(this.orders,
+      {required this.filter, this.unpaid = 0, this.unpaidOnly = false, required this.onUnpaidOnly});
 
   final List<PcOrderRow> orders;
   final PcFilter filter;
+
+  /// How many of the orders have something unpaid, and showing only them.
+  final int unpaid;
+  final bool unpaidOnly;
+  final ValueChanged<bool> onUnpaidOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -204,6 +219,18 @@ class _ListHead extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
       child: Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text(l.pcCasesShown(orders.length), style: Theme.of(context).textTheme.bodySmall),
+        if (unpaid > 0 || unpaidOnly)
+          Tooltip(
+            message: l.upOnlyTip,
+            child: FilterChip(
+              key: const ValueKey('orders-unpaid'),
+              avatar: Icon(Icons.payments_outlined, size: 16, color: Theme.of(context).colorScheme.error),
+              label: Text(l.upOnly(unpaid), style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w700)),
+              selected: unpaidOnly,
+              onSelected: onUnpaidOnly,
+              side: BorderSide(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
         if (picked && rights.edit)
           OutlinedButton.icon(
             key: const ValueKey('orders-reorder'),
@@ -280,7 +307,12 @@ class _OrderTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final gap = o.confirmed == null || o.wished == null ? null : o.confirmed! - o.wished!;
-    return ListTile(
+    final s = t.colorScheme;
+    // 未払い (0283): red; goods come with nothing about the bill recorded: yellow.
+    final owed = o.unpaid.isNotEmpty;
+    final unrecorded = !owed && o.unrecorded.isNotEmpty;
+    final edge = owed ? s.error : (unrecorded ? Colors.amber.shade700 : null);
+    final tile = ListTile(
       key: ValueKey('order-${o.id}'),
       onTap: () => context.go(o.draft ? AppRoutes.orderDraft(o.id) : AppRoutes.order(o.id)),
       title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -292,6 +324,22 @@ class _OrderTile extends StatelessWidget {
         ),
         if (o.classCode != null) Chip(label: Text(o.classCode!), visualDensity: VisualDensity.compact),
         if (o.title != null) Text(o.title!, style: t.textTheme.bodySmall),
+        if (owed)
+          StatusPill(
+            key: ValueKey('order-unpaid-${o.id}'),
+            tone: StatusTone.danger,
+            label: o.unpaid.every((x) => x.$2 == null)
+                ? l.upUnpaidNoAmount(o.unpaid.fold(0, (a, x) => a + x.$3), o.unpaid.map((x) => x.$1).join('・'))
+                : l.upUnpaid(fmtMoney(o.unpaidTotal), o.unpaid.map((x) => x.$1).join('・')),
+            dense: true,
+          ),
+        if (o.unrecorded.isNotEmpty && !owed)
+          StatusPill(
+            key: ValueKey('order-unrecorded-${o.id}'),
+            tone: StatusTone.warning,
+            label: l.upUnrecorded(o.unrecorded.join('・')),
+            dense: true,
+          ),
       ]),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
@@ -315,6 +363,12 @@ class _OrderTile extends StatelessWidget {
         ]),
       ),
       trailing: const Icon(Icons.chevron_right),
+    );
+    if (edge == null) return tile;
+    return Material(
+      color: edge.withValues(alpha: 0.08),
+      shape: Border(left: BorderSide(color: edge, width: 4)),
+      child: tile,
     );
   }
 }

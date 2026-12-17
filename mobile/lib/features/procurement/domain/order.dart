@@ -287,7 +287,19 @@ class PcOrderRow extends Equatable {
     this.days,
     this.reached = const {},
     this.warehouseId,
+    this.unpaid = const [],
+    this.unrecorded = const [],
   });
+
+  /// 未払い (0283): the suppliers with a bill not (fully) paid — supplier,
+  /// the amount still owed (null when a bill has no amount), how many bills.
+  final List<(String, double?, int)> unpaid;
+
+  /// The suppliers goods have come from with no bill or payment recorded.
+  final List<String> unrecorded;
+
+  /// What is still owed in all (the bills with an amount).
+  double get unpaidTotal => unpaid.fold(0.0, (a, x) => a + (x.$2 ?? 0));
 
   final int id;
   final String orderNo;
@@ -355,12 +367,21 @@ class PcOrderRow extends Equatable {
       days: _i(j['days']),
       reached: {for (final e in _keys.entries) if (r[e.key] == true) e.value},
       warehouseId: _i(j['warehouse_id']),
+      unpaid: [
+        for (final e in _list(j['suppliers']))
+          if (e['removed'] != true && (_i(e['unpaid_bills']) ?? 0) > 0)
+            (_s(e['supplier_name']) ?? '—', (e['unpaid'] as num?)?.toDouble(), _i(e['unpaid_bills']) ?? 0),
+      ],
+      unrecorded: [
+        for (final e in _list(j['suppliers']))
+          if (e['removed'] != true && e['delivered'] == true && e['pay_recorded'] == false) _s(e['supplier_name']) ?? '—',
+      ],
     );
   }
 
   @override
   List<Object?> get props => [id, orderNo, classCode, warehouseName, wishDate, title, closed, draft, suppliers, lineCount, wished,
-        confirmed, delivered, shipped, deliveredOn, lastAt, days, reached, warehouseId];
+        confirmed, delivered, shipped, deliveredOn, lastAt, days, reached, warehouseId, unpaid, unrecorded];
 
   /// Waiting at [step]: answer (no supplier has answered), confirm (answered,
   /// not ordered yet), pay (ordered from a supplier not yet paid), delivery

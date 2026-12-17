@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_result.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/ui/open_window.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
@@ -411,6 +412,36 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     }
   }
 
+  /// The packing list opened in ONLYOFFICE (0284): the shipment saved first
+  /// when it is new or changed, the PL made from it and kept with it as its
+  /// next version, then opened — what is saved there comes back as the
+  /// version after. The tab is opened now, from the click.
+  Future<void> _openPackingInOffice() async {
+    final l = AppLocalizations.of(context);
+    final tab = openHtmlTab();
+    final repo = ref.read(procurementRepositoryProvider);
+    final id = _editable ? await _save() : (widget.id ?? _loaded?.id);
+    if (id == null || !mounted) {
+      tab?.close();
+      return;
+    }
+    final name = shipDocName(l, _current(), _terms.over(_defaults), 'PL');
+    final bytes = buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults));
+    final v = await pcRun(context, repo.addDoc(PcDocOwner.shipment(id), 'packing_list', name, bytes));
+    if (v == null || !mounted) {
+      tab?.close();
+      return;
+    }
+    final doc = PcDoc(id: v.id, kind: 'packing_list', version: v.version, fileName: name, path: '', at: DateTime.now());
+    await pcOpenInOffice(context, repo, doc, tab: tab);
+    if (!mounted) return;
+    final s = await repo.shipment(id);
+    if (!mounted) return;
+    s.when(success: (x) => setState(() => _loaded = x), failure: (_) {});
+    _refreshLists();
+    if (widget.id == null) context.go(AppRoutes.shipment(id));
+  }
+
   /// The weights not known looked up (the knowledge, the catalogs, the
   /// web) and set on the lines; the knowledge keeps them for next time.
   Future<void> _findWeights() async {
@@ -632,6 +663,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           onEnglish: _fillEnglish,
           onPackingXlsx: () => _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL'),
               buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults))),
+          onPackingOffice: can || rights.edit ? _openPackingInOffice : null,
           onPackingPdf: () async => _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'),
               await buildPackingListPdf(l, _current())),
           onInvoice: _makeInvoice,
@@ -1183,6 +1215,7 @@ class _ShipSteps extends StatelessWidget {
     required this.canEdit,
     required this.onEnglish,
     required this.onPackingXlsx,
+    this.onPackingOffice,
     required this.onPackingPdf,
     required this.onInvoice,
     required this.onCheck,
@@ -1203,6 +1236,9 @@ class _ShipSteps extends StatelessWidget {
   final bool canEdit;
   final VoidCallback onEnglish;
   final VoidCallback onPackingXlsx;
+
+  /// The PL opened in ONLYOFFICE (null: not allowed here).
+  final VoidCallback? onPackingOffice;
   final VoidCallback onPackingPdf;
   final VoidCallback onInvoice;
 
@@ -1243,6 +1279,13 @@ class _ShipSteps extends StatelessWidget {
               icon: const Icon(Icons.grid_on, size: 18),
               label: Text(l.pcExportPackingXlsx),
             ),
+            if (onPackingOffice != null)
+              FilledButton.tonalIcon(
+                key: const ValueKey('packing-office'),
+                onPressed: none || busy ? null : onPackingOffice,
+                icon: const Icon(Icons.edit_document, size: 18),
+                label: Text(l.plOffice),
+              ),
             FilledButton.tonalIcon(
               key: const ValueKey('packing-pdf'),
               onPressed: none ? null : onPackingPdf,
@@ -1285,6 +1328,12 @@ class _ShipSteps extends StatelessWidget {
               ),
             ],
           ]),
+          if (none)
+            Padding(
+              key: const ValueKey('ship-steps-empty'),
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l.plNeedLines, style: Theme.of(context).textTheme.bodySmall),
+            ),
           // The 輸出許可通知書's name against the INV: its amount, its day.
           if (canEdit && shipment != null)
             for (final (red, text) in shipmentPermitChecks(l, shipment!))

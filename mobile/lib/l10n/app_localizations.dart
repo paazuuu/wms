@@ -1513,7 +1513,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcExportPackingXlsx.
   ///
   /// In ja, this message translates to:
-  /// **'パッキングリスト（Excel）'**
+  /// **'パッキングリストをダウンロード（Excel）'**
   String get pcExportPackingXlsx;
 
   /// No description provided for @pcExportPackingPdf.
@@ -8537,6 +8537,48 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'パレット {n} 枚に積み分けました'**
   String paiPallets(int n);
+
+  /// No description provided for @upUnpaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'未払い {amount}円（{who}）'**
+  String upUnpaid(String amount, String who);
+
+  /// No description provided for @upUnpaidNoAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'未払いの請求 {n} 件（{who}）'**
+  String upUnpaidNoAmount(int n, String who);
+
+  /// No description provided for @upUnrecorded.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品あり・請求と支払が未記録（{who}）'**
+  String upUnrecorded(String who);
+
+  /// No description provided for @upOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'未払い {n} 件'**
+  String upOnly(int n);
+
+  /// No description provided for @upOnlyTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'未払いのある注文だけを表示'**
+  String get upOnlyTip;
+
+  /// No description provided for @plOffice.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリストをONLYOFFICEで開く'**
+  String get plOffice;
+
+  /// No description provided for @plNeedLines.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットに商品を積むと、パッキングリストのダウンロードとONLYOFFICEで開くことができます（「AIでパッキングを提案」も使えます）'**
+  String get plNeedLines;
 }
 
 class _AppLocalizationsDelegate

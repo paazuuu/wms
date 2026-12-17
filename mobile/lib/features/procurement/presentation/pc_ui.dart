@@ -829,8 +829,11 @@ String pcOfficeUrl(String server, Map<String, dynamic> config, {PcOfficeBar? bar
 /// Opens [doc] in ONLYOFFICE: in a new tab of the browser (opened now, from
 /// the click, so it is not blocked), or the phone's browser. What is saved
 /// there comes back as the document's next version.
-Future<void> pcOpenInOffice(BuildContext context, ProcurementRepository repo, PcDoc doc) async {
-  final tab = openHtmlTab();
+///
+/// [tab]: one opened already from the click, when the document was made
+/// (and kept) after it.
+Future<void> pcOpenInOffice(BuildContext context, ProcurementRepository repo, PcDoc doc, {HtmlTab? tab}) async {
+  tab ??= openHtmlTab();
   final lang = Localizations.localeOf(context).languageCode;
   final r = await pcRun(context, repo.officeConfig(doc.id, lang: lang));
   if (r == null) {

@@ -68,6 +68,33 @@ void main() {
     expect(repo.shipped.single.$1, 7);
   });
 
+  testWidgets('the packing list opened in ONLYOFFICE: a new shipment saved first, the PL kept with it, then opened', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: const [
+      PcStockLine(
+        line: PcLine(id: 11, lineNo: 1, janCode: '4909999000014', name: '商品A', delivered: 75, shipped: 20),
+        caseNo: 'PC-000001',
+        free: 55,
+        classCode: 'AB12',
+        warehouseId: 1,
+      ),
+    ]);
+    await pumpPc(tester, const ShipmentScreen(), repo);
+    // Nothing on a pallet yet: it says how to get there.
+    expect(find.byKey(const ValueKey('ship-steps-empty')), findsOneWidget);
+    expect(tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('packing-office'))).onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('stock-add-11')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('ship-steps-empty')), findsNothing);
+    expect(find.text('パッキングリストをダウンロード（Excel）'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('packing-office')));
+    await tester.pumpAndSettle();
+    expect(repo.savedShipments, hasLength(1));
+    final (owner, kind, name) = repo.docs.single;
+    expect((owner.shipmentId, kind), (7, 'packing_list'));
+    expect(name, endsWith('_PL.xlsx'));
+    expect(repo.officeAsked, [901]);
+  });
+
   testWidgets('a 品番 scanned in the search goes onto the pallet; English names filled', (tester) async {
     final repo = FakeProcurementRepository(stockLines: const [
       PcStockLine(
