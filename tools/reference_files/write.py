@@ -56,16 +56,17 @@ for o in plan['orders']:
                      fixes=sum(1 for x in o['answers'] if 'ステップ③' in x)))
 
 # ---- 売上・輸出 ----
-SNEED = ['PL', 'INV', '請求書', '輸出許可通知書', 'B/L']
+SNEED = ['PL', 'INV', '請求書', '輸出許可通知書']
+SOPT = ['B/L']  # あれば添付（輸出の証明に要るのは輸出許可通知書）
 srow = []
 for s in plan['sales']:
-    have = {k: s['files'].get(k, []) for k in SNEED}
+    have = {k: s['files'].get(k, []) for k in SNEED + SOPT}
     miss = [k for k in SNEED if not have[k]]
     party = {'柏林': '柏林(天津)', '贝塔乐': '贝塔乐(天津)'}.get(s['party'], '相手不明')
     title = f"{s['day'].replace('-', '')}_{s['amount']:,}_{party}"
     folder_name = title + (f"（欠け：{'・'.join(m.replace('/', '') for m in miss)}）" if miss else '')
     folder = os.path.join(OUT, '売上・輸出（出荷ごと）', bucket(len(miss)), folder_name)
-    put(folder, list(dict.fromkeys(p for k in SNEED for p in have[k])))
+    put(folder, list(dict.fromkeys(p for k in SNEED + SOPT for p in have[k])))
     srow.append(dict(title=title, miss=miss, have={k: len(v) for k, v in have.items()}, notes=s['notes'],
                      folder=os.path.relpath(folder, OUT)))
 
@@ -90,7 +91,8 @@ w(f'`参考ファィル/` のステップごとのフォルダ（{len(everything
   '1つのファイルが複数の案件に関わるとき（まとめて届いた納品明細、まとめ払いの振込など）は、それぞれの案件に入れています。\n')
 w('## 案件のそろうべき書類\n')
 w('- **仕入（注文ごと）**: ①注文 → ②注文回答（③修正があれば一緒に）→ ⑥納品明細 → ⑤請求書 → ⑤振込受付書 の5つ。')
-w('- **売上・輸出（出荷ごと）**: ⑦PL → INV → ⑨請求書 → ⑨輸出許可通知書 → B/L の5つ（「PL+INV」の1ファイルは PL と INV の両方）。\n')
+w('- **売上・輸出（出荷ごと）**: ⑦PL → INV → ⑨請求書 → ⑨輸出許可通知書 の4つ（「PL+INV」の1ファイルは PL と INV の両方）。'
+  'B/L（船荷証券。航空便なら AWB）は「あれば添付」として数えず、ある出荷ではフォルダに一緒に入れ、表の B/L 欄に数を書いています。\n')
 w('## 数のまとめ\n')
 w('| 欠けている数 | 仕入（注文ごと） | 売上・輸出（出荷ごと） |')
 w('|---|---|---|')
@@ -123,7 +125,7 @@ table(prow, PNEED, pmemo)
 w('## 売上・輸出（出荷ごと）\n')
 w('金額（ファイル名の金額）で同じ出荷の書類をまとめています。輸出許可通知書の金額が INV と少し違うものは、近い金額の出荷にまとめて、メモに差を書いています。'
   '輸出許可通知書だけの出荷は、PL・INV・請求書がこのフォルダにないものです。\n')
-table(srow, SNEED, lambda r: '・'.join(r['notes']))
+table(srow, SNEED + SOPT, lambda r: '・'.join(r['notes']))
 w('## 未分類・共通\n')
 w('- メール（④）: ' + '、'.join(b(p) for p in plan['mails']) + '。どの注文のものか、ファイルからは決められませんでした。')
 if plan['lone_bills'] or plan['lone_pays']:
