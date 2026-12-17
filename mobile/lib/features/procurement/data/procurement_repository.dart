@@ -238,6 +238,9 @@ abstract class ProcurementRepository {
   /// the orders to go and look at.
   Future<ApiResult<PcAsk>> askOrders(String question);
 
+  /// The packing proposal a shipment was made from (0282).
+  Future<ApiResult<bool>> linkShipmentPacking(int shipmentId, int proposalId);
+
   /// The suppliers a file may be from: by its name and the supplier read
   /// inside it (0251).
   Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText);
@@ -532,6 +535,10 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   Future<ApiResult<bool>> supplierLearn(int supplierId, String alias) => _rpc('pc_supplier_learn', {
         'p': {'supplier_id': supplierId, 'alias': alias},
       }, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> linkShipmentPacking(int shipmentId, int proposalId) =>
+      _rpc('pc_shipment_packing_link', {'p_shipment': shipmentId, 'p_proposal': proposalId}, (d) => d == true);
 
   @override
   Future<ApiResult<PcAsk>> askOrders(String question) async {

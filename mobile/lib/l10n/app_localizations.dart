@@ -8417,6 +8417,126 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'出荷'**
   String get askKindShipment;
+
+  /// No description provided for @paiPropose.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIでパッキングを提案'**
+  String get paiPropose;
+
+  /// No description provided for @paiProposing.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが過去の出荷・事例・決まりから積み分けを考えています…'**
+  String get paiProposing;
+
+  /// No description provided for @paiNothing.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだパレットに積んでいない在庫がありません'**
+  String get paiNothing;
+
+  /// No description provided for @paiAskTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIにパッキングを提案してもらう'**
+  String get paiAskTitle;
+
+  /// No description provided for @paiAskBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだパレットに積んでいない在庫 {n} 品目・{qty} 点を、過去の出荷とパッキングの事例、決まりを参考に積み分けます。'**
+  String paiAskBody(int n, String qty);
+
+  /// No description provided for @paiConditions.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回の条件（任意）'**
+  String get paiConditions;
+
+  /// No description provided for @paiConditionsHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: 1パレット500kgまで・高さ150cmまで・重い物は下・同じ品番はまとめる'**
+  String get paiConditionsHint;
+
+  /// No description provided for @paiGo.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案する'**
+  String get paiGo;
+
+  /// No description provided for @paiTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの提案（未確定）'**
+  String get paiTitle;
+
+  /// No description provided for @paiSaveHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'このまま、または直して保存すると採用として記録します。直した所はAIが見直し、パッキングの決まりに足して次の提案に生かします。'**
+  String get paiSaveHint;
+
+  /// No description provided for @paiExamples.
+  ///
+  /// In ja, this message translates to:
+  /// **'参考にした事例 {n} 件'**
+  String paiExamples(int n);
+
+  /// No description provided for @paiNoExamples.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ事例がないため、決まりだけで考えました（出荷するたびに事例が増えます）'**
+  String get paiNoExamples;
+
+  /// No description provided for @paiRules.
+  ///
+  /// In ja, this message translates to:
+  /// **'決まり v{v}'**
+  String paiRules(int v);
+
+  /// No description provided for @paiUndo.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案を取り消す'**
+  String get paiUndo;
+
+  /// No description provided for @paiAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'条件を変えてもう一度'**
+  String get paiAgain;
+
+  /// No description provided for @paiAdopted.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの提案をそのまま採用として記録しました'**
+  String get paiAdopted;
+
+  /// No description provided for @paiLearned.
+  ///
+  /// In ja, this message translates to:
+  /// **'直した {n} か所をAIが見直し、次の提案に生かします'**
+  String paiLearned(int n);
+
+  /// No description provided for @paiWarnings.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認してください'**
+  String get paiWarnings;
+
+  /// No description provided for @paiFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの提案を作れませんでした: {reason}'**
+  String paiFailed(String reason);
+
+  /// No description provided for @paiPallets.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット {n} 枚に積み分けました'**
+  String paiPallets(int n);
 }
 
 class _AppLocalizationsDelegate

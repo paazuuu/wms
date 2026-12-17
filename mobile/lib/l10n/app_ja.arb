@@ -3535,5 +3535,70 @@
   "askNotSent": "未発注",
   "askKindOrder": "注文",
   "askKindCase": "案件",
-  "askKindShipment": "出荷"
+  "askKindShipment": "出荷",
+  "paiPropose": "AIでパッキングを提案",
+  "paiProposing": "AIが過去の出荷・事例・決まりから積み分けを考えています…",
+  "paiNothing": "まだパレットに積んでいない在庫がありません",
+  "paiAskTitle": "AIにパッキングを提案してもらう",
+  "paiAskBody": "まだパレットに積んでいない在庫 {n} 品目・{qty} 点を、過去の出荷とパッキングの事例、決まりを参考に積み分けます。",
+  "@paiAskBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "paiConditions": "今回の条件（任意）",
+  "paiConditionsHint": "例: 1パレット500kgまで・高さ150cmまで・重い物は下・同じ品番はまとめる",
+  "paiGo": "提案する",
+  "paiTitle": "AIの提案（未確定）",
+  "paiSaveHint": "このまま、または直して保存すると採用として記録します。直した所はAIが見直し、パッキングの決まりに足して次の提案に生かします。",
+  "paiExamples": "参考にした事例 {n} 件",
+  "@paiExamples": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "paiNoExamples": "まだ事例がないため、決まりだけで考えました（出荷するたびに事例が増えます）",
+  "paiRules": "決まり v{v}",
+  "@paiRules": {
+    "placeholders": {
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "paiUndo": "提案を取り消す",
+  "paiAgain": "条件を変えてもう一度",
+  "paiAdopted": "AIの提案をそのまま採用として記録しました",
+  "paiLearned": "直した {n} か所をAIが見直し、次の提案に生かします",
+  "@paiLearned": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "paiWarnings": "確認してください",
+  "paiFailed": "AIの提案を作れませんでした: {reason}",
+  "@paiFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "paiPallets": "パレット {n} 枚に積み分けました",
+  "@paiPallets": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

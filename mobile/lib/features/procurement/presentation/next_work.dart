@@ -209,7 +209,7 @@ Future<void> pcGuideAfter(BuildContext context, int caseId, PcStepKind done,
         onChanged();
         announce = false;
       case 'packing':
-        router?.go(AppRoutes.shipmentNewFor(c.classCode));
+        router?.go(AppRoutes.shipmentNewFor(c.classCode, ai: true));
         return;
       default:
         return;
@@ -558,7 +558,7 @@ class PcOrderNextWork extends ConsumerWidget {
             if (rights.ship)
               FilledButton.icon(
                 key: const ValueKey('next-go-packing'),
-                onPressed: () => context.go(AppRoutes.shipmentNewFor(o.classCode)),
+                onPressed: () => context.go(AppRoutes.shipmentNewFor(o.classCode, ai: true)),
                 icon: const Icon(Icons.pallet, size: 18),
                 label: Text(l.goPacking),
               ),

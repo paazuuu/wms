@@ -47,9 +47,15 @@ class AppRoutes {
   static const shipmentNew = '/shipments/new';
   static String shipment(int id) => '/shipments/$id';
 
-  /// A new packing list, its goods picked by [classCode] (識別コード).
-  static String shipmentNewFor(String? classCode) =>
-      classCode == null || classCode.isEmpty ? shipmentNew : '$shipmentNew?class=${Uri.encodeQueryComponent(classCode)}';
+  /// A new packing list, its goods picked by [classCode] (識別コード);
+  /// [ai]: the AI proposes the packing at once (from step ⑦, 0282).
+  static String shipmentNewFor(String? classCode, {bool ai = false}) {
+    final q = [
+      if (classCode != null && classCode.isNotEmpty) 'class=${Uri.encodeQueryComponent(classCode)}',
+      if (ai) 'ai=1',
+    ];
+    return q.isEmpty ? shipmentNew : '$shipmentNew?${q.join('&')}';
+  }
   static const catalogs = '/catalogs';
   static const documents = '/documents';
   static const knowledge = '/knowledge';
@@ -121,7 +127,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               path: AppRoutes.invoiceAi,
               builder: (_, s) => InvoiceAiScreen(
                   key: ValueKey(s.uri.toString()), shipmentId: int.tryParse(s.uri.queryParameters['shipment'] ?? ''))),
-          GoRoute(path: AppRoutes.shipmentNew, builder: (_, s) => ShipmentScreen(classCode: s.uri.queryParameters['class'])),
+          GoRoute(path: AppRoutes.shipmentNew, builder: (_, s) => ShipmentScreen(classCode: s.uri.queryParameters['class'], ai: s.uri.queryParameters['ai'] == '1')),
           GoRoute(
             path: '/shipments/:id',
             builder: (_, s) => ShipmentScreen(id: int.tryParse(s.pathParameters['id'] ?? '')),

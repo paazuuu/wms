@@ -4858,4 +4858,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askKindShipment => 'Shipment';
+
+  @override
+  String get paiPropose => 'AI packing proposal';
+
+  @override
+  String get paiProposing =>
+      'The AI is sorting the goods onto pallets from past shipments, examples and the rules…';
+
+  @override
+  String get paiNothing => 'No stock is left to put on pallets';
+
+  @override
+  String get paiAskTitle => 'Have the AI propose the packing';
+
+  @override
+  String paiAskBody(int n, String qty) {
+    return 'The $n products ($qty pieces) not yet on a pallet are sorted onto pallets, following past shipments, packing examples and the rules.';
+  }
+
+  @override
+  String get paiConditions => 'This time\'s conditions (optional)';
+
+  @override
+  String get paiConditionsHint =>
+      'e.g. at most 500 kg and 150 cm a pallet, heavy goods below, one product together';
+
+  @override
+  String get paiGo => 'Propose';
+
+  @override
+  String get paiTitle => 'The AI\'s proposal (not yet taken)';
+
+  @override
+  String get paiSaveHint =>
+      'Saved as it is or changed, it is kept as taken. What you changed the AI weighs and adds to the packing rules for next time.';
+
+  @override
+  String paiExamples(int n) {
+    return '$n examples followed';
+  }
+
+  @override
+  String get paiNoExamples =>
+      'No examples yet, so only the rules were followed (each shipment adds one)';
+
+  @override
+  String paiRules(int v) {
+    return 'Rules v$v';
+  }
+
+  @override
+  String get paiUndo => 'Discard the proposal';
+
+  @override
+  String get paiAgain => 'Again, with other conditions';
+
+  @override
+  String get paiAdopted => 'The AI\'s proposal was kept as taken';
+
+  @override
+  String paiLearned(int n) {
+    return 'The AI weighs the $n changes you made, for next time';
+  }
+
+  @override
+  String get paiWarnings => 'Please check';
+
+  @override
+  String paiFailed(String reason) {
+    return 'The AI could not propose: $reason';
+  }
+
+  @override
+  String paiPallets(int n) {
+    return 'Put on $n pallets';
+  }
 }

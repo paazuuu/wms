@@ -4767,4 +4767,77 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get askKindShipment => '出荷';
+
+  @override
+  String get paiPropose => 'AIでパッキングを提案';
+
+  @override
+  String get paiProposing => 'AIが過去の出荷・事例・決まりから積み分けを考えています…';
+
+  @override
+  String get paiNothing => 'まだパレットに積んでいない在庫がありません';
+
+  @override
+  String get paiAskTitle => 'AIにパッキングを提案してもらう';
+
+  @override
+  String paiAskBody(int n, String qty) {
+    return 'まだパレットに積んでいない在庫 $n 品目・$qty 点を、過去の出荷とパッキングの事例、決まりを参考に積み分けます。';
+  }
+
+  @override
+  String get paiConditions => '今回の条件（任意）';
+
+  @override
+  String get paiConditionsHint => '例: 1パレット500kgまで・高さ150cmまで・重い物は下・同じ品番はまとめる';
+
+  @override
+  String get paiGo => '提案する';
+
+  @override
+  String get paiTitle => 'AIの提案（未確定）';
+
+  @override
+  String get paiSaveHint =>
+      'このまま、または直して保存すると採用として記録します。直した所はAIが見直し、パッキングの決まりに足して次の提案に生かします。';
+
+  @override
+  String paiExamples(int n) {
+    return '参考にした事例 $n 件';
+  }
+
+  @override
+  String get paiNoExamples => 'まだ事例がないため、決まりだけで考えました（出荷するたびに事例が増えます）';
+
+  @override
+  String paiRules(int v) {
+    return '決まり v$v';
+  }
+
+  @override
+  String get paiUndo => '提案を取り消す';
+
+  @override
+  String get paiAgain => '条件を変えてもう一度';
+
+  @override
+  String get paiAdopted => 'AIの提案をそのまま採用として記録しました';
+
+  @override
+  String paiLearned(int n) {
+    return '直した $n か所をAIが見直し、次の提案に生かします';
+  }
+
+  @override
+  String get paiWarnings => '確認してください';
+
+  @override
+  String paiFailed(String reason) {
+    return 'AIの提案を作れませんでした: $reason';
+  }
+
+  @override
+  String paiPallets(int n) {
+    return 'パレット $n 枚に積み分けました';
+  }
 }

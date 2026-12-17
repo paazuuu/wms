@@ -11,19 +11,26 @@ import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
+import '../../packing_ai/data/packing_ai_repository.dart';
+import '../../packing_ai/domain/packing_ai.dart';
 import '../../procurement/data/pc_export.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions;
 import '../../procurement/presentation/pc_ui.dart';
 import '../data/packing_pdf.dart';
+import 'packing_ai_step.dart';
 import 'shipments_screen.dart';
 
 /// A packing list: what this order's stock sends where, sorted onto
 /// pallets (each with its size and weight), then shipped — which takes it
 /// out of each case's stock and puts a 出庫 step on each case's timeline.
 class ShipmentScreen extends ConsumerStatefulWidget {
-  const ShipmentScreen({super.key, this.id, this.classCode});
+  const ShipmentScreen({super.key, this.id, this.classCode, this.ai = false});
+
+  /// A new one opened from step ⑦: the AI proposes the packing at once
+  /// (0282).
+  final bool ai;
 
   /// Null for a new one.
   final int? id;
@@ -64,6 +71,14 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   PcInvoiceTerms _defaults = const PcInvoiceTerms();
 
   bool get _editable => _loaded == null || _loaded!.planned;
+
+  /// パッキングのAI提案 (0282), not yet taken: the proposal, the line_no
+  /// each stock line was given, and what was packed before it came.
+  PkProposal? _ai;
+  Map<int, int> _aiLineNo = const {};
+  (List<PcPallet>, List<PcPackLine>, int)? _beforeAi;
+  bool _aiBusy = false;
+  String? _aiConditions;
 
   @override
   void initState() {
@@ -109,6 +124,130 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     if (d is ApiSuccess<PcInvoiceTerms>) _defaults = d.data;
     await _loadStock();
     if (mounted) setState(() => _loading = false);
+    // From step ⑦: the AI proposes at once, when there is stock to pack.
+    if (widget.ai &&
+        widget.id == null &&
+        _lines.isEmpty &&
+        mounted &&
+        ref.read(pcRightsProvider).ship &&
+        pcPackingLeft(_shownStock, _packed).isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _propose(ask: false);
+      });
+    }
+  }
+
+  /// The AI's packing for the stock not yet on a pallet (from past
+  /// shipments, the examples and the rules), put on new pallets after the
+  /// ones in use; [ask]: the conditions asked for first.
+  Future<void> _propose({bool ask = true}) async {
+    final l = AppLocalizations.of(context);
+    final left = pcPackingLeft(_shownStock, _packed);
+    if (left.isEmpty) return pcToast(context, l.paiNothing);
+    final repo = ref.read(packingAiRepositoryProvider);
+    if (_aiConditions == null) {
+      final last = await repo.proposals();
+      if (!mounted) return;
+      if (last is ApiSuccess<List<PkProposal>>) {
+        _aiConditions = last.data.map((p) => p.constraints).whereType<String>().firstOrNull ?? '';
+      }
+    }
+    String? conditions = _aiConditions;
+    if (ask) {
+      conditions =
+          await pcAskPackingConditions(context, products: left.length, qty: left.fold(0, (a, x) => a + x.$2), initial: _aiConditions);
+      if (conditions == null || !mounted) return;
+      _aiConditions = conditions;
+    }
+    // Asked again: the last proposal goes first, as if it never came.
+    if (_ai != null) _undoAi(silent: true);
+    final again = pcPackingLeft(_shownStock, _packed);
+    final input = pcPackingInput(again);
+    final orders = {for (final (s, _) in again) s.orderId};
+    setState(() => _aiBusy = true);
+    final made = await repo.propose(
+      title: [_loaded?.shipNo ?? l.pcNewShipment, _cls.text.trim(), _dest.text.trim()].where((x) => x.isNotEmpty).join(' '),
+      lines: input,
+      constraints: (conditions ?? '').isEmpty ? null : conditions,
+      orderId: orders.length == 1 ? orders.single : null,
+    );
+    PkProposal? got;
+    if (made is ApiSuccess<int>) {
+      final p = await repo.proposal(made.data);
+      if (p is ApiSuccess<PkProposal>) got = p.data;
+    }
+    if (!mounted) return;
+    setState(() => _aiBusy = false);
+    if (got == null) {
+      final why = made is ApiFailure<int> ? made.message : '';
+      return pcToast(context, l.paiFailed(why));
+    }
+    final p = got;
+    setState(() {
+      _beforeAi = ([..._pallets], [..._lines], _pallet);
+      final used = {for (final e in _lines) e.pallet};
+      final keep = [
+        for (final x in _pallets)
+          if (used.contains(x.no) || x.size != null || x.weightKg != null) x
+      ];
+      final base = keep.map((x) => x.no).fold(0, (a, b) => a > b ? a : b);
+      _pallets = keep;
+      for (var i = 0; i < p.pallets.length; i++) {
+        final no = base + i + 1;
+        final pl = p.pallets[i];
+        _pallets = [..._pallets, PcPallet(no: no, size: pl.size, weightKg: pl.weightKg)];
+        for (final x in pl.lines) {
+          final at = (x.lineNo ?? 0) - 1;
+          final qty = (x.qty ?? 0).round();
+          if (at < 0 || at >= again.length || qty <= 0) continue;
+          _add(again[at].$1, qty, pallet: no);
+        }
+      }
+      if (_pallets.isEmpty) _pallets = [const PcPallet(no: 1)];
+      _pallet = base + 1 <= _pallets.last.no ? base + 1 : _pallets.first.no;
+      _ai = p;
+      _aiLineNo = {for (var i = 0; i < again.length; i++) again[i].$1.line.id!: i + 1};
+    });
+  }
+
+  /// The proposal taken back: the pallets as they were before it, and the
+  /// AI told it was not taken.
+  void _undoAi({bool silent = false}) {
+    final p = _ai, before = _beforeAi;
+    if (p == null) return;
+    setState(() {
+      if (before != null) {
+        _pallets = before.$1;
+        _lines = before.$2;
+        _pallet = before.$3;
+      }
+      _ai = null;
+      _beforeAi = null;
+      _aiLineNo = const {};
+    });
+    ref.read(packingAiRepositoryProvider).decide(p.id, adopt: false);
+  }
+
+  /// A shipment saved from a proposal: the proposal taken (as the person
+  /// left it — what they changed, the AI weighs and learns from), and the
+  /// shipment marked as made from it.
+  Future<void> _takeAi(int shipmentId) async {
+    final p = _ai;
+    if (p == null) return;
+    final l = AppLocalizations.of(context);
+    final taken = pcPackingTaken(_pallets, _lines, _aiLineNo);
+    setState(() {
+      _ai = null;
+      _beforeAi = null;
+      _aiLineNo = const {};
+    });
+    final r = await ref.read(packingAiRepositoryProvider).decide(p.id, adopt: true, taken: taken);
+    await ref.read(procurementRepositoryProvider).linkShipmentPacking(shipmentId, p.id);
+    if (!mounted) return;
+    if (r is ApiSuccess<PkDecision>) {
+      final n = r.data.diff?.changes.length ?? 0;
+      pcToast(context, n > 0 ? l.paiLearned(n) : l.paiAdopted);
+    }
   }
 
   Future<void> _loadStock() async {
@@ -160,16 +299,17 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
 
   int _packed(int lineId) => _lines.where((e) => e.lineId == lineId).fold(0, (a, e) => a + e.qty);
 
-  void _add(PcStockLine s, int qty) {
+  void _add(PcStockLine s, int qty, {int? pallet}) {
     if (qty <= 0) return;
+    final on = pallet ?? _pallet;
     setState(() {
-      final i = _lines.indexWhere((e) => e.lineId == s.line.id && e.pallet == _pallet);
+      final i = _lines.indexWhere((e) => e.lineId == s.line.id && e.pallet == on);
       if (i >= 0) {
         _lines[i] = _lines[i].copyWith(qty: _lines[i].qty + qty);
       } else {
         _lines.add(PcPackLine(
           lineId: s.line.id!,
-          pallet: _pallet,
+          pallet: on,
           qty: qty,
           caseNo: s.caseNo,
           label: s.line.label,
@@ -220,7 +360,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     setState(() => _busy = true);
     final id = await pcRun(context, ref.read(procurementRepositoryProvider).saveShipment(_payload()));
     if (mounted) setState(() => _busy = false);
-    if (id != null) _refreshLists();
+    if (id != null) {
+      _refreshLists();
+      if (_ai != null && mounted) await _takeAi(id);
+    }
     return id;
   }
 
@@ -258,7 +401,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final id = widget.id ?? _loaded?.id;
     final rights = ref.read(pcRightsProvider);
     await pcKeepDoc(context, ref.read(procurementRepositoryProvider),
-        id != null && (rights.ship || rights.receive) ? PcDocOwner.shipment(id) : null, kind, fileName, bytes, title: title);
+        id != null && (rights.ship || rights.receive) ? PcDocOwner.shipment(id) : null, kind, fileName, bytes,
+        title: title);
     if (id != null && mounted) {
       final r = await ref.read(procurementRepositoryProvider).shipment(id);
       if (!mounted) return;
@@ -488,8 +632,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           onEnglish: _fillEnglish,
           onPackingXlsx: () => _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL'),
               buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults))),
-          onPackingPdf: () async => _keep(
-              'packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'), await buildPackingListPdf(l, _current())),
+          onPackingPdf: () async => _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'),
+              await buildPackingListPdf(l, _current())),
           onInvoice: _makeInvoice,
           onCheck: _makeCheck,
           onUpload: _uploadPaper,
@@ -597,20 +741,40 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             onPick: _pickByCode,
           ),
         ],
+        if (_aiBusy) ...[
+          const SizedBox(height: 16),
+          Row(key: const ValueKey('pai-busy'), children: [
+            const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(l.paiProposing)),
+          ]),
+        ],
+        if (_ai != null && !_aiBusy) ...[
+          const SizedBox(height: 16),
+          PcPackingAiNote(proposal: _ai!, onUndo: _undoAi, onAgain: () => _propose(), busy: _busy),
+        ],
         const SizedBox(height: 16),
         PcSection(
           title: '${l.pcPackingList} · ${l.pcPalletCountN(_pallets.length)} · ${l.pcColQty} ${fmtQty(total)}',
           trailing: can
-              ? OutlinedButton.icon(
-                  key: const ValueKey('pallet-add'),
-                  onPressed: () => setState(() {
-                    final no = (_pallets.map((p) => p.no).fold(0, (a, b) => a > b ? a : b)) + 1;
-                    _pallets = [..._pallets, PcPallet(no: no)];
-                    _pallet = no;
-                  }),
-                  icon: const Icon(Icons.add),
-                  label: Text(l.pcAddPallet),
-                )
+              ? Wrap(spacing: 8, runSpacing: 8, children: [
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('pai-propose'),
+                    onPressed: _aiBusy || _busy ? null : () => _propose(),
+                    icon: const Icon(Icons.auto_awesome, size: 18),
+                    label: Text(l.paiPropose),
+                  ),
+                  OutlinedButton.icon(
+                    key: const ValueKey('pallet-add'),
+                    onPressed: () => setState(() {
+                      final no = (_pallets.map((p) => p.no).fold(0, (a, b) => a > b ? a : b)) + 1;
+                      _pallets = [..._pallets, PcPallet(no: no)];
+                      _pallet = no;
+                    }),
+                    icon: const Icon(Icons.add),
+                    label: Text(l.pcAddPallet),
+                  ),
+                ])
               : null,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final p in _pallets)
@@ -1128,8 +1292,10 @@ class _ShipSteps extends StatelessWidget {
                 key: const ValueKey('shipment-permit-check'),
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(text,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: red ? Theme.of(context).colorScheme.error : pcNowColor, fontWeight: FontWeight.w600)),
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: red ? Theme.of(context).colorScheme.error : pcNowColor, fontWeight: FontWeight.w600)),
               ),
           if (canEdit && shipment != null && shipment!.status == 'shipped' && !docs.any((d) => d.kind == 'other:export_permit')) ...[
             const SizedBox(height: 8),

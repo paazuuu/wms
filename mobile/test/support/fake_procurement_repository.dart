@@ -489,6 +489,15 @@ class FakeProcurementRepository implements ProcurementRepository {
   /// What officeStatus answers.
   PcOfficeStatus officeState = (configured: true, server: 'https://office.example.test', ok: true);
 
+  /// Shipments linked to the packing proposal they were made from.
+  final packingLinks = <(int, int)>[];
+
+  @override
+  Future<ApiResult<bool>> linkShipmentPacking(int shipmentId, int proposalId) async {
+    packingLinks.add((shipmentId, proposalId));
+    return const ApiSuccess(true);
+  }
+
   /// 注文AI: the questions asked, and the answer given.
   final askQuestions = <String>[];
   PcAsk askReply = const PcAsk();

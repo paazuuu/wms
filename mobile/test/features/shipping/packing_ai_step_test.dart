@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wms_mobile/core/api/api_result.dart';
+import 'package:wms_mobile/features/packing_ai/data/packing_ai_repository.dart';
+import 'package:wms_mobile/features/packing_ai/domain/packing_ai.dart';
+import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
+
+import '../../support/fake_procurement_repository.dart';
+import '../../support/pump.dart';
+
+/// The AI packs line #1 (商品A, 55) on two pallets and #2 (商品B, 10) on
+/// the second.
+const _proposal = PkProposal(
+  id: 5,
+  title: '新しい出荷 AB12',
+  constraints: '1パレット500kgまで',
+  rationale: '重い商品Aを分け、軽い商品Bを2枚目の上に',
+  warnings: ['商品B: 重さ不明'],
+  exampleIds: [-3, 4],
+  rulesVersion: 2,
+  pallets: [
+    PkPallet(no: 1, size: '1100x1100', weightKg: 300, lines: [PkLine(lineNo: 1, qty: 40)]),
+    PkPallet(no: 2, weightKg: 120, lines: [PkLine(lineNo: 1, qty: 15), PkLine(lineNo: 2, qty: 10)]),
+  ],
+);
+
+class _Packing implements PackingAiRepository {
+  final proposed = <(List<PkLine>, String?, int?)>[];
+  final decided = <(int, bool, PkPacking?)>[];
+
+  @override
+  Future<ApiResult<List<PkProposal>>> proposals() async => const ApiSuccess([]);
+
+  @override
+  Future<ApiResult<int>> propose({required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile}) async {
+    proposed.add((lines, constraints, orderId));
+    return const ApiSuccess(5);
+  }
+
+  @override
+  Future<ApiResult<PkProposal>> proposal(int id) async => const ApiSuccess(_proposal);
+
+  @override
+  Future<ApiResult<PkDecision>> decide(int id, {required bool adopt, PkPacking? taken, PkFile? takenFile}) async {
+    decided.add((id, adopt, taken));
+    return ApiSuccess((
+      diff: adopt
+          ? const PkDiff(changes: [PkChange(kind: 'qty', label: '商品B', proposed: {'2': 10}, taken: {'2': 8})], same: 1, palletsProposed: 2, palletsTaken: 2)
+          : null,
+      review: null,
+      rulesVersion: null,
+    ));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
+}
+
+const _stock = [
+  PcStockLine(
+    line: PcLine(id: 11, lineNo: 1, productCode: 'ABC-1', janCode: '4909999000014', name: '商品A', delivered: 55, shipped: 0, unitWeightG: 5000),
+    caseNo: 'PC-000001',
+    free: 55,
+    classCode: 'AB12',
+    warehouseId: 1,
+    orderId: 31,
+    orderNo: 'OD-000031',
+  ),
+  PcStockLine(
+    line: PcLine(id: 12, lineNo: 2, productCode: 'ABC-2', janCode: '4909999000021', name: '商品B', delivered: 10, shipped: 0),
+    caseNo: 'PC-000001',
+    free: 10,
+    classCode: 'AB12',
+    warehouseId: 1,
+    orderId: 31,
+    orderNo: 'OD-000031',
+  ),
+];
+
+void main() {
+  testWidgets('from step ⑦ the AI packs the stock at once; saved, it is taken and learnt from', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock);
+    final packing = _Packing();
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12', ai: true), repo,
+        overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+    await tester.pumpAndSettle();
+    // Asked about what is not yet on a pallet, all of it from one order.
+    final (lines, conditions, orderId) = packing.proposed.single;
+    expect([for (final x in lines) (x.lineNo, x.code, x.qty, x.weightG)], [(1, 'ABC-1', 55.0, 5000.0), (2, 'ABC-2', 10.0, null)]);
+    expect(conditions, isNull);
+    expect(orderId, 31);
+    // Its packing on the screen, and why.
+    expect(find.byKey(const ValueKey('pai-note')), findsOneWidget);
+    expect(find.text('重い商品Aを分け、軽い商品Bを2枚目の上に'), findsOneWidget);
+    expect(find.text('・商品B: 重さ不明'), findsOneWidget);
+    expect(find.textContaining('参考にした事例 2 件'), findsOneWidget);
+    expect(find.text('残 0'), findsWidgets);
+
+    // Saved: the proposal is taken as the person left it, and the
+    // shipment remembers it.
+    final p = repo;
+    await tester.tap(find.byKey(const ValueKey('shipment-save')));
+    await tester.pumpAndSettle();
+    expect(p.savedShipments.single['lines'], [
+      {'line_id': 11, 'pallet_no': 1, 'qty': 40},
+      {'line_id': 11, 'pallet_no': 2, 'qty': 15},
+      {'line_id': 12, 'pallet_no': 2, 'qty': 10},
+    ]);
+    final (id, adopt, taken) = packing.decided.single;
+    expect((id, adopt), (5, true));
+    expect([for (final x in taken!.lines) (x.lineNo, x.palletNo, x.qty)], [(1, 1, 40.0), (1, 2, 15.0), (2, 2, 10.0)]);
+    expect(taken.pallets.map((x) => x.no), [1, 2]);
+    expect(repo.packingLinks, [(7, 5)]);
+  });
+
+  testWidgets('asked by hand with conditions; discarded, the pallets are as before', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock);
+    final packing = _Packing();
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo, overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+    await tester.pumpAndSettle();
+    expect(packing.proposed, isEmpty);
+    // 商品B by hand first: only 商品A is left for the AI.
+    await tester.tap(find.byKey(const ValueKey('stock-add-12')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('pai-propose')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 品目・55 点'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('pai-conditions')), '高さ150cmまで');
+    await tester.tap(find.byKey(const ValueKey('pai-go')));
+    await tester.pumpAndSettle();
+    final (lines, conditions, _) = packing.proposed.single;
+    expect(lines.map((x) => x.code), ['ABC-1']);
+    expect(conditions, '高さ150cmまで');
+    // The AI's pallets come after the one in use.
+    expect(find.byKey(const ValueKey('pallet-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pallet-3')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pai-undo')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pai-note')), findsNothing);
+    expect(find.byKey(const ValueKey('pallet-2')), findsNothing);
+    expect(packing.decided.single.$2, isFalse);
+    expect(find.text('残 0'), findsOneWidget);
+  });
+}

@@ -133,7 +133,7 @@ void main() {
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 1400));
     await tester.tap(find.byKey(const ValueKey('next-go-packing')));
     await tester.pumpAndSettle();
-    expect(find.text('at /shipments/new?class=AB12'), findsOneWidget);
+    expect(find.text('at /shipments/new?class=AB12&ai=1'), findsOneWidget);
   });
 
   testWidgets('a case shows 今 and the step to record, the rest below', (tester) async {

@@ -4733,4 +4733,76 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get askKindShipment => '出货';
+
+  @override
+  String get paiPropose => 'AI 提议装箱';
+
+  @override
+  String get paiProposing => 'AI 正在参考以往出货、案例和规则分配托盘…';
+
+  @override
+  String get paiNothing => '没有尚未装上托盘的库存';
+
+  @override
+  String get paiAskTitle => '让 AI 提议装箱';
+
+  @override
+  String paiAskBody(int n, String qty) {
+    return '将尚未装上托盘的 $n 个品目（$qty 件），参考以往出货、装箱案例和规则分配到托盘。';
+  }
+
+  @override
+  String get paiConditions => '本次条件（可选）';
+
+  @override
+  String get paiConditionsHint => '例：每托盘不超过500kg・高度150cm以内・重物在下・同一品番放在一起';
+
+  @override
+  String get paiGo => '提议';
+
+  @override
+  String get paiTitle => 'AI 的提议（未确定）';
+
+  @override
+  String get paiSaveHint => '直接保存或修改后保存，都会记录为已采用。修改之处 AI 会复查，并补充到装箱规则中，用于下次提议。';
+
+  @override
+  String paiExamples(int n) {
+    return '参考案例 $n 条';
+  }
+
+  @override
+  String get paiNoExamples => '还没有案例，仅按规则考虑（每次出货都会增加案例）';
+
+  @override
+  String paiRules(int v) {
+    return '规则 v$v';
+  }
+
+  @override
+  String get paiUndo => '取消提议';
+
+  @override
+  String get paiAgain => '换条件再提议';
+
+  @override
+  String get paiAdopted => '已将 AI 的提议原样记录为采用';
+
+  @override
+  String paiLearned(int n) {
+    return 'AI 会复查修改的 $n 处，用于下次提议';
+  }
+
+  @override
+  String get paiWarnings => '请确认';
+
+  @override
+  String paiFailed(String reason) {
+    return 'AI 无法提议：$reason';
+  }
+
+  @override
+  String paiPallets(int n) {
+    return '已分配到 $n 个托盘';
+  }
 }
