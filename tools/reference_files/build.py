@@ -254,17 +254,80 @@ for p in files('ステップ⑨'):
             if any(os.path.dirname(x) == folder for x in d['files'].get('輸出許可通知書', [])):
                 d['files']['B/L'].append(p)
 
+# ---- 案件の流れ: 正式発注のメール（④）、PL・INV（⑦⑨）を注文へ ----
+import email, email.header, email.utils
+mail_links = {}
+for p in mails:
+    m = email.message_from_file(open(p, encoding='utf-8', errors='replace'))
+    when = email.utils.parsedate_to_datetime(m['Date']).date() if m['Date'] else None
+    text = ''
+    for part in m.walk():
+        if part.get_content_type() == 'text/plain':
+            text += part.get_payload(decode=True).decode(part.get_content_charset() or 'utf-8', 'replace')
+    subj = str(email.header.make_header(email.header.decode_header(m['Subject'] or '')))
+    own = text.split('\n> ')[0] if '\n> ' in text else text  # what was written, not what is quoted
+    sup = supplier(text)
+    toks = {key(t) for t in re.findall(r'[A-Za-z][A-Za-z0-9\-]{2,}\d[A-Za-z0-9\-]*', subj + ' ' + own) if len(key(t)) >= 4}
+    best = None
+    for o in orders:
+        if not o['day'] or not when or o['day'] > when: continue
+        if sup and o['sup'] != sup: continue
+        ks = {k[1:] for its in o['items'] for k in its if k.startswith('C')}
+        if any(t in k for t in toks for k in ks):
+            if best is None or o['day'] > best['day']: best = o
+    if best:
+        best.setdefault('mails', []).append(p)
+        mail_links[p] = best['path'] or best['answers'][0]['path']
+
+def pl_keys(p):
+    out = set()
+    for sh in rows(p):
+        hi = next((i for i, r in enumerate(sh[:15]) if any(c and re.search(r'品番|JAN|货号|型号', nf(c)) for c in r)), None)
+        if hi is None: continue
+        hdr = [nf(c) for c in sh[hi]]
+        for r in sh[hi + 1:]:
+            r = list(r) + [None] * (len(hdr) - len(r))
+            for i, h in enumerate(hdr):
+                if re.search(r'品番|JAN|货号|型号', h) and r[i]:
+                    out |= {k for k in item_keys([r[i]]) if k[0] in 'CJ'}
+    return out
+
+note_by_path = {n['path']: n for n in notes}
+for d in sales.values():
+    pls = [p for k in ('PL', 'INV') for p in d['files'].get(k, []) if p.endswith('.xlsx')]
+    keys = set()
+    for p in dict.fromkeys(pls): keys |= pl_keys(p)
+    d['keys'] = len(keys)
+    d['orders'] = []
+    if not keys or not d['day']: continue
+    for o in orders:
+        if not o['day'] or o['day'] > d['day']: continue
+        # What had come of the order by then (its delivery notes), by 品番 and JAN.
+        came = [n for n in o['notes'] if n['day'] and n['day'] <= d['day']]
+        got = set()
+        for its in o['items']:
+            if any(its & ks for n in came for ks, *_ in n['lines']): got |= its
+        hit = len({k for k in keys if k in got})
+        if hit >= 3 or (hit and hit >= 0.2 * len(keys)):
+            d['orders'].append((o, hit))
+    for o, h in d['orders']:
+        o.setdefault('sales', []).append(d)
+
 json.dump(dict(
     orders=[dict(kind=o.get('kind', 'order'), path=o['path'], day=str(o['day']), sup=o['sup'], codes=sorted(o['codes']),
                  answers=[a['path'] for a in o['answers']], notes=[n['path'] for n in o['notes']],
-                 bills=[b['path'] for b in o['bills']], pays=[p['path'] for p in o['pays']]) for o in orders],
+                 bills=[b['path'] for b in o['bills']], pays=[p['path'] for p in o['pays']],
+                 mails=o.get('mails', []), sales=[d['amount'] for d in o.get('sales', [])]) for o in orders],
     lone_answers=[a['path'] for a in answers if not a['orders']],
-    mails=mails,
+    mails=[p for p in mails if p not in mail_links],
     lone_notes=[n['path'] for n in notes if not n['orders']],
     lone_bills=[b['path'] for b in bills if not any(b in o['bills'] for o in orders)],
     lone_pays=[p['path'] for p in pays if not any(p in o['pays'] for o in orders)],
     bill_notes={b['path']: [n['path'] for n in b['notes']] for b in bills},
     pay_bills={p['path']: [b['path'] for b in p['bills']] for p in pays},
     sales=[dict(amount=d['amount'], day=str(d['day']), party=d['party'], files={k: v for k, v in d['files'].items()},
-                notes=d.get('notes', [])) for d in sorted(sales.values(), key=lambda d: d['day'])],
+                notes=d.get('notes', []), keys=d.get('keys', 0),
+                orders=[(o['path'] or o['answers'][0]['path'], str(o['day']), o['sup'], h) for o, h in d.get('orders', [])])
+           for d in sorted(sales.values(), key=lambda d: d['day'])],
+    mail_links=mail_links,
 ), open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
