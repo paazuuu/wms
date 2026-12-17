@@ -5043,4 +5043,100 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dropHint => 'ファイルはボタンで選ぶほか、フォルダからこの枠へドラッグ＆ドロップでも入れられます。';
+
+  @override
+  String unRule(int days) {
+    return '期日は最初の発注希望（注文日）から $days 日。期日までは分割で後から届く見込みとして「入荷待ち」、過ぎたら「未納」としてアラートを出し、キャンセルの候補にします。';
+  }
+
+  @override
+  String get unWaiting => '入荷待ち（分割で後から届く見込み）';
+
+  @override
+  String get unPast => '未納（期日を過ぎました）';
+
+  @override
+  String get unCancelPast => '未納品をキャンセル';
+
+  @override
+  String get unCancelEarly => '期日前にキャンセル';
+
+  @override
+  String get unPickPast => '期日を過ぎた未納品をすべて選んでいます。まだ届く見込みのある商品だけ外してください。';
+
+  @override
+  String get unPickEarly =>
+      'まだ期日前です（分割で後から届くことがあります）。どうしても今キャンセルする商品だけ選んでください。';
+
+  @override
+  String get dpTitle => '納品予定リスト';
+
+  @override
+  String get dpFull => '全数届いた';
+
+  @override
+  String get dpMore => '予定より多い';
+
+  @override
+  String get dpSheetNote =>
+      '正式発注から前回までの納品を引いた「今回届く予定（残り）」の一覧です。納品書と照らし合わせ、今回の納品数を書き込んでください。黄色は期日まで入荷待ち（分割で後から届く見込み）、赤は期日を過ぎた未納です。';
+
+  @override
+  String get dpColLeft => '今回届く予定（残り）';
+
+  @override
+  String get dpColNow => '今回の納品';
+
+  @override
+  String get dpColState => '状態';
+
+  @override
+  String dpHead(int n, String qty) {
+    return '納品予定 $n 品目・$qty 点（正式発注から前回までの納品を引いた残り）';
+  }
+
+  @override
+  String get dpSave => '納品予定リストを保存（Excel）';
+
+  @override
+  String get dpHelp =>
+      '納品書が来たら、ファイルを読み込むか今回の数を入れてください。予定と照らし合わせて、届かなかった分を入荷待ちか未納かに分けます。';
+
+  @override
+  String get dpHelpRead => '納品書と予定の照合';
+
+  @override
+  String dpCountFull(int n) {
+    return '全数 $n';
+  }
+
+  @override
+  String dpCountPart(int n) {
+    return '一部 $n';
+  }
+
+  @override
+  String dpCountNone(int n) {
+    return '今回なし $n';
+  }
+
+  @override
+  String dpCountMore(int n) {
+    return '予定より多い $n';
+  }
+
+  @override
+  String dpRestWaiting(int n, String due) {
+    return '届かなかった $n 品目は、期日 $due まで入荷待ち（分割で後から届く見込み）です。';
+  }
+
+  @override
+  String dpRestPast(int n) {
+    return '届かなかった $n 品目は、期日を過ぎたため未納です（アラートと未納品のキャンセル候補になります）。';
+  }
+
+  @override
+  String dpLeftNow(String left, String now, String rest) {
+    return '予定 $left・今回 $now・残り $rest';
+  }
 }

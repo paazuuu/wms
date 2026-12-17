@@ -8855,6 +8855,156 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ファイルはボタンで選ぶほか、フォルダからこの枠へドラッグ＆ドロップでも入れられます。'**
   String get dropHint;
+
+  /// No description provided for @unRule.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日は最初の発注希望（注文日）から {days} 日。期日までは分割で後から届く見込みとして「入荷待ち」、過ぎたら「未納」としてアラートを出し、キャンセルの候補にします。'**
+  String unRule(int days);
+
+  /// No description provided for @unWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷待ち（分割で後から届く見込み）'**
+  String get unWaiting;
+
+  /// No description provided for @unPast.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納（期日を過ぎました）'**
+  String get unPast;
+
+  /// No description provided for @unCancelPast.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納品をキャンセル'**
+  String get unCancelPast;
+
+  /// No description provided for @unCancelEarly.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日前にキャンセル'**
+  String get unCancelEarly;
+
+  /// No description provided for @unPickPast.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日を過ぎた未納品をすべて選んでいます。まだ届く見込みのある商品だけ外してください。'**
+  String get unPickPast;
+
+  /// No description provided for @unPickEarly.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ期日前です（分割で後から届くことがあります）。どうしても今キャンセルする商品だけ選んでください。'**
+  String get unPickEarly;
+
+  /// No description provided for @dpTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品予定リスト'**
+  String get dpTitle;
+
+  /// No description provided for @dpFull.
+  ///
+  /// In ja, this message translates to:
+  /// **'全数届いた'**
+  String get dpFull;
+
+  /// No description provided for @dpMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定より多い'**
+  String get dpMore;
+
+  /// No description provided for @dpSheetNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注から前回までの納品を引いた「今回届く予定（残り）」の一覧です。納品書と照らし合わせ、今回の納品数を書き込んでください。黄色は期日まで入荷待ち（分割で後から届く見込み）、赤は期日を過ぎた未納です。'**
+  String get dpSheetNote;
+
+  /// No description provided for @dpColLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回届く予定（残り）'**
+  String get dpColLeft;
+
+  /// No description provided for @dpColNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回の納品'**
+  String get dpColNow;
+
+  /// No description provided for @dpColState.
+  ///
+  /// In ja, this message translates to:
+  /// **'状態'**
+  String get dpColState;
+
+  /// No description provided for @dpHead.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品予定 {n} 品目・{qty} 点（正式発注から前回までの納品を引いた残り）'**
+  String dpHead(int n, String qty);
+
+  /// No description provided for @dpSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品予定リストを保存（Excel）'**
+  String get dpSave;
+
+  /// No description provided for @dpHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書が来たら、ファイルを読み込むか今回の数を入れてください。予定と照らし合わせて、届かなかった分を入荷待ちか未納かに分けます。'**
+  String get dpHelp;
+
+  /// No description provided for @dpHelpRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書と予定の照合'**
+  String get dpHelpRead;
+
+  /// No description provided for @dpCountFull.
+  ///
+  /// In ja, this message translates to:
+  /// **'全数 {n}'**
+  String dpCountFull(int n);
+
+  /// No description provided for @dpCountPart.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部 {n}'**
+  String dpCountPart(int n);
+
+  /// No description provided for @dpCountNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回なし {n}'**
+  String dpCountNone(int n);
+
+  /// No description provided for @dpCountMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定より多い {n}'**
+  String dpCountMore(int n);
+
+  /// No description provided for @dpRestWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'届かなかった {n} 品目は、期日 {due} まで入荷待ち（分割で後から届く見込み）です。'**
+  String dpRestWaiting(int n, String due);
+
+  /// No description provided for @dpRestPast.
+  ///
+  /// In ja, this message translates to:
+  /// **'届かなかった {n} 品目は、期日を過ぎたため未納です（アラートと未納品のキャンセル候補になります）。'**
+  String dpRestPast(int n);
+
+  /// No description provided for @dpLeftNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定 {left}・今回 {now}・残り {rest}'**
+  String dpLeftNow(String left, String now, String rest);
 }
 
 class _AppLocalizationsDelegate

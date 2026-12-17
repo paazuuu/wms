@@ -5142,4 +5142,101 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dropHint =>
       'Choose a file with the button, or drag it from a folder onto this box.';
+
+  @override
+  String unRule(int days) {
+    return 'The due day is $days days after the first wish (the order date). Until then what has not come may still come in parts (waiting); after it, it is not delivered: alerted and offered for cancelling.';
+  }
+
+  @override
+  String get unWaiting => 'Waiting (may still come in parts)';
+
+  @override
+  String get unPast => 'Not delivered (past due)';
+
+  @override
+  String get unCancelPast => 'Cancel what did not come';
+
+  @override
+  String get unCancelEarly => 'Cancel before the due day';
+
+  @override
+  String get unPickPast =>
+      'All that is past due is chosen. Untick only what may still come.';
+
+  @override
+  String get unPickEarly =>
+      'Not yet due (it may still come in parts). Choose only what must be cancelled now.';
+
+  @override
+  String get dpTitle => 'Expected delivery list';
+
+  @override
+  String get dpFull => 'All came';
+
+  @override
+  String get dpMore => 'More than expected';
+
+  @override
+  String get dpSheetNote =>
+      'What should come now: the final order less what came before. Check it against the delivery note and write this delivery\'s counts. Yellow: waited for until the due day (may come in parts); red: past due, not delivered.';
+
+  @override
+  String get dpColLeft => 'Expected now (left)';
+
+  @override
+  String get dpColNow => 'This delivery';
+
+  @override
+  String get dpColState => 'State';
+
+  @override
+  String dpHead(int n, String qty) {
+    return 'Expected: $n products, $qty pieces (the final order less what came before)';
+  }
+
+  @override
+  String get dpSave => 'Save the expected list (Excel)';
+
+  @override
+  String get dpHelp =>
+      'When the delivery note comes, read it or type this delivery\'s counts: it is checked against what was expected, and what did not come is set apart as waited for or not delivered.';
+
+  @override
+  String get dpHelpRead => 'The delivery note against what was expected';
+
+  @override
+  String dpCountFull(int n) {
+    return 'All: $n';
+  }
+
+  @override
+  String dpCountPart(int n) {
+    return 'Part: $n';
+  }
+
+  @override
+  String dpCountNone(int n) {
+    return 'None this time: $n';
+  }
+
+  @override
+  String dpCountMore(int n) {
+    return 'More: $n';
+  }
+
+  @override
+  String dpRestWaiting(int n, String due) {
+    return 'The $n that did not come are waited for until $due (they may come in parts).';
+  }
+
+  @override
+  String dpRestPast(int n) {
+    return 'The $n that did not come are past due: not delivered (alerted, and offered for cancelling).';
+  }
+
+  @override
+  String dpLeftNow(String left, String now, String rest) {
+    return 'expected $left · now $now · left $rest';
+  }
 }

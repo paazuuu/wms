@@ -122,7 +122,11 @@ class UndeliveredScreen extends ConsumerWidget {
                                   status: PcStatus.confirmed,
                                   supplierName: g.first.supplierName,
                                   classCode: g.first.classCode);
-                              if (await pcCancelFlow(context, ref, c, [for (final x in g) x.line], orderNo: g.first.orderNo)) {
+                              final due = g.first.due;
+                              final now = DateTime.now();
+                              final past = due != null && !DateTime(now.year, now.month, now.day).isBefore(due);
+                              if (await pcCancelFlow(context, ref, c, [for (final x in g) x.line],
+                                  orderNo: g.first.orderNo, pastDue: past)) {
                                 ref.invalidate(pcUndeliveredProvider);
                                 ref.invalidate(pcOrdersProvider);
                               }

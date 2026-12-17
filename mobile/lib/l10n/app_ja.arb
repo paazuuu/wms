@@ -3820,5 +3820,105 @@
   "dropHere": "ここにドロップして読み込む",
   "dropBill": "請求書をここにドロップ",
   "dropSlip": "振込控えをここにドロップ",
-  "dropHint": "ファイルはボタンで選ぶほか、フォルダからこの枠へドラッグ＆ドロップでも入れられます。"
+  "dropHint": "ファイルはボタンで選ぶほか、フォルダからこの枠へドラッグ＆ドロップでも入れられます。",
+  "unRule": "期日は最初の発注希望（注文日）から {days} 日。期日までは分割で後から届く見込みとして「入荷待ち」、過ぎたら「未納」としてアラートを出し、キャンセルの候補にします。",
+  "@unRule": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "unWaiting": "入荷待ち（分割で後から届く見込み）",
+  "unPast": "未納（期日を過ぎました）",
+  "unCancelPast": "未納品をキャンセル",
+  "unCancelEarly": "期日前にキャンセル",
+  "unPickPast": "期日を過ぎた未納品をすべて選んでいます。まだ届く見込みのある商品だけ外してください。",
+  "unPickEarly": "まだ期日前です（分割で後から届くことがあります）。どうしても今キャンセルする商品だけ選んでください。",
+  "dpTitle": "納品予定リスト",
+  "dpFull": "全数届いた",
+  "dpMore": "予定より多い",
+  "dpSheetNote": "正式発注から前回までの納品を引いた「今回届く予定（残り）」の一覧です。納品書と照らし合わせ、今回の納品数を書き込んでください。黄色は期日まで入荷待ち（分割で後から届く見込み）、赤は期日を過ぎた未納です。",
+  "dpColLeft": "今回届く予定（残り）",
+  "dpColNow": "今回の納品",
+  "dpColState": "状態",
+  "dpHead": "納品予定 {n} 品目・{qty} 点（正式発注から前回までの納品を引いた残り）",
+  "@dpHead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "dpSave": "納品予定リストを保存（Excel）",
+  "dpHelp": "納品書が来たら、ファイルを読み込むか今回の数を入れてください。予定と照らし合わせて、届かなかった分を入荷待ちか未納かに分けます。",
+  "dpHelpRead": "納品書と予定の照合",
+  "dpCountFull": "全数 {n}",
+  "@dpCountFull": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dpCountPart": "一部 {n}",
+  "@dpCountPart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dpCountNone": "今回なし {n}",
+  "@dpCountNone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dpCountMore": "予定より多い {n}",
+  "@dpCountMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dpRestWaiting": "届かなかった {n} 品目は、期日 {due} まで入荷待ち（分割で後から届く見込み）です。",
+  "@dpRestWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "dpRestPast": "届かなかった {n} 品目は、期日を過ぎたため未納です（アラートと未納品のキャンセル候補になります）。",
+  "@dpRestPast": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dpLeftNow": "予定 {left}・今回 {now}・残り {rest}",
+  "@dpLeftNow": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  }
 }

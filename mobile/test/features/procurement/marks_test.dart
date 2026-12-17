@@ -7,6 +7,7 @@ import 'package:wms_mobile/core/export/xlsx.dart';
 import 'package:wms_mobile/core/ui/file_drop.dart';
 import 'package:wms_mobile/features/procurement/data/doc_name.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/procurement/presentation/delivery_plan.dart';
 import 'package:wms_mobile/features/procurement/presentation/invoice_screen.dart';
 import 'package:wms_mobile/features/procurement/presentation/lines_editor.dart';
 import 'package:wms_mobile/features/procurement/presentation/reply_proposal.dart';
@@ -194,5 +195,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byKey(const ValueKey('invoice-no'))).controller!.text, 'INV-5');
     expect(find.text('請求書.pdf'), findsOneWidget);
+  });
+
+  test('what should come now: the final order less what came; all, a part, none, more', () {
+    const lines = [
+      PcLine(id: 1, lineNo: 1, confirmed: 10, delivered: 4),
+      PcLine(id: 2, lineNo: 2, confirmed: 5),
+      PcLine(id: 3, lineNo: 3, confirmed: 8),
+      PcLine(id: 4, lineNo: 4, confirmed: 3, delivered: 3),
+      PcLine(id: 5, lineNo: 5, confirmed: 2),
+    ];
+    final plan = pcDeliveryPlan(lines, {1: 6, 2: 2, 5: 3});
+    expect([for (final p in plan) (p.line.id, p.left, p.state)], [
+      (1, 6, PcPlanState.full),
+      (2, 5, PcPlanState.part),
+      (3, 8, PcPlanState.none),
+      (5, 2, PcPlanState.more),
+    ]);
+  });
+
+  testWidgets('the delivery step: the expected list, then the note against it — what did not come waited for until the due day',
+      (tester) async {
+    final now = DateTime.now();
+    final c = PcCase(
+        id: 1,
+        caseNo: 'PC-000001',
+        status: PcStatus.confirmed,
+        wishDate: DateTime(now.year, now.month, now.day - 5),
+        lines: const [
+          PcLine(id: 11, lineNo: 1, productCode: 'ABC-1', name: '商品A', wished: 10, confirmed: 10),
+          PcLine(id: 12, lineNo: 2, productCode: 'ABC-2', name: '商品B', wished: 5, confirmed: 5),
+        ]);
+    final repo = FakeProcurementRepository();
+    await pumpPc(tester, StepScreen(pcCase: c, kind: PcStepKind.delivery), repo, size: const Size(1800, 1400));
+    expect(find.text('納品予定 2 品目・15 点（正式発注から前回までの納品を引いた残り）'), findsOneWidget);
+    expect(find.byKey(const ValueKey('delivery-plan-counts')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-0')), '10');
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-1')), '2');
+    await tester.pump();
+    expect(find.text('全数 1'), findsOneWidget);
+    expect(find.text('一部 1'), findsOneWidget);
+    expect(find.textContaining('まで入荷待ち（分割で後から届く見込み）'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('delivery-plan-xlsx')));
+    await tester.pumpAndSettle();
+    expect((repo.docs.single.$2, repo.docSlots.single), ('comparison', 4));
+    expect(repo.docs.single.$3, endsWith('_PC-000001_納品予定リスト.xlsx'));
   });
 }

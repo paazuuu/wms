@@ -5006,4 +5006,98 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dropHint => '除了用按钮选择文件，也可以从文件夹拖放到此框中。';
+
+  @override
+  String unRule(int days) {
+    return '期限为最初下单希望（订单日）起 $days 天。期限前视为可能分批到货（等待到货），超过后视为\"未到货\"并发出提醒、列为取消候选。';
+  }
+
+  @override
+  String get unWaiting => '等待到货（可能分批到达）';
+
+  @override
+  String get unPast => '未到货（已过期限）';
+
+  @override
+  String get unCancelPast => '取消未到货商品';
+
+  @override
+  String get unCancelEarly => '在期限前取消';
+
+  @override
+  String get unPickPast => '已选中所有过期未到货商品。请仅取消勾选仍可能到货的商品。';
+
+  @override
+  String get unPickEarly => '尚未到期限（可能分批到货）。请只选择必须立即取消的商品。';
+
+  @override
+  String get dpTitle => '预计到货清单';
+
+  @override
+  String get dpFull => '全部到货';
+
+  @override
+  String get dpMore => '比预计多';
+
+  @override
+  String get dpSheetNote =>
+      '这是正式下单减去之前到货后的\"本次预计到货（剩余）\"清单。请对照送货单填写本次到货数量。黄色为期限内等待到货（可能分批），红色为已过期限的未到货。';
+
+  @override
+  String get dpColLeft => '本次预计（剩余）';
+
+  @override
+  String get dpColNow => '本次到货';
+
+  @override
+  String get dpColState => '状态';
+
+  @override
+  String dpHead(int n, String qty) {
+    return '预计到货 $n 项・$qty 件（正式下单减去之前到货的剩余）';
+  }
+
+  @override
+  String get dpSave => '保存预计到货清单（Excel）';
+
+  @override
+  String get dpHelp => '送货单到达后，请读取文件或输入本次数量。将与预计对照，未到的部分分为等待到货或未到货。';
+
+  @override
+  String get dpHelpRead => '送货单与预计的核对';
+
+  @override
+  String dpCountFull(int n) {
+    return '全部 $n';
+  }
+
+  @override
+  String dpCountPart(int n) {
+    return '部分 $n';
+  }
+
+  @override
+  String dpCountNone(int n) {
+    return '本次无 $n';
+  }
+
+  @override
+  String dpCountMore(int n) {
+    return '多于预计 $n';
+  }
+
+  @override
+  String dpRestWaiting(int n, String due) {
+    return '未到的 $n 项在期限 $due 前为等待到货（可能分批到达）。';
+  }
+
+  @override
+  String dpRestPast(int n) {
+    return '未到的 $n 项已过期限，视为未到货（将提醒并列为取消候选）。';
+  }
+
+  @override
+  String dpLeftNow(String left, String now, String rest) {
+    return '预计 $left・本次 $now・剩余 $rest';
+  }
 }

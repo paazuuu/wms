@@ -15,9 +15,11 @@ import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
 
 // 取引を最後まで (0266): what did not come cancelled, then the order completed.
-PcOrder _order({required int confirmed, required int delivered, required int shipped, String shipment = 'planned'}) => PcOrder(
+PcOrder _order({required int confirmed, required int delivered, required int shipped, String shipment = 'planned', DateTime? wish}) =>
+    PcOrder(
       id: 1,
       orderNo: 'OD-000001',
+      wishDate: wish,
       cases: [
         PcCase(id: 11, caseNo: 'PC-000011', status: PcStatus.confirmed, supplierName: '仕入先A', lines: [
           PcLine(id: 101, lineNo: 1, productCode: 'ZZ-1', name: '商品A', confirmed: confirmed, delivered: delivered, shipped: shipped),
@@ -105,5 +107,25 @@ void main() {
 
   test('due 35 days from the order date', () {
     expect(pcDueOf(DateTime(2026, 11, 27)), DateTime(2027, 1, 1));
+  });
+
+  test('the due day is counted from the first wish: before it waiting, from it 未納', () {
+    final now = DateTime(2026, 12, 18);
+    final c = _order(confirmed: 10, delivered: 6, shipped: 6).cases.single;
+    final early = _order(confirmed: 10, delivered: 6, shipped: 6, wish: DateTime(2026, 12, 1));
+    final late = _order(confirmed: 10, delivered: 6, shipped: 6, wish: DateTime(2026, 11, 13));
+    expect(pcFirstWish(early, c), DateTime(2026, 12, 1));
+    expect(pcPastDue(early, c, 35, today: now), isFalse);
+    expect(pcPastDue(late, c, 35, today: now), isTrue); // 11/13 + 35 = 12/18
+    expect(pcPastDue(_order(confirmed: 10, delivered: 6, shipped: 6), c, 35, today: now), isNull);
+  });
+
+  testWidgets('the order says waiting before the due day and 未納 after; the cancel list is chosen only when 未納', (tester) async {
+    final now = DateTime.now();
+    final repo = FakeProcurementRepository(
+        orderList: [_order(confirmed: 10, delivered: 6, shipped: 6, wish: DateTime(now.year, now.month, now.day - 3))]);
+    await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 1400));
+    expect(find.textContaining('入荷待ち（分割で後から届く見込み）'), findsOneWidget);
+    expect(find.text('期日前にキャンセル'), findsOneWidget);
   });
 }

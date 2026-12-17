@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'check_report.dart';
+import 'delivery_plan.dart';
 import 'lines_editor.dart';
 import 'pc_file_read.dart';
 import '../data/doc_name.dart';
@@ -274,6 +275,11 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                 if (widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
                 if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
                 if (_proposed) ...[const SizedBox(height: 8), PcReplyProposalCard(widget.pcCase), const SizedBox(height: 8)],
+              // 納品予定と納品書の照合 (0285).
+              if (widget.kind == PcStepKind.delivery) ...[
+                const SizedBox(height: 8),
+                PcDeliveryPlanCard(c: widget.pcCase, rows: _rows),
+              ],
                 // What the file's name says: another step's paper, another supplier,
                 // an older version, another order's day — or the same case.
                 if (_file != null)

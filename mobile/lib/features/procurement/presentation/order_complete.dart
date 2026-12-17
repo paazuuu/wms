@@ -54,27 +54,38 @@ class PcUndeliveredSection extends ConsumerWidget {
       key: const ValueKey('order-undelivered'),
       title: l.crTitle(groups.fold<int>(0, (a, g) => a + g.$2.length)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(l.unRule(settings.$1), style: t.textTheme.bodySmall),
+        const SizedBox(height: 8),
         for (final (c, lines) in groups) ...[
-          Row(children: [
-            Expanded(
-              child: Text.rich(TextSpan(children: [
-                TextSpan(text: c.supplierName ?? c.caseNo, style: t.textTheme.titleSmall),
-                if (pcOrderedOn(c, c.wishDate ?? o.wishDate) != null) ...[
+          Builder(builder: (context) {
+            final past = pcPastDue(o, c, settings.$1) ?? false;
+            final ink = past ? t.colorScheme.error : Colors.amber.shade800;
+            return Row(children: [
+              Expanded(
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(text: c.supplierName ?? c.caseNo, style: t.textTheme.titleSmall),
+                  if (pcFirstWish(o, c) != null) ...[
+                    const TextSpan(text: '   '),
+                    pcDueSpan(context, pcDueOf(pcFirstWish(o, c)!, settings.$1), warn: settings.$2),
+                  ],
                   const TextSpan(text: '   '),
-                  pcDueSpan(context, pcDueOf(pcOrderedOn(c, c.wishDate ?? o.wishDate)!, settings.$1), warn: settings.$2),
-                ],
-              ])),
-            ),
-            if (canEdit)
-              OutlinedButton.icon(
-                key: ValueKey('order-cancel-rest-${c.id}'),
-                onPressed: () async {
-                  if (await pcCancelFlow(context, ref, c, lines, orderNo: o.orderNo)) onChanged();
-                },
-                icon: const Icon(Icons.remove_shopping_cart_outlined),
-                label: Text(l.crCancelBtn),
+                  TextSpan(
+                    text: past ? l.unPast : l.unWaiting,
+                    style: t.textTheme.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w700),
+                  ),
+                ]), key: ValueKey('order-undelivered-state-${c.id}')),
               ),
-          ]),
+              if (canEdit)
+                (past ? FilledButton.icon : OutlinedButton.icon)(
+                  key: ValueKey('order-cancel-rest-${c.id}'),
+                  onPressed: () async {
+                    if (await pcCancelFlow(context, ref, c, lines, orderNo: o.orderNo, pastDue: past)) onChanged();
+                  },
+                  icon: const Icon(Icons.remove_shopping_cart_outlined),
+                  label: Text(past ? l.unCancelPast : l.unCancelEarly),
+                ),
+            ]);
+          }),
           for (final x in lines)
             Padding(
               padding: const EdgeInsets.only(left: 8, top: 2),
@@ -99,10 +110,14 @@ typedef _Cancelled = ({List<(PcLine, int)> items, String? note});
 /// The counts to cancel (each its rest at first — all of it for a product
 /// none of which came) and why.
 class _CancelDialog extends ConsumerStatefulWidget {
-  const _CancelDialog(this.c, this.lines);
+  const _CancelDialog(this.c, this.lines, {this.pastDue = false});
 
   final PcCase c;
   final List<PcLine> lines;
+
+  /// 未納 (期日 passed, 0285): the list comes with all of it chosen; before
+  /// the day (they may yet come in parts) with none.
+  final bool pastDue;
 
   @override
   ConsumerState<_CancelDialog> createState() => _CancelDialogState();
@@ -115,7 +130,8 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
 
   /// The lines ticked to cancel (0284): one line at once; of several, none
   /// until chosen — all, all of none came, or one by one.
-  late final Set<int> _on = widget.lines.length == 1 ? {widget.lines.single.id!} : <int>{};
+  late final Set<int> _on =
+      widget.pastDue || widget.lines.length == 1 ? {for (final x in widget.lines) x.id!} : <int>{};
   final _note = TextEditingController();
   final _q = TextEditingController();
   bool _busy = false;
@@ -166,6 +182,11 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
         width: 560,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(l.crDialogHelp, style: t.textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Text(widget.pastDue ? l.unPickPast : l.unPickEarly,
+              key: const ValueKey('cancel-why'),
+              style: t.textTheme.bodySmall?.copyWith(
+                  color: widget.pastDue ? t.colorScheme.error : Colors.amber.shade800, fontWeight: FontWeight.w700)),
           if (many) ...[
             const SizedBox(height: 8),
             Text(l.crPickHelp, style: t.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
@@ -318,6 +339,19 @@ final pcSettingsProvider = FutureProvider<(int, int)>((ref) async {
   return r.when(success: (d) => d, failure: (_) => (35, 7));
 });
 
+/// The first wish of a supplier's products (0285): the order's 注文日, else
+/// the case's, else its 正式発注's day — what the 期日 is counted from.
+DateTime? pcFirstWish(PcOrder? o, PcCase c) => o?.wishDate ?? c.wishDate ?? pcOrderedOn(c, null);
+
+/// Whether what is still not delivered of [c] is 未納 (its 期日 passed) or may
+/// yet come in parts (入荷待ち); null when there is no day to count from.
+bool? pcPastDue(PcOrder? o, PcCase c, int days, {DateTime? today}) {
+  final w = pcFirstWish(o, c);
+  if (w == null) return null;
+  final now = today ?? DateTime.now();
+  return !DateTime(now.year, now.month, now.day).isBefore(pcDueOf(w, days));
+}
+
 /// The day a product ordered on [orderedOn] is due, [days] after it.
 DateTime pcDueOf(DateTime orderedOn, [int days = 35]) => DateTime(orderedOn.year, orderedOn.month, orderedOn.day + days);
 
@@ -346,9 +380,10 @@ TextSpan pcDueSpan(BuildContext context, DateTime due, {DateTime? today, int war
 /// What did not come cancelled for one supplier's case: the counts asked
 /// for (each its rest at first), then a キャンセルのご連絡 made, downloaded and
 /// kept with the case (0267). Whether something was cancelled.
-Future<bool> pcCancelFlow(BuildContext context, WidgetRef ref, PcCase c, List<PcLine> lines, {String? orderNo}) async {
+Future<bool> pcCancelFlow(BuildContext context, WidgetRef ref, PcCase c, List<PcLine> lines,
+    {String? orderNo, bool pastDue = false}) async {
   final l = AppLocalizations.of(context);
-  final done = await showDialog<_Cancelled>(context: context, builder: (_) => _CancelDialog(c, lines));
+  final done = await showDialog<_Cancelled>(context: context, builder: (_) => _CancelDialog(c, lines, pastDue: pastDue));
   if (done == null || done.items.isEmpty || !context.mounted) return false;
   pcToast(context, l.crDone(done.items.length));
   final bytes = buildCancelNoticeXlsx(l, c, done.items, orderNo: orderNo, reason: done.note);

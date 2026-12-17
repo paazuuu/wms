@@ -57,8 +57,10 @@ void main() {
     expect([items.map((a) => a.lineId).toList(), action, until, note], [[101, 102], 'note', null, '廃番で入荷なし']);
     await tester.tap(find.byKey(const ValueKey('undelivered-cancel-11')));
     await tester.pumpAndSettle();
-    // Of several, none until chosen: one by one, then all.
-    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('cancel-go'))).onPressed, isNull);
+    // Past its 期日 (未納): the list comes with all of it chosen; one taken
+    // out, then all again.
+    expect(find.textContaining('期日を過ぎた未納品をすべて選んでいます'), findsOneWidget);
+    expect(find.text('選んだ商品 2 / 2'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('cancel-check-102')));
     await tester.pump();
     expect(find.text('選んだ商品 1 / 2'), findsOneWidget);
