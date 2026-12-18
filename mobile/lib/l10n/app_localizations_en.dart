@@ -5538,4 +5538,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String cbAiFound(int n, int of) {
     return 'The AI found $n cartons (looked for $of)';
   }
+
+  @override
+  String get cbFromEstimate => 'AI estimate';
+
+  @override
+  String cbAiResult(int n, int e, int of) {
+    return 'Cartons: $n found on the web, $e estimated by the AI ($of looked up)';
+  }
+
+  @override
+  String paiCartonAuto(int n) {
+    return 'Looking up the cartons of $n products (the web, else the AI estimates)';
+  }
+
+  @override
+  String paiCartonAutoDone(int n, int e) {
+    return 'Cartons: $n from the web, $e estimated by the AI (check and correct them in “Cartons”)';
+  }
 }

@@ -9521,6 +9521,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'AIが {n} 件の外箱を見つけました（{of} 件を調べました）'**
   String cbAiFound(int n, int of);
+
+  /// No description provided for @cbFromEstimate.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの見積もり'**
+  String get cbFromEstimate;
+
+  /// No description provided for @cbAiResult.
+  ///
+  /// In ja, this message translates to:
+  /// **'外箱: Webで {n} 件見つかり、{e} 件はAIが見積もりました（{of} 件を調べました）'**
+  String cbAiResult(int n, int e, int of);
+
+  /// No description provided for @paiCartonAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'外箱が分からない商品 {n} 件を調べています（Web → 見つからなければAIの見積もり）'**
+  String paiCartonAuto(int n);
+
+  /// No description provided for @paiCartonAutoDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'外箱: Webで {n} 件・AIの見積もり {e} 件を入れました（「外箱」で確かめて直せます）'**
+  String paiCartonAutoDone(int n, int e);
 }
 
 class _AppLocalizationsDelegate

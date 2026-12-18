@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_result.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/ui/local_prefs.dart';
 import '../../../core/ui/open_window.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
@@ -16,6 +17,7 @@ import '../../packing_ai/data/packing_ai_repository.dart';
 import '../../packing_ai/domain/packing_ai.dart';
 import '../../procurement/data/pc_export.dart';
 import '../../procurement/data/procurement_repository.dart';
+import '../../procurement/domain/carton.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions;
 import '../../procurement/presentation/pc_ui.dart';
@@ -89,6 +91,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   Map<int, PkPallet> _aiFig = const {};
   String? _aiConditions;
 
+  /// The cartons not known, looked up by themselves on opening (0292).
+  String? _cartonNote;
+  bool _cartonBusy = false;
+
   @override
   void initState() {
     super.initState();
@@ -133,6 +139,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     if (d is ApiSuccess<PcInvoiceTerms>) _defaults = d.data;
     await _loadStock();
     if (mounted) setState(() => _loading = false);
+    if (mounted && _editable) _autoCartons();
     // From step ⑦: the AI proposes at once, when there is stock to pack.
     if (widget.ai &&
         widget.id == null &&
@@ -451,6 +458,51 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     s.when(success: (x) => setState(() => _loaded = x), failure: (_) {});
     _refreshLists();
     if (widget.id == null) context.go(AppRoutes.shipment(id));
+  }
+
+  /// 外箱 (0292): the products to ship whose outer carton nothing is known
+  /// of (not this product, not its series) looked up by themselves — the
+  /// web first, the AI's estimate where the web has nothing — so the
+  /// packing proposal has them. At most 30 at a time; a product looked up
+  /// is not asked again for a week (the browser keeps when).
+  Future<void> _autoCartons() async {
+    final repo = ref.read(procurementRepositoryProvider);
+    final byCode = <String, PcStockLine>{};
+    for (final g in pcStockGroups(_stock)) {
+      final code = (g.first.line.productCode ?? '').trim();
+      if (code.isNotEmpty) byCode.putIfAbsent(code, () => g.first);
+    }
+    if (byCode.isEmpty) return;
+    final facts = await repo.cartonFacts(byCode.keys.toList());
+    if (!mounted || facts is! ApiSuccess<Map<String, PcCarton>>) return;
+    final now = DateTime.now();
+    bool recent(String code) {
+      final at = DateTime.tryParse(readLocalPref('carton.asked.${pcCodeKey(code) ?? code}') ?? '');
+      return at != null && now.difference(at).inDays < 7;
+    }
+
+    final want = [
+      for (final e in byCode.entries)
+        if (!(facts.data[e.key]?.sized ?? false) && !recent(e.key)) e.value
+    ].take(30).toList();
+    if (want.isEmpty) return;
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _cartonBusy = true;
+      _cartonNote = l.paiCartonAuto(want.length);
+    });
+    final r = await repo.cartonLookup([
+      for (final s in want) (code: s.line.productCode!.trim(), maker: s.line.maker, name: s.line.label),
+    ]);
+    for (final s in want) {
+      final code = s.line.productCode!.trim();
+      writeLocalPref('carton.asked.${pcCodeKey(code) ?? code}', now.toIso8601String());
+    }
+    if (!mounted) return;
+    setState(() {
+      _cartonBusy = false;
+      _cartonNote = r is ApiSuccess<PcCartonLookup> ? l.paiCartonAutoDone(r.data.found, r.data.estimated) : null;
+    });
   }
 
   /// The weights not known looked up (the knowledge, the catalogs, the
@@ -778,6 +830,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               onUndo: _undoAi,
               onAgain: () => _propose(),
               onSettings: rights.edit ? () => pcPalletSettingsDialog(context, ref.read(procurementRepositoryProvider)) : null,
+              cartonNote: _cartonNote,
+              cartonBusy: _cartonBusy,
               onCartons: () => pcCartonDialog(context, ref.read(procurementRepositoryProvider), [
                 for (final g in pcStockGroups(_shownStock))
                   if ((g.first.line.productCode ?? '').trim().isNotEmpty)

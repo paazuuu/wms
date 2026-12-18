@@ -250,7 +250,7 @@ abstract class ProcurementRepository {
 
   /// The outer cartons of [items] looked for on the web by the AI and
   /// learnt (0291): how many were found.
-  Future<ApiResult<int>> cartonLookup(List<({String code, String? maker, String? name})> items);
+  Future<ApiResult<PcCartonLookup>> cartonLookup(List<({String code, String? maker, String? name})> items);
 
   /// The pallet and packing settings, and saving them (0290).
   Future<ApiResult<PcPalletSettings>> palletSettings();
@@ -578,7 +578,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       _rpc('pc_carton_learn', {'p': [for (final x in items) {...x, 'from': 'measured'}]}, (d) => d is num ? d.toInt() : 0);
 
   @override
-  Future<ApiResult<int>> cartonLookup(List<({String code, String? maker, String? name})> items) async {
+  Future<ApiResult<PcCartonLookup>> cartonLookup(List<({String code, String? maker, String? name})> items) async {
     try {
       final r = await _functions.post('/packing-ai',
           data: {
@@ -587,7 +587,8 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
           },
           options: Options(receiveTimeout: const Duration(minutes: 3)));
       final d = ((r.data as Map)['data'] as Map).cast<String, dynamic>();
-      return ApiSuccess(d['found'] is List ? (d['found'] as List).length : 0);
+      int n(Object? v) => v is List ? v.length : 0;
+      return ApiSuccess((found: n(d['found']), estimated: n(d['estimated'])));
     } on DioException catch (e) {
       return mapDioError(e);
     }

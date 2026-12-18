@@ -5392,4 +5392,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String cbAiFound(int n, int of) {
     return 'AI找到了 $n 个外箱（查找了 $of 件）';
   }
+
+  @override
+  String get cbFromEstimate => 'AI估算';
+
+  @override
+  String cbAiResult(int n, int e, int of) {
+    return '外箱：网上找到 $n 件，AI估算 $e 件（共查 $of 件）';
+  }
+
+  @override
+  String paiCartonAuto(int n) {
+    return '正在查找 $n 件商品的外箱（先查网络，找不到则由AI估算）';
+  }
+
+  @override
+  String paiCartonAutoDone(int n, int e) {
+    return '外箱：网上 $n 件、AI估算 $e 件（可在“外箱”中确认修改）';
+  }
 }

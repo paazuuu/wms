@@ -151,7 +151,7 @@ function lineText(l: PLine): string {
 function cartonText(c: CartonFact | null | undefined): string | null {
   if (!c || !c.pcs || !c.l || !c.w || !c.h) return null;
   return `1箱${c.pcs}個入・箱${c.l}×${c.w}×${c.h}cm${c.tare != null ? `・空箱${c.tare}kg` : ""}${c.packing ? `・梱包材${c.packing}kg` : ""}` +
-    (c.match === "family" ? "（同じシリーズの箱）" : "");
+    (c.match === "family" ? "（同じシリーズの箱）" : "") + (c.dims_from === "estimate" ? "（AIの見積もり・目安）" : "");
 }
 
 /** What the AI is told of the pallet and the cartons (0289): the height

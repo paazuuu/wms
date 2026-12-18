@@ -5432,4 +5432,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String cbAiFound(int n, int of) {
     return 'AIが $n 件の外箱を見つけました（$of 件を調べました）';
   }
+
+  @override
+  String get cbFromEstimate => 'AIの見積もり';
+
+  @override
+  String cbAiResult(int n, int e, int of) {
+    return '外箱: Webで $n 件見つかり、$e 件はAIが見積もりました（$of 件を調べました）';
+  }
+
+  @override
+  String paiCartonAuto(int n) {
+    return '外箱が分からない商品 $n 件を調べています（Web → 見つからなければAIの見積もり）';
+  }
+
+  @override
+  String paiCartonAutoDone(int n, int e) {
+    return '外箱: Webで $n 件・AIの見積もり $e 件を入れました（「外箱」で確かめて直せます）';
+  }
 }

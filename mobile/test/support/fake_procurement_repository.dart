@@ -528,12 +528,13 @@ class FakeProcurementRepository implements ProcurementRepository {
   /// What the AI was asked to look for, and what it then knows.
   final cartonsAsked = <String>[];
   Map<String, PcCarton> cartonsFound = {};
+  Map<String, PcCarton> cartonsEstimated = {};
 
   @override
-  Future<ApiResult<int>> cartonLookup(List<({String code, String? maker, String? name})> items) async {
+  Future<ApiResult<PcCartonLookup>> cartonLookup(List<({String code, String? maker, String? name})> items) async {
     cartonsAsked.addAll(items.map((i) => i.code));
-    cartons = {...cartons, ...cartonsFound};
-    return ApiSuccess(cartonsFound.length);
+    cartons = {...cartons, ...cartonsFound, ...cartonsEstimated};
+    return ApiSuccess((found: cartonsFound.length, estimated: cartonsEstimated.length));
   }
 
   @override

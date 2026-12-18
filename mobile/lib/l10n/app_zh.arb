@@ -1593,5 +1593,9 @@
   "paiPlanKnown": "已知箱子的商品 {known} 件・按标准箱估算的商品 {unknown} 件",
   "paiPalletFig": "约{c}箱・高约{h} cm",
   "cbAiLookup": "用AI查找缺少的（{n} 件）",
-  "cbAiFound": "AI找到了 {n} 个外箱（查找了 {of} 件）"
+  "cbAiFound": "AI找到了 {n} 个外箱（查找了 {of} 件）",
+  "cbFromEstimate": "AI估算",
+  "cbAiResult": "外箱：网上找到 {n} 件，AI估算 {e} 件（共查 {of} 件）",
+  "paiCartonAuto": "正在查找 {n} 件商品的外箱（先查网络，找不到则由AI估算）",
+  "paiCartonAutoDone": "外箱：网上 {n} 件、AI估算 {e} 件（可在“外箱”中确认修改）"
 }

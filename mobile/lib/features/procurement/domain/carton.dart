@@ -9,16 +9,22 @@ String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
 
 /// Where a part of a carton came from: pl (past packing lists), web (the
 /// maker's catalog or site, found in the 下調べ), measured (put in here),
-/// pl_ratio (an old list's weight split by ratio: for reference).
-enum PcCartonFrom { pl, web, measured, plRatio, none }
+/// pl_ratio (an old list's weight split by ratio: for reference),
+/// estimate (the AI's estimate when nothing was found: 0292).
+enum PcCartonFrom { pl, web, measured, plRatio, estimate, none }
 
 PcCartonFrom pcCartonFrom(Object? v) => switch ('$v') {
       'pl' => PcCartonFrom.pl,
       'web' => PcCartonFrom.web,
       'measured' => PcCartonFrom.measured,
       'pl_ratio' => PcCartonFrom.plRatio,
+      'estimate' => PcCartonFrom.estimate,
       _ => PcCartonFrom.none,
     };
+
+/// Looked for (0291–0292): found on the web, and estimated by the AI where
+/// nothing was found.
+typedef PcCartonLookup = ({int found, int estimated});
 
 class PcCarton {
   const PcCarton({
@@ -33,6 +39,7 @@ class PcCarton {
     this.packing,
     this.dimsFrom = PcCartonFrom.none,
     this.family = false,
+    this.note,
   });
 
   factory PcCarton.fromJson(Map<String, dynamic> j) => PcCarton(
@@ -47,6 +54,7 @@ class PcCarton {
         packing: _d(j['packing']),
         dimsFrom: pcCartonFrom(j['dims_from']),
         family: _s(j['match']) == 'family',
+        note: _s(j['note']),
       );
 
   final int? pcs;
@@ -64,6 +72,9 @@ class PcCarton {
 
   /// Known only for another of the same series.
   final bool family;
+
+  /// Why (the AI's reason for an estimate).
+  final String? note;
 
   bool get sized => pcs != null && l != null && w != null && h != null;
 }

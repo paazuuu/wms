@@ -129,7 +129,9 @@ Future<int?> pcCartonDialog(BuildContext context, ProcurementRepository repo, Li
     if (got is List<PcCartonItem>) {
       if (!context.mounted) return null;
       final n = await pcRun(context, repo.cartonLookup([for (final i in got.take(30)) (code: i.code, maker: i.maker, name: i.name)]));
-      if (n != null && context.mounted) pcToast(context, AppLocalizations.of(context).cbAiFound(n, got.length.clamp(0, 30)));
+      if (n != null && context.mounted) {
+        pcToast(context, AppLocalizations.of(context).cbAiResult(n.found, n.estimated, got.length.clamp(0, 30)));
+      }
       continue;
     }
     changed = got is List<Map<String, dynamic>> ? got : null;
@@ -224,6 +226,7 @@ class _CartonDialogState extends State<_CartonDialog> {
       PcCartonFrom.measured => l.cbFromMeasured,
       PcCartonFrom.web => l.cbFromWeb,
       PcCartonFrom.pl => l.cbFromPl,
+      PcCartonFrom.estimate => l.cbFromEstimate,
       _ => l.cbFromNone,
     };
     return f.family ? '$dims（${l.cbFromFamily}）' : dims;
@@ -339,7 +342,19 @@ class _CartonDialogState extends State<_CartonDialog> {
                                   key: ValueKey('cb-kg-$i'), textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w600)),
                             ),
                             const SizedBox(width: 12),
-                            SizedBox(width: 148, child: Text(_from(l, r), style: small, maxLines: 2)),
+                            SizedBox(
+                              width: 148,
+                              // The AI's estimate (0292): amber, its reason on hover.
+                              child: Tooltip(
+                                message: r.fact?.note ?? '',
+                                child: Text(_from(l, r),
+                                    key: ValueKey('cb-from-$i'),
+                                    style: r.fact?.dimsFrom == PcCartonFrom.estimate
+                                        ? small?.copyWith(color: Colors.amber.shade800, fontWeight: FontWeight.w600)
+                                        : small,
+                                    maxLines: 2),
+                              ),
+                            ),
                           ]),
                         );
                       },

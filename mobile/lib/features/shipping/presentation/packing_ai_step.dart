@@ -196,7 +196,14 @@ class PcPackingAiPanel extends StatefulWidget {
     this.disabled = false,
     this.onSettings,
     this.onCartons,
+    this.cartonNote,
+    this.cartonBusy = false,
   });
+
+  /// The cartons looked up by themselves when the screen opened (0292):
+  /// what is being done, or what was found.
+  final String? cartonNote;
+  final bool cartonBusy;
 
   /// パレット・梱包の設定, and 箱の情報 (入数・サイズ・ダンボール), 0290.
   final VoidCallback? onSettings;
@@ -349,6 +356,30 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
           label: Text(l.paiSettings),
         ),
     ]);
-    return PcSection(key: const ValueKey('pai-panel'), title: l.paiPanelTitle, trailing: tools, child: body);
+    final note = widget.cartonNote;
+    return PcSection(
+      key: const ValueKey('pai-panel'),
+      title: l.paiPanelTitle,
+      trailing: tools,
+      child: note == null
+          ? body
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              body,
+              const SizedBox(height: 8),
+              Row(key: const ValueKey('pai-carton-auto'), children: [
+                if (widget.cartonBusy)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Icon(Icons.inventory_2_outlined, size: 16, color: Colors.amber.shade800),
+                  ),
+                Expanded(child: Text(note, style: small)),
+              ]),
+            ]),
+    );
   }
 }

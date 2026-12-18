@@ -1593,5 +1593,9 @@
   "paiPlanKnown": "Cartons known for {known} products; {unknown} estimated with a typical carton",
   "paiPalletFig": "about {c} cartons · about {h} cm high",
   "cbAiLookup": "Ask the AI for the missing ({n})",
-  "cbAiFound": "The AI found {n} cartons (looked for {of})"
+  "cbAiFound": "The AI found {n} cartons (looked for {of})",
+  "cbFromEstimate": "AI estimate",
+  "cbAiResult": "Cartons: {n} found on the web, {e} estimated by the AI ({of} looked up)",
+  "paiCartonAuto": "Looking up the cartons of {n} products (the web, else the AI estimates)",
+  "paiCartonAutoDone": "Cartons: {n} from the web, {e} estimated by the AI (check and correct them in “Cartons”)"
 }

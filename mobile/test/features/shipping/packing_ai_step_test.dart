@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/api/api_result.dart';
+import 'package:wms_mobile/core/ui/local_prefs.dart';
 import 'package:wms_mobile/features/packing_ai/data/packing_ai_repository.dart';
 import 'package:wms_mobile/features/packing_ai/domain/packing_ai.dart';
 import 'package:wms_mobile/features/procurement/domain/carton.dart';
@@ -234,6 +235,8 @@ void main() {
   });
 
   testWidgets('the AI looks for the missing cartons on the web, and the list comes back with them', (tester) async {
+    // Looked up by itself a day ago (0292): not asked again on opening.
+    writeLocalPref('carton.asked.${pcCodeKey('ABC-2')}', DateTime.now().subtract(const Duration(days: 1)).toIso8601String());
     final repo = FakeProcurementRepository(stockLines: _stock)
       ..cartons = {'ABC-1': const PcCarton(pcs: 5, l: 48, w: 27, h: 23, dimsFrom: PcCartonFrom.pl)}
       ..cartonsFound = {'ABC-2': const PcCarton(pcs: 20, l: 30, w: 20, h: 15, dimsFrom: PcCartonFrom.web)};
@@ -249,5 +252,39 @@ void main() {
     expect(find.text('箱の分かっている商品 2 / 2'), findsOneWidget);
     expect(find.byKey(const ValueKey('cb-ai')), findsNothing);
     expect(find.text('カタログ・Web'), findsOneWidget);
+  });
+
+  testWidgets('on opening, the cartons not known are looked up: the web, else the AI\'s estimate (0292)', (tester) async {
+    for (final c in ['ABC-1', 'ABC-2']) {
+      writeLocalPref('carton.asked.${pcCodeKey(c)}', null);
+    }
+    final repo = FakeProcurementRepository(stockLines: _stock)
+      ..cartons = {'ABC-1': const PcCarton(pcs: 5, l: 48, w: 27, h: 23, dimsFrom: PcCartonFrom.pl)}
+      ..cartonsEstimated = {
+        'ABC-2': const PcCarton(pcs: 200, l: 40, w: 30, h: 25, dimsFrom: PcCartonFrom.estimate, note: 'AIの見積もり: 同じような商品の外箱'),
+      };
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1500, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(_Packing())]);
+    await tester.pumpAndSettle();
+    // Only the one nothing is known of.
+    expect(repo.cartonsAsked, ['ABC-2']);
+    expect(find.text('外箱: Webで 0 件・AIの見積もり 1 件を入れました（「外箱」で確かめて直せます）'), findsOneWidget);
+    // Shown as the AI's estimate, its reason on hover.
+    await tester.tap(find.byKey(const ValueKey('pai-cartons')));
+    await tester.pumpAndSettle();
+    expect(find.text('箱の分かっている商品 2 / 2'), findsOneWidget);
+    expect(find.text('AIの見積もり'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Tooltip && w.message == 'AIの見積もり: 同じような商品の外箱'), findsOneWidget);
+    await tester.tap(find.text(MaterialLocalizations.of(tester.element(find.byType(AlertDialog))).cancelButtonLabel));
+    await tester.pumpAndSettle();
+
+    // Opened again within the week: not asked again.
+    repo.cartons = {'ABC-1': repo.cartons['ABC-1']!};
+    repo.cartonsAsked.clear();
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1500, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(_Packing())]);
+    await tester.pumpAndSettle();
+    expect(repo.cartonsAsked, isEmpty);
+    expect(find.byKey(const ValueKey('pai-carton-auto')), findsNothing);
   });
 }

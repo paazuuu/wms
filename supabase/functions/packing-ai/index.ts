@@ -16,15 +16,19 @@
 //        tried on the same order and the proposal with the fewest problems
 //        kept; proposal.harness says what was tried.
 //   POST /packing-ai {mode: "cartons", items: [{code, maker?, name?}]}
-//     → {data: {found: [{code, pcs, l, w, h, kg, url}], asked}} — the outer
-//        cartons looked for on the web (0291) and learnt.
+//     → {data: {found: [{code, pcs, l, w, h, kg, url}], estimated: [{code,
+//        pcs, l, w, h, kg, note}], asked}} — the outer cartons looked for on
+//        the web (0291) and learnt; those not found and not known at all
+//        estimated by the AI (0292, from 'estimate'; estimate: false skips).
 //   POST /packing-ai {mode: "decide", id, status: "adopted" | "rejected",
 //        final?: {pallets, lines}, final_file_name?, final_path?}
 //     → {data: {diff, review, rules_version}} — what a person decided. Taken
 //        as changed: the differences weighed by the AI and the rules rewritten
 //        as a new version; taken at all: kept as an example for the next.
 import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
-import { type CartonFound, cartonPrompt, parseCarton } from "../_shared/carton_find.ts";
+import {
+  type CartonEstimate, type CartonFound, cartonPrompt, ESTIMATE_SCHEMA, type EstimateAsk, estimatePrompt, parseCarton, parseEstimates,
+} from "../_shared/carton_find.ts";
 import {
   diffPacking, type Example, nextRules, PACKING_SCHEMA, type PLine, PROPOSAL_SCHEMA, proposalLines, proposePrompt,
   readPackingPrompt, REVIEW_SCHEMA, reviewPrompt, tidyPacking, tidyProposal,
@@ -240,7 +244,36 @@ Deno.serve(async (req) => {
       if (found.length) {
         await rpc("pc_carton_learn", { p: found.map((f) => ({ code: f.code, pcs: f.pcs, l: f.l, w: f.w, h: f.h, kg: f.kg, from: "web" })) });
       }
-      return json({ data: { found, asked: items.length, ai_failure: lightFailure() } });
+      // 0292: not on the web and nothing known (not this product, not its
+      // series): the AI's estimate from the product's size and weight.
+      let estimated: CartonEstimate[] = [];
+      if (body.estimate !== false) {
+        const facts = (await rpc("packing_carton_facts", { p_codes: items.map((i) => i.code) }) ?? {}) as Record<string, { pcs?: number; l?: number }>;
+        const webCodes = new Set(found.filter((f) => f.pcs !== null && f.l !== null).map((f) => f.code));
+        const want = items.filter((i) => !webCodes.has(i.code) && !(facts[i.code]?.pcs && facts[i.code]?.l));
+        if (want.length) {
+          const known = await rpc("knowledge_lookup", { p: want.map((i, k) => ({ key: k, code: i.code, maker: i.maker, jan: null })) });
+          const byKey = new Map((Array.isArray(known) ? known : []).map((r: Record<string, unknown>) => [Number(r.key), r]));
+          const n = (v: unknown) => (v == null || v === "" || !Number.isFinite(Number(v)) || Number(v) <= 0 ? null : Number(v));
+          const asks: EstimateAsk[] = want.map((i, k) => {
+            const r = byKey.get(k) ?? {};
+            const size = [n(r.width_mm), n(r.depth_mm), n(r.height_mm)];
+            return {
+              ...i, index: k, name: i.name ?? (typeof r.name === "string" ? r.name : null),
+              weight_g: n(r.weight_g), size_mm: size.every((v) => v !== null) ? size as [number, number, number] : null,
+            };
+          });
+          try {
+            estimated = parseEstimates(await geminiLight([{ text: estimatePrompt(asks) }], ESTIMATE_SCHEMA, "packing_carton_estimate", false), asks);
+          } catch (_) {
+            estimated = [];
+          }
+          if (estimated.length) {
+            await rpc("pc_carton_learn", { p: estimated.map((e) => ({ code: e.code, pcs: e.pcs, l: e.l, w: e.w, h: e.h, kg: e.kg, note: e.note, from: "estimate" })) });
+          }
+        }
+      }
+      return json({ data: { found, estimated, asked: items.length, ai_failure: lightFailure() } });
     }
 
     if (body.mode === "decide") {

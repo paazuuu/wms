@@ -4148,5 +4148,39 @@
         "type": "int"
       }
     }
+  },
+  "cbFromEstimate": "AIの見積もり",
+  "cbAiResult": "外箱: Webで {n} 件見つかり、{e} 件はAIが見積もりました（{of} 件を調べました）",
+  "@cbAiResult": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "e": {
+        "type": "int"
+      },
+      "of": {
+        "type": "int"
+      }
+    }
+  },
+  "paiCartonAuto": "外箱が分からない商品 {n} 件を調べています（Web → 見つからなければAIの見積もり）",
+  "@paiCartonAuto": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "paiCartonAutoDone": "外箱: Webで {n} 件・AIの見積もり {e} 件を入れました（「外箱」で確かめて直せます）",
+  "@paiCartonAutoDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "e": {
+        "type": "int"
+      }
+    }
   }
 }
