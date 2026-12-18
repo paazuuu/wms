@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
-import '../../../core/export/xlsx.dart' show xlsxModified;
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/file_drop.dart';
 import '../../../core/ui/status_pill.dart';
@@ -20,6 +19,7 @@ import 'check_report.dart';
 import 'code_search_panel.dart';
 import 'flow_guide.dart';
 import 'lines_editor.dart';
+import 'order_day.dart';
 import 'order_fill.dart';
 import 'order_prep.dart';
 import 'pc_file_read.dart';
@@ -61,6 +61,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   final _searchKey = GlobalKey();
   late int? _warehouseId = ref.read(selectedWarehouseProvider);
   DateTime? _wish;
+
+  /// Where [_wish] came from (null: put in by hand, or the order's own).
+  PcOrderDayFrom? _wishFrom;
   DateTime _at = DateTime.now();
   PcPicked? _file;
   bool _saving = false;
@@ -235,7 +238,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     if (bytes == null || !mounted) return;
     final got = await pcReadBytes(context, ref, PcStepKind.inquiry, sheet.fileName, bytes);
     if (got == null || !mounted) return;
-    await _apply(got, ownSheet: true);
+    await _apply(got, ownSheet: true, uploaded: sheet.at);
     if (mounted) pcToast(context, l.ordReadVersion(sheet.version));
   }
 
@@ -274,12 +277,14 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
 
   /// What a file gave put here: its lines, its date, 識別コード and title,
   /// its supplier; each row checked and what it leaves out filled in.
-  Future<void> _apply(PcPicked got, {bool ownSheet = false}) async {
+  Future<void> _apply(PcPicked got, {bool ownSheet = false, DateTime? uploaded}) async {
     _fromOwnSheet = ownSheet;
-    // 発注日 and 仕入先: written above the table (our 発注表, 0270), else the
-    // file's name (20261127注文_新東光), else when the Excel was saved.
+    // 注文日: the file's name (20261127注文_新東光) first, else what is
+    // written in it (our 発注表's 発注日, 0270; a date the reading found),
+    // else when the file was made, else the day it was put in.
     final head = pcSheetHead(got.bytes);
-    final saved = RegExp(r'\.xls[xm]$', caseSensitive: false).hasMatch(got.name) ? xlsxModified(got.bytes) : null;
+    final day = pcOrderDay(
+        name: got.name, bytes: got.bytes, sheetDay: head.orderedOn, read: got.read, uploaded: uploaded ?? DateTime.now());
     final suppliers = ref.read(suppliersProvider).valueOrNull ?? const <Named>[];
     setState(() {
       _file = got;
@@ -292,8 +297,8 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         ..addAll([
           for (final (i, x) in got.read.lines.indexed) PcEditRow(x, count: x.wished, fromFile: true, read: x)..rowNo = got.read.rowOf(i)
         ]);
-      _wish = head.orderedOn ?? got.read.wishDate ?? wishDateFromFileName(got.name) ??
-          (saved == null ? null : DateTime(saved.year, saved.month, saved.day)) ?? _wish;
+      _wish = day.day;
+      _wishFrom = day.from;
       if (_cls.text.trim().isEmpty && got.read.classCode != null) _cls.text = got.read.classCode!;
       if (_title.text.trim().isEmpty) _title.text = got.read.title ?? got.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
     });
@@ -717,13 +722,22 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
             SizedBox(
               width: 200,
               child: InputDecorator(
-                decoration: InputDecoration(labelText: l.pcWishDate, helperText: l.pcWishDateHelp, border: const OutlineInputBorder()),
+                decoration: InputDecoration(
+                    labelText: l.pcWishDate,
+                    helperText: _wishFrom == null ? l.pcWishDateHelp : pcOrderDayFromName(l, _wishFrom!),
+                    helperMaxLines: 2,
+                    border: const OutlineInputBorder()),
                 child: InkWell(
                   onTap: () async {
                     final d = await pickDay(context, _wish);
-                    if (d != null) setState(() => _wish = d);
+                    if (d != null) {
+                      setState(() {
+                        _wish = d;
+                        _wishFrom = null;
+                      });
+                    }
                   },
-                  child: Text(fmtDay(_wish)),
+                  child: Text(fmtDay(_wish), key: const ValueKey('order-wish')),
                 ),
               ),
             ),

@@ -716,13 +716,19 @@ String? xlsxDayText(String v) {
 
 /// When an .xlsx file was last saved (docProps/core.xml, dcterms:modified),
 /// in local time; null when it does not say.
-DateTime? xlsxModified(Uint8List bytes) {
+DateTime? xlsxModified(Uint8List bytes) => _xlsxCoreDay(bytes, 'modified');
+
+/// When an .xlsx file was made (docProps/core.xml, dcterms:created), in
+/// local time; null when it does not say.
+DateTime? xlsxCreated(Uint8List bytes) => _xlsxCoreDay(bytes, 'created');
+
+DateTime? _xlsxCoreDay(Uint8List bytes, String what) {
   try {
     final zip = ZipDecoder().decodeBytes(bytes);
     final core = zip.findFile('docProps/core.xml');
     if (core == null) return null;
     final text = utf8.decode(core.content as List<int>);
-    final m = RegExp(r'<dcterms:modified[^>]*>([^<]+)</dcterms:modified>').firstMatch(text);
+    final m = RegExp('<dcterms:$what[^>]*>([^<]+)</dcterms:$what>').firstMatch(text);
     return m == null ? null : DateTime.tryParse(m[1]!.trim())?.toLocal();
   } catch (_) {
     return null;

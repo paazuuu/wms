@@ -1639,5 +1639,9 @@
   "rvMoveTitle": "属于哪个订单？",
   "rvMoveNone": "没有订单在等待此商品",
   "rvUnsureShort": "推测 {n}",
-  "rvOwedLeft": "剩余 {n}"
+  "rvOwedLeft": "剩余 {n}",
+  "odayFromName": "取自文件名中的日期",
+  "odayFromFile": "取自文件内的日期（文件名中无日期）",
+  "odayFromMade": "取自文件的创建日期（文件名和内容中均无日期）",
+  "odayFromUpload": "上传文件的日期（未找到日期）"
 }

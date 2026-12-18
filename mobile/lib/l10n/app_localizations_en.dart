@@ -5706,4 +5706,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String rvOwedLeft(int n) {
     return '$n left';
   }
+
+  @override
+  String get odayFromName => 'From the date in the file name';
+
+  @override
+  String get odayFromFile => 'From a date in the file (none in its name)';
+
+  @override
+  String get odayFromMade =>
+      'From when the file was made (no date in its name or content)';
+
+  @override
+  String get odayFromUpload => 'The day the file was put in (no date found)';
 }

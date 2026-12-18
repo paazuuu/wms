@@ -9798,6 +9798,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'残り {n}'**
   String rvOwedLeft(int n);
+
+  /// No description provided for @odayFromName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名の日付から'**
+  String get odayFromName;
+
+  /// No description provided for @odayFromFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの中の日付から（ファイル名に日付なし）'**
+  String get odayFromFile;
+
+  /// No description provided for @odayFromMade.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの作成日から（名前にも中にも日付なし）'**
+  String get odayFromMade;
+
+  /// No description provided for @odayFromUpload.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを上げた日（日付が見つからない）'**
+  String get odayFromUpload;
 }
 
 class _AppLocalizationsDelegate

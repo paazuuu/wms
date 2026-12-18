@@ -1332,13 +1332,22 @@ class PcMail {
 }
 
 /// The first wish's day from a file name: its first 8 digits that make a
-/// date (20261113_… → 2026-11-13).
+/// date (20261113_… → 2026-11-13), else a day written with marks
+/// (2026-11-13, 2026.11.13, 2026_11_13, 2026年11月13日).
 DateTime? wishDateFromFileName(String name) {
+  DateTime? day(int y, int mo, int d) {
+    final dt = DateTime(y, mo, d);
+    return y >= 2000 && y <= 2100 && dt.month == mo && dt.day == d ? dt : null;
+  }
+
   for (final m in RegExp(r'(?<!\d)(\d{8})(?!\d)').allMatches(name)) {
     final t = m.group(1)!;
-    final y = int.parse(t.substring(0, 4)), mo = int.parse(t.substring(4, 6)), d = int.parse(t.substring(6, 8));
-    final dt = DateTime(y, mo, d);
-    if (y >= 2000 && y <= 2100 && dt.month == mo && dt.day == d) return dt;
+    final dt = day(int.parse(t.substring(0, 4)), int.parse(t.substring(4, 6)), int.parse(t.substring(6, 8)));
+    if (dt != null) return dt;
+  }
+  for (final m in RegExp(r'(?<!\d)(\d{4})(?:[-_./]|年)(\d{1,2})(?:[-_./]|月)(\d{1,2})(?!\d)').allMatches(name)) {
+    final dt = day(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+    if (dt != null) return dt;
   }
   return null;
 }

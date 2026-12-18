@@ -140,4 +140,23 @@ void main() {
     final d = repo.createdOrders.single;
     expect((d.suppliers.single.$1, d.supplierDetect!['changed']), (5, true));
   });
+
+  testWidgets('注文日: the file name\'s day over a date in the file, and where it came from is shown', (tester) async {
+    final repo = FakeProcurementRepository(
+        readResult: PcRead(lines: const [PcLine(productCode: 'TN-100B', wished: 6)], wishDate: DateTime(2026, 11, 30)));
+    await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1500, 1400));
+    await _readFile(tester, picker);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('order-wish'))).data, '2026/11/27');
+    expect(find.text('ファイル名の日付から'), findsOneWidget);
+
+    // No day in the name: the date in the file.
+    final repo2 = FakeProcurementRepository(
+        readResult: PcRead(lines: const [PcLine(productCode: 'TN-100B', wished: 6)], wishDate: DateTime(2026, 11, 30)));
+    await pumpPc(tester, const OrderNewScreen(), repo2, size: const Size(1500, 1400));
+    picker.toPick.add(PlatformFile(name: '注文_新東光.xlsx', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    await tester.tap(find.byKey(const ValueKey('start-read')));
+    await _settle(tester);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('order-wish'))).data, '2026/11/30');
+    expect(find.text('ファイルの中の日付から（ファイル名に日付なし）'), findsOneWidget);
+  });
 }

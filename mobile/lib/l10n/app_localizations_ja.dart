@@ -5598,4 +5598,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String rvOwedLeft(int n) {
     return '残り $n';
   }
+
+  @override
+  String get odayFromName => 'ファイル名の日付から';
+
+  @override
+  String get odayFromFile => 'ファイルの中の日付から（ファイル名に日付なし）';
+
+  @override
+  String get odayFromMade => 'ファイルの作成日から（名前にも中にも日付なし）';
+
+  @override
+  String get odayFromUpload => 'ファイルを上げた日（日付が見つからない）';
 }

@@ -1639,5 +1639,9 @@
   "rvMoveTitle": "Which order is it for?",
   "rvMoveNone": "No order is waiting for this product",
   "rvUnsureShort": "guess {n}",
-  "rvOwedLeft": "{n} left"
+  "rvOwedLeft": "{n} left",
+  "odayFromName": "From the date in the file name",
+  "odayFromFile": "From a date in the file (none in its name)",
+  "odayFromMade": "From when the file was made (no date in its name or content)",
+  "odayFromUpload": "The day the file was put in (no date found)"
 }

@@ -5557,4 +5557,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String rvOwedLeft(int n) {
     return '剩余 $n';
   }
+
+  @override
+  String get odayFromName => '取自文件名中的日期';
+
+  @override
+  String get odayFromFile => '取自文件内的日期（文件名中无日期）';
+
+  @override
+  String get odayFromMade => '取自文件的创建日期（文件名和内容中均无日期）';
+
+  @override
+  String get odayFromUpload => '上传文件的日期（未找到日期）';
 }
