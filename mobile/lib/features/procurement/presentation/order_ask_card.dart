@@ -96,7 +96,7 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
   }
 
   Future<void> _ask() async {
-    final q = _q.text.trim();
+    final q = ref.read(pcRightsProvider).systemAdmin ? _q.text.trim() : '';
     final codes = pcAskCodes(_codes.text);
     if ((q.isEmpty && codes.isEmpty && _from == null && _to == null) || _busy) return;
     setState(() {
@@ -123,10 +123,22 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final got = _got;
+    // Asking the AI is tried out by the system administrator first (0286);
+    // everyone else finds orders by 品番・注文日.
+    final ai = ref.watch(pcRightsProvider).systemAdmin;
+    final go = FilledButton.icon(
+      key: const ValueKey('ask-go'),
+      onPressed: _busy ? null : _ask,
+      icon: _busy
+          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+          : const Icon(Icons.search, size: 18),
+      label: Text(ai ? l.askGo : l.askFind),
+    );
     return PcSection(
-      title: l.askTitle,
+      key: const ValueKey('ask-card'),
+      title: ai ? l.askTitleTrial : l.askFindTitle,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (ai) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: TextField(
               key: const ValueKey('ask-q'),
@@ -146,17 +158,10 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
             ),
           ),
           const SizedBox(width: 8),
-          FilledButton.icon(
-            key: const ValueKey('ask-go'),
-            onPressed: _busy ? null : _ask,
-            icon: _busy
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.search, size: 18),
-            label: Text(l.askGo),
-          ),
+          go,
         ]),
-        const SizedBox(height: 12),
-        _filter(context, l),
+        if (ai) const SizedBox(height: 12),
+        _filter(context, l, ai ? null : go),
         if (_busy) ...[
           const SizedBox(height: 12),
           Text(l.askAsking, style: t.textTheme.bodySmall),
@@ -172,7 +177,7 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
 
   /// 品番・注文日 set by hand (0286): kept as they are, with or without a
   /// question.
-  Widget _filter(BuildContext context, AppLocalizations l) {
+  Widget _filter(BuildContext context, AppLocalizations l, Widget? go) {
     final t = Theme.of(context);
     final set = _codes.text.trim().isNotEmpty || _from != null || _to != null;
     Widget day(String key, String label, DateTime? v, void Function(DateTime?) put) => OutlinedButton.icon(
@@ -185,8 +190,10 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
           label: Text('$label: ${v == null ? l.askAnyDay : fmtDay(v)}'),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(l.askFilterTitle, style: t.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 6),
+      if (go == null) ...[
+        Text(l.askFilterTitle, style: t.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+      ],
       Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         SizedBox(
           width: 320,
@@ -205,6 +212,7 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
         ),
         day('ask-from', l.askFrom, _from, (d) => _from = d),
         day('ask-to', l.askTo, _to, (d) => _to = d),
+        if (go != null) go,
         if (set)
           TextButton.icon(
             key: const ValueKey('ask-clear'),
@@ -218,7 +226,7 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
           ),
       ]),
       const SizedBox(height: 4),
-      Text(l.askFilterHelp, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+      Text(go == null ? l.askFilterHelp : l.askFindHelp, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
     ]);
   }
 

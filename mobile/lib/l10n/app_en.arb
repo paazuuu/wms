@@ -1532,5 +1532,11 @@
   "askColDelivered": "Delivered",
   "askColShipped": "Shipped",
   "askColPrice": "Unit price",
-  "askColShips": "Shipments"
+  "askColShips": "Shipments",
+  "alDays": "{n} d",
+  "alMore": "Show {n} more",
+  "askTitleTrial": "Ask the AI about orders (trial, system administrator only)",
+  "askFindTitle": "Find orders (product code, order date)",
+  "askFind": "Find",
+  "askFindHelp": "Finds order lines by product code and order date range. Tap a line to open its order."
 }

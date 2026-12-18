@@ -135,12 +135,16 @@ class GapText extends StatelessWidget {
 /// orders, prices, invoices and payments, cancelling, the export and tax
 /// documents; システム管理者 ([admin]) — all of it and the settings.
 class PcRights {
-  const PcRights({this.edit = false, this.receive = false, this.ship = false, this.admin = false});
+  const PcRights({this.edit = false, this.receive = false, this.ship = false, this.admin = false, this.systemAdmin = false});
 
   final bool edit;
   final bool receive;
   final bool ship;
   final bool admin;
+
+  /// The system administrator only (not 編集者・倉庫管理者): what is still being
+  /// tried out, such as asking the AI about orders (0286).
+  final bool systemAdmin;
 }
 
 final pcRightsProvider = Provider<PcRights>((ref) {
@@ -153,6 +157,7 @@ final pcRightsProvider = Provider<PcRights>((ref) {
     receive: has('purchase_order.manage') || has('receiving.confirm'),
     ship: has('purchase_order.manage') || has('ship.complete'),
     admin: admin || u.permissions.contains('system.settings'),
+    systemAdmin: admin,
   );
 });
 

@@ -1532,5 +1532,11 @@
   "askColDelivered": "到货",
   "askColShipped": "出货",
   "askColPrice": "单价",
-  "askColShips": "出货记录"
+  "askColShips": "出货记录",
+  "alDays": "{n}天",
+  "alMore": "显示其余 {n} 条",
+  "askTitleTrial": "向AI询问订单（试用中・仅系统管理员）",
+  "askFindTitle": "查找订单（货号・下单日期）",
+  "askFind": "查找",
+  "askFindHelp": "按货号和下单日期范围查找订单明细。点击某行即可打开该订单。"
 }

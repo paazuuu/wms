@@ -9155,6 +9155,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'出荷の記録'**
   String get askColShips;
+
+  /// No description provided for @alDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}日'**
+  String alDays(int n);
+
+  /// No description provided for @alMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほか {n} 件を表示'**
+  String alMore(int n);
+
+  /// No description provided for @askTitleTrial.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIに注文を聞く（試験中・システム管理者のみ）'**
+  String get askTitleTrial;
+
+  /// No description provided for @askFindTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文を探す（品番・注文日）'**
+  String get askFindTitle;
+
+  /// No description provided for @askFind.
+  ///
+  /// In ja, this message translates to:
+  /// **'探す'**
+  String get askFind;
+
+  /// No description provided for @askFindHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番と注文日の範囲で、注文の明細を探します。見つかった行を押すとその注文を開けます。'**
+  String get askFindHelp;
 }
 
 class _AppLocalizationsDelegate

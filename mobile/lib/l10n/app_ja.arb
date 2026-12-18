@@ -3945,5 +3945,25 @@
   "askColDelivered": "納品",
   "askColShipped": "出荷",
   "askColPrice": "単価",
-  "askColShips": "出荷の記録"
+  "askColShips": "出荷の記録",
+  "alDays": "{n}日",
+  "@alDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "alMore": "ほか {n} 件を表示",
+  "@alMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "askTitleTrial": "AIに注文を聞く（試験中・システム管理者のみ）",
+  "askFindTitle": "注文を探す（品番・注文日）",
+  "askFind": "探す",
+  "askFindHelp": "品番と注文日の範囲で、注文の明細を探します。見つかった行を押すとその注文を開けます。"
 }

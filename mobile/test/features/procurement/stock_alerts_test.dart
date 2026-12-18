@@ -109,6 +109,26 @@ void main() {
     expect((items.single.lineId, items.single.kind, action, until, note), (30, 'not_delivered', 'remind', null, '12/20入荷予定と回答'));
   });
 
+  testWidgets('alerts are one line each; the same product twice in a case does not break the list', (tester) async {
+    final repo = FakeProcurementRepository(alertList: [
+      for (var i = 0; i < 14; i++)
+        PcAlert(caseId: 44, caseNo: 'PC-44', days: 40, label: 'TN-100B 商品A', target: 10, shipped: 0, lineId: 100 + i,
+            kind: 'not_delivered', remaining: 10),
+      const PcAlert(caseId: 44, caseNo: 'PC-44', days: 40, label: 'TN-100B 商品A', target: 10, shipped: 0, kind: 'unshipped', remaining: 2),
+      const PcAlert(caseId: 44, caseNo: 'PC-44', days: 40, label: 'TN-100B 商品A', target: 10, shipped: 0, kind: 'unshipped', remaining: 3),
+    ]);
+    await pumpPc(tester, const Scaffold(body: DashboardScreen()), repo, size: const Size(1400, 2400));
+    expect(tester.takeException(), isNull);
+    // One line: 36 high, the guide on one line too.
+    expect(tester.getSize(find.byKey(const ValueKey('alert-44-100-not_delivered'))).height, 36);
+    expect(find.text('40日'), findsNWidgets(12));
+    // The first 10 of a kind, then the rest on asking.
+    expect(find.byKey(const ValueKey('alert-44-110-not_delivered')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('alert-more-not_delivered')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('alert-44-113-not_delivered')), findsOneWidget);
+  });
+
   testWidgets('an order\'s products: how much is known, and the rest looked up', (tester) async {
     final repo = FakeProcurementRepository()
       ..prep = const [

@@ -5316,4 +5316,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askColShips => 'Shipments';
+
+  @override
+  String alDays(int n) {
+    return '$n d';
+  }
+
+  @override
+  String alMore(int n) {
+    return 'Show $n more';
+  }
+
+  @override
+  String get askTitleTrial =>
+      'Ask the AI about orders (trial, system administrator only)';
+
+  @override
+  String get askFindTitle => 'Find orders (product code, order date)';
+
+  @override
+  String get askFind => 'Find';
+
+  @override
+  String get askFindHelp =>
+      'Finds order lines by product code and order date range. Tap a line to open its order.';
 }

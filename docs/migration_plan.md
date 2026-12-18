@@ -10795,6 +10795,13 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - 見つかった明細は「明細をExcelで保存」で保存できる。列は 注文・案件・仕入先・注文日・品番・JAN・品名・希望・正式・納品・出荷・単価・出荷の記録。上の行に絞り込みの条件を書く。
 - edge: `order-ask` が `filter: {codes, from, to}` を受け取る（`_shared/order_ask.ts` の cleanFilter / withFilter、widenings(plan, fixed)）。DB 関数 `pc_ask_find` は変更なし（品番・日付の範囲・注文日はもともと扱える）。
 
+## ダッシュボードのアラートを1行に・注文AIはシステム管理者だけ（0286 続き、order-ask v3）
+
+- 35日アラート: 1件1行（日数・品番と品名・注文・案件・仕入先・希望日・担当・最後の対応・残数・対応メニュー）。種類ごとの説明も1行で、全文はマウスを乗せると出る。種類ごとに最初の10件、残りは「ほか N 件を表示」。
+- 不具合修正: 同じ案件に同じ品名の行が2つあると、アラートの行のキーが重なって画面が赤いエラーになっていた（キーを案件・行ID・種類に）。
+- 「AIに注文を聞く」（質問をAIが読む）はシステム管理者（system_admin）だけが試験的に使う。編集者・倉庫管理者には「注文を探す（品番・注文日）」だけが出る。
+- サーバーでも、質問の付いた order-ask は `is_system_admin()` でないと 403。品番・注文日だけの検索は注文を見られる人なら誰でも使える。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

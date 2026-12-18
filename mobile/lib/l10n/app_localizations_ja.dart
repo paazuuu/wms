@@ -5214,4 +5214,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get askColShips => '出荷の記録';
+
+  @override
+  String alDays(int n) {
+    return '$n日';
+  }
+
+  @override
+  String alMore(int n) {
+    return 'ほか $n 件を表示';
+  }
+
+  @override
+  String get askTitleTrial => 'AIに注文を聞く（試験中・システム管理者のみ）';
+
+  @override
+  String get askFindTitle => '注文を探す（品番・注文日）';
+
+  @override
+  String get askFind => '探す';
+
+  @override
+  String get askFindHelp => '品番と注文日の範囲で、注文の明細を探します。見つかった行を押すとその注文を開けます。';
 }

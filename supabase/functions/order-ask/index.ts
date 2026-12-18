@@ -5,6 +5,8 @@
 //        plan, widened: [days|supplier|words_as_codes], total, lines, orders,
 //        prices, filtered, ai: bool, ai_error?}}
 //
+// 0. A question (the AI) only from the system administrator, while tried out
+//    (0286); 品番・注文日 (filter) from anyone who may view orders.
 // 1. The AI (AI設定's light model) turns the question into what to look for
 //    (品番・JAN・品名の語・仕入先・注文番号/注番・出荷番号・日付の範囲と何の日付か);
 //    JANs and OD-/PC-/SH- numbers are taken from the question itself too.
@@ -52,6 +54,11 @@ Deno.serve(async (req) => {
   const filter = cleanFilter(body.filter);
   const filtered = !filterEmpty(filter);
   if (!question && !filtered) return json({ message: "question required" }, 400);
+  // Asking the AI is tried out by the system administrator first (0286):
+  // others search by 品番・注文日 only.
+  if (question && !(await callerMay(req, "is_system_admin"))) {
+    return json({ message: "not permitted: asking the AI is for the system administrator (trial)" }, 403);
+  }
   const today = typeof body.today === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.today) ? body.today : tokyoToday();
   lightBegin("order-ask");
 

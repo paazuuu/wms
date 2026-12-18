@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/home/presentation/dashboard_screen.dart';
 import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
 import 'package:wms_mobile/features/procurement/presentation/order_ask_card.dart';
+import 'package:wms_mobile/features/procurement/presentation/pc_ui.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
 import '../../support/fake_procurement_repository.dart';
@@ -56,11 +57,13 @@ Map<String, dynamic> _json({bool ai = true}) => {
       'ai_error': ai ? null : 'quota',
     };
 
+const _admin = PcRights(edit: true, receive: true, ship: true, admin: true, systemAdmin: true);
+
 void main() {
   testWidgets('the dashboard asks the order AI and shows the answer and where to go', (tester) async {
     final repo = FakeProcurementRepository()..askReply = _reply();
-    await pumpPc(tester, const DashboardScreen(), repo);
-    expect(find.text('AIに注文を聞く'), findsOneWidget);
+    await pumpPc(tester, const DashboardScreen(), repo, rights: _admin);
+    expect(find.text('AIに注文を聞く（試験中・システム管理者のみ）'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('ask-q')), '10月に頼んだ ABC-123 はいつ出荷した？');
     await tester.tap(find.byKey(const ValueKey('ask-go')));
     await tester.pumpAndSettle();
@@ -93,7 +96,7 @@ void main() {
 
   testWidgets('without the AI the orders found are still given, and why', (tester) async {
     final repo = FakeProcurementRepository()..askReply = _reply(ai: false);
-    await pumpPc(tester, const DashboardScreen(), repo);
+    await pumpPc(tester, const DashboardScreen(), repo, rights: _admin);
     await tester.enterText(find.byKey(const ValueKey('ask-q')), 'ABC-123');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
@@ -108,7 +111,7 @@ void main() {
 
   testWidgets('nothing found says so', (tester) async {
     final repo = FakeProcurementRepository()..askReply = PcAsk.fromJson({'plan': {'codes': ['ZZZ-9']}, 'total': 0, 'ai': false});
-    await pumpPc(tester, const DashboardScreen(), repo);
+    await pumpPc(tester, const DashboardScreen(), repo, rights: _admin);
     await tester.enterText(find.byKey(const ValueKey('ask-q')), 'ZZZ-9');
     await tester.tap(find.byKey(const ValueKey('ask-go')));
     await tester.pumpAndSettle();
@@ -132,7 +135,7 @@ void main() {
         'ai': false,
         'ai_error': null,
       });
-    await pumpPc(tester, const DashboardScreen(), repo, size: const Size(1400, 2400));
+    await pumpPc(tester, const DashboardScreen(), repo, size: const Size(1400, 2400), rights: _admin);
     expect(find.text('品番・注文日で絞り込む'), findsOneWidget);
     // Nothing set, nothing asked.
     await tester.tap(find.byKey(const ValueKey('ask-go')));
@@ -166,7 +169,7 @@ void main() {
 
   testWidgets('the filter is cleared in one tap', (tester) async {
     final repo = FakeProcurementRepository()..askReply = _reply();
-    await pumpPc(tester, const DashboardScreen(), repo, size: const Size(1400, 2000));
+    await pumpPc(tester, const DashboardScreen(), repo, size: const Size(1400, 2000), rights: _admin);
     expect(find.byKey(const ValueKey('ask-clear')), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('ask-codes')), 'ABC-1');
     await tester.pump();
@@ -179,5 +182,21 @@ void main() {
     final (codes, from, to) = repo.askFilters.single;
     expect(codes, isEmpty);
     expect([from, to], [null, null]);
+  });
+
+  testWidgets('編集者・倉庫管理者 find orders by 品番・注文日 only; the AI question is not theirs yet', (tester) async {
+    final repo = FakeProcurementRepository()..askReply = PcAsk.fromJson({..._json(), 'filtered': true, 'answer': null, 'ai': false});
+    await pumpPc(tester, const DashboardScreen(), repo,
+        size: const Size(1400, 2000), rights: const PcRights(edit: true, receive: true, ship: true, admin: true));
+    expect(find.text('注文を探す（品番・注文日）'), findsOneWidget);
+    expect(find.textContaining('AIに注文を聞く'), findsNothing);
+    expect(find.byKey(const ValueKey('ask-q')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('ask-codes')), 'ABC-120');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('ask-go')));
+    await tester.pumpAndSettle();
+    expect(repo.askQuestions, ['']);
+    expect(repo.askFilters.single.$1, ['ABC-120']);
+    expect(find.textContaining('ABC-125'), findsOneWidget);
   });
 }

@@ -60,10 +60,13 @@ void main() {
     );
     await pumpPc(tester, const DashboardScreen(), repo);
     expect(find.text('発注日から35日以上出庫していない商品'), findsOneWidget);
-    expect(find.text('商品A'), findsOneWidget);
-    expect(find.text('40'), findsOneWidget);
-    expect(find.textContaining('出庫 20 / 80'), findsOneWidget);
-    await tester.tap(find.text('商品A'));
+    // One line: the days, what, which case and supplier; the numbers on hover.
+    final line = find.textContaining('商品A', findRichText: true);
+    expect(line, findsOneWidget);
+    expect(find.textContaining('テスト商事', findRichText: true), findsOneWidget);
+    expect(find.text('40日'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Tooltip && (w.message ?? '').contains('出庫 20 / 80')), findsOneWidget);
+    await tester.tap(line);
     await tester.pumpAndSettle();
     expect(find.text('at /cases/1'), findsOneWidget);
   });

@@ -39,94 +39,137 @@ List<(String, String Function(AppLocalizations), IconData)> pcAlertActions(Strin
       ('note', (l) => l.alActNote, Icons.edit_note),
     ];
 
-/// The 35-day alerts, by kind: what it means and what to do (the guide),
-/// then each line — how many remain, who ordered it, what was done last —
-/// with the things a person can do about it, each kept (0253).
-class PcAlertPanel extends ConsumerWidget {
+/// The 35-day alerts, by kind: one line saying what it means (the whole
+/// guide on hover), then one line per product — days, what, which order,
+/// who, what was done last, how many remain — with what a person can do
+/// about it, each kept (0253). One line each (0286): many fit on a screen.
+class PcAlertPanel extends ConsumerStatefulWidget {
   const PcAlertPanel({super.key, required this.list});
 
   final List<PcAlert> list;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PcAlertPanel> createState() => _PcAlertPanelState();
+}
+
+class _PcAlertPanelState extends ConsumerState<PcAlertPanel> {
+  /// Kinds showing every line, not only the first [_first].
+  final _all = <String>{};
+  static const _first = 10;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final s = t.colorScheme;
+    final small = t.textTheme.bodySmall;
     final rights = ref.watch(pcRightsProvider);
+    final list = widget.list;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final kind in const ['not_delivered', 'short', 'unshipped'])
-        if (list.any((a) => a.kind == kind)) ...[
-          Container(
-            key: ValueKey('alert-guide-$kind'),
-            margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: s.errorContainer.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(8)),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.lightbulb_outline, size: 18, color: s.error),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${pcAlertKindLabel(l, kind)}（${list.where((a) => a.kind == kind).length}）',
-                      style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  Text(pcAlertGuide(l, kind), style: t.textTheme.bodySmall),
+        if (list.any((a) => a.kind == kind)) ...() {
+          final of = list.where((a) => a.kind == kind).toList();
+          final shown = _all.contains(kind) ? of : of.take(_first).toList();
+          return [
+            Tooltip(
+              message: pcAlertGuide(l, kind),
+              child: Container(
+                key: ValueKey('alert-guide-$kind'),
+                margin: const EdgeInsets.fromLTRB(12, 4, 12, 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: s.errorContainer.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(6)),
+                child: Row(children: [
+                  Icon(Icons.lightbulb_outline, size: 16, color: s.error),
+                  const SizedBox(width: 6),
+                  Text('${pcAlertKindLabel(l, kind)}（${of.length}）',
+                      style: t.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(pcAlertGuide(l, kind), style: small, maxLines: 1, overflow: TextOverflow.ellipsis)),
                 ]),
               ),
-            ]),
-          ),
-          for (final a in list.where((a) => a.kind == kind))
-            ListTile(
-              key: ValueKey('alert-${a.caseId}-${a.label}'),
-              leading: CircleAvatar(
-                backgroundColor: s.errorContainer,
-                foregroundColor: s.onErrorContainer,
-                child: Text('${a.days}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-              ),
-              title: Text(a.label),
-              subtitle: Text([
-                [
-                  if (a.orderNo != null) a.orderNo!,
-                  a.caseNo,
-                  if (a.supplierName != null) a.supplierName!,
-                  if (a.classCode != null) a.classCode!,
-                  l.pcWishDateShort(fmtDay(a.wishDate)),
-                  if (a.ownerName != null) l.alOwner(a.ownerName!),
-                ].join(' · '),
-                if (a.lastAction != null)
-                  l.alLast(
-                      [
-                        pcAlertActionName(l, a.lastAction!.action),
-                        if (a.lastAction!.until != null) l.alUntil(fmtDay(a.lastAction!.until)),
-                        if (a.lastAction!.note != null) a.lastAction!.note!,
-                      ].join(' '),
-                      a.lastAction!.by ?? '',
-                      fmtAt(a.lastAction!.at)),
-              ].join('\n')),
-              isThreeLine: a.lastAction != null,
-              trailing: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
-                Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(l.alRemaining(a.remaining), style: TextStyle(color: s.error, fontWeight: FontWeight.w700)),
-                  Text(l.pcAlertQty(fmtQty(a.shipped), fmtQty(a.target), fmtQty(a.delivered - a.shipped)),
-                      style: t.textTheme.bodySmall),
-                ]),
-                if (rights.edit || rights.receive || rights.ship)
-                  PopupMenuButton<String>(
-                    key: ValueKey('alert-act-${a.caseId}-${a.lineId}'),
-                    tooltip: l.alWhat,
-                    icon: const Icon(Icons.more_vert),
-                    itemBuilder: (_) => [
-                      for (final (code, label, icon) in pcAlertActions(a.kind))
-                        PopupMenuItem(
-                          value: code,
-                          key: ValueKey('alert-act-$code'),
-                          child: ListTile(dense: true, leading: Icon(icon), title: Text(label(l))),
-                        ),
-                    ],
-                    onSelected: (code) => pcAlertAct(context, ref, [a], code),
-                  ),
-              ]),
-              onTap: () => context.go(a.orderId == null ? AppRoutes.caseDetail(a.caseId) : AppRoutes.order(a.orderId!)),
             ),
-        ],
+            for (final (i, a) in shown.indexed)
+              InkWell(
+                key: ValueKey('alert-${a.caseId}-${a.lineId ?? 'i$i'}-${a.kind}'),
+                onTap: () => context.go(a.orderId == null ? AppRoutes.caseDetail(a.caseId) : AppRoutes.order(a.orderId!)),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 4, 0),
+                  child: SizedBox(
+                    height: 36,
+                    child: Row(children: [
+                      SizedBox(
+                        width: 44,
+                        child: Text(l.alDays(a.days),
+                            style: TextStyle(color: s.error, fontWeight: FontWeight.w700, fontSize: 12)),
+                      ),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(text: a.label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            TextSpan(
+                              text: '  ${[
+                                if (a.orderNo != null) a.orderNo!,
+                                a.caseNo,
+                                if (a.supplierName != null) a.supplierName!,
+                                l.pcWishDateShort(fmtDay(a.wishDate)),
+                                if (a.ownerName != null) l.alOwner(a.ownerName!),
+                                if (a.lastAction != null)
+                                  l.alLast(
+                                      [
+                                        pcAlertActionName(l, a.lastAction!.action),
+                                        if (a.lastAction!.until != null) l.alUntil(fmtDay(a.lastAction!.until)),
+                                        if (a.lastAction!.note != null) a.lastAction!.note!,
+                                      ].join(' '),
+                                      a.lastAction!.by ?? '',
+                                      fmtAt(a.lastAction!.at)),
+                              ].join(' · ')}',
+                              style: small,
+                            ),
+                          ]),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Tooltip(
+                        message: l.pcAlertQty(fmtQty(a.shipped), fmtQty(a.target), fmtQty(a.delivered - a.shipped)),
+                        child: Text(l.alRemaining(a.remaining), style: TextStyle(color: s.error, fontWeight: FontWeight.w700)),
+                      ),
+                      if (rights.edit || rights.receive || rights.ship)
+                        PopupMenuButton<String>(
+                          key: ValueKey('alert-act-${a.caseId}-${a.lineId}'),
+                          tooltip: l.alWhat,
+                          iconSize: 20,
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.more_vert),
+                          itemBuilder: (_) => [
+                            for (final (code, label, icon) in pcAlertActions(a.kind))
+                              PopupMenuItem(
+                                value: code,
+                                key: ValueKey('alert-act-$code'),
+                                child: ListTile(dense: true, leading: Icon(icon), title: Text(label(l))),
+                              ),
+                          ],
+                          onSelected: (code) => pcAlertAct(context, ref, [a], code),
+                        )
+                      else
+                        const SizedBox(width: 8),
+                    ]),
+                  ),
+                ),
+              ),
+            if (shown.length < of.length)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: ValueKey('alert-more-$kind'),
+                  onPressed: () => setState(() => _all.add(kind)),
+                  child: Text(l.alMore(of.length - shown.length)),
+                ),
+              ),
+            const SizedBox(height: 4),
+          ];
+        }(),
     ]);
   }
 }

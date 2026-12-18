@@ -5175,4 +5175,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get askColShips => '出货记录';
+
+  @override
+  String alDays(int n) {
+    return '$n天';
+  }
+
+  @override
+  String alMore(int n) {
+    return '显示其余 $n 条';
+  }
+
+  @override
+  String get askTitleTrial => '向AI询问订单（试用中・仅系统管理员）';
+
+  @override
+  String get askFindTitle => '查找订单（货号・下单日期）';
+
+  @override
+  String get askFind => '查找';
+
+  @override
+  String get askFindHelp => '按货号和下单日期范围查找订单明细。点击某行即可打开该订单。';
 }
