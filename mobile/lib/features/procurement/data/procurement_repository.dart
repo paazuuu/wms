@@ -238,7 +238,11 @@ abstract class ProcurementRepository {
   /// the orders to go and look at.
   /// [codes], [from] and [to] (0286): 品番 and a 注文日 range set by hand,
   /// kept as they are; with them the question may be empty.
-  Future<ApiResult<PcAsk>> askOrders(String question, {List<String> codes = const [], DateTime? from, DateTime? to});
+  ///
+  /// [state] (0287/0288): asking 手配中, owed 未納, delivered 納品済み, stock
+  /// 在庫（未出庫）, shipped 出庫済み; null for any.
+  Future<ApiResult<PcAsk>> askOrders(String question,
+      {List<String> codes = const [], DateTime? from, DateTime? to, String? state});
 
   /// The packing proposal a shipment was made from (0282).
   Future<ApiResult<bool>> linkShipmentPacking(int shipmentId, int proposalId);
@@ -547,13 +551,15 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       _rpc('pc_shipment_packing_link', {'p_shipment': shipmentId, 'p_proposal': proposalId}, (d) => d == true);
 
   @override
-  Future<ApiResult<PcAsk>> askOrders(String question, {List<String> codes = const [], DateTime? from, DateTime? to}) async {
+  Future<ApiResult<PcAsk>> askOrders(String question,
+      {List<String> codes = const [], DateTime? from, DateTime? to, String? state}) async {
     String? day(DateTime? d) => d?.toIso8601String().substring(0, 10);
     try {
       final r = await _functions.post('/order-ask',
           data: {
             'question': question,
-            if (codes.isNotEmpty || from != null || to != null) 'filter': {'codes': codes, 'from': day(from), 'to': day(to)},
+            if (codes.isNotEmpty || from != null || to != null || state != null)
+              'filter': {'codes': codes, 'from': day(from), 'to': day(to), if (state != null) 'state': state},
           },
           options: Options(receiveTimeout: const Duration(seconds: 120)));
       return ApiSuccess(PcAsk.fromJson(((r.data as Map)['data'] as Map).cast<String, dynamic>()));

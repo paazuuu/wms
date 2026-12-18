@@ -4843,7 +4843,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String trNotOrdered(int n) {
-    return '未订购（不可提供・无最终方案・正式下单0）$n 行';
+    return '不订购（数量0・无法供货）$n 行';
   }
 
   @override
@@ -5196,5 +5196,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askFind => '查找';
 
   @override
-  String get askFindHelp => '按货号和下单日期范围查找订单明细。点击某行即可打开该订单。';
+  String get askFindHelp =>
+      '按货号、下单日期和状态（安排中・未到货・已到货・库存・已出库）查找订单明细。点击某行即可打开该订单。';
+
+  @override
+  String trUnanswered(int n) {
+    return '未回复（供应商无答复）$n 行';
+  }
+
+  @override
+  String get trZeroTag => '0・不订购';
+
+  @override
+  String get trGoNext => '点击跳到下一行';
+
+  @override
+  String get askState => '状态：';
+
+  @override
+  String get askStateAny => '全部';
+
+  @override
+  String get askStateAsking => '安排中（正式下单前）';
+
+  @override
+  String get askStateOwed => '未到货・等待入库';
+
+  @override
+  String get askStateDelivered => '已到货';
+
+  @override
+  String get askStateStock => '库存（未出库）';
+
+  @override
+  String get askStateShipped => '已出库';
 }

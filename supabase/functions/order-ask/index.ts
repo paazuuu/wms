@@ -1,6 +1,6 @@
 // 注文AI (0281): a question about orders, answered from the database.
 //
-//   POST /order-ask {question, today?, filter?: {codes, from, to}}
+//   POST /order-ask {question, today?, filter?: {codes, from, to, state}}
 //     → {data: {answer, targets: [{kind: order|case|shipment, id, label, why}],
 //        plan, widened: [days|supplier|words_as_codes], total, lines, orders,
 //        prices, filtered, ai: bool, ai_error?}}
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
   let found: Row = { lines: [], orders: [], prices: [], total: 0 };
   const widened: string[] = [];
   for (const w of widenings(plan, fixed)) {
-    const got = await callerRpc(req, "pc_ask_find", { p: { ...w.plan, limit } }) as Row | null;
+    const got = await callerRpc(req, "pc_ask_find", { p: { ...w.plan, limit, state: filter.state } }) as Row | null;
     if (got === null) return json({ message: "search failed" }, 502);
     if (w.label) widened.push(w.label);
     found = got;

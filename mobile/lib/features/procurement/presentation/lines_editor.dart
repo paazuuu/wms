@@ -339,41 +339,53 @@ class _StrikePainter extends CustomPainter {
   bool shouldRepaint(_StrikePainter old) => old.color != color;
 }
 
-/// What the marks on the rows mean, when any row has one.
+/// What the marks on the rows mean, when any row has one: each a chip with
+/// how many rows, which goes to the next of them when pressed (0288).
+/// [unanswered]: rows the supplier did not answer (未回答).
 class PcTrendLegend extends StatelessWidget {
-  const PcTrendLegend({super.key, required this.trends});
+  const PcTrendLegend({super.key, required this.trends, this.unanswered = const [], this.onGo});
 
-  final Iterable<PcTrend> trends;
+  final List<PcTrend> trends;
+  final List<bool> unanswered;
+
+  /// Goes to the next row with that mark ('unanswered' or a [PcTrend] name).
+  final void Function(String mark)? onGo;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
-    final s = t.textTheme.bodySmall;
+    final s = t.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700);
     final n = {for (final k in PcTrend.values) k: trends.where((x) => x == k).length};
-    if (n[PcTrend.notOrdered] == 0 && n[PcTrend.down] == 0 && n[PcTrend.up] == 0) return const SizedBox.shrink();
+    final nUn = unanswered.where((x) => x).length;
+    if (nUn == 0 && n[PcTrend.notOrdered] == 0 && n[PcTrend.down] == 0 && n[PcTrend.up] == 0) return const SizedBox.shrink();
+    Widget chip(String mark, Widget icon, String text, Color color) => ActionChip(
+          key: ValueKey('mark-$mark'),
+          avatar: icon,
+          label: Text(text, style: s?.copyWith(color: color)),
+          side: BorderSide(color: color.withValues(alpha: 0.6)),
+          backgroundColor: color.withValues(alpha: 0.08),
+          visualDensity: VisualDensity.compact,
+          tooltip: l.trGoNext,
+          onPressed: onGo == null ? null : () => onGo!(mark),
+        );
+    final amber = Colors.amber.shade800;
     return Padding(
       key: const ValueKey('trend-legend'),
       padding: const EdgeInsets.only(bottom: 6),
-      child: Wrap(spacing: 16, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        if (nUn > 0) chip('unanswered', Icon(Icons.help_outline, size: 18, color: amber), l.trUnanswered(nUn), amber),
         if (n[PcTrend.notOrdered]! > 0)
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            SizedBox(width: 28, height: 12, child: CustomPaint(painter: _StrikePainter(t.colorScheme.onSurfaceVariant))),
-            const SizedBox(width: 4),
-            Text(l.trNotOrdered(n[PcTrend.notOrdered]!), style: s),
-          ]),
+          chip(
+              PcTrend.notOrdered.name,
+              Icon(Icons.block, size: 18, color: t.colorScheme.error),
+              l.trNotOrdered(n[PcTrend.notOrdered]!),
+              t.colorScheme.error),
         if (n[PcTrend.down]! > 0)
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.trending_down, size: 18, color: t.colorScheme.error),
-            const SizedBox(width: 4),
-            Text(l.trDown(n[PcTrend.down]!), style: s?.copyWith(color: t.colorScheme.error)),
-          ]),
+          chip(PcTrend.down.name, Icon(Icons.trending_down, size: 18, color: t.colorScheme.error), l.trDown(n[PcTrend.down]!),
+              t.colorScheme.error),
         if (n[PcTrend.up]! > 0)
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.trending_up, size: 18, color: pcUpColor),
-            const SizedBox(width: 4),
-            Text(l.trUp(n[PcTrend.up]!), style: s?.copyWith(color: pcUpColor)),
-          ]),
+          chip(PcTrend.up.name, const Icon(Icons.trending_up, size: 18, color: pcUpColor), l.trUp(n[PcTrend.up]!), pcUpColor),
       ]),
     );
   }
@@ -395,6 +407,12 @@ void pcShowRow(ScrollController c, int i, int count) {
 
 class _PcLinesEditorState extends State<PcLinesEditor> {
   final _h = ScrollController();
+
+  /// Each row's place, to bring it into view from the marks above (0288).
+  final _rowKeys = Expando<GlobalKey>();
+
+  /// The row last gone to, by mark: the next press goes on from it.
+  final _went = <String, int>{};
   late final ScrollController _v = widget.rowsController ?? ScrollController();
 
   @override
@@ -506,7 +524,18 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       PcStepKind.delivery => (PcLine x) => x.confirmed ?? x.reply ?? x.availableQty ?? x.wished,
       _ => (PcLine x) => null,
     };
-    PcTrend trendOf(PcEditRow r) => r.fixed ? pcLineTrend(r.base, widget.kind) : PcTrend.same;
+    // 0 in the count (最終案・正式発注 0): not ordered, whatever came before
+    // (0288). 未回答: the supplier said nothing of a row that was asked for.
+    final judged = widget.kind != PcStepKind.inquiry && widget.kind != PcStepKind.answer && widget.kind != PcStepKind.delivery;
+    bool zero(PcEditRow r) => judged && r.fixed && r.count == 0 && (r.base.wished ?? 0) > 0;
+    bool unanswered(PcEditRow r) =>
+        (widget.kind == PcStepKind.reply || widget.kind == PcStepKind.confirm) &&
+        r.fixed &&
+        r.base.available == null &&
+        r.base.availableQty == null &&
+        (r.base.wished ?? 0) > 0;
+    PcTrend trendOf(PcEditRow r) => zero(r) ? PcTrend.notOrdered : (r.fixed ? pcLineTrend(r.base, widget.kind) : PcTrend.same);
+    final amber = Colors.amber.shade800;
     Widget rowBody(int i, PcEditRow r, PcTrend trend) => Container(
       key: ObjectKey(r),
       // Neither its 品番 nor its JAN could show it right: a red frame.
@@ -518,7 +547,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                 : switch (trend) {
                     PcTrend.down => t.colorScheme.error.withValues(alpha: 0.07),
                     PcTrend.up => pcUpColor.withValues(alpha: 0.08),
-                    _ => null,
+                    _ => unanswered(r) ? Colors.amber.withValues(alpha: 0.10) : null,
                   }),
       ),
       // Drawn over the row, so it takes no room from it.
@@ -550,6 +579,10 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
               if (trend == PcTrend.down)
                 Icon(Icons.trending_down, size: 16, color: t.colorScheme.error, key: ValueKey('row-down-$i')),
               if (trend == PcTrend.up) Icon(Icons.trending_up, size: 16, color: pcUpColor, key: ValueKey('row-up-$i')),
+              if (trend == PcTrend.notOrdered)
+                Icon(Icons.block, size: 15, color: t.colorScheme.error, key: ValueKey('row-zero-$i')),
+              if (unanswered(r) && trend != PcTrend.notOrdered)
+                Icon(Icons.help_outline, size: 15, color: amber, key: ValueKey('row-unanswered-$i')),
             ]),
           ),
         ),
@@ -587,7 +620,23 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
         cell(wName,
             r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i', fix: r.fix)),
         cell(wCls, field(r.cls, enabled: !r.fixed)),
-        for (final (_, f) in before) cell(wRef, Text(fmtQty(f(r.base)), textAlign: TextAlign.end)),
+        for (final (h, f) in before)
+          cell(
+              wRef,
+              h == l.pcColAvailableQty && unanswered(r)
+                  ? Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        key: ValueKey('row-unanswered-tag-$i'),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                            color: Colors.amber.withValues(alpha: 0.18),
+                            border: Border.all(color: amber),
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Text(l.pcAvailNone, style: TextStyle(color: amber, fontSize: 12, fontWeight: FontWeight.w700)),
+                      ),
+                    )
+                  : Text(fmtQty(f(r.base)), textAlign: TextAlign.end)),
         if (answer)
           cell(
             wAvail,
@@ -640,17 +689,58 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
     Widget rowAt(int i, PcEditRow r) {
       final trend = trendOf(r);
       final row = rowBody(i, r, trend);
-      if (trend != PcTrend.notOrdered) return row;
-      // Not ordered: faded, with two lines through it.
-      return Stack(key: ValueKey('row-not-ordered-$i'), children: [
-        Opacity(opacity: 0.5, child: row),
-        Positioned.fill(
-            child: IgnorePointer(child: CustomPaint(painter: _StrikePainter(t.colorScheme.onSurfaceVariant)))),
-      ]);
+      final place = _rowKeys[r] ??= GlobalKey();
+      if (trend != PcTrend.notOrdered) return KeyedSubtree(key: place, child: row);
+      // Not ordered: faded, with two lines through it, and said in words
+      // (0288) where the count is.
+      return KeyedSubtree(
+        key: place,
+        child: Stack(key: ValueKey('row-not-ordered-$i'), children: [
+          Opacity(opacity: 0.5, child: row),
+          Positioned.fill(
+              child: IgnorePointer(child: CustomPaint(painter: _StrikePainter(t.colorScheme.error.withValues(alpha: 0.7))))),
+          Positioned(
+            left: wFix + wFound + wCodeFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) - 6,
+            top: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              child: Center(
+                child: Container(
+                  key: ValueKey('row-zero-tag-$i'),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(color: t.colorScheme.error, borderRadius: BorderRadius.circular(10)),
+                  child: Text(l.trZeroTag, style: TextStyle(color: t.colorScheme.onError, fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      );
+    }
+
+    // The next row with [mark] after the one gone to last, brought into view.
+    void goNext(String mark) {
+      bool has(PcEditRow r) => mark == 'unanswered' ? unanswered(r) && trendOf(r) != PcTrend.notOrdered : trendOf(r).name == mark;
+      final rows = widget.rows;
+      final from = (_went[mark] ?? -1) + 1;
+      final order = [for (var k = 0; k < rows.length; k++) (from + k) % rows.length];
+      final i = order.where((k) => has(rows[k])).firstOrNull;
+      if (i == null) return;
+      _went[mark] = i;
+      final c = _rowKeys[rows[i]]?.currentContext;
+      if (c != null && c.mounted) {
+        Scrollable.ensureVisible(c, alignment: 0.3, duration: const Duration(milliseconds: 250));
+      } else {
+        pcShowRow(_v, i, rows.length);
+      }
     }
 
     final top = <Widget>[
-      PcTrendLegend(trends: [for (final r in widget.rows) trendOf(r)]),
+      PcTrendLegend(
+        trends: [for (final r in widget.rows) trendOf(r)],
+        unanswered: [for (final r in widget.rows) unanswered(r) && trendOf(r) != PcTrend.notOrdered],
+        onGo: goNext,
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [

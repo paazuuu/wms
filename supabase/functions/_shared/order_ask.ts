@@ -101,7 +101,10 @@ export function fallbackPlan(q: string, today: string): AskPlan {
 
 /** The 品番 and 注文日 range a person set by hand (0286): kept, never
  * widened away, and laid over what the AI made of the question. */
-export type AskFilter = { codes: string[]; from: string | null; to: string | null };
+export type AskFilter = { codes: string[]; from: string | null; to: string | null; state: string };
+
+/** Where a line stands (0287/0288): 手配中・未納・納品済み・在庫・出庫済み. */
+export const STATES = ["asking", "owed", "delivered", "stock", "shipped"] as const;
 export type AskFixed = { codes?: boolean; days?: boolean };
 
 export function cleanFilter(raw: unknown): AskFilter {
@@ -109,11 +112,12 @@ export function cleanFilter(raw: unknown): AskFilter {
   const split = (v: unknown) => typeof v === "string" ? v.split(/[\s,、，;；]+/) : v;
   let from = day(r.from), to = day(r.to);
   if (from && to && from > to) [from, to] = [to, from];
-  return { codes: list(split(r.codes), 30), from, to };
+  const state = typeof r.state === "string" && (STATES as readonly string[]).includes(r.state) ? r.state : "";
+  return { codes: list(split(r.codes), 30), from, to, state };
 }
 
 export function filterEmpty(f: AskFilter): boolean {
-  return !f.codes.length && !f.from && !f.to;
+  return !f.codes.length && !f.from && !f.to && !f.state;
 }
 
 /** [p] narrowed by [f]: its 品番 only (the question's words would let other

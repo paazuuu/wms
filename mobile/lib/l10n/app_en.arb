@@ -1438,7 +1438,7 @@
   "plOffice": "Open the packing list in ONLYOFFICE",
   "plNeedLines": "Put goods on a pallet to download the packing list or open it in ONLYOFFICE (or use the AI packing proposal)",
   "ocWrongFile": "Only {n} of the file's {total} lines match this order's products. Check that it is not another order's or another supplier's file.",
-  "trNotOrdered": "Not ordered (not offered, not in the final, 0 ordered): {n}",
+  "trNotOrdered": "Not ordered (quantity 0, not available): {n} rows",
   "trDown": "Fewer than wished: {n}",
   "trUp": "More than wished or added: {n}",
   "crPickHelp": "Tick the products to cancel (the counts can be changed)",
@@ -1538,5 +1538,15 @@
   "askTitleTrial": "Ask the AI about orders (trial, system administrator only)",
   "askFindTitle": "Find orders (product code, order date)",
   "askFind": "Find",
-  "askFindHelp": "Finds order lines by product code and order date range. Tap a line to open its order."
+  "askFindHelp": "Finds order lines by product code, order date and state (arranging, owed, delivered, in stock, shipped). Tap a line to open its order.",
+  "trUnanswered": "Not answered by the supplier: {n} rows",
+  "trZeroTag": "0 · not ordered",
+  "trGoNext": "Press to go to the next such row",
+  "askState": "State:",
+  "askStateAny": "All",
+  "askStateAsking": "Being arranged (before the final order)",
+  "askStateOwed": "Owed / awaiting delivery",
+  "askStateDelivered": "Delivered",
+  "askStateStock": "In stock (not shipped)",
+  "askStateShipped": "Shipped"
 }

@@ -138,6 +138,32 @@ void main() {
     expect(name, endsWith('_PC-000001_最終案の提案.xlsx'));
   });
 
+  testWidgets('the final step shows 未回答 and 0 (not ordered) on the rows, with counts above that go to them', (tester) async {
+    final repo = FakeProcurementRepository();
+    await pumpPc(tester, StepScreen(pcCase: _case(), kind: PcStepKind.reply), repo, size: const Size(1800, 1200));
+    // D was not answered: a yellow 未回答 tag where 提供可能 is, a mark by its No.
+    expect(find.byKey(const ValueKey('row-unanswered-tag-3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('row-unanswered-3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mark-unanswered')), findsOneWidget);
+    expect(find.text('未回答（仕入先の返事なし）1 行'), findsOneWidget);
+    // C (提供不可) is not ordered: struck through, said in words.
+    expect(find.byKey(const ValueKey('row-zero-tag-2')), findsOneWidget);
+    expect(find.text('注文しない（数量0・提供不可）1 行'), findsOneWidget);
+    // A 0 typed for A: not ordered too, at once.
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-0')), '0');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('row-not-ordered-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('row-zero-tag-0')), findsOneWidget);
+    expect(find.text('注文しない（数量0・提供不可）2 行'), findsOneWidget);
+    // The chips go to the rows (no error, the row in view).
+    await tester.tap(find.byKey(const ValueKey('mark-unanswered')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mark-notOrdered')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('row-unanswered-tag-3')).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a bill chosen is read by the AI at once and filled in (marked); the slip too; pay later records the bill only',
       (tester) async {
     const c = PcCase(id: 1, caseNo: 'PC-000001', status: PcStatus.confirmed, supplierName: 'テスト通商', lines: [

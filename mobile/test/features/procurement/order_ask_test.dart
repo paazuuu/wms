@@ -199,4 +199,21 @@ void main() {
     expect(repo.askFilters.single.$1, ['ABC-120']);
     expect(find.textContaining('ABC-125'), findsOneWidget);
   });
+
+  testWidgets('a state narrows the lines: 未納・納品済み・在庫・出庫済み, alone or with 品番', (tester) async {
+    final repo = FakeProcurementRepository()..askReply = PcAsk.fromJson({..._json(), 'filtered': true, 'answer': null, 'ai': false});
+    await pumpPc(tester, const DashboardScreen(), repo, size: const Size(1400, 2000));
+    await tester.tap(find.byKey(const ValueKey('ask-state-stock')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('ask-go')));
+    await tester.pumpAndSettle();
+    expect(repo.askStates, ['stock']);
+    expect(repo.askFilters.single.$1, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('ask-state-any')));
+    await tester.enterText(find.byKey(const ValueKey('ask-codes')), 'ABC-1');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('ask-go')));
+    await tester.pumpAndSettle();
+    expect(repo.askStates.last, isNull);
+  });
 }

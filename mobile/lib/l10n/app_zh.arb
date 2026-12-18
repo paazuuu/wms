@@ -1438,7 +1438,7 @@
   "plOffice": "用 ONLYOFFICE 打开装箱单",
   "plNeedLines": "把商品装上托盘后，即可下载装箱单或用 ONLYOFFICE 打开（也可以使用\"AI 提议装箱\"）",
   "ocWrongFile": "文件的 {total} 行中，与本订单商品一致的只有 {n} 行。请确认是否选错了其他订单或其他供应商的文件。",
-  "trNotOrdered": "未订购（不可提供・无最终方案・正式下单0）{n} 行",
+  "trNotOrdered": "不订购（数量0・无法供货）{n} 行",
   "trDown": "比希望减少 {n} 行",
   "trUp": "比希望增加・追加 {n} 行",
   "crPickHelp": "请勾选要取消的商品（数量可修改）",
@@ -1538,5 +1538,15 @@
   "askTitleTrial": "向AI询问订单（试用中・仅系统管理员）",
   "askFindTitle": "查找订单（货号・下单日期）",
   "askFind": "查找",
-  "askFindHelp": "按货号和下单日期范围查找订单明细。点击某行即可打开该订单。"
+  "askFindHelp": "按货号、下单日期和状态（安排中・未到货・已到货・库存・已出库）查找订单明细。点击某行即可打开该订单。",
+  "trUnanswered": "未回复（供应商无答复）{n} 行",
+  "trZeroTag": "0・不订购",
+  "trGoNext": "点击跳到下一行",
+  "askState": "状态：",
+  "askStateAny": "全部",
+  "askStateAsking": "安排中（正式下单前）",
+  "askStateOwed": "未到货・等待入库",
+  "askStateDelivered": "已到货",
+  "askStateStock": "库存（未出库）",
+  "askStateShipped": "已出库"
 }

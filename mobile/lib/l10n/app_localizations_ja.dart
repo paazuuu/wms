@@ -4878,7 +4878,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String trNotOrdered(int n) {
-    return '注文しなかった（提供不可・最終案なし・正式発注0）$n 行';
+    return '注文しない（数量0・提供不可）$n 行';
   }
 
   @override
@@ -5235,5 +5235,38 @@ class AppLocalizationsJa extends AppLocalizations {
   String get askFind => '探す';
 
   @override
-  String get askFindHelp => '品番と注文日の範囲で、注文の明細を探します。見つかった行を押すとその注文を開けます。';
+  String get askFindHelp =>
+      '品番・注文日・状態（手配中・未納・納品済み・在庫・出庫済み）で注文の明細を探します。見つかった行を押すとその注文を開けます。';
+
+  @override
+  String trUnanswered(int n) {
+    return '未回答（仕入先の返事なし）$n 行';
+  }
+
+  @override
+  String get trZeroTag => '0・注文しない';
+
+  @override
+  String get trGoNext => '押すと次の行へ移ります';
+
+  @override
+  String get askState => '状態:';
+
+  @override
+  String get askStateAny => 'すべて';
+
+  @override
+  String get askStateAsking => '手配中（正式発注前）';
+
+  @override
+  String get askStateOwed => '未納・入荷待ち';
+
+  @override
+  String get askStateDelivered => '納品済み';
+
+  @override
+  String get askStateStock => '在庫（未出庫）';
+
+  @override
+  String get askStateShipped => '出庫済み';
 }

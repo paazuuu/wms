@@ -4972,7 +4972,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trNotOrdered(int n) {
-    return 'Not ordered (not offered, not in the final, 0 ordered): $n';
+    return 'Not ordered (quantity 0, not available): $n rows';
   }
 
   @override
@@ -5339,5 +5339,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askFindHelp =>
-      'Finds order lines by product code and order date range. Tap a line to open its order.';
+      'Finds order lines by product code, order date and state (arranging, owed, delivered, in stock, shipped). Tap a line to open its order.';
+
+  @override
+  String trUnanswered(int n) {
+    return 'Not answered by the supplier: $n rows';
+  }
+
+  @override
+  String get trZeroTag => '0 · not ordered';
+
+  @override
+  String get trGoNext => 'Press to go to the next such row';
+
+  @override
+  String get askState => 'State:';
+
+  @override
+  String get askStateAny => 'All';
+
+  @override
+  String get askStateAsking => 'Being arranged (before the final order)';
+
+  @override
+  String get askStateOwed => 'Owed / awaiting delivery';
+
+  @override
+  String get askStateDelivered => 'Delivered';
+
+  @override
+  String get askStateStock => 'In stock (not shipped)';
+
+  @override
+  String get askStateShipped => 'Shipped';
 }

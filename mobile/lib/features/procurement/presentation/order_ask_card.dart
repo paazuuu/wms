@@ -83,6 +83,9 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
   final _codes = TextEditingController();
   DateTime? _from;
   DateTime? _to;
+
+  /// Where the lines stand (0287/0288); null: any.
+  String? _state;
   bool _busy = false;
   PcAsk? _got;
   String? _error;
@@ -98,12 +101,12 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
   Future<void> _ask() async {
     final q = ref.read(pcRightsProvider).systemAdmin ? _q.text.trim() : '';
     final codes = pcAskCodes(_codes.text);
-    if ((q.isEmpty && codes.isEmpty && _from == null && _to == null) || _busy) return;
+    if ((q.isEmpty && codes.isEmpty && _from == null && _to == null && _state == null) || _busy) return;
     setState(() {
       _busy = true;
       _error = null;
     });
-    final r = await ref.read(procurementRepositoryProvider).askOrders(q, codes: codes, from: _from, to: _to);
+    final r = await ref.read(procurementRepositoryProvider).askOrders(q, codes: codes, from: _from, to: _to, state: _state);
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -179,7 +182,7 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
   /// question.
   Widget _filter(BuildContext context, AppLocalizations l, Widget? go) {
     final t = Theme.of(context);
-    final set = _codes.text.trim().isNotEmpty || _from != null || _to != null;
+    final set = _codes.text.trim().isNotEmpty || _from != null || _to != null || _state != null;
     Widget day(String key, String label, DateTime? v, void Function(DateTime?) put) => OutlinedButton.icon(
           key: ValueKey(key),
           onPressed: () async {
@@ -220,9 +223,30 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
               _codes.clear();
               _from = null;
               _to = null;
+              _state = null;
             }),
             icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
             label: Text(l.askClearFilter),
+          ),
+      ]),
+      const SizedBox(height: 8),
+      // Where the lines stand: 手配中・未納・納品済み・在庫・出庫済み.
+      Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text(l.askState, style: t.textTheme.labelLarge),
+        for (final (v, label) in [
+          (null, l.askStateAny),
+          ('asking', l.askStateAsking),
+          ('owed', l.askStateOwed),
+          ('delivered', l.askStateDelivered),
+          ('stock', l.askStateStock),
+          ('shipped', l.askStateShipped),
+        ])
+          ChoiceChip(
+            key: ValueKey('ask-state-${v ?? 'any'}'),
+            label: Text(label),
+            selected: _state == v,
+            visualDensity: VisualDensity.compact,
+            onSelected: (_) => setState(() => _state = v),
           ),
       ]),
       const SizedBox(height: 4),

@@ -8589,7 +8589,7 @@ abstract class AppLocalizations {
   /// No description provided for @trNotOrdered.
   ///
   /// In ja, this message translates to:
-  /// **'注文しなかった（提供不可・最終案なし・正式発注0）{n} 行'**
+  /// **'注文しない（数量0・提供不可）{n} 行'**
   String trNotOrdered(int n);
 
   /// No description provided for @trDown.
@@ -9189,8 +9189,68 @@ abstract class AppLocalizations {
   /// No description provided for @askFindHelp.
   ///
   /// In ja, this message translates to:
-  /// **'品番と注文日の範囲で、注文の明細を探します。見つかった行を押すとその注文を開けます。'**
+  /// **'品番・注文日・状態（手配中・未納・納品済み・在庫・出庫済み）で注文の明細を探します。見つかった行を押すとその注文を開けます。'**
   String get askFindHelp;
+
+  /// No description provided for @trUnanswered.
+  ///
+  /// In ja, this message translates to:
+  /// **'未回答（仕入先の返事なし）{n} 行'**
+  String trUnanswered(int n);
+
+  /// No description provided for @trZeroTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'0・注文しない'**
+  String get trZeroTag;
+
+  /// No description provided for @trGoNext.
+  ///
+  /// In ja, this message translates to:
+  /// **'押すと次の行へ移ります'**
+  String get trGoNext;
+
+  /// No description provided for @askState.
+  ///
+  /// In ja, this message translates to:
+  /// **'状態:'**
+  String get askState;
+
+  /// No description provided for @askStateAny.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get askStateAny;
+
+  /// No description provided for @askStateAsking.
+  ///
+  /// In ja, this message translates to:
+  /// **'手配中（正式発注前）'**
+  String get askStateAsking;
+
+  /// No description provided for @askStateOwed.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納・入荷待ち'**
+  String get askStateOwed;
+
+  /// No description provided for @askStateDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品済み'**
+  String get askStateDelivered;
+
+  /// No description provided for @askStateStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫（未出庫）'**
+  String get askStateStock;
+
+  /// No description provided for @askStateShipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫済み'**
+  String get askStateShipped;
 }
 
 class _AppLocalizationsDelegate
