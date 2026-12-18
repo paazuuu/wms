@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
-  columnPlanPrompt, columnProfiles, contentChecks, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName,
+  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName,
 } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
@@ -268,4 +268,42 @@ Deno.test("中身の判定: a JAN that cannot be one, one JAN on two 品番, one
   assert(lines[5].content![0].includes("4909999000021"));
   assertEquals(flagged, 6);
   assertEquals(notes.length, 4);
+});
+
+Deno.test("注文日 on a delivery note (0293): a column of it, or a row of a date alone over the rows", () => {
+  const byColumn = tableRead([
+    ["品番", "JAN", "納品数", "注文日"],
+    ["ABC-1", "4909999000014", "10", "2026/10/01"],
+    ["ABC-2", "4909999000021", "5", "46296"],
+  ], "delivery")!;
+  assertEquals(byColumn.lines.map((l) => [l.product_code, l.delivered_qty, l.order_date]), [
+    ["ABC-1", 10, "2026-10-01"],
+    ["ABC-2", 5, "2026-10-01"], // an Excel day number
+  ]);
+  const byLabel = tableRead([
+    ["品番", "数量"],
+    ["【2026年10月1日 ご注文分】"],
+    ["ABC-1", "10"],
+    ["ABC-2", "5"],
+    ["2026-10-10", "注文分"],
+    ["ABC-1", "6"],
+    ["合計", "21"],
+  ], "delivery")!;
+  assertEquals(byLabel.lines.map((l) => [l.product_code, l.delivered_qty, l.order_date]), [
+    ["ABC-1", 10, "2026-10-01"],
+    ["ABC-2", 5, "2026-10-01"],
+    ["ABC-1", 6, "2026-10-10"],
+  ]);
+  // No date anywhere: none given.
+  const none = tableRead([["品番", "数量"], ["ABC-1", "3"]], "delivery")!;
+  assertEquals(none.lines[0].order_date, undefined);
+});
+
+Deno.test("a day read from what is written, a wrong one not", () => {
+  assertEquals(dateOf("2026/10/1"), "2026-10-01");
+  assertEquals(dateOf("ご注文日：2026年10月01日"), "2026-10-01");
+  assertEquals(dateOf("2026/02/30"), null);
+  assertEquals(dateOf("46296"), null); // a number is a day only in a 注文日 column
+  assertEquals(dateOf("46296", true), "2026-10-01");
+  assertEquals(tidyAnswer({ lines: [{ product_code: "ABC-1", delivered_qty: 3, order_date: "2026/10/10" }] }).lines[0].order_date, "2026-10-10");
 });

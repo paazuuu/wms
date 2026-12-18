@@ -5409,4 +5409,152 @@ class AppLocalizationsZh extends AppLocalizations {
   String paiCartonAutoDone(int n, int e) {
     return '外箱：网上 $n 件、AI估算 $e 件（可在“外箱”中确认修改）';
   }
+
+  @override
+  String get rvNav => '入库（送货单）';
+
+  @override
+  String get rvNavHelp => '录入供应商送货单，并把每一行分配到对应的订单（也支持合并送货）';
+
+  @override
+  String get rvTitle => '入库（供应商送货单）';
+
+  @override
+  String get rvHelp =>
+      '即使供应商把多个订单合并送货，也会把送货单的每一行分配到对应订单：写有识别码或订单日期则确定，否则从未交货订单中推测（黄色）。推测之后可确认或改到其他订单。超出或订单外（红色）不计入任何订单。';
+
+  @override
+  String get rvNew => '录入送货单';
+
+  @override
+  String get rvNone => '尚无入库记录';
+
+  @override
+  String get rvSupplier => '供应商';
+
+  @override
+  String get rvReceivedOn => '入库日';
+
+  @override
+  String get rvDocNo => '送货单号';
+
+  @override
+  String get rvPickFile => '选择送货单（Excel・PDF・图片）';
+
+  @override
+  String get rvPickFirst => '请先选择供应商';
+
+  @override
+  String get rvColProduct => '商品';
+
+  @override
+  String get rvColQty => '数量';
+
+  @override
+  String get rvColOrderDate => '订单日期（单据）';
+
+  @override
+  String get rvColWhere => '属于哪个订单';
+
+  @override
+  String get rvSure => '确定';
+
+  @override
+  String get rvGuess => '推测';
+
+  @override
+  String get rvBasisClassCode => '识别码';
+
+  @override
+  String get rvBasisOrderDate => '订单日期';
+
+  @override
+  String get rvBasisOnlyOne => '唯一未交货的订单';
+
+  @override
+  String get rvBasisExactQty => '数量与未交货一致';
+
+  @override
+  String get rvBasisFifo => '从最早的订单开始';
+
+  @override
+  String get rvBasisManual => '人工指定';
+
+  @override
+  String rvExtra(int n) {
+    return '超出 $n（多于订单）';
+  }
+
+  @override
+  String rvUnknown(int n) {
+    return '订单外 $n（不在任何订单中）';
+  }
+
+  @override
+  String get rvNoteClass => '没有与单据识别码相符的订单';
+
+  @override
+  String get rvNoteDate => '没有与单据订单日期相符的订单';
+
+  @override
+  String get rvReplan => '重新分配';
+
+  @override
+  String get rvSave => '记录入库';
+
+  @override
+  String rvSaved(String no) {
+    return '已记录 $no';
+  }
+
+  @override
+  String rvSummary(int lines, int qty, int unsure, int over) {
+    return '$lines 行・$qty 个（推测 $unsure・超出/订单外 $over）';
+  }
+
+  @override
+  String rvCases(int n) {
+    return '订单 $n 件';
+  }
+
+  @override
+  String rvOrderChip(String no, String date) {
+    return '$no（$date 订购）';
+  }
+
+  @override
+  String rvCompare(String wished, String available, String reply,
+      String delivered, String left) {
+    return '需求 $wished・回复 $available・最终方案 $reply・已到 $delivered・剩余 $left';
+  }
+
+  @override
+  String rvThis(int n) {
+    return '本次 $n';
+  }
+
+  @override
+  String get rvConfirmGuess => '按此确定';
+
+  @override
+  String get rvMove => '改到其他订单';
+
+  @override
+  String get rvAssign => '计入订单';
+
+  @override
+  String get rvMoveTitle => '属于哪个订单？';
+
+  @override
+  String get rvMoveNone => '没有订单在等待此商品';
+
+  @override
+  String rvUnsureShort(int n) {
+    return '推测 $n';
+  }
+
+  @override
+  String rvOwedLeft(int n) {
+    return '剩余 $n';
+  }
 }

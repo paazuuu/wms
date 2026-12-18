@@ -34,6 +34,9 @@ export type PcLine = {
   /** What judging the file's own values found wrong with the line (0279):
    * shown on the row before anything is looked up. */
   content?: string[] | null;
+  /** The 注文日 a delivery note or bill gives the line (0293): on the line
+   * itself, or on a row of a date alone heading the lines under it. */
+  order_date?: string | null;
 };
 
 /** A product of the case, as the reading is told to expect it (0253). */
@@ -73,12 +76,18 @@ export const PC_SCHEMA = {
           available: { type: "string", enum: ["yes", "no", "partial", "unknown"], nullable: true },
           available_qty: nullableNum, reply_qty: nullableNum, confirmed_qty: nullableNum,
           delivered_qty: nullableNum, unit_price: nullableNum, note: nullableStr, match_no: nullableNum,
+          order_date: nullableStr,
         },
       },
     },
   },
   required: ["lines"],
 };
+
+/** 注文日 on a delivery note or a bill (0293): which order a line is for. */
+const ORDER_DATE_WORDS =
+  "注文日（発注日・受注日・ご注文日）が各行に、または日付だけの行（例「2026/10/01 ご注文分」）でまとまりごとに書かれていれば、" +
+  "その日付を各行の order_date に YYYY-MM-DD で入れる（まとまりの下の行はその日付）。書かれていなければ null。";
 
 const KIND_WORDS: Record<PcKind, string> = {
   inquiry: "こちらから仕入先への問い合わせ（希望リスト）。数量の列は wished_qty（希望数・発注希望数）に入れる。",
@@ -89,8 +98,8 @@ const KIND_WORDS: Record<PcKind, string> = {
   confirm: "正式発注（注文書・注文請書）。確定した数量は confirmed_qty に。",
   invoice:
     "仕入先からの請求書。各行の単価は unit_price、数量は confirmed_qty に。header.invoice_no に請求書番号、" +
-    "header.amount に請求金額（税込の合計）、header.doc_date に請求日。",
-  delivery: "納品書・出荷案内。届いた（届く）数量は delivered_qty に。",
+    "header.amount に請求金額（税込の合計）、header.doc_date に請求日。" + ORDER_DATE_WORDS,
+  delivery: "納品書・出荷案内。届いた（届く）数量は delivered_qty に。" + ORDER_DATE_WORDS,
 };
 
 /** What the AI is told for a document of [kind]. */
@@ -193,6 +202,30 @@ function janChecks(j: string): boolean {
 }
 
 export type TableRead = { lines: PcLine[]; header_row: number; columns: Record<string, number>; extra_columns: string[] };
+
+/** The heading of a 注文日 column (0293). */
+const ORDER_DATE_HEAD = /^(注文日|発注日|受注日|ご注文日|注文年月日|発注年月日|受注年月日|orderdate)$/i;
+
+/** A day written in a cell (2026/10/01, 2026-10-1, 2026年10月1日, within
+ * other words too); with [serial], an Excel day number as well. */
+export function dateOf(v: unknown, serial = false): string | null {
+  const ok = (y: number, m: number, d: number) => {
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return y >= 2000 && y <= 2100 && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+      ? `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`
+      : null;
+  };
+  const t = String(v ?? "").normalize("NFKC").trim();
+  if (serial && /^\d{5}(\.\d+)?$/.test(t)) {
+    const days = Math.floor(Number(t));
+    if (days > 36000 && days < 73000) {
+      const dt = new Date(Date.UTC(1899, 11, 30) + days * 86400000);
+      return ok(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+    }
+  }
+  const m = /(\d{4})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})/.exec(t);
+  return m ? ok(Number(m[1]), Number(m[2]), Number(m[3])) : null;
+}
 
 /** A heading that only numbers the rows (No., 番号 …): not kept. */
 const ROW_NO_HEAD = /^(no\.?|№|番号|連番|行|行番号|#)$/i;
@@ -460,12 +493,24 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
       .map(([k, re]) => [k, heads.findIndex((t, i) => t && re.test(t) && !used.has(i))] as const)
       .filter(([, i]) => i >= 0);
     const lines: PcLine[] = [];
+    // 注文日 (0293): a column of it, else a row of a date alone over the rows.
+    const dateCol = heads.findIndex((t, i) => !!t && ORDER_DATE_HEAD.test(t) && !used.has(i));
+    let dateLabel: string | null = null;
     for (let r = h + 1; r < rows.length; r++) {
       const row = Array.isArray(rows[r]) ? rows[r] : [];
       const get = (k: string) => (col[k] === undefined ? "" : cellText(row[col[k]]));
       // 「J3J2-BK ｸﾛ」: the 品番, and the colour word after it kept behind.
       const [code, codeRest] = splitCode(get("code"));
       const janRaw = get("jan").normalize("NFKC").replace(/[\s-]/g, "");
+      // A row of a date alone (no JAN, no count): the 注文日 of the rows under it.
+      if (!janRaw && n(get("qty")) === null) {
+        const words = row.map(cellText).filter(Boolean);
+        const d = words.length > 0 && words.length <= 3 ? words.map((w) => dateOf(w)).find((x) => x) : null;
+        if (d) {
+          dateLabel = d;
+          continue;
+        }
+      }
       if (!code && !janRaw) continue;
       if (/合計|小計|総計|total/i.test(row.map(cellText).join(" "))) continue;
       const qty = n(get("qty"));
@@ -482,6 +527,8 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
         note: get("note") || null,
         row_no: r + 1,
       };
+      const orderDate = (dateCol >= 0 ? dateOf(row[dateCol], true) : null) ?? dateLabel;
+      if (orderDate) line.order_date = orderDate;
       const extra: Record<string, string> = {};
       for (const [head, i] of extraCols) {
         const v = cellText(row[i]);
@@ -640,6 +687,8 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
       note: s(r.note),
       match_no: n(r.match_no),
     };
+    const orderDate = dateOf(r.order_date);
+    if (orderDate) line.order_date = orderDate;
     const named = line.jan_code || line.product_code || line.name || line.match_no !== null;
     const counted = NUM_FIELDS.some((k) => line[k] !== null) || line.available !== null || line.unit_price !== null;
     // A line of a 品番 (or JAN) alone stays: a wish list may give nothing else.

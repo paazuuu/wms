@@ -6,6 +6,7 @@ import 'package:wms_mobile/features/procurement/domain/carton.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/procurement/domain/receipt.dart';
 
 /// 仕入れ案件 in memory: what is given back, and what was asked.
 class FakeProcurementRepository implements ProcurementRepository {
@@ -426,6 +427,44 @@ class FakeProcurementRepository implements ProcurementRepository {
 
   @override
   Future<ApiResult<List<PcUndeliveredLine>>> undelivered() async => ApiSuccess(undeliveredLines);
+
+  /// 入荷 (0293): the plan given for each line asked (by its key), what was
+  /// asked, the papers kept and the guesses set right.
+  Map<int, PcReceiptPlan> receiptPlans = {};
+  final plannedReceipts = <(int?, List<Map<String, dynamic>>)>[];
+  final savedReceipts = <Map<String, dynamic>>[];
+  final receiptMoves = <Map<String, dynamic>>[];
+  List<PcReceipt> receiptRows = [];
+  PcReceipt? receiptDetail;
+
+  @override
+  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines) async {
+    plannedReceipts.add((supplierId, lines));
+    return ApiSuccess([
+      for (final l in lines)
+        receiptPlans[l['key'] as int] ??
+            PcReceiptPlan(key: l['key'] as int, over: (l['qty'] as int?) ?? 0, state: PcReceiptState.unknown),
+    ]);
+  }
+
+  @override
+  Future<ApiResult<int>> receiptSave(Map<String, dynamic> p, {String? fileName, Uint8List? bytes}) async {
+    savedReceipts.add({...p, 'file_name': fileName});
+    return const ApiSuccess(7);
+  }
+
+  @override
+  Future<ApiResult<bool>> receiptMove(Map<String, dynamic> p) async {
+    receiptMoves.add(p);
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<List<PcReceipt>>> receipts({int? supplierId}) async => ApiSuccess(receiptRows);
+
+  @override
+  Future<ApiResult<PcReceipt>> receipt(int id) async =>
+      receiptDetail == null ? const ApiFailure(message: 'not found') : ApiSuccess(receiptDetail!);
 
   /// What orderChanges gives (0268).
   List<Map<String, dynamic>> changes = const [];

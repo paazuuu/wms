@@ -56,7 +56,12 @@ class PcLine extends Equatable {
     this.priceInfo = const {},
     this.checkState,
     this.contentNotes = const [],
+    this.unsure = 0,
   });
+
+  /// Of what came, how much counts for this order only as a guess (目星,
+  /// 0293): a delivery note with no 注文日 put on the oldest order first.
+  final int unsure;
 
   /// What judging the file's own values found wrong with it (中身の判定,
   /// 0279): a JAN that cannot be one, a JAN on two 品番 … — read only.
@@ -180,6 +185,7 @@ class PcLine extends Equatable {
         priceInfo: pcExtra(j['price_info']),
         checkState: _s(j['check_state']),
         contentNotes: [for (final v in (j['content'] is List ? j['content'] as List : const [])) if ('$v'.trim().isNotEmpty) '$v'],
+        unsure: _i(j['unsure_qty']) ?? 0,
       );
 
   /// As the new-order table keeps it (一時保存, 0276): what identifies it, its
@@ -270,7 +276,7 @@ class PcLine extends Equatable {
       );
 
   @override
-  List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available, cancelled,
+  List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available, cancelled, unsure,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
         janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra, fix, contentNotes];
 }
@@ -1221,7 +1227,11 @@ String _isoDay(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.to
 class PcRead {
   const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure,
       this.invoiceNo, this.amount, this.harness, this.matchNos = const [], this.rowNos = const [], this.unreadRows = const [],
-      this.source, this.mail});
+      this.source, this.mail, this.orderDates = const []});
+
+  /// For each line, the 注文日 the delivery note or bill gives it (0293).
+  final List<DateTime?> orderDates;
+  DateTime? orderDateOf(int i) => i < orderDates.length ? orderDates[i] : null;
 
   final List<PcLine> lines;
   final String? supplier;
@@ -1280,6 +1290,7 @@ class PcRead {
       harness: AiHarnessInfo.fromJson(j['harness']),
       matchNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['match_no'])],
       rowNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['row_no'])],
+      orderDates: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _day(e['order_date'])],
       unreadRows: [for (final v in (j['unread_rows'] is List ? j['unread_rows'] as List : const [])) if (_i(v) != null) _i(v)!],
       source: _s(j['source']),
       mail: PcMail.fromJson(j['mail']),

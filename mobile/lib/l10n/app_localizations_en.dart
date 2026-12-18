@@ -5557,4 +5557,153 @@ class AppLocalizationsEn extends AppLocalizations {
   String paiCartonAutoDone(int n, int e) {
     return 'Cartons: $n from the web, $e estimated by the AI (check and correct them in “Cartons”)';
   }
+
+  @override
+  String get rvNav => 'Deliveries in';
+
+  @override
+  String get rvNavHelp =>
+      'Put in a supplier\'s delivery note and allot each line to the order it is for (several orders at once too)';
+
+  @override
+  String get rvTitle => 'Deliveries in (supplier delivery notes)';
+
+  @override
+  String get rvHelp =>
+      'Even when a supplier delivers several orders at once, each line of the delivery note is allotted to the order it is for: sure when a class code or order date is written on it, else a guess (amber) from the orders still owed it. Check a guess later: keep it, or move it to another order. More than ordered, or not ordered at all (red), is held back.';
+
+  @override
+  String get rvNew => 'Put in a delivery note';
+
+  @override
+  String get rvNone => 'No deliveries recorded yet';
+
+  @override
+  String get rvSupplier => 'Supplier';
+
+  @override
+  String get rvReceivedOn => 'Received on';
+
+  @override
+  String get rvDocNo => 'Delivery note no.';
+
+  @override
+  String get rvPickFile => 'Choose the delivery note (Excel, PDF, picture)';
+
+  @override
+  String get rvPickFirst => 'Choose the supplier first';
+
+  @override
+  String get rvColProduct => 'Product';
+
+  @override
+  String get rvColQty => 'Qty';
+
+  @override
+  String get rvColOrderDate => 'Order date (on the paper)';
+
+  @override
+  String get rvColWhere => 'For which order';
+
+  @override
+  String get rvSure => 'Sure';
+
+  @override
+  String get rvGuess => 'Guess';
+
+  @override
+  String get rvBasisClassCode => 'Class code';
+
+  @override
+  String get rvBasisOrderDate => 'Order date';
+
+  @override
+  String get rvBasisOnlyOne => 'The only order owed it';
+
+  @override
+  String get rvBasisExactQty => 'Count matches what is owed';
+
+  @override
+  String get rvBasisFifo => 'Oldest order first';
+
+  @override
+  String get rvBasisManual => 'Chosen by a person';
+
+  @override
+  String rvExtra(int n) {
+    return 'Extra $n (more than ordered)';
+  }
+
+  @override
+  String rvUnknown(int n) {
+    return 'Not ordered $n (on no order)';
+  }
+
+  @override
+  String get rvNoteClass => 'No order matches the class code on the paper';
+
+  @override
+  String get rvNoteDate => 'No order matches the order date on the paper';
+
+  @override
+  String get rvReplan => 'Allot again';
+
+  @override
+  String get rvSave => 'Record the delivery';
+
+  @override
+  String rvSaved(String no) {
+    return '$no recorded';
+  }
+
+  @override
+  String rvSummary(int lines, int qty, int unsure, int over) {
+    return '$lines lines, $qty pcs (guess $unsure, extra/not ordered $over)';
+  }
+
+  @override
+  String rvCases(int n) {
+    return '$n orders';
+  }
+
+  @override
+  String rvOrderChip(String no, String date) {
+    return '$no (ordered $date)';
+  }
+
+  @override
+  String rvCompare(String wished, String available, String reply,
+      String delivered, String left) {
+    return 'Wished $wished · answered $available · final $reply · in $delivered · left $left';
+  }
+
+  @override
+  String rvThis(int n) {
+    return 'This time $n';
+  }
+
+  @override
+  String get rvConfirmGuess => 'Keep as it is';
+
+  @override
+  String get rvMove => 'To another order';
+
+  @override
+  String get rvAssign => 'Put on an order';
+
+  @override
+  String get rvMoveTitle => 'Which order is it for?';
+
+  @override
+  String get rvMoveNone => 'No order is waiting for this product';
+
+  @override
+  String rvUnsureShort(int n) {
+    return 'guess $n';
+  }
+
+  @override
+  String rvOwedLeft(int n) {
+    return '$n left';
+  }
 }

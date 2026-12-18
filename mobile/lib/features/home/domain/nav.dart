@@ -49,6 +49,7 @@ final List<NavGroup> navGroups = [
   NavGroup('warehouse', (l) => l.navGroupWarehouse, [
     NavEntry('wait_delivery', '/orders?waiting=delivery', Icons.inventory_2_outlined, (l) => l.navWaitDelivery,
         help: (l) => l.navWaitDeliveryHelp, waiting: 'delivery'),
+    NavEntry('receipts', '/receipts', Icons.move_to_inbox_outlined, (l) => l.rvNav, help: (l) => l.rvNavHelp),
     NavEntry('packing', '/shipments/new', Icons.pallet, (l) => l.navPacking, help: (l) => l.navPackingHelp, right: NavRight.ship),
     NavEntry('undelivered', '/orders/undelivered', Icons.hourglass_bottom, (l) => l.unButton, help: (l) => l.unHelp),
     NavEntry('packing_ai', '/packing-ai', Icons.auto_awesome, (l) => l.pkaNav, help: (l) => l.pkaNavHelp, right: NavRight.ship),
@@ -83,6 +84,8 @@ final List<NavGroup> navGroups = [
     id = 'order_new';
   } else if (p == '/orders/undelivered') {
     id = 'undelivered';
+  } else if (p.startsWith('/receipts')) {
+    id = 'receipts';
   } else if (p.startsWith('/settings')) {
     id = 'settings';
   } else if (p.startsWith('/orders') || p.startsWith('/cases')) {

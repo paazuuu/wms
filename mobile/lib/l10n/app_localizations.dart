@@ -9545,6 +9545,259 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'外箱: Webで {n} 件・AIの見積もり {e} 件を入れました（「外箱」で確かめて直せます）'**
   String paiCartonAutoDone(int n, int e);
+
+  /// No description provided for @rvNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷（納品書）'**
+  String get rvNav;
+
+  /// No description provided for @rvNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の納品書を入れ、各行がどの注文の分かを割り当てる（まとめ納品にも対応）'**
+  String get rvNavHelp;
+
+  /// No description provided for @rvTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷（仕入先の納品書）'**
+  String get rvTitle;
+
+  /// No description provided for @rvHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先が複数の注文をまとめて納品しても、納品書の各行がどの注文の分かを割り当てます。識別コードか注文日が書いてあれば確定、なければ未納の注文から目星（黄色）をつけます。目星はあとで確かめて「このまま確定」か「別の注文へ」。過剰・注文外（赤）はどの注文にも入れずに止めます。'**
+  String get rvHelp;
+
+  /// No description provided for @rvNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書を入れる'**
+  String get rvNew;
+
+  /// No description provided for @rvNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ入荷の記録はありません'**
+  String get rvNone;
+
+  /// No description provided for @rvSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get rvSupplier;
+
+  /// No description provided for @rvReceivedOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷日'**
+  String get rvReceivedOn;
+
+  /// No description provided for @rvDocNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書番号'**
+  String get rvDocNo;
+
+  /// No description provided for @rvPickFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書を選ぶ（Excel・PDF・画像）'**
+  String get rvPickFile;
+
+  /// No description provided for @rvPickFirst.
+  ///
+  /// In ja, this message translates to:
+  /// **'先に仕入先を選んでください'**
+  String get rvPickFirst;
+
+  /// No description provided for @rvColProduct.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品'**
+  String get rvColProduct;
+
+  /// No description provided for @rvColQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'数量'**
+  String get rvColQty;
+
+  /// No description provided for @rvColOrderDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日（書類）'**
+  String get rvColOrderDate;
+
+  /// No description provided for @rvColWhere.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの注文の分か'**
+  String get rvColWhere;
+
+  /// No description provided for @rvSure.
+  ///
+  /// In ja, this message translates to:
+  /// **'確定'**
+  String get rvSure;
+
+  /// No description provided for @rvGuess.
+  ///
+  /// In ja, this message translates to:
+  /// **'目星'**
+  String get rvGuess;
+
+  /// No description provided for @rvBasisClassCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コード'**
+  String get rvBasisClassCode;
+
+  /// No description provided for @rvBasisOrderDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日'**
+  String get rvBasisOrderDate;
+
+  /// No description provided for @rvBasisOnlyOne.
+  ///
+  /// In ja, this message translates to:
+  /// **'待っている注文は1つだけ'**
+  String get rvBasisOnlyOne;
+
+  /// No description provided for @rvBasisExactQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'数量が未納と一致'**
+  String get rvBasisExactQty;
+
+  /// No description provided for @rvBasisFifo.
+  ///
+  /// In ja, this message translates to:
+  /// **'古い注文から'**
+  String get rvBasisFifo;
+
+  /// No description provided for @rvBasisManual.
+  ///
+  /// In ja, this message translates to:
+  /// **'人が決めた'**
+  String get rvBasisManual;
+
+  /// No description provided for @rvExtra.
+  ///
+  /// In ja, this message translates to:
+  /// **'過剰 {n}（注文より多い）'**
+  String rvExtra(int n);
+
+  /// No description provided for @rvUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文外 {n}（どの注文にもない）'**
+  String rvUnknown(int n);
+
+  /// No description provided for @rvNoteClass.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類の識別コードに合う注文がありません'**
+  String get rvNoteClass;
+
+  /// No description provided for @rvNoteDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類の注文日に合う注文がありません'**
+  String get rvNoteDate;
+
+  /// No description provided for @rvReplan.
+  ///
+  /// In ja, this message translates to:
+  /// **'割り当て直す'**
+  String get rvReplan;
+
+  /// No description provided for @rvSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷を記録'**
+  String get rvSave;
+
+  /// No description provided for @rvSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'{no} を記録しました'**
+  String rvSaved(String no);
+
+  /// No description provided for @rvSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'{lines} 行・{qty} 個（目星 {unsure}・過剰/注文外 {over}）'**
+  String rvSummary(int lines, int qty, int unsure, int over);
+
+  /// No description provided for @rvCases.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {n} 件'**
+  String rvCases(int n);
+
+  /// No description provided for @rvOrderChip.
+  ///
+  /// In ja, this message translates to:
+  /// **'{no}（{date} 注文）'**
+  String rvOrderChip(String no, String date);
+
+  /// No description provided for @rvCompare.
+  ///
+  /// In ja, this message translates to:
+  /// **'要望 {wished}・返信 {available}・最終案 {reply}・届いた分 {delivered}・残り {left}'**
+  String rvCompare(String wished, String available, String reply,
+      String delivered, String left);
+
+  /// No description provided for @rvThis.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回 {n}'**
+  String rvThis(int n);
+
+  /// No description provided for @rvConfirmGuess.
+  ///
+  /// In ja, this message translates to:
+  /// **'このまま確定'**
+  String get rvConfirmGuess;
+
+  /// No description provided for @rvMove.
+  ///
+  /// In ja, this message translates to:
+  /// **'別の注文へ'**
+  String get rvMove;
+
+  /// No description provided for @rvAssign.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文に入れる'**
+  String get rvAssign;
+
+  /// No description provided for @rvMoveTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの注文の分にしますか'**
+  String get rvMoveTitle;
+
+  /// No description provided for @rvMoveNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'この商品を待っている注文はありません'**
+  String get rvMoveNone;
+
+  /// No description provided for @rvUnsureShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'目星 {n}'**
+  String rvUnsureShort(int n);
+
+  /// No description provided for @rvOwedLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'残り {n}'**
+  String rvOwedLeft(int n);
 }
 
 class _AppLocalizationsDelegate

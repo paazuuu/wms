@@ -4182,5 +4182,141 @@
         "type": "int"
       }
     }
+  },
+  "rvNav": "入荷（納品書）",
+  "rvNavHelp": "仕入先の納品書を入れ、各行がどの注文の分かを割り当てる（まとめ納品にも対応）",
+  "rvTitle": "入荷（仕入先の納品書）",
+  "rvHelp": "仕入先が複数の注文をまとめて納品しても、納品書の各行がどの注文の分かを割り当てます。識別コードか注文日が書いてあれば確定、なければ未納の注文から目星（黄色）をつけます。目星はあとで確かめて「このまま確定」か「別の注文へ」。過剰・注文外（赤）はどの注文にも入れずに止めます。",
+  "rvNew": "納品書を入れる",
+  "rvNone": "まだ入荷の記録はありません",
+  "rvSupplier": "仕入先",
+  "rvReceivedOn": "入荷日",
+  "rvDocNo": "納品書番号",
+  "rvPickFile": "納品書を選ぶ（Excel・PDF・画像）",
+  "rvPickFirst": "先に仕入先を選んでください",
+  "rvColProduct": "商品",
+  "rvColQty": "数量",
+  "rvColOrderDate": "注文日（書類）",
+  "rvColWhere": "どの注文の分か",
+  "rvSure": "確定",
+  "rvGuess": "目星",
+  "rvBasisClassCode": "識別コード",
+  "rvBasisOrderDate": "注文日",
+  "rvBasisOnlyOne": "待っている注文は1つだけ",
+  "rvBasisExactQty": "数量が未納と一致",
+  "rvBasisFifo": "古い注文から",
+  "rvBasisManual": "人が決めた",
+  "rvExtra": "過剰 {n}（注文より多い）",
+  "@rvExtra": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvUnknown": "注文外 {n}（どの注文にもない）",
+  "@rvUnknown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvNoteClass": "書類の識別コードに合う注文がありません",
+  "rvNoteDate": "書類の注文日に合う注文がありません",
+  "rvReplan": "割り当て直す",
+  "rvSave": "入荷を記録",
+  "rvSaved": "{no} を記録しました",
+  "@rvSaved": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "rvSummary": "{lines} 行・{qty} 個（目星 {unsure}・過剰/注文外 {over}）",
+  "@rvSummary": {
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "int"
+      },
+      "unsure": {
+        "type": "int"
+      },
+      "over": {
+        "type": "int"
+      }
+    }
+  },
+  "rvCases": "注文 {n} 件",
+  "@rvCases": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvOrderChip": "{no}（{date} 注文）",
+  "@rvOrderChip": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rvCompare": "要望 {wished}・返信 {available}・最終案 {reply}・届いた分 {delivered}・残り {left}",
+  "@rvCompare": {
+    "placeholders": {
+      "wished": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "reply": {
+        "type": "String"
+      },
+      "delivered": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "rvThis": "今回 {n}",
+  "@rvThis": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvConfirmGuess": "このまま確定",
+  "rvMove": "別の注文へ",
+  "rvAssign": "注文に入れる",
+  "rvMoveTitle": "どの注文の分にしますか",
+  "rvMoveNone": "この商品を待っている注文はありません",
+  "rvUnsureShort": "目星 {n}",
+  "@rvUnsureShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvOwedLeft": "残り {n}",
+  "@rvOwedLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

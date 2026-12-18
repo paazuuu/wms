@@ -1,0 +1,244 @@
+import 'package:equatable/equatable.dart';
+
+// 入荷は仕入先ごと (0293): a supplier's delivery note (later its bill) for
+// the goods of many orders at once — each of its lines allotted to the
+// order lines it fills, and how sure that is.
+
+int? _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
+String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
+DateTime? _day(Object? v) => v == null ? null : DateTime.tryParse('$v');
+List<Map<String, dynamic>> _list(Object? v) => [for (final e in (v is List ? v : const [])) if (e is Map) e.cast<String, dynamic>()];
+
+/// Why a line went to the order it went to: 識別コード, 注文日, the only order
+/// owed it (all sure); the one order owed exactly that many, the oldest
+/// first (目星); a person's choice.
+enum PcAllocBasis { classCode, orderDate, onlyOne, exactQty, fifo, manual }
+
+PcAllocBasis pcAllocBasis(Object? v) => switch ('$v') {
+      'class_code' => PcAllocBasis.classCode,
+      'order_date' => PcAllocBasis.orderDate,
+      'only_one' => PcAllocBasis.onlyOne,
+      'exact_qty' => PcAllocBasis.exactQty,
+      'fifo' => PcAllocBasis.fifo,
+      _ => PcAllocBasis.manual,
+    };
+
+String pcAllocBasisName(PcAllocBasis b) => switch (b) {
+      PcAllocBasis.classCode => 'class_code',
+      PcAllocBasis.orderDate => 'order_date',
+      PcAllocBasis.onlyOne => 'only_one',
+      PcAllocBasis.exactQty => 'exact_qty',
+      PcAllocBasis.fifo => 'fifo',
+      PcAllocBasis.manual => 'manual',
+    };
+
+/// Part of a paper's line put on one order's line: the order, and that
+/// line's numbers side by side (要望・返信・最終案・正式発注・届いた分).
+class PcAlloc extends Equatable {
+  const PcAlloc({
+    this.id,
+    required this.lineId,
+    required this.caseId,
+    this.caseNo,
+    this.orderId,
+    this.orderNo,
+    this.orderedOn,
+    this.classCode,
+    this.owed,
+    required this.qty,
+    this.basis = PcAllocBasis.manual,
+    this.sure = true,
+    this.wished,
+    this.available,
+    this.reply,
+    this.confirmed,
+    this.delivered,
+    this.cancelled,
+  });
+
+  factory PcAlloc.fromJson(Map<String, dynamic> j) => PcAlloc(
+        id: _i(j['id']),
+        lineId: _i(j['line_id']) ?? 0,
+        caseId: _i(j['case_id']) ?? 0,
+        caseNo: _s(j['case_no']),
+        orderId: _i(j['order_id']),
+        orderNo: _s(j['order_no']),
+        orderedOn: _day(j['ordered_on']),
+        classCode: _s(j['class_code']),
+        owed: _i(j['owed']),
+        qty: _i(j['qty']) ?? 0,
+        basis: pcAllocBasis(j['basis']),
+        sure: j['sure'] == true,
+        wished: _i(j['wished']),
+        available: _i(j['available']),
+        reply: _i(j['reply']),
+        confirmed: _i(j['confirmed']),
+        delivered: _i(j['delivered']),
+        cancelled: _i(j['cancelled']),
+      );
+
+  /// Kept (0293): null while only planned.
+  final int? id;
+  final int lineId;
+  final int caseId;
+  final String? caseNo;
+  final int? orderId;
+  final String? orderNo;
+
+  /// The order's 注文日 (its first wish).
+  final DateTime? orderedOn;
+  final String? classCode;
+
+  /// Still owed when planned.
+  final int? owed;
+  final int qty;
+  final PcAllocBasis basis;
+
+  /// False: a guess (目星).
+  final bool sure;
+  final int? wished, available, reply, confirmed, delivered, cancelled;
+
+  PcAlloc withQty(int q) => PcAlloc(
+      id: id, lineId: lineId, caseId: caseId, caseNo: caseNo, orderId: orderId, orderNo: orderNo, orderedOn: orderedOn,
+      classCode: classCode, owed: owed, qty: q, basis: basis, sure: sure, wished: wished, available: available, reply: reply,
+      confirmed: confirmed, delivered: delivered, cancelled: cancelled);
+
+  Map<String, dynamic> toJson() => {'line_id': lineId, 'qty': qty, 'basis': pcAllocBasisName(basis), 'sure': sure};
+
+  @override
+  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered];
+}
+
+/// ok: all of it went to orders; extra (過剰): more than was owed;
+/// unknown (注文外): no order is owed it.
+enum PcReceiptState { ok, extra, unknown }
+
+/// The plan for one line of a paper (pc_receipt_plan).
+class PcReceiptPlan extends Equatable {
+  const PcReceiptPlan({required this.key, this.allocs = const [], this.over = 0, this.state = PcReceiptState.ok, this.notes = const []});
+
+  factory PcReceiptPlan.fromJson(Map<String, dynamic> j) => PcReceiptPlan(
+        key: _i(j['key']) ?? 0,
+        allocs: [for (final a in _list(j['allocs'])) PcAlloc.fromJson(a)],
+        over: _i(j['over']) ?? 0,
+        state: switch ('${j['state']}') { 'extra' => PcReceiptState.extra, 'unknown' => PcReceiptState.unknown, _ => PcReceiptState.ok },
+        notes: [for (final v in (j['notes'] is List ? j['notes'] as List : const [])) '$v'],
+      );
+
+  final int key;
+  final List<PcAlloc> allocs;
+  final int over;
+  final PcReceiptState state;
+
+  /// class_code_unmatched / order_date_unmatched: what the paper said that
+  /// no order owed it matched.
+  final List<String> notes;
+
+  @override
+  List<Object?> get props => [key, allocs, over, state, notes];
+}
+
+/// A line of a paper: what it says, and where it went.
+class PcReceiptLine extends Equatable {
+  const PcReceiptLine({
+    this.id,
+    this.rowNo,
+    this.productCode,
+    this.janCode,
+    this.name,
+    this.maker,
+    required this.qty,
+    this.orderDate,
+    this.classCode,
+    this.allocs = const [],
+    this.over = 0,
+  });
+
+  factory PcReceiptLine.fromJson(Map<String, dynamic> j) => PcReceiptLine(
+        id: _i(j['id']),
+        rowNo: _i(j['row_no']),
+        productCode: _s(j['product_code']),
+        janCode: _s(j['jan_code']),
+        name: _s(j['name']),
+        maker: _s(j['maker']),
+        qty: _i(j['qty']) ?? 0,
+        orderDate: _day(j['order_date']),
+        classCode: _s(j['class_code']),
+        allocs: [for (final a in _list(j['allocs'])) PcAlloc.fromJson(a)],
+        over: _i(j['over']) ?? 0,
+      );
+
+  final int? id;
+  final int? rowNo;
+  final String? productCode, janCode, name, maker;
+  final int qty;
+  final DateTime? orderDate;
+  final String? classCode;
+  final List<PcAlloc> allocs;
+
+  /// Not put on any order (過剰・注文外).
+  final int over;
+
+  String get label => [productCode ?? janCode ?? '—', if ((name ?? '').isNotEmpty) name!].join('  ');
+
+  @override
+  List<Object?> get props => [id, rowNo, productCode, janCode, name, qty, orderDate, classCode, allocs, over];
+}
+
+/// A paper that came in: from whom, when, and how it was allotted.
+class PcReceipt extends Equatable {
+  const PcReceipt({
+    required this.id,
+    required this.receiptNo,
+    this.supplierId,
+    this.supplierName,
+    this.receivedOn,
+    this.docNo,
+    this.fileName,
+    this.lineCount = 0,
+    this.qty = 0,
+    this.unsure = 0,
+    this.over = 0,
+    this.cases = 0,
+    this.lines = const [],
+  });
+
+  factory PcReceipt.fromJson(Map<String, dynamic> j) => PcReceipt(
+        id: _i(j['id']) ?? 0,
+        receiptNo: _s(j['receipt_no']) ?? '',
+        supplierId: _i(j['supplier_id']),
+        supplierName: _s(j['supplier_name']),
+        receivedOn: _day(j['received_on']),
+        docNo: _s(j['doc_no']),
+        fileName: _s(j['file_name']),
+        lineCount: j['lines'] is List ? (j['lines'] as List).length : _i(j['lines']) ?? 0,
+        qty: _i(j['qty']) ?? 0,
+        unsure: _i(j['unsure']) ?? 0,
+        over: _i(j['over']) ?? 0,
+        cases: _i(j['cases']) ?? 0,
+        lines: [for (final e in _list(j['lines'])) PcReceiptLine.fromJson(e)],
+      );
+
+  final int id;
+  final String receiptNo;
+  final int? supplierId;
+  final String? supplierName;
+  final DateTime? receivedOn;
+  final String? docNo;
+  final String? fileName;
+  final int lineCount;
+  final int qty;
+
+  /// Pieces put on an order only as a guess (目星).
+  final int unsure;
+
+  /// Pieces on no order (過剰・注文外).
+  final int over;
+
+  /// The orders (cases) it filled.
+  final int cases;
+  final List<PcReceiptLine> lines;
+
+  @override
+  List<Object?> get props => [id, receiptNo, supplierId, supplierName, receivedOn, docNo, lineCount, qty, unsure, over, cases, lines];
+}

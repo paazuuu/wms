@@ -15,6 +15,7 @@ import '../../features/procurement/presentation/case_detail_screen.dart';
 import '../../features/procurement/presentation/documents_screen.dart';
 import '../../features/procurement/presentation/order_detail_screen.dart';
 import '../../features/procurement/presentation/order_new_screen.dart';
+import '../../features/procurement/presentation/receipt_screen.dart';
 import '../../features/procurement/presentation/undelivered_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/procurement/presentation/stock_screen.dart';
@@ -38,6 +39,11 @@ class AppRoutes {
 
   /// 未納品（期日つき）(0269).
   static const undelivered = '/orders/undelivered';
+
+  /// 入荷は仕入先ごと (0293): the delivery notes that came in.
+  static const receipts = '/receipts';
+  static const receiptNew = '/receipts/new';
+  static String receipt(int id) => '/receipts/$id';
 
   /// An order 作成中 (0265), continued where it was made.
   static String orderDraft(int id) => '/orders/new?draft=$id';
@@ -99,6 +105,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: AppRoutes.settings, builder: (_, __) => const SettingsScreen()),
           GoRoute(path: AppRoutes.undelivered, builder: (_, __) => const UndeliveredScreen()),
+          GoRoute(path: AppRoutes.receipts, builder: (_, __) => const ReceiptsScreen()),
+          GoRoute(path: AppRoutes.receiptNew, builder: (_, __) => const ReceiptNewScreen()),
+          GoRoute(
+            path: '/receipts/:id',
+            builder: (_, s) => ReceiptScreen(key: ValueKey('receipt-${s.pathParameters['id']}'), id: int.parse(s.pathParameters['id']!)),
+          ),
           GoRoute(
             path: AppRoutes.orderNew,
             builder: (_, s) => OrderNewScreen(

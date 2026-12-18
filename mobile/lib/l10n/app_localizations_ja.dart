@@ -5450,4 +5450,152 @@ class AppLocalizationsJa extends AppLocalizations {
   String paiCartonAutoDone(int n, int e) {
     return '外箱: Webで $n 件・AIの見積もり $e 件を入れました（「外箱」で確かめて直せます）';
   }
+
+  @override
+  String get rvNav => '入荷（納品書）';
+
+  @override
+  String get rvNavHelp => '仕入先の納品書を入れ、各行がどの注文の分かを割り当てる（まとめ納品にも対応）';
+
+  @override
+  String get rvTitle => '入荷（仕入先の納品書）';
+
+  @override
+  String get rvHelp =>
+      '仕入先が複数の注文をまとめて納品しても、納品書の各行がどの注文の分かを割り当てます。識別コードか注文日が書いてあれば確定、なければ未納の注文から目星（黄色）をつけます。目星はあとで確かめて「このまま確定」か「別の注文へ」。過剰・注文外（赤）はどの注文にも入れずに止めます。';
+
+  @override
+  String get rvNew => '納品書を入れる';
+
+  @override
+  String get rvNone => 'まだ入荷の記録はありません';
+
+  @override
+  String get rvSupplier => '仕入先';
+
+  @override
+  String get rvReceivedOn => '入荷日';
+
+  @override
+  String get rvDocNo => '納品書番号';
+
+  @override
+  String get rvPickFile => '納品書を選ぶ（Excel・PDF・画像）';
+
+  @override
+  String get rvPickFirst => '先に仕入先を選んでください';
+
+  @override
+  String get rvColProduct => '商品';
+
+  @override
+  String get rvColQty => '数量';
+
+  @override
+  String get rvColOrderDate => '注文日（書類）';
+
+  @override
+  String get rvColWhere => 'どの注文の分か';
+
+  @override
+  String get rvSure => '確定';
+
+  @override
+  String get rvGuess => '目星';
+
+  @override
+  String get rvBasisClassCode => '識別コード';
+
+  @override
+  String get rvBasisOrderDate => '注文日';
+
+  @override
+  String get rvBasisOnlyOne => '待っている注文は1つだけ';
+
+  @override
+  String get rvBasisExactQty => '数量が未納と一致';
+
+  @override
+  String get rvBasisFifo => '古い注文から';
+
+  @override
+  String get rvBasisManual => '人が決めた';
+
+  @override
+  String rvExtra(int n) {
+    return '過剰 $n（注文より多い）';
+  }
+
+  @override
+  String rvUnknown(int n) {
+    return '注文外 $n（どの注文にもない）';
+  }
+
+  @override
+  String get rvNoteClass => '書類の識別コードに合う注文がありません';
+
+  @override
+  String get rvNoteDate => '書類の注文日に合う注文がありません';
+
+  @override
+  String get rvReplan => '割り当て直す';
+
+  @override
+  String get rvSave => '入荷を記録';
+
+  @override
+  String rvSaved(String no) {
+    return '$no を記録しました';
+  }
+
+  @override
+  String rvSummary(int lines, int qty, int unsure, int over) {
+    return '$lines 行・$qty 個（目星 $unsure・過剰/注文外 $over）';
+  }
+
+  @override
+  String rvCases(int n) {
+    return '注文 $n 件';
+  }
+
+  @override
+  String rvOrderChip(String no, String date) {
+    return '$no（$date 注文）';
+  }
+
+  @override
+  String rvCompare(String wished, String available, String reply,
+      String delivered, String left) {
+    return '要望 $wished・返信 $available・最終案 $reply・届いた分 $delivered・残り $left';
+  }
+
+  @override
+  String rvThis(int n) {
+    return '今回 $n';
+  }
+
+  @override
+  String get rvConfirmGuess => 'このまま確定';
+
+  @override
+  String get rvMove => '別の注文へ';
+
+  @override
+  String get rvAssign => '注文に入れる';
+
+  @override
+  String get rvMoveTitle => 'どの注文の分にしますか';
+
+  @override
+  String get rvMoveNone => 'この商品を待っている注文はありません';
+
+  @override
+  String rvUnsureShort(int n) {
+    return '目星 $n';
+  }
+
+  @override
+  String rvOwedLeft(int n) {
+    return '残り $n';
+  }
 }
