@@ -10824,6 +10824,7 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - 本番データで確認: 2026/12/18 の提案（150行・62,574個）はパレット2枚だった（高さを考えていなかった）。
 - 「箱の情報」の「足りない分をAIで調べる」: packing-ai の mode "cartons" が、外箱の入数・外寸・総重量をWeb（メーカーのカタログ・公式サイト）で調べて pc_carton_learn（from=web）に入れる（1回30件まで）。ダンボールだけの重さはサイズからの見積もり。
 - デプロイ: packing-ai v6（本番）。procurement-read v20（下調べで外箱も集める変更を反映）。ソース一式（約142KB）は一度に送れないため、`deno bundle --minify --platform deno procurement-read/index.ts` で1ファイル（約60KB、日本語はそのままの文字）にまとめて送った。中身はリポジトリのソースと同じで、次からも同じ手順で出せる。起動確認: 匿名キーで 403「not permitted」。
+- 動作確認（12/18）: ①デプロイしたバンドルを手元で通信だけ差し替えて実行 → Gemini の外箱の答え（"1,000"・"30cm" の書き方も数値に直す）が、ユーザーのトークンで `pc_carton_learn`（from: web）に渡る。②本物の Gemini に同じ指示文で在庫6商品（文具）を調べさせた → 6件とも外箱は「載っていない」（carton: null・推測なし）で、保存されるものはなし。文具はネットにケースの外寸・総重量がほとんど載っていない。③保存側は本番 DB でユーザーとして実行して取り消し → Web の外箱は新規で保存され、過去PL より優先、実測は Web で上書きされない。外箱がネットで見つからない商品は、梱包画面の「外箱」でAIのおおよその調べ（packing-ai）か実測を入れる。
 
 ## Rollout discipline
 
