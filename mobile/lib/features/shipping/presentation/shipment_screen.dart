@@ -781,7 +781,12 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               onCartons: () => pcCartonDialog(context, ref.read(procurementRepositoryProvider), [
                 for (final g in pcStockGroups(_shownStock))
                   if ((g.first.line.productCode ?? '').trim().isNotEmpty)
-                    (code: g.first.line.productCode!.trim(), name: g.first.line.label, weightG: g.first.line.unitWeightG),
+                    (
+                      code: g.first.line.productCode!.trim(),
+                      name: g.first.line.label,
+                      weightG: g.first.line.unitWeightG,
+                      maker: g.first.line.maker,
+                    ),
               ]),
               onShowList: () {
                 final c = _listKey.currentContext;

@@ -232,4 +232,22 @@ void main() {
     await tester.pumpAndSettle();
     expect((repo.pallet.maxHeightCm, repo.pallet.palletKg, repo.pallet.wrapKg), (120.0, 15.0, 0.5));
   });
+
+  testWidgets('the AI looks for the missing cartons on the web, and the list comes back with them', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock)
+      ..cartons = {'ABC-1': const PcCarton(pcs: 5, l: 48, w: 27, h: 23, dimsFrom: PcCartonFrom.pl)}
+      ..cartonsFound = {'ABC-2': const PcCarton(pcs: 20, l: 30, w: 20, h: 15, dimsFrom: PcCartonFrom.web)};
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1500, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(_Packing())]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-cartons')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cb-ai')));
+    await tester.pumpAndSettle();
+    expect(repo.cartonsAsked, ['ABC-2']);
+    // Back with it: all known, from the catalog / web.
+    expect(find.text('箱の分かっている商品 2 / 2'), findsOneWidget);
+    expect(find.byKey(const ValueKey('cb-ai')), findsNothing);
+    expect(find.text('カタログ・Web'), findsOneWidget);
+  });
 }

@@ -1591,5 +1591,7 @@
   "paiCartons": "Cartons (pieces, size, carton)",
   "paiPlan": "About {m3} m³ · {kg} kg in all → at least {n} pallets (up to {h} cm high)",
   "paiPlanKnown": "Cartons known for {known} products; {unknown} estimated with a typical carton",
-  "paiPalletFig": "about {c} cartons · about {h} cm high"
+  "paiPalletFig": "about {c} cartons · about {h} cm high",
+  "cbAiLookup": "Ask the AI for the missing ({n})",
+  "cbAiFound": "The AI found {n} cartons (looked for {of})"
 }

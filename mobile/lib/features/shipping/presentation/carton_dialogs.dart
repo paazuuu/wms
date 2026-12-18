@@ -9,7 +9,7 @@ import '../../procurement/presentation/pc_ui.dart';
 
 /// A product to pack, for the carton dialog: its 品番, name and one piece's
 /// weight (the knowledge's, grams).
-typedef PcCartonItem = ({String code, String name, double? weightG});
+typedef PcCartonItem = ({String code, String name, double? weightG, String? maker});
 
 double? _n(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', ''));
 String _t(num? v) => v == null ? '' : (v == v.roundToDouble() ? '${v.toInt()}' : '$v');
@@ -114,15 +114,27 @@ class _SettingsDialogState extends State<_SettingsDialog> {
 /// kept.
 Future<int?> pcCartonDialog(BuildContext context, ProcurementRepository repo, List<PcCartonItem> items) async {
   final codes = [for (final i in items) i.code];
-  final facts = await repo.cartonFacts(codes);
   final settings = await repo.palletSettings();
-  if (!context.mounted) return null;
-  final known = facts is ApiSuccess<Map<String, PcCarton>> ? facts.data : const <String, PcCarton>{};
   final s = settings is ApiSuccess<PcPalletSettings> ? settings.data : const PcPalletSettings();
-  final changed = await showDialog<List<Map<String, dynamic>>>(
-    context: context,
-    builder: (_) => _CartonDialog(items: items, known: known, settings: s),
-  );
+  List<Map<String, dynamic>>? changed;
+  // Asked to look on the web: looked for, then the list again.
+  while (true) {
+    final facts = await repo.cartonFacts(codes);
+    if (!context.mounted) return null;
+    final known = facts is ApiSuccess<Map<String, PcCarton>> ? facts.data : const <String, PcCarton>{};
+    final got = await showDialog<Object>(
+      context: context,
+      builder: (_) => _CartonDialog(items: items, known: known, settings: s),
+    );
+    if (got is List<PcCartonItem>) {
+      if (!context.mounted) return null;
+      final n = await pcRun(context, repo.cartonLookup([for (final i in got.take(30)) (code: i.code, maker: i.maker, name: i.name)]));
+      if (n != null && context.mounted) pcToast(context, AppLocalizations.of(context).cbAiFound(n, got.length.clamp(0, 30)));
+      continue;
+    }
+    changed = got is List<Map<String, dynamic>> ? got : null;
+    break;
+  }
   if (changed == null || changed.isEmpty || !context.mounted) return null;
   final n = await pcRun(context, repo.cartonLearn(changed));
   if (n != null && context.mounted) pcToast(context, AppLocalizations.of(context).cbSaved(n));
@@ -340,6 +352,13 @@ class _CartonDialogState extends State<_CartonDialog> {
         ]),
       ),
       actions: [
+        if (missing > 0)
+          OutlinedButton.icon(
+            key: const ValueKey('cb-ai'),
+            onPressed: () => Navigator.of(context).pop(<PcCartonItem>[for (final r in _rows) if (r.missing) r.item]),
+            icon: const Icon(Icons.travel_explore, size: 18),
+            label: Text(l.cbAiLookup(missing.clamp(0, 30))),
+          ),
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
         FilledButton(
           key: const ValueKey('cb-save'),

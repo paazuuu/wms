@@ -5422,4 +5422,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String paiPalletFig(int c, int h) {
     return '箱 約$c・高さ 約$h cm';
   }
+
+  @override
+  String cbAiLookup(int n) {
+    return '足りない分をAIで調べる（$n 件）';
+  }
+
+  @override
+  String cbAiFound(int n, int of) {
+    return 'AIが $n 件の外箱を見つけました（$of 件を調べました）';
+  }
 }

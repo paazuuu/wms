@@ -1591,5 +1591,7 @@
   "paiCartons": "箱子信息（入数・尺寸・纸箱）",
   "paiPlan": "合计约 {m3} m³・{kg} kg → 至少 {n} 个托盘（高度 {h} cm 以内）",
   "paiPlanKnown": "已知箱子的商品 {known} 件・按标准箱估算的商品 {unknown} 件",
-  "paiPalletFig": "约{c}箱・高约{h} cm"
+  "paiPalletFig": "约{c}箱・高约{h} cm",
+  "cbAiLookup": "用AI查找缺少的（{n} 件）",
+  "cbAiFound": "AI找到了 {n} 个外箱（查找了 {of} 件）"
 }

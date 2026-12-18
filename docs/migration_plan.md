@@ -10822,6 +10822,8 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - パレットの設定（pc_settings 'pallet'、「パレット・梱包の設定」で編集）: 高さの上限（既定 140cm、パレット込み）、1パレットの重さの上限 800kg、パレット自体 20kg、ラップ等 0.5kg、梱包材の標準 0.1kg/箱、ダンボール 0.65kg/m²。条件に「高さ120cmまで」と書けばそれが優先。
 - packing-ai: 各行の箱数・体積・重さを見積もり、必要なパレット数（体積は 110×110×(高さ−15cm)×0.85）をAIに伝える。答えの各パレットの高さを計算し、高さのチェック（harness）にかけ、それでも超えるパレットは箱単位で自動的に分ける。
 - 本番データで確認: 2026/12/18 の提案（150行・62,574個）はパレット2枚だった（高さを考えていなかった）。
+- 「箱の情報」の「足りない分をAIで調べる」: packing-ai の mode "cartons" が、外箱の入数・外寸・総重量をWeb（メーカーのカタログ・公式サイト）で調べて pc_carton_learn（from=web）に入れる（1回30件まで）。ダンボールだけの重さはサイズからの見積もり。
+- デプロイ: packing-ai v6（本番）。procurement-read（下調べで外箱も集める変更）は約142KBで一度に送れないため未デプロイ。次に procurement-read を出すときに一緒に反映される。
 
 ## Rollout discipline
 

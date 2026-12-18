@@ -4129,5 +4129,24 @@
         "type": "int"
       }
     }
+  },
+  "cbAiLookup": "足りない分をAIで調べる（{n} 件）",
+  "@cbAiLookup": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cbAiFound": "AIが {n} 件の外箱を見つけました（{of} 件を調べました）",
+  "@cbAiFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "of": {
+        "type": "int"
+      }
+    }
   }
 }

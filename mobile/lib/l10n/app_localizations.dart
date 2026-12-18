@@ -9509,6 +9509,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'箱 約{c}・高さ 約{h} cm'**
   String paiPalletFig(int c, int h);
+
+  /// No description provided for @cbAiLookup.
+  ///
+  /// In ja, this message translates to:
+  /// **'足りない分をAIで調べる（{n} 件）'**
+  String cbAiLookup(int n);
+
+  /// No description provided for @cbAiFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが {n} 件の外箱を見つけました（{of} 件を調べました）'**
+  String cbAiFound(int n, int of);
 }
 
 class _AppLocalizationsDelegate

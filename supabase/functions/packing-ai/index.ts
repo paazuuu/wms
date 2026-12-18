@@ -15,12 +15,16 @@
 //        rules in how to work (INV) and what a practitioner knows (DOM) is
 //        tried on the same order and the proposal with the fewest problems
 //        kept; proposal.harness says what was tried.
+//   POST /packing-ai {mode: "cartons", items: [{code, maker?, name?}]}
+//     → {data: {found: [{code, pcs, l, w, h, kg, url}], asked}} — the outer
+//        cartons looked for on the web (0291) and learnt.
 //   POST /packing-ai {mode: "decide", id, status: "adopted" | "rejected",
 //        final?: {pallets, lines}, final_file_name?, final_path?}
 //     → {data: {diff, review, rules_version}} — what a person decided. Taken
 //        as changed: the differences weighed by the AI and the rules rewritten
 //        as a new version; taken at all: kept as an example for the next.
-import { callerMay, callerRpc, geminiLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
+import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
+import { type CartonFound, cartonPrompt, parseCarton } from "../_shared/carton_find.ts";
 import {
   diffPacking, type Example, nextRules, PACKING_SCHEMA, type PLine, PROPOSAL_SCHEMA, proposalLines, proposePrompt,
   readPackingPrompt, REVIEW_SCHEMA, reviewPrompt, tidyPacking, tidyProposal,
@@ -219,6 +223,24 @@ Deno.serve(async (req) => {
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null, ai_failure: lightFailure(),
         },
       });
+    }
+
+    if (body.mode === "cartons") {
+      const items = (Array.isArray(body.items) ? body.items : [])
+        .filter((i): i is Record<string, unknown> => !!i && typeof i === "object" && !!i.code)
+        .map((i) => ({ code: String(i.code).slice(0, 80), maker: i.maker ? String(i.maker).slice(0, 80) : null, name: i.name ? String(i.name).slice(0, 200) : null }))
+        .slice(0, 30);
+      const found: CartonFound[] = [];
+      for (let k = 0; k < items.length; k += 5) {
+        const got = await Promise.all(items.slice(k, k + 5).map((i) =>
+          geminiSearchLight(cartonPrompt(i), "packing_carton").then((t) => parseCarton(i.code, t)).catch(() => null)
+        ));
+        for (const f of got) if (f) found.push(f);
+      }
+      if (found.length) {
+        await rpc("pc_carton_learn", { p: found.map((f) => ({ code: f.code, pcs: f.pcs, l: f.l, w: f.w, h: f.h, kg: f.kg, from: "web" })) });
+      }
+      return json({ data: { found, asked: items.length, ai_failure: lightFailure() } });
     }
 
     if (body.mode === "decide") {

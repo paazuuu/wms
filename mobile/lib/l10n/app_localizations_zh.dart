@@ -5382,4 +5382,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String paiPalletFig(int c, int h) {
     return '约$c箱・高约$h cm';
   }
+
+  @override
+  String cbAiLookup(int n) {
+    return '用AI查找缺少的（$n 件）';
+  }
+
+  @override
+  String cbAiFound(int n, int of) {
+    return 'AI找到了 $n 个外箱（查找了 $of 件）';
+  }
 }

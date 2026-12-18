@@ -5528,4 +5528,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String paiPalletFig(int c, int h) {
     return 'about $c cartons · about $h cm high';
   }
+
+  @override
+  String cbAiLookup(int n) {
+    return 'Ask the AI for the missing ($n)';
+  }
+
+  @override
+  String cbAiFound(int n, int of) {
+    return 'The AI found $n cartons (looked for $of)';
+  }
 }
