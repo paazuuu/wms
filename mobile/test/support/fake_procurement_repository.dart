@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:wms_mobile/core/api/api_result.dart';
 import 'package:wms_mobile/features/procurement/data/procurement_repository.dart';
+import 'package:wms_mobile/features/procurement/domain/carton.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
@@ -508,6 +509,30 @@ class FakeProcurementRepository implements ProcurementRepository {
   /// 注文AI: the questions asked, and the answer given.
   final askQuestions = <String>[];
   PcAsk askReply = const PcAsk();
+
+  /// Cartons known (0289), those put in by hand, the pallet settings.
+  Map<String, PcCarton> cartons = {};
+  final cartonsLearnt = <Map<String, dynamic>>[];
+  PcPalletSettings pallet = const PcPalletSettings();
+
+  @override
+  Future<ApiResult<Map<String, PcCarton>>> cartonFacts(List<String> codes) async =>
+      ApiSuccess({for (final c in codes) if (cartons[c] != null) c: cartons[c]!});
+
+  @override
+  Future<ApiResult<int>> cartonLearn(List<Map<String, dynamic>> items) async {
+    cartonsLearnt.addAll(items);
+    return ApiSuccess(items.length);
+  }
+
+  @override
+  Future<ApiResult<PcPalletSettings>> palletSettings() async => ApiSuccess(pallet);
+
+  @override
+  Future<ApiResult<PcPalletSettings>> savePalletSettings(PcPalletSettings s) async {
+    pallet = s;
+    return ApiSuccess(s);
+  }
 
   /// The 品番・注文日 set by hand with each question (0286).
   final askFilters = <(List<String>, DateTime?, DateTime?)>[];

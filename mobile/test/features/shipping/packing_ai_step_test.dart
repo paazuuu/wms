@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/api/api_result.dart';
 import 'package:wms_mobile/features/packing_ai/data/packing_ai_repository.dart';
 import 'package:wms_mobile/features/packing_ai/domain/packing_ai.dart';
+import 'package:wms_mobile/features/procurement/domain/carton.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
 
@@ -83,7 +84,7 @@ void main() {
     final repo = FakeProcurementRepository(stockLines: _stock);
     final packing = _Packing();
     await pumpPc(tester, const ShipmentScreen(classCode: 'AB12', ai: true), repo,
-        overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+        size: const Size(1400, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
     await tester.pumpAndSettle();
     // Asked about what is not yet on a pallet, all of it from one order.
     final (lines, conditions, orderId) = packing.proposed.single;
@@ -96,6 +97,15 @@ void main() {
     expect(find.text('・商品B: 重さ不明'), findsOneWidget);
     expect(find.textContaining('参考にした事例 2 件'), findsOneWidget);
     expect(find.text('残 0'), findsWidgets);
+    // At the top: each pallet on one line, and on each stock row its pallets.
+    expect(find.byKey(const ValueKey('pai-panel')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pai-pallet-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pai-pallet-2')), findsOneWidget);
+    expect(find.textContaining('2 品目・25 個'), findsOneWidget);
+    expect(find.text('P1・P2'), findsOneWidget);
+    expect(find.text('P2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pai-show-list')));
+    await tester.pumpAndSettle();
 
     // Saved: the proposal is taken as the person left it, and the
     // shipment remembers it.
@@ -117,7 +127,8 @@ void main() {
   testWidgets('asked by hand with conditions; discarded, the pallets are as before', (tester) async {
     final repo = FakeProcurementRepository(stockLines: _stock);
     final packing = _Packing();
-    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo, overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1400, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
     await tester.pumpAndSettle();
     expect(packing.proposed, isEmpty);
     // 商品B by hand first: only 商品A is left for the AI.
@@ -141,5 +152,84 @@ void main() {
     expect(find.byKey(const ValueKey('pallet-2')), findsNothing);
     expect(packing.decided.single.$2, isFalse);
     expect(find.text('残 0'), findsOneWidget);
+  });
+
+  testWidgets('the panel at the top asks the AI, says how long it takes, and what there is to sort', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock);
+    final packing = _Packing();
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1400, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('まだパレットに積んでいない 2 品目・合計 65 個'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pai-propose-top')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-go')));
+    await tester.pumpAndSettle();
+    expect(packing.proposed, hasLength(1));
+    expect(find.byKey(const ValueKey('pai-pallet-1')), findsOneWidget);
+  });
+
+  test('an empty carton from its size: about half a kilo for 48×27×23 cm', () {
+    final t = pcTareEstimate(48, 27, 23, 0.65);
+    expect(t, inInclusiveRange(0.4, 0.6));
+    final p = PkProposal.fromJson(const {
+      'id': 1,
+      'title': 't',
+      'proposal': {
+        'pallets': [
+          {'no': 1, 'est_weight_kg': 320, 'est_height_cm': 128, 'est_cartons': 24, 'est_volume_m3': 1.1, 'lines': []},
+        ],
+        'plan': {'max_height_cm': 140, 'total_m3': 2.3, 'total_kg': 640, 'min_pallets': 2, 'known': {'carton': 1, 'weight': 1, 'typical': 0}},
+      },
+    });
+    expect((p.pallets.single.heightCm, p.pallets.single.cartons, p.plan!.minPallets, p.plan!.unknown), (128, 24, 2, 1));
+  });
+
+  testWidgets('the cartons are shown and put in: 入数, size, the empty carton, packing — and one carton\'s weight', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock)
+      ..cartons = {'ABC-1': const PcCarton(pcs: 5, l: 48, w: 27, h: 23, dimsFrom: PcCartonFrom.pl)};
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1500, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(_Packing())]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-cartons')));
+    await tester.pumpAndSettle();
+    // ABC-2 has no carton: shown first, only what is missing.
+    expect(find.text('箱の分かっている商品 1 / 2'), findsOneWidget);
+    expect(find.byKey(const ValueKey('cb-row-ABC-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('cb-row-ABC-1')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('cb-only-missing')));
+    await tester.pumpAndSettle();
+    // ABC-1: 5 × 5 kg + the empty carton (estimated, 0.5) = 25.5 kg.
+    expect(find.textContaining('推定0.5'), findsOneWidget);
+    expect(find.text('25.5 kg'), findsOneWidget);
+    // The empty carton put in, and packing for it.
+    await tester.enterText(find.byKey(const ValueKey('cb-tare-0')), '0.6');
+    await tester.tap(find.byKey(const ValueKey('cb-packing-std-0')));
+    await tester.pump();
+    expect(find.text('25.7 kg'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('cb-pcs-1')), '20');
+    await tester.enterText(find.byKey(const ValueKey('cb-l-1')), '30');
+    await tester.enterText(find.byKey(const ValueKey('cb-w-1')), '20');
+    await tester.enterText(find.byKey(const ValueKey('cb-h-1')), '15');
+    await tester.tap(find.byKey(const ValueKey('cb-save')));
+    await tester.pumpAndSettle();
+    expect(repo.cartonsLearnt, [
+      {'code': 'ABC-1', 'pcs': 5, 'l': 48.0, 'w': 27.0, 'h': 23.0, 'tare': 0.6, 'packing': 0.1},
+      {'code': 'ABC-2', 'pcs': 20, 'l': 30.0, 'w': 20.0, 'h': 15.0, 'packing': 0},
+    ]);
+  });
+
+  testWidgets('the pallet and packing settings are put in and saved', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock);
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1500, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(_Packing())]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-settings')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('cb-height')), '120');
+    await tester.enterText(find.byKey(const ValueKey('cb-pallet-kg')), '15');
+    await tester.tap(find.byKey(const ValueKey('cb-settings-save')));
+    await tester.pumpAndSettle();
+    expect((repo.pallet.maxHeightCm, repo.pallet.palletKg, repo.pallet.wrapKg), (120.0, 15.0, 0.5));
   });
 }

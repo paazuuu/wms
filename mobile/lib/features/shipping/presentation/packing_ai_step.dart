@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -167,5 +169,186 @@ class PcPackingAiNote extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+
+/// One pallet as it stands (0288): its number, how many products, how
+/// many pieces, its size and weight when known.
+typedef PcPalletSum = ({int no, int products, int qty, String? size, double? kg, int? cartons, int? heightCm});
+
+/// AIで振り分け, at the top of the shipment (0288): what there is to sort and
+/// the button; while the AI works, how long it has been (150 products take
+/// a minute or two); then the proposal — each pallet on one line, what the
+/// AI said, and the way to the packing list below.
+class PcPackingAiPanel extends StatefulWidget {
+  const PcPackingAiPanel({
+    super.key,
+    required this.products,
+    required this.qty,
+    required this.busy,
+    required this.proposal,
+    required this.pallets,
+    required this.onPropose,
+    required this.onUndo,
+    required this.onAgain,
+    required this.onShowList,
+    this.disabled = false,
+    this.onSettings,
+    this.onCartons,
+  });
+
+  /// パレット・梱包の設定, and 箱の情報 (入数・サイズ・ダンボール), 0290.
+  final VoidCallback? onSettings;
+  final VoidCallback? onCartons;
+
+  /// Not yet on a pallet: products and pieces.
+  final int products;
+  final int qty;
+  final bool busy;
+  final PkProposal? proposal;
+  final List<PcPalletSum> pallets;
+  final VoidCallback onPropose;
+  final VoidCallback onUndo;
+  final VoidCallback onAgain;
+  final VoidCallback onShowList;
+  final bool disabled;
+
+  @override
+  State<PcPackingAiPanel> createState() => _PcPackingAiPanelState();
+}
+
+class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
+  Timer? _tick;
+  int _secs = 0;
+
+  @override
+  void didUpdateWidget(PcPackingAiPanel old) {
+    super.didUpdateWidget(old);
+    if (widget.busy && !old.busy) _start();
+    if (!widget.busy && old.busy) _stop();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.busy) _start();
+  }
+
+  void _start() {
+    _secs = 0;
+    _tick?.cancel();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _secs++);
+    });
+  }
+
+  void _stop() {
+    _tick?.cancel();
+    _tick = null;
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final small = t.textTheme.bodySmall;
+    final p = widget.proposal;
+    final Widget body;
+    if (widget.busy) {
+      body = Column(key: const ValueKey('pai-panel-busy'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const LinearProgressIndicator(),
+        const SizedBox(height: 8),
+        Text(l.paiBusyFor(widget.products, _secs)),
+        Text(l.paiBusyHint, style: small),
+      ]);
+    } else if (p != null) {
+      body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PcPackingAiNote(proposal: p, onUndo: widget.onUndo, onAgain: widget.onAgain, busy: widget.disabled),
+        if (p.plan != null && p.plan!.totalM3 != null) ...[
+          const SizedBox(height: 8),
+          Text(
+              l.paiPlan(p.plan!.totalM3!.toStringAsFixed(1), fmtQty((p.plan!.totalKg ?? 0).round()), p.plan!.minPallets ?? 1,
+                  p.plan!.maxHeightCm ?? 140),
+              key: const ValueKey('pai-plan'),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(l.paiPlanKnown(p.plan!.cartonKnown, p.plan!.unknown),
+              style: small?.copyWith(color: p.plan!.unknown > 0 ? Colors.amber.shade800 : null)),
+        ],
+        if (widget.pallets.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          for (final x in widget.pallets)
+            Padding(
+              key: ValueKey('pai-pallet-${x.no}'),
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(children: [
+                Icon(Icons.pallet, size: 18, color: t.colorScheme.primary),
+                const SizedBox(width: 6),
+                Text(l.pcPalletNo(x.no), style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    [
+                      l.paiPalletSum(x.products, fmtQty(x.qty)),
+                      if (x.cartons != null && x.heightCm != null) l.paiPalletFig(x.cartons!, x.heightCm!),
+                      if ((x.size ?? '').isNotEmpty) x.size!,
+                      if (x.kg != null) '${x.kg!.toStringAsFixed(0)} kg',
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: x.heightCm != null && p.plan?.maxHeightCm != null && x.heightCm! > p.plan!.maxHeightCm! + 2
+                            ? t.colorScheme.error
+                            : null),
+                  ),
+                ),
+              ]),
+            ),
+        ],
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            key: const ValueKey('pai-show-list'),
+            onPressed: widget.onShowList,
+            icon: const Icon(Icons.south, size: 18),
+            label: Text(l.paiShowList),
+          ),
+        ),
+      ]);
+    } else {
+      body = Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        FilledButton.icon(
+          key: const ValueKey('pai-propose-top'),
+          onPressed: widget.disabled || widget.products == 0 ? null : widget.onPropose,
+          icon: const Icon(Icons.auto_awesome, size: 18),
+          label: Text(l.paiProposeTop),
+        ),
+        Text(widget.products == 0 ? l.paiNothing : l.paiToSort(widget.products, fmtQty(widget.qty)), style: small),
+      ]);
+    }
+    final tools = Wrap(spacing: 4, children: [
+      if (widget.onCartons != null)
+        TextButton.icon(
+          key: const ValueKey('pai-cartons'),
+          onPressed: widget.onCartons,
+          icon: const Icon(Icons.inventory_2_outlined, size: 18),
+          label: Text(l.paiCartons),
+        ),
+      if (widget.onSettings != null)
+        TextButton.icon(
+          key: const ValueKey('pai-settings'),
+          onPressed: widget.onSettings,
+          icon: const Icon(Icons.tune, size: 18),
+          label: Text(l.paiSettings),
+        ),
+    ]);
+    return PcSection(key: const ValueKey('pai-panel'), title: l.paiPanelTitle, trailing: tools, child: body);
   }
 }

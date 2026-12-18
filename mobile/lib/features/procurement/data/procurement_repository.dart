@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_error_mapper.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/api/clients.dart';
+import '../domain/carton.dart';
 import '../domain/order.dart';
 import '../domain/order_ask.dart';
 import '../domain/procurement.dart';
@@ -239,6 +240,18 @@ abstract class ProcurementRepository {
   /// [codes], [from] and [to] (0286): 品番 and a 注文日 range set by hand,
   /// kept as they are; with them the question may be empty.
   ///
+  /// The cartons known for [codes] (0289): 入数, size, the empty carton,
+  /// packing — by 品番 (or one of its series).
+  Future<ApiResult<Map<String, PcCarton>>> cartonFacts(List<String> codes);
+
+  /// Cartons put in by hand at packing (0290): [{code, pcs, l, w, h,
+  /// tare, packing}]; how many were kept.
+  Future<ApiResult<int>> cartonLearn(List<Map<String, dynamic>> items);
+
+  /// The pallet and packing settings, and saving them (0290).
+  Future<ApiResult<PcPalletSettings>> palletSettings();
+  Future<ApiResult<PcPalletSettings>> savePalletSettings(PcPalletSettings s);
+
   /// [state] (0287/0288): asking 手配中, owed 未納, delivered 納品済み, stock
   /// 在庫（未出庫）, shipped 出庫済み; null for any.
   Future<ApiResult<PcAsk>> askOrders(String question,
@@ -549,6 +562,23 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<bool>> linkShipmentPacking(int shipmentId, int proposalId) =>
       _rpc('pc_shipment_packing_link', {'p_shipment': shipmentId, 'p_proposal': proposalId}, (d) => d == true);
+
+  @override
+  Future<ApiResult<Map<String, PcCarton>>> cartonFacts(List<String> codes) => _rpc('packing_carton_facts', {'p_codes': codes}, (d) {
+        final m = (d is Map ? d : const {}).cast<String, dynamic>();
+        return {for (final e in m.entries) if (e.value is Map) e.key: PcCarton.fromJson((e.value as Map).cast())};
+      });
+
+  @override
+  Future<ApiResult<int>> cartonLearn(List<Map<String, dynamic>> items) =>
+      _rpc('pc_carton_learn', {'p': [for (final x in items) {...x, 'from': 'measured'}]}, (d) => d is num ? d.toInt() : 0);
+
+  @override
+  Future<ApiResult<PcPalletSettings>> palletSettings() => _rpc('packing_pallet_settings', {}, PcPalletSettings.fromJson);
+
+  @override
+  Future<ApiResult<PcPalletSettings>> savePalletSettings(PcPalletSettings s) =>
+      _rpc('packing_settings_save', {'p': s.toJson()}, PcPalletSettings.fromJson);
 
   @override
   Future<ApiResult<PcAsk>> askOrders(String question,

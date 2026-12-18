@@ -5230,4 +5230,156 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get askStateShipped => '已出库';
+
+  @override
+  String get paiPanelTitle => '由AI分配到托盘';
+
+  @override
+  String get paiProposeTop => '请AI提出分配方案';
+
+  @override
+  String paiToSort(int n, String qty) {
+    return 'AI根据以往出货、案例和规则，将尚未装托的 $n 个品目（共 $qty 件）分配到托盘（品目多时需1～2分钟）。';
+  }
+
+  @override
+  String paiBusyFor(int n, int s) {
+    return 'AI正在分配 $n 个品目… $s 秒';
+  }
+
+  @override
+  String get paiBusyHint => '请留在此页面，完成后这里会显示各托盘的分配。';
+
+  @override
+  String paiPalletSum(int n, String qty) {
+    return '$n 个品目・$qty 件';
+  }
+
+  @override
+  String get paiShowList => '查看（修改）装箱单';
+
+  @override
+  String get cbSettingsTitle => '托盘与包装设置';
+
+  @override
+  String get cbSettingsSaved => '已保存托盘与包装设置';
+
+  @override
+  String get cbMaxHeight => '托盘高度上限（含托盘）';
+
+  @override
+  String get cbMaxHeightHelp => 'AI会保持在此高度以下，超出的托盘会自动拆分。';
+
+  @override
+  String get cbMaxKg => '单个托盘重量上限';
+
+  @override
+  String get cbPalletKg => '托盘自重';
+
+  @override
+  String get cbWrapKg => '缠绕膜・打包带等（每托盘）';
+
+  @override
+  String get cbPackingKg => '包装材料标准值（每箱，仅需要的商品）';
+
+  @override
+  String get cbPackingKgHelp => '在箱子信息中按“＋”即可填入此值。';
+
+  @override
+  String get cbBoard => '纸板重量（每平方米）';
+
+  @override
+  String get cbBoardHelp => '未填写空箱重量时，按箱子尺寸和此值估算（48×27×23cm 约0.5kg）。';
+
+  @override
+  String get cbSave => '保存';
+
+  @override
+  String cbSaved(int n) {
+    return '已保存 $n 条箱子信息';
+  }
+
+  @override
+  String get cbTitle => '箱子信息（入数・尺寸・纸箱・包装材料）';
+
+  @override
+  String get cbHelp =>
+      '每箱重量 = 商品重量（知识库）× 入数 + 空纸箱重量 + 包装材料（仅需要的商品）。纸箱为空时按尺寸估算。填写的值今后优先使用。';
+
+  @override
+  String cbCount(int known, int total) {
+    return '已知箱子的商品 $known / $total';
+  }
+
+  @override
+  String cbOnlyMissing(int n) {
+    return '仅缺少的商品（$n）';
+  }
+
+  @override
+  String get cbProduct => '货号・品名';
+
+  @override
+  String get cbPcs => '入数';
+
+  @override
+  String get cbSize => '箱子尺寸（cm）';
+
+  @override
+  String get cbTare => '纸箱（kg）';
+
+  @override
+  String get cbPacking => '包装材料（kg）';
+
+  @override
+  String get cbCartonKg => '每箱重量';
+
+  @override
+  String get cbFrom => '来源';
+
+  @override
+  String get cbFromNone => '未知';
+
+  @override
+  String get cbFromMeasured => '已填写';
+
+  @override
+  String get cbFromWeb => '目录・网络';
+
+  @override
+  String get cbFromPl => '以往装箱单';
+
+  @override
+  String get cbFromFamily => '同系列';
+
+  @override
+  String cbEstimate(String v) {
+    return '估$v';
+  }
+
+  @override
+  String cbPackingStd(String v) {
+    return '填入标准包装材料（${v}kg）';
+  }
+
+  @override
+  String get paiSettings => '托盘与包装设置';
+
+  @override
+  String get paiCartons => '箱子信息（入数・尺寸・纸箱）';
+
+  @override
+  String paiPlan(String m3, String kg, int n, int h) {
+    return '合计约 $m3 m³・$kg kg → 至少 $n 个托盘（高度 $h cm 以内）';
+  }
+
+  @override
+  String paiPlanKnown(int known, int unknown) {
+    return '已知箱子的商品 $known 件・按标准箱估算的商品 $unknown 件';
+  }
+
+  @override
+  String paiPalletFig(int c, int h) {
+    return '约$c箱・高约$h cm';
+  }
 }

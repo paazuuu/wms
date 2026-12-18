@@ -59,10 +59,17 @@ class PkLine extends Equatable {
 }
 
 class PkPallet extends Equatable {
-  const PkPallet({required this.no, this.size, this.weightKg, this.lines = const []});
+  const PkPallet(
+      {required this.no, this.size, this.weightKg, this.lines = const [], this.heightCm, this.cartons, this.volumeM3});
 
   final int no;
   final String? size;
+
+  /// From the cartons (a proposal, 0289): the pallet's height with the
+  /// pallet, how many cartons, their volume.
+  final int? heightCm;
+  final int? cartons;
+  final double? volumeM3;
 
   /// As written (an example, the file taken) or estimated (a proposal).
   final double? weightKg;
@@ -73,12 +80,15 @@ class PkPallet extends Equatable {
         size: _s(j['size']),
         weightKg: _d(j['weight_kg']) ?? _d(j['est_weight_kg']),
         lines: [for (final e in _list(j['lines'])) PkLine.fromJson(e)],
+        heightCm: _i(j['est_height_cm']),
+        cartons: _i(j['est_cartons']),
+        volumeM3: _d(j['est_volume_m3']),
       );
 
   Map<String, dynamic> toJson() => {'no': no, 'size': size, 'weight_kg': weightKg};
 
   @override
-  List<Object?> get props => [no, size, weightKg, lines];
+  List<Object?> get props => [no, size, weightKg, lines, heightCm, cartons, volumeM3];
 }
 
 /// A packing list as read: its pallets and its lines.
@@ -226,7 +236,13 @@ class PkProposal extends Equatable {
     this.lineCount = 0,
     this.changed = false,
     this.harness,
+    this.plan,
   });
+
+  /// What the pallets were planned by (0289): the height kept under, how
+  /// much there is, the fewest pallets, how many products' cartons were
+  /// known.
+  final PkPlan? plan;
 
   final int id;
   final String title;
@@ -279,6 +295,7 @@ class PkProposal extends Equatable {
       pallets: [for (final e in _list(p['pallets'])) PkPallet.fromJson(e)],
       warnings: [for (final x in (p['warnings'] is List ? p['warnings'] as List : const [])) '$x'],
       harness: AiHarnessInfo.fromJson(p['harness']),
+      plan: p['plan'] is Map ? PkPlan.fromJson((p['plan'] as Map).cast()) : null,
       rationale: _s(j['rationale']),
       rulesVersion: _i(j['rules_version']),
       exampleIds: [for (final x in (j['example_ids'] is List ? j['example_ids'] as List : const [])) if (_i(x) != null) _i(x)!],
@@ -301,7 +318,36 @@ class PkProposal extends Equatable {
   @override
   List<Object?> get props => [id, title, status, orderId, orderNo, orderFileName, inputLines, constraints, pallets, warnings,
         rationale, rulesVersion, exampleIds, takenPallets, takenLines, finalFileName, finalPath, diff, review, newRulesVersion,
-        at, decidedAt, by, palletCount, lineCount, changed, harness];
+        at, decidedAt, by, palletCount, lineCount, changed, harness, plan];
+}
+
+/// What a proposal's pallets were planned by (0289).
+class PkPlan extends Equatable {
+  const PkPlan({this.maxHeightCm, this.totalM3, this.totalKg, this.minPallets, this.cartonKnown = 0, this.unknown = 0});
+
+  factory PkPlan.fromJson(Map<String, dynamic> j) {
+    final k = (j['known'] is Map ? j['known'] as Map : const {}).cast<String, dynamic>();
+    return PkPlan(
+      maxHeightCm: _i(j['max_height_cm']),
+      totalM3: _d(j['total_m3']),
+      totalKg: _d(j['total_kg']),
+      minPallets: _i(j['min_pallets']),
+      cartonKnown: _i(k['carton']) ?? 0,
+      unknown: (_i(k['weight']) ?? 0) + (_i(k['typical']) ?? 0),
+    );
+  }
+
+  final int? maxHeightCm;
+  final double? totalM3;
+  final double? totalKg;
+  final int? minPallets;
+
+  /// Products whose carton (入数・size) was known, and those estimated.
+  final int cartonKnown;
+  final int unknown;
+
+  @override
+  List<Object?> get props => [maxHeightCm, totalM3, totalKg, minPallets, cartonKnown, unknown];
 }
 
 /// A version of the packing rules (Markdown) the AI follows.

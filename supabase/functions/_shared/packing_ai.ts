@@ -5,6 +5,8 @@
 // differences between the proposal and what a person took; and what the AI
 // is told to weigh them and rewrite the rules.
 
+import type { CartonFact, PalletSpec, Plan } from "./pallet_plan.ts";
+
 export type PLine = {
   line_no?: number | null;
   pallet_no?: number | null;
@@ -17,10 +19,21 @@ export type PLine = {
   reason?: string | null;
   weight_g?: number | null;
   size?: string | null;
+  /** The product's carton (0289): 入数, size, the empty carton, packing. */
+  carton?: CartonFact | null;
 };
 export type PPallet = { no: number; size: string | null; weight_kg: number | null };
 export type Packing = { pallets: PPallet[]; lines: PLine[] };
-export type ProposalPallet = { no: number; size: string | null; est_weight_kg: number | null; lines: PLine[] };
+export type ProposalPallet = {
+  no: number;
+  size: string | null;
+  est_weight_kg: number | null;
+  lines: PLine[];
+  /** From the cartons (0289): how many, their volume, the pallet's height. */
+  est_cartons?: number | null;
+  est_volume_m3?: number | null;
+  est_height_cm?: number | null;
+};
 export type Proposal = { pallets: ProposalPallet[]; rationale: string; warnings: string[] };
 
 const str = { type: "string", nullable: true };
@@ -129,8 +142,38 @@ function lineText(l: PLine): string {
     l.qty != null ? `数量${l.qty}` : null,
     l.weight_g != null ? `1個${l.weight_g}g` : null,
     l.size ? `サイズ${l.size}` : null,
+    cartonText(l.carton),
     l.note,
   ].filter((v) => v !== null && v !== undefined && v !== "").join(" / ");
+}
+
+/** A product's carton, for the AI: 入数, size, the empty carton. */
+function cartonText(c: CartonFact | null | undefined): string | null {
+  if (!c || !c.pcs || !c.l || !c.w || !c.h) return null;
+  return `1箱${c.pcs}個入・箱${c.l}×${c.w}×${c.h}cm${c.tare != null ? `・空箱${c.tare}kg` : ""}${c.packing ? `・梱包材${c.packing}kg` : ""}` +
+    (c.match === "family" ? "（同じシリーズの箱）" : "");
+}
+
+/** What the AI is told of the pallet and the cartons (0289): the height
+ * not to pass, what one pallet takes, how much there is, the fewest
+ * pallets, each line's cartons. */
+export function palletText(spec: PalletSpec, plan: Plan, lines: PLine[]): string {
+  const per = lines.map((l) => {
+    const e = plan.per.get(l.line_no ?? -1);
+    if (!e) return null;
+    const how = e.basis === "carton" ? "" : e.basis === "weight" ? "（入数不明: 重さから推定）" : "（入数・重さ不明: 標準的な箱で推定）";
+    return `#${l.line_no}: 約${e.cartons}箱・${Math.round(e.vol_m3 * 100) / 100}m³${e.kg != null ? `・${e.kg}kg` : ""}${how}`;
+  }).filter(Boolean);
+  return [
+    "## パレットの大きさと高さ（必ず守る）",
+    `- パレットは ${spec.base_l_cm}×${spec.base_w_cm}cm。高さはパレット込みで ${spec.max_height_cm}cm まで（荷物は約 ${spec.max_height_cm - spec.deck_cm}cm）。高くしすぎない。`,
+    `- 1枚に積める目安: 箱の体積で約 ${plan.cap_m3}m³、荷物の重さで ${plan.cap_kg}kg まで。`,
+    `- 今回の荷物は合計 約 ${plan.total_m3}m³・${plan.total_kg}kg。パレットは少なくとも ${plan.min_pallets} 枚にする。`,
+    "- 1つの発注行の数は、なるべく1箱の入数の倍数で分ける。",
+    "- 箱の重さ = 商品の重さ × 入数 + 空箱（ダンボール）+ 梱包材（ある商品だけ）。",
+    "## 各行の箱の見積もり",
+    per.join("\n"),
+  ].join("\n");
 }
 
 /** An example, short: what was ordered, and how it was packed. */
@@ -143,7 +186,9 @@ export function exampleText(e: Example, max = 60): string {
 }
 
 /** What the AI is told to propose a packing list for [lines]. */
-export function proposePrompt(p: { lines: PLine[]; examples: Example[]; rulesMd: string; constraints?: string | null }): string {
+export function proposePrompt(
+  p: { lines: PLine[]; examples: Example[]; rulesMd: string; constraints?: string | null; pallet?: { spec: PalletSpec; plan: Plan } },
+): string {
   return [
     "あなたは倉庫のパッキング担当のアシスタントです。次の発注の商品を、パレットに積み分けるパッキングリストを提案してください。",
     "",
@@ -156,6 +201,7 @@ export function proposePrompt(p: { lines: PLine[]; examples: Example[]; rulesMd:
     "",
     "## 今回の発注（#の番号は line_no）",
     p.lines.map(lineText).join("\n"),
+    p.pallet ? "\n" + palletText(p.pallet.spec, p.pallet.plan, p.lines) + "\n" : null,
     "",
     "## 答え方",
     "- pallets に、パレットごとの no（1から）、size（分かれば）、est_weight_kg（商品の重量から見積もった重さ。分からなければ null）、lines。",

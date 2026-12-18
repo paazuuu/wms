@@ -20,6 +20,7 @@ import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions;
 import '../../procurement/presentation/pc_ui.dart';
 import '../data/packing_pdf.dart';
+import 'carton_dialogs.dart';
 import 'packing_ai_step.dart';
 import 'shipments_screen.dart';
 
@@ -79,6 +80,13 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   Map<int, int> _aiLineNo = const {};
   (List<PcPallet>, List<PcPackLine>, int)? _beforeAi;
   bool _aiBusy = false;
+
+  /// The packing list below, to go to from the AI's proposal (0288).
+  final _listKey = GlobalKey();
+
+  /// The AI's pallets as it figured them (0289), by the pallet's number
+  /// here: cartons and height.
+  Map<int, PkPallet> _aiFig = const {};
   String? _aiConditions;
 
   @override
@@ -185,6 +193,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     }
     final p = got;
     setState(() {
+      _aiFig = const {};
       _beforeAi = ([..._pallets], [..._lines], _pallet);
       final used = {for (final e in _lines) e.pallet};
       final keep = [
@@ -197,6 +206,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         final no = base + i + 1;
         final pl = p.pallets[i];
         _pallets = [..._pallets, PcPallet(no: no, size: pl.size, weightKg: pl.weightKg)];
+        _aiFig = {..._aiFig, no: pl};
         for (final x in pl.lines) {
           final at = (x.lineNo ?? 0) - 1;
           final qty = (x.qty ?? 0).round();
@@ -225,6 +235,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       _ai = null;
       _beforeAi = null;
       _aiLineNo = const {};
+      _aiFig = const {};
     });
     ref.read(packingAiRepositoryProvider).decide(p.id, adopt: false);
   }
@@ -734,6 +745,51 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             ),
           ]),
         ),
+        // AIで振り分け (0288): at the top, where it is seen while it works.
+        if (can) ...[
+          const SizedBox(height: 16),
+          () {
+            final left = pcPackingLeft(_shownStock, _packed);
+            final sums = <int, ({Set<int> ids, int qty})>{};
+            for (final e in _lines) {
+              final x = sums[e.pallet] ?? (ids: <int>{}, qty: 0);
+              sums[e.pallet] = (ids: {...x.ids, e.lineId}, qty: x.qty + e.qty);
+            }
+            return PcPackingAiPanel(
+              products: left.length,
+              qty: left.fold(0, (a, x) => a + x.$2),
+              busy: _aiBusy,
+              proposal: _ai,
+              pallets: [
+                for (final p in _pallets)
+                  if (sums[p.no] != null)
+                    (
+                      no: p.no,
+                      products: sums[p.no]!.ids.length,
+                      qty: sums[p.no]!.qty,
+                      size: p.size,
+                      kg: p.weightKg,
+                      cartons: _aiFig[p.no]?.cartons,
+                      heightCm: _aiFig[p.no]?.heightCm,
+                    ),
+              ],
+              disabled: _busy,
+              onPropose: () => _propose(),
+              onUndo: _undoAi,
+              onAgain: () => _propose(),
+              onSettings: rights.edit ? () => pcPalletSettingsDialog(context, ref.read(procurementRepositoryProvider)) : null,
+              onCartons: () => pcCartonDialog(context, ref.read(procurementRepositoryProvider), [
+                for (final g in pcStockGroups(_shownStock))
+                  if ((g.first.line.productCode ?? '').trim().isNotEmpty)
+                    (code: g.first.line.productCode!.trim(), name: g.first.line.label, weightG: g.first.line.unitWeightG),
+              ]),
+              onShowList: () {
+                final c = _listKey.currentContext;
+                if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
+              },
+            );
+          }(),
+        ],
         if (_loaded != null && (_loaded!.orders.isNotEmpty || _loaded!.docs.isNotEmpty)) ...[
           const SizedBox(height: 16),
           PcSection(
@@ -771,6 +827,14 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             onReload: _loadStock,
             onQuery: () => setState(() {}),
             onPick: _pickByCode,
+            onPallets: (g) {
+              final ids = {for (final x in g) x.line.id};
+              final by = <int, int>{};
+              for (final e in _lines) {
+                if (ids.contains(e.lineId)) by[e.pallet] = (by[e.pallet] ?? 0) + e.qty;
+              }
+              return [for (final k in by.keys.toList()..sort()) (k, by[k]!)];
+            },
           ),
         ],
         if (_aiBusy) ...[
@@ -781,12 +845,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             Expanded(child: Text(l.paiProposing)),
           ]),
         ],
-        if (_ai != null && !_aiBusy) ...[
-          const SizedBox(height: 16),
-          PcPackingAiNote(proposal: _ai!, onUndo: _undoAi, onAgain: () => _propose(), busy: _busy),
-        ],
         const SizedBox(height: 16),
         PcSection(
+          key: _listKey,
           title: '${l.pcPackingList} · ${l.pcPalletCountN(_pallets.length)} · ${l.pcColQty} ${fmtQty(total)}',
           trailing: can
               ? Wrap(spacing: 8, runSpacing: 8, children: [
@@ -863,7 +924,11 @@ class _StockSection extends StatelessWidget {
     required this.onReload,
     required this.onQuery,
     required this.onPick,
+    this.onPallets,
   });
+
+  /// The pallets a product went on, and how many on each (0288).
+  final List<(int, int)> Function(List<PcStockLine>)? onPallets;
 
   final List<PcStockLine> stock;
 
@@ -966,7 +1031,12 @@ class _StockSection extends StatelessWidget {
             child: ListView(shrinkWrap: true, children: [
               for (final g in shown)
                 _StockRow(
-                    g: g, left: g.fold<int>(0, (a, s) => a + s.free - packed(s.line.id!)), packed: packed, pallet: pallet, onAdd: onAdd),
+                    g: g,
+                    left: g.fold<int>(0, (a, s) => a + s.free - packed(s.line.id!)),
+                    packed: packed,
+                    pallet: pallet,
+                    onAdd: onAdd,
+                    on: onPallets?.call(g) ?? const []),
             ]),
           ),
       ]),
@@ -1003,7 +1073,11 @@ List<List<PcStockLine>> pcStockGroups(List<PcStockLine> stock) {
 }
 
 class _StockRow extends StatefulWidget {
-  const _StockRow({required this.g, required this.left, required this.packed, required this.pallet, required this.onAdd});
+  const _StockRow(
+      {required this.g, required this.left, required this.packed, required this.pallet, required this.onAdd, this.on = const []});
+
+  /// The pallets it is on: (pallet, pieces).
+  final List<(int, int)> on;
 
   final List<PcStockLine> g;
   final int left;
@@ -1044,6 +1118,21 @@ class _StockRowState extends State<_StockRow> {
         // Each order's part, oldest first: taken in this order.
         [for (final x in g) '${x.orderNo ?? x.caseNo} ${fmtQty(x.free - widget.packed(x.line.id!))}'].join(' → '),
       ].join('\n')),
+      // On which pallets (0288): what the AI (or a person) put where.
+      leading: widget.on.isEmpty
+          ? null
+          : Tooltip(
+              message: [for (final (p, n) in widget.on) '${l.pcPalletNo(p)}: ${fmtQty(n)}'].join('\n'),
+              child: Container(
+                key: ValueKey('stock-pallets-${s.line.id}'),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(10)),
+                child: Text(widget.on.map((e) => 'P${e.$1}').join('・'),
+                    style: TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onPrimaryContainer)),
+              ),
+            ),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(l.pcLeft(fmtQty(left))),
         const SizedBox(width: 8),

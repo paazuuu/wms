@@ -5372,4 +5372,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askStateShipped => 'Shipped';
+
+  @override
+  String get paiPanelTitle => 'Let the AI sort onto pallets';
+
+  @override
+  String get paiProposeTop => 'Ask the AI for a packing';
+
+  @override
+  String paiToSort(int n, String qty) {
+    return 'The AI sorts the $n products ($qty pieces) not yet on a pallet, from past shipments, examples and rules (a minute or two for many products).';
+  }
+
+  @override
+  String paiBusyFor(int n, int s) {
+    return 'The AI is sorting $n products… $s s';
+  }
+
+  @override
+  String get paiBusyHint =>
+      'Stay on this screen; the pallets appear here when done.';
+
+  @override
+  String paiPalletSum(int n, String qty) {
+    return '$n products · $qty pcs';
+  }
+
+  @override
+  String get paiShowList => 'See (and change) the packing list';
+
+  @override
+  String get cbSettingsTitle => 'Pallet and packing settings';
+
+  @override
+  String get cbSettingsSaved => 'Saved the pallet and packing settings';
+
+  @override
+  String get cbMaxHeight => 'Highest a pallet may be (with the pallet)';
+
+  @override
+  String get cbMaxHeightHelp =>
+      'The AI keeps under this height; a pallet over it is split.';
+
+  @override
+  String get cbMaxKg => 'Heaviest a pallet may be';
+
+  @override
+  String get cbPalletKg => 'The pallet itself';
+
+  @override
+  String get cbWrapKg => 'Wrap and bands (per pallet)';
+
+  @override
+  String get cbPackingKg =>
+      'Packing material, usual (per carton, only when needed)';
+
+  @override
+  String get cbPackingKgHelp => 'The ＋ in the carton list puts this value in.';
+
+  @override
+  String get cbBoard => 'Carton board weight (per m²)';
+
+  @override
+  String get cbBoardHelp =>
+      'An empty carton not put in is estimated from its size and this (about 0.5 kg for 48×27×23 cm).';
+
+  @override
+  String get cbSave => 'Save';
+
+  @override
+  String cbSaved(int n) {
+    return 'Saved $n cartons';
+  }
+
+  @override
+  String get cbTitle => 'Cartons (pieces, size, carton, packing)';
+
+  @override
+  String get cbHelp =>
+      'One carton = the product\'s weight (knowledge) × pieces + the empty carton + packing (only when needed). A blank carton weight is estimated from its size. What you put in is used from now on, before the catalog\'s.';
+
+  @override
+  String cbCount(int known, int total) {
+    return 'Cartons known: $known of $total';
+  }
+
+  @override
+  String cbOnlyMissing(int n) {
+    return 'Only missing ($n)';
+  }
+
+  @override
+  String get cbProduct => 'Code · name';
+
+  @override
+  String get cbPcs => 'Pieces';
+
+  @override
+  String get cbSize => 'Carton size (cm)';
+
+  @override
+  String get cbTare => 'Carton (kg)';
+
+  @override
+  String get cbPacking => 'Packing (kg)';
+
+  @override
+  String get cbCartonKg => 'One carton';
+
+  @override
+  String get cbFrom => 'From';
+
+  @override
+  String get cbFromNone => 'Not known';
+
+  @override
+  String get cbFromMeasured => 'Put in';
+
+  @override
+  String get cbFromWeb => 'Catalog / web';
+
+  @override
+  String get cbFromPl => 'Past PLs';
+
+  @override
+  String get cbFromFamily => 'same series';
+
+  @override
+  String cbEstimate(String v) {
+    return 'est. $v';
+  }
+
+  @override
+  String cbPackingStd(String v) {
+    return 'Put in the usual packing ($v kg)';
+  }
+
+  @override
+  String get paiSettings => 'Pallet and packing settings';
+
+  @override
+  String get paiCartons => 'Cartons (pieces, size, carton)';
+
+  @override
+  String paiPlan(String m3, String kg, int n, int h) {
+    return 'About $m3 m³ · $kg kg in all → at least $n pallets (up to $h cm high)';
+  }
+
+  @override
+  String paiPlanKnown(int known, int unknown) {
+    return 'Cartons known for $known products; $unknown estimated with a typical carton';
+  }
+
+  @override
+  String paiPalletFig(int c, int h) {
+    return 'about $c cartons · about $h cm high';
+  }
 }

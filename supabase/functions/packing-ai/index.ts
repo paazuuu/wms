@@ -24,10 +24,12 @@ import { callerMay, callerRpc, geminiLight, lightBegin, lightFailure } from "../
 import {
   diffPacking, type Example, nextRules, PACKING_SCHEMA, type PLine, PROPOSAL_SCHEMA, proposalLines, proposePrompt,
   readPackingPrompt, REVIEW_SCHEMA, reviewPrompt, tidyPacking, tidyProposal,
+  type ProposalPallet,
 } from "../_shared/packing_ai.ts";
 import {
   acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, hFailing, hHasError, hScore, packingChecks, pickBest, proposeEditPrompt,
 } from "../_shared/harness.ts";
+import { type CartonFact, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -109,16 +111,32 @@ Deno.serve(async (req) => {
         l.name ??= (f.name as string) ?? null;
         l.jan_code ??= (f.jan as string) ?? null;
       }
+      // The cartons (0289): 入数, size, the empty carton and packing; the
+      // pallet's height and weight to stay under; the fewest pallets.
+      const cartons = (await rpc("packing_carton_facts", {
+        p_codes: [...new Set(input.map((l) => l.product_code).filter((c): c is string => !!c))],
+      }) ?? {}) as Record<string, CartonFact>;
+      for (const l of input) l.carton = l.product_code ? cartons[l.product_code] ?? null : null;
+      const spec = palletSpec(await rpc("packing_pallet_settings", {}), body.constraints ? String(body.constraints) : null);
+      const plan = planPallets(input, spec);
+      const lineQty = new Map(input.map((l) => [l.line_no ?? 0, l.qty ?? 0]));
+      const figured = <T extends { pallets: ProposalPallet[] }>(p: T): T => {
+        for (const pl of p.pallets) {
+          const f = palletFigures(pl, plan, lineQty, spec);
+          [pl.est_cartons, pl.est_volume_m3, pl.est_height_cm, pl.est_weight_kg] = [f.cartons, f.m3, f.height_cm, f.kg];
+        }
+        return p;
+      };
       const examples = (await rpc("packing_examples_for", {
         p: { codes: input.map((l) => l.product_code).filter(Boolean), makers: input.map((l) => l.maker).filter(Boolean), limit: 4 },
       }) ?? []) as Example[];
       const rules = (await rpc("packing_rules_current", {}) ?? {}) as { version?: number; body_md?: string };
       const constraints = body.constraints ? String(body.constraints).slice(0, 1000) : null;
       const proposeWith = async (md: string) =>
-        tidyProposal(await geminiLight([{ text: proposePrompt({ lines: input, examples, rulesMd: md, constraints }) }],
-          PROPOSAL_SCHEMA, "packing_propose", true), input);
+        figured(tidyProposal(await geminiLight([{ text: proposePrompt({ lines: input, examples, rulesMd: md, constraints, pallet: { spec, plan } }) }],
+          PROPOSAL_SCHEMA, "packing_propose", true), input));
       let proposal = await proposeWith(rules.body_md ?? "");
-      const baseChecks = packingChecks(proposal, constraints);
+      const baseChecks = packingChecks(proposal, constraints, spec.max_height_cm);
       let checks = baseChecks;
       let chosen = "base";
       let tried = 0;
@@ -149,7 +167,7 @@ Deno.serve(async (req) => {
           { label: "base", score: hScore(baseChecks), checks: baseChecks, p: proposal },
           ...edits.map((e, i) => {
             const pr = probes[i];
-            const c = pr && pr.pallets.length ? packingChecks(pr, constraints) : undefined;
+            const c = pr && pr.pallets.length ? packingChecks(pr, constraints, spec.max_height_cm) : undefined;
             return { label: e.label, score: c ? hScore(c) : null, checks: c, keep_base: e.keep_base, harness_md: e.md, rationale: e.rationale, p: pr ?? undefined };
           }),
         ];
@@ -167,6 +185,18 @@ Deno.serve(async (req) => {
         runId = typeof id === "number" ? id : null;
       }
       if (!proposal.pallets.length) return json({ message: "the AI gave no pallets", ai_failure: lightFailure() }, 502);
+      // Still too tall: split at whole cartons, so no pallet passes the height.
+      const tall = splitTall(proposal.pallets, plan, lineQty, spec);
+      if (tall.split.length) {
+        proposal = figured({ ...proposal, pallets: tall.pallets });
+        proposal.warnings.push(`高さ ${spec.max_height_cm}cm を超えたため P${tall.split.join(", P")} を分けて ${proposal.pallets.length} 枚にしました`);
+      }
+      const unknown = plan.known.typical + plan.known.weight;
+      if (unknown) proposal.warnings.push(`入数・箱サイズの分からない商品 ${unknown} 件は標準的な箱で見積もりました（実際の箱で直してください）`);
+      const packingPlan = {
+        max_height_cm: spec.max_height_cm, total_m3: plan.total_m3, total_kg: plan.total_kg, min_pallets: plan.min_pallets,
+        cap_m3: plan.cap_m3, known: plan.known,
+      };
       const harnessInfo = {
         version: rules.version ?? null, run_id: runId, chosen, tried, base_score: hScore(baseChecks), score: hScore(checks),
         problems: hFailing(checks).map((c) => ({ severity: c.severity, message: c.message })),
@@ -176,7 +206,7 @@ Deno.serve(async (req) => {
           title: String(body.title ?? "").slice(0, 200) || "パッキング提案",
           order_id: body.order_id ?? null, order_file_name: body.order_file_name ?? null, order_path: body.order_path ?? null,
           input_lines: input, constraints, rationale: proposal.rationale,
-          proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo },
+          proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan },
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null,
         },
       });
@@ -184,7 +214,8 @@ Deno.serve(async (req) => {
       if (runId) await rpc("ai_harness_run_link", { p_id: runId, p_subject_id: id });
       return json({
         data: {
-          id, proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo }, rationale: proposal.rationale,
+          id, proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan },
+          rationale: proposal.rationale,
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null, ai_failure: lightFailure(),
         },
       });

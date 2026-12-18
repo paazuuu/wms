@@ -52,6 +52,9 @@ export type KDeps = {
 };
 
 export type KAnswer = {
+  /** The outer carton (ケース・外箱, 0290): pieces in it, its size (cm),
+   * its whole weight (kg) — for packing. */
+  carton?: { pcs: number | null; l: number | null; w: number | null; h: number | null; kg: number | null } | null;
   jan: string | null;
   name: string | null;
   weight_g: number | null;
@@ -86,10 +89,13 @@ export function knowledgePrompt(item: KItem, sites: string[] = [], hints: KHint[
     "- 確かめられない項目は null にする。推測しない。",
     "- jan は数字13桁（ハイフンなし）。weight_g は商品1個の重量（グラム、数値のみ。パッケージ込みしか分からなければその値で note に書く）。",
     "- サイズは商品本体の 幅・奥行・高さ（mm、数値のみ）。外箱・カートンのサイズではない。",
+    "- 外箱（ケース・カートン・出荷用の段ボール）の情報がカタログ・公式サイトに載っていれば carton に入れる: pcs は1ケースの入数（商品の個数）、" +
+      "l・w・h はケースの外寸（cm）、kg はケース1つの総重量（kg）。載っていなければ carton は null。小箱（10本入りの内箱など）とケースを取り違えない。",
     "",
     "次のJSONだけを返す（説明文は不要）:",
     '{"jan": "13桁"またはnull, "product_name": "商品名"またはnull, "weight_g": 数値またはnull, ' +
       '"width_mm": 数値またはnull, "depth_mm": 数値またはnull, "height_mm": 数値またはnull, ' +
+      '"carton": {"pcs": 数値, "l": 数値, "w": 数値, "h": 数値, "kg": 数値またはnull}またはnull, ' +
       '"source_url": "根拠のページのURL"またはnull, "confidence": 0から1, "note": "根拠を一言で（日本語）"}',
   ].filter((l) => l !== null).join("\n");
 }
@@ -121,7 +127,12 @@ export function parseKnowledgeAnswer(text: string): KAnswer | null {
   const w = num(j.width_mm, 100000), d = num(j.depth_mm, 100000), h = num(j.height_mm, 100000);
   const url = typeof j.source_url === "string" && /^https?:\/\//.test(j.source_url) ? j.source_url : null;
   const conf = typeof j.confidence === "number" && j.confidence >= 0 && j.confidence <= 1 ? j.confidence : null;
+  const c = (j.carton && typeof j.carton === "object" ? j.carton : null) as Record<string, unknown> | null;
+  const carton = c
+    ? { pcs: num(c.pcs, 100000), l: num(c.l, 300), w: num(c.w, 300), h: num(c.h, 300), kg: num(c.kg, 1000) }
+    : null;
   return {
+    carton: carton && (carton.pcs || (carton.l && carton.w && carton.h)) ? carton : null,
     jan,
     name: t(j.product_name, 160),
     weight_g: num(j.weight_g, 1000000),
@@ -195,6 +206,8 @@ export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, p
   const pending = web.slice(webLimit).map((i) => i.index);
   let webError: string | null = null;
   const keep: Record<string, unknown>[] = [];
+  // Outer cartons found on the way (0290), for packing.
+  const cartons: Record<string, unknown>[] = [];
   // The makers' catalogs by the product's name (0261): a line holding every
   // word of it with the file's own JAN shows the file right; the others are
   // told to the AI as hints.
@@ -269,6 +282,7 @@ export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, p
         size_text: a?.size_text ?? null, source_url: a?.source_url ?? null, confidence: a?.confidence ?? null,
       });
       if (!a) return;
+      if (a.carton) cartons.push({ code: i.code, ...a.carton, from: "web" });
       if (a.jan && f.jan && a.jan !== f.jan) {
         f.note = `Web のJAN(${a.jan})と違います`;
       }
@@ -289,6 +303,7 @@ export async function findKnowledge(items: KItem[], deps: KDeps, webLimit = 8, p
     await Promise.all(viaAi.slice(k, k + parallel).map(one));
   }
   if (keep.length) await deps.rpc("knowledge_save", { p: keep });
+  if (cartons.length) await Promise.resolve(deps.rpc("pc_carton_learn", { p: cartons })).catch(() => null);
   for (const f of out.values()) {
     if (f.jan) f.miss = null;
     else if (pending.includes(f.index)) f.miss = "pending";

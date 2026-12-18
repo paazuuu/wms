@@ -5269,4 +5269,157 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get askStateShipped => '出庫済み';
+
+  @override
+  String get paiPanelTitle => 'AIでパレットに振り分ける';
+
+  @override
+  String get paiProposeTop => 'AIに振り分けを提案してもらう';
+
+  @override
+  String paiToSort(int n, String qty) {
+    return 'まだパレットに積んでいない $n 品目・合計 $qty 個を、過去の出荷・事例・決まりからAIがパレットに振り分けます（品目が多いと1〜2分かかります）。';
+  }
+
+  @override
+  String paiBusyFor(int n, int s) {
+    return 'AIが $n 品目を振り分けています… $s 秒';
+  }
+
+  @override
+  String get paiBusyHint => 'この画面のまま待ってください。終わると、ここにパレットごとの振り分けが出ます。';
+
+  @override
+  String paiPalletSum(int n, String qty) {
+    return '$n 品目・$qty 個';
+  }
+
+  @override
+  String get paiShowList => 'パッキングリストを見る（直す）';
+
+  @override
+  String get cbSettingsTitle => 'パレット・梱包の設定';
+
+  @override
+  String get cbSettingsSaved => 'パレット・梱包の設定を保存しました';
+
+  @override
+  String get cbMaxHeight => 'パレットの高さの上限（パレット込み）';
+
+  @override
+  String get cbMaxHeightHelp => 'AIはこの高さを超えないように振り分けます。超えたパレットは自動で分けます。';
+
+  @override
+  String get cbMaxKg => '1パレットの重さの上限';
+
+  @override
+  String get cbPalletKg => 'パレット自体の重さ';
+
+  @override
+  String get cbWrapKg => 'ラップ・バンドなど（1パレット）';
+
+  @override
+  String get cbPackingKg => '梱包材の標準（1箱、必要な商品だけ）';
+
+  @override
+  String get cbPackingKgHelp => '箱の情報で「＋」を押すと、この値を梱包材に入れます。';
+
+  @override
+  String get cbBoard => 'ダンボールの重さ（1m²あたり）';
+
+  @override
+  String get cbBoardHelp =>
+      'ダンボールだけの重さを入れていない箱は、箱のサイズとこの値から見積もります（48×27×23cmで約0.5kg）。';
+
+  @override
+  String get cbSave => '保存';
+
+  @override
+  String cbSaved(int n) {
+    return '箱の情報を $n 件保存しました';
+  }
+
+  @override
+  String get cbTitle => '箱の情報（入数・サイズ・ダンボール・梱包材）';
+
+  @override
+  String get cbHelp =>
+      '1箱の重さ = 商品の重さ（ナレッジ）× 入数 ＋ ダンボールだけの重さ ＋ 梱包材（必要な商品だけ）。ダンボールが空欄ならサイズから見積もります。入れた値は次から使われ、カタログ・Webの値より優先されます。';
+
+  @override
+  String cbCount(int known, int total) {
+    return '箱の分かっている商品 $known / $total';
+  }
+
+  @override
+  String cbOnlyMissing(int n) {
+    return '足りない商品だけ（$n）';
+  }
+
+  @override
+  String get cbProduct => '品番・品名';
+
+  @override
+  String get cbPcs => '入数';
+
+  @override
+  String get cbSize => '箱のサイズ（cm）';
+
+  @override
+  String get cbTare => 'ダンボール（kg）';
+
+  @override
+  String get cbPacking => '梱包材（kg）';
+
+  @override
+  String get cbCartonKg => '1箱の重さ';
+
+  @override
+  String get cbFrom => '出どころ';
+
+  @override
+  String get cbFromNone => '分からない';
+
+  @override
+  String get cbFromMeasured => '入力済み';
+
+  @override
+  String get cbFromWeb => 'カタログ・Web';
+
+  @override
+  String get cbFromPl => '過去のPL';
+
+  @override
+  String get cbFromFamily => '同じシリーズ';
+
+  @override
+  String cbEstimate(String v) {
+    return '推定$v';
+  }
+
+  @override
+  String cbPackingStd(String v) {
+    return '標準の梱包材（${v}kg）を入れる';
+  }
+
+  @override
+  String get paiSettings => 'パレット・梱包の設定';
+
+  @override
+  String get paiCartons => '箱の情報（入数・サイズ・ダンボール）';
+
+  @override
+  String paiPlan(String m3, String kg, int n, int h) {
+    return '合計 約 $m3 m³・$kg kg → パレット $n 枚以上（高さ $h cm まで）';
+  }
+
+  @override
+  String paiPlanKnown(int known, int unknown) {
+    return '箱の分かっている商品 $known 件・標準的な箱で見積もった商品 $unknown 件';
+  }
+
+  @override
+  String paiPalletFig(int c, int h) {
+    return '箱 約$c・高さ 約$h cm';
+  }
 }

@@ -99,7 +99,7 @@ export function readChecks(lines: PcLine[], kind: PcKind, rows?: unknown[][]): H
 }
 
 type PkLineish = { qty?: number | null; weight_g?: number | null };
-type PkPalletish = { no: number; est_weight_kg?: number | null; lines: PkLineish[] };
+type PkPalletish = { no: number; est_weight_kg?: number | null; est_height_cm?: number | null; lines: PkLineish[] };
 
 /** The heaviest a pallet may be, when the conditions say ("500kg まで"). */
 export function maxPalletKg(constraints: string | null | undefined): number | null {
@@ -110,8 +110,18 @@ export function maxPalletKg(constraints: string | null | undefined): number | nu
 /** Checks on a packing proposal: pallets at all, each order line's count
  * put on pallets as ordered, no pallet over the weight the conditions
  * allow, and the products whose weight is not known. */
-export function packingChecks(p: { pallets: PkPalletish[]; warnings: string[] }, constraints?: string | null): HCheck[] {
+export function packingChecks(p: { pallets: PkPalletish[]; warnings: string[] }, constraints?: string | null, maxHeightCm?: number | null): HCheck[] {
   const checks: HCheck[] = [];
+  // Not too tall (0289): each pallet's height from its cartons.
+  if (maxHeightCm) {
+    const tall = p.pallets.filter((pl) => (pl.est_height_cm ?? 0) > maxHeightCm + 2);
+    checks.push({
+      id: "height",
+      ok: tall.length === 0,
+      severity: "error",
+      message: `高さ ${maxHeightCm}cm を超えるパレットが ${tall.length} つあります${tall.length ? `（P${tall.map((x) => x.no).join(", P")}）` : ""}`,
+    });
+  }
   checks.push({ id: "pallets", ok: p.pallets.length > 0, severity: "error", message: "パレットが1つもありません" });
   const qty = p.warnings.filter((w) => /提案 .*\/ 発注 /.test(w)).length;
   checks.push({ id: "qty", ok: qty === 0, severity: "error", message: `発注の数とパレットに積んだ数が合わない商品が ${qty} 件あります` });

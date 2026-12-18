@@ -9251,6 +9251,264 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'出庫済み'**
   String get askStateShipped;
+
+  /// No description provided for @paiPanelTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIでパレットに振り分ける'**
+  String get paiPanelTitle;
+
+  /// No description provided for @paiProposeTop.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIに振り分けを提案してもらう'**
+  String get paiProposeTop;
+
+  /// No description provided for @paiToSort.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだパレットに積んでいない {n} 品目・合計 {qty} 個を、過去の出荷・事例・決まりからAIがパレットに振り分けます（品目が多いと1〜2分かかります）。'**
+  String paiToSort(int n, String qty);
+
+  /// No description provided for @paiBusyFor.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが {n} 品目を振り分けています… {s} 秒'**
+  String paiBusyFor(int n, int s);
+
+  /// No description provided for @paiBusyHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'この画面のまま待ってください。終わると、ここにパレットごとの振り分けが出ます。'**
+  String get paiBusyHint;
+
+  /// No description provided for @paiPalletSum.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品目・{qty} 個'**
+  String paiPalletSum(int n, String qty);
+
+  /// No description provided for @paiShowList.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリストを見る（直す）'**
+  String get paiShowList;
+
+  /// No description provided for @cbSettingsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット・梱包の設定'**
+  String get cbSettingsTitle;
+
+  /// No description provided for @cbSettingsSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット・梱包の設定を保存しました'**
+  String get cbSettingsSaved;
+
+  /// No description provided for @cbMaxHeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットの高さの上限（パレット込み）'**
+  String get cbMaxHeight;
+
+  /// No description provided for @cbMaxHeightHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIはこの高さを超えないように振り分けます。超えたパレットは自動で分けます。'**
+  String get cbMaxHeightHelp;
+
+  /// No description provided for @cbMaxKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'1パレットの重さの上限'**
+  String get cbMaxKg;
+
+  /// No description provided for @cbPalletKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット自体の重さ'**
+  String get cbPalletKg;
+
+  /// No description provided for @cbWrapKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'ラップ・バンドなど（1パレット）'**
+  String get cbWrapKg;
+
+  /// No description provided for @cbPackingKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'梱包材の標準（1箱、必要な商品だけ）'**
+  String get cbPackingKg;
+
+  /// No description provided for @cbPackingKgHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の情報で「＋」を押すと、この値を梱包材に入れます。'**
+  String get cbPackingKgHelp;
+
+  /// No description provided for @cbBoard.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダンボールの重さ（1m²あたり）'**
+  String get cbBoard;
+
+  /// No description provided for @cbBoardHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダンボールだけの重さを入れていない箱は、箱のサイズとこの値から見積もります（48×27×23cmで約0.5kg）。'**
+  String get cbBoardHelp;
+
+  /// No description provided for @cbSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get cbSave;
+
+  /// No description provided for @cbSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の情報を {n} 件保存しました'**
+  String cbSaved(int n);
+
+  /// No description provided for @cbTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の情報（入数・サイズ・ダンボール・梱包材）'**
+  String get cbTitle;
+
+  /// No description provided for @cbHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'1箱の重さ = 商品の重さ（ナレッジ）× 入数 ＋ ダンボールだけの重さ ＋ 梱包材（必要な商品だけ）。ダンボールが空欄ならサイズから見積もります。入れた値は次から使われ、カタログ・Webの値より優先されます。'**
+  String get cbHelp;
+
+  /// No description provided for @cbCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の分かっている商品 {known} / {total}'**
+  String cbCount(int known, int total);
+
+  /// No description provided for @cbOnlyMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'足りない商品だけ（{n}）'**
+  String cbOnlyMissing(int n);
+
+  /// No description provided for @cbProduct.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・品名'**
+  String get cbProduct;
+
+  /// No description provided for @cbPcs.
+  ///
+  /// In ja, this message translates to:
+  /// **'入数'**
+  String get cbPcs;
+
+  /// No description provided for @cbSize.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱のサイズ（cm）'**
+  String get cbSize;
+
+  /// No description provided for @cbTare.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダンボール（kg）'**
+  String get cbTare;
+
+  /// No description provided for @cbPacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'梱包材（kg）'**
+  String get cbPacking;
+
+  /// No description provided for @cbCartonKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'1箱の重さ'**
+  String get cbCartonKg;
+
+  /// No description provided for @cbFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'出どころ'**
+  String get cbFrom;
+
+  /// No description provided for @cbFromNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'分からない'**
+  String get cbFromNone;
+
+  /// No description provided for @cbFromMeasured.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力済み'**
+  String get cbFromMeasured;
+
+  /// No description provided for @cbFromWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'カタログ・Web'**
+  String get cbFromWeb;
+
+  /// No description provided for @cbFromPl.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去のPL'**
+  String get cbFromPl;
+
+  /// No description provided for @cbFromFamily.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じシリーズ'**
+  String get cbFromFamily;
+
+  /// No description provided for @cbEstimate.
+  ///
+  /// In ja, this message translates to:
+  /// **'推定{v}'**
+  String cbEstimate(String v);
+
+  /// No description provided for @cbPackingStd.
+  ///
+  /// In ja, this message translates to:
+  /// **'標準の梱包材（{v}kg）を入れる'**
+  String cbPackingStd(String v);
+
+  /// No description provided for @paiSettings.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット・梱包の設定'**
+  String get paiSettings;
+
+  /// No description provided for @paiCartons.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の情報（入数・サイズ・ダンボール）'**
+  String get paiCartons;
+
+  /// No description provided for @paiPlan.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計 約 {m3} m³・{kg} kg → パレット {n} 枚以上（高さ {h} cm まで）'**
+  String paiPlan(String m3, String kg, int n, int h);
+
+  /// No description provided for @paiPlanKnown.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の分かっている商品 {known} 件・標準的な箱で見積もった商品 {unknown} 件'**
+  String paiPlanKnown(int known, int unknown);
+
+  /// No description provided for @paiPalletFig.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱 約{c}・高さ 約{h} cm'**
+  String paiPalletFig(int c, int h);
 }
 
 class _AppLocalizationsDelegate

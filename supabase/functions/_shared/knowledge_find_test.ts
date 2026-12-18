@@ -149,3 +149,10 @@ Deno.test("the makers' catalogs by the name: the file's JAN on a line holding th
   assertEquals(asked[0].includes("JAN 4909999000038"), true);
   assertEquals(out.asked, [1]);
 });
+
+Deno.test("the outer carton is read when the catalog gives it (0290)", () => {
+  const a = parseKnowledgeAnswer('{"jan": null, "carton": {"pcs": 1000, "l": 36.5, "w": 32, "h": "31cm", "kg": 12.3}, "confidence": 0.8}');
+  assertEquals(a?.carton, { pcs: 1000, l: 36.5, w: 32, h: 31, kg: 12.3 });
+  assertEquals(parseKnowledgeAnswer('{"jan": null, "carton": {"pcs": null, "l": null}}')?.carton, null);
+  assertEquals(parseKnowledgeAnswer('{"jan": null}')?.carton, null);
+});

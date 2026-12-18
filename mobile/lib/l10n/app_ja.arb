@@ -3982,5 +3982,152 @@
   "askStateOwed": "未納・入荷待ち",
   "askStateDelivered": "納品済み",
   "askStateStock": "在庫（未出庫）",
-  "askStateShipped": "出庫済み"
+  "askStateShipped": "出庫済み",
+  "paiPanelTitle": "AIでパレットに振り分ける",
+  "paiProposeTop": "AIに振り分けを提案してもらう",
+  "paiToSort": "まだパレットに積んでいない {n} 品目・合計 {qty} 個を、過去の出荷・事例・決まりからAIがパレットに振り分けます（品目が多いと1〜2分かかります）。",
+  "@paiToSort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "paiBusyFor": "AIが {n} 品目を振り分けています… {s} 秒",
+  "@paiBusyFor": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "paiBusyHint": "この画面のまま待ってください。終わると、ここにパレットごとの振り分けが出ます。",
+  "paiPalletSum": "{n} 品目・{qty} 個",
+  "@paiPalletSum": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "paiShowList": "パッキングリストを見る（直す）",
+  "cbSettingsTitle": "パレット・梱包の設定",
+  "cbSettingsSaved": "パレット・梱包の設定を保存しました",
+  "cbMaxHeight": "パレットの高さの上限（パレット込み）",
+  "cbMaxHeightHelp": "AIはこの高さを超えないように振り分けます。超えたパレットは自動で分けます。",
+  "cbMaxKg": "1パレットの重さの上限",
+  "cbPalletKg": "パレット自体の重さ",
+  "cbWrapKg": "ラップ・バンドなど（1パレット）",
+  "cbPackingKg": "梱包材の標準（1箱、必要な商品だけ）",
+  "cbPackingKgHelp": "箱の情報で「＋」を押すと、この値を梱包材に入れます。",
+  "cbBoard": "ダンボールの重さ（1m²あたり）",
+  "cbBoardHelp": "ダンボールだけの重さを入れていない箱は、箱のサイズとこの値から見積もります（48×27×23cmで約0.5kg）。",
+  "cbSave": "保存",
+  "cbSaved": "箱の情報を {n} 件保存しました",
+  "@cbSaved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cbTitle": "箱の情報（入数・サイズ・ダンボール・梱包材）",
+  "cbHelp": "1箱の重さ = 商品の重さ（ナレッジ）× 入数 ＋ ダンボールだけの重さ ＋ 梱包材（必要な商品だけ）。ダンボールが空欄ならサイズから見積もります。入れた値は次から使われ、カタログ・Webの値より優先されます。",
+  "cbCount": "箱の分かっている商品 {known} / {total}",
+  "@cbCount": {
+    "placeholders": {
+      "known": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cbOnlyMissing": "足りない商品だけ（{n}）",
+  "@cbOnlyMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cbProduct": "品番・品名",
+  "cbPcs": "入数",
+  "cbSize": "箱のサイズ（cm）",
+  "cbTare": "ダンボール（kg）",
+  "cbPacking": "梱包材（kg）",
+  "cbCartonKg": "1箱の重さ",
+  "cbFrom": "出どころ",
+  "cbFromNone": "分からない",
+  "cbFromMeasured": "入力済み",
+  "cbFromWeb": "カタログ・Web",
+  "cbFromPl": "過去のPL",
+  "cbFromFamily": "同じシリーズ",
+  "cbEstimate": "推定{v}",
+  "@cbEstimate": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "cbPackingStd": "標準の梱包材（{v}kg）を入れる",
+  "@cbPackingStd": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "paiSettings": "パレット・梱包の設定",
+  "paiCartons": "箱の情報（入数・サイズ・ダンボール）",
+  "paiPlan": "合計 約 {m3} m³・{kg} kg → パレット {n} 枚以上（高さ {h} cm まで）",
+  "@paiPlan": {
+    "placeholders": {
+      "m3": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "paiPlanKnown": "箱の分かっている商品 {known} 件・標準的な箱で見積もった商品 {unknown} 件",
+  "@paiPlanKnown": {
+    "placeholders": {
+      "known": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      }
+    }
+  },
+  "paiPalletFig": "箱 約{c}・高さ 約{h} cm",
+  "@paiPalletFig": {
+    "placeholders": {
+      "c": {
+        "type": "int"
+      },
+      "h": {
+        "type": "int"
+      }
+    }
+  }
 }
