@@ -10823,7 +10823,7 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - packing-ai: 各行の箱数・体積・重さを見積もり、必要なパレット数（体積は 110×110×(高さ−15cm)×0.85）をAIに伝える。答えの各パレットの高さを計算し、高さのチェック（harness）にかけ、それでも超えるパレットは箱単位で自動的に分ける。
 - 本番データで確認: 2026/12/18 の提案（150行・62,574個）はパレット2枚だった（高さを考えていなかった）。
 - 「箱の情報」の「足りない分をAIで調べる」: packing-ai の mode "cartons" が、外箱の入数・外寸・総重量をWeb（メーカーのカタログ・公式サイト）で調べて pc_carton_learn（from=web）に入れる（1回30件まで）。ダンボールだけの重さはサイズからの見積もり。
-- デプロイ: packing-ai v6（本番）。procurement-read（下調べで外箱も集める変更）は約142KBで一度に送れないため未デプロイ。次に procurement-read を出すときに一緒に反映される。
+- デプロイ: packing-ai v6（本番）。procurement-read v20（下調べで外箱も集める変更を反映）。ソース一式（約142KB）は一度に送れないため、`deno bundle --minify --platform deno procurement-read/index.ts` で1ファイル（約60KB、日本語はそのままの文字）にまとめて送った。中身はリポジトリのソースと同じで、次からも同じ手順で出せる。起動確認: 匿名キーで 403「not permitted」。
 
 ## Rollout discipline
 
