@@ -391,7 +391,8 @@ class PcOrderRow extends Equatable {
     final ordered = suppliers.where((s) => s.$3 == PcStatus.confirmed || s.$3 == PcStatus.delivered);
     return switch (step) {
       'answer' => !reached.contains(PcStage.answer),
-      'confirm' => reached.contains(PcStage.answer) && !reached.contains(PcStage.confirm),
+      // 最終案待ち: answered, no 最終案 (= the order, 0293) yet.
+      'confirm' => reached.contains(PcStage.answer) && !reached.contains(PcStage.reply) && !reached.contains(PcStage.confirm),
       'pay' => ordered.any((s) => !s.$5),
       'delivery' => suppliers.any((s) => s.$3 == PcStatus.confirmed),
       _ => true,
@@ -405,7 +406,7 @@ DateTime? _max(Iterable<DateTime> xs) => xs.isEmpty ? null : xs.reduce((a, b) =>
 /// Each stage of [o]: done, under way or not begun, and when.
 ///
 /// * 発注: always done (when the inquiries went).
-/// * 返信 / 最終案 / 正式発注: per supplier still in play (not closed, or
+/// * 返信 / 最終案（＝正式発注: ④ is merged into ③, 0293）: per supplier still in play (not closed, or
 ///   closed after it was ordered from); a supplier further on counts as past
 ///   the earlier steps.
 /// * 請求・支払, 納品: over the suppliers ordered from — paid; all that was
@@ -419,9 +420,8 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
     for (final c in cases)
       c.id: c.steps.fold<int>(0, (a, s) => switch (s.kind) {
             PcStepKind.answer => a < 1 ? 1 : a,
-            PcStepKind.reply => a < 2 ? 2 : a,
-            PcStepKind.confirm => a < 3 ? 3 : a,
-            PcStepKind.delivery => a < 3 ? 3 : a,
+            // ③ 最終案 is the order (0293: ④ merged into it).
+            PcStepKind.reply || PcStepKind.confirm || PcStepKind.delivery => a < 3 ? 3 : a,
             _ => a,
           }),
   };
@@ -495,8 +495,7 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
   return [
     PcStageInfo(PcStage.order, PcStageState.done, first: _min(sent) ?? o.createdAt, last: _max(sent) ?? o.createdAt),
     upTo(PcStage.answer, PcStepKind.answer, 1),
-    upTo(PcStage.reply, PcStepKind.reply, 2),
-    upTo(PcStage.confirm, PcStepKind.confirm, 3),
+    upTo(PcStage.reply, PcStepKind.reply, 3),
     invoice,
     delivery,
     packing,
@@ -505,14 +504,13 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
   ];
 }
 
-/// One supplier's way, as stages: 発注 → 返信 → 最終案 → 正式発注 →
+/// One supplier's way, as stages: 発注 → 返信 → 最終案（＝正式発注） →
 /// 請求・支払 → 納品 — each done, under way, skipped or not begun, and when.
 List<PcStageInfo> pcCaseStages(PcCase c) {
   List<PcStep> of(PcStepKind k) => [for (final s in c.steps) if (s.kind == k) s];
   final rank = c.steps.fold<int>(0, (a, s) => switch (s.kind) {
         PcStepKind.answer => a < 1 ? 1 : a,
-        PcStepKind.reply => a < 2 ? 2 : a,
-        PcStepKind.confirm || PcStepKind.delivery => a < 3 ? 3 : a,
+        PcStepKind.reply || PcStepKind.confirm || PcStepKind.delivery => a < 3 ? 3 : a,
         _ => a,
       });
   PcStageInfo upTo(PcStage stage, PcStepKind kind, int need) {
@@ -531,8 +529,7 @@ List<PcStageInfo> pcCaseStages(PcCase c) {
   return [
     PcStageInfo(PcStage.order, PcStageState.done, first: _min(sent), last: _max(sent)),
     upTo(PcStage.answer, PcStepKind.answer, 1),
-    upTo(PcStage.reply, PcStepKind.reply, 2),
-    upTo(PcStage.confirm, PcStepKind.confirm, 3),
+    upTo(PcStage.reply, PcStepKind.reply, 3),
     PcStageInfo(PcStage.invoice,
         c.isPaid ? PcStageState.done : (invTimes.isNotEmpty ? PcStageState.partial : PcStageState.none),
         first: _min(invTimes), last: _max(invTimes),

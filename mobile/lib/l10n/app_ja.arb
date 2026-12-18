@@ -575,7 +575,7 @@
   },
   "pcStageOrder": "発注",
   "pcStageAnswer": "返信",
-  "pcStageReply": "最終案",
+  "pcStageReply": "最終案・正式発注",
   "pcStageConfirm": "正式発注",
   "pcStageInvoice": "請求・支払",
   "pcStageDelivery": "納品",
@@ -858,8 +858,8 @@
   "navOrderNewHelp": "発注Excelを読み込み、注文を作る",
   "navWaitAnswer": "返信待ち",
   "navWaitAnswerHelp": "仕入先からの返信（Excel②）がまだの注文",
-  "navWaitConfirm": "正式発注待ち",
-  "navWaitConfirmHelp": "返信は来たが、まだ正式発注していない注文",
+  "navWaitConfirm": "最終案待ち",
+  "navWaitConfirmHelp": "返信は来たが、まだ最終案（＝正式発注）を決めていない注文",
   "navWaitPay": "支払待ち",
   "navWaitPayHelp": "正式発注したが、まだ支払っていない仕入先のある注文",
   "navGroupWarehouse": "倉庫作業",
@@ -2867,7 +2867,7 @@
   "ocResBoth": "品番とJANが発注と違う",
   "ocResExtra": "発注にない商品",
   "ocResMissing": "ファイルになかった（未回答）",
-  "ppButton": "正式発注の提案",
+  "ppButton": "最終案（＝正式発注）の提案",
   "ppTitle": "{no} · 正式発注の提案",
   "@ppTitle": {
     "placeholders": {
@@ -3013,7 +3013,7 @@
   "foDone": "最終案を正式発注として登録しました。正式発注書を保存しました",
   "foWhyFinal": "最終案のとおり",
   "foWhyZero": "最終案で 0（発注しない）",
-  "pcMailHint": "Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめて、正式発注の最終版にします。",
+  "pcMailHint": "Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめます（これがそのまま正式発注になります）。",
   "pcMailNote": "メール: {subject}",
   "@pcMailNote": {
     "placeholders": {

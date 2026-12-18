@@ -101,7 +101,8 @@ class _StepScreenState extends ConsumerState<StepScreen> {
     setState(() {
       _file = got;
       for (final (i, x) in got.read.lines.indexed) {
-        final count = x.countOf(widget.kind);
+        // A mail (③, 0293) gives the counts as the order's last word.
+        final count = got.read.mail != null ? x.confirmed ?? x.countOf(widget.kind) : x.countOf(widget.kind);
         final no = got.read.matchOf(i);
         final byAi = no == null ? null : open.where((c) => c.lineNo == no).firstOrNull;
         final lineId = byAi?.id ?? pcMatch(widget.pcCase.lines, x)?.line.id;
@@ -272,7 +273,7 @@ class _StepScreenState extends ConsumerState<StepScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(widget.kind == PcStepKind.delivery ? l.pcDeliveryHint : l.pcStepHint, style: Theme.of(context).textTheme.bodySmall),
                 Text(l.dropHint, style: Theme.of(context).textTheme.bodySmall),
-                if (widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
+                if (widget.kind == PcStepKind.reply || widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
                 if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
                 if (_proposed) ...[const SizedBox(height: 8), PcReplyProposalCard(widget.pcCase), const SizedBox(height: 8)],
               // 納品予定と納品書の照合 (0285).

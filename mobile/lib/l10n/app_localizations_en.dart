@@ -961,7 +961,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcStageAnswer => 'Reply';
 
   @override
-  String get pcStageReply => 'Revised';
+  String get pcStageReply => 'Final offer = order';
 
   @override
   String get pcStageConfirm => 'Formal order';
@@ -1349,10 +1349,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navWaitAnswerHelp => 'Orders no supplier has answered yet';
 
   @override
-  String get navWaitConfirm => 'Waiting to order';
+  String get navWaitConfirm => 'Awaiting the final offer';
 
   @override
-  String get navWaitConfirmHelp => 'Answered, but not ordered yet';
+  String get navWaitConfirmHelp =>
+      'Answered, but the final offer (the order) is not decided yet';
 
   @override
   String get navWaitPay => 'Waiting for payment';
@@ -4124,7 +4125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ocResMissing => 'Not in the file (no answer)';
 
   @override
-  String get ppButton => 'Proposed purchase order';
+  String get ppButton => 'Propose the final offer (the order)';
 
   @override
   String ppTitle(String no) {
@@ -4294,7 +4295,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcMailHint =>
-      'A mail downloaded from Gmail (.eml) can be read too: what it says is applied to the final offer\'s counts, as the final purchase order.';
+      'A mail downloaded from Gmail (.eml) can be read too: its instructions are applied to the final offer\'s counts (which is the order).';
 
   @override
   String pcMailNote(String subject) {

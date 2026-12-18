@@ -790,7 +790,9 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
     try {
       final r = await _functions.post('/procurement-read',
           data: {
-            'kind': kind.name,
+            // A mail is read as the order's last word, whichever step it is
+            // put in (③ since 0293).
+            'kind': mime == 'message/rfc822' ? 'confirm' : kind.name,
             'file_name': fileName,
             if (rows != null) 'rows': rows.take(400).toList() else ...{'mime': mime, 'file_base64': base64Encode(bytes)},
             if (job != null) 'job': job,

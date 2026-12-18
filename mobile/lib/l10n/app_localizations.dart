@@ -1789,7 +1789,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcStageReply.
   ///
   /// In ja, this message translates to:
-  /// **'最終案'**
+  /// **'最終案・正式発注'**
   String get pcStageReply;
 
   /// No description provided for @pcStageConfirm.
@@ -2461,13 +2461,13 @@ abstract class AppLocalizations {
   /// No description provided for @navWaitConfirm.
   ///
   /// In ja, this message translates to:
-  /// **'正式発注待ち'**
+  /// **'最終案待ち'**
   String get navWaitConfirm;
 
   /// No description provided for @navWaitConfirmHelp.
   ///
   /// In ja, this message translates to:
-  /// **'返信は来たが、まだ正式発注していない注文'**
+  /// **'返信は来たが、まだ最終案（＝正式発注）を決めていない注文'**
   String get navWaitConfirmHelp;
 
   /// No description provided for @navWaitPay.
@@ -7202,7 +7202,7 @@ abstract class AppLocalizations {
   /// No description provided for @ppButton.
   ///
   /// In ja, this message translates to:
-  /// **'正式発注の提案'**
+  /// **'最終案（＝正式発注）の提案'**
   String get ppButton;
 
   /// No description provided for @ppTitle.
@@ -7484,7 +7484,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcMailHint.
   ///
   /// In ja, this message translates to:
-  /// **'Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめて、正式発注の最終版にします。'**
+  /// **'Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめます（これがそのまま正式発注になります）。'**
   String get pcMailHint;
 
   /// No description provided for @pcMailNote.

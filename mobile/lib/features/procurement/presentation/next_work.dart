@@ -28,8 +28,8 @@ PcStepKind? pcNextStep(PcCase c) => switch (c.status) {
       PcStatus.closed => null,
       PcStatus.inquiry => PcStepKind.answer,
       PcStatus.answered => PcStepKind.reply,
-      PcStatus.replied => PcStepKind.confirm,
-      PcStatus.confirmed => c.isPaid ? PcStepKind.delivery : PcStepKind.invoice,
+      // ③ is the order (0293): a case left at 返答 from before goes on as ordered.
+      PcStatus.replied || PcStatus.confirmed => c.isPaid ? PcStepKind.delivery : PcStepKind.invoice,
       PcStatus.delivered => c.isPaid ? null : PcStepKind.invoice,
     };
 

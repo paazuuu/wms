@@ -939,7 +939,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pcStageAnswer => '返信';
 
   @override
-  String get pcStageReply => '最終案';
+  String get pcStageReply => '最終案・正式発注';
 
   @override
   String get pcStageConfirm => '正式発注';
@@ -1320,10 +1320,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navWaitAnswerHelp => '仕入先からの返信（Excel②）がまだの注文';
 
   @override
-  String get navWaitConfirm => '正式発注待ち';
+  String get navWaitConfirm => '最終案待ち';
 
   @override
-  String get navWaitConfirmHelp => '返信は来たが、まだ正式発注していない注文';
+  String get navWaitConfirmHelp => '返信は来たが、まだ最終案（＝正式発注）を決めていない注文';
 
   @override
   String get navWaitPay => '支払待ち';
@@ -4042,7 +4042,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ocResMissing => 'ファイルになかった（未回答）';
 
   @override
-  String get ppButton => '正式発注の提案';
+  String get ppButton => '最終案（＝正式発注）の提案';
 
   @override
   String ppTitle(String no) {
@@ -4210,7 +4210,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcMailHint =>
-      'Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめて、正式発注の最終版にします。';
+      'Gmail からダウンロードしたメール（.eml）も読めます。メールの指示を最終案の数量に当てはめます（これがそのまま正式発注になります）。';
 
   @override
   String pcMailNote(String subject) {

@@ -70,7 +70,8 @@ void main() {
   test('each case waits for the step after where it stands, with the paper to send', () {
     expect(pcNextStep(_c(1, PcStatus.inquiry)), PcStepKind.answer);
     expect(pcNextStep(_c(1, PcStatus.answered)), PcStepKind.reply);
-    expect(pcNextStep(_c(1, PcStatus.replied)), PcStepKind.confirm);
+    // ③ is the order (0293): one left at 返答 goes on as ordered.
+    expect(pcNextStep(_c(1, PcStatus.replied)), PcStepKind.invoice);
     expect(pcNextStep(_c(1, PcStatus.confirmed)), PcStepKind.invoice);
     expect(pcNextStep(_c(1, PcStatus.confirmed, invoices: _paid)), PcStepKind.delivery);
     expect(pcNextStep(_c(1, PcStatus.delivered)), PcStepKind.invoice);
@@ -140,7 +141,8 @@ void main() {
     final c = _c(2, PcStatus.replied);
     await pumpPc(tester, CaseDetailScreen(id: c.id), FakeProcurementRepository(cases: [c]));
     final card = find.byKey(const ValueKey('case-next-work'));
-    expect(find.descendant(of: card, matching: find.text('今: 正式発注')), findsOneWidget);
+    // ③ is the order (0293): a case left at 返答 goes on to the bill.
+    expect(find.descendant(of: card, matching: find.text('今: 請求書・支払')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.byKey(const ValueKey('send-finalOffer'))), findsOneWidget);
     expect(find.descendant(of: card, matching: find.byKey(const ValueKey('step-confirm'))), findsOneWidget);
     expect(find.descendant(of: card, matching: find.byKey(const ValueKey('step-delivery'))), findsOneWidget);

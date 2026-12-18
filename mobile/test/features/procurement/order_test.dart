@@ -54,13 +54,12 @@ PcOrder _order({List<PcShipment> shipments = const []}) => PcOrder(
 
 void main() {
   setUp(openAllFolds);
-  test('the nine steps: done, under way, not begun — and when', () {
+  test('the eight steps (④ merged into ③, 0293): done, under way, not begun — and when', () {
     final st = pcOrderStages(_order());
     expect([for (final s in st) s.state], [
       PcStageState.done, // 発注
       PcStageState.done, // 返信 (B, let go, no longer counts)
-      PcStageState.done, // 最終案: A went past it
-      PcStageState.done, // 正式発注
+      PcStageState.done, // 最終案＝正式発注: A went past it
       PcStageState.done, // 請求・支払: A paid
       PcStageState.done, // 納品: all A was ordered came
       PcStageState.none, // 在庫整理
@@ -69,19 +68,19 @@ void main() {
     ]);
     expect(st[1].first, DateTime(2026, 10, 3, 10));
     expect(st[1].last, DateTime(2026, 10, 4, 10));
-    expect(st[5].state, PcStageState.done);
-    expect(st[6].state, PcStageState.none);
+    expect(st[4].state, PcStageState.done);
+    expect(st[5].state, PcStageState.none);
 
     final packed = pcOrderStages(_order(shipments: [
       PcShipment(id: 5, shipNo: 'SH-000005', status: 'planned', orderQty: 40, createdAt: DateTime(2026, 10, 22)),
     ]));
-    expect(packed[6].state, PcStageState.partial);
+    expect(packed[5].state, PcStageState.partial);
     final shipped = pcOrderStages(_order(shipments: [
       PcShipment(id: 5, shipNo: 'SH-000005', status: 'shipped', orderQty: 60, createdAt: DateTime(2026, 10, 22),
           shippedAt: DateTime(2026, 10, 25)),
     ]));
-    expect(shipped[6].state, PcStageState.done);
-    expect(shipped[8].state, PcStageState.none);
+    expect(shipped[5].state, PcStageState.done);
+    expect(shipped[7].state, PcStageState.none);
   });
 
   test('a supplier still in play holds a step back', () {
@@ -97,7 +96,7 @@ void main() {
     );
     final st = pcOrderStages(open);
     expect(st[1].state, PcStageState.partial); // C has not answered
-    expect(st[3].state, PcStageState.partial);
+    expect(st[2].state, PcStageState.partial); // 最終案＝正式発注: C not yet
   });
 
   test('the list row: the furthest step reached', () {
@@ -114,7 +113,7 @@ void main() {
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 2200));
     expect(find.text('OD-000001'), findsOneWidget);
     expect(find.text('1. 発注'), findsOneWidget);
-    expect(find.text('9. インボイス作成'), findsOneWidget);
+    expect(find.text('8. インボイス作成'), findsOneWidget);
     expect(find.byKey(const ValueKey('order-suppliers')), findsOneWidget);
     expect(find.text('仕入先A'), findsWidgets);
     expect(find.text('仕入先B'), findsWidgets);

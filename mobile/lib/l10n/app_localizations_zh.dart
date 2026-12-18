@@ -931,7 +931,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pcStageAnswer => '回复';
 
   @override
-  String get pcStageReply => '最终方案';
+  String get pcStageReply => '最终方案＝正式订购';
 
   @override
   String get pcStageConfirm => '正式下单';
@@ -1309,10 +1309,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navWaitAnswerHelp => '供应商尚未回复的订单';
 
   @override
-  String get navWaitConfirm => '等待正式下单';
+  String get navWaitConfirm => '待定最终方案';
 
   @override
-  String get navWaitConfirmHelp => '已回复但尚未正式下单';
+  String get navWaitConfirmHelp => '已回复，但尚未决定最终方案（即正式订购）的订单';
 
   @override
   String get navWaitPay => '等待付款';
@@ -4009,7 +4009,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ocResMissing => '文件中没有（未回复）';
 
   @override
-  String get ppButton => '正式订单建议';
+  String get ppButton => '最终方案（正式订购）的建议';
 
   @override
   String ppTitle(String no) {
@@ -4176,8 +4176,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get foWhyZero => '最终方案为 0（不订购）';
 
   @override
-  String get pcMailHint =>
-      '也可以读取从 Gmail 下载的邮件（.eml）。把邮件里的指示套用到最终方案的数量上，作为正式订单的最终版。';
+  String get pcMailHint => '也可以读取从 Gmail 下载的邮件（.eml）：将邮件的指示套用到最终方案的数量（即正式订购）。';
 
   @override
   String pcMailNote(String subject) {
