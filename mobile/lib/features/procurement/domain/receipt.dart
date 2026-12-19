@@ -224,6 +224,8 @@ class PcReceipt extends Equatable {
     this.paidAmount,
     this.paymentFileName,
     this.shares = const [],
+    this.freight,
+    this.carryOver,
   });
 
   factory PcReceipt.fromJson(Map<String, dynamic> j) => PcReceipt(
@@ -249,6 +251,8 @@ class PcReceipt extends Equatable {
         paidAmount: _d(j['paid_amount']),
         paymentFileName: _s(j['payment_file_name']),
         shares: [for (final e in _list(j['shares'])) PcBillShare.fromJson(e)],
+        freight: _d(j['freight']),
+        carryOver: _d(j['carry_over']),
       );
 
   final int id;
@@ -284,25 +288,44 @@ class PcReceipt extends Equatable {
   /// A bill: each order's share.
   final List<PcBillShare> shares;
 
+  /// In [amount]: carriage, and what was owed before (0295).
+  final double? freight, carryOver;
+
+  /// The amount for the goods of this bill (without carriage and what was
+  /// owed before): what its lines are set against.
+  double? get goodsAmount => amount == null ? null : amount! - (freight ?? 0) - (carryOver ?? 0);
+
   bool get isBill => kind == 'invoice';
 
   /// Not paid in full (a bill with an amount).
   bool get unpaid => amount != null && (paidOn == null || (paidAmount ?? 0) < amount! - 0.5);
 
-  /// What the lines come to (qty × unit price); null when a line has no price.
-  double? get linesValue {
-    var v = 0.0;
-    for (final x in lines) {
-      if (x.qty == 0) continue;
-      if (x.unitPrice == null) return null;
-      v += x.qty * x.unitPrice!;
-    }
-    return v;
-  }
+  /// What the lines with a price come to (qty × unit price); null when none has one.
+  double? get linesValue => pcLinesValue([for (final x in lines) (x.qty, x.unitPrice)]).value;
+
+  /// Lines with no unit price (left out of [linesValue]).
+  int get unpricedLines => pcLinesValue([for (final x in lines) (x.qty, x.unitPrice)]).unpriced;
 
   @override
   List<Object?> get props => [id, receiptNo, supplierId, supplierName, receivedOn, docNo, lineCount, qty, unsure, over, cases, lines,
-        kind, docDate, amount, taxAmount, dueOn, paidOn, paidAmount, paymentFileName, shares];
+        kind, docDate, amount, taxAmount, dueOn, paidOn, paidAmount, paymentFileName, shares, freight, carryOver];
+}
+
+/// What lines (count, unit price) come to, the priced ones; and how many
+/// have no price. A free line (price 0) counts as priced.
+({double? value, int unpriced}) pcLinesValue(Iterable<(int, double?)> lines) {
+  var v = 0.0;
+  var priced = 0, unpriced = 0;
+  for (final (q, p) in lines) {
+    if (q == 0) continue;
+    if (p == null) {
+      unpriced++;
+    } else {
+      priced++;
+      v += q * p;
+    }
+  }
+  return (value: priced == 0 ? null : v, unpriced: unpriced);
 }
 
 /// An order's share of a bill (its case bill, 0294).

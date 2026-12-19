@@ -1684,5 +1684,19 @@
   "blManyOrders": "A bill for several orders is best recorded under “Supplier bills”: it is allotted and shared per order.",
   "blPickTitle": "Choose the order",
   "blPickNone": "No order of this product is left to bill",
-  "blOwed": "{n} left to bill"
+  "blOwed": "{n} left to bill",
+  "blFreight": "Carriage",
+  "blCarry": "Carried over",
+  "blUnpriced": "{n} lines with no price are left out of the total",
+  "blUnitPieces": "Pieces",
+  "blUnitCases": "Cases ({n} each)",
+  "blCasesAuto": "The pieces did not fit the order: counted in cases ({n})",
+  "blFreeItem": "Free item (not ordered)",
+  "blAlsoReceipt": "Record the goods received from this paper too",
+  "blAlsoReceiptHelp": "For a bill that is also the delivery note: the counts go to the orders as received.",
+  "blAlsoReceiptSaved": "Receipt {no} recorded too",
+  "blPayRest": "Added {now} to the {prev} paid before (the rest)",
+  "blPaySplit": "The transfer of {total} is more than this bill: it is recorded on the bills chosen below too",
+  "blPayWith": "{no} ({amount}) paid by the same transfer",
+  "blFromText": "Read from the slip's text (no AI)"
 }

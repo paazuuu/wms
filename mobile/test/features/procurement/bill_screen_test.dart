@@ -209,4 +209,100 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('OD-000001（2026/10/01 注文）  ABC-1  届いた 10・請求済み 8'), findsOneWidget);
   });
+
+  testWidgets('a bill that is also the delivery note: counted in cases where the order was, carriage left out, a free item, the goods recorded too',
+      (tester) async {
+    final repo = FakeProcurementRepository(
+      readResult: PcRead.fromJson(const {
+        'lines': [
+          {'jan_code': '4909999000014', 'name': 'テスト車 1', 'confirmed_qty': 216, 'unit_price': 324, 'pack_qty': 36},
+          {'product_code': 'TN-FREE', 'confirmed_qty': 15, 'unit_price': 0},
+        ],
+        'header': {'amount': 91982, 'freight': 15000, 'doc_date': '2026-11-20'},
+      }),
+    )..planBy = (line, kind) {
+        if (line['product_code'] == 'TN-FREE') {
+          return PcReceiptPlan(key: line['key'] as int, over: 15, state: PcReceiptState.unknown);
+        }
+        // The order was made in cases: 6 owed.
+        final q = line['qty'] as int;
+        return PcReceiptPlan(key: line['key'] as int, over: q > 6 ? q - 6 : 0, allocs: [
+          PcAlloc(
+              lineId: 11, caseId: 1, orderNo: 'OD-000001', orderedOn: DateTime(2026, 11, 17), qty: q > 6 ? 6 : q,
+              basis: PcAllocBasis.onlyOne, confirmed: 6, delivered: kind == 'invoice' ? 6 : 0, billed: 0, linePrice: 11664),
+        ]);
+      };
+    await pumpPc(tester, const BillNewScreen(), repo,
+        size: const Size(1500, 1600), overrides: [suppliersProvider.overrideWith((ref) async => const [Named(3, 'テスト玩具')])]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bl-supplier')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('テスト玩具').last);
+    await tester.pumpAndSettle();
+    picker.toPick.add(PlatformFile(name: '20261120_テスト玩具_請求書及び納品明細.xlsx', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    await tester.tap(find.byKey(const ValueKey('bl-file')));
+    await tester.pumpAndSettle();
+
+    // 216 pieces did not fit the order of 6 cases: counted in cases.
+    expect(find.byKey(const ValueKey('bl-cases-auto-0')), findsOneWidget);
+    expect(find.text('個数では注文と合わないため、ケースで数えました（6 ケース）'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bl-check-0-0-over')), findsNothing);
+    // 6 × 11,664 = 69,984; with 10% tax 76,982 + carriage 15,000 = 91,982.
+    expect(find.widgetWithText(TextField, '15000'), findsOneWidget);
+    expect(find.text('請求額＝明細の合計＋消費税10%'), findsOneWidget);
+    expect(find.text('無償の品（注文にない）'), findsOneWidget);
+    final also = tester.widget<CheckboxListTile>(find.byKey(const ValueKey('bl-also-receipt')));
+    expect(also.value, true);
+
+    await tester.tap(find.byKey(const ValueKey('bl-save')));
+    await tester.pumpAndSettle();
+    final saved = repo.savedBills.single;
+    expect((saved['amount'], saved['freight']), (91982.0, 15000.0));
+    final line = (saved['lines'] as List).first as Map;
+    expect((line['qty'], line['unit_price'], line['note']), (6, 11664.0, '入数 36・ケースで数えた（216 個）'));
+    // The goods recorded from the same paper, put on the orders owed them.
+    expect(repo.plannedKinds.last, 'delivery');
+    final rec = repo.savedReceipts.single;
+    expect((rec['kind'], ((rec['lines'] as List).first as Map)['qty']), ('delivery', 6));
+    expect(find.text('at /bills/9'), findsOneWidget);
+  });
+
+  testWidgets('one transfer for two bills: each recorded with its own amount; the rest of a bill added to what was paid', (tester) async {
+    PcReceipt bill(int id, double amount, {DateTime? paidOn, double? paid}) => PcReceipt(
+        id: id, receiptNo: 'RC-00000$id', kind: 'invoice', supplierId: 3, supplierName: 'テスト通商', amount: amount, paidOn: paidOn,
+        paidAmount: paid);
+    final repo = FakeProcurementRepository(readResult: PcRead.fromJson(const {'header': {'amount': 8557453, 'doc_date': '2026-11-25'}}))
+      ..receiptDetail = bill(9, 5140380)
+      ..billRows = [bill(9, 5140380), bill(8, 3417073), bill(7, 1000)];
+    await pumpPc(tester, const BillScreen(id: 9), repo, size: const Size(1400, 1400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bl-pay')));
+    await tester.pumpAndSettle();
+    picker.toPick.add(PlatformFile(name: 'furikomi.pdf', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    await tester.tap(find.byKey(const ValueKey('bl-pay-file')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('bl-pay-note')), findsOneWidget);
+    expect(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('bl-pay-with-8'))).value, true);
+    expect(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('bl-pay-with-7'))).value, false);
+    expect(find.widgetWithText(TextField, '5140380'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('bl-pay-ok')));
+    await tester.pumpAndSettle();
+    expect([for (final u in repo.billUpdates) (u['id'], u['paid_amount'], u['paid_on'], u['payment_file_name'])], [
+      (9, 5140380.0, '2026-11-25', 'furikomi.pdf'),
+      (8, 3417073.0, '2026-11-25', 'furikomi.pdf'),
+    ]);
+
+    // A bill paid in part: the rest added to it.
+    final repo2 = FakeProcurementRepository(readResult: PcRead.fromJson(const {'header': {'amount': 1161954}}))
+      ..receiptDetail = bill(5, 2161954, paidOn: DateTime(2026, 11, 1), paid: 1000000);
+    await pumpPc(tester, const BillScreen(id: 5), repo2, size: const Size(1400, 1400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bl-pay')));
+    await tester.pumpAndSettle();
+    picker.toPick.add(PlatformFile(name: 'zankin.pdf', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    await tester.tap(find.byKey(const ValueKey('bl-pay-file')));
+    await tester.pumpAndSettle();
+    expect(find.text('前回の支払い 1,000,000 に今回の 1,161,954 を足しました（残金）'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '2161954'), findsOneWidget);
+  });
 }

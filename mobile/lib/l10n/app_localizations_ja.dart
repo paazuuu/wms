@@ -5761,4 +5761,60 @@ class AppLocalizationsJa extends AppLocalizations {
   String blOwed(String n) {
     return '請求できる残り $n';
   }
+
+  @override
+  String get blFreight => '運賃・送料';
+
+  @override
+  String get blCarry => '前回からの繰越';
+
+  @override
+  String blUnpriced(int n) {
+    return '単価のない行 $n 行は合計に入れていません';
+  }
+
+  @override
+  String get blUnitPieces => '個';
+
+  @override
+  String blUnitCases(int n) {
+    return 'ケース（入数 $n）';
+  }
+
+  @override
+  String blCasesAuto(String n) {
+    return '個数では注文と合わないため、ケースで数えました（$n ケース）';
+  }
+
+  @override
+  String get blFreeItem => '無償の品（注文にない）';
+
+  @override
+  String get blAlsoReceipt => 'この書類で入荷（納品）も記録する';
+
+  @override
+  String get blAlsoReceiptHelp => '請求書兼納品明細のとき。届いた数も注文に入ります。';
+
+  @override
+  String blAlsoReceiptSaved(String no) {
+    return '入荷 $no も記録しました';
+  }
+
+  @override
+  String blPayRest(String prev, String now) {
+    return '前回の支払い $prev に今回の $now を足しました（残金）';
+  }
+
+  @override
+  String blPaySplit(String total) {
+    return '振込金額 $total はこの請求書より多いため、下で選んだ請求書にも分けて記録します';
+  }
+
+  @override
+  String blPayWith(String no, String amount) {
+    return '$no（$amount）も同じ振込で払った';
+  }
+
+  @override
+  String get blFromText => '振込控えの文字から読み取りました（AIは使っていません）';
 }

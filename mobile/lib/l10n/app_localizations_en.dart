@@ -5872,4 +5872,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String blOwed(String n) {
     return '$n left to bill';
   }
+
+  @override
+  String get blFreight => 'Carriage';
+
+  @override
+  String get blCarry => 'Carried over';
+
+  @override
+  String blUnpriced(int n) {
+    return '$n lines with no price are left out of the total';
+  }
+
+  @override
+  String get blUnitPieces => 'Pieces';
+
+  @override
+  String blUnitCases(int n) {
+    return 'Cases ($n each)';
+  }
+
+  @override
+  String blCasesAuto(String n) {
+    return 'The pieces did not fit the order: counted in cases ($n)';
+  }
+
+  @override
+  String get blFreeItem => 'Free item (not ordered)';
+
+  @override
+  String get blAlsoReceipt => 'Record the goods received from this paper too';
+
+  @override
+  String get blAlsoReceiptHelp =>
+      'For a bill that is also the delivery note: the counts go to the orders as received.';
+
+  @override
+  String blAlsoReceiptSaved(String no) {
+    return 'Receipt $no recorded too';
+  }
+
+  @override
+  String blPayRest(String prev, String now) {
+    return 'Added $now to the $prev paid before (the rest)';
+  }
+
+  @override
+  String blPaySplit(String total) {
+    return 'The transfer of $total is more than this bill: it is recorded on the bills chosen below too';
+  }
+
+  @override
+  String blPayWith(String no, String amount) {
+    return '$no ($amount) paid by the same transfer';
+  }
+
+  @override
+  String get blFromText => 'Read from the slip\'s text (no AI)';
 }

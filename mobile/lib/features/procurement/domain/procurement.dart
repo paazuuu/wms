@@ -1227,7 +1227,15 @@ String _isoDay(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.to
 class PcRead {
   const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure,
       this.invoiceNo, this.amount, this.harness, this.matchNos = const [], this.rowNos = const [], this.unreadRows = const [],
-      this.source, this.mail, this.orderDates = const []});
+      this.source, this.mail, this.orderDates = const [], this.freight, this.carryOver, this.packs = const []});
+
+  /// A bill: carriage and what was owed before, in its amount (0295).
+  final double? freight;
+  final double? carryOver;
+
+  /// For each line, how many pieces a case holds (入数), when the paper says.
+  final List<int?> packs;
+  int? packOf(int i) => i < packs.length ? packs[i] : null;
 
   /// For each line, the 注文日 the delivery note or bill gives it (0293).
   final List<DateTime?> orderDates;
@@ -1287,6 +1295,9 @@ class PcRead {
       aiFailure: f is Map ? _s(f['message']) ?? _s(f['kind']) : null,
       invoiceNo: _s(h['invoice_no']),
       amount: _d(h['amount']),
+      freight: _d(h['freight']),
+      carryOver: _d(h['carry_over']),
+      packs: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['pack_qty'])],
       harness: AiHarnessInfo.fromJson(j['harness']),
       matchNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['match_no'])],
       rowNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['row_no'])],

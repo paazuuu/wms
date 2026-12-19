@@ -37,6 +37,11 @@ export type PcLine = {
   /** The 注文日 a delivery note or bill gives the line (0293): on the line
    * itself, or on a row of a date alone heading the lines under it. */
   order_date?: string | null;
+  /** A bill's line: its amount (金額), from which a missing unit price is
+   * worked out; and how many pieces a case holds (入数), to set the count
+   * against an order made in cases. */
+  amount?: number | null;
+  pack_qty?: number | null;
 };
 
 /** A product of the case, as the reading is told to expect it (0253). */
@@ -49,6 +54,10 @@ export type PcHeader = {
   title: string | null;
   invoice_no: string | null;
   amount: number | null;
+  /** A bill: the carriage (運賃・送料) in [amount], and what was owed
+   * before (前月からの繰越) in it — not goods. */
+  freight?: number | null;
+  carry_over?: number | null;
 };
 
 const NUM_FIELDS = ["wished_qty", "available_qty", "reply_qty", "confirmed_qty", "delivered_qty"] as const;
@@ -63,7 +72,7 @@ export const PC_SCHEMA = {
       type: "object",
       properties: {
         supplier: nullableStr, doc_date: nullableStr, class_code: nullableStr, title: nullableStr,
-        invoice_no: nullableStr, amount: nullableNum,
+        invoice_no: nullableStr, amount: nullableNum, freight: nullableNum, carry_over: nullableNum,
       },
     },
     lines: {
@@ -76,7 +85,7 @@ export const PC_SCHEMA = {
           available: { type: "string", enum: ["yes", "no", "partial", "unknown"], nullable: true },
           available_qty: nullableNum, reply_qty: nullableNum, confirmed_qty: nullableNum,
           delivered_qty: nullableNum, unit_price: nullableNum, note: nullableStr, match_no: nullableNum,
-          order_date: nullableStr,
+          order_date: nullableStr, amount: nullableNum, pack_qty: nullableNum,
         },
       },
     },
@@ -84,10 +93,28 @@ export const PC_SCHEMA = {
   required: ["lines"],
 };
 
-/** 注文日 on a delivery note or a bill (0293): which order a line is for. */
+/** 注文日 on a delivery note or a bill (0293): which order a line is for.
+ * Suppliers write it in many ways (a 月日 column with no year, a 備考 of
+ * 「20261020 BL」, a row of a date alone over the rows) — and write other
+ * days that are not it (the slip's day, the day it is due to come). */
 const ORDER_DATE_WORDS =
-  "注文日（発注日・受注日・ご注文日）が各行に、または日付だけの行（例「2026/10/01 ご注文分」）でまとまりごとに書かれていれば、" +
-  "その日付を各行の order_date に YYYY-MM-DD で入れる（まとまりの下の行はその日付）。書かれていなければ null。";
+  "order_date（注文日）: 各行がどの注文の分かを示す日付。次のどれかで書かれていれば YYYY-MM-DD で入れる。" +
+  "(1) 「注文日・発注日・受注日・ご注文日」の列。" +
+  "(2) 明細の左端の「月日」の列（例「10月16日」「9/29」）で、序号・注番（10E・11A のような番号）や識別コード（HL・BL）と同じ行にあるもの。年が書かれていなければ書類の日付から補う（書類の日付より後の月なら前の年）。" +
+  "(3) 備考などに書かれた 8 桁の日付（例「20261020 BL」の 20261020）。" +
+  "(4) 日付だけの行（例「2026/10/01 ご注文分」「【10月1日注文】」）の下の行。" +
+  "次は注文日ではないので order_date に入れない: 伝票ごとの見出しの日付（例「26/11/02 10940916 売上」の伝票日付・売上日）、出荷日・納品日・納品予定日、請求日、入金日。" +
+  "分からなければ null。";
+
+/** What a bill says that is not a line. */
+const BILL_WORDS =
+  "header.amount は今回お支払いいただく請求金額（税込。「当月御請求額」「ご請求金額」「総合計」など）。" +
+  "header.freight は請求金額に含まれる運賃・送料（なければ null）。header.carry_over は請求金額に含まれる前回からの繰越・未入金の残り（前月御請求額 − 御入金額 など。なければ null）。" +
+  "各行の unit_price は 1 個あたりの単価（「単価」「下代」「仕切」）。「定価」「上代」「希望小売価格」は単価ではない。単価の欄がなければ null のままにして、行の金額を amount に入れる。" +
+  "単価や金額が「サービス」「無償」「0」の行は unit_price を 0 にする。" +
+  "入数（1 ケースの個数）の欄があれば pack_qty に。数量は個数（バラの数）で入れ、ケース数（CT・ケース・箱）の欄は数量にしない。" +
+  "序号・注番（10E・11A のような注文の番号）は note に「注番 10E」と入れる。class_code は英字の記号だけ（「BL 75」なら BL）。" +
+  "振込受付書・振込控え・入金の控えなら header.amount は振込金額（手数料・合計出金額ではない）、header.doc_date は振込日（指定日）。";
 
 const KIND_WORDS: Record<PcKind, string> = {
   inquiry: "こちらから仕入先への問い合わせ（希望リスト）。数量の列は wished_qty（希望数・発注希望数）に入れる。",
@@ -97,8 +124,8 @@ const KIND_WORDS: Record<PcKind, string> = {
   reply: "こちらから仕入先への返答。取りたい数量は reply_qty に。",
   confirm: "正式発注（注文書・注文請書）。確定した数量は confirmed_qty に。",
   invoice:
-    "仕入先からの請求書。各行の単価は unit_price、数量は confirmed_qty に。header.invoice_no に請求書番号、" +
-    "header.amount に請求金額（税込の合計）、header.doc_date に請求日。" + ORDER_DATE_WORDS,
+    "仕入先からの請求書（複数の注文をまとめた請求書、請求書兼納品明細のこともある）。各行の単価は unit_price、数量は confirmed_qty、" +
+    "行の金額は amount に。header.invoice_no に請求書番号、header.doc_date に請求日。" + BILL_WORDS + ORDER_DATE_WORDS,
   delivery: "納品書・出荷案内。届いた（届く）数量は delivered_qty に。" + ORDER_DATE_WORDS,
 };
 
@@ -111,7 +138,7 @@ export function pcPrompt(kind: PcKind, fileName: string): string {
     "name_en（英語の一般名称: インボイス用のおおまかな一般名。例 Hair dryer, Rice cooker, Face cream。商品名から考えてよい）、class_code（識別コード: HL・BL のような英字の記号。行の中や日付の横にあれば）、" +
     "数量（上の指示の欄へ）、unit_price（単価）、note（備考）。\n" +
     "header: supplier（仕入先の会社名。当社ではない方）、doc_date（書類の日付 YYYY-MM-DD）、class_code（書類全体の識別コード）、title（件名）。\n" +
-    "書類にない項目は null。数字はカンマや円を除いた数。合計・小計・消費税・送料・振込先の行は明細に含めない。" +
+    "書類にない項目は null。数字はカンマや円を除いた数。合計・小計・伝票合計・消費税・送料・運賃・振込先・入金・振込・前月繰越・内金・差し引きの行は明細に含めない。" +
     "品名と品番が1つの欄にまとめて書かれていれば分けて入れる。1行も漏らさないこと。";
 }
 
@@ -161,6 +188,8 @@ const HEAD: Record<string, RegExp> = {
   cls: /^(注番|識別|識別コード|区分|class)$/i,
   price: /^(単価|見積単価|仕入単価|卸単価|納入単価|unit\s*price|price)$/i,
   note: /^(備考|行備考|メモ|注記|note|remarks?)$/i,
+  amount: /^(金額|税抜金額|金額税抜|明細金額|amount|lineamount)$/i,
+  pack: /^(入数|入り数|ケース入数|ct入数|casequantity|pcspercase)$/i,
 };
 /** A supplier's own number for a product (商品コード 506745 …): theirs, not
  * ours — never taken as the 品番 (0275); left behind with the line. */
@@ -182,7 +211,7 @@ const QTY_HEAD: Record<PcKind, RegExp[]> = {
   answer: [/^(回答数|在庫数|出荷可能数|提供可能数|提供可能|可能数)$/i, /^(数量|qty|quantity)$/i],
   reply: [/^(返答数|返答|最終案)$/i, /^(発注数量|発注数|注文数)$/i, /^(数量|qty|quantity)$/i],
   confirm: [/^(確定数|確定数量|正式発注)$/i, /^(発注数量|発注数|注文数|注文数量)$/i, /^(数量|qty|quantity)$/i],
-  invoice: [/^(請求数|数量)$/i, /^(納品数|出荷数|qty|quantity)$/i],
+  invoice: [/^(請求数|請求数量|数量)$/i, /^(個数|納品数|出荷数|qty|quantity)$/i],
   delivery: [/^(納品数|納品数量|出荷数|出荷数量|入荷数)$/i, /^(数量|qty|quantity)$/i],
 };
 const QTY_FIELD: Record<PcKind, keyof PcLine> = {
@@ -239,7 +268,11 @@ export function tableHeads(rows: unknown[][], kind: PcKind): { h: number; col: R
     const col: Record<string, number> = {};
     heads.forEach((t, i) => {
       if (!t) return;
-      for (const [k, re] of Object.entries(HEAD)) if (col[k] === undefined && re.test(t)) col[k] = i;
+      for (const [k, re] of Object.entries(HEAD)) {
+        // A line's 金額 and 入数 are a bill's or a delivery note's (0295); other sheets keep them behind.
+        if ((k === "amount" || k === "pack") && kind !== "invoice" && kind !== "delivery") continue;
+        if (col[k] === undefined && re.test(t)) col[k] = i;
+      }
     });
     // The count this kind speaks of; else any count (a 注文回答 read as an
     // order: the AI then says which count it is, 0274).
@@ -326,7 +359,7 @@ const QTY_MEANS: Record<PcKind, string> = {
   inquiry: "発注する数（発注数量・希望数）", answer: "仕入先が出せる数（回答数・在庫数・提供可能数）", reply: "こちらの返答の数",
   confirm: "確定した数（確定数・正式発注数）", invoice: "請求の数", delivery: "納品された数（納品数・出荷数）",
 };
-const PLAN_FIELDS = ["code", "supplier_code", "jan", "maker", "name", "cls", "qty", "price", "note", "other"] as const;
+const PLAN_FIELDS = ["code", "supplier_code", "jan", "maker", "name", "cls", "qty", "price", "amount", "pack", "note", "other"] as const;
 
 export const COLUMN_PLAN_SCHEMA = {
   type: "object",
@@ -354,14 +387,14 @@ export function columnPlanPrompt(profiles: ColProfile[], kind: PcKind): string {
     "field の意味:",
     "- code: メーカーの品番・型番（例 BLN125-C, J3J2-BK, SXN-150-38, CE755M。英字と数字・ハイフンの組み合わせが多い）。",
     "- supplier_code: 卸・問屋・仕入先が独自に付けた商品コード・社内コード。相手の会社の番号なので当社では使わない。code にしない。",
-    "  見出しが「商品コード」なら必ずこれ。見出しが「品番」でも、中身が数字だけで、別に JAN の列があるなら、ほとんどの場合これ。",
+    "  見出しが「商品コード」ならふつうはこれ（ただし中身が JAN として正しい 13 桁なら jan）。見出しが「品番」でも、中身が数字だけで、別に JAN の列があるなら、ほとんどの場合これ。",
     "- jan: JANコード（8 桁か 13 桁の数字。日本の商品は 45/49 で始まることが多い）。「JANとして正しい割合」が高い列。",
     "- maker: メーカー名・ブランド。 name: 商品名。",
     "- cls: 識別コード（英字2文字。HL, BL のほか、これから別の2文字も出る）。見出しが「行備考」「注番」「備考」など何でも、中身が英字2文字ならこれ。単位（PC, KG）や国（JP）の列は除く。",
     "- 品番の列の値に色などの言葉が付いていても（例「J3J2-BK ｸﾛ」）品番の列とする。",
-    "- 見出しのない列も、中身（キャンセル・欠品などの書き込み）を見て note にしてよい。定価・掛率・金額は other。",
-    `- qty: ${QTY_MEANS[kind]}。数量の列がいくつかあるときは、この意味に合う列を 1 つだけ。`,
-    "- price: 単価。 note: 備考。 other: それ以外（行番号・小計・日付など）。",
+    "- 見出しのない列も、中身（キャンセル・欠品などの書き込み）を見て note にしてよい。定価・上代・掛率は other（単価ではない）。",
+    `- qty: ${QTY_MEANS[kind]}。数量の列がいくつかあるときは、この意味に合う列を 1 つだけ。個数（バラの数）の列があれば、ケース数（CT・ケース・箱）の列ではなくそちら。`,
+    "- price: 1 個あたりの単価（単価・下代・仕切）。 amount: 行の金額（数量×単価）。 pack: 入数（1 ケースの個数）。 note: 備考。 other: それ以外（行番号・日付・納品予定など）。",
     "code・jan・qty などは同じ field を 1 列にだけ付ける。メーカーの品番の列が無ければ code は付けない（無理に付けない）。why に日本語で短く理由。",
     "",
     "列:",
@@ -386,7 +419,7 @@ export function tidyColumnPlan(raw: Record<string, unknown>, profiles: ColProfil
     if (col[f] !== undefined || Object.values(col).includes(i)) continue;
     const word: Record<string, string> = {
       code: "品番", supplier_code: "仕入先の社内コード（裏に保存）", jan: "JAN", maker: "メーカー", name: "品名", cls: "識別コード",
-      qty: "数量", price: "単価", note: "備考",
+      qty: "数量", price: "単価", amount: "金額", pack: "入数", note: "備考",
     };
     if (typeof o.why === "string" && o.why.trim()) {
       why.push(`${profiles.find((p) => p.index === i)?.letter}列 → ${word[f] ?? f}: ${o.why.trim().slice(0, 120)}`);
@@ -523,10 +556,16 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
         name_en: null,
         class_code: /^[A-Za-z]{1,4}[0-9]{0,2}$/.test(cls) ? cls.toUpperCase() : null,
         wished_qty: null, available: null, available_qty: null, reply_qty: null, confirmed_qty: null, delivered_qty: null,
-        unit_price: n(get("price")),
+        unit_price: null,
         note: get("note") || null,
         row_no: r + 1,
       };
+      // 単価, else the line's 金額 over its count (0295).
+      const amount = n(get("amount"));
+      const pack = n(get("pack"));
+      line.unit_price = kind === "invoice" ? priceOf(n(get("price")), amount, qty) : n(get("price"));
+      if (amount !== null) line.amount = amount;
+      if (pack !== null && pack > 1) line.pack_qty = pack;
       const orderDate = (dateCol >= 0 ? dateOf(row[dateCol], true) : null) ?? dateLabel;
       if (orderDate) line.order_date = orderDate;
       const extra: Record<string, string> = {};
@@ -649,8 +688,12 @@ function jan(v: unknown): string | null {
 }
 
 function code(v: unknown): string | null {
-  const t = s(v);
-  return t && /^[A-Za-z]{1,4}[0-9]{0,2}$/.test(t) ? t.toUpperCase() : null;
+  const t = s(v)?.normalize("NFKC");
+  if (!t) return null;
+  if (/^[A-Za-z]{1,4}[0-9]{0,2}$/.test(t)) return t.toUpperCase();
+  // 「BL 75」「BL 10E」: the 識別コード is the letters before the rest.
+  const m = /^([A-Za-z]{2,4})[\s]+\S+$/.exec(t);
+  return m ? m[1].toUpperCase() : null;
 }
 
 /** The AI's answer made tidy: numbers as numbers, JANs as digits, the
@@ -666,6 +709,8 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
     title: s(h.title),
     invoice_no: s(h.invoice_no),
     amount: n(h.amount),
+    freight: n(h.freight),
+    carry_over: n(h.carry_over),
   };
   const lines: PcLine[] = [];
   for (const r of (Array.isArray(raw.lines) ? raw.lines : []) as Record<string, unknown>[]) {
@@ -689,12 +734,26 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
     };
     const orderDate = dateOf(r.order_date);
     if (orderDate) line.order_date = orderDate;
+    const amount = n(r.amount);
+    const pack = n(r.pack_qty);
+    if (amount !== null) line.amount = amount;
+    if (pack !== null && pack > 1) line.pack_qty = pack;
+    line.unit_price = priceOf(line.unit_price, amount, NUM_FIELDS.map((k) => line[k]).find((v) => v !== null) ?? null);
     const named = line.jan_code || line.product_code || line.name || line.match_no !== null;
     const counted = NUM_FIELDS.some((k) => line[k] !== null) || line.available !== null || line.unit_price !== null;
     // A line of a 品番 (or JAN) alone stays: a wish list may give nothing else.
     if (named && (counted || line.maker || line.product_code || line.jan_code)) lines.push(line);
   }
   return { header, lines };
+}
+
+/** A line's unit price: as written; else its amount over its count (a bill
+ * with 金額 and no 単価); a line given free (amount 0) costs 0. */
+export function priceOf(price: number | null, amount: number | null, qty: number | null): number | null {
+  if (price !== null) return price;
+  if (amount === null) return null;
+  if (amount === 0) return 0;
+  return qty ? Math.round((amount / qty) * 100) / 100 : null;
 }
 
 /** The first wish's day from a file name: its first 8 digits that make a

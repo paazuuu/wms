@@ -16,6 +16,8 @@ import '../domain/receipt.dart';
 import 'pc_file_read.dart';
 import 'pc_ui.dart';
 import 'receipt_screen.dart';
+import 'transfer_read.dart';
+import 'undelivered_screen.dart';
 
 // 請求書は仕入先ごと (0294): a supplier's bill for the goods of many orders.
 // Its lines are allotted to the orders they bill as a delivery note's are —
@@ -43,19 +45,35 @@ double? _money(String s) => double.tryParse(s.replaceAll(RegExp(r'[,，\s円¥]'
 
 String _num(double? v) => v == null ? '' : (v == v.truncateToDouble() ? '${v.toInt()}' : '$v');
 
-/// The amount against the lines, in words: blue when it fits, red when not.
-Widget pcTaxFitText(BuildContext context, double? amount, double? value, {Key? key}) {
+/// The amount (for the goods: without carriage and what was owed before)
+/// against the lines, in words: blue when it fits, red when not; the lines
+/// with no price said.
+Widget pcTaxFitText(BuildContext context, double? amount, double? value, {Key? key, int unpriced = 0}) {
   final l = AppLocalizations.of(context);
   final t = Theme.of(context);
   final fit = pcTaxFit(amount, value);
-  if (fit == null) return value == null ? const SizedBox.shrink() : Text(l.blLinesValue(fmtMoney(value)), key: key);
+  final note = unpriced > 0
+      ? Text(l.blUnpriced(unpriced), key: const ValueKey('bl-unpriced'), style: TextStyle(color: Colors.amber.shade800))
+      : null;
+  Widget withNote(Widget w) => note == null ? w : Wrap(spacing: 12, children: [w, note]);
+  if (fit == null) return withNote(value == null ? const SizedBox.shrink() : Text(l.blLinesValue(fmtMoney(value)), key: key));
   final (text, color) = switch (fit) {
     PcTaxFit.exact => (l.blTaxExact, t.colorScheme.primary),
     PcTaxFit.tax10 => (l.blTax10, t.colorScheme.primary),
     PcTaxFit.tax8 => (l.blTax8, t.colorScheme.primary),
     PcTaxFit.off => (l.blTaxOff(fmtMoney(value)), t.colorScheme.error),
   };
-  return Text(text, key: key, style: TextStyle(color: color, fontWeight: FontWeight.w600));
+  return withNote(Text(text, key: key, style: TextStyle(color: color, fontWeight: FontWeight.w600)));
+}
+
+/// What was left of a bill's line on no order: a free extra (price 0, amber)
+/// is no mistake; anything else is red.
+Widget pcBillOverText(BuildContext context, int over, {required bool unknown, double? price, Key? key}) {
+  if (unknown && price == 0) {
+    return Text(AppLocalizations.of(context).blFreeItem,
+        key: key, style: TextStyle(color: Colors.amber.shade800, fontWeight: FontWeight.w600, fontSize: 12));
+  }
+  return pcOverText(context, over, unknown: unknown, key: key);
 }
 
 /// What one allotment says against its order: amber for billed before the
@@ -148,18 +166,32 @@ class BillsScreen extends ConsumerWidget {
 }
 
 class _BillRow {
-  _BillRow(this.line, {this.rowNo, DateTime? orderDate})
+  _BillRow(this.line, {this.rowNo, DateTime? orderDate, this.pack})
       : qty = TextEditingController(text: '${line.confirmed ?? line.delivered ?? line.wished ?? 0}'),
         price = TextEditingController(text: _num(line.unitPrice)),
         date = TextEditingController(text: orderDate == null ? '' : _iso(orderDate));
 
   final PcLine line;
   final int? rowNo;
+
+  /// 入数: pieces a case holds, when the paper says.
+  final int? pack;
   final TextEditingController qty, price, date;
   PcReceiptPlan? plan;
 
+  /// Counted in cases (the order was made in cases); [unitSet]: by hand;
+  /// [autoCases]: chosen because the pieces did not fit the order.
+  bool cases = false, unitSet = false, autoCases = false;
+
+  /// The count and price as read (pieces).
   int get count => int.tryParse(qty.text.trim()) ?? 0;
   double? get unitPrice => _money(price.text);
+
+  bool get canCases => (pack ?? 0) > 1 && count > 0 && count % pack! == 0;
+
+  /// The count and price the order is set against: in cases when so chosen.
+  int get planQty => cases && canCases ? count ~/ pack! : count;
+  double? get planPrice => unitPrice == null ? null : (cases && canCases ? unitPrice! * pack! : unitPrice);
 
   String? get orderDate {
     final d = DateTime.tryParse(date.text.trim().replaceAll('/', '-'));
@@ -176,23 +208,29 @@ class _BillRow {
         'key': key,
         'product_code': line.productCode,
         'jan_code': line.janCode,
-        'qty': count,
+        'qty': planQty,
         'order_date': orderDate,
         'class_code': line.classCode,
       };
 
-  Map<String, dynamic> toSave() => {
+  Map<String, dynamic> toSave({List<PcAlloc>? allocs}) => {
         'row_no': rowNo,
         'product_code': line.productCode,
         'jan_code': line.janCode,
         'name': line.name,
         'maker': line.maker,
-        'qty': count,
+        'qty': planQty,
         'order_date': orderDate,
         'class_code': line.classCode,
-        'unit_price': unitPrice,
-        'allocs': [for (final a in plan?.allocs ?? const <PcAlloc>[]) a.toJson()],
+        'unit_price': planPrice,
+        'note': cases && canCases ? '入数 $pack・ケースで数えた（$count 個）' : line.note,
+        'allocs': [for (final a in allocs ?? plan?.allocs ?? const <PcAlloc>[]) a.toJson()],
       };
+
+  /// The plan does not fit: more than ordered, or on no order.
+  bool get misfits =>
+      plan != null &&
+      (plan!.over > 0 || plan!.allocs.any((a) => pcBillAllocCheck(a, planPrice).overOrdered));
 }
 
 /// What came from the supplier and is not billed yet: to see what a bill
@@ -245,14 +283,21 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
   DateTime? _dueOn;
   final _docNo = TextEditingController();
   final _amount = TextEditingController();
+  final _freight = TextEditingController();
+  final _carry = TextEditingController();
   PcPicked? _file;
   List<_BillRow> _rows = [];
   bool _busy = false;
+
+  /// 請求書兼納品明細: the goods' coming recorded from it as well.
+  bool _alsoReceipt = false;
 
   @override
   void dispose() {
     _docNo.dispose();
     _amount.dispose();
+    _freight.dispose();
+    _carry.dispose();
     for (final r in _rows) {
       r.dispose();
     }
@@ -271,9 +316,13 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
         r.dispose();
       }
       _rows = [
-        for (final (i, x) in got.read.lines.indexed) _BillRow(x, rowNo: got.read.rowOf(i), orderDate: got.read.orderDateOf(i)),
+        for (final (i, x) in got.read.lines.indexed)
+          _BillRow(x, rowNo: got.read.rowOf(i), orderDate: got.read.orderDateOf(i), pack: got.read.packOf(i)),
       ];
       if (got.read.invoiceNo != null) _docNo.text = got.read.invoiceNo!;
+      _freight.text = _num(got.read.freight);
+      _carry.text = _num(got.read.carryOver);
+      _alsoReceipt = got.name.contains('納品');
       final amount = got.read.amount ?? (byName.refund ? null : byName.amount?.abs());
       if (amount != null) _amount.text = _num(amount);
       final day = got.read.docDate ?? byName.date;
@@ -282,33 +331,55 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
     await _plan();
   }
 
+  Future<List<PcReceiptPlan>?> _ask(String kind) => pcRun(
+      context,
+      ref.read(procurementRepositoryProvider).receiptPlan(_supplier?.id, [for (final (i, x) in _rows.indexed) x.toPlan(i)], kind: kind));
+
+  void _take(List<PcReceiptPlan>? r) {
+    for (final p in r ?? const <PcReceiptPlan>[]) {
+      if (p.key >= 0 && p.key < _rows.length) _rows[p.key].plan = p;
+    }
+  }
+
+  /// Each line put on its orders. A line with 入数 whose pieces do not fit
+  /// the order (more than ordered, or on none) is tried in cases — an order
+  /// made in cases — and counted so when that fits.
   Future<void> _plan() async {
     if (_rows.isEmpty) return;
     setState(() => _busy = true);
-    final r = await pcRun(
-        context,
-        ref
-            .read(procurementRepositoryProvider)
-            .receiptPlan(_supplier?.id, [for (final (i, x) in _rows.indexed) x.toPlan(i)], kind: 'invoice'));
+    _take(await _ask('invoice'));
     if (!mounted) return;
-    setState(() {
-      _busy = false;
-      if (r != null) {
-        for (final p in r) {
-          if (p.key >= 0 && p.key < _rows.length) _rows[p.key].plan = p;
+    final tryCases = [for (final r in _rows) if (!r.unitSet && !r.cases && r.canCases && r.misfits) r];
+    if (tryCases.isNotEmpty) {
+      final before = {for (final r in tryCases) r: r.plan};
+      for (final r in tryCases) {
+        r.cases = true;
+      }
+      _take(await _ask('invoice'));
+      if (!mounted) return;
+      var undone = false;
+      for (final r in tryCases) {
+        if (r.misfits) {
+          r.cases = false;
+          r.plan = before[r];
+          undone = true;
+        } else {
+          r.autoCases = true;
         }
       }
-    });
+      // The lines kept in pieces asked again with the others as now counted.
+      if (undone) _take(await _ask('invoice'));
+      if (!mounted) return;
+    }
+    setState(() => _busy = false);
   }
 
-  double? get _linesValue {
-    var v = 0.0;
-    for (final r in _rows) {
-      if (r.count == 0) continue;
-      if (r.unitPrice == null) return null;
-      v += r.count * r.unitPrice!;
-    }
-    return v;
+  ({double? value, int unpriced}) get _linesValue => pcLinesValue([for (final r in _rows) (r.planQty, r.planPrice)]);
+
+  /// The amount for the goods: without carriage and what was owed before.
+  double? get _goods {
+    final a = _money(_amount.text);
+    return a == null ? null : a - (_money(_freight.text) ?? 0) - (_money(_carry.text) ?? 0);
   }
 
   Future<void> _save() async {
@@ -323,16 +394,43 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
         'doc_date': _iso(_docDate),
         'received_on': _iso(DateTime.now()),
         'amount': _money(_amount.text),
+        'freight': _money(_freight.text),
+        'carry_over': _money(_carry.text),
         'due_on': _dueOn == null ? null : _iso(_dueOn!),
         'lines': [for (final r in _rows) if (r.count > 0) r.toSave()],
       }, fileName: _file?.name, bytes: _file?.bytes),
     );
     if (!mounted) return;
+    if (id == null) return setState(() => _busy = false);
+    // 請求書兼納品明細: the goods that came, put on the orders owed them.
+    String? receiptNo;
+    if (_alsoReceipt) {
+      final dp = await _ask('delivery');
+      if (!mounted) return;
+      final byKey = {for (final p in dp ?? const <PcReceiptPlan>[]) p.key: p.allocs};
+      final rid = await pcRun(
+        context,
+        ref.read(procurementRepositoryProvider).receiptSave({
+          'kind': 'delivery',
+          'supplier_id': _supplier?.id,
+          'supplier_name': _supplier?.name,
+          'received_on': _iso(DateTime.now()),
+          'doc_no': _docNo.text.trim(),
+          'lines': [
+            for (final (i, r) in _rows.indexed)
+              if (r.count > 0) r.toSave(allocs: byKey[i] ?? const []),
+          ],
+        }, fileName: _file?.name, bytes: _file?.bytes),
+      );
+      if (!mounted) return;
+      if (rid != null) receiptNo = 'RC-${rid.toString().padLeft(6, '0')}';
+      ref.invalidate(pcReceiptsProvider);
+      ref.invalidate(pcUndeliveredProvider);
+    }
     setState(() => _busy = false);
-    if (id == null) return;
     ref.invalidate(pcBillsProvider);
     ref.invalidate(pcOrdersProvider);
-    pcToast(context, l.blSaved('RC-${id.toString().padLeft(6, '0')}'));
+    pcToast(context, [l.blSaved('RC-${id.toString().padLeft(6, '0')}'), if (receiptNo != null) l.blAlsoReceiptSaved(receiptNo)].join(' '));
     context.go(AppRoutes.bill(id));
   }
 
@@ -404,6 +502,26 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
               decoration: InputDecoration(labelText: l.blAmount, border: const OutlineInputBorder()),
             ),
           ),
+          SizedBox(
+            width: 140,
+            child: TextField(
+              key: const ValueKey('bl-freight'),
+              controller: _freight,
+              keyboardType: TextInputType.number,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(labelText: l.blFreight, border: const OutlineInputBorder()),
+            ),
+          ),
+          SizedBox(
+            width: 160,
+            child: TextField(
+              key: const ValueKey('bl-carry'),
+              controller: _carry,
+              keyboardType: TextInputType.number,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(labelText: l.blCarry, border: const OutlineInputBorder()),
+            ),
+          ),
           OutlinedButton.icon(
             key: const ValueKey('bl-due'),
             onPressed: () async {
@@ -417,7 +535,16 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
         if (_busy) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
         if (_rows.isNotEmpty) ...[
           const SizedBox(height: 12),
-          pcTaxFitText(context, _money(_amount.text), _linesValue, key: const ValueKey('bl-taxfit')),
+          pcTaxFitText(context, _goods, _linesValue.value, key: const ValueKey('bl-taxfit'), unpriced: _linesValue.unpriced),
+          CheckboxListTile(
+            key: const ValueKey('bl-also-receipt'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _alsoReceipt,
+            onChanged: (v) => setState(() => _alsoReceipt = v ?? false),
+            title: Text(l.blAlsoReceipt),
+            subtitle: Text(l.blAlsoReceiptHelp),
+          ),
         ],
         const SizedBox(height: 12),
         if (_supplier != null) PcUnbilledPanel(supplierId: _supplier!.id),
@@ -491,15 +618,41 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
               ),
             ),
             if (r.line.classCode != null) Chip(label: Text(r.line.classCode!), visualDensity: VisualDensity.compact),
+            if (r.canCases)
+              SegmentedButton<bool>(
+                key: ValueKey('bl-unit-$i'),
+                segments: [
+                  ButtonSegment(value: false, label: Text(l.blUnitPieces)),
+                  ButtonSegment(value: true, label: Text(l.blUnitCases(r.pack!))),
+                ],
+                selected: {r.cases},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) {
+                  setState(() {
+                    r.cases = v.first;
+                    r.unitSet = true;
+                    r.autoCases = false;
+                  });
+                  _plan();
+                },
+              ),
           ]),
+          if (r.autoCases && r.cases)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(l.blCasesAuto(fmtQty(r.planQty)),
+                  key: ValueKey('bl-cases-auto-$i'), style: TextStyle(color: Colors.amber.shade800, fontSize: 12)),
+            ),
           const SizedBox(height: 6),
           if (p != null)
             Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               for (final (k, a) in p.allocs.indexed) ...[
                 PcAllocChip(key: ValueKey('bl-alloc-$i-$k'), a: a),
-                ...pcBillCheckTexts(context, a, r.unitPrice, keyOf: 'bl-check-$i-$k'),
+                ...pcBillCheckTexts(context, a, r.planPrice, keyOf: 'bl-check-$i-$k'),
               ],
-              if (p.over > 0) pcOverText(context, p.over, unknown: p.state == PcReceiptState.unknown, key: ValueKey('bl-over-$i')),
+              if (p.over > 0)
+                pcBillOverText(context, p.over,
+                    unknown: p.state == PcReceiptState.unknown, price: r.unitPrice, key: ValueKey('bl-over-$i')),
               for (final n in p.notes)
                 Text(n == 'class_code_unmatched' ? l.rvNoteClass : l.rvNoteDate,
                     style: t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800)),
@@ -550,12 +703,14 @@ class BillScreen extends ConsumerWidget {
               Text('${r.supplierName ?? ''}  ${l.blDocDate} ${fmtDay(r.docDate ?? r.receivedOn)}', style: t.textTheme.titleMedium),
               if (r.docNo != null) Text('${l.blDocNo} ${r.docNo}'),
               Text('${l.blAmount} ¥${fmtMoney(r.amount)}', style: const TextStyle(fontWeight: FontWeight.w600)),
+              if ((r.freight ?? 0) != 0) Text('${l.blFreight} ¥${fmtMoney(r.freight)}', key: const ValueKey('bl-freight-v')),
+              if ((r.carryOver ?? 0) != 0) Text('${l.blCarry} ¥${fmtMoney(r.carryOver)}', key: const ValueKey('bl-carry-v')),
               if (r.dueOn != null) Text('${l.blDueOn} ${fmtDay(r.dueOn)}'),
               if (r.fileName != null) Text(r.fileName!, style: t.textTheme.bodySmall),
             ]),
             const SizedBox(height: 6),
             Wrap(spacing: 16, runSpacing: 4, children: [
-              pcTaxFitText(context, r.amount, r.linesValue, key: const ValueKey('bl-taxfit')),
+              pcTaxFitText(context, r.goodsAmount, r.linesValue, key: const ValueKey('bl-taxfit'), unpriced: r.unpricedLines),
               Text(l.rvSummary(r.lines.length, r.lines.fold(0, (a, x) => a + x.qty), unsure, over)),
             ]),
             const SizedBox(height: 12),
@@ -629,7 +784,7 @@ class BillScreen extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                          pcOverText(context, x.over, unknown: x.allocs.isEmpty),
+                          pcBillOverText(context, x.over, unknown: x.allocs.isEmpty, price: x.unitPrice),
                           if (may)
                             TextButton(
                               key: ValueKey('bl-assign-${x.id}'),
@@ -678,10 +833,17 @@ class BillScreen extends ConsumerWidget {
               onPressed: () async {
                 final pay = await showDialog<_Pay>(context: context, builder: (_) => _PayDialog(bill: r));
                 if (pay == null || !context.mounted) return;
-                after(await pcRun(
+                final ok = await pcRun(
                     context,
                     repo.billUpdate({'id': r.id, 'paid_on': _iso(pay.on), 'paid_amount': pay.amount},
-                        paymentName: pay.fileName, paymentBytes: pay.bytes)));
+                        paymentName: pay.fileName, paymentBytes: pay.bytes));
+                // One transfer for several bills: each recorded with its own amount.
+                for (final (id, amount) in pay.others) {
+                  if (ok != true || !context.mounted) break;
+                  await pcRun(context,
+                      repo.billUpdate({'id': id, 'paid_on': _iso(pay.on), 'paid_amount': amount}, paymentName: pay.fileName, paymentBytes: pay.bytes));
+                }
+                after(ok);
               },
               icon: const Icon(Icons.payments_outlined, size: 18),
               label: Text(l.blPay),
@@ -699,10 +861,13 @@ class BillScreen extends ConsumerWidget {
   }
 }
 
-typedef _Pay = ({DateTime on, double? amount, String? fileName, Uint8List? bytes});
+typedef _Pay = ({DateTime on, double? amount, String? fileName, Uint8List? bytes, List<(int, double)> others});
 
-/// The payment of a bill: its day, the amount, the transfer slip (read for
-/// the amount and the day; its name too).
+/// The payment of a bill: its day, the amount, the transfer slip (its own
+/// text read for the amount sent and the day, else the AI; its name too).
+/// The rest of a bill paid in part is added to what was paid; a transfer
+/// for more than this bill is shared with the supplier's other unpaid bills
+/// it adds up with.
 class _PayDialog extends ConsumerStatefulWidget {
   const _PayDialog({required this.bill});
 
@@ -717,11 +882,56 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
   late final _amount = TextEditingController(text: _num(widget.bill.paidAmount ?? widget.bill.amount));
   String? _name;
   Uint8List? _bytes;
+  String? _note;
+  bool _fromText = false;
+
+  /// The transfer was for more than this bill: shared with others.
+  bool _split = false;
+
+  /// The supplier's other unpaid bills, and those this transfer paid too.
+  List<PcReceipt> _others = const [];
+  final _with = <int>{};
+
+  @override
+  void initState() {
+    super.initState();
+    final sup = widget.bill.supplierId;
+    if (sup != null) {
+      ref.read(procurementRepositoryProvider).bills(supplierId: sup).then((r) {
+        if (!mounted || r is! ApiSuccess<List<PcReceipt>>) return;
+        setState(() => _others = [for (final b in r.data) if (b.id != widget.bill.id && b.unpaid && b.amount != null) b]);
+      });
+    }
+  }
 
   @override
   void dispose() {
     _amount.dispose();
     super.dispose();
+  }
+
+  /// What was sent set on this bill: the rest added to what was paid; a
+  /// transfer for more, shared with the bills it adds up with.
+  void _set(double sent) {
+    final l = AppLocalizations.of(context);
+    final b = widget.bill;
+    final paid = b.paidOn != null ? (b.paidAmount ?? 0) : 0.0;
+    final due = (b.amount ?? sent) - paid;
+    _with.clear();
+    _note = null;
+    _split = false;
+    if (paid > 0 && b.amount != null && sent <= due + 0.5) {
+      _amount.text = _num(paid + sent);
+      _note = l.blPayRest(fmtMoney(paid), fmtMoney(sent));
+    } else if (b.amount != null && sent > due + 0.5) {
+      final pick = pcBillsAddingUp(sent - due, [for (final o in _others) (o.id, o.amount! - (o.paidOn != null ? (o.paidAmount ?? 0) : 0))]);
+      _with.addAll(pick);
+      _split = true;
+      _amount.text = _num(paid + due);
+      _note = l.blPaySplit(fmtMoney(sent));
+    } else {
+      _amount.text = _num(sent);
+    }
   }
 
   Future<void> _file() async {
@@ -732,63 +942,113 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
     setState(() {
       _name = f.name;
       _bytes = f.bytes;
-      if (n.amount != null && !n.refund) _amount.text = _num(n.amount!.abs());
+      if (n.amount != null && !n.refund) _set(n.amount!.abs());
       if (n.date != null) _on = n.date!;
     });
-    final got = await pcReadBytes(context, ref, PcStepKind.invoice, f.name, f.bytes!);
+    final got = await pcReadTransfer(context, ref, f.name, f.bytes!);
     if (got == null || !mounted) return;
     setState(() {
-      if (got.read.amount != null) _amount.text = _num(got.read.amount);
-      if (got.read.docDate != null) _on = got.read.docDate!;
+      if (got.amount != null) _set(got.amount!);
+      if (got.day != null) _on = got.day!;
+      _fromText = got.fromText;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final shown = _others;
     return AlertDialog(
       title: Text(l.blPay),
       content: SizedBox(
-        width: 420,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          OutlinedButton.icon(
-            key: const ValueKey('bl-pay-on'),
-            onPressed: () async {
-              final d = await showDatePicker(
-                  context: context, initialDate: _on, firstDate: DateTime(2020), lastDate: DateTime.now().add(const Duration(days: 30)));
-              if (d != null) setState(() => _on = d);
-            },
-            icon: const Icon(Icons.event, size: 18),
-            label: Text('${l.blPayOn} ${fmtDay(_on)}'),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            key: const ValueKey('bl-pay-amount'),
-            controller: _amount,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l.blPayAmount, border: const OutlineInputBorder()),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            key: const ValueKey('bl-pay-file'),
-            onPressed: _file,
-            icon: const Icon(Icons.upload_file, size: 18),
-            label: Text(_name ?? l.blPayFile),
-          ),
-          const SizedBox(height: 8),
-          Text(l.blPayRule, style: Theme.of(context).textTheme.bodySmall),
-        ]),
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            OutlinedButton.icon(
+              key: const ValueKey('bl-pay-on'),
+              onPressed: () async {
+                final d = await showDatePicker(
+                    context: context, initialDate: _on, firstDate: DateTime(2020), lastDate: DateTime.now().add(const Duration(days: 30)));
+                if (d != null) setState(() => _on = d);
+              },
+              icon: const Icon(Icons.event, size: 18),
+              label: Text('${l.blPayOn} ${fmtDay(_on)}'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('bl-pay-amount'),
+              controller: _amount,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l.blPayAmount, border: const OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const ValueKey('bl-pay-file'),
+              onPressed: _file,
+              icon: const Icon(Icons.upload_file, size: 18),
+              label: Text(_name ?? l.blPayFile),
+            ),
+            if (_fromText) Text(l.blFromText, key: const ValueKey('bl-pay-text'), style: t.textTheme.bodySmall),
+            if (_note != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_note!, key: const ValueKey('bl-pay-note'), style: TextStyle(color: Colors.amber.shade800)),
+              ),
+            if (_split)
+              for (final o in shown)
+                CheckboxListTile(
+                  key: ValueKey('bl-pay-with-${o.id}'),
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _with.contains(o.id),
+                  onChanged: (v) => setState(() => v == true ? _with.add(o.id) : _with.remove(o.id)),
+                  title: Text(l.blPayWith('${o.receiptNo} ${o.docNo ?? ''}'.trim(), fmtMoney(o.amount))),
+                ),
+            const SizedBox(height: 8),
+            Text(l.blPayRule, style: t.textTheme.bodySmall),
+          ]),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
         FilledButton(
           key: const ValueKey('bl-pay-ok'),
-          onPressed: () => Navigator.of(context).pop((on: _on, amount: _money(_amount.text), fileName: _name, bytes: _bytes)),
+          onPressed: () => Navigator.of(context).pop((
+            on: _on,
+            amount: _money(_amount.text),
+            fileName: _name,
+            bytes: _bytes,
+            others: [
+              for (final o in _others)
+                if (_with.contains(o.id)) (o.id, o.amount!),
+            ],
+          )),
           child: Text(MaterialLocalizations.of(context).okButtonLabel),
         ),
       ],
     );
   }
+}
+
+/// The bills (id, what is left to pay) that add up to [rest] (within a yen),
+/// the fewest first; empty when none do. Few bills are ever unpaid at once.
+List<int> pcBillsAddingUp(double rest, List<(int, double)> bills) {
+  final bs = bills.take(14).toList();
+  List<int>? best;
+  for (var mask = 1; mask < (1 << bs.length); mask++) {
+    var sum = 0.0;
+    final ids = <int>[];
+    for (var i = 0; i < bs.length; i++) {
+      if (mask & (1 << i) != 0) {
+        sum += bs[i].$2;
+        ids.add(bs[i].$1);
+      }
+    }
+    if ((sum - rest).abs() <= 1 && (best == null || ids.length < best.length)) best = ids;
+  }
+  return best ?? const [];
 }
 
 /// The order line a bill's line is for, chosen among the supplier's

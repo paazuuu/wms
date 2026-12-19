@@ -1684,5 +1684,19 @@
   "blManyOrders": "合并多个订单的账单请在“供应商账单”中记录，会按订单分配并分摊。",
   "blPickTitle": "选择订单",
   "blPickNone": "此商品没有待请款的订单",
-  "blOwed": "可请款剩余 {n}"
+  "blOwed": "可请款剩余 {n}",
+  "blFreight": "运费",
+  "blCarry": "上期结转",
+  "blUnpriced": "{n} 行无单价，未计入合计",
+  "blUnitPieces": "个",
+  "blUnitCases": "箱（每箱 {n}）",
+  "blCasesAuto": "按个数与订单不符，已按箱计（{n} 箱）",
+  "blFreeItem": "赠品（未订购）",
+  "blAlsoReceipt": "同时以此单据记录到货",
+  "blAlsoReceiptHelp": "账单兼交货明细时使用，到货数也计入订单。",
+  "blAlsoReceiptSaved": "也已记录到货 {no}",
+  "blPayRest": "已将本次 {now} 加到之前付款 {prev}（余款）",
+  "blPaySplit": "转账 {total} 多于本账单，也分记到下方所选账单",
+  "blPayWith": "{no}（{amount}）同一笔转账支付",
+  "blFromText": "已从转账凭证文字读取（未使用AI）"
 }

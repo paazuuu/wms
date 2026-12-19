@@ -5719,4 +5719,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String blOwed(String n) {
     return '可请款剩余 $n';
   }
+
+  @override
+  String get blFreight => '运费';
+
+  @override
+  String get blCarry => '上期结转';
+
+  @override
+  String blUnpriced(int n) {
+    return '$n 行无单价，未计入合计';
+  }
+
+  @override
+  String get blUnitPieces => '个';
+
+  @override
+  String blUnitCases(int n) {
+    return '箱（每箱 $n）';
+  }
+
+  @override
+  String blCasesAuto(String n) {
+    return '按个数与订单不符，已按箱计（$n 箱）';
+  }
+
+  @override
+  String get blFreeItem => '赠品（未订购）';
+
+  @override
+  String get blAlsoReceipt => '同时以此单据记录到货';
+
+  @override
+  String get blAlsoReceiptHelp => '账单兼交货明细时使用，到货数也计入订单。';
+
+  @override
+  String blAlsoReceiptSaved(String no) {
+    return '也已记录到货 $no';
+  }
+
+  @override
+  String blPayRest(String prev, String now) {
+    return '已将本次 $now 加到之前付款 $prev（余款）';
+  }
+
+  @override
+  String blPaySplit(String total) {
+    return '转账 $total 多于本账单，也分记到下方所选账单';
+  }
+
+  @override
+  String blPayWith(String no, String amount) {
+    return '$no（$amount）同一笔转账支付';
+  }
+
+  @override
+  String get blFromText => '已从转账凭证文字读取（未使用AI）';
 }

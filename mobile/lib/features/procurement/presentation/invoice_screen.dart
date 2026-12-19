@@ -14,6 +14,7 @@ import '../domain/procurement.dart';
 import 'name_checks.dart';
 import 'pc_file_read.dart';
 import 'pc_ui.dart';
+import 'transfer_read.dart';
 
 /// 請求書・支払: the supplier's invoice (its day, number, amount, file — read
 /// for its unit prices) and our payment (its day, amount, the transfer
@@ -99,15 +100,16 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
       _paymentFile = f;
       _fromName(f.$1, bill: false);
     });
-    final got = await pcReadBytes(context, ref, PcStepKind.invoice, f.$1, f.$2);
+    // The slip's own text first (振込金額, not the total with the fee), else the AI.
+    final got = await pcReadTransfer(context, ref, f.$1, f.$2);
     if (got == null || !mounted) return;
     setState(() {
-      if (got.read.amount != null) {
-        _paidAmount.text = _num(got.read.amount);
+      if (got.amount != null) {
+        _paidAmount.text = _num(got.amount);
         _byAi.add('paid');
       }
-      if (got.read.docDate != null) {
-        _paidAt = got.read.docDate;
+      if (got.day != null) {
+        _paidAt = got.day;
         _byAi.add('paidAt');
       }
     });

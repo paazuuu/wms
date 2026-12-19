@@ -431,6 +431,9 @@ class FakeProcurementRepository implements ProcurementRepository {
   /// 入荷 (0293): the plan given for each line asked (by its key), what was
   /// asked, the papers kept and the guesses set right.
   Map<int, PcReceiptPlan> receiptPlans = {};
+
+  /// A plan by what is asked (the line, the kind), before [receiptPlans].
+  PcReceiptPlan? Function(Map<String, dynamic> line, String kind)? planBy;
   final plannedReceipts = <(int?, List<Map<String, dynamic>>)>[];
   final plannedKinds = <String>[];
   final savedReceipts = <Map<String, dynamic>>[];
@@ -444,6 +447,7 @@ class FakeProcurementRepository implements ProcurementRepository {
     plannedKinds.add(kind);
     return ApiSuccess([
       for (final l in lines)
+        planBy?.call(l, kind) ??
         receiptPlans[l['key'] as int] ??
             PcReceiptPlan(key: l['key'] as int, over: (l['qty'] as int?) ?? 0, state: PcReceiptState.unknown),
     ]);

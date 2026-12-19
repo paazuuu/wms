@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
-  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName,
+  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName, pcPrompt, priceOf,
 } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
@@ -21,6 +21,7 @@ Deno.test("the AI's answer made tidy", () => {
   });
   assertEquals(t.header, {
     supplier: "テスト商事", doc_date: "2026-11-05", class_code: "HL", title: null, invoice_no: null, amount: null,
+    freight: null, carry_over: null,
   });
   assertEquals(t.lines.length, 3);
   assertEquals(t.lines[0].available_qty, 1200);
@@ -306,4 +307,53 @@ Deno.test("a day read from what is written, a wrong one not", () => {
   assertEquals(dateOf("46296"), null); // a number is a day only in a 注文日 column
   assertEquals(dateOf("46296", true), "2026-10-01");
   assertEquals(tidyAnswer({ lines: [{ product_code: "ABC-1", delivered_qty: 3, order_date: "2026/10/10" }] }).lines[0].order_date, "2026-10-10");
+});
+
+// 0295: what real bills showed.
+Deno.test("a bill read: a missing unit price from the line's amount, a free line at 0, the 識別コード before a number, carriage and what was owed before", () => {
+  const t = tidyAnswer({
+    header: { amount: "2,161,954", freight: "15,000", carry_over: null, doc_date: "2026-11-20" },
+    lines: [
+      { jan_code: "4909999000014", name: "テスト車 1", confirmed_qty: 216, amount: "69,984", pack_qty: 36 },
+      { product_code: "TN-100B", confirmed_qty: 15, unit_price: null, amount: 0, note: "サービス" },
+      { product_code: "TN-200B", confirmed_qty: 10, unit_price: 220.5, class_code: "BL 75", order_date: "2026-09-29" },
+      { product_code: "TN-300B", confirmed_qty: 5, class_code: "10E" },
+    ],
+  });
+  assertEquals([t.header.amount, t.header.freight, t.header.carry_over], [2161954, 15000, null]);
+  assertEquals([t.lines[0].unit_price, t.lines[0].amount, t.lines[0].pack_qty], [324, 69984, 36]);
+  assertEquals(t.lines[1].unit_price, 0);
+  assertEquals([t.lines[2].unit_price, t.lines[2].class_code, t.lines[2].order_date], [220.5, "BL", "2026-09-29"]);
+  assertEquals(t.lines[3].class_code, null);
+  assertEquals([priceOf(null, 1000, 3), priceOf(50, 1000, 3), priceOf(null, null, 3), priceOf(null, 500, 0)], [333.33, 50, null, null]);
+});
+
+Deno.test("a bill sheet with 金額 and no 単価, 個数 beside the cases, 入数: the price worked out, the count in pieces", () => {
+  const rows = [
+    ["シリーズ", "商品コード", "商品名称", "入数", "上代", "希望数量（CT）", "個数", "金額", "納品予定"],
+    ["テスト", "4909999000014", "テスト車 1", "36", "540", "6", "216", "69984", "2026/11/25"],
+    ["テスト", "4909999000021", "テスト車 2", "24", "1000", "1", "24", "14400", "後日回答"],
+    ["", "", "", "", "", "7", "", "", ""],
+    ["商品代金税込み合計金額￥92,222"],
+  ];
+  const plan = guardColumns({ name: 2, qty: 6, amount: 7, pack: 3 }, columnProfiles(rows, 0));
+  const t = tableRead(rows, "invoice", { h: 0, col: plan.col })!;
+  assertEquals(t.lines.length, 2);
+  assertEquals(t.lines.map((l) => [l.jan_code, l.confirmed_qty, l.unit_price, l.pack_qty, l.order_date ?? null]), [
+    ["4909999000014", 216, 324, 36, null],
+    ["4909999000021", 24, 600, 24, null],
+  ]);
+  // A bill with 品番・数量・金額 headings is read without the AI.
+  const plain = [["品番", "数量", "金額"], ["TN-1", "10", "1000"]];
+  assertEquals(tableRead(plain, "invoice")!.lines[0].unit_price, 100);
+  // An order sheet's 金額 is not a price.
+  assertEquals(tableRead([["品番", "希望数", "金額"], ["TN-1", "10", "1000"]], "inquiry")!.lines[0].unit_price, null);
+});
+
+Deno.test("what the AI is told of a bill: the 注文日 and the days that are not it, the price and not the list price, the transfer", () => {
+  const p = pcPrompt("invoice", "x.pdf");
+  for (const w of ["月日", "20261020 BL", "伝票日付", "納品予定日", "定価", "上代", "サービス", "pack_qty", "注番 10E", "振込金額", "繰越", "運賃"]) {
+    assertEquals(p.includes(w), true, w);
+  }
+  assertEquals(pcPrompt("delivery", "x.pdf").includes("伝票日付"), true);
 });

@@ -4475,5 +4475,74 @@
         "type": "String"
       }
     }
-  }
+  },
+  "blFreight": "運賃・送料",
+  "blCarry": "前回からの繰越",
+  "blUnpriced": "単価のない行 {n} 行は合計に入れていません",
+  "@blUnpriced": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blUnitPieces": "個",
+  "blUnitCases": "ケース（入数 {n}）",
+  "@blUnitCases": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blCasesAuto": "個数では注文と合わないため、ケースで数えました（{n} ケース）",
+  "@blCasesAuto": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "blFreeItem": "無償の品（注文にない）",
+  "blAlsoReceipt": "この書類で入荷（納品）も記録する",
+  "blAlsoReceiptHelp": "請求書兼納品明細のとき。届いた数も注文に入ります。",
+  "blAlsoReceiptSaved": "入荷 {no} も記録しました",
+  "@blAlsoReceiptSaved": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "blPayRest": "前回の支払い {prev} に今回の {now} を足しました（残金）",
+  "@blPayRest": {
+    "placeholders": {
+      "prev": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "blPaySplit": "振込金額 {total} はこの請求書より多いため、下で選んだ請求書にも分けて記録します",
+  "@blPaySplit": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "blPayWith": "{no}（{amount}）も同じ振込で払った",
+  "@blPayWith": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "blFromText": "振込控えの文字から読み取りました（AIは使っていません）"
 }

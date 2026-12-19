@@ -10068,6 +10068,90 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'請求できる残り {n}'**
   String blOwed(String n);
+
+  /// No description provided for @blFreight.
+  ///
+  /// In ja, this message translates to:
+  /// **'運賃・送料'**
+  String get blFreight;
+
+  /// No description provided for @blCarry.
+  ///
+  /// In ja, this message translates to:
+  /// **'前回からの繰越'**
+  String get blCarry;
+
+  /// No description provided for @blUnpriced.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価のない行 {n} 行は合計に入れていません'**
+  String blUnpriced(int n);
+
+  /// No description provided for @blUnitPieces.
+  ///
+  /// In ja, this message translates to:
+  /// **'個'**
+  String get blUnitPieces;
+
+  /// No description provided for @blUnitCases.
+  ///
+  /// In ja, this message translates to:
+  /// **'ケース（入数 {n}）'**
+  String blUnitCases(int n);
+
+  /// No description provided for @blCasesAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'個数では注文と合わないため、ケースで数えました（{n} ケース）'**
+  String blCasesAuto(String n);
+
+  /// No description provided for @blFreeItem.
+  ///
+  /// In ja, this message translates to:
+  /// **'無償の品（注文にない）'**
+  String get blFreeItem;
+
+  /// No description provided for @blAlsoReceipt.
+  ///
+  /// In ja, this message translates to:
+  /// **'この書類で入荷（納品）も記録する'**
+  String get blAlsoReceipt;
+
+  /// No description provided for @blAlsoReceiptHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書兼納品明細のとき。届いた数も注文に入ります。'**
+  String get blAlsoReceiptHelp;
+
+  /// No description provided for @blAlsoReceiptSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷 {no} も記録しました'**
+  String blAlsoReceiptSaved(String no);
+
+  /// No description provided for @blPayRest.
+  ///
+  /// In ja, this message translates to:
+  /// **'前回の支払い {prev} に今回の {now} を足しました（残金）'**
+  String blPayRest(String prev, String now);
+
+  /// No description provided for @blPaySplit.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込金額 {total} はこの請求書より多いため、下で選んだ請求書にも分けて記録します'**
+  String blPaySplit(String total);
+
+  /// No description provided for @blPayWith.
+  ///
+  /// In ja, this message translates to:
+  /// **'{no}（{amount}）も同じ振込で払った'**
+  String blPayWith(String no, String amount);
+
+  /// No description provided for @blFromText.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込控えの文字から読み取りました（AIは使っていません）'**
+  String get blFromText;
 }
 
 class _AppLocalizationsDelegate

@@ -304,7 +304,10 @@ Deno.serve(async (req) => {
       try {
         const raw = await geminiLight([{ text: columnPlanPrompt(profiles, kind) }], COLUMN_PLAN_SCHEMA, "pc_column_plan", false);
         const t = tidyColumnPlan(raw, profiles);
-        if ((t.col.code !== undefined || t.col.jan !== undefined) && t.col.qty !== undefined) aiCol = t.col;
+        // The AI's plan kept with its count even when it named no 品番 or JAN
+        // (a 商品コード of JANs taken for a wholesaler's code): the guard below
+        // finds the JAN by what the column holds (0295).
+        if (t.col.qty !== undefined) aiCol = t.col;
         for (const w of t.why) await say("info", w);
       } catch (e) {
         await say("info", `AIで列を判断できなかったので見出しで割り当てます（${String((e as Error)?.message ?? e).slice(0, 120)}）`);
@@ -315,7 +318,9 @@ Deno.serve(async (req) => {
     }
     const table = rows && plan ? tableRead(rows, kind, plan) : null;
     if (rows && table) {
-      const word: Record<string, string> = { code: "品番", jan: "JAN", maker: "メーカー", name: "品名", cls: "識別", qty: "数量", price: "単価", note: "備考" };
+      const word: Record<string, string> = {
+        code: "品番", jan: "JAN", maker: "メーカー", name: "品名", cls: "識別", qty: "数量", price: "単価", amount: "金額", pack: "入数", note: "備考",
+      };
       const cols = Object.entries(table.columns).map(([k, i]) => `${word[k] ?? k}=${String.fromCharCode(65 + i)}列`).join("・");
       await say("done", `${table.header_row} 行目を見出しとして、判断した列のとおりに写しました（${cols}）`);
       if (table.extra_columns.length) {
