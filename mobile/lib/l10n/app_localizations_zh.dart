@@ -3423,7 +3423,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setNav => '系统设置';
 
   @override
-  String get setNavHelp => '期限天数等（仅系统管理员）';
+  String get setNavHelp => '期限天数、AI 密钥等（仅系统管理员）';
 
   @override
   String get setDueDays => '期限（订货日起多少天）';
@@ -6129,5 +6129,186 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String blOverPaid(String v) {
     return '多付 $v（供应商应退还）';
+  }
+
+  @override
+  String get aikTitle => 'AI（Gemini）密钥';
+
+  @override
+  String get aikHelp =>
+      '密钥在服务器上加密保存，登记后只显示名称和最后4个字符。费用上限在 Google AI Studio 的“费用上限”中设置。此栏仅系统管理员可用。';
+
+  @override
+  String get aikAdd => '登记密钥';
+
+  @override
+  String aikReadingNow(String name) {
+    return '读取用密钥：$name';
+  }
+
+  @override
+  String aikLookupNow(String name) {
+    return '尺寸・重量查询用密钥：$name';
+  }
+
+  @override
+  String get aikServerKey => '服务器的密钥（GEMINI_API_KEY）';
+
+  @override
+  String get aikSameAsReading => '与读取相同的密钥';
+
+  @override
+  String get aikBackToServer => '改回服务器的密钥';
+
+  @override
+  String get aikLookupSame => '与读取相同';
+
+  @override
+  String get aikNone => '尚未登记密钥';
+
+  @override
+  String get aikInReading => '读取使用中';
+
+  @override
+  String get aikInLookup => '查询使用中';
+
+  @override
+  String get aikTierFree => '免费额度';
+
+  @override
+  String get aikTierPaid => '付费';
+
+  @override
+  String get aikTierUnknown => '类别不明';
+
+  @override
+  String aikModel(String model) {
+    return '模型：$model';
+  }
+
+  @override
+  String aikLast(String at, String result) {
+    return '最近一次调用 $at：$result';
+  }
+
+  @override
+  String get aikLastOk => '成功';
+
+  @override
+  String get aikErrQuota => '已达上限或次数用完';
+
+  @override
+  String get aikErrAuth => '密钥无效（认证错误）';
+
+  @override
+  String get aikErrOverload => '繁忙';
+
+  @override
+  String get aikErrNetwork => '通信错误';
+
+  @override
+  String get aikErrNoKey => '没有密钥';
+
+  @override
+  String get aikErrOther => '错误';
+
+  @override
+  String aikDay(String calls, String failed) {
+    return '24小时：$calls 次（失败 $failed 次）';
+  }
+
+  @override
+  String get aikPing => '连接测试';
+
+  @override
+  String aikPingOk(String model, String ms) {
+    return '连接成功（$model・$ms 毫秒）';
+  }
+
+  @override
+  String aikPingNg(String reason) {
+    return '无法连接：$reason';
+  }
+
+  @override
+  String get aikUseReading => '用于读取';
+
+  @override
+  String get aikUseLookup => '用于查询';
+
+  @override
+  String get aikEdit => '编辑';
+
+  @override
+  String get aikRetire => '删除';
+
+  @override
+  String aikRetireAsk(String name) {
+    return '要删除“$name”吗？服务器上保存的密钥也会被清除，无法恢复。如果正在使用，读取将改回服务器的密钥，查询将改回读取的密钥。';
+  }
+
+  @override
+  String get aikAddTitle => '登记密钥';
+
+  @override
+  String get aikEditTitle => '编辑密钥';
+
+  @override
+  String get aikFLabel => '名称';
+
+  @override
+  String get aikFKey => 'API 密钥';
+
+  @override
+  String get aikFNewKey => '新密钥（仅在更换时填写）';
+
+  @override
+  String get aikFTier => '类别';
+
+  @override
+  String get aikFModel => '模型（留空则用通常的模型）';
+
+  @override
+  String get aikFNote => '备注';
+
+  @override
+  String get aikFPurpose => '用途';
+
+  @override
+  String get aikPurposeReading => '读取文件';
+
+  @override
+  String get aikPurposeLookup => '尺寸・重量查询';
+
+  @override
+  String get aikFUse => '立即用于此用途';
+
+  @override
+  String get aikNeedLabel => '请输入名称';
+
+  @override
+  String get aikBadKey => '这不像 API 密钥（20个字符以上、无空格）';
+
+  @override
+  String get aikKeyNote => '保存后不再显示密钥。请不要贴到聊天或邮件中。';
+
+  @override
+  String get aikSave => '保存';
+
+  @override
+  String get aikCancel => '取消';
+
+  @override
+  String get aikSaved => '已保存';
+
+  @override
+  String get aikSwitched => '已切换';
+
+  @override
+  String get aikRetired => '已删除';
+
+  @override
+  String aikLoadFailed(String message) {
+    return '无法读取密钥：$message';
   }
 }

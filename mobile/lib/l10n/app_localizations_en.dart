@@ -3529,7 +3529,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setNav => 'System settings';
 
   @override
-  String get setNavHelp => 'Due days and the like (system administrators only)';
+  String get setNavHelp =>
+      'Due days, the AI keys and the like (system administrators only)';
 
   @override
   String get setDueDays => 'Due (days after the order date)';
@@ -6286,5 +6287,188 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String blOverPaid(String v) {
     return 'Paid too much: $v (to be given back)';
+  }
+
+  @override
+  String get aikTitle => 'AI (Gemini) keys';
+
+  @override
+  String get aikHelp =>
+      'Keys are kept encrypted on the server; once registered, only the name and the last four characters are shown. The spending cap is set in Google AI Studio. Only the system administrator can use this part.';
+
+  @override
+  String get aikAdd => 'Add a key';
+
+  @override
+  String aikReadingNow(String name) {
+    return 'Key for reading: $name';
+  }
+
+  @override
+  String aikLookupNow(String name) {
+    return 'Key for size and weight lookups: $name';
+  }
+
+  @override
+  String get aikServerKey => 'the server\'s key (GEMINI_API_KEY)';
+
+  @override
+  String get aikSameAsReading => 'the same as reading';
+
+  @override
+  String get aikBackToServer => 'Back to the server\'s key';
+
+  @override
+  String get aikLookupSame => 'Same as reading';
+
+  @override
+  String get aikNone => 'No key is registered yet';
+
+  @override
+  String get aikInReading => 'Used for reading';
+
+  @override
+  String get aikInLookup => 'Used for lookups';
+
+  @override
+  String get aikTierFree => 'Free tier';
+
+  @override
+  String get aikTierPaid => 'Paid';
+
+  @override
+  String get aikTierUnknown => 'Tier unknown';
+
+  @override
+  String aikModel(String model) {
+    return 'Model: $model';
+  }
+
+  @override
+  String aikLast(String at, String result) {
+    return 'Last call $at: $result';
+  }
+
+  @override
+  String get aikLastOk => 'succeeded';
+
+  @override
+  String get aikErrQuota => 'cap or quota reached';
+
+  @override
+  String get aikErrAuth => 'key not valid (auth error)';
+
+  @override
+  String get aikErrOverload => 'overloaded';
+
+  @override
+  String get aikErrNetwork => 'network error';
+
+  @override
+  String get aikErrNoKey => 'no key';
+
+  @override
+  String get aikErrOther => 'error';
+
+  @override
+  String aikDay(String calls, String failed) {
+    return 'Last 24 hours: $calls calls ($failed failed)';
+  }
+
+  @override
+  String get aikPing => 'Test connection';
+
+  @override
+  String aikPingOk(String model, String ms) {
+    return 'Connected ($model, $ms ms)';
+  }
+
+  @override
+  String aikPingNg(String reason) {
+    return 'Could not connect: $reason';
+  }
+
+  @override
+  String get aikUseReading => 'Use for reading';
+
+  @override
+  String get aikUseLookup => 'Use for lookups';
+
+  @override
+  String get aikEdit => 'Edit';
+
+  @override
+  String get aikRetire => 'Remove';
+
+  @override
+  String aikRetireAsk(String name) {
+    return 'Remove \"$name\"? The key kept on the server is erased too and cannot be brought back. If it is in use, reading goes back to the server\'s key and lookups to the reading key.';
+  }
+
+  @override
+  String get aikAddTitle => 'Add a key';
+
+  @override
+  String get aikEditTitle => 'Edit the key';
+
+  @override
+  String get aikFLabel => 'Name';
+
+  @override
+  String get aikFKey => 'API key';
+
+  @override
+  String get aikFNewKey => 'New key (only to replace it)';
+
+  @override
+  String get aikFTier => 'Tier';
+
+  @override
+  String get aikFModel => 'Model (blank: the usual one)';
+
+  @override
+  String get aikFNote => 'Note';
+
+  @override
+  String get aikFPurpose => 'Use';
+
+  @override
+  String get aikPurposeReading => 'Reading files';
+
+  @override
+  String get aikPurposeLookup => 'Size and weight lookups';
+
+  @override
+  String get aikFUse => 'Use it for this now';
+
+  @override
+  String get aikNeedLabel => 'Enter a name';
+
+  @override
+  String get aikBadKey =>
+      'This does not look like an API key (20 characters or more, no spaces)';
+
+  @override
+  String get aikKeyNote =>
+      'The key is not shown again after saving. Do not paste it in chats or emails.';
+
+  @override
+  String get aikSave => 'Save';
+
+  @override
+  String get aikCancel => 'Cancel';
+
+  @override
+  String get aikSaved => 'Saved';
+
+  @override
+  String get aikSwitched => 'Switched';
+
+  @override
+  String get aikRetired => 'Removed';
+
+  @override
+  String aikLoadFailed(String message) {
+    return 'Could not load the keys: $message';
   }
 }

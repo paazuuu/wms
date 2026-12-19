@@ -2362,7 +2362,7 @@
     }
   },
   "setNav": "システム設定",
-  "setNavHelp": "期日の日数など（システム管理者だけ）",
+  "setNavHelp": "期日の日数・AI のキーなど（システム管理者だけ）",
   "setDueDays": "期日（発注日から何日）",
   "setDueDaysHelp": "正式発注の日（まだなら作成日）から数えます。未納品の期日と、未納のアラートに使います。",
   "setWarnDays": "赤にする残り日数",
@@ -5025,6 +5025,132 @@
   "@blOverPaid": {
     "placeholders": {
       "v": {
+        "type": "String"
+      }
+    }
+  },
+  "aikTitle": "AI（Gemini）のキー",
+  "aikHelp": "キーはサーバーで暗号化して保管し、登録したあとは名前と末尾4文字だけを表示します。費用の上限は Google AI Studio の「費用の上限」で決めます。この欄はシステム管理者だけが使えます。",
+  "aikAdd": "キーを登録",
+  "aikReadingNow": "読み取りに使うキー: {name}",
+  "@aikReadingNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aikLookupNow": "サイズ・重量の調べものに使うキー: {name}",
+  "@aikLookupNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aikServerKey": "サーバーのキー（GEMINI_API_KEY）",
+  "aikSameAsReading": "読み取りと同じキー",
+  "aikBackToServer": "サーバーのキーに戻す",
+  "aikLookupSame": "読み取りと同じにする",
+  "aikNone": "キーはまだ登録されていません",
+  "aikInReading": "読み取りに使用中",
+  "aikInLookup": "調べものに使用中",
+  "aikTierFree": "無料枠",
+  "aikTierPaid": "有料",
+  "aikTierUnknown": "区分不明",
+  "aikModel": "モデル: {model}",
+  "@aikModel": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "aikLast": "最後の呼び出し {at}: {result}",
+  "@aikLast": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "aikLastOk": "成功",
+  "aikErrQuota": "上限・回数切れ",
+  "aikErrAuth": "キーが無効（認証エラー）",
+  "aikErrOverload": "混雑中",
+  "aikErrNetwork": "通信エラー",
+  "aikErrNoKey": "キーがない",
+  "aikErrOther": "エラー",
+  "aikDay": "24時間: {calls} 回（失敗 {failed} 回）",
+  "@aikDay": {
+    "placeholders": {
+      "calls": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "aikPing": "接続テスト",
+  "aikPingOk": "接続できました（{model}・{ms} ミリ秒）",
+  "@aikPingOk": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "aikPingNg": "接続できません: {reason}",
+  "@aikPingNg": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "aikUseReading": "読み取りに使う",
+  "aikUseLookup": "調べものに使う",
+  "aikEdit": "編集",
+  "aikRetire": "削除",
+  "aikRetireAsk": "「{name}」を削除しますか？サーバーに保管したキーも消え、元に戻せません。使用中なら、読み取りはサーバーのキーに、調べものは読み取りのキーに戻ります。",
+  "@aikRetireAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aikAddTitle": "キーを登録",
+  "aikEditTitle": "キーを編集",
+  "aikFLabel": "名前",
+  "aikFKey": "API キー",
+  "aikFNewKey": "新しいキー（替えるときだけ）",
+  "aikFTier": "区分",
+  "aikFModel": "モデル（空欄なら通常のモデル）",
+  "aikFNote": "メモ",
+  "aikFPurpose": "用途",
+  "aikPurposeReading": "ファイルの読み取り",
+  "aikPurposeLookup": "サイズ・重量の調べもの",
+  "aikFUse": "すぐこの用途に使う",
+  "aikNeedLabel": "名前を入れてください",
+  "aikBadKey": "API キーの形ではありません（20文字以上・空白なし）",
+  "aikKeyNote": "キーは保存したあと表示されません。チャットやメールには貼らないでください。",
+  "aikSave": "保存",
+  "aikCancel": "キャンセル",
+  "aikSaved": "保存しました",
+  "aikSwitched": "切り替えました",
+  "aikRetired": "削除しました",
+  "aikLoadFailed": "キーを読み込めませんでした: {message}",
+  "@aikLoadFailed": {
+    "placeholders": {
+      "message": {
         "type": "String"
       }
     }

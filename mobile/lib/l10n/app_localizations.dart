@@ -6218,7 +6218,7 @@ abstract class AppLocalizations {
   /// No description provided for @setNavHelp.
   ///
   /// In ja, this message translates to:
-  /// **'期日の日数など（システム管理者だけ）'**
+  /// **'期日の日数・AI のキーなど（システム管理者だけ）'**
   String get setNavHelp;
 
   /// No description provided for @setDueDays.
@@ -10686,6 +10686,330 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'払いすぎ {v}（仕入先から返してもらう額）'**
   String blOverPaid(String v);
+
+  /// No description provided for @aikTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI（Gemini）のキー'**
+  String get aikTitle;
+
+  /// No description provided for @aikHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーはサーバーで暗号化して保管し、登録したあとは名前と末尾4文字だけを表示します。費用の上限は Google AI Studio の「費用の上限」で決めます。この欄はシステム管理者だけが使えます。'**
+  String get aikHelp;
+
+  /// No description provided for @aikAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーを登録'**
+  String get aikAdd;
+
+  /// No description provided for @aikReadingNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りに使うキー: {name}'**
+  String aikReadingNow(String name);
+
+  /// No description provided for @aikLookupNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズ・重量の調べものに使うキー: {name}'**
+  String aikLookupNow(String name);
+
+  /// No description provided for @aikServerKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバーのキー（GEMINI_API_KEY）'**
+  String get aikServerKey;
+
+  /// No description provided for @aikSameAsReading.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りと同じキー'**
+  String get aikSameAsReading;
+
+  /// No description provided for @aikBackToServer.
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバーのキーに戻す'**
+  String get aikBackToServer;
+
+  /// No description provided for @aikLookupSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りと同じにする'**
+  String get aikLookupSame;
+
+  /// No description provided for @aikNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーはまだ登録されていません'**
+  String get aikNone;
+
+  /// No description provided for @aikInReading.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りに使用中'**
+  String get aikInReading;
+
+  /// No description provided for @aikInLookup.
+  ///
+  /// In ja, this message translates to:
+  /// **'調べものに使用中'**
+  String get aikInLookup;
+
+  /// No description provided for @aikTierFree.
+  ///
+  /// In ja, this message translates to:
+  /// **'無料枠'**
+  String get aikTierFree;
+
+  /// No description provided for @aikTierPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'有料'**
+  String get aikTierPaid;
+
+  /// No description provided for @aikTierUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'区分不明'**
+  String get aikTierUnknown;
+
+  /// No description provided for @aikModel.
+  ///
+  /// In ja, this message translates to:
+  /// **'モデル: {model}'**
+  String aikModel(String model);
+
+  /// No description provided for @aikLast.
+  ///
+  /// In ja, this message translates to:
+  /// **'最後の呼び出し {at}: {result}'**
+  String aikLast(String at, String result);
+
+  /// No description provided for @aikLastOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'成功'**
+  String get aikLastOk;
+
+  /// No description provided for @aikErrQuota.
+  ///
+  /// In ja, this message translates to:
+  /// **'上限・回数切れ'**
+  String get aikErrQuota;
+
+  /// No description provided for @aikErrAuth.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーが無効（認証エラー）'**
+  String get aikErrAuth;
+
+  /// No description provided for @aikErrOverload.
+  ///
+  /// In ja, this message translates to:
+  /// **'混雑中'**
+  String get aikErrOverload;
+
+  /// No description provided for @aikErrNetwork.
+  ///
+  /// In ja, this message translates to:
+  /// **'通信エラー'**
+  String get aikErrNetwork;
+
+  /// No description provided for @aikErrNoKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーがない'**
+  String get aikErrNoKey;
+
+  /// No description provided for @aikErrOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'エラー'**
+  String get aikErrOther;
+
+  /// No description provided for @aikDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'24時間: {calls} 回（失敗 {failed} 回）'**
+  String aikDay(String calls, String failed);
+
+  /// No description provided for @aikPing.
+  ///
+  /// In ja, this message translates to:
+  /// **'接続テスト'**
+  String get aikPing;
+
+  /// No description provided for @aikPingOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'接続できました（{model}・{ms} ミリ秒）'**
+  String aikPingOk(String model, String ms);
+
+  /// No description provided for @aikPingNg.
+  ///
+  /// In ja, this message translates to:
+  /// **'接続できません: {reason}'**
+  String aikPingNg(String reason);
+
+  /// No description provided for @aikUseReading.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りに使う'**
+  String get aikUseReading;
+
+  /// No description provided for @aikUseLookup.
+  ///
+  /// In ja, this message translates to:
+  /// **'調べものに使う'**
+  String get aikUseLookup;
+
+  /// No description provided for @aikEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'編集'**
+  String get aikEdit;
+
+  /// No description provided for @aikRetire.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get aikRetire;
+
+  /// No description provided for @aikRetireAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を削除しますか？サーバーに保管したキーも消え、元に戻せません。使用中なら、読み取りはサーバーのキーに、調べものは読み取りのキーに戻ります。'**
+  String aikRetireAsk(String name);
+
+  /// No description provided for @aikAddTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーを登録'**
+  String get aikAddTitle;
+
+  /// No description provided for @aikEditTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーを編集'**
+  String get aikEditTitle;
+
+  /// No description provided for @aikFLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前'**
+  String get aikFLabel;
+
+  /// No description provided for @aikFKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'API キー'**
+  String get aikFKey;
+
+  /// No description provided for @aikFNewKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいキー（替えるときだけ）'**
+  String get aikFNewKey;
+
+  /// No description provided for @aikFTier.
+  ///
+  /// In ja, this message translates to:
+  /// **'区分'**
+  String get aikFTier;
+
+  /// No description provided for @aikFModel.
+  ///
+  /// In ja, this message translates to:
+  /// **'モデル（空欄なら通常のモデル）'**
+  String get aikFModel;
+
+  /// No description provided for @aikFNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get aikFNote;
+
+  /// No description provided for @aikFPurpose.
+  ///
+  /// In ja, this message translates to:
+  /// **'用途'**
+  String get aikFPurpose;
+
+  /// No description provided for @aikPurposeReading.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの読み取り'**
+  String get aikPurposeReading;
+
+  /// No description provided for @aikPurposeLookup.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズ・重量の調べもの'**
+  String get aikPurposeLookup;
+
+  /// No description provided for @aikFUse.
+  ///
+  /// In ja, this message translates to:
+  /// **'すぐこの用途に使う'**
+  String get aikFUse;
+
+  /// No description provided for @aikNeedLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前を入れてください'**
+  String get aikNeedLabel;
+
+  /// No description provided for @aikBadKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'API キーの形ではありません（20文字以上・空白なし）'**
+  String get aikBadKey;
+
+  /// No description provided for @aikKeyNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーは保存したあと表示されません。チャットやメールには貼らないでください。'**
+  String get aikKeyNote;
+
+  /// No description provided for @aikSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get aikSave;
+
+  /// No description provided for @aikCancel.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get aikCancel;
+
+  /// No description provided for @aikSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存しました'**
+  String get aikSaved;
+
+  /// No description provided for @aikSwitched.
+  ///
+  /// In ja, this message translates to:
+  /// **'切り替えました'**
+  String get aikSwitched;
+
+  /// No description provided for @aikRetired.
+  ///
+  /// In ja, this message translates to:
+  /// **'削除しました'**
+  String get aikRetired;
+
+  /// No description provided for @aikLoadFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーを読み込めませんでした: {message}'**
+  String aikLoadFailed(String message);
 }
 
 class _AppLocalizationsDelegate

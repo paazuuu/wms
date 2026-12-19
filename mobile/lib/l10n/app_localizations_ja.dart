@@ -3452,7 +3452,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setNav => 'システム設定';
 
   @override
-  String get setNavHelp => '期日の日数など（システム管理者だけ）';
+  String get setNavHelp => '期日の日数・AI のキーなど（システム管理者だけ）';
 
   @override
   String get setDueDays => '期日（発注日から何日）';
@@ -6172,5 +6172,186 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String blOverPaid(String v) {
     return '払いすぎ $v（仕入先から返してもらう額）';
+  }
+
+  @override
+  String get aikTitle => 'AI（Gemini）のキー';
+
+  @override
+  String get aikHelp =>
+      'キーはサーバーで暗号化して保管し、登録したあとは名前と末尾4文字だけを表示します。費用の上限は Google AI Studio の「費用の上限」で決めます。この欄はシステム管理者だけが使えます。';
+
+  @override
+  String get aikAdd => 'キーを登録';
+
+  @override
+  String aikReadingNow(String name) {
+    return '読み取りに使うキー: $name';
+  }
+
+  @override
+  String aikLookupNow(String name) {
+    return 'サイズ・重量の調べものに使うキー: $name';
+  }
+
+  @override
+  String get aikServerKey => 'サーバーのキー（GEMINI_API_KEY）';
+
+  @override
+  String get aikSameAsReading => '読み取りと同じキー';
+
+  @override
+  String get aikBackToServer => 'サーバーのキーに戻す';
+
+  @override
+  String get aikLookupSame => '読み取りと同じにする';
+
+  @override
+  String get aikNone => 'キーはまだ登録されていません';
+
+  @override
+  String get aikInReading => '読み取りに使用中';
+
+  @override
+  String get aikInLookup => '調べものに使用中';
+
+  @override
+  String get aikTierFree => '無料枠';
+
+  @override
+  String get aikTierPaid => '有料';
+
+  @override
+  String get aikTierUnknown => '区分不明';
+
+  @override
+  String aikModel(String model) {
+    return 'モデル: $model';
+  }
+
+  @override
+  String aikLast(String at, String result) {
+    return '最後の呼び出し $at: $result';
+  }
+
+  @override
+  String get aikLastOk => '成功';
+
+  @override
+  String get aikErrQuota => '上限・回数切れ';
+
+  @override
+  String get aikErrAuth => 'キーが無効（認証エラー）';
+
+  @override
+  String get aikErrOverload => '混雑中';
+
+  @override
+  String get aikErrNetwork => '通信エラー';
+
+  @override
+  String get aikErrNoKey => 'キーがない';
+
+  @override
+  String get aikErrOther => 'エラー';
+
+  @override
+  String aikDay(String calls, String failed) {
+    return '24時間: $calls 回（失敗 $failed 回）';
+  }
+
+  @override
+  String get aikPing => '接続テスト';
+
+  @override
+  String aikPingOk(String model, String ms) {
+    return '接続できました（$model・$ms ミリ秒）';
+  }
+
+  @override
+  String aikPingNg(String reason) {
+    return '接続できません: $reason';
+  }
+
+  @override
+  String get aikUseReading => '読み取りに使う';
+
+  @override
+  String get aikUseLookup => '調べものに使う';
+
+  @override
+  String get aikEdit => '編集';
+
+  @override
+  String get aikRetire => '削除';
+
+  @override
+  String aikRetireAsk(String name) {
+    return '「$name」を削除しますか？サーバーに保管したキーも消え、元に戻せません。使用中なら、読み取りはサーバーのキーに、調べものは読み取りのキーに戻ります。';
+  }
+
+  @override
+  String get aikAddTitle => 'キーを登録';
+
+  @override
+  String get aikEditTitle => 'キーを編集';
+
+  @override
+  String get aikFLabel => '名前';
+
+  @override
+  String get aikFKey => 'API キー';
+
+  @override
+  String get aikFNewKey => '新しいキー（替えるときだけ）';
+
+  @override
+  String get aikFTier => '区分';
+
+  @override
+  String get aikFModel => 'モデル（空欄なら通常のモデル）';
+
+  @override
+  String get aikFNote => 'メモ';
+
+  @override
+  String get aikFPurpose => '用途';
+
+  @override
+  String get aikPurposeReading => 'ファイルの読み取り';
+
+  @override
+  String get aikPurposeLookup => 'サイズ・重量の調べもの';
+
+  @override
+  String get aikFUse => 'すぐこの用途に使う';
+
+  @override
+  String get aikNeedLabel => '名前を入れてください';
+
+  @override
+  String get aikBadKey => 'API キーの形ではありません（20文字以上・空白なし）';
+
+  @override
+  String get aikKeyNote => 'キーは保存したあと表示されません。チャットやメールには貼らないでください。';
+
+  @override
+  String get aikSave => '保存';
+
+  @override
+  String get aikCancel => 'キャンセル';
+
+  @override
+  String get aikSaved => '保存しました';
+
+  @override
+  String get aikSwitched => '切り替えました';
+
+  @override
+  String get aikRetired => '削除しました';
+
+  @override
+  String aikLoadFailed(String message) {
+    return 'キーを読み込めませんでした: $message';
   }
 }

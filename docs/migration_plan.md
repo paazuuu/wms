@@ -10942,6 +10942,16 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - **試作**: 見つかった 1 件（2,297,295）の資料を実際の 6 枚の書類で作った（実データのためリポジトリには入れない）。
 - **確認**: 本番で取り消し付きのテスト（支払い前の警告と今回払う額／今回の分だけ払うと二重払いなし・按分 1,100／全額払うと二重払い 2,200・按分は 1,100 のまま／払いすぎの書類／返金で解決／前の請求書の支払いを外すと次の按分が戻る／carry_paid が一覧と 1 件表示に出る）。deno のテスト（読み取り 26 件、型チェック込み）成功。flutter test 全 325 件成功、analyze 問題なし、web ビルド OK。読み取りは procurement-read v24 として本番に反映（1 ファイルにまとめてデプロイ、匿名キーで 403「not permitted」を確認）。前月御請求額・御入金額・マイナスの金額・枠の位置は v24 から読まれる。
 
+## AI（Gemini）のキーの画面（0300）
+
+- **どこ**: システム設定（左のメニュー「資料」→ システム設定）の下の「AI（Gemini）のキー」。システム管理者（system_admin）だけに出る。system.settings を持つだけの人には出ない。
+- **DB（0300）**: `ai_keys_allowed()` を `is_system_admin()` に変えた。キーの一覧・登録・切り替え・編集・削除（ai_keys_list / ai_key_add_for / ai_key_use / ai_key_update / ai_key_retire）は、システム管理者のほかは「not permitted」で断る（会社管理者・user.manage も不可）。Edge Function がキーを読む `ai_active_key` / `ai_active_key_for`（service role 専用）は変えていない。
+- **できること**: キーの登録（名前・キー・区分・モデル・メモ・用途＝読み取り/サイズ・重量の調べもの・すぐ使う）、読み取りに使うキー・調べものに使うキーの切り替え（サーバーのキー GEMINI_API_KEY に戻す／読み取りと同じにする）、接続テスト（import-plan の ai_ping に key_id を渡す）、名前・区分・モデル・メモの編集とキーの差し替え、削除（確認してから。Vault のキーも空にする）。
+- **キーの扱い**: キーは登録・差し替えのときに一度だけ送り、入力欄は伏せ字。保存後は名前と末尾4文字しか返らない。チャットやメールに貼らないよう画面に書いた。
+- **表示**: 使用中は青の枠と「読み取りに使用中」「調べものに使用中」。最後の呼び出しの結果（成功は青、上限・回数切れは黄、キーが無効などは赤）と、24時間の呼び出し回数・失敗回数。
+- **費用の上限**は Google AI Studio の「費用の上限」で決める（アプリからは変えない）。
+- **確認**: 本番で取り消し付きのテスト（システム管理者はキー 3 件が見える／倉庫管理者は not permitted）。flutter test 全 329 件成功（AI キーの画面 4 件: システム管理者だけに出る・切り替え・登録で末尾4文字だけ・接続テスト/編集/削除）、analyze 問題なし、web ビルド OK。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).
