@@ -10967,7 +10967,9 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
   - `_shared/ai_light.ts`（procurement-read が使う）と `_shared/document_reader.ts` の `gemini()` / `geminiSearch()` は、auth・quota・キーなしで失敗したら、その場で予備のキーで同じ呼び出しをやり直す。
   - 429 のときは、予備があれば待たずに予備へ。
   - 接続テスト（キーを名指し）は予備を使わない。
-  - procurement-read は v25 でデプロイ済み。ほかの関数（import-plan・ocr-delivery-note など）は次のデプロイまでは DB 側の切り替え（1 回失敗した後の 10 分間）だけ効く。
+  - 呼び出しの中でのやり直しが入った版: procurement-read v25、order-ask v5、invoice-ai v5、packing-ai v8、import-plan v43。
+  - catalog-links・office-editor は Gemini を呼ばないので再デプロイ不要。
+  - ocr-delivery-note はわざと再デプロイしていない（アプリから呼ばれていない。前回のデプロイ以降に読み取りの処理が大きく変わり、この関数ではまだ確かめていないため）。この関数には DB 側の切り替え（1 回失敗した後の 10 分間）だけ効く。
 - アプリ（設定 → AI のキー、システム管理者のみ）:
   - 「予備のキー：…」の表示。
   - 各キーに「予備」「エラー・上限中（10分）」のタグ。
