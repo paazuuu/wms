@@ -5719,4 +5719,157 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odayFromUpload => 'The day the file was put in (no date found)';
+
+  @override
+  String get blNav => 'Supplier bills';
+
+  @override
+  String get blNavHelp =>
+      'Record supplier bills, allot them to orders, and check them against what came, the prices and the amount. Record payments here too.';
+
+  @override
+  String get blTitle => 'Bills by supplier';
+
+  @override
+  String get blHelp =>
+      'A supplier may bill many orders on one bill. Reading it allots each line to an order (sure by 識別コード, order date or a single order; otherwise a guess: orders whose goods came and are not billed, oldest first). A bill counts nothing as delivered. Its amount is shared among the orders by the value of their goods and shows on each order as billed / unpaid.';
+
+  @override
+  String get blNew => 'Record a bill';
+
+  @override
+  String get blNone => 'No bills yet';
+
+  @override
+  String get blDocDate => 'Bill date';
+
+  @override
+  String get blDocNo => 'Bill no.';
+
+  @override
+  String get blAmount => 'Amount (incl. tax)';
+
+  @override
+  String get blDueOn => 'Due date';
+
+  @override
+  String get blPickFile => 'Choose the bill file';
+
+  @override
+  String get blColPrice => 'Unit price';
+
+  @override
+  String blLinesValue(String v) {
+    return 'Lines total $v';
+  }
+
+  @override
+  String get blTaxExact => 'Amount = lines total';
+
+  @override
+  String get blTax10 => 'Amount = lines total + 10% tax';
+
+  @override
+  String get blTax8 => 'Amount = lines total + 8% tax';
+
+  @override
+  String blTaxOff(String v) {
+    return 'The amount does not match the lines (lines $v)';
+  }
+
+  @override
+  String blBeforeGoods(String d, String b) {
+    return 'Billed before the goods came (came $d, billed $b)';
+  }
+
+  @override
+  String blOverOrdered(String o, String b) {
+    return 'Billed more than ordered (ordered $o, billed $b)';
+  }
+
+  @override
+  String blPriceDiffers(String p) {
+    return 'Differs from the order price $p';
+  }
+
+  @override
+  String blCompare(String o, String d, String b) {
+    return 'Ordered $o · came $d · billed $b';
+  }
+
+  @override
+  String get blSave => 'Save the bill';
+
+  @override
+  String blSaved(String no) {
+    return 'Bill $no saved';
+  }
+
+  @override
+  String get blUnpaid => 'Unpaid';
+
+  @override
+  String blPaid(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get blShares => 'Share per order';
+
+  @override
+  String get blPay => 'Record the payment';
+
+  @override
+  String get blPayOn => 'Paid on';
+
+  @override
+  String get blPayAmount => 'Amount paid';
+
+  @override
+  String get blPayFile => 'Choose the transfer slip';
+
+  @override
+  String get blPayOff => 'Take the payment off';
+
+  @override
+  String get blPayRule =>
+      'One payment per bill. If you paid in parts, enter the total.';
+
+  @override
+  String blPayShort(String v) {
+    return 'Paid $v less than billed';
+  }
+
+  @override
+  String blUnbilledTitle(int n) {
+    return 'Came and not billed yet ($n)';
+  }
+
+  @override
+  String blUnbilledRow(String order, String code, String d, String b) {
+    return '$order  $code  came $d · billed $b';
+  }
+
+  @override
+  String blFromBill(String no) {
+    return 'This is a share of the supplier bill $no. Change it on the bill.';
+  }
+
+  @override
+  String get blOpenBill => 'Open the bill';
+
+  @override
+  String get blManyOrders =>
+      'A bill for several orders is best recorded under “Supplier bills”: it is allotted and shared per order.';
+
+  @override
+  String get blPickTitle => 'Choose the order';
+
+  @override
+  String get blPickNone => 'No order of this product is left to bill';
+
+  @override
+  String blOwed(String n) {
+    return '$n left to bill';
+  }
 }

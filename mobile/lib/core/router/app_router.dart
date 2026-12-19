@@ -15,6 +15,7 @@ import '../../features/procurement/presentation/case_detail_screen.dart';
 import '../../features/procurement/presentation/documents_screen.dart';
 import '../../features/procurement/presentation/order_detail_screen.dart';
 import '../../features/procurement/presentation/order_new_screen.dart';
+import '../../features/procurement/presentation/bill_screen.dart';
 import '../../features/procurement/presentation/receipt_screen.dart';
 import '../../features/procurement/presentation/undelivered_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -44,6 +45,9 @@ class AppRoutes {
   static const receipts = '/receipts';
   static const receiptNew = '/receipts/new';
   static String receipt(int id) => '/receipts/$id';
+  static const bills = '/bills';
+  static const billNew = '/bills/new';
+  static String bill(int id) => '/bills/$id';
 
   /// An order 作成中 (0265), continued where it was made.
   static String orderDraft(int id) => '/orders/new?draft=$id';
@@ -105,6 +109,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: AppRoutes.settings, builder: (_, __) => const SettingsScreen()),
           GoRoute(path: AppRoutes.undelivered, builder: (_, __) => const UndeliveredScreen()),
+          GoRoute(path: AppRoutes.bills, builder: (_, __) => const BillsScreen()),
+          GoRoute(path: AppRoutes.billNew, builder: (_, __) => const BillNewScreen()),
+          GoRoute(
+            path: '/bills/:id',
+            builder: (_, s) => BillScreen(key: ValueKey('bill-${s.pathParameters['id']}'), id: int.parse(s.pathParameters['id']!)),
+          ),
           GoRoute(path: AppRoutes.receipts, builder: (_, __) => const ReceiptsScreen()),
           GoRoute(path: AppRoutes.receiptNew, builder: (_, __) => const ReceiptNewScreen()),
           GoRoute(

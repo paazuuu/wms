@@ -1416,6 +1416,7 @@ class PcInvoice extends Equatable {
     this.note,
     this.by,
     this.skipped = false,
+    this.billId,
   });
 
   final int id;
@@ -1448,11 +1449,15 @@ class PcInvoice extends Equatable {
         note: _s(j['note']),
         by: _s(j['by']),
         skipped: j['skipped'] == true,
+        billId: (j['bill_id'] as num?)?.toInt(),
       );
+
+  /// Set from a supplier's bill (0294): its share of that bill.
+  final int? billId;
 
   @override
   List<Object?> get props => [id, invoiceNo, invoicedAt, amount, invoiceFileName, invoicePath, paidAt, paidAmount,
-        paymentFileName, paymentPath, note, by, skipped];
+        paymentFileName, paymentPath, note, by, skipped, billId];
 }
 
 /// A line corrected by hand: what changed (field: before → after).

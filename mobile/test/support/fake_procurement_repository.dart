@@ -432,14 +432,16 @@ class FakeProcurementRepository implements ProcurementRepository {
   /// asked, the papers kept and the guesses set right.
   Map<int, PcReceiptPlan> receiptPlans = {};
   final plannedReceipts = <(int?, List<Map<String, dynamic>>)>[];
+  final plannedKinds = <String>[];
   final savedReceipts = <Map<String, dynamic>>[];
   final receiptMoves = <Map<String, dynamic>>[];
   List<PcReceipt> receiptRows = [];
   PcReceipt? receiptDetail;
 
   @override
-  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines) async {
+  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines, {String kind = 'delivery'}) async {
     plannedReceipts.add((supplierId, lines));
+    plannedKinds.add(kind);
     return ApiSuccess([
       for (final l in lines)
         receiptPlans[l['key'] as int] ??
@@ -465,6 +467,38 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<PcReceipt>> receipt(int id) async =>
       receiptDetail == null ? const ApiFailure(message: 'not found') : ApiSuccess(receiptDetail!);
+
+  /// 請求書 (0294): the bills kept, heads set, lines moved, the list, what
+  /// is not billed yet.
+  final savedBills = <Map<String, dynamic>>[];
+  final billUpdates = <Map<String, dynamic>>[];
+  final billMoves = <Map<String, dynamic>>[];
+  List<PcReceipt> billRows = [];
+  List<PcUnbilled> unbilledLines = [];
+
+  @override
+  Future<ApiResult<int>> billSave(Map<String, dynamic> p, {String? fileName, Uint8List? bytes}) async {
+    savedBills.add({...p, 'file_name': fileName});
+    return const ApiSuccess(9);
+  }
+
+  @override
+  Future<ApiResult<bool>> billUpdate(Map<String, dynamic> p, {String? paymentName, Uint8List? paymentBytes}) async {
+    billUpdates.add({...p, if (paymentName != null) 'payment_file_name': paymentName});
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<bool>> billMove(Map<String, dynamic> p) async {
+    billMoves.add(p);
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<List<PcReceipt>>> bills({int? supplierId}) async => ApiSuccess(billRows);
+
+  @override
+  Future<ApiResult<List<PcUnbilled>>> unbilled(int supplierId) async => ApiSuccess(unbilledLines);
 
   /// What orderChanges gives (0268).
   List<Map<String, dynamic>> changes = const [];

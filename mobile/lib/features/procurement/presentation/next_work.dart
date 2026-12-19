@@ -83,6 +83,12 @@ Future<void> _sendOut(BuildContext context, ProviderContainer box, PcCase c, PcS
 
 /// Opens the screen that records [k] for [c]; true when it was recorded.
 Future<bool> pcOpenStep(BuildContext context, PcCase c, PcStepKind k) async {
+  // A share of a supplier's bill (0294) is set on that bill.
+  final billId = k == PcStepKind.invoice ? c.invoices.lastOrNull?.billId : null;
+  if (billId != null) {
+    context.go(AppRoutes.bill(billId));
+    return false;
+  }
   final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => k == PcStepKind.invoice
           // One invoice per case, as a rule: the step opens the last one again.

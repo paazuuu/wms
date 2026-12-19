@@ -7,6 +7,7 @@ import 'package:equatable/equatable.dart';
 int? _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
 String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
 DateTime? _day(Object? v) => v == null ? null : DateTime.tryParse('$v');
+double? _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
 List<Map<String, dynamic>> _list(Object? v) => [for (final e in (v is List ? v : const [])) if (e is Map) e.cast<String, dynamic>()];
 
 /// Why a line went to the order it went to: 識別コード, 注文日, the only order
@@ -54,6 +55,8 @@ class PcAlloc extends Equatable {
     this.confirmed,
     this.delivered,
     this.cancelled,
+    this.billed,
+    this.linePrice,
   });
 
   factory PcAlloc.fromJson(Map<String, dynamic> j) => PcAlloc(
@@ -75,6 +78,8 @@ class PcAlloc extends Equatable {
         confirmed: _i(j['confirmed']),
         delivered: _i(j['delivered']),
         cancelled: _i(j['cancelled']),
+        billed: _i(j['billed']),
+        linePrice: _d(j['line_price']),
       );
 
   /// Kept (0293): null while only planned.
@@ -98,15 +103,19 @@ class PcAlloc extends Equatable {
   final bool sure;
   final int? wished, available, reply, confirmed, delivered, cancelled;
 
+  /// Of the order line: billed on all bills (0294), and its unit price.
+  final int? billed;
+  final double? linePrice;
+
   PcAlloc withQty(int q) => PcAlloc(
       id: id, lineId: lineId, caseId: caseId, caseNo: caseNo, orderId: orderId, orderNo: orderNo, orderedOn: orderedOn,
       classCode: classCode, owed: owed, qty: q, basis: basis, sure: sure, wished: wished, available: available, reply: reply,
-      confirmed: confirmed, delivered: delivered, cancelled: cancelled);
+      confirmed: confirmed, delivered: delivered, cancelled: cancelled, billed: billed, linePrice: linePrice);
 
   Map<String, dynamic> toJson() => {'line_id': lineId, 'qty': qty, 'basis': pcAllocBasisName(basis), 'sure': sure};
 
   @override
-  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered];
+  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered, billed, linePrice];
 }
 
 /// ok: all of it went to orders; extra (過剰): more than was owed;
@@ -150,6 +159,7 @@ class PcReceiptLine extends Equatable {
     required this.qty,
     this.orderDate,
     this.classCode,
+    this.unitPrice,
     this.allocs = const [],
     this.over = 0,
   });
@@ -164,6 +174,7 @@ class PcReceiptLine extends Equatable {
         qty: _i(j['qty']) ?? 0,
         orderDate: _day(j['order_date']),
         classCode: _s(j['class_code']),
+        unitPrice: _d(j['unit_price']),
         allocs: [for (final a in _list(j['allocs'])) PcAlloc.fromJson(a)],
         over: _i(j['over']) ?? 0,
       );
@@ -174,6 +185,9 @@ class PcReceiptLine extends Equatable {
   final int qty;
   final DateTime? orderDate;
   final String? classCode;
+
+  /// On a bill: its unit price.
+  final double? unitPrice;
   final List<PcAlloc> allocs;
 
   /// Not put on any order (過剰・注文外).
@@ -182,7 +196,7 @@ class PcReceiptLine extends Equatable {
   String get label => [productCode ?? janCode ?? '—', if ((name ?? '').isNotEmpty) name!].join('  ');
 
   @override
-  List<Object?> get props => [id, rowNo, productCode, janCode, name, qty, orderDate, classCode, allocs, over];
+  List<Object?> get props => [id, rowNo, productCode, janCode, name, qty, orderDate, classCode, unitPrice, allocs, over];
 }
 
 /// A paper that came in: from whom, when, and how it was allotted.
@@ -201,6 +215,15 @@ class PcReceipt extends Equatable {
     this.over = 0,
     this.cases = 0,
     this.lines = const [],
+    this.kind = 'delivery',
+    this.docDate,
+    this.amount,
+    this.taxAmount,
+    this.dueOn,
+    this.paidOn,
+    this.paidAmount,
+    this.paymentFileName,
+    this.shares = const [],
   });
 
   factory PcReceipt.fromJson(Map<String, dynamic> j) => PcReceipt(
@@ -217,6 +240,15 @@ class PcReceipt extends Equatable {
         over: _i(j['over']) ?? 0,
         cases: _i(j['cases']) ?? 0,
         lines: [for (final e in _list(j['lines'])) PcReceiptLine.fromJson(e)],
+        kind: _s(j['kind']) ?? 'delivery',
+        docDate: _day(j['doc_date']),
+        amount: _d(j['amount']),
+        taxAmount: _d(j['tax_amount']),
+        dueOn: _day(j['due_on']),
+        paidOn: _day(j['paid_on']),
+        paidAmount: _d(j['paid_amount']),
+        paymentFileName: _s(j['payment_file_name']),
+        shares: [for (final e in _list(j['shares'])) PcBillShare.fromJson(e)],
       );
 
   final int id;
@@ -239,6 +271,143 @@ class PcReceipt extends Equatable {
   final int cases;
   final List<PcReceiptLine> lines;
 
+  /// 'delivery' (納品書) or 'invoice' (請求書, 0294).
+  final String kind;
+  final DateTime? docDate;
+
+  /// A bill's amount (税込) and its one payment.
+  final double? amount, taxAmount;
+  final DateTime? dueOn, paidOn;
+  final double? paidAmount;
+  final String? paymentFileName;
+
+  /// A bill: each order's share.
+  final List<PcBillShare> shares;
+
+  bool get isBill => kind == 'invoice';
+
+  /// Not paid in full (a bill with an amount).
+  bool get unpaid => amount != null && (paidOn == null || (paidAmount ?? 0) < amount! - 0.5);
+
+  /// What the lines come to (qty × unit price); null when a line has no price.
+  double? get linesValue {
+    var v = 0.0;
+    for (final x in lines) {
+      if (x.qty == 0) continue;
+      if (x.unitPrice == null) return null;
+      v += x.qty * x.unitPrice!;
+    }
+    return v;
+  }
+
   @override
-  List<Object?> get props => [id, receiptNo, supplierId, supplierName, receivedOn, docNo, lineCount, qty, unsure, over, cases, lines];
+  List<Object?> get props => [id, receiptNo, supplierId, supplierName, receivedOn, docNo, lineCount, qty, unsure, over, cases, lines,
+        kind, docDate, amount, taxAmount, dueOn, paidOn, paidAmount, paymentFileName, shares];
+}
+
+/// An order's share of a bill (its case bill, 0294).
+class PcBillShare extends Equatable {
+  const PcBillShare({required this.caseId, this.caseNo, this.orderId, this.orderNo, this.amount, this.paidAmount});
+
+  factory PcBillShare.fromJson(Map<String, dynamic> j) => PcBillShare(
+        caseId: _i(j['case_id']) ?? 0,
+        caseNo: _s(j['case_no']),
+        orderId: _i(j['order_id']),
+        orderNo: _s(j['order_no']),
+        amount: _d(j['amount']),
+        paidAmount: _d(j['paid_amount']),
+      );
+
+  final int caseId;
+  final String? caseNo;
+  final int? orderId;
+  final String? orderNo;
+  final double? amount, paidAmount;
+
+  @override
+  List<Object?> get props => [caseId, caseNo, orderId, orderNo, amount, paidAmount];
+}
+
+/// A line whose goods came and are not (all) billed yet (pc_unbilled).
+class PcUnbilled extends Equatable {
+  const PcUnbilled({
+    required this.lineId,
+    required this.caseId,
+    this.caseNo,
+    this.orderId,
+    this.orderNo,
+    this.orderedOn,
+    this.productCode,
+    this.janCode,
+    this.name,
+    this.confirmed,
+    this.delivered = 0,
+    this.billed = 0,
+    this.unitPrice,
+  });
+
+  factory PcUnbilled.fromJson(Map<String, dynamic> j) => PcUnbilled(
+        lineId: _i(j['line_id']) ?? 0,
+        caseId: _i(j['case_id']) ?? 0,
+        caseNo: _s(j['case_no']),
+        orderId: _i(j['order_id']),
+        orderNo: _s(j['order_no']),
+        orderedOn: _day(j['ordered_on']),
+        productCode: _s(j['product_code']),
+        janCode: _s(j['jan_code']),
+        name: _s(j['name']),
+        confirmed: _i(j['confirmed']),
+        delivered: _i(j['delivered']) ?? 0,
+        billed: _i(j['billed']) ?? 0,
+        unitPrice: _d(j['unit_price']),
+      );
+
+  final int lineId, caseId;
+  final String? caseNo;
+  final int? orderId;
+  final String? orderNo;
+  final DateTime? orderedOn;
+  final String? productCode, janCode, name;
+  final int? confirmed;
+  final int delivered, billed;
+  final double? unitPrice;
+
+  int get rest => delivered - billed;
+
+  @override
+  List<Object?> get props => [lineId, caseId, orderNo, orderedOn, productCode, delivered, billed, unitPrice];
+}
+
+/// How a bill's amount stands against what its lines come to: as it is,
+/// with 10% or 8% tax, or neither (to look at). Null when there is nothing
+/// to set it against.
+enum PcTaxFit { exact, tax10, tax8, off }
+
+PcTaxFit? pcTaxFit(double? amount, double? value) {
+  if (amount == null || value == null || value <= 0) return null;
+  bool near(double v) => (amount - v).abs() <= (v * 0.005).clamp(2, double.infinity);
+  if (near(value)) return PcTaxFit.exact;
+  if (near(value * 1.1)) return PcTaxFit.tax10;
+  if (near(value * 1.08)) return PcTaxFit.tax8;
+  return PcTaxFit.off;
+}
+
+/// What a bill's line billed to one order says against that order: billed
+/// more than came so far (届いていない分の請求, amber — the bill may come
+/// first), billed more than ordered (red), another unit price than the
+/// order's (red). [billed] is all billed on the order line, this bill
+/// included (planned: what was billed before plus this; kept: the line's).
+({int ordered, int delivered, int billed, bool beforeGoods, bool overOrdered, bool priceDiffers}) pcBillAllocCheck(
+    PcAlloc a, double? billPrice) {
+  final ordered = a.confirmed ?? a.reply ?? 0;
+  final delivered = a.delivered ?? 0;
+  final billed = a.id == null ? (a.billed ?? 0) + a.qty : (a.billed ?? a.qty);
+  return (
+    ordered: ordered,
+    delivered: delivered,
+    billed: billed,
+    beforeGoods: billed > delivered,
+    overOrdered: billed > ordered,
+    priceDiffers: billPrice != null && a.linePrice != null && (billPrice - a.linePrice!).abs() >= 0.005,
+  );
 }

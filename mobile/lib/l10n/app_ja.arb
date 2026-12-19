@@ -4322,5 +4322,158 @@
   "odayFromName": "ファイル名の日付から",
   "odayFromFile": "ファイルの中の日付から（ファイル名に日付なし）",
   "odayFromMade": "ファイルの作成日から（名前にも中にも日付なし）",
-  "odayFromUpload": "ファイルを上げた日（日付が見つからない）"
+  "odayFromUpload": "ファイルを上げた日（日付が見つからない）",
+  "blNav": "請求書（仕入先）",
+  "blNavHelp": "仕入先の請求書を記録し、どの注文の分かを割り当てて、届いた数・単価・請求額を照らし合わせる。支払いもここで。",
+  "blTitle": "請求書（仕入先ごと）",
+  "blHelp": "仕入先の請求書は複数の注文をまとめて請求してくることがあります。請求書を読み込むと、各行がどの注文の分かを割り当てます（識別コード・注文日・1つだけの注文は確定、それ以外は届いていてまだ請求されていない注文、古い注文の順で目星）。請求書は納品には数えません。請求額は注文ごとに商品の金額で按分され、各注文の「請求・支払」と未払いに出ます。",
+  "blNew": "請求書を記録",
+  "blNone": "請求書はまだありません",
+  "blDocDate": "請求日",
+  "blDocNo": "請求書番号",
+  "blAmount": "請求額（税込）",
+  "blDueOn": "支払期日",
+  "blPickFile": "請求書のファイルを選ぶ",
+  "blColPrice": "単価",
+  "blLinesValue": "明細の合計 {v}",
+  "@blLinesValue": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "blTaxExact": "請求額＝明細の合計",
+  "blTax10": "請求額＝明細の合計＋消費税10%",
+  "blTax8": "請求額＝明細の合計＋消費税8%",
+  "blTaxOff": "請求額が明細の合計と合いません（明細 {v}）",
+  "@blTaxOff": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "blBeforeGoods": "まだ届いていない分の請求（届いた {d}・請求 {b}）",
+  "@blBeforeGoods": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "blOverOrdered": "正式発注より多い請求（正式 {o}・請求 {b}）",
+  "@blOverOrdered": {
+    "placeholders": {
+      "o": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "blPriceDiffers": "注文の単価 {p} と違います",
+  "@blPriceDiffers": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "blCompare": "正式 {o}・届いた {d}・請求済み {b}",
+  "@blCompare": {
+    "placeholders": {
+      "o": {
+        "type": "String"
+      },
+      "d": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "blSave": "請求書を保存",
+  "blSaved": "請求書 {no} を保存しました",
+  "@blSaved": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "blUnpaid": "未払い",
+  "blPaid": "支払済み {date}",
+  "@blPaid": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "blShares": "注文ごとの按分",
+  "blPay": "支払いを記録",
+  "blPayOn": "支払日",
+  "blPayAmount": "支払額",
+  "blPayFile": "振込控えを選ぶ",
+  "blPayOff": "支払いを外す",
+  "blPayRule": "一つの請求に一つの支払い。分けて払ったときは合計を入れてください。",
+  "blPayShort": "支払額が請求額より {v} 少ない",
+  "@blPayShort": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "blUnbilledTitle": "届いていてまだ請求されていない商品（{n} 件）",
+  "@blUnbilledTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blUnbilledRow": "{order}  {code}  届いた {d}・請求済み {b}",
+  "@blUnbilledRow": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "d": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "blFromBill": "この請求は仕入先の請求書 {no} から按分されています。直すときは請求書の画面で直してください。",
+  "@blFromBill": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "blOpenBill": "請求書を開く",
+  "blManyOrders": "複数の注文をまとめた請求書は「請求書（仕入先）」から記録すると、注文ごとに割り当てて按分します。",
+  "blPickTitle": "どの注文の分か選ぶ",
+  "blPickNone": "この商品でまだ請求されていない注文はありません",
+  "blOwed": "請求できる残り {n}",
+  "@blOwed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

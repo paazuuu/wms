@@ -3,7 +3,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/doc_name.dart';
@@ -251,6 +253,21 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
         ],
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        // Bills for several orders: on the supplier's bill (0294).
+        Card(
+          key: const ValueKey('invoice-many'),
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.info_outline, color: t.colorScheme.primary),
+            title: Text(l.blManyOrders),
+            trailing: TextButton(
+              key: const ValueKey('invoice-to-bills'),
+              onPressed: () => context.go(AppRoutes.billNew),
+              child: Text(l.blNew),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         FileDropTarget(
           key: const ValueKey('invoice-drop'),
           label: l.dropBill,

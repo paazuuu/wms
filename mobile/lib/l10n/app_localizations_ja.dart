@@ -5610,4 +5610,155 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get odayFromUpload => 'ファイルを上げた日（日付が見つからない）';
+
+  @override
+  String get blNav => '請求書（仕入先）';
+
+  @override
+  String get blNavHelp =>
+      '仕入先の請求書を記録し、どの注文の分かを割り当てて、届いた数・単価・請求額を照らし合わせる。支払いもここで。';
+
+  @override
+  String get blTitle => '請求書（仕入先ごと）';
+
+  @override
+  String get blHelp =>
+      '仕入先の請求書は複数の注文をまとめて請求してくることがあります。請求書を読み込むと、各行がどの注文の分かを割り当てます（識別コード・注文日・1つだけの注文は確定、それ以外は届いていてまだ請求されていない注文、古い注文の順で目星）。請求書は納品には数えません。請求額は注文ごとに商品の金額で按分され、各注文の「請求・支払」と未払いに出ます。';
+
+  @override
+  String get blNew => '請求書を記録';
+
+  @override
+  String get blNone => '請求書はまだありません';
+
+  @override
+  String get blDocDate => '請求日';
+
+  @override
+  String get blDocNo => '請求書番号';
+
+  @override
+  String get blAmount => '請求額（税込）';
+
+  @override
+  String get blDueOn => '支払期日';
+
+  @override
+  String get blPickFile => '請求書のファイルを選ぶ';
+
+  @override
+  String get blColPrice => '単価';
+
+  @override
+  String blLinesValue(String v) {
+    return '明細の合計 $v';
+  }
+
+  @override
+  String get blTaxExact => '請求額＝明細の合計';
+
+  @override
+  String get blTax10 => '請求額＝明細の合計＋消費税10%';
+
+  @override
+  String get blTax8 => '請求額＝明細の合計＋消費税8%';
+
+  @override
+  String blTaxOff(String v) {
+    return '請求額が明細の合計と合いません（明細 $v）';
+  }
+
+  @override
+  String blBeforeGoods(String d, String b) {
+    return 'まだ届いていない分の請求（届いた $d・請求 $b）';
+  }
+
+  @override
+  String blOverOrdered(String o, String b) {
+    return '正式発注より多い請求（正式 $o・請求 $b）';
+  }
+
+  @override
+  String blPriceDiffers(String p) {
+    return '注文の単価 $p と違います';
+  }
+
+  @override
+  String blCompare(String o, String d, String b) {
+    return '正式 $o・届いた $d・請求済み $b';
+  }
+
+  @override
+  String get blSave => '請求書を保存';
+
+  @override
+  String blSaved(String no) {
+    return '請求書 $no を保存しました';
+  }
+
+  @override
+  String get blUnpaid => '未払い';
+
+  @override
+  String blPaid(String date) {
+    return '支払済み $date';
+  }
+
+  @override
+  String get blShares => '注文ごとの按分';
+
+  @override
+  String get blPay => '支払いを記録';
+
+  @override
+  String get blPayOn => '支払日';
+
+  @override
+  String get blPayAmount => '支払額';
+
+  @override
+  String get blPayFile => '振込控えを選ぶ';
+
+  @override
+  String get blPayOff => '支払いを外す';
+
+  @override
+  String get blPayRule => '一つの請求に一つの支払い。分けて払ったときは合計を入れてください。';
+
+  @override
+  String blPayShort(String v) {
+    return '支払額が請求額より $v 少ない';
+  }
+
+  @override
+  String blUnbilledTitle(int n) {
+    return '届いていてまだ請求されていない商品（$n 件）';
+  }
+
+  @override
+  String blUnbilledRow(String order, String code, String d, String b) {
+    return '$order  $code  届いた $d・請求済み $b';
+  }
+
+  @override
+  String blFromBill(String no) {
+    return 'この請求は仕入先の請求書 $no から按分されています。直すときは請求書の画面で直してください。';
+  }
+
+  @override
+  String get blOpenBill => '請求書を開く';
+
+  @override
+  String get blManyOrders => '複数の注文をまとめた請求書は「請求書（仕入先）」から記録すると、注文ごとに割り当てて按分します。';
+
+  @override
+  String get blPickTitle => 'どの注文の分か選ぶ';
+
+  @override
+  String get blPickNone => 'この商品でまだ請求されていない注文はありません';
+
+  @override
+  String blOwed(String n) {
+    return '請求できる残り $n';
+  }
 }

@@ -45,6 +45,7 @@ final List<NavGroup> navGroups = [
         help: (l) => l.navWaitConfirmHelp, waiting: 'confirm', right: NavRight.edit),
     NavEntry('wait_pay', '/orders?waiting=pay', Icons.receipt_long_outlined, (l) => l.navWaitPay,
         help: (l) => l.navWaitPayHelp, waiting: 'pay', right: NavRight.edit),
+    NavEntry('bills', '/bills', Icons.receipt_outlined, (l) => l.blNav, help: (l) => l.blNavHelp, right: NavRight.edit),
   ]),
   NavGroup('warehouse', (l) => l.navGroupWarehouse, [
     NavEntry('wait_delivery', '/orders?waiting=delivery', Icons.inventory_2_outlined, (l) => l.navWaitDelivery,
@@ -86,6 +87,8 @@ final List<NavGroup> navGroups = [
     id = 'undelivered';
   } else if (p.startsWith('/receipts')) {
     id = 'receipts';
+  } else if (p.startsWith('/bills')) {
+    id = 'bills';
   } else if (p.startsWith('/settings')) {
     id = 'settings';
   } else if (p.startsWith('/orders') || p.startsWith('/cases')) {

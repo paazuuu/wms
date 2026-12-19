@@ -5569,4 +5569,154 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get odayFromUpload => '上传文件的日期（未找到日期）';
+
+  @override
+  String get blNav => '供应商账单';
+
+  @override
+  String get blNavHelp => '记录供应商账单，分配到订单，并与到货数、单价和金额核对。付款也在此记录。';
+
+  @override
+  String get blTitle => '按供应商的账单';
+
+  @override
+  String get blHelp =>
+      '供应商可能在一张账单上汇总多个订单。读取后将各行分配到订单（识别码、订单日期或唯一订单为确定，否则为推测：已到货未开票的订单、从最早开始）。账单不计入到货。金额按商品金额分摊到各订单，并显示为各订单的请款与未付。';
+
+  @override
+  String get blNew => '记录账单';
+
+  @override
+  String get blNone => '暂无账单';
+
+  @override
+  String get blDocDate => '账单日期';
+
+  @override
+  String get blDocNo => '账单号';
+
+  @override
+  String get blAmount => '金额（含税）';
+
+  @override
+  String get blDueOn => '付款期限';
+
+  @override
+  String get blPickFile => '选择账单文件';
+
+  @override
+  String get blColPrice => '单价';
+
+  @override
+  String blLinesValue(String v) {
+    return '明细合计 $v';
+  }
+
+  @override
+  String get blTaxExact => '金额＝明细合计';
+
+  @override
+  String get blTax10 => '金额＝明细合计＋10%税';
+
+  @override
+  String get blTax8 => '金额＝明细合计＋8%税';
+
+  @override
+  String blTaxOff(String v) {
+    return '金额与明细不符（明细 $v）';
+  }
+
+  @override
+  String blBeforeGoods(String d, String b) {
+    return '货未到先请款（到货 $d・请款 $b）';
+  }
+
+  @override
+  String blOverOrdered(String o, String b) {
+    return '请款多于正式订单（订单 $o・请款 $b）';
+  }
+
+  @override
+  String blPriceDiffers(String p) {
+    return '与订单单价 $p 不同';
+  }
+
+  @override
+  String blCompare(String o, String d, String b) {
+    return '订单 $o・到货 $d・已请款 $b';
+  }
+
+  @override
+  String get blSave => '保存账单';
+
+  @override
+  String blSaved(String no) {
+    return '账单 $no 已保存';
+  }
+
+  @override
+  String get blUnpaid => '未付';
+
+  @override
+  String blPaid(String date) {
+    return '已付 $date';
+  }
+
+  @override
+  String get blShares => '各订单分摊';
+
+  @override
+  String get blPay => '记录付款';
+
+  @override
+  String get blPayOn => '付款日';
+
+  @override
+  String get blPayAmount => '付款金额';
+
+  @override
+  String get blPayFile => '选择转账凭证';
+
+  @override
+  String get blPayOff => '撤销付款';
+
+  @override
+  String get blPayRule => '一张账单对应一次付款。分次付款时请输入合计。';
+
+  @override
+  String blPayShort(String v) {
+    return '付款比请款少 $v';
+  }
+
+  @override
+  String blUnbilledTitle(int n) {
+    return '已到货未请款（$n 件）';
+  }
+
+  @override
+  String blUnbilledRow(String order, String code, String d, String b) {
+    return '$order  $code  到货 $d・已请款 $b';
+  }
+
+  @override
+  String blFromBill(String no) {
+    return '此请款由供应商账单 $no 分摊而来。请在账单页面修改。';
+  }
+
+  @override
+  String get blOpenBill => '打开账单';
+
+  @override
+  String get blManyOrders => '合并多个订单的账单请在“供应商账单”中记录，会按订单分配并分摊。';
+
+  @override
+  String get blPickTitle => '选择订单';
+
+  @override
+  String get blPickNone => '此商品没有待请款的订单';
+
+  @override
+  String blOwed(String n) {
+    return '可请款剩余 $n';
+  }
 }

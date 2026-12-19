@@ -221,7 +221,7 @@ abstract class ProcurementRepository {
   /// 入荷は仕入先ごと (0293): for the lines of a supplier's delivery note
   /// ({key, product_code, jan_code, qty, order_date, class_code}), the order
   /// lines each fills — sure, or a guess (目星) — and what is left over.
-  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines);
+  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines, {String kind = 'delivery'});
 
   /// The paper kept, its lines put on the orders as decided (each order's
   /// 納品 recorded); the file kept with it. Its id.
@@ -235,6 +235,24 @@ abstract class ProcurementRepository {
   /// The papers that came in, newest first.
   Future<ApiResult<List<PcReceipt>>> receipts({int? supplierId});
   Future<ApiResult<PcReceipt>> receipt(int id);
+
+  /// 請求書は仕入先ごと (0294): a bill kept, its lines put on the orders it
+  /// bills (nothing counted as delivered), its amount and payment, each
+  /// order's share. Its id.
+  Future<ApiResult<int>> billSave(Map<String, dynamic> p, {String? fileName, Uint8List? bytes});
+
+  /// A bill's head and its one payment set ({id, amount, due_on, paid_on,
+  /// paid_amount, …}); the transfer slip kept with it.
+  Future<ApiResult<bool>> billUpdate(Map<String, dynamic> p, {String? paymentName, Uint8List? paymentBytes});
+
+  /// A bill's line set right (as [receiptMove]); the shares follow.
+  Future<ApiResult<bool>> billMove(Map<String, dynamic> p);
+
+  /// The supplier bills, newest first.
+  Future<ApiResult<List<PcReceipt>>> bills({int? supplierId});
+
+  /// What came from a supplier and is not billed yet.
+  Future<ApiResult<List<PcUnbilled>>> unbilled(int supplierId);
 
   /// Everything changed on an order, oldest first (0268): kept behind, for
   /// its records.
@@ -499,21 +517,50 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       _rpc('pc_settings_set', {'p': {'due_days': dueDays, 'due_warn_days': warnDays}}, (d) => d == true);
 
   @override
-  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines) => _rpc(
-      'pc_receipt_plan', {'p': {'supplier_id': supplierId, 'lines': lines}}, (d) => [for (final e in _list(d)) PcReceiptPlan.fromJson(e)]);
+  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines, {String kind = 'delivery'}) =>
+      _rpc('pc_receipt_plan', {'p': {'kind': kind, 'supplier_id': supplierId, 'lines': lines}},
+          (d) => [for (final e in _list(d)) PcReceiptPlan.fromJson(e)]);
+
+  /// A paper's file put in a workspace folder; its path (null when it could not be).
+  Future<String?> _keepPaper(String prefix, String? fileName, Uint8List? bytes) async {
+    if (fileName == null || bytes == null) return null;
+    final folder = await _rpc('pc_workspace_new', const {}, (d) => d as String);
+    if (folder case ApiSuccess(:final data)) {
+      final up = await _upload(data, prefix, fileName, bytes);
+      if (up case ApiSuccess(:final data)) return data;
+    }
+    return null;
+  }
 
   @override
   Future<ApiResult<int>> receiptSave(Map<String, dynamic> p, {String? fileName, Uint8List? bytes}) async {
-    String? path;
-    if (fileName != null && bytes != null) {
-      final folder = await _rpc('pc_workspace_new', const {}, (d) => d as String);
-      if (folder case ApiSuccess(:final data)) {
-        final up = await _upload(data, 'receipt', fileName, bytes);
-        if (up case ApiSuccess(:final data)) path = data;
-      }
-    }
+    final path = await _keepPaper('receipt', fileName, bytes);
     return _rpc('pc_receipt_save', {'p': {...p, 'file_name': fileName, 'storage_path': path}}, (d) => (d as num).toInt());
   }
+
+  @override
+  Future<ApiResult<int>> billSave(Map<String, dynamic> p, {String? fileName, Uint8List? bytes}) async {
+    final path = await _keepPaper('bill', fileName, bytes);
+    return _rpc('pc_bill_save', {'p': {...p, 'file_name': fileName, 'storage_path': path}}, (d) => (d as num).toInt());
+  }
+
+  @override
+  Future<ApiResult<bool>> billUpdate(Map<String, dynamic> p, {String? paymentName, Uint8List? paymentBytes}) async {
+    final path = await _keepPaper('payment', paymentName, paymentBytes);
+    return _rpc('pc_bill_update',
+        {'p': {...p, if (paymentName != null) 'payment_file_name': paymentName, if (path != null) 'payment_path': path}}, (d) => d == true);
+  }
+
+  @override
+  Future<ApiResult<bool>> billMove(Map<String, dynamic> p) => _rpc('pc_bill_move', {'p': p}, (d) => d == true);
+
+  @override
+  Future<ApiResult<List<PcReceipt>>> bills({int? supplierId}) => _rpc('pc_receipts_list', {'p': {'kind': 'invoice', 'supplier_id': supplierId}},
+      (d) => [for (final e in _list(d)) PcReceipt.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcUnbilled>>> unbilled(int supplierId) =>
+      _rpc('pc_unbilled', {'p': {'supplier_id': supplierId}}, (d) => [for (final e in _list(d)) PcUnbilled.fromJson(e)]);
 
   @override
   Future<ApiResult<bool>> receiptMove(Map<String, dynamic> p) => _rpc('pc_receipt_move', {'p': p}, (d) => d == true);
