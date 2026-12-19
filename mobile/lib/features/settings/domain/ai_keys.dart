@@ -18,6 +18,8 @@ class AiKey {
     this.failed24h = 0,
     this.createdAt,
     this.createdBy,
+    this.spare = false,
+    this.tripped = false,
   });
 
   final int id;
@@ -51,6 +53,13 @@ class AiKey {
   final DateTime? createdAt;
   final String? createdBy;
 
+  /// The spare (0301): used when the chosen key is refused or limited.
+  final bool spare;
+
+  /// Its last call, in the last 10 minutes, was refused or limited; the
+  /// spare is used meanwhile.
+  final bool tripped;
+
   factory AiKey.fromJson(Map<String, dynamic> j) => AiKey(
         id: (j['id'] as num).toInt(),
         label: (j['label'] ?? '').toString(),
@@ -68,6 +77,8 @@ class AiKey {
         failed24h: (j['failed_24h'] as num?)?.toInt() ?? 0,
         createdAt: DateTime.tryParse('${j['created_at'] ?? ''}')?.toLocal(),
         createdBy: j['created_by_name'] as String?,
+        spare: j['is_fallback'] == true,
+        tripped: j['tripped'] == true,
       );
 }
 
@@ -89,6 +100,7 @@ class AiKeys {
 
   AiKey? get readingKey => keys.where((k) => k.reading).firstOrNull;
   AiKey? get lookupKey => keys.where((k) => k.lookup).firstOrNull;
+  AiKey? get spareKey => keys.where((k) => k.spare).firstOrNull;
 }
 
 /// What a connection test gave.

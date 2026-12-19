@@ -1841,5 +1841,14 @@
   "aikSaved": "Saved",
   "aikSwitched": "Switched",
   "aikRetired": "Removed",
-  "aikLoadFailed": "Could not load the keys: {message}"
+  "aikLoadFailed": "Could not load the keys: {message}",
+  "aikSpareNow": "Spare key: {name}",
+  "aikNoSpare": "none",
+  "aikSpareHelp": "When the key in use is refused, limited or invalid, the same call is made again at once with the spare key. After 10 minutes the chosen key is tried again. A connection test never uses the spare.",
+  "aikIsSpare": "Spare",
+  "aikMakeSpare": "Make spare",
+  "aikUnspare": "Stop using as spare",
+  "aikTripped": "Refused or limited (10 min)",
+  "aikSpareInUse": "{name} was refused or limited, so the spare {spare} is in use for now",
+  "aikSpareSet": "Spare key changed"
 }

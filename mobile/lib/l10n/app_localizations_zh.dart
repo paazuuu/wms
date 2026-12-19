@@ -6311,4 +6311,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String aikLoadFailed(String message) {
     return '无法读取密钥：$message';
   }
+
+  @override
+  String aikSpareNow(String name) {
+    return '备用密钥：$name';
+  }
+
+  @override
+  String get aikNoSpare => '无';
+
+  @override
+  String get aikSpareHelp =>
+      '当前密钥出错、达到上限或无效时，会立即用备用密钥重新处理。10分钟后再次尝试原密钥。连接测试不使用备用密钥。';
+
+  @override
+  String get aikIsSpare => '备用';
+
+  @override
+  String get aikMakeSpare => '设为备用';
+
+  @override
+  String get aikUnspare => '取消备用';
+
+  @override
+  String get aikTripped => '出错或受限中（10分钟）';
+
+  @override
+  String aikSpareInUse(String name, String spare) {
+    return '$name 出错或受限，目前正在使用备用密钥 $spare';
+  }
+
+  @override
+  String get aikSpareSet => '已更改备用密钥';
 }

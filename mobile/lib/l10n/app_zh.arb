@@ -1841,5 +1841,14 @@
   "aikSaved": "已保存",
   "aikSwitched": "已切换",
   "aikRetired": "已删除",
-  "aikLoadFailed": "无法读取密钥：{message}"
+  "aikLoadFailed": "无法读取密钥：{message}",
+  "aikSpareNow": "备用密钥：{name}",
+  "aikNoSpare": "无",
+  "aikSpareHelp": "当前密钥出错、达到上限或无效时，会立即用备用密钥重新处理。10分钟后再次尝试原密钥。连接测试不使用备用密钥。",
+  "aikIsSpare": "备用",
+  "aikMakeSpare": "设为备用",
+  "aikUnspare": "取消备用",
+  "aikTripped": "出错或受限中（10分钟）",
+  "aikSpareInUse": "{name} 出错或受限，目前正在使用备用密钥 {spare}",
+  "aikSpareSet": "已更改备用密钥"
 }

@@ -462,8 +462,34 @@ export async function resolveAiKey(keyId: number | null = null, purpose: AiPurpo
   return chosen;
 }
 
+/** The spare key (0301), unless it is the one that just failed: what a
+ * call refused (not valid) or limited (spending cap, quota) goes on with. */
+export async function spareAiKey(except: number | null): Promise<ChosenKey | null> {
+  const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !service) return null;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/ai_fallback_key`, {
+      method: "POST",
+      headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_except: except }),
+    });
+    if (!r.ok) return null;
+    const j = await r.json() as { key_id?: number; key?: string; model?: string | null; label?: string } | null;
+    return j?.key ? { id: j.key_id ?? null, key: j.key, model: j.model ?? null, label: j.label ?? null } : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/** Whether the spare key can help with [e]: the key was refused or limited,
+ * or there was none. */
+const spareHelps = (e: unknown) =>
+  e instanceof AiError && (e.kind === "auth" || e.kind === "quota" || e.kind === "no_key");
+
 /** One call to the AI (Gemini), retried on overload, and recorded with its
- * outcome, time and tokens (0133). [task] says what it was for. */
+ * outcome, time and tokens (0133). [task] says what it was for. Refused or
+ * limited with the key in use, the same call is made again with the spare
+ * key (0301) — but not when [key] names the key, as a connection test does. */
 export async function gemini(
   parts: unknown[],
   schema: unknown,
@@ -471,6 +497,23 @@ export async function gemini(
   key?: ChosenKey,
 ): Promise<Record<string, unknown>> {
   const chosen = key ?? await resolveAiKey();
+  try {
+    return await geminiWith(parts, schema, task, chosen);
+  } catch (e) {
+    if (key || !spareHelps(e)) throw e;
+    const spare = await spareAiKey(chosen.id);
+    if (!spare) throw e;
+    forgetAiKey();
+    return await geminiWith(parts, schema, task, spare);
+  }
+}
+
+async function geminiWith(
+  parts: unknown[],
+  schema: unknown,
+  task: string,
+  chosen: ChosenKey,
+): Promise<Record<string, unknown>> {
   const policy = await aiPolicy();
   const model = aiModelFor(task, chosen, policy);
   const started = Date.now();
@@ -560,8 +603,25 @@ export async function aiPing(keyId: number | null = null): Promise<
 
 /** One web-grounded call (0141): Gemini with Google Search, answering in
  * text that holds a JSON object. Returns the text and the pages it drew on;
- * retried on overload and recorded like [gemini]. */
+ * retried on overload and recorded like [gemini], and made again with the
+ * spare key (0301) when [key] is refused or limited. */
 export async function geminiSearch(
+  prompt: string,
+  task: string,
+  key: ChosenKey,
+): Promise<{ text: string; sources: { title: string | null; url: string }[] }> {
+  try {
+    return await geminiSearchWith(prompt, task, key);
+  } catch (e) {
+    if (!spareHelps(e)) throw e;
+    const spare = await spareAiKey(key.id);
+    if (!spare) throw e;
+    forgetAiKey();
+    return await geminiSearchWith(prompt, task, spare);
+  }
+}
+
+async function geminiSearchWith(
   prompt: string,
   task: string,
   key: ChosenKey,

@@ -23,11 +23,11 @@ class FakeAiKeysRepository implements AiKeysRepository {
         lookupUsesReading: !keys.any((k) => k.lookup),
       );
 
-  AiKey _with(AiKey k, {bool? reading, bool? lookup}) => AiKey(
+  AiKey _with(AiKey k, {bool? reading, bool? lookup, bool? spare}) => AiKey(
         id: k.id, label: k.label, hint: k.hint, tier: k.tier, model: k.model, note: k.note,
         reading: reading ?? k.reading, lookup: lookup ?? k.lookup,
         lastUsedAt: k.lastUsedAt, lastOk: k.lastOk, lastErrorKind: k.lastErrorKind,
-        calls24h: k.calls24h, failed24h: k.failed24h,
+        calls24h: k.calls24h, failed24h: k.failed24h, spare: spare ?? k.spare, tripped: k.tripped,
       );
 
   @override
@@ -63,6 +63,13 @@ class FakeAiKeysRepository implements AiKeysRepository {
   Future<ApiResult<bool>> retire(int id) async {
     calls.add('retire $id');
     keys = keys.where((k) => k.id != id).toList();
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<bool>> spare(int? id) async {
+    calls.add('spare $id');
+    keys = [for (final k in keys) _with(k, spare: k.id == id)];
     return const ApiSuccess(true);
   }
 
@@ -161,5 +168,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls.last, 'retire 6');
     expect(find.byKey(const ValueKey('aik-key-6')), findsNothing);
+  });
+
+  testWidgets('the spare key takes over while the chosen one is refused or limited, and is chosen here', (tester) async {
+    final keys = FakeAiKeysRepository([
+      const AiKey(id: 7, label: 'テスト新キー', hint: '…ef56', reading: true, tripped: true, lastOk: false, lastErrorKind: 'auth'),
+      const AiKey(id: 5, label: 'テスト元キー', hint: '…ab12', spare: true),
+    ]);
+    await pumpPc(tester, const Scaffold(body: SettingsScreen()), FakeProcurementRepository(),
+        rights: _systemAdmin, size: const Size(1400, 1600), overrides: [aiKeysRepositoryProvider.overrideWithValue(keys)]);
+    await tester.pumpAndSettle();
+    expect(find.text('予備のキー：テスト元キー …ab12'), findsOneWidget);
+    expect(find.byKey(const ValueKey('aik-is-spare-5')), findsOneWidget);
+    expect(find.byKey(const ValueKey('aik-tripped-7')), findsOneWidget);
+    expect(find.text('テスト新キー がエラー・上限のため、いまは予備の テスト元キー を使っています'), findsOneWidget);
+    // The spare has no "make spare" button; the other key has.
+    expect(find.byKey(const ValueKey('aik-spare-5')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('aik-unspare-5')));
+    await tester.pumpAndSettle();
+    expect(keys.calls, ['spare null']);
+    expect(find.text('予備のキー：なし'), findsOneWidget);
+    expect(find.textContaining('いまは予備の'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('aik-spare-5')));
+    await tester.pumpAndSettle();
+    expect(keys.calls.last, 'spare 5');
+    expect(find.byKey(const ValueKey('aik-is-spare-5')), findsOneWidget);
   });
 }

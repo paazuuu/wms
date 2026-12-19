@@ -31,6 +31,9 @@ abstract class AiKeysRepository {
 
   /// Ask Gemini a one-word question with key [id].
   Future<ApiResult<AiPing>> ping(int id);
+
+  /// Makes [id] the spare, or none with null (0301).
+  Future<ApiResult<bool>> spare(int? id);
 }
 
 class AiKeysRepositoryImpl implements AiKeysRepository {
@@ -81,6 +84,9 @@ class AiKeysRepositoryImpl implements AiKeysRepository {
 
   @override
   Future<ApiResult<bool>> retire(int id) => _rpc('ai_key_retire', {'p_id': id}, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> spare(int? id) => _rpc('ai_key_spare', {'p_id': id}, (d) => d == true);
 
   @override
   Future<ApiResult<AiPing>> ping(int id) async {

@@ -113,6 +113,11 @@ class _AiKeysSectionState extends ConsumerState<AiKeysSection> {
   Widget _body(AppLocalizations l, ThemeData t, AiKeys d) {
     final reading = d.readingKey;
     final lookup = d.lookupKey;
+    final spare = d.spareKey;
+    final amber = Colors.amber.shade800;
+    final covering = spare != null && !spare.tripped
+        ? {for (final k in [reading, lookup]) if (k != null && k.tripped && k.id != spare.id) k.label}
+        : const <String>{};
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text(l.aikReadingNow(reading?.label ?? l.aikServerKey),
@@ -133,6 +138,21 @@ class _AiKeysSectionState extends ConsumerState<AiKeysSection> {
             child: Text(l.aikLookupSame),
           ),
       ]),
+      Text(l.aikSpareNow(spare == null ? l.aikNoSpare : '${spare.label} ${spare.hint ?? ''}'.trim()),
+          key: const ValueKey('aik-spare-now')),
+      Text(l.aikSpareHelp, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+      for (final name in covering)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Row(children: [
+            Icon(Icons.swap_horiz, color: amber, size: 18),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(l.aikSpareInUse(name, spare!.label),
+                  key: ValueKey('aik-spare-in-use-$name'), style: TextStyle(color: amber, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+        ),
       const SizedBox(height: 8),
       if (d.keys.isEmpty)
         Text(l.aikNone, style: TextStyle(color: t.colorScheme.onSurfaceVariant))
@@ -172,6 +192,8 @@ class _AiKeysSectionState extends ConsumerState<AiKeysSection> {
           Text(aiTierLabel(l, k.tier), style: t.textTheme.bodySmall),
           if (k.reading) tag(l.aikInReading, blue, key: ValueKey('aik-in-reading-${k.id}')),
           if (k.lookup) tag(l.aikInLookup, blue, key: ValueKey('aik-in-lookup-${k.id}')),
+          if (k.spare) tag(l.aikIsSpare, blue, key: ValueKey('aik-is-spare-${k.id}')),
+          if (k.tripped) tag(l.aikTripped, amber, key: ValueKey('aik-tripped-${k.id}')),
         ]),
         if (k.model != null) Text(l.aikModel(k.model!), style: t.textTheme.bodySmall),
         if (k.note != null) Text(k.note!, style: t.textTheme.bodySmall),
@@ -207,6 +229,18 @@ class _AiKeysSectionState extends ConsumerState<AiKeysSection> {
               key: ValueKey('aik-lookup-${k.id}'),
               onPressed: _busy ? null : () => _run(() => _repo.use('spec_lookup', k.id), l.aikSwitched),
               child: Text(l.aikUseLookup),
+            ),
+          if (k.spare)
+            TextButton(
+              key: ValueKey('aik-unspare-${k.id}'),
+              onPressed: _busy ? null : () => _run(() => _repo.spare(null), l.aikSpareSet),
+              child: Text(l.aikUnspare),
+            )
+          else
+            OutlinedButton(
+              key: ValueKey('aik-spare-${k.id}'),
+              onPressed: _busy ? null : () => _run(() => _repo.spare(k.id), l.aikSpareSet),
+              child: Text(l.aikMakeSpare),
             ),
           TextButton.icon(
             key: ValueKey('aik-edit-${k.id}'),

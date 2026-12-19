@@ -5154,5 +5154,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aikSpareNow": "予備のキー：{name}",
+  "@aikSpareNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aikNoSpare": "なし",
+  "aikSpareHelp": "使っているキーがエラー・上限・無効で動かないときは、予備のキーで同じ処理をすぐにやり直します。10分たつと元のキーをまた試します。接続テストは予備を使いません。",
+  "aikIsSpare": "予備",
+  "aikMakeSpare": "予備にする",
+  "aikUnspare": "予備をやめる",
+  "aikTripped": "エラー・上限中（10分）",
+  "aikSpareInUse": "{name} がエラー・上限のため、いまは予備の {spare} を使っています",
+  "@aikSpareInUse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "spare": {
+        "type": "String"
+      }
+    }
+  },
+  "aikSpareSet": "予備のキーを変えました"
 }

@@ -6354,4 +6354,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String aikLoadFailed(String message) {
     return 'キーを読み込めませんでした: $message';
   }
+
+  @override
+  String aikSpareNow(String name) {
+    return '予備のキー：$name';
+  }
+
+  @override
+  String get aikNoSpare => 'なし';
+
+  @override
+  String get aikSpareHelp =>
+      '使っているキーがエラー・上限・無効で動かないときは、予備のキーで同じ処理をすぐにやり直します。10分たつと元のキーをまた試します。接続テストは予備を使いません。';
+
+  @override
+  String get aikIsSpare => '予備';
+
+  @override
+  String get aikMakeSpare => '予備にする';
+
+  @override
+  String get aikUnspare => '予備をやめる';
+
+  @override
+  String get aikTripped => 'エラー・上限中（10分）';
+
+  @override
+  String aikSpareInUse(String name, String spare) {
+    return '$name がエラー・上限のため、いまは予備の $spare を使っています';
+  }
+
+  @override
+  String get aikSpareSet => '予備のキーを変えました';
 }

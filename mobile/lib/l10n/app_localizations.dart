@@ -11010,6 +11010,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'キーを読み込めませんでした: {message}'**
   String aikLoadFailed(String message);
+
+  /// No description provided for @aikSpareNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'予備のキー：{name}'**
+  String aikSpareNow(String name);
+
+  /// No description provided for @aikNoSpare.
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get aikNoSpare;
+
+  /// No description provided for @aikSpareHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'使っているキーがエラー・上限・無効で動かないときは、予備のキーで同じ処理をすぐにやり直します。10分たつと元のキーをまた試します。接続テストは予備を使いません。'**
+  String get aikSpareHelp;
+
+  /// No description provided for @aikIsSpare.
+  ///
+  /// In ja, this message translates to:
+  /// **'予備'**
+  String get aikIsSpare;
+
+  /// No description provided for @aikMakeSpare.
+  ///
+  /// In ja, this message translates to:
+  /// **'予備にする'**
+  String get aikMakeSpare;
+
+  /// No description provided for @aikUnspare.
+  ///
+  /// In ja, this message translates to:
+  /// **'予備をやめる'**
+  String get aikUnspare;
+
+  /// No description provided for @aikTripped.
+  ///
+  /// In ja, this message translates to:
+  /// **'エラー・上限中（10分）'**
+  String get aikTripped;
+
+  /// No description provided for @aikSpareInUse.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} がエラー・上限のため、いまは予備の {spare} を使っています'**
+  String aikSpareInUse(String name, String spare);
+
+  /// No description provided for @aikSpareSet.
+  ///
+  /// In ja, this message translates to:
+  /// **'予備のキーを変えました'**
+  String get aikSpareSet;
 }
 
 class _AppLocalizationsDelegate

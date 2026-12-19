@@ -10952,6 +10952,32 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - **費用の上限**は Google AI Studio の「費用の上限」で決める（アプリからは変えない）。
 - **確認**: 本番で取り消し付きのテスト（システム管理者はキー 3 件が見える／倉庫管理者は not permitted）。flutter test 全 329 件成功（AI キーの画面 4 件: システム管理者だけに出る・切り替え・登録で末尾4文字だけ・接続テスト/編集/削除）、analyze 問題なし、web ビルド OK。
 
+## 予備のキー（0301）
+
+使っているキーがエラー・上限・無効で動かないときは、予備のキー（はじめは末尾 …mivA の元のキー、id 5）で同じ処理をやり直す。
+
+- DB（0301・本番に適用済み）:
+  - `ai_api_keys.is_fallback`（予備は 1 つだけ）。
+  - `ai_key_tripped(id)`: そのキーの最後の呼び出しが 10 分以内に auth（無効）か quota（上限）で失敗していれば true。
+  - その 10 分の間、`ai_active_key` / `ai_active_key_for` は選んだキーの代わりに予備を渡す（予備も同じなら渡さない）。10 分たつと選んだキーをまた試す。
+  - `ai_fallback_key(except)`: エッジ関数用（service role のみ）。
+  - `ai_key_spare(id)`: 予備を選ぶ（システム管理者のみ。null で予備なし。監査 `ai.key_spare`）。
+  - `ai_keys_list` に `is_fallback` と `tripped` を追加。
+- エッジ関数:
+  - `_shared/ai_light.ts`（procurement-read が使う）と `_shared/document_reader.ts` の `gemini()` / `geminiSearch()` は、auth・quota・キーなしで失敗したら、その場で予備のキーで同じ呼び出しをやり直す。
+  - 429 のときは、予備があれば待たずに予備へ。
+  - 接続テスト（キーを名指し）は予備を使わない。
+  - procurement-read は v25 でデプロイ済み。ほかの関数（import-plan・ocr-delivery-note など）は次のデプロイまでは DB 側の切り替え（1 回失敗した後の 10 分間）だけ効く。
+- アプリ（設定 → AI のキー、システム管理者のみ）:
+  - 「予備のキー：…」の表示。
+  - 各キーに「予備」「エラー・上限中（10分）」のタグ。
+  - 「予備にする」「予備をやめる」のボタン。
+  - 使っているキーが止まっている間は、黄色で「… がエラー・上限のため、いまは予備の … を使っています」と表示する。
+- テスト:
+  - `ai_light_test.ts`（7 件）と `document_reader_spare_test.ts`（3 件）。
+  - `ai_keys_test.dart` に予備の 1 件。
+  - DB は巻き戻しのテストで確認済み。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

@@ -6471,4 +6471,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String aikLoadFailed(String message) {
     return 'Could not load the keys: $message';
   }
+
+  @override
+  String aikSpareNow(String name) {
+    return 'Spare key: $name';
+  }
+
+  @override
+  String get aikNoSpare => 'none';
+
+  @override
+  String get aikSpareHelp =>
+      'When the key in use is refused, limited or invalid, the same call is made again at once with the spare key. After 10 minutes the chosen key is tried again. A connection test never uses the spare.';
+
+  @override
+  String get aikIsSpare => 'Spare';
+
+  @override
+  String get aikMakeSpare => 'Make spare';
+
+  @override
+  String get aikUnspare => 'Stop using as spare';
+
+  @override
+  String get aikTripped => 'Refused or limited (10 min)';
+
+  @override
+  String aikSpareInUse(String name, String spare) {
+    return '$name was refused or limited, so the spare $spare is in use for now';
+  }
+
+  @override
+  String get aikSpareSet => 'Spare key changed';
 }
