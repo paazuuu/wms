@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
-  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName, pcPrompt, priceOf,
+  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName, pcPrompt, priceOf, priceRead, exactShare,
 } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
@@ -325,7 +325,7 @@ Deno.test("a bill read: a missing unit price from the line's amount, a free line
   assertEquals(t.lines[1].unit_price, 0);
   assertEquals([t.lines[2].unit_price, t.lines[2].class_code, t.lines[2].order_date], [220.5, "BL", "2026-09-29"]);
   assertEquals(t.lines[3].class_code, null);
-  assertEquals([priceOf(null, 1000, 3), priceOf(50, 1000, 3), priceOf(null, null, 3), priceOf(null, 500, 0)], [333.33, 50, null, null]);
+  assertEquals([priceOf(null, 1000, 3), priceOf(50, 1000, 3), priceOf(null, null, 3), priceOf(null, 500, 0)], [null, 50, null, null]);
 });
 
 Deno.test("a bill sheet with 金額 and no 単価, 個数 beside the cases, 入数: the price worked out, the count in pieces", () => {
@@ -356,4 +356,41 @@ Deno.test("what the AI is told of a bill: the 注文日 and the days that are no
     assertEquals(p.includes(w), true, w);
   }
   assertEquals(pcPrompt("delivery", "x.pdf").includes("伝票日付"), true);
+});
+
+Deno.test("a unit price is never rounded: as written, or 金額 ÷ 数量 only when it comes out exactly", () => {
+  // As written, every decimal kept.
+  assertEquals(priceRead(12.345, null, 10), { price: 12.345 });
+  assertEquals(priceRead(58.8, 11760, 200), { price: 58.8 });
+  assertEquals(priceRead(466.4, 9328, 20), { price: 466.4 });
+  // Read rounded (or cut) where the 金額 says otherwise: set back, and what was read kept.
+  assertEquals(priceRead(59, 11760, 200), { price: 58.8, read: 59 });
+  assertEquals(priceRead(74, 29400, 400), { price: 73.5, read: 74 });
+  assertEquals(priceRead(610, 18285, 30), { price: 609.5, read: 610 });
+  assertEquals(priceRead(58, 11760, 200), { price: 58.8, read: 58 });
+  assertEquals(priceRead(39, 156800, 4000), { price: 39.2, read: 39 });
+  // A 金額 read wrong (ten times) leaves the price as written.
+  assertEquals(priceRead(50, 200000, 400), { price: 50 });
+  // The supplier rounded the 金額, not the price: the price stays.
+  assertEquals(priceRead(33.3, 100, 3), { price: 33.3 });
+  assertEquals(priceRead(2.5, 6, 2), { price: 2.5 });
+  // No 単価: 金額 ÷ 数量 when exact; none made up when it never ends.
+  assertEquals([exactShare(69984, 216), exactShare(1000, 3), exactShare(10, 8), exactShare(1, 0)], [324, null, 1.25, null]);
+  assertEquals(priceRead(null, 1000, 3), { price: null });
+  assertEquals(priceRead(null, 0, 3), { price: 0 });
+  // The AI is told so.
+  assert(pcPrompt("invoice", "x.pdf").includes("絶対に丸めない"));
+});
+
+Deno.test("a price read rounded is set back on the line and said there, apart from the JAN checks", () => {
+  const t = tidyAnswer({
+    lines: [
+      { product_code: "TS-1", jan_code: "4909999000014", confirmed_qty: 200, unit_price: 59, amount: 11760 },
+      { product_code: "TS-2", jan_code: "4909999000021", confirmed_qty: 30, unit_price: 609.5, amount: 18285 },
+    ],
+  });
+  assertEquals([t.lines[0].unit_price, t.lines[0].price_read, t.lines[1].unit_price, t.lines[1].price_read], [58.8, 59, 609.5, undefined]);
+  assert(t.lines[0].content![0].includes("58.8") && t.lines[0].content![0].includes("59"));
+  const c = contentChecks(t.lines);
+  assertEquals([c.flagged, c.notes.length, c.lines[0].content!.length], [0, 0, 1]);
 });

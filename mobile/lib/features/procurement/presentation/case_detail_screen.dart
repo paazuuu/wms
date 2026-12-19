@@ -384,7 +384,7 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
                     DataCell(GapText(x.offerGap)),
                     q(x.reply),
                     q(x.confirmed),
-                    DataCell(Text(fmtMoney(x.unitPrice))),
+                    DataCell(Text(fmtPrice(x.unitPrice))),
                     // 0293: what counts here only as a guess (目星), in amber.
                     x.unsure > 0
                         ? DataCell(Text('${fmtQty(x.delivered)}（${l.rvUnsureShort(x.unsure)}）',

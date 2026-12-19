@@ -318,6 +318,17 @@ String fmtMoney(double? v) {
   return cents == 0 ? fmtQty(whole) : '${fmtQty(whole)}.${cents.toString().padLeft(2, '0')}';
 }
 
+/// A unit price as it is stored: every decimal shown, none rounded (0297):
+/// 58.8, 609.5, 12.345, 1,200.
+String fmtPrice(double? v) {
+  if (v == null) return '—';
+  final s = v.abs().toString();
+  final m = RegExp(r'^(\d+)(?:\.(\d+))?$').firstMatch(s);
+  if (m == null) return v.toString();
+  final frac = m.group(2);
+  return '${v < 0 ? '-' : ''}${fmtQty(int.parse(m.group(1)!))}${frac == null || frac == '0' ? '' : '.$frac'}';
+}
+
 String pcJanSourceLabel(AppLocalizations l, String? source) => switch (source) {
       'library' => l.pcJanSrcLibrary,
       'supplier' => l.pcJanSrcSupplier,

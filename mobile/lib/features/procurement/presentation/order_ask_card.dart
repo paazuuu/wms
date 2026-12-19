@@ -378,7 +378,7 @@ class _PcAskCardState extends ConsumerState<PcAskCard> {
                 p.supplier,
                 p.code,
                 p.name,
-                if (p.unitPrice != null) '@ ${fmtMoney(p.unitPrice)}',
+                if (p.unitPrice != null) '@ ${fmtPrice(p.unitPrice)}',
                 p.file,
               ].whereType<String>().join('  '),
               style: small,

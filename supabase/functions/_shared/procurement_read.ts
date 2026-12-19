@@ -34,6 +34,9 @@ export type PcLine = {
   /** What judging the file's own values found wrong with the line (0279):
    * shown on the row before anything is looked up. */
   content?: string[] | null;
+  /** The 単価 as read, when it was a rounding of the line's 金額 ÷ 数量 and
+   * so set back to that (0297). */
+  price_read?: number | null;
   /** The 注文日 a delivery note or bill gives the line (0293): on the line
    * itself, or on a row of a date alone heading the lines under it. */
   order_date?: string | null;
@@ -110,7 +113,7 @@ const ORDER_DATE_WORDS =
 const BILL_WORDS =
   "header.amount は今回お支払いいただく請求金額（税込。「当月御請求額」「ご請求金額」「総合計」など）。" +
   "header.freight は請求金額に含まれる運賃・送料（なければ null）。header.carry_over は請求金額に含まれる前回からの繰越・未入金の残り（前月御請求額 − 御入金額 など。なければ null）。" +
-  "各行の unit_price は 1 個あたりの単価（「単価」「下代」「仕切」）。「定価」「上代」「希望小売価格」は単価ではない。単価の欄がなければ null のままにして、行の金額を amount に入れる。" +
+  "各行の unit_price は 1 個あたりの単価（「単価」「下代」「仕切」）。単価は書類に書かれた数字をそのまま写す。小数点以下も全部写し、絶対に丸めない（58.8 は 58.8、609.5 は 609.5、12.345 は 12.345）。「定価」「上代」「希望小売価格」は単価ではない。単価の欄がなければ null のままにして、行の金額を amount に入れる。" +
   "単価や金額が「サービス」「無償」「0」の行は unit_price を 0 にする。" +
   "入数（1 ケースの個数）の欄があれば pack_qty に。数量は個数（バラの数）で入れ、ケース数（CT・ケース・箱）の欄は数量にしない。" +
   "序号・注番（10E・11A のような注文の番号）は note に「注番 10E」と入れる。class_code は英字の記号だけ（「BL 75」なら BL）。" +
@@ -138,7 +141,7 @@ export function pcPrompt(kind: PcKind, fileName: string): string {
     "name_en（英語の一般名称: インボイス用のおおまかな一般名。例 Hair dryer, Rice cooker, Face cream。商品名から考えてよい）、class_code（識別コード: HL・BL のような英字の記号。行の中や日付の横にあれば）、" +
     "数量（上の指示の欄へ）、unit_price（単価）、note（備考）。\n" +
     "header: supplier（仕入先の会社名。当社ではない方）、doc_date（書類の日付 YYYY-MM-DD）、class_code（書類全体の識別コード）、title（件名）。\n" +
-    "書類にない項目は null。数字はカンマや円を除いた数。合計・小計・伝票合計・消費税・送料・運賃・振込先・入金・振込・前月繰越・内金・差し引きの行は明細に含めない。" +
+    "書類にない項目は null。数字はカンマや円を除いた数（小数は書かれたとおり全部写し、丸めない）。合計・小計・伝票合計・消費税・送料・運賃・振込先・入金・振込・前月繰越・内金・差し引きの行は明細に含めない。" +
     "品名と品番が1つの欄にまとめて書かれていれば分けて入れる。1行も漏らさないこと。";
 }
 
@@ -563,7 +566,11 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
       // 単価, else the line's 金額 over its count (0295).
       const amount = n(get("amount"));
       const pack = n(get("pack"));
-      line.unit_price = kind === "invoice" ? priceOf(n(get("price")), amount, qty) : n(get("price"));
+      if (kind === "invoice") {
+        const p = priceRead(n(get("price")), amount, qty);
+        line.unit_price = p.price;
+        if (p.read !== undefined) withPriceNote(line, p.read);
+      } else line.unit_price = n(get("price"));
       if (amount !== null) line.amount = amount;
       if (pack !== null && pack > 1) line.pack_qty = pack;
       const orderDate = (dateCol >= 0 ? dateOf(row[dateCol], true) : null) ?? dateLabel;
@@ -738,7 +745,9 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
     const pack = n(r.pack_qty);
     if (amount !== null) line.amount = amount;
     if (pack !== null && pack > 1) line.pack_qty = pack;
-    line.unit_price = priceOf(line.unit_price, amount, NUM_FIELDS.map((k) => line[k]).find((v) => v !== null) ?? null);
+    const p = priceRead(line.unit_price, amount, NUM_FIELDS.map((k) => line[k]).find((v) => v !== null) ?? null);
+    line.unit_price = p.price;
+    if (p.read !== undefined) withPriceNote(line, p.read);
     const named = line.jan_code || line.product_code || line.name || line.match_no !== null;
     const counted = NUM_FIELDS.some((k) => line[k] !== null) || line.available !== null || line.unit_price !== null;
     // A line of a 品番 (or JAN) alone stays: a wish list may give nothing else.
@@ -747,13 +756,74 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
   return { header, lines };
 }
 
-/** A line's unit price: as written; else its amount over its count (a bill
- * with 金額 and no 単価); a line given free (amount 0) costs 0. */
+/** A number's digits as a whole number and its decimals (58.8 → 588, 1);
+ * null for a number JavaScript writes with an exponent. */
+function decimalOf(x: number): [bigint, number] | null {
+  const t = String(x);
+  if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+  const [w, f = ""] = t.split(".");
+  return [BigInt(w + f), f.length];
+}
+
+/** price × qty = amount, worked in whole numbers (no binary fractions). */
+function timesIs(price: number, qty: number, amount: number): boolean {
+  const p = decimalOf(price), q = decimalOf(qty), a = decimalOf(amount);
+  if (!p || !q || !a) return false;
+  return p[0] * q[0] * 10n ** BigInt(a[1]) === a[0] * 10n ** BigInt(p[1] + q[1]);
+}
+
+/** amount ÷ qty when it comes out exactly (at most 6 decimals: 11760 ÷ 200
+ * = 58.8); null when it never ends (1000 ÷ 3), so no price is made up by
+ * rounding. */
+export function exactShare(amount: number, qty: number): number | null {
+  if (!qty) return null;
+  for (let k = 0; k <= 6; k++) {
+    const c = Number((amount / qty).toFixed(k));
+    if (timesIs(c, qty, amount)) return c;
+  }
+  return null;
+}
+
+/** [price] is [exact] cut or rounded to fewer decimals (58.8 → 59 or 58). */
+function roundingOf(price: number, exact: number): boolean {
+  const d = decimalOf(exact), p = decimalOf(price);
+  if (!d || !p || p[1] >= d[1] || exact < 0) return false;
+  const [w, f = ""] = String(exact).split(".");
+  for (let k = 0; k < d[1]; k++) {
+    const cut = Number(k ? `${w}.${f.slice(0, k)}` : w);
+    const up = decimalOf(cut)![0] + 1n; // the next step up at k decimals
+    const upN = Number(k ? `${up / 10n ** BigInt(k)}.${String(up % 10n ** BigInt(k)).padStart(k, "0")}` : `${up}`);
+    if (price === cut || price === upN) return true;
+  }
+  return false;
+}
+
+/** A line's unit price, never rounded (0297): as written; else its amount
+ * over its count when that comes out exactly (a bill with 金額 and no 単価);
+ * a line given free (amount 0) costs 0. When the price read is the exact
+ * 金額 ÷ 数量 rounded off (59 for 11,760 ÷ 200 = 58.8), the exact one is
+ * taken and [read] keeps what was read; a 金額 that does not fit at all
+ * (read wrong) leaves the price as written. */
+export function priceRead(price: number | null, amount: number | null, qty: number | null): { price: number | null; read?: number } {
+  if (price !== null) {
+    if (amount === null || amount === 0 || !qty || timesIs(price, qty, amount)) return { price };
+    const exact = exactShare(amount, qty);
+    return exact !== null && exact !== price && roundingOf(price, exact) ? { price: exact, read: price } : { price };
+  }
+  if (amount === null) return { price: null };
+  if (amount === 0) return { price: 0 };
+  return { price: qty ? exactShare(amount, qty) : null };
+}
+
+/** [priceRead]'s price alone. */
 export function priceOf(price: number | null, amount: number | null, qty: number | null): number | null {
-  if (price !== null) return price;
-  if (amount === null) return null;
-  if (amount === 0) return 0;
-  return qty ? Math.round((amount / qty) * 100) / 100 : null;
+  return priceRead(price, amount, qty).price;
+}
+
+/** Says on the line that its 単価 was set back from a rounded reading. */
+function withPriceNote(line: PcLine, read: number): void {
+  line.price_read = read;
+  line.content = [...(line.content ?? []), `単価は 金額÷数量 の ${line.unit_price}（読み取りは ${read}: 丸められていたので直しました）`];
 }
 
 /** The first wish's day from a file name: its first 8 digits that make a
@@ -819,7 +889,8 @@ export function contentChecks(lines: PcLine[]): { lines: PcLine[]; notes: string
   }
   let badDigit = 0, badLength = 0, sharedJan = 0, twoJans = 0;
   const out = lines.map((l) => {
-    const f: string[] = [];
+    const had = l.content ?? [];
+    const f: string[] = [...had];
     const jan = dg(l.jan_code), code = ck(l.product_code);
     if (jan) {
       if (jan.length !== 13 && jan.length !== 8) {
@@ -838,13 +909,13 @@ export function contentChecks(lines: PcLine[]): { lines: PcLine[]; notes: string
       f.push(`同じ品番に別のJANも: ${[...byCode.get(code)!].filter((j) => j !== jan).join("・")}`);
       twoJans++;
     }
-    return f.length ? { ...l, content: f } : l;
+    return f.length > had.length ? { ...l, content: f } : l;
   });
   const notes: string[] = [];
   if (badDigit) notes.push(`中身の判定: JANのチェック桁が合わない行 ${badDigit} 行`);
   if (badLength) notes.push(`中身の判定: JANの桁数がおかしい行 ${badLength} 行`);
   if (sharedJan) notes.push(`中身の判定: 同じJANが別の品番に付いている行 ${sharedJan} 行`);
   if (twoJans) notes.push(`中身の判定: 同じ品番に別のJANが付いている行 ${twoJans} 行`);
-  const flagged = out.filter((l) => l.content?.length).length;
+  const flagged = out.filter((l, i) => l !== lines[i]).length;
   return { lines: out, notes, flagged };
 }

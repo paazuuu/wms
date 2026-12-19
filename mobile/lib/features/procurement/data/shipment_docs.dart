@@ -153,6 +153,9 @@ class _Group {
   int qty = 0;
   double amount = 0;
   bool noPrice = false;
+
+  /// The lines' unit prices: one alone is the group's price as it is.
+  final prices = <double>{};
 }
 
 /// The invoice of a shipment: the goods by English description (lines of
@@ -202,6 +205,7 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceT
       g.noPrice = true;
     } else {
       g.amount += x.unitPrice! * x.qty;
+      g.prices.add(x.unitPrice!);
     }
   }
 
@@ -215,8 +219,9 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceT
   var qty = 0, amount = 0.0, missing = false;
   for (final (i, g) in groups.values.indexed) {
     final r = rows.length + 1;
-    final price = g.noPrice || g.qty == 0 ? null : _r(g.amount / g.qty, 2);
-    final line = price == null ? null : _r(price * g.qty, 2);
+    // 単価 never rounded (0297): one price as it is; several, their mean.
+    final price = g.noPrice || g.qty == 0 ? null : (g.prices.length == 1 ? g.prices.first : g.amount / g.qty);
+    final line = price == null ? null : g.amount;
     qty += g.qty;
     amount += line ?? 0;
     missing = missing || price == null;
@@ -226,7 +231,7 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceT
       XC(g.origin, XStyle.center),
       XC(g.qty, XStyle.int0),
       XC(g.unit, XStyle.center),
-      XC(price, XStyle.num2, 1, 1, price == null),
+      XC(price, XStyle.price, 1, 1, price == null),
       XC(price == null ? null : XlsxFormula('D$r*F$r', cached: line), XStyle.num2, 1, 1, price == null),
     ]);
   }

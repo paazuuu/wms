@@ -76,8 +76,8 @@ class _PcPricePanelState extends ConsumerState<PcPricePanel> {
       final up = before?.rate != null && p.rate != null && p.rate! > before!.rate!;
       final down = before?.rate != null && p.rate != null && p.rate! < before!.rate!;
       return [
-        DataCell(Text(fmtMoney(p.unitPrice), style: style)),
-        DataCell(Text(fmtMoney(p.listPrice), style: style)),
+        DataCell(Text(fmtPrice(p.unitPrice), style: style)),
+        DataCell(Text(fmtPrice(p.listPrice), style: style)),
         DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
           Text(pcRateText(p.rate), style: style?.copyWith(fontWeight: before == null ? null : FontWeight.w700) ??
               TextStyle(fontWeight: before == null ? null : FontWeight.w700)),

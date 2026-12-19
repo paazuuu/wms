@@ -440,6 +440,8 @@ Deno.serve(async (req) => {
     const judged = contentChecks(read.lines);
     for (const n of judged.notes) await say("failed", n);
     if (!judged.flagged) await say("done", "中身の判定: JANの桁・チェック桁・JANと品番の重なりに問題なし");
+    const priced = read.lines.filter((l) => l.price_read != null).length;
+    if (priced) await say("info", `単価: 丸めて読まれた ${priced} 行を、金額÷数量の割り切れる値に直しました（単価は丸めません）`);
     await say("done", "読み取りが終わりました");
     const { header } = read;
     const lines = judged.lines;

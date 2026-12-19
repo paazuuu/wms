@@ -118,6 +118,50 @@ void main() {
     expect(find.text('at /bills/9'), findsOneWidget);
   });
 
+  testWidgets('a unit price is kept as written, every decimal; one read rounded is set back and said on the line', (tester) async {
+    final repo = FakeProcurementRepository(
+      readResult: PcRead.fromJson(const {
+        'lines': [
+          {
+            'product_code': 'ABC-1', 'confirmed_qty': 200, 'unit_price': 58.8, 'amount': 11760, 'price_read': 59,
+            'content': ['単価は 金額÷数量 の 58.8（読み取りは 59: 丸められていたので直しました）'],
+          },
+          {'product_code': 'ABC-2', 'confirmed_qty': 3, 'unit_price': 12.345},
+        ],
+        'header': {'invoice_no': 'INV-10', 'amount': 12972.74, 'doc_date': '2026-11-20'},
+      }),
+    )..receiptPlans = {
+        0: PcReceiptPlan(key: 0, allocs: [
+          PcAlloc(lineId: 11, caseId: 1, orderNo: 'OD-000001', orderedOn: DateTime(2026, 10, 1), qty: 200, basis: PcAllocBasis.onlyOne,
+              confirmed: 200, delivered: 200, billed: 0, linePrice: 58.8),
+        ]),
+        1: PcReceiptPlan(key: 1, allocs: [
+          PcAlloc(lineId: 12, caseId: 1, orderNo: 'OD-000001', orderedOn: DateTime(2026, 10, 1), qty: 3, basis: PcAllocBasis.onlyOne,
+              confirmed: 3, delivered: 3, billed: 0, linePrice: 12.34),
+        ]),
+      };
+    await pumpPc(tester, const BillNewScreen(), repo,
+        size: const Size(1400, 1400), overrides: [suppliersProvider.overrideWith((ref) async => const [Named(3, 'テスト通商')])]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bl-supplier')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('テスト通商').last);
+    await tester.pumpAndSettle();
+    picker.toPick.add(PlatformFile(name: 'seikyu.pdf', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    await tester.tap(find.byKey(const ValueKey('bl-file')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, '58.8'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '12.345'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bl-content-0-0')), findsOneWidget);
+    expect(find.textContaining('読み取りは 59'), findsOneWidget);
+    // Against the bill's 12.345, the order's price shown as it is: 12.34.
+    expect(find.text('注文の単価 12.34 と違います'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('bl-save')));
+    await tester.pumpAndSettle();
+    final lines = repo.savedBills.single['lines'] as List;
+    expect([(lines[0] as Map)['unit_price'], (lines[1] as Map)['unit_price']], [58.8, 12.345]);
+  });
+
   testWidgets('a bill kept: its shares, its one payment, a guess kept or moved to another order', (tester) async {
     final repo = FakeProcurementRepository()
       ..receiptDetail = PcReceipt(

@@ -90,6 +90,17 @@ void main() {
     });
   });
 
+  test('a unit price as it is stored: every decimal shown, none rounded', () {
+    expect(fmtPrice(58.8), '58.8');
+    expect(fmtPrice(609.5), '609.5');
+    expect(fmtPrice(12.345), '12.345');
+    expect(fmtPrice(0.1234), '0.1234');
+    expect(fmtPrice(1200), '1,200');
+    expect(fmtPrice(1234567.891), '1,234,567.891');
+    expect(fmtPrice(-2.25), '-2.25');
+    expect(fmtPrice(null), '—');
+  });
+
   test('numbers as shown', () {
     expect(fmtQty(1234567), '1,234,567');
     expect(fmtQty(-1200), '-1,200');

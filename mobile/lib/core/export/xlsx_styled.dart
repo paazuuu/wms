@@ -59,6 +59,10 @@ enum XStyle {
 
   /// The line a signature goes on.
   signLine,
+
+  /// A unit price as it is: two decimals at least, every further one shown
+  /// (12.345 stays 12.345), never rounded.
+  price,
 }
 
 /// A cell: its value (text, a number, an [XlsxFormula]), how it looks, how
@@ -132,7 +136,14 @@ const _spec = <XStyle, (int font, int fill, int border, int fmt, String h, bool 
   XStyle.totalNum2: (1, 4, 2, 165, 'right', false),
   XStyle.totalNum3: (1, 4, 2, 166, 'right', false),
   XStyle.signLine: (0, 0, 3, 0, 'center', false),
+  XStyle.price: (0, 0, 1, 167, 'right', false),
 };
+
+/// How many decimals [d] is written with (58.8 → 1, 12.345 → 3).
+int _decimals(double d) {
+  final m = RegExp(r'\.(\d+)$').firstMatch(d.abs().toString());
+  return m == null ? 0 : m.group(1)!.length;
+}
 
 int _xf(XStyle s, bool flag) => s.index * 2 + (flag ? 1 : 0);
 
@@ -152,8 +163,8 @@ String _styles() {
   String fill(String rgb) => '<fill><patternFill patternType="solid"><fgColor rgb="$rgb"/><bgColor indexed="64"/></patternFill></fill>';
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-      '<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="#,##0.00"/>'
-      '<numFmt numFmtId="166" formatCode="#,##0.000"/></numFmts>'
+      '<numFmts count="4"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="#,##0.00"/>'
+      '<numFmt numFmtId="166" formatCode="#,##0.000"/><numFmt numFmtId="167" formatCode="#,##0.00##########"/></numFmts>'
       '<fonts count="5">'
       '<font><sz val="10"/><name val="Arial"/></font>'
       '<font><b/><sz val="10"/><name val="Arial"/></font>'
@@ -276,6 +287,9 @@ XStyledSheet styledTable({
     final style = switch (v) {
       int() => isTotal ? XStyle.totalInt0 : XStyle.int0,
       double d when d == d.roundToDouble() => isTotal ? XStyle.totalInt0 : XStyle.int0,
+      // More decimals than a format would show (a 単価 such as 12.345 or
+      // 0.1234): every one shown, none rounded (0297).
+      double d when !isTotal && _decimals(d) > (d.abs() < 1 ? 3 : 2) => XStyle.price,
       double d when d.abs() < 1 => isTotal ? XStyle.totalNum3 : XStyle.num3,
       double() => isTotal ? XStyle.totalNum2 : XStyle.num2,
       _ => isTotal ? XStyle.totalLabel : XStyle.text,

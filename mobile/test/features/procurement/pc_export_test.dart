@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
 import 'package:wms_mobile/features/procurement/data/pc_export.dart';
@@ -136,6 +139,31 @@ void main() {
     expect(readXlsxSheets(bytes, keepRowNumbers: false).length, 1);
     final detail = readXlsxSheets(buildShipmentCheckXlsx(l, s, terms: terms), keepRowNumbers: false)[1];
     expect(detail.rows.firstWhere((r) => r.contains('商品C')).last, '原産国: CHINA / 単位: PCS');
+  });
+
+  test('the invoice keeps a unit price as it is: 12.345 stays 12.345, shown with every decimal', () {
+    const s = PcShipment(
+      id: 2,
+      shipNo: 'SH-000003',
+      status: 'planned',
+      pallets: [PcPallet(no: 1)],
+      lines: [
+        PcPackLine(lineId: 1, pallet: 1, qty: 3, label: '商品A', nameEn: 'Pencil Lead', unitPrice: 12.345),
+        PcPackLine(lineId: 2, pallet: 1, qty: 200, label: '商品B', nameEn: 'Ballpoint Refill', unitPrice: 58.8),
+        PcPackLine(lineId: 3, pallet: 1, qty: 100, label: '商品C', nameEn: 'ballpoint refill', unitPrice: 58.8),
+      ],
+    );
+    final bytes = buildShipmentInvoiceXlsx(l, s);
+    final rows = readXlsx(bytes);
+    final head = rows.indexWhere((r) => r.isNotEmpty && r.first == 'No.');
+    expect(rows[head + 1].sublist(3, 7), ['3', 'PCS', '12.345', '37.035']);
+    // Two lines of one price are one line at that price, not a rounded mean.
+    expect(rows[head + 2].sublist(3, 6), ['300', 'PCS', '58.8']);
+    final styles = utf8.decode(ZipDecoder().decodeBytes(bytes).findFile('xl/styles.xml')!.content as List<int>);
+    expect(styles, contains('formatCode="#,##0.00##########"'));
+    // 社内確認: the price there as it is, too.
+    final detail = readXlsxSheets(buildShipmentCheckXlsx(l, s), keepRowNumbers: false)[1];
+    expect(detail.rows.firstWhere((r) => r.contains('商品A')), contains('12.345'));
   });
 
   test('amounts in English words', () {

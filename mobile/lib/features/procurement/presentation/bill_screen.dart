@@ -91,7 +91,7 @@ List<Widget> pcBillCheckTexts(BuildContext context, PcAlloc a, double? billPrice
       Text(l.blBeforeGoods(fmtQty(c.delivered), fmtQty(c.billed)),
           key: keyOf == null ? null : ValueKey('$keyOf-before'), style: s(amber)),
     if (c.priceDiffers)
-      Text(l.blPriceDiffers(fmtMoney(a.linePrice)), key: keyOf == null ? null : ValueKey('$keyOf-price'), style: s(red)),
+      Text(l.blPriceDiffers(fmtPrice(a.linePrice)), key: keyOf == null ? null : ValueKey('$keyOf-price'), style: s(red)),
   ];
 }
 
@@ -261,7 +261,7 @@ class PcUnbilledPanel extends ConsumerWidget {
                   [u.productCode ?? u.janCode ?? '—', if ((u.name ?? '').isNotEmpty) u.name!].join(' '),
                   fmtQty(u.delivered),
                   fmtQty(u.billed))),
-              subtitle: u.unitPrice == null ? null : Text('${l.blColPrice} ${fmtMoney(u.unitPrice)}', style: t.textTheme.bodySmall),
+              subtitle: u.unitPrice == null ? null : Text('${l.blColPrice} ${fmtPrice(u.unitPrice)}', style: t.textTheme.bodySmall),
               onTap: u.orderId == null ? null : () => context.go(AppRoutes.order(u.orderId!)),
             ),
         ],
@@ -641,6 +641,13 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
                 },
               ),
           ]),
+          // What reading found on the line: a 単価 read rounded and set back
+          // to 金額 ÷ 数量 (0297), a JAN that cannot be one.
+          for (final (k, n) in r.line.contentNotes.indexed)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(n, key: ValueKey('bl-content-$i-$k'), style: TextStyle(color: Colors.amber.shade800, fontSize: 12)),
+            ),
           if (r.autoCases && r.cases)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -750,7 +757,7 @@ class BillScreen extends ConsumerWidget {
                     Wrap(spacing: 12, children: [
                       Text(x.label, style: const TextStyle(fontWeight: FontWeight.w600)),
                       Text('${l.rvColQty} ${fmtQty(x.qty)}'),
-                      if (x.unitPrice != null) Text('${l.blColPrice} ${fmtMoney(x.unitPrice)}'),
+                      if (x.unitPrice != null) Text('${l.blColPrice} ${fmtPrice(x.unitPrice)}'),
                       if (x.orderDate != null) Text('${l.rvColOrderDate} ${fmtDay(x.orderDate)}'),
                       if (x.classCode != null) Text(x.classCode!),
                       if (x.orderCode != null) Text(l.rvOrderCode(x.orderCode!)),
