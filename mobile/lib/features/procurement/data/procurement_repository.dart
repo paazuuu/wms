@@ -11,6 +11,7 @@ import '../domain/carton.dart';
 import '../domain/receipt.dart';
 import '../domain/order.dart';
 import '../domain/order_ask.dart';
+import '../domain/double_pay.dart';
 import '../domain/procurement.dart';
 import 'file_rows.dart';
 
@@ -250,6 +251,10 @@ abstract class ProcurementRepository {
 
   /// The supplier bills, newest first.
   Future<ApiResult<List<PcReceipt>>> bills({int? supplierId});
+
+  /// 二重払い (0298): the bills paid twice (or about to be), of a supplier
+  /// or of the papers of one bill.
+  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId});
 
   /// The supplier's 注番 for a case set by hand ('' takes it off) (0296).
   Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code);
@@ -560,6 +565,11 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<List<PcReceipt>>> bills({int? supplierId}) => _rpc('pc_receipts_list', {'p': {'kind': 'invoice', 'supplier_id': supplierId}},
       (d) => [for (final e in _list(d)) PcReceipt.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId}) =>
+      _rpc('pc_double_pays', {'p': {'supplier_id': supplierId, 'bill_id': billId}},
+          (d) => [for (final e in _list(d)) PcDoublePay.fromJson(e)]);
 
   @override
   Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code) =>

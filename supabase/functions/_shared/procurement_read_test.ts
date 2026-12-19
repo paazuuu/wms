@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
-  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish, wishDateFromName, pcPrompt, priceOf, priceRead, exactShare,
+  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyMarks, pcPrompt as pcPromptOf, tidyEnglish, wishDateFromName, pcPrompt, priceOf, priceRead, exactShare,
 } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
@@ -21,7 +21,7 @@ Deno.test("the AI's answer made tidy", () => {
   });
   assertEquals(t.header, {
     supplier: "テスト商事", doc_date: "2026-11-05", class_code: "HL", title: null, invoice_no: null, amount: null,
-    freight: null, carry_over: null,
+    freight: null, carry_over: null, prev_amount: null, received: null, marks: [],
   });
   assertEquals(t.lines.length, 3);
   assertEquals(t.lines[0].available_qty, 1200);
@@ -393,4 +393,33 @@ Deno.test("a price read rounded is set back on the line and said there, apart fr
   assert(t.lines[0].content![0].includes("58.8") && t.lines[0].content![0].includes("59"));
   const c = contentChecks(t.lines);
   assertEquals([c.flagged, c.notes.length, c.lines[0].content!.length], [0, 0, 1]);
+});
+
+// 0298: a bill paid twice — what the 資料 shows.
+Deno.test("a bill's 前月御請求額, 御入金額 and a minus amount; where each thing is written, as boxes", () => {
+  const t = tidyAnswer({
+    header: {
+      amount: "−2,297,295", carry_over: "▲2,297,295", prev_amount: "3,411,683", received: "5,708,978",
+      marks: [
+        { field: "amount", page: 1, box: [232, 818, 296, 932], value: -2297295 },
+        { field: "received", box: [295, 285, 235, 168] },
+        { field: "payment", page: 1, box: [371, 45, 390, 945], value: "3,411,683" },
+        { field: "logo", page: 1, box: [10, 10, 50, 50] },
+        { field: "doc_date", page: 1, box: [100, 100, 100, 300] },
+        { field: "tax", page: 2, box: [1, 2, 3] },
+      ],
+    },
+    lines: [],
+  });
+  assertEquals([t.header.amount, t.header.carry_over, t.header.prev_amount, t.header.received], [-2297295, -2297295, 3411683, 5708978]);
+  assertEquals(t.header.marks, [
+    { field: "amount", page: 1, box: [818, 232, 932, 296], value: -2297295 },
+    { field: "received", page: 1, box: [168, 235, 285, 295], value: null },
+    { field: "payment", page: 1, box: [45, 371, 945, 390], value: 3411683 },
+  ]);
+  assertEquals(tidyMarks(null), []);
+  assertEquals(tidyMarks([{ field: "status", page: "2", box: [-5, 100, 1200, 950] }]), [{ field: "status", page: 2, box: [100, 0, 950, 1000], value: null }]);
+  const words = pcPromptOf("invoice", "請求書.pdf");
+  assert(words.includes("header.marks"));
+  assert(words.includes("御入金額"));
 });

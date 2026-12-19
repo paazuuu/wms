@@ -5800,4 +5800,334 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcOrderCodeHelp => '如 10E。带此注番的单据会分配到此订单。留空则从回复标题【10E】或到货中学习。';
+
+  @override
+  String get dblTitle => '重复付款资料';
+
+  @override
+  String dblSubtitle(String supplier, String day, String amount) {
+    return '$supplier：$day 的请款 $amount 付了两次';
+  }
+
+  @override
+  String dblFooter(String supplier, String amount) {
+    return '重复付款资料 — $supplier $amount';
+  }
+
+  @override
+  String get dblTwiceAmount => '重复付款金额';
+
+  @override
+  String get dblNow => '当前状态';
+
+  @override
+  String dblStateRefunded(String day) {
+    return '$day 已收到退款 → 差额 0（已解决）';
+  }
+
+  @override
+  String dblStateTwice(String refunded, String amount) {
+    return '尚未退款（已退 $refunded / $amount）';
+  }
+
+  @override
+  String dblSeeEvidence(String n) {
+    return '请看证据 $n';
+  }
+
+  @override
+  String get dblWhat => '发生了什么';
+
+  @override
+  String dblWhat1(String day, String amount, String paidOn) {
+    return '$day 的请款单 $amount 已于 $paidOn 付款。';
+  }
+
+  @override
+  String dblWhat2(String day, String carry, String amount) {
+    return '$day 的请款单尚未计入该付款，$carry 作为结转计入请款金额 $amount。';
+  }
+
+  @override
+  String dblWhat3(String paidOn, String paid, String twice, String goods) {
+    return '$paidOn 付了 $paid，因此结转的 $twice 付了两次（实际只需付本次的 $goods）。';
+  }
+
+  @override
+  String dblWhat4(String day, String amount) {
+    return '$day 的供应商请款单显示 $amount（多付）。';
+  }
+
+  @override
+  String dblWhat5(String day, String amount) {
+    return '$day 收到退款 $amount。';
+  }
+
+  @override
+  String get dblCalc => '计算';
+
+  @override
+  String get dblCalcPaid => '已付合计';
+
+  @override
+  String get dblCalcBilled => '实际请款合计';
+
+  @override
+  String get dblCalcOver => '多付';
+
+  @override
+  String get dblCalcRefund => '退款';
+
+  @override
+  String get dblCalcLeft => '剩余';
+
+  @override
+  String get dblLegend => '颜色说明';
+
+  @override
+  String get dblLegendRed => '红：与重复付款有关之处';
+
+  @override
+  String get dblLegendBlue => '蓝：第二张请款单及其进货';
+
+  @override
+  String get dblLegendYellow => '黄：日期・收款人・已办理（何时・给谁）';
+
+  @override
+  String get dblLegendName => '文件名也用相同颜色加框。';
+
+  @override
+  String get dblFlow => '流程';
+
+  @override
+  String get dblFlowHelp => '从左到右。编号为证据编号。';
+
+  @override
+  String get dblFlowBill1 => '收到请款单';
+
+  @override
+  String get dblFlowPay1 => '第一次付款';
+
+  @override
+  String dblFlowBill2(String carry, String goods) {
+    return '收到请款单，未计入之前的付款：结转 $carry ＋ 本次 $goods';
+  }
+
+  @override
+  String dblFlowPay2(String twice) {
+    return '按请款金额付款 → 结转的 $twice 第二次付款';
+  }
+
+  @override
+  String get dblFlowOver => '供应商请款单显示多付';
+
+  @override
+  String get dblFlowRefund => '供应商退款';
+
+  @override
+  String dblEvidence(String n) {
+    return '证据 $n';
+  }
+
+  @override
+  String get dblWhere => '在哪里重复了';
+
+  @override
+  String dblWhere1(String evidence) {
+    return '第二张请款单（$evidence）尚未计入之前的付款，已付金额仍留在结转中。';
+  }
+
+  @override
+  String dblWhere2(String day, String goods) {
+    return '付款时若注意到“结转部分已付”，$day 的请款单只需付本次的 $goods。';
+  }
+
+  @override
+  String get dblNoFile => '没有此文件';
+
+  @override
+  String dblEvBill(String day, String amount) {
+    return '$day 的请款单（$amount）';
+  }
+
+  @override
+  String dblEvBillCarry(String day, String amount) {
+    return '$day 的请款单（$amount，含结转）';
+  }
+
+  @override
+  String dblEvPay1(String day, String amount) {
+    return '$day 的转账（$amount，第一次付款）';
+  }
+
+  @override
+  String dblEvPay2(String day, String amount) {
+    return '$day 的转账（$amount，连同结转一起付）';
+  }
+
+  @override
+  String dblEvOver(String day, String amount) {
+    return '$day 的请款单（$amount，多付）';
+  }
+
+  @override
+  String dblEvRefund(String day) {
+    return '$day 的请款单（收到退款后）';
+  }
+
+  @override
+  String get dblFileName => '文件名';
+
+  @override
+  String get dblNoImage => '此格式的文件无法显示为图像';
+
+  @override
+  String get dblLook => '查看要点';
+
+  @override
+  String dblOnPage(String n) {
+    return '（第 $n 页）';
+  }
+
+  @override
+  String get dblNoBoxes => '不知道写在何处，因此未加框。读取的值：';
+
+  @override
+  String dblFPayDay(String day) {
+    return '指定日 $day';
+  }
+
+  @override
+  String dblFDocDate(String day) {
+    return '请款日 $day';
+  }
+
+  @override
+  String get dblFPayee => '收款人（供应商）';
+
+  @override
+  String get dblFStatus => '办理状况（已办理）';
+
+  @override
+  String dblFSent(String v) {
+    return '转账金额 $v';
+  }
+
+  @override
+  String get dblNoteOnce => '第一次';
+
+  @override
+  String dblNoteTwice(String amount, String day) {
+    return '其中 $amount 已于 $day 付过 → 第二次';
+  }
+
+  @override
+  String dblFAmount(String v) {
+    return '请款金额 $v';
+  }
+
+  @override
+  String dblNoteFirstPaid(String day, String evidence) {
+    return '已于 $day 全额付款 $evidence';
+  }
+
+  @override
+  String dblNoteCarryPlus(String carry, String goods) {
+    return '结转 $carry ＋ 本次 $goods';
+  }
+
+  @override
+  String get dblNoteOver => '多付';
+
+  @override
+  String get dblNoteLeft => '差额';
+
+  @override
+  String dblFPrev(String v) {
+    return '上期请款金额 $v';
+  }
+
+  @override
+  String dblNoteBillOf(String day) {
+    return '$day 的请款';
+  }
+
+  @override
+  String dblFReceived(String v) {
+    return '已收金额 $v';
+  }
+
+  @override
+  String get dblNoteNotIn => '之前的付款尚未计入';
+
+  @override
+  String get dblNoteSum => '已付合计';
+
+  @override
+  String get dblNoteRefund => '供应商退款';
+
+  @override
+  String dblFCarry(String v) {
+    return '结转金额 $v';
+  }
+
+  @override
+  String get dblNoteStillCarried => '已付部分仍在结转中';
+
+  @override
+  String dblFPurchase(String v) {
+    return '本次进货 $v';
+  }
+
+  @override
+  String dblFTax(String v) {
+    return '消费税 $v';
+  }
+
+  @override
+  String dblFPayment(String v) {
+    return '入账 $v';
+  }
+
+  @override
+  String dblCardTwice(String amount, String day) {
+    return '重复付款 $amount（$day 的请款付了两次）';
+  }
+
+  @override
+  String dblCardWarn(String carry, String day, String toPay) {
+    return '结转 $carry 已随 $day 的请款单付过。本次应付 $toPay';
+  }
+
+  @override
+  String dblCardRefunded(String amount, String day) {
+    return '重复付款 $amount 已于 $day 退款';
+  }
+
+  @override
+  String dblCardRefunding(String refunded, String amount) {
+    return '已退款 $refunded / $amount';
+  }
+
+  @override
+  String get dblMake => '生成资料';
+
+  @override
+  String get dblMaking => '正在生成资料…';
+
+  @override
+  String get dblListTitle => '重复付款';
+
+  @override
+  String dblPayNote(String already, String toPay) {
+    return '结转 $already 已付，已改为 $toPay';
+  }
+
+  @override
+  String get blNoPayNeeded => '无需付款';
+
+  @override
+  String blOverPaid(String v) {
+    return '多付 $v（供应商应退还）';
+  }
 }

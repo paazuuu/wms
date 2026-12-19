@@ -10194,6 +10194,498 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'10E など。納品書・請求書の注番でこの注文に当てます。空なら注文回答の件名【10E】や入荷から覚えます。'**
   String get pcOrderCodeHelp;
+
+  /// No description provided for @dblTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払いの資料'**
+  String get dblTitle;
+
+  /// No description provided for @dblSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{supplier}　{day} の請求 {amount} を 2 回払った'**
+  String dblSubtitle(String supplier, String day, String amount);
+
+  /// No description provided for @dblFooter.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払いの資料 — {supplier} {amount}'**
+  String dblFooter(String supplier, String amount);
+
+  /// No description provided for @dblTwiceAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重に払った額'**
+  String get dblTwiceAmount;
+
+  /// No description provided for @dblNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'いまの状態'**
+  String get dblNow;
+
+  /// No description provided for @dblStateRefunded.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} に返金を受けた → 差し引き 0（解決）'**
+  String dblStateRefunded(String day);
+
+  /// No description provided for @dblStateTwice.
+  ///
+  /// In ja, this message translates to:
+  /// **'返金はまだ（返金 {refunded} / {amount}）'**
+  String dblStateTwice(String refunded, String amount);
+
+  /// No description provided for @dblSeeEvidence.
+  ///
+  /// In ja, this message translates to:
+  /// **'エビデンス {n} を見てください'**
+  String dblSeeEvidence(String n);
+
+  /// No description provided for @dblWhat.
+  ///
+  /// In ja, this message translates to:
+  /// **'何が起きたか'**
+  String get dblWhat;
+
+  /// No description provided for @dblWhat1.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書 {amount} を {paidOn} に払った。'**
+  String dblWhat1(String day, String amount, String paidOn);
+
+  /// No description provided for @dblWhat2.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書では、その支払いがまだ入っておらず、{carry} が繰越として請求額 {amount} に入っていた。'**
+  String dblWhat2(String day, String carry, String amount);
+
+  /// No description provided for @dblWhat3.
+  ///
+  /// In ja, this message translates to:
+  /// **'{paidOn} に {paid} を払ったため、繰越の {twice} を 2 回払った（本当に払うのは今回の {goods} だけ）。'**
+  String dblWhat3(String paidOn, String paid, String twice, String goods);
+
+  /// No description provided for @dblWhat4.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の仕入先の請求書で {amount}（払いすぎ）になった。'**
+  String dblWhat4(String day, String amount);
+
+  /// No description provided for @dblWhat5.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} に {amount} の返金を受けた。'**
+  String dblWhat5(String day, String amount);
+
+  /// No description provided for @dblCalc.
+  ///
+  /// In ja, this message translates to:
+  /// **'計算'**
+  String get dblCalc;
+
+  /// No description provided for @dblCalcPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'払った合計'**
+  String get dblCalcPaid;
+
+  /// No description provided for @dblCalcBilled.
+  ///
+  /// In ja, this message translates to:
+  /// **'本当の請求の合計'**
+  String get dblCalcBilled;
+
+  /// No description provided for @dblCalcOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'払いすぎ'**
+  String get dblCalcOver;
+
+  /// No description provided for @dblCalcRefund.
+  ///
+  /// In ja, this message translates to:
+  /// **'返金'**
+  String get dblCalcRefund;
+
+  /// No description provided for @dblCalcLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'残り'**
+  String get dblCalcLeft;
+
+  /// No description provided for @dblLegend.
+  ///
+  /// In ja, this message translates to:
+  /// **'色の見方'**
+  String get dblLegend;
+
+  /// No description provided for @dblLegendRed.
+  ///
+  /// In ja, this message translates to:
+  /// **'赤: 二重に払った額に関わるところ'**
+  String get dblLegendRed;
+
+  /// No description provided for @dblLegendBlue.
+  ///
+  /// In ja, this message translates to:
+  /// **'青: 2 つ目の請求とその仕入'**
+  String get dblLegendBlue;
+
+  /// No description provided for @dblLegendYellow.
+  ///
+  /// In ja, this message translates to:
+  /// **'黄: 日付・受取人・手続済（いつ・だれに）'**
+  String get dblLegendYellow;
+
+  /// No description provided for @dblLegendName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名も同じ色で枠を付けています。'**
+  String get dblLegendName;
+
+  /// No description provided for @dblFlow.
+  ///
+  /// In ja, this message translates to:
+  /// **'流れ'**
+  String get dblFlow;
+
+  /// No description provided for @dblFlowHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'左から順に。番号はエビデンスの番号です。'**
+  String get dblFlowHelp;
+
+  /// No description provided for @dblFlowBill1.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書が来た'**
+  String get dblFlowBill1;
+
+  /// No description provided for @dblFlowPay1.
+  ///
+  /// In ja, this message translates to:
+  /// **'1 回目の支払い'**
+  String get dblFlowPay1;
+
+  /// No description provided for @dblFlowBill2.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書が来た。前の支払いが入っておらず、繰越 {carry} ＋ 今回 {goods}'**
+  String dblFlowBill2(String carry, String goods);
+
+  /// No description provided for @dblFlowPay2.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求額どおりに支払い → 繰越の {twice} を 2 回目として払った'**
+  String dblFlowPay2(String twice);
+
+  /// No description provided for @dblFlowOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の請求書で払いすぎ'**
+  String get dblFlowOver;
+
+  /// No description provided for @dblFlowRefund.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先から返金'**
+  String get dblFlowRefund;
+
+  /// No description provided for @dblEvidence.
+  ///
+  /// In ja, this message translates to:
+  /// **'エビデンス {n}'**
+  String dblEvidence(String n);
+
+  /// No description provided for @dblWhere.
+  ///
+  /// In ja, this message translates to:
+  /// **'どこで二重になったか'**
+  String get dblWhere;
+
+  /// No description provided for @dblWhere1.
+  ///
+  /// In ja, this message translates to:
+  /// **'2 つ目の請求書（{evidence}）は前の支払いがまだ入っておらず、払った額が繰越に残っていた。'**
+  String dblWhere1(String evidence);
+
+  /// No description provided for @dblWhere2.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払うときに「繰越の分はもう払った」と気付けば、{day} の請求書は今回の {goods} だけ払えばよかった。'**
+  String dblWhere2(String day, String goods);
+
+  /// No description provided for @dblNoFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類のファイルがありません'**
+  String get dblNoFile;
+
+  /// No description provided for @dblEvBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書（{amount}）'**
+  String dblEvBill(String day, String amount);
+
+  /// No description provided for @dblEvBillCarry.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書（{amount} … 繰越を含む）'**
+  String dblEvBillCarry(String day, String amount);
+
+  /// No description provided for @dblEvPay1.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の振込（{amount} … 1 回目の支払い）'**
+  String dblEvPay1(String day, String amount);
+
+  /// No description provided for @dblEvPay2.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の振込（{amount} … 繰越ごと払った）'**
+  String dblEvPay2(String day, String amount);
+
+  /// No description provided for @dblEvOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書（{amount} … 払いすぎ）'**
+  String dblEvOver(String day, String amount);
+
+  /// No description provided for @dblEvRefund.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書（返金を受けて）'**
+  String dblEvRefund(String day);
+
+  /// No description provided for @dblFileName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名'**
+  String get dblFileName;
+
+  /// No description provided for @dblNoImage.
+  ///
+  /// In ja, this message translates to:
+  /// **'この形式の書類は画像にできません'**
+  String get dblNoImage;
+
+  /// No description provided for @dblLook.
+  ///
+  /// In ja, this message translates to:
+  /// **'見るところ'**
+  String get dblLook;
+
+  /// No description provided for @dblOnPage.
+  ///
+  /// In ja, this message translates to:
+  /// **'（{n} ページ目）'**
+  String dblOnPage(String n);
+
+  /// No description provided for @dblNoBoxes.
+  ///
+  /// In ja, this message translates to:
+  /// **'書かれた場所が分からないため、枠は付けていません。読み取った値:'**
+  String get dblNoBoxes;
+
+  /// No description provided for @dblFPayDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'指定日 {day}'**
+  String dblFPayDay(String day);
+
+  /// No description provided for @dblFDocDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求日 {day}'**
+  String dblFDocDate(String day);
+
+  /// No description provided for @dblFPayee.
+  ///
+  /// In ja, this message translates to:
+  /// **'受取人（仕入先）'**
+  String get dblFPayee;
+
+  /// No description provided for @dblFStatus.
+  ///
+  /// In ja, this message translates to:
+  /// **'手続状況（手続済）'**
+  String get dblFStatus;
+
+  /// No description provided for @dblFSent.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込金額 {v}'**
+  String dblFSent(String v);
+
+  /// No description provided for @dblNoteOnce.
+  ///
+  /// In ja, this message translates to:
+  /// **'1 回目'**
+  String get dblNoteOnce;
+
+  /// No description provided for @dblNoteTwice.
+  ///
+  /// In ja, this message translates to:
+  /// **'うち {amount} は {day} に払い済み → 2 回目'**
+  String dblNoteTwice(String amount, String day);
+
+  /// No description provided for @dblFAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求額 {v}'**
+  String dblFAmount(String v);
+
+  /// No description provided for @dblNoteFirstPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} に全額払った {evidence}'**
+  String dblNoteFirstPaid(String day, String evidence);
+
+  /// No description provided for @dblNoteCarryPlus.
+  ///
+  /// In ja, this message translates to:
+  /// **'繰越 {carry} ＋ 今回 {goods}'**
+  String dblNoteCarryPlus(String carry, String goods);
+
+  /// No description provided for @dblNoteOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'払いすぎ'**
+  String get dblNoteOver;
+
+  /// No description provided for @dblNoteLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'差し引き'**
+  String get dblNoteLeft;
+
+  /// No description provided for @dblFPrev.
+  ///
+  /// In ja, this message translates to:
+  /// **'前月御請求額 {v}'**
+  String dblFPrev(String v);
+
+  /// No description provided for @dblNoteBillOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求'**
+  String dblNoteBillOf(String day);
+
+  /// No description provided for @dblFReceived.
+  ///
+  /// In ja, this message translates to:
+  /// **'御入金額 {v}'**
+  String dblFReceived(String v);
+
+  /// No description provided for @dblNoteNotIn.
+  ///
+  /// In ja, this message translates to:
+  /// **'前の支払いがまだ入っていない'**
+  String get dblNoteNotIn;
+
+  /// No description provided for @dblNoteSum.
+  ///
+  /// In ja, this message translates to:
+  /// **'払った額の合計'**
+  String get dblNoteSum;
+
+  /// No description provided for @dblNoteRefund.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先からの返金'**
+  String get dblNoteRefund;
+
+  /// No description provided for @dblFCarry.
+  ///
+  /// In ja, this message translates to:
+  /// **'繰越金額 {v}'**
+  String dblFCarry(String v);
+
+  /// No description provided for @dblNoteStillCarried.
+  ///
+  /// In ja, this message translates to:
+  /// **'払った分が残ったまま'**
+  String get dblNoteStillCarried;
+
+  /// No description provided for @dblFPurchase.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回の仕入 {v}'**
+  String dblFPurchase(String v);
+
+  /// No description provided for @dblFTax.
+  ///
+  /// In ja, this message translates to:
+  /// **'消費税 {v}'**
+  String dblFTax(String v);
+
+  /// No description provided for @dblFPayment.
+  ///
+  /// In ja, this message translates to:
+  /// **'入金 {v}'**
+  String dblFPayment(String v);
+
+  /// No description provided for @dblCardTwice.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払い {amount}（{day} の請求を 2 回払いました）'**
+  String dblCardTwice(String amount, String day);
+
+  /// No description provided for @dblCardWarn.
+  ///
+  /// In ja, this message translates to:
+  /// **'繰越 {carry} は {day} の請求書で支払済みです。今回払うのは {toPay} です'**
+  String dblCardWarn(String carry, String day, String toPay);
+
+  /// No description provided for @dblCardRefunded.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払い {amount} は {day} に返金を受けました'**
+  String dblCardRefunded(String amount, String day);
+
+  /// No description provided for @dblCardRefunding.
+  ///
+  /// In ja, this message translates to:
+  /// **'返金 {refunded} / {amount}'**
+  String dblCardRefunding(String refunded, String amount);
+
+  /// No description provided for @dblMake.
+  ///
+  /// In ja, this message translates to:
+  /// **'資料を作る'**
+  String get dblMake;
+
+  /// No description provided for @dblMaking.
+  ///
+  /// In ja, this message translates to:
+  /// **'資料を作っています…'**
+  String get dblMaking;
+
+  /// No description provided for @dblListTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払い'**
+  String get dblListTitle;
+
+  /// No description provided for @dblPayNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'繰越 {already} は支払済みなので、{toPay} にしました'**
+  String dblPayNote(String already, String toPay);
+
+  /// No description provided for @blNoPayNeeded.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払いはいりません'**
+  String get blNoPayNeeded;
+
+  /// No description provided for @blOverPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'払いすぎ {v}（仕入先から返してもらう額）'**
+  String blOverPaid(String v);
 }
 
 class _AppLocalizationsDelegate

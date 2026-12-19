@@ -5843,4 +5843,334 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get pcOrderCodeHelp =>
       '10E など。納品書・請求書の注番でこの注文に当てます。空なら注文回答の件名【10E】や入荷から覚えます。';
+
+  @override
+  String get dblTitle => '二重払いの資料';
+
+  @override
+  String dblSubtitle(String supplier, String day, String amount) {
+    return '$supplier　$day の請求 $amount を 2 回払った';
+  }
+
+  @override
+  String dblFooter(String supplier, String amount) {
+    return '二重払いの資料 — $supplier $amount';
+  }
+
+  @override
+  String get dblTwiceAmount => '二重に払った額';
+
+  @override
+  String get dblNow => 'いまの状態';
+
+  @override
+  String dblStateRefunded(String day) {
+    return '$day に返金を受けた → 差し引き 0（解決）';
+  }
+
+  @override
+  String dblStateTwice(String refunded, String amount) {
+    return '返金はまだ（返金 $refunded / $amount）';
+  }
+
+  @override
+  String dblSeeEvidence(String n) {
+    return 'エビデンス $n を見てください';
+  }
+
+  @override
+  String get dblWhat => '何が起きたか';
+
+  @override
+  String dblWhat1(String day, String amount, String paidOn) {
+    return '$day の請求書 $amount を $paidOn に払った。';
+  }
+
+  @override
+  String dblWhat2(String day, String carry, String amount) {
+    return '$day の請求書では、その支払いがまだ入っておらず、$carry が繰越として請求額 $amount に入っていた。';
+  }
+
+  @override
+  String dblWhat3(String paidOn, String paid, String twice, String goods) {
+    return '$paidOn に $paid を払ったため、繰越の $twice を 2 回払った（本当に払うのは今回の $goods だけ）。';
+  }
+
+  @override
+  String dblWhat4(String day, String amount) {
+    return '$day の仕入先の請求書で $amount（払いすぎ）になった。';
+  }
+
+  @override
+  String dblWhat5(String day, String amount) {
+    return '$day に $amount の返金を受けた。';
+  }
+
+  @override
+  String get dblCalc => '計算';
+
+  @override
+  String get dblCalcPaid => '払った合計';
+
+  @override
+  String get dblCalcBilled => '本当の請求の合計';
+
+  @override
+  String get dblCalcOver => '払いすぎ';
+
+  @override
+  String get dblCalcRefund => '返金';
+
+  @override
+  String get dblCalcLeft => '残り';
+
+  @override
+  String get dblLegend => '色の見方';
+
+  @override
+  String get dblLegendRed => '赤: 二重に払った額に関わるところ';
+
+  @override
+  String get dblLegendBlue => '青: 2 つ目の請求とその仕入';
+
+  @override
+  String get dblLegendYellow => '黄: 日付・受取人・手続済（いつ・だれに）';
+
+  @override
+  String get dblLegendName => 'ファイル名も同じ色で枠を付けています。';
+
+  @override
+  String get dblFlow => '流れ';
+
+  @override
+  String get dblFlowHelp => '左から順に。番号はエビデンスの番号です。';
+
+  @override
+  String get dblFlowBill1 => '請求書が来た';
+
+  @override
+  String get dblFlowPay1 => '1 回目の支払い';
+
+  @override
+  String dblFlowBill2(String carry, String goods) {
+    return '請求書が来た。前の支払いが入っておらず、繰越 $carry ＋ 今回 $goods';
+  }
+
+  @override
+  String dblFlowPay2(String twice) {
+    return '請求額どおりに支払い → 繰越の $twice を 2 回目として払った';
+  }
+
+  @override
+  String get dblFlowOver => '仕入先の請求書で払いすぎ';
+
+  @override
+  String get dblFlowRefund => '仕入先から返金';
+
+  @override
+  String dblEvidence(String n) {
+    return 'エビデンス $n';
+  }
+
+  @override
+  String get dblWhere => 'どこで二重になったか';
+
+  @override
+  String dblWhere1(String evidence) {
+    return '2 つ目の請求書（$evidence）は前の支払いがまだ入っておらず、払った額が繰越に残っていた。';
+  }
+
+  @override
+  String dblWhere2(String day, String goods) {
+    return '支払うときに「繰越の分はもう払った」と気付けば、$day の請求書は今回の $goods だけ払えばよかった。';
+  }
+
+  @override
+  String get dblNoFile => '書類のファイルがありません';
+
+  @override
+  String dblEvBill(String day, String amount) {
+    return '$day の請求書（$amount）';
+  }
+
+  @override
+  String dblEvBillCarry(String day, String amount) {
+    return '$day の請求書（$amount … 繰越を含む）';
+  }
+
+  @override
+  String dblEvPay1(String day, String amount) {
+    return '$day の振込（$amount … 1 回目の支払い）';
+  }
+
+  @override
+  String dblEvPay2(String day, String amount) {
+    return '$day の振込（$amount … 繰越ごと払った）';
+  }
+
+  @override
+  String dblEvOver(String day, String amount) {
+    return '$day の請求書（$amount … 払いすぎ）';
+  }
+
+  @override
+  String dblEvRefund(String day) {
+    return '$day の請求書（返金を受けて）';
+  }
+
+  @override
+  String get dblFileName => 'ファイル名';
+
+  @override
+  String get dblNoImage => 'この形式の書類は画像にできません';
+
+  @override
+  String get dblLook => '見るところ';
+
+  @override
+  String dblOnPage(String n) {
+    return '（$n ページ目）';
+  }
+
+  @override
+  String get dblNoBoxes => '書かれた場所が分からないため、枠は付けていません。読み取った値:';
+
+  @override
+  String dblFPayDay(String day) {
+    return '指定日 $day';
+  }
+
+  @override
+  String dblFDocDate(String day) {
+    return '請求日 $day';
+  }
+
+  @override
+  String get dblFPayee => '受取人（仕入先）';
+
+  @override
+  String get dblFStatus => '手続状況（手続済）';
+
+  @override
+  String dblFSent(String v) {
+    return '振込金額 $v';
+  }
+
+  @override
+  String get dblNoteOnce => '1 回目';
+
+  @override
+  String dblNoteTwice(String amount, String day) {
+    return 'うち $amount は $day に払い済み → 2 回目';
+  }
+
+  @override
+  String dblFAmount(String v) {
+    return '請求額 $v';
+  }
+
+  @override
+  String dblNoteFirstPaid(String day, String evidence) {
+    return '$day に全額払った $evidence';
+  }
+
+  @override
+  String dblNoteCarryPlus(String carry, String goods) {
+    return '繰越 $carry ＋ 今回 $goods';
+  }
+
+  @override
+  String get dblNoteOver => '払いすぎ';
+
+  @override
+  String get dblNoteLeft => '差し引き';
+
+  @override
+  String dblFPrev(String v) {
+    return '前月御請求額 $v';
+  }
+
+  @override
+  String dblNoteBillOf(String day) {
+    return '$day の請求';
+  }
+
+  @override
+  String dblFReceived(String v) {
+    return '御入金額 $v';
+  }
+
+  @override
+  String get dblNoteNotIn => '前の支払いがまだ入っていない';
+
+  @override
+  String get dblNoteSum => '払った額の合計';
+
+  @override
+  String get dblNoteRefund => '仕入先からの返金';
+
+  @override
+  String dblFCarry(String v) {
+    return '繰越金額 $v';
+  }
+
+  @override
+  String get dblNoteStillCarried => '払った分が残ったまま';
+
+  @override
+  String dblFPurchase(String v) {
+    return '今回の仕入 $v';
+  }
+
+  @override
+  String dblFTax(String v) {
+    return '消費税 $v';
+  }
+
+  @override
+  String dblFPayment(String v) {
+    return '入金 $v';
+  }
+
+  @override
+  String dblCardTwice(String amount, String day) {
+    return '二重払い $amount（$day の請求を 2 回払いました）';
+  }
+
+  @override
+  String dblCardWarn(String carry, String day, String toPay) {
+    return '繰越 $carry は $day の請求書で支払済みです。今回払うのは $toPay です';
+  }
+
+  @override
+  String dblCardRefunded(String amount, String day) {
+    return '二重払い $amount は $day に返金を受けました';
+  }
+
+  @override
+  String dblCardRefunding(String refunded, String amount) {
+    return '返金 $refunded / $amount';
+  }
+
+  @override
+  String get dblMake => '資料を作る';
+
+  @override
+  String get dblMaking => '資料を作っています…';
+
+  @override
+  String get dblListTitle => '二重払い';
+
+  @override
+  String dblPayNote(String already, String toPay) {
+    return '繰越 $already は支払済みなので、$toPay にしました';
+  }
+
+  @override
+  String get blNoPayNeeded => '支払いはいりません';
+
+  @override
+  String blOverPaid(String v) {
+    return '払いすぎ $v（仕入先から返してもらう額）';
+  }
 }

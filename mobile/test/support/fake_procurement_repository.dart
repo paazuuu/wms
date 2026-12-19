@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:wms_mobile/core/api/api_result.dart';
 import 'package:wms_mobile/features/procurement/data/procurement_repository.dart';
 import 'package:wms_mobile/features/procurement/domain/carton.dart';
+import 'package:wms_mobile/features/procurement/domain/double_pay.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
@@ -500,6 +501,15 @@ class FakeProcurementRepository implements ProcurementRepository {
 
   @override
   Future<ApiResult<List<PcReceipt>>> bills({int? supplierId}) async => ApiSuccess(billRows);
+
+  /// 二重払い (0298): what pc_double_pays gives.
+  List<PcDoublePay> doublePayList = [];
+
+  @override
+  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId}) async => ApiSuccess([
+        for (final d in doublePayList)
+          if ((supplierId == null || d.supplierId == supplierId) && (billId == null || d.involves(billId))) d,
+      ]);
 
   @override
   Future<ApiResult<List<PcUnbilled>>> unbilled(int supplierId) async => ApiSuccess(unbilledLines);

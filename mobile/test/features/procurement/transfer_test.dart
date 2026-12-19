@@ -20,6 +20,9 @@ class _Reader implements PdfTextReader {
   Future<List<List<Object>>> page(int n) async => runs;
 
   @override
+  Future<PdfTextPage?> boxes(int n) async => null;
+
+  @override
   Future<String> sha256(Uint8List bytes) async => '';
 
   @override

@@ -5955,4 +5955,336 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pcOrderCodeHelp =>
       'e.g. 10E. Papers with this 注番 go to this order. Left empty, it is learnt from the answer\'s subject 【10E】 or from receipts.';
+
+  @override
+  String get dblTitle => 'Double payment report';
+
+  @override
+  String dblSubtitle(String supplier, String day, String amount) {
+    return '$supplier: the bill of $day ($amount) was paid twice';
+  }
+
+  @override
+  String dblFooter(String supplier, String amount) {
+    return 'Double payment report — $supplier $amount';
+  }
+
+  @override
+  String get dblTwiceAmount => 'Paid twice';
+
+  @override
+  String get dblNow => 'Now';
+
+  @override
+  String dblStateRefunded(String day) {
+    return 'Refunded on $day → nothing left (settled)';
+  }
+
+  @override
+  String dblStateTwice(String refunded, String amount) {
+    return 'Not refunded yet ($refunded of $amount)';
+  }
+
+  @override
+  String dblSeeEvidence(String n) {
+    return 'See evidence $n';
+  }
+
+  @override
+  String get dblWhat => 'What happened';
+
+  @override
+  String dblWhat1(String day, String amount, String paidOn) {
+    return 'The bill of $day ($amount) was paid on $paidOn.';
+  }
+
+  @override
+  String dblWhat2(String day, String carry, String amount) {
+    return 'The bill of $day did not have that payment yet: $carry was carried over into its amount $amount.';
+  }
+
+  @override
+  String dblWhat3(String paidOn, String paid, String twice, String goods) {
+    return '$paid was paid on $paidOn, so the carried-over $twice was paid twice (only this bill\'s $goods was due).';
+  }
+
+  @override
+  String dblWhat4(String day, String amount) {
+    return 'The supplier\'s bill of $day shows $amount (paid too much).';
+  }
+
+  @override
+  String dblWhat5(String day, String amount) {
+    return '$amount was refunded on $day.';
+  }
+
+  @override
+  String get dblCalc => 'The sums';
+
+  @override
+  String get dblCalcPaid => 'Paid in all';
+
+  @override
+  String get dblCalcBilled => 'Truly billed';
+
+  @override
+  String get dblCalcOver => 'Paid too much';
+
+  @override
+  String get dblCalcRefund => 'Refunded';
+
+  @override
+  String get dblCalcLeft => 'Left';
+
+  @override
+  String get dblLegend => 'Colours';
+
+  @override
+  String get dblLegendRed => 'Red: what was paid twice';
+
+  @override
+  String get dblLegendBlue => 'Blue: the second bill and its goods';
+
+  @override
+  String get dblLegendYellow => 'Yellow: day, payee, done (when, to whom)';
+
+  @override
+  String get dblLegendName => 'File names are boxed in the same colours.';
+
+  @override
+  String get dblFlow => 'Flow';
+
+  @override
+  String get dblFlowHelp =>
+      'Left to right. The numbers are the evidence numbers.';
+
+  @override
+  String get dblFlowBill1 => 'The bill came';
+
+  @override
+  String get dblFlowPay1 => 'First payment';
+
+  @override
+  String dblFlowBill2(String carry, String goods) {
+    return 'The bill came without the payment before: carried over $carry + this bill $goods';
+  }
+
+  @override
+  String dblFlowPay2(String twice) {
+    return 'Paid as billed → the carried-over $twice paid a second time';
+  }
+
+  @override
+  String get dblFlowOver => 'The supplier\'s bill shows it paid too much';
+
+  @override
+  String get dblFlowRefund => 'Refunded by the supplier';
+
+  @override
+  String dblEvidence(String n) {
+    return 'Evidence $n';
+  }
+
+  @override
+  String get dblWhere => 'Where it was paid twice';
+
+  @override
+  String dblWhere1(String evidence) {
+    return 'The second bill ($evidence) did not have the payment before yet: what was paid stayed in its carry-over.';
+  }
+
+  @override
+  String dblWhere2(String day, String goods) {
+    return 'Had the carry-over been seen as paid, only $goods of the bill of $day was to be paid.';
+  }
+
+  @override
+  String get dblNoFile => 'No file of this paper';
+
+  @override
+  String dblEvBill(String day, String amount) {
+    return 'Bill of $day ($amount)';
+  }
+
+  @override
+  String dblEvBillCarry(String day, String amount) {
+    return 'Bill of $day ($amount, with the carry-over)';
+  }
+
+  @override
+  String dblEvPay1(String day, String amount) {
+    return 'Transfer of $day ($amount, the first payment)';
+  }
+
+  @override
+  String dblEvPay2(String day, String amount) {
+    return 'Transfer of $day ($amount, carry-over and all)';
+  }
+
+  @override
+  String dblEvOver(String day, String amount) {
+    return 'Bill of $day ($amount, paid too much)';
+  }
+
+  @override
+  String dblEvRefund(String day) {
+    return 'Bill of $day (after the refund)';
+  }
+
+  @override
+  String get dblFileName => 'File';
+
+  @override
+  String get dblNoImage => 'This kind of file cannot be shown as a page';
+
+  @override
+  String get dblLook => 'What to look at';
+
+  @override
+  String dblOnPage(String n) {
+    return '(page $n)';
+  }
+
+  @override
+  String get dblNoBoxes =>
+      'Where these are written is not known, so they are not boxed. As read:';
+
+  @override
+  String dblFPayDay(String day) {
+    return 'Transfer day $day';
+  }
+
+  @override
+  String dblFDocDate(String day) {
+    return 'Bill day $day';
+  }
+
+  @override
+  String get dblFPayee => 'Payee (the supplier)';
+
+  @override
+  String get dblFStatus => 'Status (done)';
+
+  @override
+  String dblFSent(String v) {
+    return 'Sent $v';
+  }
+
+  @override
+  String get dblNoteOnce => 'the first time';
+
+  @override
+  String dblNoteTwice(String amount, String day) {
+    return '$amount of it paid already on $day → the second time';
+  }
+
+  @override
+  String dblFAmount(String v) {
+    return 'Billed $v';
+  }
+
+  @override
+  String dblNoteFirstPaid(String day, String evidence) {
+    return 'paid in full on $day $evidence';
+  }
+
+  @override
+  String dblNoteCarryPlus(String carry, String goods) {
+    return 'carried over $carry + this bill $goods';
+  }
+
+  @override
+  String get dblNoteOver => 'paid too much';
+
+  @override
+  String get dblNoteLeft => 'what is left';
+
+  @override
+  String dblFPrev(String v) {
+    return 'Billed before $v';
+  }
+
+  @override
+  String dblNoteBillOf(String day) {
+    return 'the bill of $day';
+  }
+
+  @override
+  String dblFReceived(String v) {
+    return 'Received $v';
+  }
+
+  @override
+  String get dblNoteNotIn => 'the payment before is not in yet';
+
+  @override
+  String get dblNoteSum => 'all that was paid';
+
+  @override
+  String get dblNoteRefund => 'refunded by the supplier';
+
+  @override
+  String dblFCarry(String v) {
+    return 'Carried over $v';
+  }
+
+  @override
+  String get dblNoteStillCarried => 'what was paid still carried';
+
+  @override
+  String dblFPurchase(String v) {
+    return 'This bill\'s goods $v';
+  }
+
+  @override
+  String dblFTax(String v) {
+    return 'Tax $v';
+  }
+
+  @override
+  String dblFPayment(String v) {
+    return 'Payment $v';
+  }
+
+  @override
+  String dblCardTwice(String amount, String day) {
+    return 'Paid twice: $amount (the bill of $day)';
+  }
+
+  @override
+  String dblCardWarn(String carry, String day, String toPay) {
+    return 'The carry-over $carry was paid with the bill of $day: pay $toPay now';
+  }
+
+  @override
+  String dblCardRefunded(String amount, String day) {
+    return 'The double payment of $amount was refunded on $day';
+  }
+
+  @override
+  String dblCardRefunding(String refunded, String amount) {
+    return 'Refunded $refunded of $amount';
+  }
+
+  @override
+  String get dblMake => 'Make the report';
+
+  @override
+  String get dblMaking => 'Making the report…';
+
+  @override
+  String get dblListTitle => 'Paid twice';
+
+  @override
+  String dblPayNote(String already, String toPay) {
+    return 'The carry-over $already is paid already: set to $toPay';
+  }
+
+  @override
+  String get blNoPayNeeded => 'Nothing to pay';
+
+  @override
+  String blOverPaid(String v) {
+    return 'Paid too much: $v (to be given back)';
+  }
 }

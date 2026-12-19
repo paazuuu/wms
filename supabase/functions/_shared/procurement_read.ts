@@ -61,7 +61,23 @@ export type PcHeader = {
    * before (前月からの繰越) in it — not goods. */
   freight?: number | null;
   carry_over?: number | null;
+  /** A bill: 前月御請求額 and 御入金額 (minus: given back) (0298). */
+  prev_amount?: number | null;
+  received?: number | null;
+  /** Where on the paper each thing is written (0298): the boxes the 資料
+   * of a bill paid twice draws. */
+  marks?: PcMark[];
 };
+
+/** A thing on a paper and where it is (0298): [box] is [x0, y0, x1, y1]
+ * with the page's width and height each 1000, from its top left; [page]
+ * from 1; [value] the number written there, when it is one. */
+export type PcMark = { field: string; page: number; box: [number, number, number, number]; value?: number | null };
+
+/** What a bill's (or transfer slip's) marks may name. */
+export const PC_MARK_FIELDS = [
+  "doc_date", "amount", "prev_amount", "received", "carry_over", "purchase", "tax", "payment", "payee", "status",
+] as const;
 
 const NUM_FIELDS = ["wished_qty", "available_qty", "reply_qty", "confirmed_qty", "delivered_qty"] as const;
 
@@ -76,6 +92,20 @@ export const PC_SCHEMA = {
       properties: {
         supplier: nullableStr, doc_date: nullableStr, class_code: nullableStr, title: nullableStr,
         invoice_no: nullableStr, amount: nullableNum, freight: nullableNum, carry_over: nullableNum,
+        prev_amount: nullableNum, received: nullableNum,
+        marks: {
+          type: "array",
+          nullable: true,
+          items: {
+            type: "object",
+            properties: {
+              field: { type: "string", enum: [...PC_MARK_FIELDS] },
+              page: { type: "number", nullable: true },
+              box: { type: "array", items: { type: "number" } },
+              value: nullableNum,
+            },
+          },
+        },
       },
     },
     lines: {
@@ -117,7 +147,14 @@ const BILL_WORDS =
   "単価や金額が「サービス」「無償」「0」の行は unit_price を 0 にする。" +
   "入数（1 ケースの個数）の欄があれば pack_qty に。数量は個数（バラの数）で入れ、ケース数（CT・ケース・箱）の欄は数量にしない。" +
   "序号・注番（10E・11A のような注文の番号）は note に「注番 10E」と入れる。class_code は英字の記号だけ（「BL 75」なら BL）。" +
-  "振込受付書・振込控え・入金の控えなら header.amount は振込金額（手数料・合計出金額ではない）、header.doc_date は振込日（指定日）。";
+  "振込受付書・振込控え・入金の控えなら header.amount は振込金額（手数料・合計出金額ではない）、header.doc_date は振込日（指定日）。" +
+  "header.prev_amount は前月御請求額（前回のご請求額）、header.received は御入金額（今回までに入金された額。仕入先からの返金はマイナス）。書かれていなければ null。" +
+  "マイナスの金額（-、−、▲、△ の付いた数）はマイナスの数で入れる。" +
+  "header.marks には、書類の上で次の項目が書かれている場所を枠で入れる（書かれている項目だけ）: " +
+  "doc_date（書類の日付・請求日。振込の控えなら指定日）、amount（今回の請求金額。振込の控えなら振込金額）、prev_amount（前月御請求額）、" +
+  "received（御入金額）、carry_over（繰越金額）、purchase（当月御買上額・今回お買上額）、tax（消費税額）、" +
+  "payment（明細の入金・振込の行。行ごとに 1 つ）、payee（振込の控えの受取人）、status（振込の控えの手続状況）。" +
+  "box は [ymin, xmin, ymax, xmax] で、ページの高さと幅をそれぞれ 1000 とした数。見出しと数字の両方を囲む。page は 1 から数えたページ。value にはそこに書かれた金額（日付なら null）。";
 
 const KIND_WORDS: Record<PcKind, string> = {
   inquiry: "こちらから仕入先への問い合わせ（希望リスト）。数量の列は wished_qty（希望数・発注希望数）に入れる。",
@@ -683,8 +720,31 @@ function n(v: unknown): number | null {
   if (typeof v === "number") return Number.isFinite(v) ? v : null;
   const t = s(v);
   if (!t) return null;
-  const c = t.replace(/[,，円¥\s]/g, "").replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0));
+  // A minus written −, －, ▲ or △ (0298: a bill of what was paid too much).
+  const c = t.replace(/[,，円¥\s]/g, "").replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0))
+    .replace(/^[−－‐▲△]/, "-");
   return /^-?\d+(\.\d+)?$/.test(c) ? Number(c) : null;
+}
+
+/** The AI's boxes (0298): known things only, each box turned from the AI's
+ * [ymin, xmin, ymax, xmax] to [x0, y0, x1, y1] within 0..1000, a box with
+ * no size left out. At most 40. */
+export function tidyMarks(v: unknown): PcMark[] {
+  const out: PcMark[] = [];
+  const fields: readonly string[] = PC_MARK_FIELDS;
+  for (const m of (Array.isArray(v) ? v : []) as Record<string, unknown>[]) {
+    if (!m || typeof m !== "object" || out.length >= 40) continue;
+    const field = s(m.field);
+    const b = Array.isArray(m.box) ? m.box.map((x) => (typeof x === "number" ? x : Number(x))) : [];
+    if (!field || !fields.includes(field) || b.length !== 4 || b.some((x) => !Number.isFinite(x))) continue;
+    const c = (x: number) => Math.min(1000, Math.max(0, Math.round(x)));
+    const [ya, xa, yb, xb] = b.map(c);
+    const box: [number, number, number, number] = [Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb)];
+    if (box[2] - box[0] < 2 || box[3] - box[1] < 2) continue;
+    const page = Math.max(1, Math.round(n(m.page) ?? 1));
+    out.push({ field, page, box, value: n(m.value) });
+  }
+  return out;
 }
 
 function jan(v: unknown): string | null {
@@ -718,6 +778,9 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
     amount: n(h.amount),
     freight: n(h.freight),
     carry_over: n(h.carry_over),
+    prev_amount: n(h.prev_amount),
+    received: n(h.received),
+    marks: tidyMarks(h.marks),
   };
   const lines: PcLine[] = [];
   for (const r of (Array.isArray(raw.lines) ? raw.lines : []) as Record<string, unknown>[]) {

@@ -10,7 +10,9 @@ import '../../../core/ui/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/doc_name.dart';
+import '../data/double_pay_pdf.dart';
 import '../data/procurement_repository.dart';
+import '../domain/double_pay.dart';
 import '../domain/procurement.dart';
 import '../domain/receipt.dart';
 import 'pc_file_read.dart';
@@ -34,6 +36,12 @@ final pcBillsProvider = FutureProvider.autoDispose<List<PcReceipt>>((ref) async 
   return r.when(success: (d) => d, failure: (m) => throw m);
 });
 
+/// 二重払い (0298): the bills paid twice, or about to be.
+final pcDoublePaysProvider = FutureProvider.autoDispose<List<PcDoublePay>>((ref) async {
+  final r = await ref.watch(procurementRepositoryProvider).doublePays();
+  return r.when(success: (d) => d, failure: (m) => throw m);
+});
+
 final pcUnbilledProvider = FutureProvider.autoDispose.family<List<PcUnbilled>, int>((ref, supplierId) async {
   final r = await ref.watch(procurementRepositoryProvider).unbilled(supplierId);
   return r.when(success: (d) => d, failure: (m) => throw m);
@@ -41,7 +49,8 @@ final pcUnbilledProvider = FutureProvider.autoDispose.family<List<PcUnbilled>, i
 
 String _iso(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-double? _money(String s) => double.tryParse(s.replaceAll(RegExp(r'[,，\s円¥]'), ''));
+double? _money(String s) =>
+    double.tryParse(s.replaceAll(RegExp(r'[,，\s円¥]'), '').replaceFirst(RegExp('^[−－‐▲△]'), '-'));
 
 String _num(double? v) => v == null ? '' : (v == v.truncateToDouble() ? '${v.toInt()}' : '$v');
 
@@ -105,6 +114,7 @@ class BillsScreen extends ConsumerWidget {
     final t = Theme.of(context);
     final all = ref.watch(pcBillsProvider);
     final rights = ref.watch(pcRightsProvider);
+    final twice = ref.watch(pcDoublePaysProvider).valueOrNull ?? const <PcDoublePay>[];
     return Scaffold(
       appBar: AppBar(
         title: Text(l.blTitle),
@@ -127,6 +137,7 @@ class BillsScreen extends ConsumerWidget {
               ),
             ),
           const SizedBox(height: 12),
+          for (final d in twice) PcDoublePayCard(d: d),
           if (rows.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(l.blNone)),
           for (final r in rows)
             Card(
@@ -155,6 +166,10 @@ class BillsScreen extends ConsumerWidget {
                     Text(l.rvUnsureShort(r.unsure), style: TextStyle(color: Colors.amber.shade800, fontWeight: FontWeight.w600)),
                   if (r.over > 0)
                     Text(l.rvExtra(r.over), style: TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w600)),
+                  if (twice.where((d) => d.involves(r.id)).firstOrNull case final d?)
+                    Text(l.dblListTitle,
+                        key: ValueKey('bl-twice-${r.id}'),
+                        style: TextStyle(color: pcDoublePayColor(context, d), fontWeight: FontWeight.w600)),
                 ]),
                 trailing: const Icon(Icons.chevron_right),
               ),
@@ -289,6 +304,10 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
   final _carry = TextEditingController();
   PcPicked? _file;
   List<_BillRow> _rows = [];
+
+  /// 前月御請求額, 御入金額 and where on the paper each thing is (0298).
+  double? _prev, _received;
+  List<PcMark> _marks = const [];
   bool _busy = false;
 
   /// 請求書兼納品明細: the goods' coming recorded from it as well.
@@ -324,6 +343,9 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
       if (got.read.invoiceNo != null) _docNo.text = got.read.invoiceNo!;
       _freight.text = _num(got.read.freight);
       _carry.text = _num(got.read.carryOver);
+      _prev = got.read.prevAmount;
+      _received = got.read.received;
+      _marks = got.read.marks;
       _alsoReceipt = got.name.contains('納品');
       final amount = got.read.amount ?? (byName.refund ? null : byName.amount?.abs());
       if (amount != null) _amount.text = _num(amount);
@@ -398,6 +420,9 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
         'amount': _money(_amount.text),
         'freight': _money(_freight.text),
         'carry_over': _money(_carry.text),
+        'prev_amount': _prev,
+        'received': _received,
+        'marks': [for (final m in _marks) m.toJson()],
         'due_on': _dueOn == null ? null : _iso(_dueOn!),
         'lines': [for (final r in _rows) if (r.count > 0) r.toSave()],
       }, fileName: _file?.name, bytes: _file?.bytes),
@@ -447,7 +472,8 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final suppliers = ref.watch(suppliersProvider).valueOrNull ?? const <Named>[];
-    final planned = _rows.isNotEmpty && _rows.every((r) => r.plan != null);
+    // A paper with no lines (払いすぎ・返金の請求書, 0298) is kept as it is.
+    final planned = _rows.every((r) => r.plan != null);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.bills)),
@@ -552,15 +578,16 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
         if (_supplier != null) PcUnbilledPanel(supplierId: _supplier!.id),
         const SizedBox(height: 8),
         for (final (i, r) in _rows.indexed) _line(context, i, r),
-        if (_rows.isNotEmpty) ...[
+        if (_rows.isNotEmpty || _file != null) ...[
           const SizedBox(height: 12),
           Wrap(spacing: 12, children: [
-            OutlinedButton.icon(
-              key: const ValueKey('bl-replan'),
-              onPressed: _busy ? null : _plan,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: Text(l.rvReplan),
-            ),
+            if (_rows.isNotEmpty)
+              OutlinedButton.icon(
+                key: const ValueKey('bl-replan'),
+                onPressed: _busy ? null : _plan,
+                icon: const Icon(Icons.refresh, size: 18),
+                label: Text(l.rvReplan),
+              ),
             FilledButton.icon(
               key: const ValueKey('bl-save'),
               onPressed: _busy || !planned ? null : _save,
@@ -692,6 +719,7 @@ class BillScreen extends ConsumerWidget {
       ref.invalidate(pcReceiptProvider(id));
       ref.invalidate(pcBillsProvider);
       ref.invalidate(pcOrdersProvider);
+      ref.invalidate(pcDoublePaysProvider);
       final sup = got.valueOrNull?.supplierId;
       if (sup != null) ref.invalidate(pcUnbilledProvider(sup));
     }
@@ -724,6 +752,8 @@ class BillScreen extends ConsumerWidget {
               Text(l.rvSummary(r.lines.length, r.lines.fold(0, (a, x) => a + x.qty), unsure, over)),
             ]),
             const SizedBox(height: 12),
+            for (final d in ref.watch(pcDoublePaysProvider).valueOrNull ?? const <PcDoublePay>[])
+              if (d.involves(r.id)) PcDoublePayCard(d: d, from: r.id),
             _payment(context, ref, r, may, after),
             const SizedBox(height: 12),
             if (r.shares.isNotEmpty)
@@ -823,13 +853,19 @@ class BillScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final repo = ref.read(procurementRepositoryProvider);
-    final short = r.amount != null && r.paidOn != null && (r.paidAmount ?? 0) < r.amount! - 0.5;
+    final due = r.due;
+    final short = due != null && r.paidOn != null && (r.paidAmount ?? 0) < due - 0.5;
+    // A bill of what was paid too much, or of nothing (0298): nothing to pay.
+    final nothing = due != null && due <= 0.5;
     return Card(
       key: const ValueKey('bl-payment'),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          if (r.paidOn == null)
+          if (nothing && r.paidOn == null)
+            Text(r.amount! < -0.5 ? l.blOverPaid(fmtMoney(-r.amount!)) : l.blNoPayNeeded,
+                key: const ValueKey('bl-nothing'), style: TextStyle(color: t.colorScheme.primary, fontWeight: FontWeight.w700))
+          else if (r.paidOn == null)
             Text(l.blUnpaid, key: const ValueKey('bl-unpaid'), style: TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w700))
           else ...[
             Text(l.blPaid(fmtDay(r.paidOn)), key: const ValueKey('bl-paid'), style: TextStyle(color: t.colorScheme.primary, fontWeight: FontWeight.w700)),
@@ -837,8 +873,8 @@ class BillScreen extends ConsumerWidget {
             if (r.paymentFileName != null) Text(r.paymentFileName!, style: t.textTheme.bodySmall),
           ],
           if (short)
-            Text(l.blPayShort(fmtMoney(r.amount! - (r.paidAmount ?? 0))), style: TextStyle(color: t.colorScheme.error)),
-          if (may)
+            Text(l.blPayShort(fmtMoney(due - (r.paidAmount ?? 0))), style: TextStyle(color: t.colorScheme.error)),
+          if (may && !(nothing && r.paidOn == null))
             FilledButton.tonalIcon(
               key: const ValueKey('bl-pay'),
               onPressed: () async {
@@ -846,8 +882,12 @@ class BillScreen extends ConsumerWidget {
                 if (pay == null || !context.mounted) return;
                 final ok = await pcRun(
                     context,
-                    repo.billUpdate({'id': r.id, 'paid_on': _iso(pay.on), 'paid_amount': pay.amount},
-                        paymentName: pay.fileName, paymentBytes: pay.bytes));
+                    repo.billUpdate({
+                      'id': r.id,
+                      'paid_on': _iso(pay.on),
+                      'paid_amount': pay.amount,
+                      if (pay.fileName != null) 'payment_marks': [for (final m in pay.marks) m.toJson()],
+                    }, paymentName: pay.fileName, paymentBytes: pay.bytes));
                 // One transfer for several bills: each recorded with its own amount.
                 for (final (id, amount) in pay.others) {
                   if (ok != true || !context.mounted) break;
@@ -872,7 +912,7 @@ class BillScreen extends ConsumerWidget {
   }
 }
 
-typedef _Pay = ({DateTime on, double? amount, String? fileName, Uint8List? bytes, List<(int, double)> others});
+typedef _Pay = ({DateTime on, double? amount, String? fileName, Uint8List? bytes, List<(int, double)> others, List<PcMark> marks});
 
 /// The payment of a bill: its day, the amount, the transfer slip (its own
 /// text read for the amount sent and the day, else the AI; its name too).
@@ -890,8 +930,10 @@ class _PayDialog extends ConsumerStatefulWidget {
 
 class _PayDialogState extends ConsumerState<_PayDialog> {
   late DateTime _on = widget.bill.paidOn ?? DateTime.now();
-  late final _amount = TextEditingController(text: _num(widget.bill.paidAmount ?? widget.bill.amount));
+  // What is due: without the 繰越 already paid on the bill before (0298).
+  late final _amount = TextEditingController(text: _num(widget.bill.paidAmount ?? widget.bill.due));
   String? _name;
+  List<PcMark> _marks = const [];
   Uint8List? _bytes;
   String? _note;
   bool _fromText = false;
@@ -906,6 +948,12 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
   @override
   void initState() {
     super.initState();
+    final b = widget.bill;
+    if (b.paidOn == null && b.carryPaid > 0.5) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _note = AppLocalizations.of(context).dblPayNote(fmtMoney(b.carryPaid), fmtMoney(b.due)));
+      });
+    }
     final sup = widget.bill.supplierId;
     if (sup != null) {
       ref.read(procurementRepositoryProvider).bills(supplierId: sup).then((r) {
@@ -927,7 +975,7 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
     final l = AppLocalizations.of(context);
     final b = widget.bill;
     final paid = b.paidOn != null ? (b.paidAmount ?? 0) : 0.0;
-    final due = (b.amount ?? sent) - paid;
+    final due = (b.due ?? sent) - paid;
     _with.clear();
     _note = null;
     _split = false;
@@ -935,7 +983,7 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
       _amount.text = _num(paid + sent);
       _note = l.blPayRest(fmtMoney(paid), fmtMoney(sent));
     } else if (b.amount != null && sent > due + 0.5) {
-      final pick = pcBillsAddingUp(sent - due, [for (final o in _others) (o.id, o.amount! - (o.paidOn != null ? (o.paidAmount ?? 0) : 0))]);
+      final pick = pcBillsAddingUp(sent - due, [for (final o in _others) (o.id, (o.due ?? o.amount!) - (o.paidOn != null ? (o.paidAmount ?? 0) : 0))]);
       _with.addAll(pick);
       _split = true;
       _amount.text = _num(paid + due);
@@ -962,6 +1010,7 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
       if (got.amount != null) _set(got.amount!);
       if (got.day != null) _on = got.day!;
       _fromText = got.fromText;
+      _marks = got.marks;
     });
   }
 
@@ -1035,6 +1084,7 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
               for (final o in _others)
                 if (_with.contains(o.id)) (o.id, o.amount!),
             ],
+            marks: _marks,
           )),
           child: Text(MaterialLocalizations.of(context).okButtonLabel),
         ),
@@ -1144,6 +1194,97 @@ class _PickBillLineState extends State<_PickBillLine> {
           child: Text(MaterialLocalizations.of(context).okButtonLabel),
         ),
       ],
+    );
+  }
+}
+
+/// The colour of a bill paid twice: amber before it is paid (pay less),
+/// red paid twice, blue given back.
+Color pcDoublePayColor(BuildContext context, PcDoublePay d) => switch (d.state) {
+      PcDoublePayState.warn => Colors.amber.shade800,
+      PcDoublePayState.twice => Theme.of(context).colorScheme.error,
+      PcDoublePayState.refunded => Theme.of(context).colorScheme.primary,
+    };
+
+/// A bill paid twice (or about to be), said in words, with its bills to
+/// open and its 資料 to make. [from]: the bill shown (not offered to open).
+class PcDoublePayCard extends ConsumerStatefulWidget {
+  const PcDoublePayCard({super.key, required this.d, this.from});
+
+  final PcDoublePay d;
+  final int? from;
+
+  @override
+  ConsumerState<PcDoublePayCard> createState() => _PcDoublePayCardState();
+}
+
+class _PcDoublePayCardState extends ConsumerState<PcDoublePayCard> {
+  bool _busy = false;
+
+  Future<void> _make() async {
+    final l = AppLocalizations.of(context);
+    final d = widget.d;
+    setState(() => _busy = true);
+    pcToast(context, l.dblMaking);
+    final repo = ref.read(procurementRepositoryProvider);
+    final files = <String, Uint8List>{};
+    for (final p in d.papers) {
+      final path = p.path;
+      if (path == null || files.containsKey(path)) continue;
+      final got = await repo.fileBytes(path);
+      if (got case ApiSuccess(:final data)) files[path] = data;
+    }
+    try {
+      final bytes = await buildDoublePayPdf(l, d, files: files);
+      final who = (d.supplierName ?? '').replaceAll(RegExp(r'[\\/:*?"<>|\s]+'), '');
+      await pcSaveOnly('${l.dblTitle}_${who}_${fmtMoney(d.amount)}.pdf', bytes);
+    } catch (e) {
+      if (mounted) pcToast(context, '$e');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final d = widget.d;
+    final color = pcDoublePayColor(context, d);
+    final text = switch (d.state) {
+      PcDoublePayState.warn => l.dblCardWarn(fmtMoney(d.amount), fmtDay(d.first.day), fmtMoney(d.toPay)),
+      PcDoublePayState.twice => l.dblCardTwice(fmtMoney(d.amount), fmtDay(d.first.day)),
+      PcDoublePayState.refunded => l.dblCardRefunded(fmtMoney(d.amount), fmtDay(d.refund?.day)),
+    };
+    final bills = [d.first, d.second, ...d.after];
+    return Card(
+      key: ValueKey('bl-dbl-${d.second.id}'),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: color.withValues(alpha: 0.7))),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text([if (d.supplierName != null) d.supplierName!, text].join('  '),
+              key: ValueKey('bl-dbl-text-${d.second.id}'), style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+          if (d.state == PcDoublePayState.twice && d.refunded > 0.5)
+            Text(l.dblCardRefunding(fmtMoney(d.refunded), fmtMoney(d.amount)), style: t.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            for (final b in bills)
+              if (b.id != widget.from)
+                ActionChip(
+                  key: ValueKey('bl-dbl-open-${d.second.id}-${b.id}'),
+                  label: Text('${fmtDay(b.day)}  ¥${fmtMoney(b.amount)}'),
+                  onPressed: () => context.go(AppRoutes.bill(b.id)),
+                ),
+            if (d.state != PcDoublePayState.warn)
+              FilledButton.tonalIcon(
+                key: ValueKey('bl-dbl-make-${d.second.id}'),
+                onPressed: _busy ? null : _make,
+                icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                label: Text(l.dblMake),
+              ),
+          ]),
+        ]),
+      ),
     );
   }
 }

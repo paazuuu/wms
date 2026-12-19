@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../ai_harness/domain/ai_harness.dart';
+import 'double_pay.dart';
 
 /// The steps of a 仕入れ案件 (0235), in their order.
 enum PcStepKind { inquiry, answer, reply, confirm, invoice, delivery, shipment, note }
@@ -1237,11 +1238,16 @@ String _isoDay(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.to
 class PcRead {
   const PcRead({this.lines = const [], this.supplier, this.docDate, this.classCode, this.title, this.wishDate, this.aiFailure,
       this.invoiceNo, this.amount, this.harness, this.matchNos = const [], this.rowNos = const [], this.unreadRows = const [],
-      this.source, this.mail, this.orderDates = const [], this.freight, this.carryOver, this.packs = const []});
+      this.source, this.mail, this.orderDates = const [], this.freight, this.carryOver, this.packs = const [],
+      this.prevAmount, this.received, this.marks = const []});
 
   /// A bill: carriage and what was owed before, in its amount (0295).
   final double? freight;
   final double? carryOver;
+
+  /// A bill: 前月御請求額 and 御入金額; where on the paper each thing is (0298).
+  final double? prevAmount, received;
+  final List<PcMark> marks;
 
   /// For each line, how many pieces a case holds (入数), when the paper says.
   final List<int?> packs;
@@ -1307,6 +1313,9 @@ class PcRead {
       amount: _d(h['amount']),
       freight: _d(h['freight']),
       carryOver: _d(h['carry_over']),
+      prevAmount: _d(h['prev_amount']),
+      received: _d(h['received']),
+      marks: PcMark.listOf(h['marks']),
       packs: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['pack_qty'])],
       harness: AiHarnessInfo.fromJson(j['harness']),
       matchNos: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) _i(e['match_no'])],

@@ -1,0 +1,319 @@
+import 'package:equatable/equatable.dart';
+
+import '../../catalog/data/pdf_text.dart';
+
+// 二重払い (0298): a supplier's bill paid twice — its 繰越 carried a bill
+// already paid, and the next bill was paid in full. Found by
+// pc_double_pays; shown with its papers in the 資料, each with boxes round
+// what to look at.
+
+int? _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
+String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
+DateTime? _day(Object? v) => v == null ? null : DateTime.tryParse('$v');
+double? _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
+
+/// A thing on a paper and where it is: [box] is [x0, y0, x1, y1] with the
+/// page's width and height each 1000, from its top left; [page] from 1;
+/// [value] the number written there, when it is one.
+class PcMark extends Equatable {
+  const PcMark({required this.field, this.page = 1, required this.box, this.value});
+
+  final String field;
+  final int page;
+  final List<double> box;
+  final double? value;
+
+  static PcMark? fromJson(Object? v) {
+    if (v is! Map) return null;
+    final b = v['box'];
+    final field = _s(v['field']);
+    if (field == null || b is! List || b.length != 4 || b.any((x) => x is! num)) return null;
+    final box = [for (final x in b) (x as num).toDouble().clamp(0, 1000).toDouble()];
+    if (box[2] <= box[0] || box[3] <= box[1]) return null;
+    return PcMark(field: field, page: (_i(v['page']) ?? 1).clamp(1, 999), box: box, value: _d(v['value']));
+  }
+
+  static List<PcMark> listOf(Object? v) => [
+        for (final e in (v is List ? v : const []))
+          if (fromJson(e) case final m?) m,
+      ];
+
+  Map<String, dynamic> toJson() => {'field': field, 'page': page, 'box': box, if (value != null) 'value': value};
+
+  @override
+  List<Object?> get props => [field, page, box, value];
+}
+
+/// A bill as the 資料 shows it (and its payment).
+class PcBillBrief extends Equatable {
+  const PcBillBrief({
+    required this.id,
+    this.receiptNo = '',
+    this.supplierName,
+    this.docDate,
+    this.receivedOn,
+    this.amount,
+    this.taxAmount,
+    this.carryOver,
+    this.prevAmount,
+    this.received,
+    this.paidOn,
+    this.paidAmount,
+    this.fileName,
+    this.storagePath,
+    this.paymentFileName,
+    this.paymentPath,
+    this.marks = const [],
+    this.paymentMarks = const [],
+    this.role,
+  });
+
+  factory PcBillBrief.fromJson(Map<String, dynamic> j) => PcBillBrief(
+        id: _i(j['id']) ?? 0,
+        receiptNo: _s(j['receipt_no']) ?? '',
+        supplierName: _s(j['supplier_name']),
+        docDate: _day(j['doc_date']),
+        receivedOn: _day(j['received_on']),
+        amount: _d(j['amount']),
+        taxAmount: _d(j['tax_amount']),
+        carryOver: _d(j['carry_over']),
+        prevAmount: _d(j['prev_amount']),
+        received: _d(j['received']),
+        paidOn: _day(j['paid_on']),
+        paidAmount: _d(j['paid_amount']),
+        fileName: _s(j['file_name']),
+        storagePath: _s(j['storage_path']),
+        paymentFileName: _s(j['payment_file_name']),
+        paymentPath: _s(j['payment_path']),
+        marks: PcMark.listOf(j['marks']),
+        paymentMarks: PcMark.listOf(j['payment_marks']),
+        role: _s(j['role']),
+      );
+
+  final int id;
+  final String receiptNo;
+  final String? supplierName;
+  final DateTime? docDate, receivedOn;
+  final double? amount, taxAmount, carryOver, prevAmount, received;
+  final DateTime? paidOn;
+  final double? paidAmount;
+  final String? fileName, storagePath, paymentFileName, paymentPath;
+  final List<PcMark> marks, paymentMarks;
+
+  /// A later paper: 'over' (払いすぎ) or 'refund' (返金).
+  final String? role;
+
+  DateTime? get day => docDate ?? receivedOn;
+
+  /// What this bill asks for its own goods (without the 繰越).
+  double? get goods => amount == null ? null : amount! - (carryOver ?? 0);
+
+  @override
+  List<Object?> get props => [id, receiptNo, docDate, amount, carryOver, prevAmount, received, paidOn, paidAmount, fileName,
+        storagePath, paymentFileName, paymentPath, marks, paymentMarks, role];
+}
+
+enum PcDoublePayState { warn, twice, refunded }
+
+/// A bill paid twice, or about to be.
+class PcDoublePay extends Equatable {
+  const PcDoublePay({
+    required this.state,
+    this.supplierId,
+    this.supplierName,
+    required this.amount,
+    this.toPay,
+    this.refunded = 0,
+    required this.first,
+    required this.second,
+    this.after = const [],
+  });
+
+  factory PcDoublePay.fromJson(Map<String, dynamic> j) => PcDoublePay(
+        state: switch (_s(j['state'])) {
+          'warn' => PcDoublePayState.warn,
+          'refunded' => PcDoublePayState.refunded,
+          _ => PcDoublePayState.twice,
+        },
+        supplierId: _i(j['supplier_id']),
+        supplierName: _s(j['supplier_name']),
+        amount: _d(j['amount']) ?? 0,
+        toPay: _d(j['to_pay']),
+        refunded: _d(j['refunded']) ?? 0,
+        first: PcBillBrief.fromJson((j['first'] is Map ? j['first'] as Map : const {}).cast()),
+        second: PcBillBrief.fromJson((j['second'] is Map ? j['second'] as Map : const {}).cast()),
+        after: [for (final e in (j['after'] is List ? j['after'] as List : const [])) if (e is Map) PcBillBrief.fromJson(e.cast())],
+      );
+
+  final PcDoublePayState state;
+  final int? supplierId;
+  final String? supplierName;
+
+  /// What is (or would be) paid twice.
+  final double amount;
+
+  /// What the second bill asks without what was already paid.
+  final double? toPay;
+
+  /// What the supplier gave back.
+  final double refunded;
+
+  /// The bill paid; the bill that carried it again; the supplier's later
+  /// papers that show it (払いすぎ, 返金).
+  final PcBillBrief first, second;
+  final List<PcBillBrief> after;
+
+  bool involves(int billId) => first.id == billId || second.id == billId || after.any((a) => a.id == billId);
+
+  /// The refund's paper, when there is one.
+  PcBillBrief? get refund => after.where((a) => a.role == 'refund').lastOrNull;
+
+  /// The papers of the 資料, in order: each bill and its payment.
+  List<PcPaper> get papers => [
+        PcPaper(PcPaperRole.firstBill, first),
+        if (first.paymentFileName != null || first.paymentPath != null) PcPaper(PcPaperRole.firstPayment, first),
+        PcPaper(PcPaperRole.secondBill, second),
+        if (second.paymentFileName != null || second.paymentPath != null) PcPaper(PcPaperRole.secondPayment, second),
+        for (final a in after) PcPaper(a.role == 'refund' ? PcPaperRole.refund : PcPaperRole.over, a),
+      ];
+
+  @override
+  List<Object?> get props => [state, supplierId, amount, toPay, refunded, first, second, after];
+}
+
+enum PcPaperRole { firstBill, firstPayment, secondBill, secondPayment, over, refund }
+
+/// The colours of the boxes: red what was paid twice, blue the second bill
+/// and its goods, yellow when and to whom.
+enum PcInk { red, blue, yellow }
+
+/// One paper of the 資料: a bill's file or its payment's.
+class PcPaper {
+  const PcPaper(this.role, this.bill);
+
+  final PcPaperRole role;
+  final PcBillBrief bill;
+
+  bool get isPayment => role == PcPaperRole.firstPayment || role == PcPaperRole.secondPayment;
+  String? get fileName => isPayment ? bill.paymentFileName : bill.fileName;
+  String? get path => isPayment ? bill.paymentPath : bill.storagePath;
+  List<PcMark> get marks => isPayment ? bill.paymentMarks : bill.marks;
+  DateTime? get day => isPayment ? bill.paidOn : bill.day;
+  double? get amount => isPayment ? bill.paidAmount : bill.amount;
+
+  /// The colour of a thing on this paper; null: not boxed.
+  PcInk? inkOf(String field, PcDoublePay d, {double? value}) {
+    bool same(double? a, double? b) => a != null && b != null && (a.abs() - b.abs()).abs() < 0.5;
+    if (field == 'doc_date' || field == 'payee' || field == 'status') return PcInk.yellow;
+    return switch (role) {
+      PcPaperRole.firstBill => field == 'amount' ? PcInk.red : (field == 'prev_amount' || field == 'received' ? PcInk.blue : null),
+      PcPaperRole.firstPayment => field == 'amount' ? PcInk.red : null,
+      PcPaperRole.secondBill => switch (field) {
+          'prev_amount' || 'received' || 'carry_over' => PcInk.red,
+          'purchase' || 'tax' || 'amount' => PcInk.blue,
+          _ => null,
+        },
+      PcPaperRole.secondPayment => field == 'amount' ? PcInk.red : null,
+      PcPaperRole.over => switch (field) {
+          'received' || 'carry_over' || 'amount' => PcInk.red,
+          'payment' => same(value, d.first.paidAmount) ? PcInk.red : PcInk.blue,
+          'prev_amount' => PcInk.blue,
+          _ => null,
+        },
+      PcPaperRole.refund => switch (field) {
+          'received' || 'payment' => PcInk.red,
+          'amount' || 'prev_amount' => PcInk.blue,
+          _ => null,
+        },
+    };
+  }
+
+  /// The values to look for in a paper's own text, when it has no marks:
+  /// each thing whose number is known.
+  Map<String, double> get values => {
+        if (amount != null) 'amount': amount!,
+        if (!isPayment && bill.prevAmount != null) 'prev_amount': bill.prevAmount!,
+        if (!isPayment && bill.received != null) 'received': bill.received!,
+        if (!isPayment && bill.carryOver != null) 'carry_over': bill.carryOver!,
+      };
+}
+
+/// The labels a bank's transfer slip writes its things under.
+final pcSlipLabels = <String, RegExp>{
+  'payee': RegExp(r'(お?受取人|振込先|お振込先|受取口座)'),
+  'doc_date': RegExp(r'(振込指定日|指定日|お?振込日|お?取引日)'),
+  'amount': RegExp(r'(お?振込金額|お?振込額|送金金額)'),
+  'status': RegExp(r'(手続状況|お?取引状況|ステータス)'),
+};
+
+String _plain(String t) => t
+    .replaceAll(RegExp(r'[\s¥￥円,，]'), '')
+    .replaceAllMapped(RegExp('[０-９]'), (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0xfee0))
+    .replaceFirst(RegExp('^[−－‐▲△]'), '-');
+
+/// Where a paper's own text writes each thing (a PDF with text, as a bank's
+/// slip is): a label's row (the label and what is to its right on the
+/// same line; for the payee also the lines just above and below it), and
+/// each number of [values] wherever it is written. Boxes a little wider
+/// than the text, as the AI's are.
+List<PcMark> pcMarksFromText(PdfTextPage page, {int pageNo = 1, Map<String, RegExp> labels = const {}, Map<String, double> values = const {}}) {
+  if (page.width <= 0 || page.height <= 0 || page.boxes.isEmpty) return const [];
+  final out = <PcMark>[];
+  PcMark mark(String field, Iterable<PdfTextBox> bs, {double? value}) {
+    final h = bs.map((b) => b.height).reduce((a, b) => a > b ? a : b);
+    final pad = h * 0.45;
+    double nx(double x) => (x / page.width * 1000).clamp(0, 1000).toDouble();
+    double ny(double y) => (y / page.height * 1000).clamp(0, 1000).toDouble();
+    return PcMark(
+      field: field,
+      page: pageNo,
+      box: [
+        nx(bs.map((b) => b.x).reduce((a, b) => a < b ? a : b) - pad),
+        ny(bs.map((b) => b.top).reduce((a, b) => a < b ? a : b) - pad * 0.6),
+        nx(bs.map((b) => b.right).reduce((a, b) => a > b ? a : b) + pad),
+        ny(bs.map((b) => b.bottom).reduce((a, b) => a > b ? a : b) + pad * 0.6),
+      ],
+      value: value,
+    );
+  }
+
+  bool sameLine(PdfTextBox a, PdfTextBox b) {
+    final overlap = (a.bottom < b.bottom ? a.bottom : b.bottom) - (a.top > b.top ? a.top : b.top);
+    return overlap >= 0.5 * (a.height < b.height ? a.height : b.height);
+  }
+
+  for (final MapEntry(key: field, value: re) in labels.entries) {
+    final label = page.boxes.where((b) => re.hasMatch(b.text.replaceAll(RegExp(r'\s'), ''))).firstOrNull;
+    if (label == null) continue;
+    final row = [label, for (final b in page.boxes) if (b != label && b.x >= label.x && sameLine(label, b)) b];
+    if (field == 'payee') {
+      final reach = label.height * 1.4;
+      row.addAll([
+        for (final b in page.boxes)
+          if (!row.contains(b) && b.x > label.right && b.bottom >= label.top - reach && b.top <= label.bottom + reach) b,
+      ]);
+    }
+    out.add(mark(field, row));
+  }
+  for (final MapEntry(key: field, value: v) in values.entries) {
+    final want = {v.abs().toStringAsFixed(0), _commas(v.abs())};
+    for (final b in page.boxes) {
+      final t = _plain(b.text).replaceFirst('-', '');
+      if (want.contains(t) || want.contains(_plain(b.text).replaceFirst('-', ''))) {
+        if (out.any((m) => m.field == field && m.box[1] <= (b.top / page.height * 1000) && (b.bottom / page.height * 1000) <= m.box[3])) continue;
+        out.add(mark(field, [b], value: v));
+      }
+    }
+  }
+  return out;
+}
+
+String _commas(double v) {
+  final s = v.toStringAsFixed(0);
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
+    b.write(s[i]);
+  }
+  return b.toString();
+}

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'double_pay.dart';
+
 // 入荷は仕入先ごと (0293): a supplier's delivery note (later its bill) for
 // the goods of many orders at once — each of its lines allotted to the
 // order lines it fills, and how sure that is.
@@ -238,6 +240,12 @@ class PcReceipt extends Equatable {
     this.shares = const [],
     this.freight,
     this.carryOver,
+    this.prevAmount,
+    this.received,
+    this.carryPaid = 0,
+    this.marks = const [],
+    this.paymentMarks = const [],
+    this.paymentPath,
   });
 
   factory PcReceipt.fromJson(Map<String, dynamic> j) => PcReceipt(
@@ -265,6 +273,12 @@ class PcReceipt extends Equatable {
         shares: [for (final e in _list(j['shares'])) PcBillShare.fromJson(e)],
         freight: _d(j['freight']),
         carryOver: _d(j['carry_over']),
+        prevAmount: _d(j['prev_amount']),
+        received: _d(j['received']),
+        carryPaid: _d(j['carry_paid']) ?? 0,
+        marks: PcMark.listOf(j['marks']),
+        paymentMarks: PcMark.listOf(j['payment_marks']),
+        paymentPath: _s(j['payment_path']),
       );
 
   final int id;
@@ -307,10 +321,26 @@ class PcReceipt extends Equatable {
   /// owed before): what its lines are set against.
   double? get goodsAmount => amount == null ? null : amount! - (freight ?? 0) - (carryOver ?? 0);
 
+  /// 前月御請求額 and 御入金額 (minus: given back), as the bill says (0298).
+  final double? prevAmount, received;
+
+  /// Of [carryOver], what was already paid on the bill before (0298): not
+  /// to be paid again.
+  final double carryPaid;
+
+  /// Where on the bill's paper, and on its payment's, each thing is written.
+  final List<PcMark> marks, paymentMarks;
+  final String? paymentPath;
+
   bool get isBill => kind == 'invoice';
 
-  /// Not paid in full (a bill with an amount).
-  bool get unpaid => amount != null && (paidOn == null || (paidAmount ?? 0) < amount! - 0.5);
+  /// What is to be paid: the amount without what of the 繰越 was already
+  /// paid (0298).
+  double? get due => amount == null ? null : amount! - carryPaid;
+
+  /// Not paid in full (a bill with something to pay: a bill of what was
+  /// paid too much, or of nothing, is not).
+  bool get unpaid => due != null && due! > 0.5 && (paidOn == null || (paidAmount ?? 0) < due! - 0.5);
 
   /// What the lines with a price come to (qty × unit price); null when none has one.
   double? get linesValue => pcLinesValue([for (final x in lines) (x.qty, x.unitPrice)]).value;
@@ -320,7 +350,8 @@ class PcReceipt extends Equatable {
 
   @override
   List<Object?> get props => [id, receiptNo, supplierId, supplierName, receivedOn, docNo, lineCount, qty, unsure, over, cases, lines,
-        kind, docDate, amount, taxAmount, dueOn, paidOn, paidAmount, paymentFileName, shares, freight, carryOver];
+        kind, docDate, amount, taxAmount, dueOn, paidOn, paidAmount, paymentFileName, shares, freight, carryOver, prevAmount, received,
+        carryPaid, marks, paymentMarks, paymentPath];
 }
 
 /// What lines (count, unit price) come to, the priced ones; and how many

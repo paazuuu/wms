@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/masters/data/masters_repository.dart';
+import 'package:wms_mobile/features/procurement/domain/double_pay.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/domain/receipt.dart';
 import 'package:wms_mobile/features/procurement/presentation/bill_screen.dart';
@@ -348,5 +349,119 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('前回の支払い 1,000,000 に今回の 1,161,954 を足しました（残金）'), findsOneWidget);
     expect(find.widgetWithText(TextField, '2161954'), findsOneWidget);
+  });
+
+  // 0298: 二重払い.
+  group('a bill paid twice', () {
+    PcDoublePay twice(String state, {double refunded = 0}) => PcDoublePay.fromJson({
+          'state': state,
+          'supplier_id': 44,
+          'supplier_name': 'テスト商事',
+          'amount': 2200,
+          'to_pay': 1100,
+          'refunded': refunded,
+          'first': const {'id': 1, 'doc_date': '2026-11-02', 'amount': 2200, 'paid_on': '2026-11-02', 'paid_amount': 2200},
+          'second': {'id': 2, 'doc_date': '2026-11-06', 'amount': 3300, 'carry_over': 2200, if (state != 'warn') 'paid_on': '2026-11-06', if (state != 'warn') 'paid_amount': 3300},
+          'after': [
+            if (state != 'warn') {'id': 3, 'doc_date': '2026-11-07', 'amount': -2200, 'role': 'over'},
+            if (state == 'refunded') {'id': 4, 'doc_date': '2026-11-09', 'amount': 0, 'received': -2200, 'role': 'refund'},
+          ],
+        });
+
+    testWidgets('the bills: paid twice said on top in red, with its 資料; its bills tagged', (tester) async {
+      final repo = FakeProcurementRepository()
+        ..billRows = [
+          PcReceipt(id: 2, receiptNo: 'RC-000002', kind: 'invoice', supplierName: 'テスト商事', amount: 3300, docDate: DateTime(2026, 11, 6),
+              paidOn: DateTime(2026, 11, 6), paidAmount: 3300),
+          PcReceipt(id: 3, receiptNo: 'RC-000003', kind: 'invoice', supplierName: 'テスト商事', amount: -2200, docDate: DateTime(2026, 11, 7)),
+          PcReceipt(id: 5, receiptNo: 'RC-000005', kind: 'invoice', supplierName: 'テスト通商', amount: 1100, docDate: DateTime(2026, 11, 8)),
+        ]
+        ..doublePayList = [twice('twice')];
+      await pumpPc(tester, const BillsScreen(), repo, size: const Size(1400, 1000));
+      await tester.pumpAndSettle();
+      expect(find.text('テスト商事  二重払い 2,200（2026/11/02 の請求を 2 回払いました）'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-dbl-make-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-twice-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-twice-3')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-twice-5')), findsNothing);
+      // The bill of what was paid too much is not unpaid; the other is.
+      expect(find.text('未払い'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bl-dbl-open-2-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('at /bills/1'), findsOneWidget);
+    });
+
+    testWidgets('before paying: the 繰越 already paid said in amber; the payment offered without it', (tester) async {
+      final repo = FakeProcurementRepository()
+        ..receiptDetail = PcReceipt.fromJson(const {
+          'id': 2, 'receipt_no': 'RC-000002', 'kind': 'invoice', 'supplier_id': 44, 'supplier_name': 'テスト商事', 'doc_date': '2026-11-06',
+          'amount': 3300, 'carry_over': 2200, 'carry_paid': 2200,
+        })
+        ..doublePayList = [twice('warn')];
+      await pumpPc(tester, const BillScreen(id: 2), repo, size: const Size(1400, 1400));
+      await tester.pumpAndSettle();
+      expect(find.text('テスト商事  繰越 2,200 は 2026/11/02 の請求書で支払済みです。今回払うのは 1,100 です'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-dbl-make-2')), findsNothing);
+      expect(find.byKey(const ValueKey('bl-unpaid')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bl-pay')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, '1100'), findsOneWidget);
+      expect(find.text('繰越 2,200 は支払済みなので、1,100 にしました'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bl-pay-ok')));
+      await tester.pumpAndSettle();
+      expect(repo.billUpdates.last, {'id': 2, 'paid_on': _iso(DateTime.now()), 'paid_amount': 1100.0});
+    });
+
+    testWidgets("the supplier's bill of what was paid too much: nothing to pay; given back, said in blue", (tester) async {
+      final repo = FakeProcurementRepository()
+        ..receiptDetail = PcReceipt.fromJson(const {
+          'id': 3, 'receipt_no': 'RC-000003', 'kind': 'invoice', 'supplier_id': 44, 'supplier_name': 'テスト商事', 'doc_date': '2026-11-07',
+          'amount': -2200, 'carry_over': -2200,
+        })
+        ..doublePayList = [twice('refunded', refunded: 2200)];
+      await pumpPc(tester, const BillScreen(id: 3), repo, size: const Size(1400, 1400));
+      await tester.pumpAndSettle();
+      expect(find.text('払いすぎ 2,200（仕入先から返してもらう額）'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-pay')), findsNothing);
+      expect(find.byKey(const ValueKey('bl-unpaid')), findsNothing);
+      expect(find.text('テスト商事  二重払い 2,200 は 2026/11/09 に返金を受けました'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-dbl-make-2')), findsOneWidget);
+      // This bill is not offered to open from itself.
+      expect(find.byKey(const ValueKey('bl-dbl-open-2-3')), findsNothing);
+      expect(find.byKey(const ValueKey('bl-dbl-open-2-4')), findsOneWidget);
+    });
+
+    testWidgets('a bill read: 前月御請求額, 御入金額 and where each thing is, kept; a paper with no lines kept too', (tester) async {
+      final repo = FakeProcurementRepository(
+        readResult: PcRead.fromJson(const {
+          'lines': [],
+          'header': {
+            'amount': -2200, 'carry_over': -2200, 'prev_amount': 3300, 'received': 5500, 'doc_date': '2026-11-07',
+            'marks': [
+              {'field': 'amount', 'page': 1, 'box': [818, 232, 932, 296], 'value': -2200},
+            ],
+          },
+        }),
+      );
+      await pumpPc(tester, const BillNewScreen(), repo,
+          size: const Size(1400, 1400), overrides: [suppliersProvider.overrideWith((ref) async => const [Named(44, 'テスト商事')])]);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('bl-supplier')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('テスト商事').last);
+      await tester.pumpAndSettle();
+      picker.toPick.add(PlatformFile(name: '20261107_-2,200_テスト商事_返金_請求書.pdf', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+      await tester.tap(find.byKey(const ValueKey('bl-file')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bl-replan')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('bl-save')));
+      await tester.pumpAndSettle();
+      final saved = repo.savedBills.last;
+      expect([saved['amount'], saved['carry_over'], saved['prev_amount'], saved['received']], [-2200.0, -2200.0, 3300.0, 5500.0]);
+      expect(saved['marks'], [
+        {'field': 'amount', 'page': 1, 'box': [818.0, 232.0, 932.0, 296.0], 'value': -2200.0},
+      ]);
+      expect(saved['lines'], isEmpty);
+    });
   });
 }

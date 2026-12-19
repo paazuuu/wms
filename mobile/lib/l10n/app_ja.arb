@@ -4565,5 +4565,468 @@
     }
   },
   "pcOrderCode": "注番（仕入先の注文番号）",
-  "pcOrderCodeHelp": "10E など。納品書・請求書の注番でこの注文に当てます。空なら注文回答の件名【10E】や入荷から覚えます。"
+  "pcOrderCodeHelp": "10E など。納品書・請求書の注番でこの注文に当てます。空なら注文回答の件名【10E】や入荷から覚えます。",
+  "dblTitle": "二重払いの資料",
+  "dblSubtitle": "{supplier}　{day} の請求 {amount} を 2 回払った",
+  "@dblSubtitle": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFooter": "二重払いの資料 — {supplier} {amount}",
+  "@dblFooter": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblTwiceAmount": "二重に払った額",
+  "dblNow": "いまの状態",
+  "dblStateRefunded": "{day} に返金を受けた → 差し引き 0（解決）",
+  "@dblStateRefunded": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dblStateTwice": "返金はまだ（返金 {refunded} / {amount}）",
+  "@dblStateTwice": {
+    "placeholders": {
+      "refunded": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblSeeEvidence": "エビデンス {n} を見てください",
+  "@dblSeeEvidence": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhat": "何が起きたか",
+  "dblWhat1": "{day} の請求書 {amount} を {paidOn} に払った。",
+  "@dblWhat1": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "paidOn": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhat2": "{day} の請求書では、その支払いがまだ入っておらず、{carry} が繰越として請求額 {amount} に入っていた。",
+  "@dblWhat2": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "carry": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhat3": "{paidOn} に {paid} を払ったため、繰越の {twice} を 2 回払った（本当に払うのは今回の {goods} だけ）。",
+  "@dblWhat3": {
+    "placeholders": {
+      "paidOn": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "twice": {
+        "type": "String"
+      },
+      "goods": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhat4": "{day} の仕入先の請求書で {amount}（払いすぎ）になった。",
+  "@dblWhat4": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhat5": "{day} に {amount} の返金を受けた。",
+  "@dblWhat5": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblCalc": "計算",
+  "dblCalcPaid": "払った合計",
+  "dblCalcBilled": "本当の請求の合計",
+  "dblCalcOver": "払いすぎ",
+  "dblCalcRefund": "返金",
+  "dblCalcLeft": "残り",
+  "dblLegend": "色の見方",
+  "dblLegendRed": "赤: 二重に払った額に関わるところ",
+  "dblLegendBlue": "青: 2 つ目の請求とその仕入",
+  "dblLegendYellow": "黄: 日付・受取人・手続済（いつ・だれに）",
+  "dblLegendName": "ファイル名も同じ色で枠を付けています。",
+  "dblFlow": "流れ",
+  "dblFlowHelp": "左から順に。番号はエビデンスの番号です。",
+  "dblFlowBill1": "請求書が来た",
+  "dblFlowPay1": "1 回目の支払い",
+  "dblFlowBill2": "請求書が来た。前の支払いが入っておらず、繰越 {carry} ＋ 今回 {goods}",
+  "@dblFlowBill2": {
+    "placeholders": {
+      "carry": {
+        "type": "String"
+      },
+      "goods": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFlowPay2": "請求額どおりに支払い → 繰越の {twice} を 2 回目として払った",
+  "@dblFlowPay2": {
+    "placeholders": {
+      "twice": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFlowOver": "仕入先の請求書で払いすぎ",
+  "dblFlowRefund": "仕入先から返金",
+  "dblEvidence": "エビデンス {n}",
+  "@dblEvidence": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhere": "どこで二重になったか",
+  "dblWhere1": "2 つ目の請求書（{evidence}）は前の支払いがまだ入っておらず、払った額が繰越に残っていた。",
+  "@dblWhere1": {
+    "placeholders": {
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhere2": "支払うときに「繰越の分はもう払った」と気付けば、{day} の請求書は今回の {goods} だけ払えばよかった。",
+  "@dblWhere2": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "goods": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoFile": "書類のファイルがありません",
+  "dblEvBill": "{day} の請求書（{amount}）",
+  "@dblEvBill": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblEvBillCarry": "{day} の請求書（{amount} … 繰越を含む）",
+  "@dblEvBillCarry": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblEvPay1": "{day} の振込（{amount} … 1 回目の支払い）",
+  "@dblEvPay1": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblEvPay2": "{day} の振込（{amount} … 繰越ごと払った）",
+  "@dblEvPay2": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblEvOver": "{day} の請求書（{amount} … 払いすぎ）",
+  "@dblEvOver": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblEvRefund": "{day} の請求書（返金を受けて）",
+  "@dblEvRefund": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFileName": "ファイル名",
+  "dblNoImage": "この形式の書類は画像にできません",
+  "dblLook": "見るところ",
+  "dblOnPage": "（{n} ページ目）",
+  "@dblOnPage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoBoxes": "書かれた場所が分からないため、枠は付けていません。読み取った値:",
+  "dblFPayDay": "指定日 {day}",
+  "@dblFPayDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFDocDate": "請求日 {day}",
+  "@dblFDocDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFPayee": "受取人（仕入先）",
+  "dblFStatus": "手続状況（手続済）",
+  "dblFSent": "振込金額 {v}",
+  "@dblFSent": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteOnce": "1 回目",
+  "dblNoteTwice": "うち {amount} は {day} に払い済み → 2 回目",
+  "@dblNoteTwice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFAmount": "請求額 {v}",
+  "@dblFAmount": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteFirstPaid": "{day} に全額払った {evidence}",
+  "@dblNoteFirstPaid": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteCarryPlus": "繰越 {carry} ＋ 今回 {goods}",
+  "@dblNoteCarryPlus": {
+    "placeholders": {
+      "carry": {
+        "type": "String"
+      },
+      "goods": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteOver": "払いすぎ",
+  "dblNoteLeft": "差し引き",
+  "dblFPrev": "前月御請求額 {v}",
+  "@dblFPrev": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteBillOf": "{day} の請求",
+  "@dblNoteBillOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFReceived": "御入金額 {v}",
+  "@dblFReceived": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteNotIn": "前の支払いがまだ入っていない",
+  "dblNoteSum": "払った額の合計",
+  "dblNoteRefund": "仕入先からの返金",
+  "dblFCarry": "繰越金額 {v}",
+  "@dblFCarry": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteStillCarried": "払った分が残ったまま",
+  "dblFPurchase": "今回の仕入 {v}",
+  "@dblFPurchase": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFTax": "消費税 {v}",
+  "@dblFTax": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFPayment": "入金 {v}",
+  "@dblFPayment": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblCardTwice": "二重払い {amount}（{day} の請求を 2 回払いました）",
+  "@dblCardTwice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dblCardWarn": "繰越 {carry} は {day} の請求書で支払済みです。今回払うのは {toPay} です",
+  "@dblCardWarn": {
+    "placeholders": {
+      "carry": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "toPay": {
+        "type": "String"
+      }
+    }
+  },
+  "dblCardRefunded": "二重払い {amount} は {day} に返金を受けました",
+  "@dblCardRefunded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dblCardRefunding": "返金 {refunded} / {amount}",
+  "@dblCardRefunding": {
+    "placeholders": {
+      "refunded": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dblMake": "資料を作る",
+  "dblMaking": "資料を作っています…",
+  "dblListTitle": "二重払い",
+  "dblPayNote": "繰越 {already} は支払済みなので、{toPay} にしました",
+  "@dblPayNote": {
+    "placeholders": {
+      "already": {
+        "type": "String"
+      },
+      "toPay": {
+        "type": "String"
+      }
+    }
+  },
+  "blNoPayNeeded": "支払いはいりません",
+  "blOverPaid": "払いすぎ {v}（仕入先から返してもらう額）",
+  "@blOverPaid": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  }
 }
