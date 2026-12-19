@@ -251,6 +251,9 @@ abstract class ProcurementRepository {
   /// The supplier bills, newest first.
   Future<ApiResult<List<PcReceipt>>> bills({int? supplierId});
 
+  /// The supplier's 注番 for a case set by hand ('' takes it off) (0296).
+  Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code);
+
   /// What came from a supplier and is not billed yet.
   Future<ApiResult<List<PcUnbilled>>> unbilled(int supplierId);
 
@@ -557,6 +560,10 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<List<PcReceipt>>> bills({int? supplierId}) => _rpc('pc_receipts_list', {'p': {'kind': 'invoice', 'supplier_id': supplierId}},
       (d) => [for (final e in _list(d)) PcReceipt.fromJson(e)]);
+
+  @override
+  Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code) =>
+      _rpc('pc_case_set_order_code', {'p_case': caseId, 'p_code': code}, (d) => d == true);
 
   @override
   Future<ApiResult<List<PcUnbilled>>> unbilled(int supplierId) =>

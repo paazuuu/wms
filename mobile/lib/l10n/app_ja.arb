@@ -4544,5 +4544,26 @@
       }
     }
   },
-  "blFromText": "振込控えの文字から読み取りました（AIは使っていません）"
+  "blFromText": "振込控えの文字から読み取りました（AIは使っていません）",
+  "rvBasisOrderCode": "注番",
+  "rvBasisNearDate": "注文日が近い",
+  "rvNoteOrderCode": "書類の注番に合う注文がありません",
+  "rvNoteNear": "注文日が {n} 日ずれた注文に当てました",
+  "@rvNoteNear": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvOrderCode": "注番 {code}",
+  "@rvOrderCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "pcOrderCode": "注番（仕入先の注文番号）",
+  "pcOrderCodeHelp": "10E など。納品書・請求書の注番でこの注文に当てます。空なら注文回答の件名【10E】や入荷から覚えます。"
 }

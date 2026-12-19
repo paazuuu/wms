@@ -1698,5 +1698,12 @@
   "blPayRest": "Added {now} to the {prev} paid before (the rest)",
   "blPaySplit": "The transfer of {total} is more than this bill: it is recorded on the bills chosen below too",
   "blPayWith": "{no} ({amount}) paid by the same transfer",
-  "blFromText": "Read from the slip's text (no AI)"
+  "blFromText": "Read from the slip's text (no AI)",
+  "rvBasisOrderCode": "Order no. (注番)",
+  "rvBasisNearDate": "Order date close",
+  "rvNoteOrderCode": "No order has the 注番 on the paper",
+  "rvNoteNear": "Put on the order {n} days off the date",
+  "rvOrderCode": "注番 {code}",
+  "pcOrderCode": "Supplier order no. (注番)",
+  "pcOrderCodeHelp": "e.g. 10E. Papers with this 注番 go to this order. Left empty, it is learnt from the answer's subject 【10E】 or from receipts."
 }

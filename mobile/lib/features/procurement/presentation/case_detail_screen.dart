@@ -209,6 +209,7 @@ class _Header extends StatelessWidget {
           kv(l.pcSupplier, c.supplierName ?? '—'),
           kv(l.pcWarehouse, c.warehouseName ?? '—'),
           kv(l.pcClassCode, c.classCode ?? '—'),
+          kv(l.pcOrderCode, c.orderCode ?? '—'),
           kv(l.pcWishDate, '${fmtDay(c.wishDate)}${days == null ? '' : '  (${l.pcDaysSince(days)})'}'),
         ]),
         if (c.sourceCaseNo != null) ...[
@@ -622,6 +623,7 @@ class _EditHeaderDialog extends ConsumerStatefulWidget {
 
 class _EditHeaderDialogState extends ConsumerState<_EditHeaderDialog> {
   late final _cls = TextEditingController(text: widget.c.classCode ?? '');
+  late final _oc = TextEditingController(text: widget.c.orderCode ?? '');
   late final _title = TextEditingController(text: widget.c.title ?? '');
   late final _note = TextEditingController(text: widget.c.note ?? '');
   late int? _warehouseId = widget.c.warehouseId;
@@ -631,6 +633,7 @@ class _EditHeaderDialogState extends ConsumerState<_EditHeaderDialog> {
   @override
   void dispose() {
     _cls.dispose();
+    _oc.dispose();
     _title.dispose();
     _note.dispose();
     super.dispose();
@@ -663,6 +666,11 @@ class _EditHeaderDialogState extends ConsumerState<_EditHeaderDialog> {
             onChanged: (v) => setState(() => _warehouseId = v),
           ),
           TextField(controller: _cls, decoration: InputDecoration(labelText: l.pcClassCode)),
+          TextField(
+            key: const ValueKey('edit-order-code'),
+            controller: _oc,
+            decoration: InputDecoration(labelText: l.pcOrderCode, helperText: l.pcOrderCodeHelp, helperMaxLines: 2),
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l.pcWishDate),
@@ -696,6 +704,11 @@ class _EditHeaderDialogState extends ConsumerState<_EditHeaderDialog> {
                       title: _title.text.trim().isEmpty ? null : _title.text.trim(),
                       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
                     )));
+            // 注番 (0296): kept apart from the header.
+            final oc = _oc.text.trim().toUpperCase();
+            if (ok != null && oc != (widget.c.orderCode ?? '') && context.mounted) {
+              await pcRun(context, ref.read(procurementRepositoryProvider).setCaseOrderCode(widget.c.id, oc));
+            }
             if (ok != null && context.mounted) Navigator.of(context).pop(true);
           },
           child: Text(l.pcSave),

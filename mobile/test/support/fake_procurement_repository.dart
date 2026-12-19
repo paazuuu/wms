@@ -504,6 +504,14 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<List<PcUnbilled>>> unbilled(int supplierId) async => ApiSuccess(unbilledLines);
 
+  final orderCodesSet = <(int, String)>[];
+
+  @override
+  Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code) async {
+    orderCodesSet.add((caseId, code));
+    return const ApiSuccess(true);
+  }
+
   /// What orderChanges gives (0268).
   List<Map<String, dynamic>> changes = const [];
 

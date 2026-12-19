@@ -211,6 +211,7 @@ class _BillRow {
         'qty': planQty,
         'order_date': orderDate,
         'class_code': line.classCode,
+        'order_code': line.orderCode,
       };
 
   Map<String, dynamic> toSave({List<PcAlloc>? allocs}) => {
@@ -222,6 +223,7 @@ class _BillRow {
         'qty': planQty,
         'order_date': orderDate,
         'class_code': line.classCode,
+        'order_code': line.orderCode,
         'unit_price': planPrice,
         'note': cases && canCases ? '入数 $pack・ケースで数えた（$count 個）' : line.note,
         'allocs': [for (final a in allocs ?? plan?.allocs ?? const <PcAlloc>[]) a.toJson()],
@@ -618,6 +620,8 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
               ),
             ),
             if (r.line.classCode != null) Chip(label: Text(r.line.classCode!), visualDensity: VisualDensity.compact),
+            if (r.line.orderCode != null)
+              Chip(label: Text(l.rvOrderCode(r.line.orderCode!)), visualDensity: VisualDensity.compact, key: ValueKey('bl-ocode-$i')),
             if (r.canCases)
               SegmentedButton<bool>(
                 key: ValueKey('bl-unit-$i'),
@@ -654,8 +658,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
                 pcBillOverText(context, p.over,
                     unknown: p.state == PcReceiptState.unknown, price: r.unitPrice, key: ValueKey('bl-over-$i')),
               for (final n in p.notes)
-                Text(n == 'class_code_unmatched' ? l.rvNoteClass : l.rvNoteDate,
-                    style: t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800)),
+                Text(pcPlanNote(l, n), style: t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800)),
             ]),
         ]),
       ),
@@ -750,6 +753,7 @@ class BillScreen extends ConsumerWidget {
                       if (x.unitPrice != null) Text('${l.blColPrice} ${fmtMoney(x.unitPrice)}'),
                       if (x.orderDate != null) Text('${l.rvColOrderDate} ${fmtDay(x.orderDate)}'),
                       if (x.classCode != null) Text(x.classCode!),
+                      if (x.orderCode != null) Text(l.rvOrderCode(x.orderCode!)),
                     ]),
                     for (final a in x.allocs)
                       Padding(

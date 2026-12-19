@@ -42,6 +42,23 @@ String pcAllocBasisLabel(AppLocalizations l, PcAllocBasis b) => switch (b) {
       PcAllocBasis.manual => l.rvBasisManual,
     };
 
+/// Why an allotment went where it went: what exactly matched (注番, a
+/// 注文日 a few days off) when known, else its basis.
+String pcAllocLabel(AppLocalizations l, PcAlloc a) => switch (a.detail) {
+      'order_code' => l.rvBasisOrderCode,
+      'near_date' => l.rvBasisNearDate,
+      _ => pcAllocBasisLabel(l, a.basis),
+    };
+
+/// A plan's note in words: what the paper said that matched no order, or
+/// how far off the 注文日 was.
+String pcPlanNote(AppLocalizations l, String n) {
+  if (n == 'class_code_unmatched') return l.rvNoteClass;
+  if (n == 'order_code_unmatched') return l.rvNoteOrderCode;
+  if (n.startsWith('order_date_near:')) return l.rvNoteNear(int.tryParse(n.substring(16)) ?? 0);
+  return l.rvNoteDate;
+}
+
 String _iso(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// One allotment: the order (its 注文日), how many, and why — amber when
@@ -57,7 +74,7 @@ class PcAllocChip extends StatelessWidget {
     final amber = Colors.amber.shade800;
     final color = a.sure ? Theme.of(context).colorScheme.primary : amber;
     return Tooltip(
-      message: pcAllocBasisLabel(l, a.basis),
+      message: pcAllocLabel(l, a),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
@@ -68,7 +85,7 @@ class PcAllocChip extends StatelessWidget {
         child: Text(
           '${l.rvOrderChip(a.orderNo ?? a.caseNo ?? '#${a.caseId}', fmtDay(a.orderedOn))}'
           '${a.classCode == null ? '' : ' ${a.classCode}'} ×${fmtQty(a.qty)} · '
-          '${a.sure ? l.rvSure : l.rvGuess}（${pcAllocBasisLabel(l, a.basis)}）',
+          '${a.sure ? l.rvSure : l.rvGuess}（${pcAllocLabel(l, a)}）',
           style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
         ),
       ),
@@ -165,6 +182,7 @@ class _Row {
         'qty': count,
         'order_date': orderDate,
         'class_code': line.classCode,
+        'order_code': line.orderCode,
       };
 
   Map<String, dynamic> toSave() => {
@@ -176,6 +194,7 @@ class _Row {
         'qty': count,
         'order_date': orderDate,
         'class_code': line.classCode,
+        'order_code': line.orderCode,
         'unit_price': line.unitPrice,
         'allocs': [for (final a in plan?.allocs ?? const <PcAlloc>[]) a.toJson()],
       };
@@ -376,6 +395,8 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
               ),
             ),
             if (r.line.classCode != null) Chip(label: Text(r.line.classCode!), visualDensity: VisualDensity.compact),
+            if (r.line.orderCode != null)
+              Chip(label: Text(l.rvOrderCode(r.line.orderCode!)), visualDensity: VisualDensity.compact, key: ValueKey('rv-ocode-$i')),
           ]),
           const SizedBox(height: 6),
           if (p != null)
@@ -383,8 +404,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
               for (final (k, a) in p.allocs.indexed) PcAllocChip(key: ValueKey('rv-alloc-$i-$k'), a: a),
               if (p.over > 0) pcOverText(context, p.over, unknown: p.state == PcReceiptState.unknown, key: ValueKey('rv-over-$i')),
               for (final n in p.notes)
-                Text(n == 'class_code_unmatched' ? l.rvNoteClass : l.rvNoteDate,
-                    style: t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800)),
+                Text(pcPlanNote(l, n), style: t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800)),
             ]),
         ]),
       ),
@@ -444,6 +464,7 @@ class ReceiptScreen extends ConsumerWidget {
                       Text('${l.rvColQty} ${fmtQty(x.qty)}'),
                       if (x.orderDate != null) Text('${l.rvColOrderDate} ${fmtDay(x.orderDate)}'),
                       if (x.classCode != null) Text(x.classCode!),
+                      if (x.orderCode != null) Text(l.rvOrderCode(x.orderCode!)),
                     ]),
                     for (final a in x.allocs)
                       Padding(

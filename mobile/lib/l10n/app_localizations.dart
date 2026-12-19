@@ -10152,6 +10152,48 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'振込控えの文字から読み取りました（AIは使っていません）'**
   String get blFromText;
+
+  /// No description provided for @rvBasisOrderCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'注番'**
+  String get rvBasisOrderCode;
+
+  /// No description provided for @rvBasisNearDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日が近い'**
+  String get rvBasisNearDate;
+
+  /// No description provided for @rvNoteOrderCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類の注番に合う注文がありません'**
+  String get rvNoteOrderCode;
+
+  /// No description provided for @rvNoteNear.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日が {n} 日ずれた注文に当てました'**
+  String rvNoteNear(int n);
+
+  /// No description provided for @rvOrderCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'注番 {code}'**
+  String rvOrderCode(String code);
+
+  /// No description provided for @pcOrderCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'注番（仕入先の注文番号）'**
+  String get pcOrderCode;
+
+  /// No description provided for @pcOrderCodeHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'10E など。納品書・請求書の注番でこの注文に当てます。空なら注文回答の件名【10E】や入荷から覚えます。'**
+  String get pcOrderCodeHelp;
 }
 
 class _AppLocalizationsDelegate

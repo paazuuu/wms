@@ -168,4 +168,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(find.byKey(const ValueKey('line-unsure-41'))).data, '6（目星 4）');
   });
+
+  test('a line\'s 注番 from what the reader wrote; why it went where, in words', () {
+    expect(const PcLine(note: '注番 10E').orderCode, '10E');
+    expect(const PcLine(note: 'BL        11a').orderCode, '11A');
+    expect(const PcLine(note: 'サービス').orderCode, isNull);
+  });
+
+  testWidgets('a delivery note with 注番 and a 注文日 a day off: sent with the paper, why each went where shown, the order\'s 注番 set by hand',
+      (tester) async {
+    final repo = FakeProcurementRepository(
+      readResult: PcRead.fromJson(const {
+        'lines': [
+          {'product_code': 'ABC-1', 'delivered_qty': 4, 'note': '注番 11F'},
+          {'product_code': 'ABC-2', 'delivered_qty': 3, 'order_date': '2026-11-13'},
+        ],
+      }),
+    )..receiptPlans = {
+        0: PcReceiptPlan(key: 0, allocs: [
+          PcAlloc(lineId: 11, caseId: 1, orderNo: 'OD-000001', orderedOn: DateTime(2026, 11, 12), qty: 4, basis: PcAllocBasis.classCode, detail: 'order_code'),
+        ]),
+        1: PcReceiptPlan(key: 1, notes: const ['order_date_near:1'], allocs: [
+          PcAlloc(lineId: 12, caseId: 1, orderNo: 'OD-000001', orderedOn: DateTime(2026, 11, 12), qty: 3, basis: PcAllocBasis.orderDate, detail: 'near_date'),
+        ]),
+      };
+    await pumpPc(tester, const ReceiptNewScreen(), repo,
+        size: const Size(1400, 1400), overrides: [suppliersProvider.overrideWith((ref) async => const [Named(3, 'テスト通商')])]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('rv-supplier')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('テスト通商').last);
+    await tester.pumpAndSettle();
+    picker.toPick.add(PlatformFile(name: 'nohin.pdf', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    await tester.tap(find.byKey(const ValueKey('rv-file')));
+    await tester.pumpAndSettle();
+    expect([for (final x in repo.plannedReceipts.last.$2) x['order_code']], ['11F', null]);
+    expect(find.byKey(const ValueKey('rv-ocode-0')), findsOneWidget);
+    expect(find.textContaining('×4 · 確定（注番）'), findsOneWidget);
+    expect(find.textContaining('×3 · 確定（注文日が近い）'), findsOneWidget);
+    expect(find.text('注文日が 1 日ずれた注文に当てました'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('rv-save')));
+    await tester.pumpAndSettle();
+    final lines = repo.savedReceipts.single['lines'] as List;
+    expect(((lines[0] as Map)['order_code'], ((lines[0] as Map)['allocs'] as List).single['detail']), ('11F', 'order_code'));
+
+  });
+
+  testWidgets('the order\'s 注番 shown on the case and set by hand', (tester) async {
+    const c = PcCase(id: 5, caseNo: 'PC-000005', status: PcStatus.confirmed, supplierName: 'テスト通商', orderCode: '11F', lines: [
+      PcLine(id: 41, lineNo: 1, productCode: 'ABC-1', confirmed: 10),
+    ]);
+    final repo2 = FakeProcurementRepository(cases: [c]);
+    await pumpPc(tester, CaseDetailScreen(id: c.id), repo2, size: const Size(1800, 1400));
+    await tester.pumpAndSettle();
+    expect(find.text('11F'), findsWidgets);
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('案件を編集'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('edit-order-code')), '11g');
+    await tester.tap(find.text('保存').last);
+    await tester.pumpAndSettle();
+    expect(repo2.orderCodesSet, [(5, '11G')]);
+  });
 }

@@ -57,6 +57,7 @@ class PcAlloc extends Equatable {
     this.cancelled,
     this.billed,
     this.linePrice,
+    this.detail,
   });
 
   factory PcAlloc.fromJson(Map<String, dynamic> j) => PcAlloc(
@@ -80,6 +81,7 @@ class PcAlloc extends Equatable {
         cancelled: _i(j['cancelled']),
         billed: _i(j['billed']),
         linePrice: _d(j['line_price']),
+        detail: _s(j['detail']),
       );
 
   /// Kept (0293): null while only planned.
@@ -107,15 +109,20 @@ class PcAlloc extends Equatable {
   final int? billed;
   final double? linePrice;
 
+  /// What exactly matched (0296): order_code (注番), near_date (a 注文日 a
+  /// few days off).
+  final String? detail;
+
   PcAlloc withQty(int q) => PcAlloc(
       id: id, lineId: lineId, caseId: caseId, caseNo: caseNo, orderId: orderId, orderNo: orderNo, orderedOn: orderedOn,
       classCode: classCode, owed: owed, qty: q, basis: basis, sure: sure, wished: wished, available: available, reply: reply,
-      confirmed: confirmed, delivered: delivered, cancelled: cancelled, billed: billed, linePrice: linePrice);
+      confirmed: confirmed, delivered: delivered, cancelled: cancelled, billed: billed, linePrice: linePrice, detail: detail);
 
-  Map<String, dynamic> toJson() => {'line_id': lineId, 'qty': qty, 'basis': pcAllocBasisName(basis), 'sure': sure};
+  Map<String, dynamic> toJson() =>
+      {'line_id': lineId, 'qty': qty, 'basis': pcAllocBasisName(basis), 'sure': sure, if (detail != null) 'detail': detail};
 
   @override
-  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered, billed, linePrice];
+  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered, billed, linePrice, detail];
 }
 
 /// ok: all of it went to orders; extra (過剰): more than was owed;
@@ -160,6 +167,7 @@ class PcReceiptLine extends Equatable {
     this.orderDate,
     this.classCode,
     this.unitPrice,
+    this.orderCode,
     this.allocs = const [],
     this.over = 0,
   });
@@ -175,6 +183,7 @@ class PcReceiptLine extends Equatable {
         orderDate: _day(j['order_date']),
         classCode: _s(j['class_code']),
         unitPrice: _d(j['unit_price']),
+        orderCode: _s(j['order_code']),
         allocs: [for (final a in _list(j['allocs'])) PcAlloc.fromJson(a)],
         over: _i(j['over']) ?? 0,
       );
@@ -188,6 +197,9 @@ class PcReceiptLine extends Equatable {
 
   /// On a bill: its unit price.
   final double? unitPrice;
+
+  /// The supplier's 注番 written on it (0296).
+  final String? orderCode;
   final List<PcAlloc> allocs;
 
   /// Not put on any order (過剰・注文外).

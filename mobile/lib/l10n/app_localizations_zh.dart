@@ -5775,4 +5775,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get blFromText => '已从转账凭证文字读取（未使用AI）';
+
+  @override
+  String get rvBasisOrderCode => '注番（订单号）';
+
+  @override
+  String get rvBasisNearDate => '订单日期接近';
+
+  @override
+  String get rvNoteOrderCode => '没有与单据注番相符的订单';
+
+  @override
+  String rvNoteNear(int n) {
+    return '已分配给日期相差 $n 天的订单';
+  }
+
+  @override
+  String rvOrderCode(String code) {
+    return '注番 $code';
+  }
+
+  @override
+  String get pcOrderCode => '注番（供应商订单号）';
+
+  @override
+  String get pcOrderCodeHelp => '如 10E。带此注番的单据会分配到此订单。留空则从回复标题【10E】或到货中学习。';
 }

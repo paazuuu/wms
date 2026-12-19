@@ -5817,4 +5817,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get blFromText => '振込控えの文字から読み取りました（AIは使っていません）';
+
+  @override
+  String get rvBasisOrderCode => '注番';
+
+  @override
+  String get rvBasisNearDate => '注文日が近い';
+
+  @override
+  String get rvNoteOrderCode => '書類の注番に合う注文がありません';
+
+  @override
+  String rvNoteNear(int n) {
+    return '注文日が $n 日ずれた注文に当てました';
+  }
+
+  @override
+  String rvOrderCode(String code) {
+    return '注番 $code';
+  }
+
+  @override
+  String get pcOrderCode => '注番（仕入先の注文番号）';
+
+  @override
+  String get pcOrderCodeHelp =>
+      '10E など。納品書・請求書の注番でこの注文に当てます。空なら注文回答の件名【10E】や入荷から覚えます。';
 }

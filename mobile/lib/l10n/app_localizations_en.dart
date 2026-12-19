@@ -5929,4 +5929,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blFromText => 'Read from the slip\'s text (no AI)';
+
+  @override
+  String get rvBasisOrderCode => 'Order no. (注番)';
+
+  @override
+  String get rvBasisNearDate => 'Order date close';
+
+  @override
+  String get rvNoteOrderCode => 'No order has the 注番 on the paper';
+
+  @override
+  String rvNoteNear(int n) {
+    return 'Put on the order $n days off the date';
+  }
+
+  @override
+  String rvOrderCode(String code) {
+    return '注番 $code';
+  }
+
+  @override
+  String get pcOrderCode => 'Supplier order no. (注番)';
+
+  @override
+  String get pcOrderCodeHelp =>
+      'e.g. 10E. Papers with this 注番 go to this order. Left empty, it is learnt from the answer\'s subject 【10E】 or from receipts.';
 }

@@ -243,7 +243,11 @@ class PcLine extends Equatable {
   static final _codeAndOrder = RegExp(r'^([A-Za-z]{2})[\s　]+(\d{1,2}[A-Za-z])$');
 
   /// The supplier's order number (10E) the line names, if it does.
-  String? get orderCode => extra['注番'] ?? _codeAndOrder.firstMatch((note ?? '').trim())?.group(2)?.toUpperCase();
+  String? get orderCode =>
+      extra['注番'] ??
+      _codeAndOrder.firstMatch((note ?? '').trim())?.group(2)?.toUpperCase() ??
+      // The reader's 「注番 10E」 (0295).
+      RegExp(r'注番[\s　:：]*(\d{1,2}[A-Za-z])').firstMatch(note ?? '')?.group(1)?.toUpperCase();
 
   PcLine withNoteCodes() {
     final m = _codeAndOrder.firstMatch((note ?? '').trim());
@@ -441,6 +445,7 @@ class PcCase extends Equatable {
     this.warehouseId,
     this.warehouseName,
     this.classCode,
+    this.orderCode,
     this.wishDate,
     this.title,
     this.note,
@@ -473,6 +478,10 @@ class PcCase extends Equatable {
   final int? warehouseId;
   final String? warehouseName;
   final String? classCode;
+
+  /// The supplier's 注番 for this order (10E): set on it, or found in its
+  /// answer's 件名 (0296).
+  final String? orderCode;
 
   /// The first wish's day (from the inquiry file's name).
   final DateTime? wishDate;
@@ -526,6 +535,7 @@ class PcCase extends Equatable {
         warehouseId: _i(j['warehouse_id']),
         warehouseName: _s(j['warehouse_name']),
         classCode: _s(j['class_code']),
+        orderCode: _s(j['order_code_found']) ?? _s(j['order_code']),
         wishDate: _day(j['wish_date']),
         title: _s(j['title']),
         note: _s(j['note']),
@@ -551,7 +561,7 @@ class PcCase extends Equatable {
       );
 
   @override
-  List<Object?> get props => [id, caseNo, status, invoices, changes, invoiced, paid, orderId, orderNo, docs, supplierId, supplierName, warehouseId, warehouseName, classCode,
+  List<Object?> get props => [id, caseNo, status, invoices, changes, invoiced, paid, orderId, orderNo, docs, supplierId, supplierName, warehouseId, warehouseName, classCode, orderCode,
         wishDate, title, note, sourceCaseNo, lines, steps, lineCount, wishedTotal, availableTotal, confirmedTotal,
         deliveredTotal, shippedTotal, deliveredOn, days];
 }
