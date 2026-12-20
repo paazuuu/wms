@@ -10997,6 +10997,7 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
   - 二重払いのカードにも、手書きの書き込みを一行ずつ出す（1 回目の支払いの分は赤）。
 - 試したこと: 参考ファイルの 11/07 の請求書を、このプロンプトで本番と同じモデルに読ませた。2 行とも金額と手書きの日付を正しく読み、手書きの文字だけを囲む枠も合っていた。試した結果は保存していない。
 - 既にある請求書は、読み直すと note・memo が入る。
+- デプロイ: procurement-read v26、ocr-delivery-note v21（どちらも起動を確認）。
 - ocr-delivery-note も現在のソースで再デプロイした:
   - 前回のデプロイ以降の読み取りの変更は import-plan で既に本番に出ているものと同じ。
   - Gemini と DB を偽物にした手元の通しの試験で、読み取り 2 回 → 記録 → 200 を確かめた。
