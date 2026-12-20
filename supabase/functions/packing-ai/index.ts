@@ -38,6 +38,7 @@ import {
   acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, hFailing, hHasError, hScore, packingChecks, pickBest, proposeEditPrompt,
 } from "../_shared/harness.ts";
 import { type CartonFact, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
+import { beforeDeadline, PACKING_DEADLINE_MS, PackingCancelled, packingFailCause, packingJob, packingRun } from "../_shared/packing_run.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -106,6 +107,14 @@ Deno.serve(async (req) => {
       const started = Date.now();
       const input = lines(body.lines).filter((l) => (l.qty ?? 0) > 0);
       if (!input.length) return json({ message: "lines are required" }, 400);
+      // 0305: each step said for the app's progress bar; a 中止 heard at the
+      // next step; why it could not be made kept in the run log.
+      const run = packingRun(packingJob(body.job), {
+        title: String(body.title ?? "").slice(0, 200) || null, products: input.length,
+        pieces: input.reduce((a, l) => a + (l.qty ?? 0), 0), constraints: body.constraints ? String(body.constraints).slice(0, 1000) : null,
+      }, rpc);
+      try {
+      await run.step("knowledge", `${input.length} 品目`);
       // What the knowledge knows of each product's weight and size.
       const facts = await rpc("knowledge_lookup", {
         p: input.filter((l) => l.product_code || l.jan_code)
@@ -121,6 +130,7 @@ Deno.serve(async (req) => {
       }
       // The cartons (0289): 入数, size, the empty carton and packing; the
       // pallet's height and weight to stay under; the fewest pallets.
+      await run.step("cartons");
       const cartons = (await rpc("packing_carton_facts", {
         p_codes: [...new Set(input.map((l) => l.product_code).filter((c): c is string => !!c))],
       }) ?? {}) as Record<string, CartonFact>;
@@ -135,21 +145,28 @@ Deno.serve(async (req) => {
         }
         return p;
       };
+      await run.step("examples");
       const examples = (await rpc("packing_examples_for", {
         p: { codes: input.map((l) => l.product_code).filter(Boolean), makers: input.map((l) => l.maker).filter(Boolean), limit: 4 },
       }) ?? []) as Example[];
       const rules = (await rpc("packing_rules_current", {}) ?? {}) as { version?: number; body_md?: string };
       const constraints = body.constraints ? String(body.constraints).slice(0, 1000) : null;
+      // The function is cut off at 150 s (HTTP 546), with nothing kept: the
+      // AI given until 135 s from the start, so a run that will not finish
+      // ends itself and says why (0305).
       const proposeWith = async (md: string) =>
-        figured(tidyProposal(await geminiLight([{ text: proposePrompt({ lines: input, examples, rulesMd: md, constraints, pallet: { spec, plan } }) }],
-          PROPOSAL_SCHEMA, "packing_propose", true), input));
+        figured(tidyProposal(await beforeDeadline(geminiLight([{ text: proposePrompt({ lines: input, examples, rulesMd: md, constraints, pallet: { spec, plan } }) }],
+          PROPOSAL_SCHEMA, "packing_propose", true), started + PACKING_DEADLINE_MS), input));
+      await run.step("ai", `${input.length} 品目・見積もり ${plan.min_pallets ?? "?"} 枚`);
       let proposal = await proposeWith(rules.body_md ?? "");
+      await run.step("check", `${proposal.pallets.length} 枚`);
       const baseChecks = packingChecks(proposal, constraints, spec.max_height_cm);
       let checks = baseChecks;
       let chosen = "base";
       let tried = 0;
       let runId: number | null = null;
       if (hHasError(baseChecks) && rules.body_md && body.harness !== false && Date.now() - started < 60000) {
+        await run.step("harness", hFailing(baseChecks).map((c) => c.message).join(" / ").slice(0, 280));
         const evidence = [
           `## 今回の発注（${input.length} 行）\n` + input.slice(0, 60).map((l) =>
             `#${l.line_no} ${[l.product_code, l.name, l.qty, l.weight_g == null ? "重さ?" : `${l.weight_g}g`].map((v) => v ?? "-").join(" / ")}`
@@ -192,8 +209,12 @@ Deno.serve(async (req) => {
         });
         runId = typeof id === "number" ? id : null;
       }
-      if (!proposal.pallets.length) return json({ message: "the AI gave no pallets", ai_failure: lightFailure() }, 502);
+      if (!proposal.pallets.length) {
+        await run.end({ status: "failed", error: "the AI gave no pallets", cause: "no_pallets" });
+        return json({ message: "the AI gave no pallets", ai_failure: lightFailure() }, 502);
+      }
       // Still too tall: split at whole cartons, so no pallet passes the height.
+      await run.step("split");
       const tall = splitTall(proposal.pallets, plan, lineQty, spec);
       if (tall.split.length) {
         proposal = figured({ ...proposal, pallets: tall.pallets });
@@ -209,6 +230,7 @@ Deno.serve(async (req) => {
         version: rules.version ?? null, run_id: runId, chosen, tried, base_score: hScore(baseChecks), score: hScore(checks),
         problems: hFailing(checks).map((c) => ({ severity: c.severity, message: c.message })),
       };
+      await run.step("save");
       const id = await rpc("packing_proposal_save", {
         p: {
           title: String(body.title ?? "").slice(0, 200) || "パッキング提案",
@@ -218,8 +240,12 @@ Deno.serve(async (req) => {
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null,
         },
       });
-      if (typeof id !== "number") return json({ message: "packing_proposal_save failed" }, 502);
+      if (typeof id !== "number") {
+        await run.end({ status: "failed", error: "packing_proposal_save failed", cause: "save" });
+        return json({ message: "packing_proposal_save failed" }, 502);
+      }
       if (runId) await rpc("ai_harness_run_link", { p_id: runId, p_subject_id: id });
+      await run.end({ status: "done", proposal_id: id, pallets: proposal.pallets.length });
       return json({
         data: {
           id, proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan },
@@ -227,6 +253,19 @@ Deno.serve(async (req) => {
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null, ai_failure: lightFailure(),
         },
       });
+      } catch (e) {
+        if (e instanceof PackingCancelled) {
+          await run.end({ status: "cancelled", cause: "cancelled" });
+          return json({ message: "packing_cancelled" }, 409);
+        }
+        const message = String((e as Error)?.message ?? e);
+        const failure = lightFailure();
+        await run.end({
+          status: "failed", error: [message, failure ? `(${failure.kind} ${failure.status ?? ""} ${failure.message})` : ""].join(" ").trim(),
+          cause: packingFailCause(`${message} ${failure?.message ?? ""} ${failure?.status ?? ""}`),
+        });
+        return json({ message, ai_failure: failure }, 502);
+      }
     }
 
     if (body.mode === "cartons") {

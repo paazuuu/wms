@@ -119,8 +119,28 @@ class _FakePacking implements PackingAiRepository {
   @override
   Future<ApiResult<PkProposal>> proposal(int id) async => ApiSuccess(current);
 
+  /// The run log (0305).
+  List<PkRun> runList = const [];
+  final runsAsked = <bool>[];
+
   @override
-  Future<ApiResult<int>> propose({required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile}) async {
+  Future<ApiResult<PkRun?>> run(String job) async => const ApiSuccess(null);
+
+  @override
+  Future<ApiResult<List<PkRun>>> runs({bool failedOnly = false}) async {
+    runsAsked.add(failedOnly);
+    return ApiSuccess([for (final r in runList) if (!failedOnly || r.failed) r]);
+  }
+
+  @override
+  Future<ApiResult<bool>> cancelRun(String job) async => const ApiSuccess(true);
+
+  @override
+  Future<ApiResult<bool>> runFailed(String job, {required String error, required String cause}) async => const ApiSuccess(true);
+
+  @override
+  Future<ApiResult<int>> propose(
+      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop}) async {
     proposed.add((title, lines, constraints, orderId));
     return const ApiSuccess(5);
   }
@@ -352,5 +372,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(pk.savedRules.single, ('# パッキングの決まり\n\n- 重いものは下に\n- 割れ物は上に', '手で編集'));
     expect(find.text('v2'), findsOneWidget);
+  });
+
+  testWidgets('the run log (0305): how each run ended, at which step and why; the causes most met with what to do', (tester) async {
+    PkRun run(String job, String status, {String? stage, String? cause, String? error, int? pallets}) => PkRun.fromJson({
+          'job': job, 'status': status, 'title': '出庫 $job', 'products': 150, 'stage': stage, 'error_stage': stage, 'cause': cause,
+          'error': error, 'pallets': pallets, 'ms': 72000, 'started_at': '2026-12-20T08:00:00Z',
+          'stages': [
+            const {'stage': 'knowledge', 'at': '2026-12-20T08:00:01Z'},
+            if (stage != null) {'stage': stage, 'at': '2026-12-20T08:00:05Z', 'note': '150 品目'},
+          ],
+        });
+    final pk = _FakePacking()
+      ..runList = [
+        run('pk-run00001', 'done', stage: 'save', pallets: 3),
+        run('pk-run00002', 'failed', stage: 'ai', cause: 'timeout', error: 'The signal has been aborted'),
+        run('pk-run00003', 'failed', stage: 'ai', cause: 'timeout', error: 'Connection timeout'),
+        run('pk-run00004', 'lost', stage: 'harness'),
+        run('pk-run00005', 'cancelled', stage: 'ai', cause: 'cancelled'),
+      ];
+    await pumpPc(tester, const PackingAiScreen(tab: 'runs'), FakeProcurementRepository(),
+        size: const Size(1400, 1800), overrides: [packingAiRepositoryProvider.overrideWithValue(pk)]);
+    await tester.pumpAndSettle();
+    expect(find.text('直近 5 回: 完了 1・作れなかった 3・中止 1'), findsOneWidget);
+    expect(find.byKey(const ValueKey('prn-improve-timeout')), findsOneWidget);
+    expect(find.textContaining('時間内に終わりませんでした × 2 回 → 品目が多いと時間がかかります'), findsOneWidget);
+    expect(find.textContaining('途中で止まりました（サーバーの時間制限の可能性） × 1 回'), findsOneWidget);
+    expect(find.text('3 枚・72 秒'), findsOneWidget);
+    expect(find.text('AIが振り分ける の段階で: 時間内に終わりませんでした'), findsNWidgets(2));
+    expect(find.text('決まりを直して試す の段階で: 途中で止まりました（サーバーの時間制限の可能性）'), findsOneWidget);
+    // Opened: what to do, each step, the error as it was.
+    await tester.tap(find.byKey(const ValueKey('prn-run-pk-run00002')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('prn-run-error-pk-run00002')), findsOneWidget);
+    expect(find.textContaining('4. AIが振り分ける（150 品目）'), findsOneWidget);
+    // Only those that could not be made.
+    await tester.tap(find.byKey(const ValueKey('prn-only-failed')));
+    await tester.pumpAndSettle();
+    expect(pk.runsAsked.last, isTrue);
+    expect(find.byKey(const ValueKey('prn-run-pk-run00001')), findsNothing);
+    expect(find.text('直近 3 回: 完了 0・作れなかった 3・中止 0'), findsOneWidget);
   });
 }

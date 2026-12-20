@@ -5558,5 +5558,164 @@
       }
     }
   },
-  "pcrSee": "ダッシュボードで見る"
+  "pcrSee": "ダッシュボードで見る",
+  "prnStKnowledge": "商品の重さ・サイズを調べる",
+  "prnStCartons": "箱の情報とパレットの条件",
+  "prnStExamples": "過去の例と決まりを集める",
+  "prnStAi": "AIが振り分ける",
+  "prnStCheck": "数・重さ・高さを確かめる",
+  "prnStHarness": "決まりを直して試す",
+  "prnStSplit": "高すぎるパレットを分ける",
+  "prnStSave": "保存",
+  "prnProgress": "全体の {pct}%（{step}/{steps} {stage}）・{secs} 秒",
+  "@prnProgress": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "steps": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      },
+      "secs": {
+        "type": "String"
+      }
+    }
+  },
+  "prnStarting": "始めています…（{secs} 秒）",
+  "@prnStarting": {
+    "placeholders": {
+      "secs": {
+        "type": "String"
+      }
+    }
+  },
+  "prnCancel": "中止",
+  "prnCancelled": "AIの振り分けを中止しました",
+  "prnLastFailed": "前回は作れませんでした（{stage} の段階）: {cause}",
+  "@prnLastFailed": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "prnLastCancelled": "前回は中止しました（{stage} の段階）",
+  "@prnLastCancelled": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "prnFix": "対処: {fix}",
+  "@prnFix": {
+    "placeholders": {
+      "fix": {
+        "type": "String"
+      }
+    }
+  },
+  "prnSeeLog": "実行ログを見る",
+  "prnTab": "実行ログ",
+  "prnLogHelp": "AIでパレットに振り分けた実行の記録です。作れなかったときは、どの段階で・なぜ止まったかと対処を残します。",
+  "prnOnlyFailed": "作れなかったものだけ",
+  "prnNone": "まだ記録はありません",
+  "prnSummary": "直近 {n} 回: 完了 {done}・作れなかった {failed}・中止 {cancelled}",
+  "@prnSummary": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      },
+      "cancelled": {
+        "type": "String"
+      }
+    }
+  },
+  "prnImprove": "改善案（多い原因から）",
+  "prnImproveRow": "{cause} × {n} 回 → {fix}",
+  "@prnImproveRow": {
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "fix": {
+        "type": "String"
+      }
+    }
+  },
+  "prnStatusRunning": "実行中",
+  "prnStatusDone": "完了",
+  "prnStatusFailed": "作れなかった",
+  "prnStatusCancelled": "中止",
+  "prnStatusLost": "途中で止まった",
+  "prnRunDone": "{pallets} 枚・{secs} 秒",
+  "@prnRunDone": {
+    "placeholders": {
+      "pallets": {
+        "type": "String"
+      },
+      "secs": {
+        "type": "String"
+      }
+    }
+  },
+  "prnRunAt": "{stage} の段階で: {cause}",
+  "@prnRunAt": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "prnRunProducts": "{n} 品目",
+  "@prnRunProducts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "prnError": "エラーの内容",
+  "prnCauseQuota": "AIの利用上限に達しました",
+  "prnCauseKey": "AIのキーが使えません",
+  "prnCauseTimeout": "時間内に終わりませんでした",
+  "prnCauseAiDown": "AIが混み合っている・応答しません",
+  "prnCauseBadAnswer": "AIの答えを読めませんでした",
+  "prnCauseNoPallets": "AIがパレットを返しませんでした",
+  "prnCauseSave": "提案を保存できませんでした",
+  "prnCauseNetwork": "通信が切れました",
+  "prnCauseLost": "途中で止まりました（サーバーの時間制限の可能性）",
+  "prnCauseCancelled": "中止しました",
+  "prnCauseOther": "その他のエラー",
+  "prnFixQuota": "AI設定で予備のキーに切り替えるか、Google AI Studio で利用上限を上げてください。",
+  "prnFixKey": "AI設定でキーを確かめてください（無効・期限切れ・制限）。",
+  "prnFixTimeout": "品目が多いと時間がかかります。注文期間や注文で絞り、2 回に分けて振り分けてください。条件の文を短くするのも効きます。",
+  "prnFixAiDown": "数分おいてから、もう一度試してください。",
+  "prnFixBadAnswer": "もう一度試してください。続くときは品目を分けて振り分けてください。",
+  "prnFixNoPallets": "箱の情報（入数・サイズ）を足すと見積もりやすくなります。条件が厳しすぎないかも見てください。",
+  "prnFixSave": "権限と通信を確かめて、もう一度試してください。",
+  "prnFixNetwork": "通信を確かめて、もう一度試してください。終わるまで画面を閉じないでください。",
+  "prnFixLost": "品目を分けて振り分けてください。続くときは管理者に実行ログを見せてください。",
+  "prnFixOther": "エラーの内容を管理者に伝えてください。"
 }

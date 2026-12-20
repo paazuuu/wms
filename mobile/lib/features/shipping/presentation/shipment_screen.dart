@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +17,7 @@ import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
 import '../../packing_ai/data/packing_ai_repository.dart';
 import '../../packing_ai/domain/packing_ai.dart';
+import '../../packing_ai/presentation/pk_runs.dart';
 import '../../procurement/data/pc_export.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/carton.dart';
@@ -83,6 +86,11 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   (List<PcPallet>, List<PcPackLine>, int)? _beforeAi;
   bool _aiBusy = false;
 
+  /// The AI's run as it goes, or the last one (0305); how it is stopped.
+  PkRun? _aiRun;
+  PkStop? _aiStop;
+  Timer? _aiPoll;
+
   /// The packing list below, to go to from the AI's proposal (0288).
   final _listKey = GlobalKey();
 
@@ -107,6 +115,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
 
   @override
   void dispose() {
+    _aiPoll?.cancel();
     for (final c in [_dest, _cls, _note, _stockQ]) {
       c.dispose();
     }
@@ -180,24 +189,53 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final again = pcPackingLeft(_shownStock, _packed);
     final input = pcPackingInput(again);
     final orders = {for (final (s, _) in again) s.orderId};
-    setState(() => _aiBusy = true);
+    // 0305: the run named, read as it goes for the progress bar, and
+    // stoppable (中止).
+    final job = pkNewJob();
+    final stop = PkStop();
+    setState(() {
+      _aiBusy = true;
+      _aiStop = stop;
+      _aiRun = PkRun(job: job, products: input.length, startedAt: DateTime.now());
+    });
+    _aiPoll?.cancel();
+    _aiPoll = Timer.periodic(const Duration(milliseconds: 1500), (_) => _readRun(job));
     final made = await repo.propose(
       title: [_loaded?.shipNo ?? l.pcNewShipment, _cls.text.trim(), _dest.text.trim()].where((x) => x.isNotEmpty).join(' '),
       lines: input,
       constraints: (conditions ?? '').isEmpty ? null : conditions,
       orderId: orders.length == 1 ? orders.single : null,
+      job: job,
+      stop: stop,
     );
+    if (stop.stopped) return;
     PkProposal? got;
     if (made is ApiSuccess<int>) {
       final p = await repo.proposal(made.data);
       if (p is ApiSuccess<PkProposal>) got = p.data;
     }
-    if (!mounted) return;
-    setState(() => _aiBusy = false);
+    _aiPoll?.cancel();
+    if (!mounted || stop.stopped) return;
     if (got == null) {
       final why = made is ApiFailure<int> ? made.message : '';
+      // No word from the function (cut off, the connection): kept in the run
+      // log from here; the reason it gave, when it gave one, kept as it is.
+      if (made case ApiFailure(:final message, :final statusCode)) {
+        await repo.runFailed(job, error: message, cause: pkClientCause(message, statusCode));
+      }
+      final r = await repo.run(job);
+      if (!mounted) return;
+      setState(() {
+        _aiBusy = false;
+        _aiRun = (r is ApiSuccess<PkRun?> ? r.data : null) ??
+            PkRun(job: job, products: input.length, status: PkRunStatus.failed, error: why, cause: 'other', stage: _aiRun?.stage);
+      });
       return pcToast(context, l.paiFailed(why));
     }
+    setState(() {
+      _aiBusy = false;
+      _aiRun = null;
+    });
     final p = got;
     setState(() {
       _aiFig = const {};
@@ -226,6 +264,37 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       _ai = p;
       _aiLineNo = {for (var i = 0; i < again.length; i++) again[i].$1.line.id!: i + 1};
     });
+  }
+
+  /// The run as it goes, read for the progress bar.
+  Future<void> _readRun(String job) async {
+    final r = await ref.read(packingAiRepositoryProvider).run(job);
+    if (!mounted || !_aiBusy || _aiRun?.job != job) return;
+    if (r case ApiSuccess(:final data?)) setState(() => _aiRun = data);
+  }
+
+  /// 中止: the call given up on at once, and the function told to stop at
+  /// its next step (nothing is kept).
+  Future<void> _cancelAi() async {
+    final l = AppLocalizations.of(context);
+    final job = _aiRun?.job;
+    _aiStop?.stop();
+    _aiPoll?.cancel();
+    setState(() {
+      _aiBusy = false;
+      _aiRun = _aiRun == null
+          ? null
+          : PkRun(job: _aiRun!.job, products: _aiRun!.products, status: PkRunStatus.cancelled, stage: _aiRun!.stage, errorStage: _aiRun!.stage);
+    });
+    pcToast(context, l.prnCancelled);
+    if (job == null) return;
+    final repo = ref.read(packingAiRepositoryProvider);
+    await repo.cancelRun(job);
+    final r = await repo.run(job);
+    // As kept: stopped, or ended just before (never shown as still running).
+    if (r case ApiSuccess(:final data?) when data.status != PkRunStatus.running) {
+      if (mounted && !_aiBusy && _aiRun?.job == job) setState(() => _aiRun = data);
+    }
   }
 
   /// The proposal taken back: the pallets as they were before it, and the
@@ -826,6 +895,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                     ),
               ],
               disabled: _busy,
+              run: _aiRun,
+              onCancel: _cancelAi,
+              onLog: () => context.go('${AppRoutes.packingAi}?tab=runs'),
               onPropose: () => _propose(),
               onUndo: _undoAi,
               onAgain: () => _propose(),

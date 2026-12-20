@@ -17,6 +17,7 @@ import '../data/packing_ai_export.dart';
 import '../data/packing_ai_repository.dart';
 import '../domain/packing_ai.dart';
 import 'ai_common.dart';
+import 'pk_runs.dart';
 
 /// パッキングAI: the AI proposes a packing list for an order from the past
 /// examples most like it and the rules learned so far; a person looks at the
@@ -24,14 +25,18 @@ import 'ai_common.dart';
 /// or not taken. What they changed is weighed by the AI and written into the
 /// rules (Markdown, in versions); every packing taken becomes an example.
 class PackingAiScreen extends ConsumerWidget {
-  const PackingAiScreen({super.key});
+  const PackingAiScreen({super.key, this.tab});
+
+  /// The tab to open at: 'runs' for the run log (0305).
+  final String? tab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     return DefaultTabController(
-      length: 3,
+      length: 4,
+      initialIndex: tab == 'runs' ? 3 : 0,
       child: Scaffold(
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
@@ -46,9 +51,10 @@ class PackingAiScreen extends ConsumerWidget {
             Tab(key: const ValueKey('pka-tab-proposals'), text: l.pkaTabProposals),
             Tab(key: const ValueKey('pka-tab-examples'), text: l.pkaTabExamples),
             Tab(key: const ValueKey('pka-tab-rules'), text: l.pkaTabRules),
+            Tab(key: const ValueKey('pka-tab-runs'), text: l.prnTab),
           ]),
           const Divider(height: 1),
-          const Expanded(child: TabBarView(children: [_Proposals(), _Examples(), _Rules()])),
+          const Expanded(child: TabBarView(children: [_Proposals(), _Examples(), _Rules(), PkRunsTab()])),
         ]),
       ),
     );

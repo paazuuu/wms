@@ -140,7 +140,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.catalogs, builder: (_, __) => const CatalogScreen()),
           GoRoute(path: AppRoutes.documents, builder: (_, __) => const DocumentsScreen()),
           GoRoute(path: AppRoutes.knowledge, builder: (_, __) => const KnowledgeScreen()),
-          GoRoute(path: AppRoutes.packingAi, builder: (_, __) => const PackingAiScreen()),
+          GoRoute(path: AppRoutes.packingAi, builder: (_, s) => PackingAiScreen(tab: s.uri.queryParameters['tab'])),
           GoRoute(path: AppRoutes.aiHarness, builder: (_, __) => const AiHarnessScreen()),
           GoRoute(
               path: AppRoutes.stock,

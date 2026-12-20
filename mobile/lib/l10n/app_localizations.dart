@@ -11466,6 +11466,325 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ダッシュボードで見る'**
   String get pcrSee;
+
+  /// No description provided for @prnStKnowledge.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品の重さ・サイズを調べる'**
+  String get prnStKnowledge;
+
+  /// No description provided for @prnStCartons.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の情報とパレットの条件'**
+  String get prnStCartons;
+
+  /// No description provided for @prnStExamples.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の例と決まりを集める'**
+  String get prnStExamples;
+
+  /// No description provided for @prnStAi.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが振り分ける'**
+  String get prnStAi;
+
+  /// No description provided for @prnStCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'数・重さ・高さを確かめる'**
+  String get prnStCheck;
+
+  /// No description provided for @prnStHarness.
+  ///
+  /// In ja, this message translates to:
+  /// **'決まりを直して試す'**
+  String get prnStHarness;
+
+  /// No description provided for @prnStSplit.
+  ///
+  /// In ja, this message translates to:
+  /// **'高すぎるパレットを分ける'**
+  String get prnStSplit;
+
+  /// No description provided for @prnStSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get prnStSave;
+
+  /// No description provided for @prnProgress.
+  ///
+  /// In ja, this message translates to:
+  /// **'全体の {pct}%（{step}/{steps} {stage}）・{secs} 秒'**
+  String prnProgress(
+      String pct, String step, String steps, String stage, String secs);
+
+  /// No description provided for @prnStarting.
+  ///
+  /// In ja, this message translates to:
+  /// **'始めています…（{secs} 秒）'**
+  String prnStarting(String secs);
+
+  /// No description provided for @prnCancel.
+  ///
+  /// In ja, this message translates to:
+  /// **'中止'**
+  String get prnCancel;
+
+  /// No description provided for @prnCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの振り分けを中止しました'**
+  String get prnCancelled;
+
+  /// No description provided for @prnLastFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'前回は作れませんでした（{stage} の段階）: {cause}'**
+  String prnLastFailed(String stage, String cause);
+
+  /// No description provided for @prnLastCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'前回は中止しました（{stage} の段階）'**
+  String prnLastCancelled(String stage);
+
+  /// No description provided for @prnFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'対処: {fix}'**
+  String prnFix(String fix);
+
+  /// No description provided for @prnSeeLog.
+  ///
+  /// In ja, this message translates to:
+  /// **'実行ログを見る'**
+  String get prnSeeLog;
+
+  /// No description provided for @prnTab.
+  ///
+  /// In ja, this message translates to:
+  /// **'実行ログ'**
+  String get prnTab;
+
+  /// No description provided for @prnLogHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIでパレットに振り分けた実行の記録です。作れなかったときは、どの段階で・なぜ止まったかと対処を残します。'**
+  String get prnLogHelp;
+
+  /// No description provided for @prnOnlyFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'作れなかったものだけ'**
+  String get prnOnlyFailed;
+
+  /// No description provided for @prnNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ記録はありません'**
+  String get prnNone;
+
+  /// No description provided for @prnSummary.
+  ///
+  /// In ja, this message translates to:
+  /// **'直近 {n} 回: 完了 {done}・作れなかった {failed}・中止 {cancelled}'**
+  String prnSummary(String n, String done, String failed, String cancelled);
+
+  /// No description provided for @prnImprove.
+  ///
+  /// In ja, this message translates to:
+  /// **'改善案（多い原因から）'**
+  String get prnImprove;
+
+  /// No description provided for @prnImproveRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'{cause} × {n} 回 → {fix}'**
+  String prnImproveRow(String cause, String n, String fix);
+
+  /// No description provided for @prnStatusRunning.
+  ///
+  /// In ja, this message translates to:
+  /// **'実行中'**
+  String get prnStatusRunning;
+
+  /// No description provided for @prnStatusDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'完了'**
+  String get prnStatusDone;
+
+  /// No description provided for @prnStatusFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'作れなかった'**
+  String get prnStatusFailed;
+
+  /// No description provided for @prnStatusCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'中止'**
+  String get prnStatusCancelled;
+
+  /// No description provided for @prnStatusLost.
+  ///
+  /// In ja, this message translates to:
+  /// **'途中で止まった'**
+  String get prnStatusLost;
+
+  /// No description provided for @prnRunDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{pallets} 枚・{secs} 秒'**
+  String prnRunDone(String pallets, String secs);
+
+  /// No description provided for @prnRunAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'{stage} の段階で: {cause}'**
+  String prnRunAt(String stage, String cause);
+
+  /// No description provided for @prnRunProducts.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品目'**
+  String prnRunProducts(String n);
+
+  /// No description provided for @prnError.
+  ///
+  /// In ja, this message translates to:
+  /// **'エラーの内容'**
+  String get prnError;
+
+  /// No description provided for @prnCauseQuota.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの利用上限に達しました'**
+  String get prnCauseQuota;
+
+  /// No description provided for @prnCauseKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIのキーが使えません'**
+  String get prnCauseKey;
+
+  /// No description provided for @prnCauseTimeout.
+  ///
+  /// In ja, this message translates to:
+  /// **'時間内に終わりませんでした'**
+  String get prnCauseTimeout;
+
+  /// No description provided for @prnCauseAiDown.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが混み合っている・応答しません'**
+  String get prnCauseAiDown;
+
+  /// No description provided for @prnCauseBadAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの答えを読めませんでした'**
+  String get prnCauseBadAnswer;
+
+  /// No description provided for @prnCauseNoPallets.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIがパレットを返しませんでした'**
+  String get prnCauseNoPallets;
+
+  /// No description provided for @prnCauseSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'提案を保存できませんでした'**
+  String get prnCauseSave;
+
+  /// No description provided for @prnCauseNetwork.
+  ///
+  /// In ja, this message translates to:
+  /// **'通信が切れました'**
+  String get prnCauseNetwork;
+
+  /// No description provided for @prnCauseLost.
+  ///
+  /// In ja, this message translates to:
+  /// **'途中で止まりました（サーバーの時間制限の可能性）'**
+  String get prnCauseLost;
+
+  /// No description provided for @prnCauseCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'中止しました'**
+  String get prnCauseCancelled;
+
+  /// No description provided for @prnCauseOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'その他のエラー'**
+  String get prnCauseOther;
+
+  /// No description provided for @prnFixQuota.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI設定で予備のキーに切り替えるか、Google AI Studio で利用上限を上げてください。'**
+  String get prnFixQuota;
+
+  /// No description provided for @prnFixKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI設定でキーを確かめてください（無効・期限切れ・制限）。'**
+  String get prnFixKey;
+
+  /// No description provided for @prnFixTimeout.
+  ///
+  /// In ja, this message translates to:
+  /// **'品目が多いと時間がかかります。注文期間や注文で絞り、2 回に分けて振り分けてください。条件の文を短くするのも効きます。'**
+  String get prnFixTimeout;
+
+  /// No description provided for @prnFixAiDown.
+  ///
+  /// In ja, this message translates to:
+  /// **'数分おいてから、もう一度試してください。'**
+  String get prnFixAiDown;
+
+  /// No description provided for @prnFixBadAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度試してください。続くときは品目を分けて振り分けてください。'**
+  String get prnFixBadAnswer;
+
+  /// No description provided for @prnFixNoPallets.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の情報（入数・サイズ）を足すと見積もりやすくなります。条件が厳しすぎないかも見てください。'**
+  String get prnFixNoPallets;
+
+  /// No description provided for @prnFixSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'権限と通信を確かめて、もう一度試してください。'**
+  String get prnFixSave;
+
+  /// No description provided for @prnFixNetwork.
+  ///
+  /// In ja, this message translates to:
+  /// **'通信を確かめて、もう一度試してください。終わるまで画面を閉じないでください。'**
+  String get prnFixNetwork;
+
+  /// No description provided for @prnFixLost.
+  ///
+  /// In ja, this message translates to:
+  /// **'品目を分けて振り分けてください。続くときは管理者に実行ログを見せてください。'**
+  String get prnFixLost;
+
+  /// No description provided for @prnFixOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'エラーの内容を管理者に伝えてください。'**
+  String get prnFixOther;
 }
 
 class _AppLocalizationsDelegate

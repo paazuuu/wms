@@ -6608,4 +6608,184 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pcrSee => '在仪表板查看';
+
+  @override
+  String get prnStKnowledge => '查询商品重量和尺寸';
+
+  @override
+  String get prnStCartons => '箱子信息与托盘条件';
+
+  @override
+  String get prnStExamples => '收集过往案例与规则';
+
+  @override
+  String get prnStAi => 'AI 分配托盘';
+
+  @override
+  String get prnStCheck => '核对数量、重量、高度';
+
+  @override
+  String get prnStHarness => '修正规则后重试';
+
+  @override
+  String get prnStSplit => '拆分过高的托盘';
+
+  @override
+  String get prnStSave => '保存';
+
+  @override
+  String prnProgress(
+      String pct, String step, String steps, String stage, String secs) {
+    return '整体 $pct%（$step/$steps $stage）・$secs 秒';
+  }
+
+  @override
+  String prnStarting(String secs) {
+    return '正在开始…（$secs 秒）';
+  }
+
+  @override
+  String get prnCancel => '中止';
+
+  @override
+  String get prnCancelled => '已中止 AI 分配';
+
+  @override
+  String prnLastFailed(String stage, String cause) {
+    return '上次未能生成（$stage 阶段）：$cause';
+  }
+
+  @override
+  String prnLastCancelled(String stage) {
+    return '上次已中止（$stage 阶段）';
+  }
+
+  @override
+  String prnFix(String fix) {
+    return '处理：$fix';
+  }
+
+  @override
+  String get prnSeeLog => '查看运行日志';
+
+  @override
+  String get prnTab => '运行日志';
+
+  @override
+  String get prnLogHelp => 'AI 分配托盘的运行记录。未能生成时，记录在哪个阶段、原因及处理方法。';
+
+  @override
+  String get prnOnlyFailed => '仅未能生成的';
+
+  @override
+  String get prnNone => '暂无记录';
+
+  @override
+  String prnSummary(String n, String done, String failed, String cancelled) {
+    return '最近 $n 次：完成 $done・未能生成 $failed・中止 $cancelled';
+  }
+
+  @override
+  String get prnImprove => '改进建议（按常见原因）';
+
+  @override
+  String prnImproveRow(String cause, String n, String fix) {
+    return '$cause × $n 次 → $fix';
+  }
+
+  @override
+  String get prnStatusRunning => '运行中';
+
+  @override
+  String get prnStatusDone => '完成';
+
+  @override
+  String get prnStatusFailed => '未能生成';
+
+  @override
+  String get prnStatusCancelled => '中止';
+
+  @override
+  String get prnStatusLost => '中途停止';
+
+  @override
+  String prnRunDone(String pallets, String secs) {
+    return '$pallets 个托盘・$secs 秒';
+  }
+
+  @override
+  String prnRunAt(String stage, String cause) {
+    return '在 $stage 阶段：$cause';
+  }
+
+  @override
+  String prnRunProducts(String n) {
+    return '$n 个品目';
+  }
+
+  @override
+  String get prnError => '错误内容';
+
+  @override
+  String get prnCauseQuota => '已达 AI 使用上限';
+
+  @override
+  String get prnCauseKey => 'AI 密钥无法使用';
+
+  @override
+  String get prnCauseTimeout => '未能在时限内完成';
+
+  @override
+  String get prnCauseAiDown => 'AI 繁忙或无响应';
+
+  @override
+  String get prnCauseBadAnswer => '无法读取 AI 的回答';
+
+  @override
+  String get prnCauseNoPallets => 'AI 未返回托盘';
+
+  @override
+  String get prnCauseSave => '无法保存方案';
+
+  @override
+  String get prnCauseNetwork => '网络中断';
+
+  @override
+  String get prnCauseLost => '中途停止（可能是服务器时限）';
+
+  @override
+  String get prnCauseCancelled => '已中止';
+
+  @override
+  String get prnCauseOther => '其他错误';
+
+  @override
+  String get prnFixQuota => '在 AI 设置中切换到备用密钥，或在 Google AI Studio 提高上限。';
+
+  @override
+  String get prnFixKey => '请在 AI 设置中检查密钥（无效、过期或受限）。';
+
+  @override
+  String get prnFixTimeout => '品目多时耗时长。请按订单期间或订单筛选，分两次分配；缩短条件文字也有效。';
+
+  @override
+  String get prnFixAiDown => '请等几分钟后再试。';
+
+  @override
+  String get prnFixBadAnswer => '请再试一次；若持续发生，请分批分配品目。';
+
+  @override
+  String get prnFixNoPallets => '补充箱子信息（入数、尺寸）更易估算；也请检查条件是否过严。';
+
+  @override
+  String get prnFixSave => '请检查权限和网络后再试。';
+
+  @override
+  String get prnFixNetwork => '请检查网络后再试；完成前请不要关闭画面。';
+
+  @override
+  String get prnFixLost => '请分批分配品目；若持续发生，请把运行日志给管理员看。';
+
+  @override
+  String get prnFixOther => '请把错误内容告知管理员。';
 }

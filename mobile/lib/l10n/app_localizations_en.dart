@@ -6773,4 +6773,193 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcrSee => 'See on dashboard';
+
+  @override
+  String get prnStKnowledge => 'Look up weights and sizes';
+
+  @override
+  String get prnStCartons => 'Cartons and pallet limits';
+
+  @override
+  String get prnStExamples => 'Gather past examples and rules';
+
+  @override
+  String get prnStAi => 'The AI sorts onto pallets';
+
+  @override
+  String get prnStCheck => 'Check counts, weight, height';
+
+  @override
+  String get prnStHarness => 'Mend the rules and retry';
+
+  @override
+  String get prnStSplit => 'Split pallets too tall';
+
+  @override
+  String get prnStSave => 'Save';
+
+  @override
+  String prnProgress(
+      String pct, String step, String steps, String stage, String secs) {
+    return '$pct% of the whole ($step/$steps $stage) · $secs s';
+  }
+
+  @override
+  String prnStarting(String secs) {
+    return 'Starting… ($secs s)';
+  }
+
+  @override
+  String get prnCancel => 'Stop';
+
+  @override
+  String get prnCancelled => 'Stopped the AI\'s sorting';
+
+  @override
+  String prnLastFailed(String stage, String cause) {
+    return 'Last run could not be made (at $stage): $cause';
+  }
+
+  @override
+  String prnLastCancelled(String stage) {
+    return 'Last run was stopped (at $stage)';
+  }
+
+  @override
+  String prnFix(String fix) {
+    return 'What to do: $fix';
+  }
+
+  @override
+  String get prnSeeLog => 'See run log';
+
+  @override
+  String get prnTab => 'Run log';
+
+  @override
+  String get prnLogHelp =>
+      'Each run of sorting onto pallets by the AI. When one could not be made: at which step, why, and what to do.';
+
+  @override
+  String get prnOnlyFailed => 'Failed only';
+
+  @override
+  String get prnNone => 'No runs yet';
+
+  @override
+  String prnSummary(String n, String done, String failed, String cancelled) {
+    return 'Last $n: done $done · failed $failed · stopped $cancelled';
+  }
+
+  @override
+  String get prnImprove => 'To improve (most frequent causes first)';
+
+  @override
+  String prnImproveRow(String cause, String n, String fix) {
+    return '$cause × $n → $fix';
+  }
+
+  @override
+  String get prnStatusRunning => 'Running';
+
+  @override
+  String get prnStatusDone => 'Done';
+
+  @override
+  String get prnStatusFailed => 'Failed';
+
+  @override
+  String get prnStatusCancelled => 'Stopped';
+
+  @override
+  String get prnStatusLost => 'Cut off';
+
+  @override
+  String prnRunDone(String pallets, String secs) {
+    return '$pallets pallets · $secs s';
+  }
+
+  @override
+  String prnRunAt(String stage, String cause) {
+    return 'At $stage: $cause';
+  }
+
+  @override
+  String prnRunProducts(String n) {
+    return '$n products';
+  }
+
+  @override
+  String get prnError => 'The error';
+
+  @override
+  String get prnCauseQuota => 'The AI\'s usage limit was reached';
+
+  @override
+  String get prnCauseKey => 'The AI key was refused';
+
+  @override
+  String get prnCauseTimeout => 'It ran out of time';
+
+  @override
+  String get prnCauseAiDown => 'The AI is busy or not answering';
+
+  @override
+  String get prnCauseBadAnswer => 'The AI\'s answer could not be read';
+
+  @override
+  String get prnCauseNoPallets => 'The AI gave no pallets';
+
+  @override
+  String get prnCauseSave => 'The proposal could not be saved';
+
+  @override
+  String get prnCauseNetwork => 'The connection was lost';
+
+  @override
+  String get prnCauseLost =>
+      'Cut off part way (likely the server\'s time limit)';
+
+  @override
+  String get prnCauseCancelled => 'Stopped';
+
+  @override
+  String get prnCauseOther => 'Another error';
+
+  @override
+  String get prnFixQuota =>
+      'Switch to the spare key in AI settings, or raise the limit in Google AI Studio.';
+
+  @override
+  String get prnFixKey =>
+      'Check the key in AI settings (invalid, expired or restricted).';
+
+  @override
+  String get prnFixTimeout =>
+      'Many products take long: narrow by period or order and sort in two goes; shorter conditions help too.';
+
+  @override
+  String get prnFixAiDown => 'Wait a few minutes and try again.';
+
+  @override
+  String get prnFixBadAnswer =>
+      'Try again; if it keeps happening, sort the products in parts.';
+
+  @override
+  String get prnFixNoPallets =>
+      'Add carton details (pieces, size) to help it; check the conditions are not too strict.';
+
+  @override
+  String get prnFixSave => 'Check rights and the connection, then try again.';
+
+  @override
+  String get prnFixNetwork =>
+      'Check the connection and try again; keep the screen open until it ends.';
+
+  @override
+  String get prnFixLost =>
+      'Sort the products in parts; if it continues, show the run log to an administrator.';
+
+  @override
+  String get prnFixOther => 'Pass the error on to an administrator.';
 }

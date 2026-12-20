@@ -11046,6 +11046,29 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
   - 請求書のカードの資料ボタンは、裏でできた資料があればそれを保存する（なければその場で作る）。
 - 本番にはまだ請求書がないので、実データでの確認はまだ。
 
+## パッキングAIの進み具合・中止・実行ログ（0305）
+
+**ねらい**: 出庫画面の「AIでパレット振り分け＆PL作成」が長くかかるとき、全体のどこまで進んだかを見せ、途中で中止でき、作れなかったときの理由をあとから見返して改善につなげる。
+
+**DB（0305_packing_runs.sql）**
+- `packing_ai_runs`: 1回の実行 = 1行。`job`（アプリが作る `pk-...`）、件名・品目数・個数・条件、`status`（running / done / failed / cancelled）、今の段階 `stage`、`stages`（段階ごとの時刻とメモ）、`error`・`error_stage`・`cause`、できた提案 `proposal_id` とパレット数、中止の依頼 `cancel_asked`。
+- `packing_run_step(p)`: edge 関数が段階ごとに呼ぶ。戻り値は「中止を頼まれたか」。
+- `packing_run_end(p)`: 終わり方を記録（先に記録された終わりは上書きしない。中止が頼まれていた失敗は cancelled として残す）。
+- `packing_run_cancel(job)` / `packing_run_get(job)`（自分の実行のみ） / `packing_runs(p)`（一覧、失敗だけも可）。
+- 5分以上更新がない running は `lost`（途中で止まった）として返す。どれも `packing_ai_can_edit` が必要。
+
+**edge 関数（packing-ai）**
+- 段階: 知識 → 箱 → 過去の例 → AI → 確認 → 組み直し（必要なときだけ） → 分割 → 保存。段階ごとに記録し、中止を頼まれていればそこで止める（409 `packing_cancelled`、何も保存しない）。
+- 失敗の理由を分類（`_shared/packing_run.ts` の `packingFailCause`）: quota / key / timeout / no_pallets / save / ai_down / bad_answer / cancelled / other。
+- 関数の制限時間（約150秒、超えると HTTP 546）の前に 135 秒で AI 待ちを打ち切り、「時間切れ」として記録する。
+
+**アプリ**
+- 出庫画面: 進行欄（全体の %、何段目か、今の段階、経過秒、段階の一覧）と「中止」ボタン。1.5 秒ごとに読みにいき、AI の段階は品目数から見込み時間を出して滑らかに進める。中止は通信をその場で切り、サーバーにも中止を伝える。
+- 失敗・中止のあとは、提案ボタンの上に理由と「直し方」、「実行ログを見る」を出す。
+- パッキングAI画面に「実行ログ」タブ（`/packing-ai?tab=runs`）: 失敗だけの絞り込み、実行ごとの段階・エラー全文、多かった理由の順に「改善案」。
+
+**改善案（今後）**: 品目の多い出庫は 50 行ほどに分けて並行で提案し、あとで合わせる（関数の制限時間を超えない）。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

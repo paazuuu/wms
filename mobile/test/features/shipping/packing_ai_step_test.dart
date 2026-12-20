@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/api/api_result.dart';
 import 'package:wms_mobile/core/ui/local_prefs.dart';
 import 'package:wms_mobile/features/packing_ai/data/packing_ai_repository.dart';
 import 'package:wms_mobile/features/packing_ai/domain/packing_ai.dart';
+import 'package:wms_mobile/features/packing_ai/presentation/pk_runs.dart';
 import 'package:wms_mobile/features/procurement/domain/carton.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
@@ -31,13 +34,41 @@ class _Packing implements PackingAiRepository {
   final proposed = <(List<PkLine>, String?, int?)>[];
   final decided = <(int, bool, PkPacking?)>[];
 
+  /// 0305: the call held until let go; what it answers; the run as read.
+  Completer<ApiResult<int>>? hold;
+  ApiResult<int> answer = const ApiSuccess(5);
+  PkRun? runNow;
+  final jobs = <String>[];
+  final stops = <PkStop?>[];
+  final cancelled = <String>[];
+  final failedFromApp = <(String, String, String)>[];
+
+  @override
+  Future<ApiResult<PkRun?>> run(String job) async => ApiSuccess(runNow);
+
+  @override
+  Future<ApiResult<bool>> cancelRun(String job) async {
+    cancelled.add(job);
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<bool>> runFailed(String job, {required String error, required String cause}) async {
+    failedFromApp.add((job, error, cause));
+    return const ApiSuccess(true);
+  }
+
   @override
   Future<ApiResult<List<PkProposal>>> proposals() async => const ApiSuccess([]);
 
   @override
-  Future<ApiResult<int>> propose({required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile}) async {
+  Future<ApiResult<int>> propose(
+      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop}) async {
     proposed.add((lines, constraints, orderId));
-    return const ApiSuccess(5);
+    jobs.add(job ?? '');
+    stops.add(stop);
+    if (hold != null) return hold!.future;
+    return answer;
   }
 
   @override
@@ -286,5 +317,93 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.cartonsAsked, isEmpty);
     expect(find.byKey(const ValueKey('pai-carton-auto')), findsNothing);
+  });
+
+  // 0305: how far it has got, 中止, and why it could not be made.
+  testWidgets('while the AI works: how far of the whole, each step; 中止 stops it and nothing is taken', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock);
+    final packing = _Packing()..hold = Completer();
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1400, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-propose-top')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-go')));
+    await tester.pump();
+    final job = packing.jobs.single;
+    expect(job, startsWith('pk-'));
+    expect(find.text('始めています…（0 秒）'), findsOneWidget);
+    // Read as it goes: at the AI's step.
+    packing.runNow = PkRun.fromJson({
+      'job': job, 'status': 'running', 'stage': 'ai', 'products': 2,
+      'stages': [
+        {'stage': 'knowledge', 'at': DateTime.now().toUtc().toIso8601String()},
+        {'stage': 'ai', 'at': DateTime.now().toUtc().toIso8601String(), 'note': '2 品目・見積もり 2 枚'},
+      ],
+    });
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump();
+    expect(find.textContaining(RegExp(r'^全体の 1\d%（4/8 AIが振り分ける）')), findsOneWidget);
+    expect(find.text('2 品目・見積もり 2 枚'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pai-step-save')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('pai-cancel')));
+    await tester.pump();
+    expect(packing.stops.single!.stopped, isTrue);
+    expect(find.text('AIの振り分けを中止しました'), findsOneWidget);
+    packing.runNow = PkRun.fromJson({'job': job, 'status': 'cancelled', 'stage': 'ai', 'error_stage': 'ai', 'cause': 'cancelled'});
+    await tester.pump();
+    await tester.pump();
+    expect(packing.cancelled, [job]);
+    expect(find.text('前回は中止しました（AIが振り分ける の段階）'), findsOneWidget);
+    // What came after is not taken.
+    packing.hold!.complete(const ApiSuccess(5));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byKey(const ValueKey('pai-note')), findsNothing);
+    expect(find.byKey(const ValueKey('pai-progress')), findsNothing);
+  });
+
+  testWidgets("could not be made: at which step, why, what to do; the way to the run log", (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock);
+    final packing = _Packing()..answer = const ApiFailure(message: 'Gemini error 429: RESOURCE_EXHAUSTED', statusCode: 502);
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1400, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+    await tester.pumpAndSettle();
+    packing.runNow = PkRun.fromJson(const {
+      'job': 'pk-x1234567', 'status': 'failed', 'stage': 'ai', 'error_stage': 'ai', 'cause': 'quota',
+      'error': 'Gemini error 429: RESOURCE_EXHAUSTED',
+    });
+    await tester.tap(find.byKey(const ValueKey('pai-propose-top')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-go')));
+    await tester.pumpAndSettle();
+    // Said from the app too; the function's own end (quota) kept.
+    expect(packing.failedFromApp.single.$3, 'other');
+    expect(find.text('前回は作れませんでした（AIが振り分ける の段階）: AIの利用上限に達しました'), findsOneWidget);
+    expect(find.textContaining('予備のキー'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pai-log')));
+    await tester.pumpAndSettle();
+    expect(find.text('at /packing-ai?tab=runs'), findsOneWidget);
+  });
+
+  test('a run: how far it has got, its steps, how it ended', () {
+    final t0 = DateTime(2026, 12, 20, 17);
+    final r = PkRun.fromJson({
+      'job': 'pk-abcdefgh', 'status': 'running', 'stage': 'ai', 'products': 150,
+      'stages': [
+        {'stage': 'knowledge', 'at': t0.toUtc().toIso8601String()},
+        {'stage': 'ai', 'at': t0.toUtc().toIso8601String()},
+      ],
+    });
+    expect(r.progress(t0), closeTo(0.12, 0.001));
+    final later = r.progress(t0.add(const Duration(seconds: 80)));
+    expect(later, inInclusiveRange(0.4, 0.72));
+    expect(r.progress(t0.add(const Duration(hours: 1))), lessThan(0.7201));
+    expect(PkRun.fromJson(const {'job': 'j', 'status': 'done'}).progress(t0), 1);
+    expect(PkRun.fromJson(const {'job': 'j', 'status': 'lost'}).failed, isTrue);
+    expect([pkClientCause('Connection timeout', null), pkClientCause('XMLHttpRequest error', null), pkClientCause('x', 502)],
+        ['timeout', 'network', 'other']);
+    expect(RegExp(r'^pk-[a-z0-9]{8,}$').hasMatch(pkNewJob()), isTrue);
   });
 }

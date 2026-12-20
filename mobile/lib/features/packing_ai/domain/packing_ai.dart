@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 
 import '../../ai_harness/domain/ai_harness.dart';
@@ -379,3 +381,132 @@ class PkRules extends Equatable {
 /// What a decision gave back: the differences, the AI's weighing, the new
 /// rules version.
 typedef PkDecision = ({PkDiff? diff, PkReview? review, int? rulesVersion});
+
+// ── AIでパレットに振り分ける, as it goes (0305) ──────────────────────────
+
+/// The steps of a run, in order (as packing-ai says them). [harness]: the
+/// rules mended and tried again, only when the first proposal fails a
+/// check; [split]: a pallet too tall split.
+enum PkStage { knowledge, cartons, examples, ai, check, harness, split, save }
+
+PkStage? pkStageOf(Object? v) => PkStage.values.where((s) => s.name == _s(v)).firstOrNull;
+
+/// How much of the whole each step is, and how long it is thought to take
+/// (seconds); the AI's own step by the number of products.
+const _stageWeight = {
+  PkStage.knowledge: 4, PkStage.cartons: 4, PkStage.examples: 4, PkStage.ai: 60,
+  PkStage.check: 3, PkStage.harness: 20, PkStage.split: 2, PkStage.save: 3,
+};
+
+double _stageSecs(PkStage s, int products) => switch (s) {
+      PkStage.ai => (20 + products * 0.4).clamp(20, 240).toDouble(),
+      PkStage.harness => 45,
+      _ => 3,
+    };
+
+enum PkRunStatus { running, done, failed, cancelled, lost }
+
+/// A step reached: when, and what it said.
+typedef PkRunStep = ({PkStage stage, DateTime? at, String? note});
+
+/// One run of AIでパレットに振り分ける (packing_ai_runs).
+class PkRun extends Equatable {
+  const PkRun({
+    required this.job,
+    this.id,
+    this.title,
+    this.products,
+    this.pieces,
+    this.constraints,
+    this.status = PkRunStatus.running,
+    this.stage,
+    this.steps = const [],
+    this.error,
+    this.errorStage,
+    this.cause,
+    this.proposalId,
+    this.pallets,
+    this.startedAt,
+    this.finishedAt,
+    this.ms,
+    this.userEmail,
+  });
+
+  factory PkRun.fromJson(Map<String, dynamic> j) => PkRun(
+        job: _s(j['job']) ?? '',
+        id: _i(j['id']),
+        title: _s(j['title']),
+        products: _i(j['products']),
+        pieces: _d(j['pieces']),
+        constraints: _s(j['constraints']),
+        status: PkRunStatus.values.where((s) => s.name == _s(j['status'])).firstOrNull ?? PkRunStatus.running,
+        stage: pkStageOf(j['stage']),
+        steps: [
+          for (final e in (j['stages'] is List ? j['stages'] as List : const []))
+            if (e is Map && pkStageOf(e['stage']) != null) (stage: pkStageOf(e['stage'])!, at: _at(e['at']), note: _s(e['note'])),
+        ],
+        error: _s(j['error']),
+        errorStage: pkStageOf(j['error_stage']),
+        cause: _s(j['cause']),
+        proposalId: _i(j['proposal_id']),
+        pallets: _i(j['pallets']),
+        startedAt: _at(j['started_at']),
+        finishedAt: _at(j['finished_at']),
+        ms: _i(j['ms']),
+        userEmail: _s(j['user_email']),
+      );
+
+  final String job;
+  final int? id;
+  final String? title;
+  final int? products;
+  final double? pieces;
+  final String? constraints;
+  final PkRunStatus status;
+
+  /// The step it is at (or was at when it ended).
+  final PkStage? stage;
+  final List<PkRunStep> steps;
+  final String? error;
+  final PkStage? errorStage;
+
+  /// Why it could not be made: quota, key, timeout, ai_down, bad_answer,
+  /// no_pallets, save, network, cancelled, other.
+  final String? cause;
+  final int? proposalId;
+  final int? pallets;
+  final DateTime? startedAt;
+  final DateTime? finishedAt;
+  final int? ms;
+  final String? userEmail;
+
+  bool get failed => status == PkRunStatus.failed || status == PkRunStatus.lost;
+
+  /// How far it has got, 0–1: the steps done, and of the step it is at the
+  /// part its time so far is of the time it is thought to take ([now]).
+  /// The steps it passed by (no mending, no pallet too tall) count as done.
+  double progress(DateTime now) {
+    if (status == PkRunStatus.done) return 1;
+    final at = stage;
+    if (at == null) return 0;
+    var done = 0;
+    for (final s in PkStage.values) {
+      if (s.index < at.index) done += _stageWeight[s]!;
+    }
+    final since = steps.where((x) => x.stage == at).lastOrNull?.at;
+    final secs = since == null ? 0.0 : now.difference(since).inMilliseconds / 1000;
+    final expect = _stageSecs(at, products ?? 50);
+    // Never quite there until the step is: at most 95% of the step.
+    final part = (1 - 1 / (1 + secs / expect)) * 1.9;
+    return ((done + _stageWeight[at]! * part.clamp(0, 0.95)) / 100).clamp(0, 0.99);
+  }
+
+  @override
+  List<Object?> get props => [job, id, status, stage, steps, error, errorStage, cause, proposalId, pallets, startedAt, finishedAt, ms];
+}
+
+/// A job's name for a run: pk-<time><random>.
+String pkNewJob([DateTime? now]) {
+  final t = (now ?? DateTime.now()).microsecondsSinceEpoch;
+  return 'pk-${t.toRadixString(36)}${Random().nextInt(1679616).toRadixString(36).padLeft(4, '0')}';
+}

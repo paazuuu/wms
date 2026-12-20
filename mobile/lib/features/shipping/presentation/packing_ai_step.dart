@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../packing_ai/domain/packing_ai.dart';
+import '../../packing_ai/presentation/pk_runs.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_ui.dart';
 
@@ -198,7 +199,16 @@ class PcPackingAiPanel extends StatefulWidget {
     this.onCartons,
     this.cartonNote,
     this.cartonBusy = false,
+    this.run,
+    this.onCancel,
+    this.onLog,
   });
+
+  /// The run as it goes, or the last one (0305): how far it has got; when
+  /// it could not be made or was stopped, why and what to do.
+  final PkRun? run;
+  final VoidCallback? onCancel;
+  final VoidCallback? onLog;
 
   /// The cartons looked up by themselves when the screen opened (0292):
   /// what is being done, or what was found.
@@ -270,8 +280,8 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
     final Widget body;
     if (widget.busy) {
       body = Column(key: const ValueKey('pai-panel-busy'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const LinearProgressIndicator(),
-        const SizedBox(height: 8),
+        PkRunProgress(run: widget.run, secs: _secs, now: DateTime.now(), onCancel: widget.onCancel),
+        const SizedBox(height: 6),
         Text(l.paiBusyFor(widget.products, _secs)),
         Text(l.paiBusyHint, style: small),
       ]);
@@ -330,7 +340,8 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
         ),
       ]);
     } else {
-      body = Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      final last = widget.run;
+      final ask = Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         FilledButton.icon(
           key: const ValueKey('pai-propose-top'),
           onPressed: widget.disabled || widget.products == 0 ? null : widget.onPropose,
@@ -339,6 +350,14 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
         ),
         Text(widget.products == 0 ? l.paiNothing : l.paiToSort(widget.products, fmtQty(widget.qty)), style: small),
       ]);
+      // The last run, when it could not be made or was stopped (0305).
+      body = last != null && (last.failed || last.status == PkRunStatus.cancelled)
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              PkRunEndNote(run: last, onLog: widget.onLog),
+              const SizedBox(height: 8),
+              ask,
+            ])
+          : ask;
     }
     final tools = Wrap(spacing: 4, children: [
       if (widget.onCartons != null)

@@ -6653,4 +6653,187 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pcrSee => 'ダッシュボードで見る';
+
+  @override
+  String get prnStKnowledge => '商品の重さ・サイズを調べる';
+
+  @override
+  String get prnStCartons => '箱の情報とパレットの条件';
+
+  @override
+  String get prnStExamples => '過去の例と決まりを集める';
+
+  @override
+  String get prnStAi => 'AIが振り分ける';
+
+  @override
+  String get prnStCheck => '数・重さ・高さを確かめる';
+
+  @override
+  String get prnStHarness => '決まりを直して試す';
+
+  @override
+  String get prnStSplit => '高すぎるパレットを分ける';
+
+  @override
+  String get prnStSave => '保存';
+
+  @override
+  String prnProgress(
+      String pct, String step, String steps, String stage, String secs) {
+    return '全体の $pct%（$step/$steps $stage）・$secs 秒';
+  }
+
+  @override
+  String prnStarting(String secs) {
+    return '始めています…（$secs 秒）';
+  }
+
+  @override
+  String get prnCancel => '中止';
+
+  @override
+  String get prnCancelled => 'AIの振り分けを中止しました';
+
+  @override
+  String prnLastFailed(String stage, String cause) {
+    return '前回は作れませんでした（$stage の段階）: $cause';
+  }
+
+  @override
+  String prnLastCancelled(String stage) {
+    return '前回は中止しました（$stage の段階）';
+  }
+
+  @override
+  String prnFix(String fix) {
+    return '対処: $fix';
+  }
+
+  @override
+  String get prnSeeLog => '実行ログを見る';
+
+  @override
+  String get prnTab => '実行ログ';
+
+  @override
+  String get prnLogHelp =>
+      'AIでパレットに振り分けた実行の記録です。作れなかったときは、どの段階で・なぜ止まったかと対処を残します。';
+
+  @override
+  String get prnOnlyFailed => '作れなかったものだけ';
+
+  @override
+  String get prnNone => 'まだ記録はありません';
+
+  @override
+  String prnSummary(String n, String done, String failed, String cancelled) {
+    return '直近 $n 回: 完了 $done・作れなかった $failed・中止 $cancelled';
+  }
+
+  @override
+  String get prnImprove => '改善案（多い原因から）';
+
+  @override
+  String prnImproveRow(String cause, String n, String fix) {
+    return '$cause × $n 回 → $fix';
+  }
+
+  @override
+  String get prnStatusRunning => '実行中';
+
+  @override
+  String get prnStatusDone => '完了';
+
+  @override
+  String get prnStatusFailed => '作れなかった';
+
+  @override
+  String get prnStatusCancelled => '中止';
+
+  @override
+  String get prnStatusLost => '途中で止まった';
+
+  @override
+  String prnRunDone(String pallets, String secs) {
+    return '$pallets 枚・$secs 秒';
+  }
+
+  @override
+  String prnRunAt(String stage, String cause) {
+    return '$stage の段階で: $cause';
+  }
+
+  @override
+  String prnRunProducts(String n) {
+    return '$n 品目';
+  }
+
+  @override
+  String get prnError => 'エラーの内容';
+
+  @override
+  String get prnCauseQuota => 'AIの利用上限に達しました';
+
+  @override
+  String get prnCauseKey => 'AIのキーが使えません';
+
+  @override
+  String get prnCauseTimeout => '時間内に終わりませんでした';
+
+  @override
+  String get prnCauseAiDown => 'AIが混み合っている・応答しません';
+
+  @override
+  String get prnCauseBadAnswer => 'AIの答えを読めませんでした';
+
+  @override
+  String get prnCauseNoPallets => 'AIがパレットを返しませんでした';
+
+  @override
+  String get prnCauseSave => '提案を保存できませんでした';
+
+  @override
+  String get prnCauseNetwork => '通信が切れました';
+
+  @override
+  String get prnCauseLost => '途中で止まりました（サーバーの時間制限の可能性）';
+
+  @override
+  String get prnCauseCancelled => '中止しました';
+
+  @override
+  String get prnCauseOther => 'その他のエラー';
+
+  @override
+  String get prnFixQuota => 'AI設定で予備のキーに切り替えるか、Google AI Studio で利用上限を上げてください。';
+
+  @override
+  String get prnFixKey => 'AI設定でキーを確かめてください（無効・期限切れ・制限）。';
+
+  @override
+  String get prnFixTimeout =>
+      '品目が多いと時間がかかります。注文期間や注文で絞り、2 回に分けて振り分けてください。条件の文を短くするのも効きます。';
+
+  @override
+  String get prnFixAiDown => '数分おいてから、もう一度試してください。';
+
+  @override
+  String get prnFixBadAnswer => 'もう一度試してください。続くときは品目を分けて振り分けてください。';
+
+  @override
+  String get prnFixNoPallets =>
+      '箱の情報（入数・サイズ）を足すと見積もりやすくなります。条件が厳しすぎないかも見てください。';
+
+  @override
+  String get prnFixSave => '権限と通信を確かめて、もう一度試してください。';
+
+  @override
+  String get prnFixNetwork => '通信を確かめて、もう一度試してください。終わるまで画面を閉じないでください。';
+
+  @override
+  String get prnFixLost => '品目を分けて振り分けてください。続くときは管理者に実行ログを見せてください。';
+
+  @override
+  String get prnFixOther => 'エラーの内容を管理者に伝えてください。';
 }

@@ -13,6 +13,13 @@ import '../domain/packing_ai.dart';
 /// A file chosen: its name and bytes.
 typedef PkFile = ({String name, Uint8List bytes});
 
+/// A call to the AI given up on (中止): stop() leaves it unanswered.
+class PkStop {
+  final _token = CancelToken();
+  bool get stopped => _token.isCancelled;
+  void stop() => _token.cancel('cancelled');
+}
+
 abstract class PackingAiRepository {
   Future<ApiResult<List<PkExample>>> examples({String? q});
 
@@ -34,8 +41,24 @@ abstract class PackingAiRepository {
   Future<ApiResult<List<PkProposal>>> proposals();
   Future<ApiResult<PkProposal>> proposal(int id);
 
-  /// The AI's packing list for [lines]. The proposal's id.
-  Future<ApiResult<int>> propose({required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile});
+  /// The AI's packing list for [lines]. The proposal's id. [job]: the run's
+  /// name, for its steps to be read as it goes (run) and to stop it
+  /// (cancelRun, 0305); [stop]: the call itself given up on.
+  Future<ApiResult<int>> propose(
+      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop});
+
+  /// A run as it goes (one's own); null when not heard of yet.
+  Future<ApiResult<PkRun?>> run(String job);
+
+  /// The runs, newest first ([failedOnly]: those that could not be made).
+  Future<ApiResult<List<PkRun>>> runs({bool failedOnly = false});
+
+  /// Stop a run: the function stops at its next step, and nothing is kept.
+  Future<ApiResult<bool>> cancelRun(String job);
+
+  /// A run said to have failed from the app (no answer came back): kept
+  /// unless the function has already said how it ended.
+  Future<ApiResult<bool>> runFailed(String job, {required String error, required String cause});
 
   /// What a person decided: taken as it is ([taken] null), taken as the file
   /// they made, or not taken.
@@ -66,9 +89,10 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
     }
   }
 
-  Future<ApiResult<Map<String, dynamic>>> _fn(Map<String, dynamic> body) async {
+  Future<ApiResult<Map<String, dynamic>>> _fn(Map<String, dynamic> body, {PkStop? stop}) async {
     try {
-      final r = await _functions.post('/packing-ai', data: body, options: Options(receiveTimeout: const Duration(minutes: 4)));
+      final r = await _functions.post('/packing-ai',
+          data: body, options: Options(receiveTimeout: const Duration(minutes: 4)), cancelToken: stop?._token);
       return ApiSuccess(((r.data as Map)['data'] as Map).cast<String, dynamic>());
     } on DioException catch (e) {
       return mapDioError(e);
@@ -156,11 +180,29 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
       _rpc('packing_proposals_list', {}, (d) => [for (final e in (d is List ? d : const []).whereType<Map>()) PkProposal.fromJson(e.cast())]);
 
   @override
+  Future<ApiResult<PkRun?>> run(String job) =>
+      _rpc('packing_run_get', {'p_job': job}, (d) => d is Map ? PkRun.fromJson(d.cast()) : null);
+
+  @override
+  Future<ApiResult<List<PkRun>>> runs({bool failedOnly = false}) => _rpc('packing_runs', {
+        'p': {if (failedOnly) 'status': 'failed', 'limit': 200},
+      }, (d) => [for (final e in (d is List ? d : const []).whereType<Map>()) PkRun.fromJson(e.cast())]);
+
+  @override
+  Future<ApiResult<bool>> cancelRun(String job) => _rpc('packing_run_cancel', {'p_job': job}, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> runFailed(String job, {required String error, required String cause}) => _rpc('packing_run_end', {
+        'p': {'job': job, 'status': 'failed', 'error': error, 'cause': cause},
+      }, (d) => d == true);
+
+  @override
   Future<ApiResult<PkProposal>> proposal(int id) =>
       _rpc('packing_proposal_get', {'p_id': id}, (d) => PkProposal.fromJson((d as Map).cast()));
 
   @override
-  Future<ApiResult<int>> propose({required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile}) async {
+  Future<ApiResult<int>> propose(
+      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop}) async {
     String? path;
     if (orderFile != null) {
       final r = await _upload('pp', orderFile);
@@ -174,7 +216,8 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
       'order_id': orderId,
       'order_file_name': orderFile?.name,
       'order_path': path,
-    });
+      if (job != null) 'job': job,
+    }, stop: stop);
     return switch (r) {
       ApiSuccess(:final data) => ApiSuccess((data['id'] as num).toInt()),
       ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
