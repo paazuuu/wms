@@ -13,7 +13,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../masters/data/masters_repository.dart';
 import '../../procurement/data/procurement_repository.dart';
+import '../../procurement/domain/double_pay.dart';
 import '../../procurement/domain/procurement.dart';
+import '../../procurement/presentation/pay_reports.dart';
 import '../../procurement/presentation/pc_ui.dart';
 import '../application/shell_state.dart';
 import '../domain/nav.dart';
@@ -46,6 +48,29 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     _visit();
+    // 二重払いの資料 (0304): made in the background while one works on, and
+    // said on screen once made.
+    _maker = ref.read(pcReportMakerProvider.notifier)..onMade = _made;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _maker.run(AppLocalizations.of(context));
+    });
+  }
+
+  void _made(PcDoublePay d) {
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l.pcrMade(d.supplierName ?? '')),
+      action: SnackBarAction(label: l.pcrSee, onPressed: () => _go(AppRoutes.dashboard)),
+    ));
+  }
+
+  late final PcReportMaker _maker;
+
+  @override
+  void dispose() {
+    if (_maker.onMade == _made) _maker.onMade = null;
+    super.dispose();
   }
 
   @override

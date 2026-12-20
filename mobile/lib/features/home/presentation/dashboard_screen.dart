@@ -10,6 +10,7 @@ import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/alert_panel.dart';
 import '../../procurement/presentation/flow_guide.dart';
 import '../../procurement/presentation/order_ask_card.dart';
+import '../../procurement/presentation/pay_reports.dart';
 import '../../procurement/presentation/pc_ui.dart';
 
 /// Where things stand: the cases at each step, what waits to be shipped,
@@ -26,6 +27,7 @@ class DashboardScreen extends ConsumerWidget {
     Future<void> reload() async {
       ref.invalidate(pcDashboardProvider);
       ref.invalidate(pcAlertsProvider);
+      ref.invalidate(pcPayReportsProvider);
       await ref.read(pcAlertsProvider.future);
     }
 
@@ -45,6 +47,8 @@ class DashboardScreen extends ConsumerWidget {
             data: (d) => _Tiles(d),
           ),
           const SizedBox(height: 16),
+          // 二重払いの資料, made in the background (0304).
+          const PcPayReportsSection(),
           // 注文AI: a loose question about orders, answered from them.
           const PcAskCard(),
           const SizedBox(height: 16),

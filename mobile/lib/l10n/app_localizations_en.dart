@@ -6730,4 +6730,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pckWhereSupplier =>
       'Only the supplier\'s paper shows it. Check it against our payments.';
+
+  @override
+  String get pcrTitle => 'Double-payment reports';
+
+  @override
+  String get pcrHelp =>
+      'When registering or paying a bill raises a possible double payment, its report (PDF) is made automatically in the background. Save the finished ones here.';
+
+  @override
+  String pcrReady(String at) {
+    return 'Made $at';
+  }
+
+  @override
+  String get pcrMaking => 'Making…';
+
+  @override
+  String get pcrWaiting => 'Waiting to be made';
+
+  @override
+  String get pcrRemaking => 'Changed since; being made again';
+
+  @override
+  String pcrFailed(String error) {
+    return 'Could not be made: $error';
+  }
+
+  @override
+  String get pcrSave => 'Save report';
+
+  @override
+  String get pcrAgain => 'Make again';
+
+  @override
+  String get pcrOpenBill => 'Open bill';
+
+  @override
+  String pcrMade(String who) {
+    return 'Double-payment report ready ($who)';
+  }
+
+  @override
+  String get pcrSee => 'See on dashboard';
 }

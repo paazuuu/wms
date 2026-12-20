@@ -259,6 +259,17 @@ abstract class ProcurementRepository {
   /// A finding set aside as right ([ok]), or brought back.
   Future<ApiResult<bool>> payCheckOk(PcDoublePay d, {bool ok = true, String? note});
 
+  /// Each finding now open with its latest 資料 (0304).
+  Future<ApiResult<List<PcPayReportRow>>> payReports();
+
+  /// A finding's 資料 claimed to make it now: (id, folder), or null when it is
+  /// made, being made, or not to be tried yet ([again]: a person asks).
+  Future<ApiResult<({int id, String folder})?>> payReportClaim(PcDoublePay d, {bool again = false});
+
+  /// A claimed 資料 made — put in its folder and said so — or, with [error],
+  /// said not to be.
+  Future<ApiResult<bool>> payReportDone(int id, {String? folder, String? fileName, Uint8List? bytes, String? error});
+
   /// The supplier's 注番 for a case set by hand ('' takes it off) (0296).
   Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code);
 
@@ -579,6 +590,29 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       'pc_pay_check_ok',
       {'p': {'kind': d.kindName, 'first_id': d.first.id, 'second_id': d.second.id, 'ok': ok, if (note != null) 'note': note}},
       (r) => r == true);
+
+  @override
+  Future<ApiResult<List<PcPayReportRow>>> payReports() =>
+      _rpc('pc_pay_reports', {'p': const {}}, (d) => [for (final e in _list(d)) PcPayReportRow.fromJson(e)]);
+
+  @override
+  Future<ApiResult<({int id, String folder})?>> payReportClaim(PcDoublePay d, {bool again = false}) => _rpc(
+      'pc_pay_report_claim',
+      {'p': {'kind': d.kindName, 'first_id': d.first.id, 'second_id': d.second.id, if (again) 'again': true}},
+      (r) => r is Map && r['id'] is num && r['folder'] is String ? (id: (r['id'] as num).toInt(), folder: r['folder'] as String) : null);
+
+  @override
+  Future<ApiResult<bool>> payReportDone(int id, {String? folder, String? fileName, Uint8List? bytes, String? error}) async {
+    if (folder == null || fileName == null || bytes == null) {
+      return _rpc('pc_pay_report_done', {'p': {'id': id, 'error': error ?? 'failed'}}, (r) => r == true);
+    }
+    final up = await _upload(folder, 'dbl', fileName, bytes);
+    return switch (up) {
+      ApiSuccess(:final data) =>
+        _rpc('pc_pay_report_done', {'p': {'id': id, 'path': data, 'file_name': fileName, 'size': bytes.length}}, (r) => r == true),
+      ApiFailure(:final message) => _rpc('pc_pay_report_done', {'p': {'id': id, 'error': message}}, (r) => r == true),
+    };
+  }
 
   @override
   Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code) =>

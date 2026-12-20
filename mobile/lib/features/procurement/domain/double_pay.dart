@@ -421,3 +421,99 @@ String _commas(double v) {
   }
   return b.toString();
 }
+
+/// 二重払いの資料 made in the background (0304): its state.
+enum PcPayReportState { making, ready, failed }
+
+/// A finding's 資料 as made and kept (pc_pay_reports).
+class PcPayReport extends Equatable {
+  const PcPayReport({
+    required this.id,
+    required this.state,
+    this.path,
+    this.fileName,
+    this.size,
+    this.error,
+    this.startedAt,
+    this.finishedAt,
+    this.current = true,
+    this.stale = false,
+  });
+
+  static PcPayReport? fromJson(Object? v) {
+    if (v is! Map) return null;
+    final id = _i(v['id']);
+    if (id == null) return null;
+    return PcPayReport(
+      id: id,
+      state: switch (_s(v['state'])) {
+        'ready' => PcPayReportState.ready,
+        'failed' => PcPayReportState.failed,
+        _ => PcPayReportState.making,
+      },
+      path: _s(v['path']),
+      fileName: _s(v['file_name']),
+      size: _i(v['size']),
+      error: _s(v['error']),
+      startedAt: _day(v['started_at'])?.toLocal(),
+      finishedAt: _day(v['finished_at'])?.toLocal(),
+      current: v['current'] != false,
+      stale: v['stale'] == true,
+    );
+  }
+
+  final int id;
+  final PcPayReportState state;
+
+  /// Where it is kept (procurement-files), once made.
+  final String? path;
+  final String? fileName;
+  final int? size;
+
+  /// Why it could not be made.
+  final String? error;
+  final DateTime? startedAt;
+  final DateTime? finishedAt;
+
+  /// Made from the finding as it is now (false: the finding has changed
+  /// since — paid, refunded, a new paper — and a new one is to be made).
+  final bool current;
+
+  /// Being made, but left so for 10 minutes: its maker has gone.
+  final bool stale;
+
+  @override
+  List<Object?> get props => [id, state, path, fileName, size, error, startedAt, finishedAt, current, stale];
+}
+
+/// A finding now open with its latest 資料 (null: none yet).
+class PcPayReportRow extends Equatable {
+  const PcPayReportRow({required this.finding, this.report});
+
+  factory PcPayReportRow.fromJson(Map<String, dynamic> j) => PcPayReportRow(
+        finding: PcDoublePay.fromJson((j['finding'] is Map ? j['finding'] as Map : const {}).cast()),
+        report: PcPayReport.fromJson(j['report']),
+      );
+
+  final PcDoublePay finding;
+  final PcPayReport? report;
+
+  /// Its 資料, made from the finding as it is now, ready to open.
+  PcPayReport? get ready =>
+      report != null && report!.state == PcPayReportState.ready && report!.current && report!.path != null ? report : null;
+
+  /// To be made (or made again) in the background: none yet, the finding
+  /// changed, its maker gone, or it failed (the server says when to try
+  /// again).
+  bool get toMake {
+    final r = report;
+    if (r == null || !r.current || r.stale) return true;
+    return r.state == PcPayReportState.failed;
+  }
+
+  /// Being made now.
+  bool get making => report != null && report!.current && report!.state == PcPayReportState.making && !report!.stale;
+
+  @override
+  List<Object?> get props => [finding, report];
+}

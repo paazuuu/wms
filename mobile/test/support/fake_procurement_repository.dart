@@ -105,8 +105,11 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<Uint8List>> fileBytes(String path) async {
     bytesAsked.add(path);
-    return ApiSuccess(Uint8List.fromList([1, 2, 3]));
+    return ApiSuccess(files[path] ?? Uint8List.fromList([1, 2, 3]));
   }
+
+  /// Files kept, by path (others read as three bytes).
+  final files = <String, Uint8List>{};
 
   /// The stored files asked for.
   final bytesAsked = <String>[];
@@ -524,6 +527,55 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<bool>> payCheckOk(PcDoublePay d, {bool ok = true, String? note}) async {
     ok ? setAside.add(d) : setAside.remove(d);
+    return const ApiSuccess(true);
+  }
+
+  /// Each finding's 資料 (0304): its report by the finding's tag; null: none.
+  final payReportsOf = <String, PcPayReport>{};
+
+  /// The 資料 claimed, and those said made (tag, file name, bytes) or not.
+  final reportClaims = <String>[];
+  final reportsDone = <(int, String?, Uint8List?, String?)>[];
+
+  /// The ids claims give; none: not to be made now.
+  bool claimGives = true;
+
+  String _tag(PcDoublePay d) => '${d.kindName}-${d.first.id}-${d.second.id}';
+
+  @override
+  Future<ApiResult<List<PcPayReportRow>>> payReports() async => ApiSuccess([
+        for (final d in doublePayList)
+          if (!setAside.contains(d)) PcPayReportRow(finding: d, report: payReportsOf[_tag(d)]),
+      ]);
+
+  @override
+  Future<ApiResult<({int id, String folder})?>> payReportClaim(PcDoublePay d, {bool again = false}) async {
+    reportClaims.add('${_tag(d)}${again ? ' again' : ''}');
+    // As the server: not one made, being made, or failed (unless asked again).
+    final had = payReportsOf[_tag(d)];
+    if (!claimGives ||
+        (had != null && had.current && !had.stale && (had.state != PcPayReportState.failed || !again))) {
+      return const ApiSuccess(null);
+    }
+    final id = 100 + reportClaims.length;
+    payReportsOf[_tag(d)] = PcPayReport(id: id, state: PcPayReportState.making);
+    _claimed[id] = _tag(d);
+    return ApiSuccess((id: id, folder: 'w$id'));
+  }
+
+  final _claimed = <int, String>{};
+
+  @override
+  Future<ApiResult<bool>> payReportDone(int id, {String? folder, String? fileName, Uint8List? bytes, String? error}) async {
+    reportsDone.add((id, fileName, bytes, error));
+    final tag = _claimed[id];
+    if (tag != null) {
+      payReportsOf[tag] = bytes == null
+          ? PcPayReport(id: id, state: PcPayReportState.failed, error: error)
+          : PcPayReport(id: id, state: PcPayReportState.ready, path: '$folder/dbl.pdf', fileName: fileName, size: bytes.length,
+              finishedAt: DateTime(2026, 11, 20, 9, 30));
+      if (bytes != null) files['$folder/dbl.pdf'] = bytes;
+    }
     return const ApiSuccess(true);
   }
 

@@ -5525,5 +5525,38 @@
       }
     }
   },
-  "pckWhereSupplier": "仕入先の書類だけが払いすぎを示している。こちらの支払いの記録と照らし合わせる。"
+  "pckWhereSupplier": "仕入先の書類だけが払いすぎを示している。こちらの支払いの記録と照らし合わせる。",
+  "pcrTitle": "二重払いの資料",
+  "pcrHelp": "請求書の登録や支払いで二重払いの疑いが見つかると、その資料（PDF）を裏で自動で作ります。できたものはここから保存できます。",
+  "pcrReady": "作成済み {at}",
+  "@pcrReady": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "pcrMaking": "作成中…",
+  "pcrWaiting": "作成待ち",
+  "pcrRemaking": "内容が変わったので作り直しています",
+  "pcrFailed": "作成できませんでした: {error}",
+  "@pcrFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pcrSave": "資料を保存",
+  "pcrAgain": "もう一度作る",
+  "pcrOpenBill": "請求書を開く",
+  "pcrMade": "二重払いの資料ができました（{who}）",
+  "@pcrMade": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "pcrSee": "ダッシュボードで見る"
 }

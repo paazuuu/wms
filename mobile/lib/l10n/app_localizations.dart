@@ -11394,6 +11394,78 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'仕入先の書類だけが払いすぎを示している。こちらの支払いの記録と照らし合わせる。'**
   String get pckWhereSupplier;
+
+  /// No description provided for @pcrTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払いの資料'**
+  String get pcrTitle;
+
+  /// No description provided for @pcrHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書の登録や支払いで二重払いの疑いが見つかると、その資料（PDF）を裏で自動で作ります。できたものはここから保存できます。'**
+  String get pcrHelp;
+
+  /// No description provided for @pcrReady.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成済み {at}'**
+  String pcrReady(String at);
+
+  /// No description provided for @pcrMaking.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成中…'**
+  String get pcrMaking;
+
+  /// No description provided for @pcrWaiting.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成待ち'**
+  String get pcrWaiting;
+
+  /// No description provided for @pcrRemaking.
+  ///
+  /// In ja, this message translates to:
+  /// **'内容が変わったので作り直しています'**
+  String get pcrRemaking;
+
+  /// No description provided for @pcrFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成できませんでした: {error}'**
+  String pcrFailed(String error);
+
+  /// No description provided for @pcrSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'資料を保存'**
+  String get pcrSave;
+
+  /// No description provided for @pcrAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度作る'**
+  String get pcrAgain;
+
+  /// No description provided for @pcrOpenBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書を開く'**
+  String get pcrOpenBill;
+
+  /// No description provided for @pcrMade.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払いの資料ができました（{who}）'**
+  String pcrMade(String who);
+
+  /// No description provided for @pcrSee.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダッシュボードで見る'**
+  String get pcrSee;
 }
 
 class _AppLocalizationsDelegate

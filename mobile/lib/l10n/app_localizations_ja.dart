@@ -6610,4 +6610,47 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pckWhereSupplier => '仕入先の書類だけが払いすぎを示している。こちらの支払いの記録と照らし合わせる。';
+
+  @override
+  String get pcrTitle => '二重払いの資料';
+
+  @override
+  String get pcrHelp =>
+      '請求書の登録や支払いで二重払いの疑いが見つかると、その資料（PDF）を裏で自動で作ります。できたものはここから保存できます。';
+
+  @override
+  String pcrReady(String at) {
+    return '作成済み $at';
+  }
+
+  @override
+  String get pcrMaking => '作成中…';
+
+  @override
+  String get pcrWaiting => '作成待ち';
+
+  @override
+  String get pcrRemaking => '内容が変わったので作り直しています';
+
+  @override
+  String pcrFailed(String error) {
+    return '作成できませんでした: $error';
+  }
+
+  @override
+  String get pcrSave => '資料を保存';
+
+  @override
+  String get pcrAgain => 'もう一度作る';
+
+  @override
+  String get pcrOpenBill => '請求書を開く';
+
+  @override
+  String pcrMade(String who) {
+    return '二重払いの資料ができました（$who）';
+  }
+
+  @override
+  String get pcrSee => 'ダッシュボードで見る';
 }

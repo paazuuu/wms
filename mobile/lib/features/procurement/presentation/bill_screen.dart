@@ -16,6 +16,7 @@ import '../domain/double_pay.dart';
 import '../domain/procurement.dart';
 import '../domain/receipt.dart';
 import 'pc_file_read.dart';
+import 'pay_reports.dart';
 import 'pc_ui.dart';
 import 'receipt_screen.dart';
 import 'transfer_read.dart';
@@ -1261,6 +1262,7 @@ class _PcDoublePayCardState extends ConsumerState<PcDoublePayCard> {
     setState(() => _busy = false);
     if (ok == true) {
       ref.invalidate(pcDoublePaysProvider);
+      ref.invalidate(pcPayReportsProvider);
       pcToast(context, l.pckSetAsideDone);
     }
   }
@@ -1269,6 +1271,12 @@ class _PcDoublePayCardState extends ConsumerState<PcDoublePayCard> {
     final l = AppLocalizations.of(context);
     final d = widget.d;
     setState(() => _busy = true);
+    // Made in the background already (0304): that one saved.
+    if (await pcSaveMadeReport(ref, d)) {
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+    if (!mounted) return;
     pcToast(context, l.dblMaking);
     final repo = ref.read(procurementRepositoryProvider);
     final files = <String, Uint8List>{};
@@ -1371,10 +1379,13 @@ Future<void> pcCheckBill(BuildContext context, WidgetRef ref, int billId) async 
   final l = AppLocalizations.of(context);
   final got = await ref.read(procurementRepositoryProvider).doublePays(billId: billId);
   ref.invalidate(pcDoublePaysProvider);
+  ref.invalidate(pcPayReportsProvider);
   if (!context.mounted) return;
   final found = switch (got) { ApiSuccess(:final data) => data, _ => null };
   if (found == null) return pcToast(context, l.pckFailed);
   if (found.isEmpty) return pcToast(context, l.pckClear);
+  // Its 資料 made in the background at once, to be on the dashboard (0304).
+  ref.read(pcReportMakerProvider.notifier).run(l);
   await showDialog<void>(
     context: context,
     builder: (c) => AlertDialog(

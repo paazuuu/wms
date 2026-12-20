@@ -6566,4 +6566,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pckWhereSupplier => '仅供应商单据显示多付。请与我方付款记录核对。';
+
+  @override
+  String get pcrTitle => '重复付款资料';
+
+  @override
+  String get pcrHelp => '登记或支付请款单时发现可能重复付款，会在后台自动生成资料（PDF）。完成后可在此保存。';
+
+  @override
+  String pcrReady(String at) {
+    return '已生成 $at';
+  }
+
+  @override
+  String get pcrMaking => '生成中…';
+
+  @override
+  String get pcrWaiting => '等待生成';
+
+  @override
+  String get pcrRemaking => '内容已变更，正在重新生成';
+
+  @override
+  String pcrFailed(String error) {
+    return '未能生成：$error';
+  }
+
+  @override
+  String get pcrSave => '保存资料';
+
+  @override
+  String get pcrAgain => '重新生成';
+
+  @override
+  String get pcrOpenBill => '打开请款单';
+
+  @override
+  String pcrMade(String who) {
+    return '重复付款资料已生成（$who）';
+  }
+
+  @override
+  String get pcrSee => '在仪表板查看';
 }

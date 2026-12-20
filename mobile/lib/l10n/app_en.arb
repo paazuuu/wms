@@ -1905,5 +1905,17 @@
   "pckFlowSupplier": "Paid too much, says the supplier",
   "pckWhereSame": "The same bill ({how}) was registered twice. Pay one only and set the other right.",
   "pckWhereOver": "{due} was to be paid, but {paid} was paid.",
-  "pckWhereSupplier": "Only the supplier's paper shows it. Check it against our payments."
+  "pckWhereSupplier": "Only the supplier's paper shows it. Check it against our payments.",
+  "pcrTitle": "Double-payment reports",
+  "pcrHelp": "When registering or paying a bill raises a possible double payment, its report (PDF) is made automatically in the background. Save the finished ones here.",
+  "pcrReady": "Made {at}",
+  "pcrMaking": "Making…",
+  "pcrWaiting": "Waiting to be made",
+  "pcrRemaking": "Changed since; being made again",
+  "pcrFailed": "Could not be made: {error}",
+  "pcrSave": "Save report",
+  "pcrAgain": "Make again",
+  "pcrOpenBill": "Open bill",
+  "pcrMade": "Double-payment report ready ({who})",
+  "pcrSee": "See on dashboard"
 }

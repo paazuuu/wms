@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,11 +16,13 @@ import 'package:wms_mobile/features/home/domain/nav.dart';
 import 'package:wms_mobile/features/home/presentation/app_shell.dart';
 import 'package:wms_mobile/features/masters/data/masters_repository.dart';
 import 'package:wms_mobile/features/procurement/data/procurement_repository.dart';
+import 'package:wms_mobile/features/procurement/domain/double_pay.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/presentation/documents_screen.dart';
 import 'package:wms_mobile/features/procurement/presentation/order_new_screen.dart';
 import 'package:wms_mobile/features/procurement/presentation/orders_screen.dart';
+import 'package:wms_mobile/features/procurement/presentation/pay_reports.dart';
 import 'package:wms_mobile/features/procurement/presentation/pc_ui.dart';
 import 'package:wms_mobile/l10n/app_localizations.dart';
 
@@ -57,7 +61,8 @@ final _rows = [
       wh: 1), // 支払・納品待ち
 ];
 
-Future<GoRouter> _pumpShell(WidgetTester tester, FakeProcurementRepository repo, {Size size = const Size(1400, 900), String at = '/'}) async {
+Future<GoRouter> _pumpShell(WidgetTester tester, FakeProcurementRepository repo,
+    {Size size = const Size(1400, 900), String at = '/', List<Override> overrides = const []}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -88,6 +93,7 @@ Future<GoRouter> _pumpShell(WidgetTester tester, FakeProcurementRepository repo,
       authRepositoryProvider.overrideWithValue(_Auth()),
       supabaseTokenRefresherProvider.overrideWithValue(
           SupabaseTokenRefresher(storage: SupabaseSessionStorage(_Store()), refresh: (_) async => null)),
+      ...overrides,
     ],
     child: MaterialApp.router(
       routerConfig: router,
@@ -279,5 +285,24 @@ void main() {
     await pumpPc(tester, const OrderNewScreen(), FakeProcurementRepository());
     final steps = find.byKey(const ValueKey('order-new-steps'));
     expect(find.descendant(of: steps, matching: find.text('今: 発注ファイル')), findsOneWidget);
+  });
+
+  testWidgets('a 二重払いの資料 made in the background while working elsewhere: said so, the dashboard a tap away (0304)', (tester) async {
+    final repo = FakeProcurementRepository(orderRows: _rows)
+      ..doublePayList = [
+        PcDoublePay.fromJson(const {
+          'kind': 'same_bill', 'state': 'warn', 'supplier_id': 44, 'supplier_name': 'テスト商事', 'amount': 3300,
+          'first': {'id': 7, 'doc_date': '2026-11-02', 'amount': 3300}, 'second': {'id': 9, 'doc_date': '2026-11-02', 'amount': 3300},
+        }),
+      ];
+    await _pumpShell(tester, repo, at: '/orders', overrides: [
+      pcReportBuildProvider.overrideWithValue((l, d, files) async => Uint8List.fromList([1])),
+    ]);
+    await tester.pumpAndSettle();
+    expect(repo.reportsDone.single.$2, '二重払いの資料_テスト商事_3,300.pdf');
+    expect(find.text('二重払いの資料ができました（テスト商事）'), findsOneWidget);
+    await tester.tap(find.text('ダッシュボードで見る'));
+    await tester.pumpAndSettle();
+    expect(find.text('dashboard'), findsOneWidget);
   });
 }
