@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -11,6 +12,24 @@ import '../../support/pump.dart';
 
 class _Picker extends FilePicker {
   final saved = <String>[];
+  final toPick = <PlatformFile>[];
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async =>
+      toPick.isEmpty ? null : FilePickerResult([toPick.removeAt(0)]);
 
   @override
   Future<String?> saveFile({
@@ -30,6 +49,58 @@ class _Picker extends FilePicker {
 void main() {
   final picker = _Picker();
   setUpAll(() => FilePicker.platform = picker);
+
+  testWidgets('a PL made by hand read in: its rows put on the stock, what is not there or short said, kept on saving', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: const [
+      PcStockLine(
+        line: PcLine(id: 11, lineNo: 1, productCode: 'ABC01', name: '商品A', delivered: 60),
+        caseNo: 'PC-000001',
+        free: 55,
+        classCode: 'AB12',
+        warehouseId: 1,
+      ),
+      PcStockLine(
+        line: PcLine(id: 12, lineNo: 2, productCode: 'ABC-02', name: '商品B', delivered: 10),
+        caseNo: 'PC-000001',
+        free: 10,
+        classCode: 'AB12',
+        warehouseId: 1,
+      ),
+    ]);
+    await pumpPc(tester, const ShipmentScreen(), repo, size: const Size(1400, 1400));
+    const csv = '箱番号,品名,品番,数量,サイズ,单箱重量（kg）\n'
+        '1,玩具,TEST ABC01,24,35*27.5*15,3.15\n'
+        '2,玩具,ABC-02,24,25*19*10,1.5\n'
+        '3,玩具,QQQ9,6,,\n'
+        ',,,54,,\n';
+    picker.toPick.add(PlatformFile(name: 'my_pl.csv', size: csv.length, bytes: Uint8List.fromList(utf8.encode(csv))));
+    await tester.tap(find.byKey(const ValueKey('shipment-own-pl')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('own-pl-result')), findsOneWidget);
+    // 24 of ABC01 and the 10 left of ABC-02 packed; QQQ9 not in the stock.
+    expect(find.text('パレットに載せた数：34 個（PLの 3 行・54 個のうち）'), findsOneWidget);
+    expect(find.text('PLの合計 54 個と行の合計が一致しています'), findsOneWidget);
+    expect(find.byKey(const ValueKey('own-pl-missing')), findsOneWidget);
+    expect(find.textContaining('QQQ9'), findsOneWidget);
+    expect(find.text('・3 行目 ABC-02  14 個たりない'), findsOneWidget);
+    expect(find.text('ファイルは出庫を保存したときに、この出庫のPLとして保存します。'), findsOneWidget);
+    // The cartons learnt for the packing AI: one carton to a row.
+    expect(repo.cartonsLearnt, [
+      {'code': 'ABC01', 'pcs': 24, 'l': 35.0, 'w': 27.5, 'h': 15.0, 'kg': 3.15},
+      {'code': 'ABC-02', 'pcs': 24, 'l': 25.0, 'w': 19.0, 'h': 10.0, 'kg': 1.5},
+    ]);
+    await tester.tap(find.byKey(const ValueKey('own-pl-ok')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('shipment-save')));
+    await tester.pumpAndSettle();
+    expect(repo.savedShipments.single['lines'], [
+      {'line_id': 11, 'pallet_no': 1, 'qty': 24},
+      {'line_id': 12, 'pallet_no': 1, 'qty': 10},
+    ]);
+    // The file kept as the shipment's packing list.
+    expect(repo.docs.map((d) => (d.$2, d.$3)), contains(('packing_list', 'my_pl.csv')));
+  });
 
   testWidgets('stock put on two pallets, saved and shipped', (tester) async {
     final repo = FakeProcurementRepository(stockLines: const [

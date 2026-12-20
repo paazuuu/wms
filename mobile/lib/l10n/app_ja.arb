@@ -6066,5 +6066,173 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bvdTitle": "納品と請求の照合",
+  "bvdClear": "請求の品はすべて納品済みです。未納の品は請求されていません（納品済みの分 ¥{value}・税抜）",
+  "@bvdClear": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "bvdClearAlso": "請求書兼納品明細として、この請求の品を納品として記録します（¥{value}・税抜）",
+  "@bvdClearAlso": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "bvdUndelivered": "未納の品の請求：{lines} 品 {qty} 個・¥{value}（税抜）",
+  "@bvdUndelivered": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "bvdOver": "注文より多い請求：{lines} 品",
+  "@bvdOver": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "bvdPrice": "単価が注文と違う：{lines} 品",
+  "@bvdPrice": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "bvdStray": "どの注文にもない品の請求：{lines} 品 {qty} 個",
+  "@bvdStray": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "bvdPrepaidHelp": "前払いの仕入先は、届く前に全数を請求することがあります。届いたら納品として記録すると、ここが青に変わります。",
+  "oplButton": "自作のPLを読み込む",
+  "oplNoColumns": "PLの列（品番またはJANと数量）が見つかりません。Excel（.xlsx）かCSVで、見出しの行を入れてください。",
+  "oplReplaceTitle": "今の振り分けを置き換えますか？",
+  "oplReplaceBody": "パレットに載っている {qty} 個を外し、読み込んだPLのとおりに載せ直します。",
+  "@oplReplaceBody": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "oplReplace": "置き換える",
+  "oplResultTitle": "自作のPLを読み込みました",
+  "oplTook": "パレットに載せた数：{took} 個（PLの {rows} 行・{qty} 個のうち）",
+  "@oplTook": {
+    "placeholders": {
+      "took": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "oplTotalOk": "PLの合計 {total} 個と行の合計が一致しています",
+  "@oplTotalOk": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "oplTotalOff": "PLの合計 {total} 個と行の合計 {rows} 個が合いません",
+  "@oplTotalOff": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "oplBoxes": "箱 {boxes} 個・箱の重さの合計 {kg} kg",
+  "@oplBoxes": {
+    "placeholders": {
+      "boxes": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "oplNoPallet": "PLにパレットの列がないため、すべてパレット1に載せました。必要なら下で移してください。",
+  "oplMissing": "在庫にない品番：{n} 行（載せていません）",
+  "@oplMissing": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "oplMany": "どの品か決まらない品番：{n} 行（似た品番が複数あります）",
+  "@oplMany": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "oplShort": "在庫の残りより多い：{n} 行（あるだけ載せました）",
+  "@oplShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "oplShortBy": "{qty} 個たりない",
+  "@oplShortBy": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "oplRow": "{row} 行目",
+  "@oplRow": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      }
+    }
+  },
+  "oplKept": "ファイルはこの出庫のPLとして保存しました。",
+  "oplKeptOnSave": "ファイルは出庫を保存したときに、この出庫のPLとして保存します。",
+  "oplLearnt": "{n} 品の箱（入数・サイズ・重さ）をパッキングAIが覚えました。",
+  "@oplLearnt": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "oplOk": "OK"
 }

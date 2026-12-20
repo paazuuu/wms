@@ -1,0 +1,175 @@
+// 自作のPL (packing list made by hand, in Excel or CSV): read here, its
+// lines put on the stock being packed. Its header row is found by its
+// columns: 品番 (or JAN) and 数量 at least; 箱番号, パレット, 品名, サイズ and
+// 重量 when it has them. A row with a number but no 品番 is its total.
+
+import '../../procurement/domain/procurement.dart' show pcCodeKey;
+
+class PcOwnPlRow {
+  const PcOwnPlRow({
+    required this.row,
+    required this.qty,
+    this.code,
+    this.jan,
+    this.name,
+    this.box,
+    this.pallet,
+    this.size,
+    this.weightKg,
+  });
+
+  /// The row's number in the file (1-based).
+  final int row;
+  final String? code, jan, name, box, pallet, size;
+  final int qty;
+
+  /// One carton's weight (单箱重量), in kilograms.
+  final double? weightKg;
+
+  /// The cartons the row is: 1 for "27", 3 for "1-3"; null when not said.
+  int? get boxes => pcOwnPlBoxes(box);
+
+  /// The pallet's number when the file says one ("P2", "2", "パレット2").
+  int? get palletNo => int.tryParse(RegExp(r'\d+').firstMatch(pallet ?? '')?.group(0) ?? '');
+
+  /// The carton's size in centimetres, as "35*27.5*15" says.
+  (double, double, double)? get dims => pcOwnPlDims(size);
+}
+
+class PcOwnPl {
+  const PcOwnPl({required this.rows, this.total, this.hasPallet = false, this.hasBox = false});
+
+  final List<PcOwnPlRow> rows;
+
+  /// The total the file gives itself (its last row), when it does.
+  final int? total;
+  final bool hasPallet, hasBox;
+
+  int get qty => rows.fold(0, (a, r) => a + r.qty);
+
+  /// The cartons, as the 箱番号 count them (rows without one count one).
+  int get boxes => rows.fold(0, (a, r) => a + (r.boxes ?? 1));
+
+  /// The cartons' weight together, when every row says its carton's.
+  double? get weightKg =>
+      rows.isEmpty || rows.any((r) => r.weightKg == null) ? null : rows.fold<double>(0, (a, r) => a + r.weightKg! * (r.boxes ?? 1));
+}
+
+enum _Col { box, pallet, jan, code, name, qty, size, weight }
+
+String _norm(String s) => s.replaceAll(RegExp(r'[\s　]'), '').toLowerCase();
+
+_Col? _colOf(String header) {
+  final h = _norm(header);
+  if (h.isEmpty) return null;
+  bool any(List<String> xs) => xs.any(h.contains);
+  if (any(['箱番号', '箱号', '箱號', 'carton', 'ctnno', 'c/no', 'boxno', 'ケース番号', 'ｃ／ｎｏ'])) return _Col.box;
+  if (any(['パレット', '托盘', '栈板', 'pallet', 'plt'])) return _Col.pallet;
+  if (any(['jan', 'ean', 'barcode', '条码', 'バーコード'])) return _Col.jan;
+  if (any(['品番', '货号', '貨號', '型番', '商品コード', '品目コード', 'itemno', 'item#', 'code', 'model', 'sku', 'partno'])) return _Col.code;
+  if (any(['品名', '商品名', '品名称', 'description', 'name', '名称'])) return _Col.name;
+  // 箱数・箱量 count the cartons, not the pieces.
+  if (any(['数量', '個数', '数', 'qty', 'quantity', 'pcs']) && !h.contains('箱') && !h.contains('ctn')) return _Col.qty;
+  if (any(['サイズ', '尺寸', 'size', 'dimension', '寸法', 'meas'])) return _Col.size;
+  if (any(['重量', '重さ', '毛重', 'weight', 'g.w', 'kg'])) return _Col.weight;
+  return null;
+}
+
+String? _cell(List<String> row, int? i) {
+  if (i == null || i >= row.length) return null;
+  final v = row[i].trim();
+  return v.isEmpty ? null : v;
+}
+
+int? _int(String? s) {
+  final v = double.tryParse((s ?? '').replaceAll(RegExp(r'[,，\s個pcsPCS]'), ''));
+  return v == null || v != v.truncateToDouble() ? null : v.toInt();
+}
+
+double? _num(String? s) => double.tryParse((s ?? '').replaceAll(RegExp(r'[,，\skgKG]'), ''));
+
+/// The PL in [rows] (a sheet as read); null when no row looks like its
+/// header (品番 or JAN, and 数量).
+PcOwnPl? pcReadOwnPl(List<List<String>> rows) {
+  for (var h = 0; h < rows.length && h < 80; h++) {
+    final cols = <_Col, int>{};
+    for (var i = 0; i < rows[h].length; i++) {
+      final c = _colOf(rows[h][i]);
+      if (c != null) cols.putIfAbsent(c, () => i);
+    }
+    if (!cols.containsKey(_Col.qty) || !(cols.containsKey(_Col.code) || cols.containsKey(_Col.jan))) continue;
+    final out = <PcOwnPlRow>[];
+    int? total;
+    for (var r = h + 1; r < rows.length; r++) {
+      final row = rows[r];
+      final code = _cell(row, cols[_Col.code]);
+      final jan = _cell(row, cols[_Col.jan]);
+      final qty = _int(_cell(row, cols[_Col.qty]));
+      if (code == null && jan == null) {
+        // 合計: the number under the 数量 with nothing to name it.
+        if (qty != null && qty > 0) total = qty;
+        continue;
+      }
+      if (qty == null || qty <= 0) continue;
+      final janOk = jan != null && RegExp(r'^\d{8,14}$').hasMatch(jan);
+      out.add(PcOwnPlRow(
+        row: r + 1,
+        qty: qty,
+        code: code,
+        jan: janOk ? jan : null,
+        name: _cell(row, cols[_Col.name]),
+        box: _cell(row, cols[_Col.box]),
+        pallet: _cell(row, cols[_Col.pallet]),
+        size: _cell(row, cols[_Col.size]),
+        weightKg: _num(_cell(row, cols[_Col.weight])),
+      ));
+    }
+    return PcOwnPl(rows: out, total: total, hasPallet: cols.containsKey(_Col.pallet), hasBox: cols.containsKey(_Col.box));
+  }
+  return null;
+}
+
+/// How many cartons a 箱番号 says: "27" one, "1-3" or "1~3" three.
+int? pcOwnPlBoxes(String? box) {
+  final s = (box ?? '').trim();
+  if (s.isEmpty) return null;
+  final m = RegExp(r'^\D*(\d+)\s*[-~〜～－‐]\s*\D*(\d+)\D*$').firstMatch(s);
+  if (m != null) {
+    final a = int.parse(m.group(1)!), b = int.parse(m.group(2)!);
+    return b >= a && b - a < 10000 ? b - a + 1 : 1;
+  }
+  return 1;
+}
+
+/// A carton's size, as "35*27.5*15", "35x27.5x15" or "35×27.5×15" says.
+(double, double, double)? pcOwnPlDims(String? size) {
+  final parts = (size ?? '').split(RegExp(r'\s*[*xX×＊]\s*'));
+  if (parts.length != 3) return null;
+  final v = [for (final p in parts) double.tryParse(p.replaceAll(RegExp(r'[^\d.]'), ''))];
+  if (v.any((x) => x == null || x <= 0)) return null;
+  return (v[0]!, v[1]!, v[2]!);
+}
+
+/// Which of [products] a row names: by JAN, by 品番 as it is, else by the
+/// one 品番 the row's ends with (or that ends with the row's: "TOMICA
+/// TPU06" and "TPU06"). -1: none; -2: more than one.
+int pcOwnPlMatch(PcOwnPlRow row, List<({String? code, String? jan})> products) {
+  if (row.jan != null) {
+    final i = products.indexWhere((p) => p.jan == row.jan);
+    if (i >= 0) return i;
+  }
+  final key = pcCodeKey(row.code) ?? (row.jan == null ? null : pcCodeKey(row.jan));
+  if (key == null) return -1;
+  final exact = [
+    for (var i = 0; i < products.length; i++)
+      if (pcCodeKey(products[i].code) == key || products[i].jan == key) i
+  ];
+  if (exact.length == 1) return exact.single;
+  if (exact.length > 1) return -2;
+  final ends = [
+    for (var i = 0; i < products.length; i++)
+      if (pcCodeKey(products[i].code) case final k? when k.length >= 3 && (key.endsWith(k) || k.endsWith(key) && key.length >= 3)) i
+  ];
+  if (ends.length == 1) return ends.single;
+  return ends.isEmpty ? -1 : -2;
+}

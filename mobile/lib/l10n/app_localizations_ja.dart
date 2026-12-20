@@ -7113,4 +7113,124 @@ class AppLocalizationsJa extends AppLocalizations {
   String vsNoneTip(String before) {
     return '前のステップ $before → ファイルに回答なし';
   }
+
+  @override
+  String get bvdTitle => '納品と請求の照合';
+
+  @override
+  String bvdClear(String value) {
+    return '請求の品はすべて納品済みです。未納の品は請求されていません（納品済みの分 ¥$value・税抜）';
+  }
+
+  @override
+  String bvdClearAlso(String value) {
+    return '請求書兼納品明細として、この請求の品を納品として記録します（¥$value・税抜）';
+  }
+
+  @override
+  String bvdUndelivered(String lines, String qty, String value) {
+    return '未納の品の請求：$lines 品 $qty 個・¥$value（税抜）';
+  }
+
+  @override
+  String bvdOver(String lines) {
+    return '注文より多い請求：$lines 品';
+  }
+
+  @override
+  String bvdPrice(String lines) {
+    return '単価が注文と違う：$lines 品';
+  }
+
+  @override
+  String bvdStray(String lines, String qty) {
+    return 'どの注文にもない品の請求：$lines 品 $qty 個';
+  }
+
+  @override
+  String get bvdPrepaidHelp =>
+      '前払いの仕入先は、届く前に全数を請求することがあります。届いたら納品として記録すると、ここが青に変わります。';
+
+  @override
+  String get oplButton => '自作のPLを読み込む';
+
+  @override
+  String get oplNoColumns =>
+      'PLの列（品番またはJANと数量）が見つかりません。Excel（.xlsx）かCSVで、見出しの行を入れてください。';
+
+  @override
+  String get oplReplaceTitle => '今の振り分けを置き換えますか？';
+
+  @override
+  String oplReplaceBody(String qty) {
+    return 'パレットに載っている $qty 個を外し、読み込んだPLのとおりに載せ直します。';
+  }
+
+  @override
+  String get oplReplace => '置き換える';
+
+  @override
+  String get oplResultTitle => '自作のPLを読み込みました';
+
+  @override
+  String oplTook(String took, String rows, String qty) {
+    return 'パレットに載せた数：$took 個（PLの $rows 行・$qty 個のうち）';
+  }
+
+  @override
+  String oplTotalOk(String total) {
+    return 'PLの合計 $total 個と行の合計が一致しています';
+  }
+
+  @override
+  String oplTotalOff(String total, String rows) {
+    return 'PLの合計 $total 個と行の合計 $rows 個が合いません';
+  }
+
+  @override
+  String oplBoxes(String boxes, String kg) {
+    return '箱 $boxes 個・箱の重さの合計 $kg kg';
+  }
+
+  @override
+  String get oplNoPallet => 'PLにパレットの列がないため、すべてパレット1に載せました。必要なら下で移してください。';
+
+  @override
+  String oplMissing(String n) {
+    return '在庫にない品番：$n 行（載せていません）';
+  }
+
+  @override
+  String oplMany(String n) {
+    return 'どの品か決まらない品番：$n 行（似た品番が複数あります）';
+  }
+
+  @override
+  String oplShort(String n) {
+    return '在庫の残りより多い：$n 行（あるだけ載せました）';
+  }
+
+  @override
+  String oplShortBy(String qty) {
+    return '$qty 個たりない';
+  }
+
+  @override
+  String oplRow(String row) {
+    return '$row 行目';
+  }
+
+  @override
+  String get oplKept => 'ファイルはこの出庫のPLとして保存しました。';
+
+  @override
+  String get oplKeptOnSave => 'ファイルは出庫を保存したときに、この出庫のPLとして保存します。';
+
+  @override
+  String oplLearnt(String n) {
+    return '$n 品の箱（入数・サイズ・重さ）をパッキングAIが覚えました。';
+  }
+
+  @override
+  String get oplOk => 'OK';
 }

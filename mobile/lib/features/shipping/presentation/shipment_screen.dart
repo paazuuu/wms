@@ -22,9 +22,11 @@ import '../../procurement/data/pc_export.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/carton.dart';
 import '../../procurement/domain/procurement.dart';
-import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions;
+import '../../procurement/data/file_rows.dart' show readSheetRows;
+import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions, pcPickFile;
 import '../../procurement/presentation/pc_ui.dart';
 import '../data/packing_pdf.dart';
+import '../domain/own_pl.dart';
 import 'carton_dialogs.dart';
 import 'packing_ai_step.dart';
 import 'shipments_screen.dart';
@@ -98,6 +100,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   /// here: cartons and height.
   Map<int, PkPallet> _aiFig = const {};
   String? _aiConditions;
+
+  /// 自作のPL read in and not yet kept with the shipment (it is new): kept
+  /// as its packing list once saved.
+  (String, Uint8List)? _ownPl;
 
   /// The cartons not known, looked up by themselves on opening (0292).
   String? _cartonNote;
@@ -449,6 +455,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final id = await pcRun(context, ref.read(procurementRepositoryProvider).saveShipment(_payload()));
     if (mounted) setState(() => _busy = false);
     if (id != null) {
+      if (_ownPl != null) await _keepOwnPl(id);
       _refreshLists();
       if (_ai != null && mounted) await _takeAi(id);
     }
@@ -682,6 +689,113 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     return t;
   }
 
+  /// 自作のPL: a packing list made by hand (Excel or CSV) read in — its
+  /// rows put on the stock (by JAN or 品番, the oldest order first), on
+  /// the pallets its パレット column says (else pallet 1), in place of what
+  /// was packed. The file is kept as the shipment's packing list, and its
+  /// cartons (入数, size, weight) learnt for the packing AI. What it names
+  /// that is not in the stock, or more than is left, is said.
+  Future<void> _importOwnPl() async {
+    final l = AppLocalizations.of(context);
+    final f = await pcPickFile();
+    if (f == null || !mounted) return;
+    final sheet = readSheetRows(f.$1, f.$2);
+    final pl = sheet == null ? null : pcReadOwnPl(sheet);
+    if (pl == null || pl.rows.isEmpty) return pcToast(context, l.oplNoColumns);
+    if (_lines.isNotEmpty) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(l.oplReplaceTitle),
+          content: Text(l.oplReplaceBody(fmtQty(_lines.fold<int>(0, (a, e) => a + e.qty)))),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.pcCancel)),
+            FilledButton(key: const ValueKey('own-pl-replace'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.oplReplace)),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
+    if (_ai != null) _undoAi(silent: true);
+    final groups = pcStockGroups(_shownStock);
+    final products = [for (final g in groups) (code: g.first.line.productCode, jan: g.first.line.janCode)];
+    final missing = <PcOwnPlRow>[], many = <PcOwnPlRow>[];
+    final short = <(PcOwnPlRow, int)>[];
+    final learn = <String, Map<String, dynamic>>{};
+    var took = 0;
+    setState(() {
+      _lines = [];
+      _pallets = [const PcPallet(no: 1)];
+      _pallet = 1;
+      _aiFig = const {};
+    });
+    for (final r in pl.rows) {
+      final i = pcOwnPlMatch(r, products);
+      if (i < 0) {
+        (i == -1 ? missing : many).add(r);
+        continue;
+      }
+      final g = groups[i];
+      final no = r.palletNo ?? 1;
+      if (!_pallets.any((p) => p.no == no)) _pallets = [..._pallets, PcPallet(no: no)]..sort((a, b) => a.no.compareTo(b.no));
+      final left = g.fold<int>(0, (a, s) => a + s.free - _packed(s.line.id!));
+      final take = r.qty.clamp(0, left < 0 ? 0 : left);
+      if (take < r.qty) short.add((r, r.qty - take));
+      var rest = take;
+      for (final s in g) {
+        if (rest <= 0) break;
+        final t = (s.free - _packed(s.line.id!)).clamp(0, rest);
+        if (t > 0) _add(s, t, pallet: no);
+        rest -= t;
+      }
+      took += take;
+      // One carton to the row: its 入数, size and weight are the carton's.
+      final code = g.first.line.productCode;
+      final d = r.dims;
+      if (code != null && r.boxes == 1 && !learn.containsKey(code) && (d != null || r.weightKg != null)) {
+        learn[code] = {
+          'code': code,
+          'pcs': r.qty,
+          if (d != null) ...{'l': d.$1, 'w': d.$2, 'h': d.$3},
+          if (r.weightKg != null) 'kg': r.weightKg,
+        };
+      }
+    }
+    setState(() {
+      _pallet = _pallets.first.no;
+      _ownPl = f;
+    });
+    final repo = ref.read(procurementRepositoryProvider);
+    if (learn.isNotEmpty) await repo.cartonLearn(learn.values.toList());
+    final id = widget.id ?? _loaded?.id;
+    if (id != null && _editable) await _keepOwnPl(id);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => _OwnPlResult(
+        pl: pl,
+        took: took,
+        missing: missing,
+        many: many,
+        short: short,
+        learnt: learn.length,
+        kept: id != null,
+      ),
+    );
+  }
+
+  /// The 自作のPL kept with the shipment as its packing list.
+  Future<void> _keepOwnPl(int id) async {
+    final f = _ownPl;
+    if (f == null) return;
+    final r = await ref.read(procurementRepositoryProvider).addDoc(PcDocOwner.shipment(id), 'packing_list', f.$1, f.$2);
+    if (r is! ApiSuccess<PcDocAdded>) return;
+    _ownPl = null;
+    final s = await ref.read(procurementRepositoryProvider).shipment(id);
+    if (!mounted) return;
+    s.when(success: (x) => setState(() => _loaded = x), failure: (_) {});
+  }
+
   /// A paper from customs or the forwarder (輸出許可通知書, B/L・AWB) kept
   /// with the shipment as its own document (0267), for the order's
   /// documents for export and tax.
@@ -801,6 +915,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           onInvoice: _makeInvoice,
           onCheck: _makeCheck,
           onUpload: _uploadPaper,
+          onOwnPl: can && !_busy && !_aiBusy ? _importOwnPl : null,
         ),
         const SizedBox(height: 16),
         PcSection(
@@ -1440,7 +1555,11 @@ class _ShipSteps extends StatelessWidget {
     required this.onInvoice,
     required this.onCheck,
     required this.onUpload,
+    this.onOwnPl,
   });
+
+  /// 自作のPL read in (null: not allowed now).
+  final VoidCallback? onOwnPl;
 
   /// A paper from customs or the forwarder kept with the shipment (0267):
   /// other:export_permit (輸出許可通知書), other:bl_awb (B/L・AWB).
@@ -1492,6 +1611,13 @@ class _ShipSteps extends StatelessWidget {
                 onPressed: none || busy ? null : onEnglish,
                 icon: const Icon(Icons.translate, size: 18),
                 label: Text(l.pcFillEnglish),
+              ),
+            if (onOwnPl != null)
+              OutlinedButton.icon(
+                key: const ValueKey('shipment-own-pl'),
+                onPressed: onOwnPl,
+                icon: const Icon(Icons.upload_file, size: 18),
+                label: Text(l.oplButton),
               ),
             FilledButton.tonalIcon(
               key: const ValueKey('packing-xlsx'),
@@ -1731,6 +1857,79 @@ class _InvoiceTermsDialogState extends State<_InvoiceTermsDialog> {
           child: Text(l.ivMake),
         ),
       ],
+    );
+  }
+}
+
+/// What a 自作のPL read in came to: the pieces put on the pallets against
+/// the file's own total (blue when they agree), the cartons and their
+/// weight, and what could not be put — not in the stock, more than one
+/// product to it (red), more than was left (amber).
+class _OwnPlResult extends StatelessWidget {
+  const _OwnPlResult({
+    required this.pl,
+    required this.took,
+    required this.missing,
+    required this.many,
+    required this.short,
+    required this.learnt,
+    required this.kept,
+  });
+
+  final PcOwnPl pl;
+  final int took, learnt;
+  final List<PcOwnPlRow> missing, many;
+  final List<(PcOwnPlRow, int)> short;
+  final bool kept;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final red = t.colorScheme.error;
+    final amber = Colors.amber.shade800;
+    final blue = t.colorScheme.primary;
+    final all = took == pl.qty && missing.isEmpty && many.isEmpty;
+    final totalOff = pl.total != null && pl.total != pl.qty;
+    String code(PcOwnPlRow r) => '${l.oplRow('${r.row}')} ${r.code ?? r.jan ?? ''}';
+    TextStyle s(Color c) => TextStyle(color: c, fontWeight: FontWeight.w600);
+    return AlertDialog(
+      key: const ValueKey('own-pl-result'),
+      title: Text(l.oplResultTitle),
+      content: SizedBox(
+        width: 480,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.oplTook(fmtQty(took), '${pl.rows.length}', fmtQty(pl.qty)),
+                key: const ValueKey('own-pl-took'), style: s(all ? blue : amber)),
+            if (pl.total != null)
+              Text(totalOff ? l.oplTotalOff(fmtQty(pl.total), fmtQty(pl.qty)) : l.oplTotalOk(fmtQty(pl.total)),
+                  key: const ValueKey('own-pl-total'), style: s(totalOff ? red : blue)),
+            if (pl.hasBox || pl.weightKg != null)
+              Text(l.oplBoxes('${pl.boxes}', pl.weightKg == null ? '-' : pl.weightKg!.toStringAsFixed(2))),
+            if (!pl.hasPallet) Text(l.oplNoPallet, style: t.textTheme.bodySmall),
+            if (missing.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(l.oplMissing('${missing.length}'), key: const ValueKey('own-pl-missing'), style: s(red)),
+              for (final r in missing.take(30)) Text('・${code(r)}  ${fmtQty(r.qty)}'),
+            ],
+            if (many.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(l.oplMany('${many.length}'), key: const ValueKey('own-pl-many'), style: s(red)),
+              for (final r in many.take(30)) Text('・${code(r)}  ${fmtQty(r.qty)}'),
+            ],
+            if (short.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(l.oplShort('${short.length}'), key: const ValueKey('own-pl-short'), style: s(amber)),
+              for (final (r, n) in short.take(30)) Text('・${code(r)}  ${l.oplShortBy(fmtQty(n))}'),
+            ],
+            const SizedBox(height: 8),
+            Text(kept ? l.oplKept : l.oplKeptOnSave, style: t.textTheme.bodySmall),
+            if (learnt > 0) Text(l.oplLearnt('$learnt'), style: t.textTheme.bodySmall),
+          ]),
+        ),
+      ),
+      actions: [FilledButton(key: const ValueKey('own-pl-ok'), onPressed: () => Navigator.of(context).pop(), child: Text(l.oplOk))],
     );
   }
 }

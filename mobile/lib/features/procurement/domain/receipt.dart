@@ -477,3 +477,69 @@ PcTaxFit? pcTaxFit(double? amount, double? value) {
     priceDiffers: billPrice != null && a.linePrice != null && (billPrice - a.linePrice!).abs() >= 0.005,
   );
 }
+
+/// 納品と請求の照合: a bill's lines set against what came. Billed and not
+/// come (未納の品の請求: amber, a supplier paid first may bill first), more
+/// than ordered, another unit price, or on no order (red); a free extra
+/// (price 0, on no order) is no mistake.
+class PcBillVsDelivery {
+  const PcBillVsDelivery({
+    this.lines = 0,
+    this.undeliveredLines = 0,
+    this.undeliveredQty = 0,
+    this.undeliveredValue = 0,
+    this.overLines = 0,
+    this.priceLines = 0,
+    this.strayLines = 0,
+    this.strayQty = 0,
+    this.deliveredValue = 0,
+  });
+
+  final int lines, undeliveredLines, undeliveredQty, overLines, priceLines, strayLines, strayQty;
+
+  /// What the billed and not come comes to, and what the billed and come
+  /// comes to (without tax; the lines with a price).
+  final double undeliveredValue, deliveredValue;
+
+  bool get clear => undeliveredQty == 0 && overLines == 0 && priceLines == 0 && strayQty == 0;
+}
+
+PcBillVsDelivery pcBillVsDelivery(Iterable<({List<PcAlloc> allocs, double? price, int over})> lines) {
+  var n = 0, uLines = 0, uQty = 0, oLines = 0, pLines = 0, sLines = 0, sQty = 0;
+  double uValue = 0, dValue = 0;
+  for (final x in lines) {
+    n++;
+    var short = 0;
+    var over = false, price = false;
+    for (final a in x.allocs) {
+      final c = pcBillAllocCheck(a, x.price);
+      final s = (c.billed - c.delivered).clamp(0, a.qty);
+      short += s;
+      over |= c.overOrdered;
+      price |= c.priceDiffers;
+      if (x.price != null) dValue += (a.qty - s) * x.price!;
+    }
+    if (short > 0) {
+      uLines++;
+      uQty += short;
+      if (x.price != null) uValue += short * x.price!;
+    }
+    if (over) oLines++;
+    if (price) pLines++;
+    if (x.over > 0 && !(x.allocs.isEmpty && x.price == 0)) {
+      sLines++;
+      sQty += x.over;
+    }
+  }
+  return PcBillVsDelivery(
+    lines: n,
+    undeliveredLines: uLines,
+    undeliveredQty: uQty,
+    undeliveredValue: uValue,
+    overLines: oLines,
+    priceLines: pLines,
+    strayLines: sLines,
+    strayQty: sQty,
+    deliveredValue: dValue,
+  );
+}

@@ -105,6 +105,12 @@ void main() {
     expect(find.text('まだ届いていない分の請求（届いた 4・請求 10）'), findsOneWidget);
     expect(find.text('注文の単価 100 と違います'), findsOneWidget);
     expect(find.text('正式発注より多い請求（正式 3・請求 5）'), findsOneWidget);
+    // 納品と請求の照合: 6 of the 10 billed not come yet (6 × 120 = 720), one
+    // line more than ordered, one at another price.
+    expect(find.text('未納の品の請求：1 品 6 個・¥720（税抜）'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bvd-over')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bvd-price')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bvd-clear')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('bl-save')));
     await tester.pumpAndSettle();
@@ -203,6 +209,10 @@ void main() {
     expect(find.byKey(const ValueKey('bl-share-2')), findsOneWidget);
     expect(find.text('正式 22・届いた 22・請求済み 22'), findsOneWidget);
     expect(find.byKey(const ValueKey('bl-check-31-before')), findsNothing);
+    // Everything billed came: nothing not delivered is billed.
+    expect(find.byKey(const ValueKey('bvd-clear')), findsOneWidget);
+    expect(find.textContaining('納品済みの分 ¥2,200'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bvd-undelivered')), findsNothing);
 
     // The one payment: the bill's amount offered.
     await tester.tap(find.byKey(const ValueKey('bl-pay')));

@@ -7240,4 +7240,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String vsNoneTip(String before) {
     return 'Step before $before → no answer in the file';
   }
+
+  @override
+  String get bvdTitle => 'Bill against deliveries';
+
+  @override
+  String bvdClear(String value) {
+    return 'Everything billed has been delivered; nothing undelivered is billed (delivered ¥$value before tax)';
+  }
+
+  @override
+  String bvdClearAlso(String value) {
+    return 'Recorded as delivered from this bill (bill and delivery note in one): ¥$value before tax';
+  }
+
+  @override
+  String bvdUndelivered(String lines, String qty, String value) {
+    return 'Billed but not delivered: $lines items, $qty pcs, ¥$value before tax';
+  }
+
+  @override
+  String bvdOver(String lines) {
+    return 'Billed more than ordered: $lines items';
+  }
+
+  @override
+  String bvdPrice(String lines) {
+    return 'Unit price differs from the order: $lines items';
+  }
+
+  @override
+  String bvdStray(String lines, String qty) {
+    return 'Billed for goods on no order: $lines items, $qty pcs';
+  }
+
+  @override
+  String get bvdPrepaidHelp =>
+      'A supplier paid in advance may bill everything before it arrives. Once the goods are recorded as delivered, this turns blue.';
+
+  @override
+  String get oplButton => 'Load your own PL';
+
+  @override
+  String get oplNoColumns =>
+      'No PL columns found (code or JAN, and quantity). Use Excel (.xlsx) or CSV with a header row.';
+
+  @override
+  String get oplReplaceTitle => 'Replace the current packing?';
+
+  @override
+  String oplReplaceBody(String qty) {
+    return 'The $qty pcs on the pallets are taken off and packed as the PL says.';
+  }
+
+  @override
+  String get oplReplace => 'Replace';
+
+  @override
+  String get oplResultTitle => 'Your PL was loaded';
+
+  @override
+  String oplTook(String took, String rows, String qty) {
+    return 'Packed: $took pcs (of $qty pcs in $rows PL rows)';
+  }
+
+  @override
+  String oplTotalOk(String total) {
+    return 'The PL total $total pcs matches its rows';
+  }
+
+  @override
+  String oplTotalOff(String total, String rows) {
+    return 'The PL total $total pcs does not match its rows ($rows pcs)';
+  }
+
+  @override
+  String oplBoxes(String boxes, String kg) {
+    return '$boxes cartons, $kg kg together';
+  }
+
+  @override
+  String get oplNoPallet =>
+      'The PL has no pallet column, so everything is on pallet 1. Move lines below if needed.';
+
+  @override
+  String oplMissing(String n) {
+    return 'Not in the stock: $n rows (not packed)';
+  }
+
+  @override
+  String oplMany(String n) {
+    return 'Could not tell which product: $n rows (several similar codes)';
+  }
+
+  @override
+  String oplShort(String n) {
+    return 'More than is left in stock: $n rows (packed what there is)';
+  }
+
+  @override
+  String oplShortBy(String qty) {
+    return '$qty pcs short';
+  }
+
+  @override
+  String oplRow(String row) {
+    return 'row $row';
+  }
+
+  @override
+  String get oplKept => 'The file is kept as this shipment\'s PL.';
+
+  @override
+  String get oplKeptOnSave =>
+      'The file will be kept as this shipment\'s PL when you save it.';
+
+  @override
+  String oplLearnt(String n) {
+    return 'The packing AI learnt the cartons of $n products (pieces, size, weight).';
+  }
+
+  @override
+  String get oplOk => 'OK';
 }

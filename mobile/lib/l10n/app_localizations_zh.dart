@@ -7064,4 +7064,122 @@ class AppLocalizationsZh extends AppLocalizations {
   String vsNoneTip(String before) {
     return '上一步 $before → 文件中无回复';
   }
+
+  @override
+  String get bvdTitle => '交货与账单核对';
+
+  @override
+  String bvdClear(String value) {
+    return '账单上的商品均已交货，没有对未交货商品的请款（已交货 ¥$value，不含税）';
+  }
+
+  @override
+  String bvdClearAlso(String value) {
+    return '作为账单兼交货明细，按交货记录（¥$value，不含税）';
+  }
+
+  @override
+  String bvdUndelivered(String lines, String qty, String value) {
+    return '未交货却已请款：$lines 种 $qty 个，¥$value（不含税）';
+  }
+
+  @override
+  String bvdOver(String lines) {
+    return '请款数量多于订单：$lines 种';
+  }
+
+  @override
+  String bvdPrice(String lines) {
+    return '单价与订单不同：$lines 种';
+  }
+
+  @override
+  String bvdStray(String lines, String qty) {
+    return '不在任何订单中的请款：$lines 种 $qty 个';
+  }
+
+  @override
+  String get bvdPrepaidHelp => '预付款的供应商可能在到货前对全部数量请款。到货并记录交货后，这里会变为蓝色。';
+
+  @override
+  String get oplButton => '导入自制装箱单';
+
+  @override
+  String get oplNoColumns => '未找到装箱单的列（货号或JAN、数量）。请使用带标题行的 Excel（.xlsx）或 CSV。';
+
+  @override
+  String get oplReplaceTitle => '替换当前的分配吗？';
+
+  @override
+  String oplReplaceBody(String qty) {
+    return '将移除托盘上的 $qty 个，并按导入的装箱单重新装载。';
+  }
+
+  @override
+  String get oplReplace => '替换';
+
+  @override
+  String get oplResultTitle => '已导入自制装箱单';
+
+  @override
+  String oplTook(String took, String rows, String qty) {
+    return '已装载：$took 个（装箱单 $rows 行、$qty 个中）';
+  }
+
+  @override
+  String oplTotalOk(String total) {
+    return '装箱单合计 $total 个与各行合计一致';
+  }
+
+  @override
+  String oplTotalOff(String total, String rows) {
+    return '装箱单合计 $total 个与各行合计 $rows 个不一致';
+  }
+
+  @override
+  String oplBoxes(String boxes, String kg) {
+    return '$boxes 箱，箱重合计 $kg kg';
+  }
+
+  @override
+  String get oplNoPallet => '装箱单没有托盘列，已全部放在托盘1。如有需要请在下方移动。';
+
+  @override
+  String oplMissing(String n) {
+    return '库存中没有的货号：$n 行（未装载）';
+  }
+
+  @override
+  String oplMany(String n) {
+    return '无法确定商品的货号：$n 行（有多个相似货号）';
+  }
+
+  @override
+  String oplShort(String n) {
+    return '多于库存剩余：$n 行（已按现有数量装载）';
+  }
+
+  @override
+  String oplShortBy(String qty) {
+    return '缺 $qty 个';
+  }
+
+  @override
+  String oplRow(String row) {
+    return '第 $row 行';
+  }
+
+  @override
+  String get oplKept => '文件已作为本次出库的装箱单保存。';
+
+  @override
+  String get oplKeptOnSave => '保存出库时，文件将作为本次出库的装箱单保存。';
+
+  @override
+  String oplLearnt(String n) {
+    return '装箱AI已学习 $n 种商品的箱子（入数、尺寸、重量）。';
+  }
+
+  @override
+  String get oplOk => '确定';
 }

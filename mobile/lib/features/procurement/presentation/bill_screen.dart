@@ -569,6 +569,13 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
         if (_rows.isNotEmpty) ...[
           const SizedBox(height: 12),
           pcTaxFitText(context, _goods, _linesValue.value, key: const ValueKey('bl-taxfit'), unpriced: _linesValue.unpriced),
+          if (planned) ...[
+            const SizedBox(height: 8),
+            PcBillVsDeliveryCard(
+              alsoReceipt: _alsoReceipt,
+              check: pcBillVsDelivery([for (final r in _rows) (allocs: r.plan!.allocs, price: r.planPrice, over: r.plan!.over)]),
+            ),
+          ],
           CheckboxListTile(
             key: const ValueKey('bl-also-receipt'),
             contentPadding: EdgeInsets.zero,
@@ -705,6 +712,60 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
   }
 }
 
+/// 納品と請求の照合: what of the bill came, and what did not (未納の品の
+/// 請求, amber), more than ordered, another price or on no order (red);
+/// blue when all of it came. [alsoReceipt]: the bill records its goods as
+/// come (請求書兼納品明細), so nothing of it is waited for.
+class PcBillVsDeliveryCard extends StatelessWidget {
+  const PcBillVsDeliveryCard({super.key, required this.check, this.alsoReceipt = false});
+
+  final PcBillVsDelivery check;
+  final bool alsoReceipt;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final red = t.colorScheme.error;
+    final amber = Colors.amber.shade800;
+    final c = check;
+    final waits = !alsoReceipt && c.undeliveredQty > 0;
+    Widget row(String key, IconData icon, Color color, String text) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(key: ValueKey(key), crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 6),
+            Expanded(child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600))),
+          ]),
+        );
+    final clear = !waits && c.overLines == 0 && c.priceLines == 0 && c.strayQty == 0;
+    return Card(
+      key: const ValueKey('bvd-card'),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.bvdTitle, style: t.textTheme.titleSmall),
+          if (clear)
+            row('bvd-clear', Icons.task_alt, t.colorScheme.primary,
+                alsoReceipt ? l.bvdClearAlso(fmtMoney(c.deliveredValue)) : l.bvdClear(fmtMoney(c.deliveredValue))),
+          if (waits)
+            row('bvd-undelivered', Icons.local_shipping_outlined, amber,
+                l.bvdUndelivered('${c.undeliveredLines}', fmtQty(c.undeliveredQty), fmtMoney(c.undeliveredValue))),
+          if (c.overLines > 0) row('bvd-over', Icons.trending_up, red, l.bvdOver('${c.overLines}')),
+          if (c.priceLines > 0) row('bvd-price', Icons.currency_yen, red, l.bvdPrice('${c.priceLines}')),
+          if (c.strayQty > 0) row('bvd-stray', Icons.help_outline, red, l.bvdStray('${c.strayLines}', fmtQty(c.strayQty))),
+          if (waits)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(l.bvdPrepaidHelp, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
 /// A bill kept: its amount against the lines, its one payment, each
 /// order's share, and each line against its orders — a guess set right here.
 class BillScreen extends ConsumerWidget {
@@ -757,6 +818,9 @@ class BillScreen extends ConsumerWidget {
               Text(l.rvSummary(r.lines.length, r.lines.fold(0, (a, x) => a + x.qty), unsure, over)),
             ]),
             const SizedBox(height: 12),
+            if (r.lines.isNotEmpty)
+              PcBillVsDeliveryCard(
+                  check: pcBillVsDelivery([for (final x in r.lines) (allocs: x.allocs, price: x.unitPrice, over: x.over)])),
             if (ref.watch(pcDoublePaysProvider).valueOrNull case final checks?)
               if (checks.where((d) => d.involves(r.id)).isEmpty)
                 Padding(

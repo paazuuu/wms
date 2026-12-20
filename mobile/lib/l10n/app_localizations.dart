@@ -12199,6 +12199,174 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'前のステップ {before} → ファイルに回答なし'**
   String vsNoneTip(String before);
+
+  /// No description provided for @bvdTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品と請求の照合'**
+  String get bvdTitle;
+
+  /// No description provided for @bvdClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求の品はすべて納品済みです。未納の品は請求されていません（納品済みの分 ¥{value}・税抜）'**
+  String bvdClear(String value);
+
+  /// No description provided for @bvdClearAlso.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書兼納品明細として、この請求の品を納品として記録します（¥{value}・税抜）'**
+  String bvdClearAlso(String value);
+
+  /// No description provided for @bvdUndelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納の品の請求：{lines} 品 {qty} 個・¥{value}（税抜）'**
+  String bvdUndelivered(String lines, String qty, String value);
+
+  /// No description provided for @bvdOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文より多い請求：{lines} 品'**
+  String bvdOver(String lines);
+
+  /// No description provided for @bvdPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価が注文と違う：{lines} 品'**
+  String bvdPrice(String lines);
+
+  /// No description provided for @bvdStray.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの注文にもない品の請求：{lines} 品 {qty} 個'**
+  String bvdStray(String lines, String qty);
+
+  /// No description provided for @bvdPrepaidHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'前払いの仕入先は、届く前に全数を請求することがあります。届いたら納品として記録すると、ここが青に変わります。'**
+  String get bvdPrepaidHelp;
+
+  /// No description provided for @oplButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'自作のPLを読み込む'**
+  String get oplButton;
+
+  /// No description provided for @oplNoColumns.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLの列（品番またはJANと数量）が見つかりません。Excel（.xlsx）かCSVで、見出しの行を入れてください。'**
+  String get oplNoColumns;
+
+  /// No description provided for @oplReplaceTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'今の振り分けを置き換えますか？'**
+  String get oplReplaceTitle;
+
+  /// No description provided for @oplReplaceBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットに載っている {qty} 個を外し、読み込んだPLのとおりに載せ直します。'**
+  String oplReplaceBody(String qty);
+
+  /// No description provided for @oplReplace.
+  ///
+  /// In ja, this message translates to:
+  /// **'置き換える'**
+  String get oplReplace;
+
+  /// No description provided for @oplResultTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'自作のPLを読み込みました'**
+  String get oplResultTitle;
+
+  /// No description provided for @oplTook.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットに載せた数：{took} 個（PLの {rows} 行・{qty} 個のうち）'**
+  String oplTook(String took, String rows, String qty);
+
+  /// No description provided for @oplTotalOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLの合計 {total} 個と行の合計が一致しています'**
+  String oplTotalOk(String total);
+
+  /// No description provided for @oplTotalOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLの合計 {total} 個と行の合計 {rows} 個が合いません'**
+  String oplTotalOff(String total, String rows);
+
+  /// No description provided for @oplBoxes.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱 {boxes} 個・箱の重さの合計 {kg} kg'**
+  String oplBoxes(String boxes, String kg);
+
+  /// No description provided for @oplNoPallet.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLにパレットの列がないため、すべてパレット1に載せました。必要なら下で移してください。'**
+  String get oplNoPallet;
+
+  /// No description provided for @oplMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫にない品番：{n} 行（載せていません）'**
+  String oplMissing(String n);
+
+  /// No description provided for @oplMany.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの品か決まらない品番：{n} 行（似た品番が複数あります）'**
+  String oplMany(String n);
+
+  /// No description provided for @oplShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫の残りより多い：{n} 行（あるだけ載せました）'**
+  String oplShort(String n);
+
+  /// No description provided for @oplShortBy.
+  ///
+  /// In ja, this message translates to:
+  /// **'{qty} 個たりない'**
+  String oplShortBy(String qty);
+
+  /// No description provided for @oplRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'{row} 行目'**
+  String oplRow(String row);
+
+  /// No description provided for @oplKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルはこの出庫のPLとして保存しました。'**
+  String get oplKept;
+
+  /// No description provided for @oplKeptOnSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルは出庫を保存したときに、この出庫のPLとして保存します。'**
+  String get oplKeptOnSave;
+
+  /// No description provided for @oplLearnt.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品の箱（入数・サイズ・重さ）をパッキングAIが覚えました。'**
+  String oplLearnt(String n);
+
+  /// No description provided for @oplOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'OK'**
+  String get oplOk;
 }
 
 class _AppLocalizationsDelegate
