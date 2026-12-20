@@ -56,6 +56,8 @@ PcDoublePay _twice({bool refunded = true}) => PcDoublePay.fromJson({
             marks: [
               {'field': 'payment', 'page': 1, 'box': [45, 371, 945, 390], 'value': 3300},
               {'field': 'payment', 'page': 1, 'box': [45, 391, 945, 409], 'value': 2200},
+              {'field': 'memo', 'page': 1, 'box': [850, 368, 945, 390], 'value': 3300, 'note': '11月6日入金分'},
+              {'field': 'memo', 'page': 1, 'box': [850, 391, 945, 409], 'value': 2200, 'note': '11月2日入金分'},
             ]),
         if (refunded) _brief(4, '2026-11-09', 0, prev: -2200, received: -2200, file: '20261109_0_テスト商事_返金_請求書.png', role: 'refund'),
       ],
@@ -144,6 +146,28 @@ void main() {
       {'field': 'tax', 'box': [1, 2]},
       'x',
     ]), [const PcMark(field: 'amount', box: [1, 2, 3, 4])]);
+  });
+
+  test("the supplier's handwritten notes: the day each names, the payment it is, its colour", () {
+    final d = _twice();
+    final over = d.papers[4];
+    const m = PcMark(field: 'memo', box: [1, 1, 2, 2], note: '11月2日入金分');
+    expect(m.noteDay(DateTime(2026, 11, 7)), DateTime(2026, 11, 2));
+    // A month after the paper's: the year before.
+    expect(const PcMark(field: 'memo', box: [1, 1, 2, 2], note: '12/28 入金').noteDay(DateTime(2027, 1, 5)), DateTime(2026, 12, 28));
+    expect(const PcMark(field: 'memo', box: [1, 1, 2, 2], note: '２０２６／１１／０６ 入金').noteDay(null), DateTime(2026, 11, 6));
+    expect([const PcMark(field: 'memo', box: [1, 1, 2, 2], note: '済').noteDay(null), const PcMark(field: 'memo', box: [1, 1, 2, 2]).noteDay(null)],
+        [null, null]);
+    expect(const PcMark(field: 'memo', box: [1, 1, 2, 2], note: '2月30日').noteDay(DateTime(2026, 3, 1)), isNull);
+    expect([d.paymentOf(day: DateTime(2026, 11, 2)), d.paymentOf(day: DateTime(2026, 11, 6)), d.paymentOf(day: DateTime(2026, 11, 3))], [1, 2, null]);
+    expect([d.paymentOf(value: 2200), d.paymentOf(value: 3300), d.paymentOf(value: 10)], [1, 2, null]);
+    // The day names it, whatever the amount beside.
+    expect(over.inkOf('memo', d, value: 3300, day: DateTime(2026, 11, 2)), PcInk.red);
+    expect([over.inkOf('memo', d, day: DateTime(2026, 11, 6)), over.inkOf('memo', d)], [PcInk.blue, PcInk.blue]);
+    expect(over.inkOf('payment', d, value: 3300, day: DateTime(2026, 11, 2)), PcInk.red);
+    expect(d.notes.map((n) => (n.note, n.amount, n.payment, n.paper.id)), [('11月6日入金分', 3300.0, 2, 3), ('11月2日入金分', 2200.0, 1, 3)]);
+    final back = PcMark.listOf([m.toJson()]).single;
+    expect([back.note, back], ['11月2日入金分', m]);
   });
 
   test('what is to pay: a bill without the 繰越 already paid; a bill of what was paid too much is not unpaid', () {

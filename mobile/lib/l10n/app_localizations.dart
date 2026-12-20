@@ -11064,6 +11064,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'予備のキーを変えました'**
   String get aikSpareSet;
+
+  /// No description provided for @dblFMemo.
+  ///
+  /// In ja, this message translates to:
+  /// **'手書きの書き込み「{note}」'**
+  String dblFMemo(String note);
+
+  /// No description provided for @dblFMemoBeside.
+  ///
+  /// In ja, this message translates to:
+  /// **'手書きの書き込み「{note}」（{v} の行）'**
+  String dblFMemoBeside(String note, String v);
+
+  /// No description provided for @dblNoteWritten.
+  ///
+  /// In ja, this message translates to:
+  /// **'備考「{note}」'**
+  String dblNoteWritten(String note);
+
+  /// No description provided for @dblNoteNamesPay1.
+  ///
+  /// In ja, this message translates to:
+  /// **'＝ {day} の 1 回目の振込 {ev}'**
+  String dblNoteNamesPay1(String day, String ev);
+
+  /// No description provided for @dblNoteNamesPay2.
+  ///
+  /// In ja, this message translates to:
+  /// **'＝ {day} の 2 回目の振込 {ev}'**
+  String dblNoteNamesPay2(String day, String ev);
+
+  /// No description provided for @dblWhatNotes.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の仕入先の請求書に、手書きで {notes} と書かれている。'**
+  String dblWhatNotes(String day, String notes);
+
+  /// No description provided for @dblWhatNotesBoth.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の仕入先の請求書に、手書きで {notes} と書かれている。仕入先も 2 回の振込を両方とも受け取っている。'**
+  String dblWhatNotesBoth(String day, String notes);
+
+  /// No description provided for @dblCardNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書の手書き: 「{note}」 {amount}'**
+  String dblCardNote(String day, String note, String amount);
 }
 
 class _AppLocalizationsDelegate

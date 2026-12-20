@@ -72,11 +72,19 @@ export type PcHeader = {
 /** A thing on a paper and where it is (0298): [box] is [x0, y0, x1, y1]
  * with the page's width and height each 1000, from its top left; [page]
  * from 1; [value] the number written there, when it is one. */
-export type PcMark = { field: string; page: number; box: [number, number, number, number]; value?: number | null };
+export type PcMark = {
+  field: string;
+  page: number;
+  box: [number, number, number, number];
+  value?: number | null;
+  /** What is written there in words: a payment row's 備考, a handwritten
+   * note (memo) — e.g. 「11月2日入金分」 (0302). */
+  note?: string | null;
+};
 
 /** What a bill's (or transfer slip's) marks may name. */
 export const PC_MARK_FIELDS = [
-  "doc_date", "amount", "prev_amount", "received", "carry_over", "purchase", "tax", "payment", "payee", "status",
+  "doc_date", "amount", "prev_amount", "received", "carry_over", "purchase", "tax", "payment", "payee", "status", "memo",
 ] as const;
 
 const NUM_FIELDS = ["wished_qty", "available_qty", "reply_qty", "confirmed_qty", "delivered_qty"] as const;
@@ -103,6 +111,7 @@ export const PC_SCHEMA = {
               page: { type: "number", nullable: true },
               box: { type: "array", items: { type: "number" } },
               value: nullableNum,
+              note: nullableStr,
             },
           },
         },
@@ -153,8 +162,11 @@ const BILL_WORDS =
   "header.marks には、書類の上で次の項目が書かれている場所を枠で入れる（書かれている項目だけ）: " +
   "doc_date（書類の日付・請求日。振込の控えなら指定日）、amount（今回の請求金額。振込の控えなら振込金額）、prev_amount（前月御請求額）、" +
   "received（御入金額）、carry_over（繰越金額）、purchase（当月御買上額・今回お買上額）、tax（消費税額）、" +
-  "payment（明細の入金・振込の行。行ごとに 1 つ）、payee（振込の控えの受取人）、status（振込の控えの手続状況）。" +
-  "box は [ymin, xmin, ymax, xmax] で、ページの高さと幅をそれぞれ 1000 とした数。見出しと数字の両方を囲む。page は 1 から数えたページ。value にはそこに書かれた金額（日付なら null）。";
+  "payment（明細の入金・振込の行。行ごとに 1 つ）、payee（振込の控えの受取人）、status（振込の控えの手続状況）、" +
+  "memo（手書きの書き込み。備考欄などにペンで書かれた文字。書き込みごとに 1 つ。手書きの文字だけを小さく囲む。行の備考が手書きなら、その行の payment とは別に memo も入れる）。" +
+  "box は [ymin, xmin, ymax, xmax] で、ページの高さと幅をそれぞれ 1000 とした数。見出しと数字の両方を囲む。page は 1 から数えたページ。value にはそこに書かれた金額（日付なら null）。" +
+  "payment の note には、その行の備考に書かれた文字を写す（手書きも読む。例「3月15日入金分」）。" +
+  "memo の note には手書きの文字をそのまま写し、value にはその書き込みが横に書かれている行の金額を入れる（なければ null）。手書きの数字・日付は特によく見て、読めない字は推測しない。";
 
 const KIND_WORDS: Record<PcKind, string> = {
   inquiry: "こちらから仕入先への問い合わせ（希望リスト）。数量の列は wished_qty（希望数・発注希望数）に入れる。",
@@ -742,7 +754,8 @@ export function tidyMarks(v: unknown): PcMark[] {
     const box: [number, number, number, number] = [Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb)];
     if (box[2] - box[0] < 2 || box[3] - box[1] < 2) continue;
     const page = Math.max(1, Math.round(n(m.page) ?? 1));
-    out.push({ field, page, box, value: n(m.value) });
+    const note = s(m.note)?.slice(0, 120) ?? null;
+    out.push({ field, page, box, value: n(m.value), ...(note ? { note } : {}) });
   }
   return out;
 }

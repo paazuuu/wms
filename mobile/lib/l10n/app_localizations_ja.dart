@@ -6386,4 +6386,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aikSpareSet => '予備のキーを変えました';
+
+  @override
+  String dblFMemo(String note) {
+    return '手書きの書き込み「$note」';
+  }
+
+  @override
+  String dblFMemoBeside(String note, String v) {
+    return '手書きの書き込み「$note」（$v の行）';
+  }
+
+  @override
+  String dblNoteWritten(String note) {
+    return '備考「$note」';
+  }
+
+  @override
+  String dblNoteNamesPay1(String day, String ev) {
+    return '＝ $day の 1 回目の振込 $ev';
+  }
+
+  @override
+  String dblNoteNamesPay2(String day, String ev) {
+    return '＝ $day の 2 回目の振込 $ev';
+  }
+
+  @override
+  String dblWhatNotes(String day, String notes) {
+    return '$day の仕入先の請求書に、手書きで $notes と書かれている。';
+  }
+
+  @override
+  String dblWhatNotesBoth(String day, String notes) {
+    return '$day の仕入先の請求書に、手書きで $notes と書かれている。仕入先も 2 回の振込を両方とも受け取っている。';
+  }
+
+  @override
+  String dblCardNote(String day, String note, String amount) {
+    return '$day の請求書の手書き: 「$note」 $amount';
+  }
 }

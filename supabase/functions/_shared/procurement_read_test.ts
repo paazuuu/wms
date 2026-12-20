@@ -422,4 +422,20 @@ Deno.test("a bill's 前月御請求額, 御入金額 and a minus amount; where e
   const words = pcPromptOf("invoice", "請求書.pdf");
   assert(words.includes("header.marks"));
   assert(words.includes("御入金額"));
+  assert(words.includes("手書き"));
+});
+
+Deno.test("tidyMarks keeps what a row's 備考 and a handwritten note say (0302)", () => {
+  assertEquals(
+    tidyMarks([
+      { field: "payment", page: 1, box: [380, 700, 395, 945], value: "2,297,295", note: " 11月2日入金分 " },
+      { field: "memo", page: 1, box: [368, 850, 400, 945], value: 2297295, note: "11月2日入金分" },
+      { field: "memo", page: 1, box: [368, 850, 400, 945], note: "null" },
+    ]),
+    [
+      { field: "payment", page: 1, box: [700, 380, 945, 395], value: 2297295, note: "11月2日入金分" },
+      { field: "memo", page: 1, box: [850, 368, 945, 400], value: 2297295, note: "11月2日入金分" },
+      { field: "memo", page: 1, box: [850, 368, 945, 400], value: null },
+    ],
+  );
 });

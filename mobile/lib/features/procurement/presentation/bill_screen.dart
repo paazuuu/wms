@@ -1266,6 +1266,13 @@ class _PcDoublePayCardState extends ConsumerState<PcDoublePayCard> {
               key: ValueKey('bl-dbl-text-${d.second.id}'), style: TextStyle(color: color, fontWeight: FontWeight.w700)),
           if (d.state == PcDoublePayState.twice && d.refunded > 0.5)
             Text(l.dblCardRefunding(fmtMoney(d.refunded), fmtMoney(d.amount)), style: t.textTheme.bodySmall),
+          // What the supplier wrote by hand on its later papers (0302).
+          for (final (i, n) in d.notes.indexed)
+            Text(
+              l.dblCardNote(fmtDay(n.paper.day), n.note, n.amount == null ? '' : '¥${fmtMoney(n.amount)}'),
+              key: ValueKey('bl-dbl-note-${d.second.id}-$i'),
+              style: t.textTheme.bodySmall?.copyWith(color: n.payment == 1 ? t.colorScheme.error : null),
+            ),
           const SizedBox(height: 6),
           Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             for (final b in bills)

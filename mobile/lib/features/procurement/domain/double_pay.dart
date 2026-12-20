@@ -14,14 +14,17 @@ double? _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}')
 
 /// A thing on a paper and where it is: [box] is [x0, y0, x1, y1] with the
 /// page's width and height each 1000, from its top left; [page] from 1;
-/// [value] the number written there, when it is one.
+/// [value] the number written there, when it is one; [note] what is
+/// written there in words — a payment row's 備考, a handwritten note
+/// ('memo'), e.g. 「11月2日入金分」 (0302).
 class PcMark extends Equatable {
-  const PcMark({required this.field, this.page = 1, required this.box, this.value});
+  const PcMark({required this.field, this.page = 1, required this.box, this.value, this.note});
 
   final String field;
   final int page;
   final List<double> box;
   final double? value;
+  final String? note;
 
   static PcMark? fromJson(Object? v) {
     if (v is! Map) return null;
@@ -30,7 +33,7 @@ class PcMark extends Equatable {
     if (field == null || b is! List || b.length != 4 || b.any((x) => x is! num)) return null;
     final box = [for (final x in b) (x as num).toDouble().clamp(0, 1000).toDouble()];
     if (box[2] <= box[0] || box[3] <= box[1]) return null;
-    return PcMark(field: field, page: (_i(v['page']) ?? 1).clamp(1, 999), box: box, value: _d(v['value']));
+    return PcMark(field: field, page: (_i(v['page']) ?? 1).clamp(1, 999), box: box, value: _d(v['value']), note: _s(v['note']));
   }
 
   static List<PcMark> listOf(Object? v) => [
@@ -38,10 +41,34 @@ class PcMark extends Equatable {
           if (fromJson(e) case final m?) m,
       ];
 
-  Map<String, dynamic> toJson() => {'field': field, 'page': page, 'box': box, if (value != null) 'value': value};
+  Map<String, dynamic> toJson() =>
+      {'field': field, 'page': page, 'box': box, if (value != null) 'value': value, if (note != null) 'note': note};
+
+  /// The day a note names (「11月2日入金分」「11/2 入金」「2026/11/02」), its
+  /// year from [near] (the paper's day) when it has none: the latest such
+  /// day not after it.
+  DateTime? noteDay(DateTime? near) {
+    final t = note?.replaceAllMapped(RegExp('[０-９／]'), (m) => m[0] == '／' ? '/' : String.fromCharCode(m[0]!.codeUnitAt(0) - 0xfee0));
+    if (t == null) return null;
+    final full = RegExp(r'(20\d{2})\s*[/年.-]\s*(\d{1,2})\s*[/月.-]\s*(\d{1,2})').firstMatch(t);
+    if (full != null) return _valid(int.parse(full[1]!), int.parse(full[2]!), int.parse(full[3]!));
+    final md = RegExp(r'(?<!\d)(\d{1,2})\s*(?:月|/)\s*(\d{1,2})(?!\d)').firstMatch(t);
+    if (md == null) return null;
+    final m = int.parse(md[1]!), d = int.parse(md[2]!);
+    final y = near?.year ?? DateTime.now().year;
+    final day = _valid(y, m, d);
+    if (day == null || near == null || !day.isAfter(near)) return day;
+    return _valid(y - 1, m, d);
+  }
+
+  static DateTime? _valid(int y, int m, int d) {
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    final t = DateTime(y, m, d);
+    return t.month == m ? t : null;
+  }
 
   @override
-  List<Object?> get props => [field, page, box, value];
+  List<Object?> get props => [field, page, box, value, note];
 }
 
 /// A bill as the 資料 shows it (and its payment).
@@ -163,6 +190,32 @@ class PcDoublePay extends Equatable {
   final PcBillBrief first, second;
   final List<PcBillBrief> after;
 
+  /// Which payment a note names: 1 the first bill's, 2 the second's, by
+  /// its day, else by its amount (when the two differ); null: neither.
+  int? paymentOf({double? value, DateTime? day}) {
+    bool sameDay(DateTime? a, DateTime? b) => a != null && b != null && a.year == b.year && a.month == b.month && a.day == b.day;
+    bool same(double? a, double? b) => a != null && b != null && (a.abs() - b.abs()).abs() < 0.5;
+    if (day != null) return sameDay(day, first.paidOn) ? 1 : (sameDay(day, second.paidOn) ? 2 : null);
+    if (same(value, first.paidAmount) && !same(value, second.paidAmount)) return 1;
+    if (same(value, second.paidAmount) && !same(value, first.paidAmount)) return 2;
+    return null;
+  }
+
+  /// What the supplier wrote by hand (or in a row's 備考) on its later
+  /// papers about the payments: each note once, with the amount it is
+  /// beside and the payment it names.
+  List<({String note, double? amount, int? payment, PcBillBrief paper})> get notes {
+    final out = <({String note, double? amount, int? payment, PcBillBrief paper})>[];
+    for (final a in after) {
+      for (final m in [...a.marks.where((m) => m.field == 'memo'), ...a.marks.where((m) => m.field == 'payment')]) {
+        final n = m.note;
+        if (n == null || out.any((o) => o.note == n && o.paper.id == a.id)) continue;
+        out.add((note: n, amount: m.value, payment: paymentOf(value: m.value, day: m.noteDay(a.day)), paper: a));
+      }
+    }
+    return out;
+  }
+
   bool involves(int billId) => first.id == billId || second.id == billId || after.any((a) => a.id == billId);
 
   /// The refund's paper, when there is one.
@@ -201,10 +254,13 @@ class PcPaper {
   DateTime? get day => isPayment ? bill.paidOn : bill.day;
   double? get amount => isPayment ? bill.paidAmount : bill.amount;
 
-  /// The colour of a thing on this paper; null: not boxed.
-  PcInk? inkOf(String field, PcDoublePay d, {double? value}) {
+  /// The colour of a thing on this paper; null: not boxed. [day]: the day
+  /// its note names (a payment row's 備考, a handwritten note).
+  PcInk? inkOf(String field, PcDoublePay d, {double? value, DateTime? day}) {
     bool same(double? a, double? b) => a != null && b != null && (a.abs() - b.abs()).abs() < 0.5;
     if (field == 'doc_date' || field == 'payee' || field == 'status') return PcInk.yellow;
+    // A handwritten note: red when it names the payment made twice.
+    if (field == 'memo') return d.paymentOf(value: value, day: day) == 1 ? PcInk.red : PcInk.blue;
     return switch (role) {
       PcPaperRole.firstBill => field == 'amount' ? PcInk.red : (field == 'prev_amount' || field == 'received' ? PcInk.blue : null),
       PcPaperRole.firstPayment => field == 'amount' ? PcInk.red : null,
@@ -216,7 +272,7 @@ class PcPaper {
       PcPaperRole.secondPayment => field == 'amount' ? PcInk.red : null,
       PcPaperRole.over => switch (field) {
           'received' || 'carry_over' || 'amount' => PcInk.red,
-          'payment' => same(value, d.first.paidAmount) ? PcInk.red : PcInk.blue,
+          'payment' => same(value, d.first.paidAmount) || d.paymentOf(day: day) == 1 ? PcInk.red : PcInk.blue,
           'prev_amount' => PcInk.blue,
           _ => null,
         },

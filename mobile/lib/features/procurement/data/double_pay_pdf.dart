@@ -146,6 +146,7 @@ Future<Uint8List> buildDoublePayPdf(
   final billedTotal = (first.amount ?? 0) + (second.goods ?? 0);
   final refundPaper = d.refund;
   final overPaper = d.after.where((a) => a.role != 'refund').firstOrNull;
+  final notes = d.notes;
 
   // 1: まとめ
   doc.addPage(pw.Page(
@@ -196,6 +197,9 @@ Future<Uint8List> buildDoublePayPdf(
               l.dblWhat2(fmtDay(second.day), y(second.carryOver), y(second.amount)),
               if (second.paidOn != null) l.dblWhat3(fmtDay(second.paidOn), y(second.paidAmount), y(d.amount), y(second.goods)),
               if (overPaper != null) l.dblWhat4(fmtDay(overPaper.day), y(overPaper.amount)),
+              if (notes.isNotEmpty)
+                (notes.any((n) => n.payment == 1) && notes.any((n) => n.payment == 2) ? l.dblWhatNotesBoth : l.dblWhatNotes)(
+                    fmtDay(notes.first.paper.day), notes.map((n) => n.amount == null ? '「${n.note}」' : '「${n.note}」${y(n.amount)}').join('・')),
               if (refundPaper != null) l.dblWhat5(fmtDay(refundPaper.day), y(d.refunded)),
             ])
               pw.Padding(padding: const pw.EdgeInsets.only(bottom: 4, left: 6), child: t('・$s')),
@@ -321,7 +325,7 @@ Future<Uint8List> buildDoublePayPdf(
     }
     final shown = [
       for (final m in marks)
-        if (p.inkOf(m.field, d, value: m.value) case final ink?) (m, ink),
+        if (p.inkOf(m.field, d, value: m.value, day: m.noteDay(p.day)) case final ink?) (m, ink),
     ];
     final size = image == null ? null : pcImageSize(image);
     final paperInk = switch (p.role) {
@@ -336,7 +340,7 @@ Future<Uint8List> buildDoublePayPdf(
       PcPaperRole.over => l.dblEvOver(fmtDay(p.day), y(p.amount)),
       PcPaperRole.refund => l.dblEvRefund(fmtDay(p.day)),
     };
-    String label(PcMark m) => _label(l, p, m, d, y, evNo(PcPaperRole.firstPayment));
+    String label(PcMark m) => _label(l, p, m, d, y, evNo(PcPaperRole.firstPayment), evNo(PcPaperRole.secondPayment));
     doc.addPage(pw.Page(
       pageFormat: format,
       build: (c) {
@@ -455,7 +459,9 @@ Future<Uint8List> buildDoublePayPdf(
                     t(l.dblNoBoxes, size: 9, color: _grey),
                     pw.SizedBox(height: 6),
                     for (final f in p.values.keys)
-                      t(_label(l, p, PcMark(field: f, box: const [0, 0, 1, 1], value: p.values[f]), d, y, evNo(PcPaperRole.firstPayment)),
+                      t(
+                          _label(l, p, PcMark(field: f, box: const [0, 0, 1, 1], value: p.values[f]), d, y, evNo(PcPaperRole.firstPayment),
+                              evNo(PcPaperRole.secondPayment)),
                           size: 9.5),
                   ],
                 ]),
@@ -471,12 +477,29 @@ Future<Uint8List> buildDoublePayPdf(
 }
 
 /// What a box shows: the thing, its number, and why it matters here.
-String _label(AppLocalizations l, PcPaper p, PcMark m, PcDoublePay d, String Function(double?) y, int? firstPayNo) {
+String _label(AppLocalizations l, PcPaper p, PcMark m, PcDoublePay d, String Function(double?) y, int? firstPayNo, int? secondPayNo) {
   final b = p.bill;
   final v = m.value;
   double? pick(double? fallback) => v ?? fallback;
   String note(String base, String? why) => why == null ? base : '$base … $why';
   final role = p.role;
+  // What a row's 備考 or a handwritten note says, and which payment it names.
+  String? said() {
+    if (m.note == null) return null;
+    final which = d.paymentOf(value: v, day: m.noteDay(p.day));
+    final ev = which == 1 ? firstPayNo : (which == 2 ? secondPayNo : null);
+    final named = switch (which) {
+      1 => l.dblNoteNamesPay1(fmtDay(d.first.paidOn), ev == null ? '' : l.dblEvidence('$ev')),
+      2 => l.dblNoteNamesPay2(fmtDay(d.second.paidOn), ev == null ? '' : l.dblEvidence('$ev')),
+      _ => null,
+    };
+    // A row's 備考 that has its own box (memo) is said there.
+    final boxed = m.field == 'memo' || p.marks.any((o) => o.field == 'memo' && o.note == m.note);
+    final words = boxed ? null : l.dblNoteWritten(m.note!);
+    final parts = [if (words != null) words, if (named != null) named];
+    return parts.isEmpty ? null : parts.join(' ');
+  }
+
   return switch (m.field) {
     'doc_date' => p.isPayment ? l.dblFPayDay(fmtDay(p.day)) : l.dblFDocDate(fmtDay(p.day)),
     'payee' => l.dblFPayee,
@@ -505,7 +528,8 @@ String _label(AppLocalizations l, PcPaper p, PcMark m, PcDoublePay d, String Fun
         l.dblFCarry(y(pick(b.carryOver))), role == PcPaperRole.secondBill ? l.dblNoteStillCarried : (role == PcPaperRole.over ? l.dblNoteOver : null)),
     'purchase' => l.dblFPurchase(y(v)),
     'tax' => l.dblFTax(y(v)),
-    'payment' => note(l.dblFPayment(y(v)), role == PcPaperRole.refund ? l.dblNoteRefund : null),
+    'payment' => note(l.dblFPayment(y(v)), said() ?? (role == PcPaperRole.refund ? l.dblNoteRefund : null)),
+    'memo' => note(v == null ? l.dblFMemo(m.note ?? '') : l.dblFMemoBeside(m.note ?? '', y(v)), said()),
     _ => m.field,
   };
 }

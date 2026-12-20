@@ -5180,5 +5180,90 @@
       }
     }
   },
-  "aikSpareSet": "予備のキーを変えました"
+  "aikSpareSet": "予備のキーを変えました",
+  "dblFMemo": "手書きの書き込み「{note}」",
+  "@dblFMemo": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "dblFMemoBeside": "手書きの書き込み「{note}」（{v} の行）",
+  "@dblFMemoBeside": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteWritten": "備考「{note}」",
+  "@dblNoteWritten": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteNamesPay1": "＝ {day} の 1 回目の振込 {ev}",
+  "@dblNoteNamesPay1": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "ev": {
+        "type": "String"
+      }
+    }
+  },
+  "dblNoteNamesPay2": "＝ {day} の 2 回目の振込 {ev}",
+  "@dblNoteNamesPay2": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "ev": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhatNotes": "{day} の仕入先の請求書に、手書きで {notes} と書かれている。",
+  "@dblWhatNotes": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "dblWhatNotesBoth": "{day} の仕入先の請求書に、手書きで {notes} と書かれている。仕入先も 2 回の振込を両方とも受け取っている。",
+  "@dblWhatNotesBoth": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "dblCardNote": "{day} の請求書の手書き: 「{note}」 {amount}",
+  "@dblCardNote": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

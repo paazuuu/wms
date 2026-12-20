@@ -1850,5 +1850,13 @@
   "aikUnspare": "Stop using as spare",
   "aikTripped": "Refused or limited (10 min)",
   "aikSpareInUse": "{name} was refused or limited, so the spare {spare} is in use for now",
-  "aikSpareSet": "Spare key changed"
+  "aikSpareSet": "Spare key changed",
+  "dblFMemo": "Handwritten: \"{note}\"",
+  "dblFMemoBeside": "Handwritten: \"{note}\" (row of {v})",
+  "dblNoteWritten": "Remark: \"{note}\"",
+  "dblNoteNamesPay1": "= the first transfer on {day} {ev}",
+  "dblNoteNamesPay2": "= the second transfer on {day} {ev}",
+  "dblWhatNotes": "The supplier's bill of {day} has, by hand: {notes}.",
+  "dblWhatNotesBoth": "The supplier's bill of {day} has, by hand: {notes}. The supplier received both transfers too.",
+  "dblCardNote": "Handwritten on the bill of {day}: \"{note}\" {amount}"
 }

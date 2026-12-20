@@ -6503,4 +6503,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aikSpareSet => 'Spare key changed';
+
+  @override
+  String dblFMemo(String note) {
+    return 'Handwritten: \"$note\"';
+  }
+
+  @override
+  String dblFMemoBeside(String note, String v) {
+    return 'Handwritten: \"$note\" (row of $v)';
+  }
+
+  @override
+  String dblNoteWritten(String note) {
+    return 'Remark: \"$note\"';
+  }
+
+  @override
+  String dblNoteNamesPay1(String day, String ev) {
+    return '= the first transfer on $day $ev';
+  }
+
+  @override
+  String dblNoteNamesPay2(String day, String ev) {
+    return '= the second transfer on $day $ev';
+  }
+
+  @override
+  String dblWhatNotes(String day, String notes) {
+    return 'The supplier\'s bill of $day has, by hand: $notes.';
+  }
+
+  @override
+  String dblWhatNotesBoth(String day, String notes) {
+    return 'The supplier\'s bill of $day has, by hand: $notes. The supplier received both transfers too.';
+  }
+
+  @override
+  String dblCardNote(String day, String note, String amount) {
+    return 'Handwritten on the bill of $day: \"$note\" $amount';
+  }
 }

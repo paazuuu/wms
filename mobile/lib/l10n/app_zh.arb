@@ -1850,5 +1850,13 @@
   "aikUnspare": "取消备用",
   "aikTripped": "出错或受限中（10分钟）",
   "aikSpareInUse": "{name} 出错或受限，目前正在使用备用密钥 {spare}",
-  "aikSpareSet": "已更改备用密钥"
+  "aikSpareSet": "已更改备用密钥",
+  "dblFMemo": "手写备注「{note}」",
+  "dblFMemoBeside": "手写备注「{note}」（{v} 那一行）",
+  "dblNoteWritten": "备注「{note}」",
+  "dblNoteNamesPay1": "＝ {day} 的第 1 次汇款 {ev}",
+  "dblNoteNamesPay2": "＝ {day} 的第 2 次汇款 {ev}",
+  "dblWhatNotes": "供应商 {day} 的请款单上手写着 {notes}。",
+  "dblWhatNotesBoth": "供应商 {day} 的请款单上手写着 {notes}。供应商也收到了两次汇款。",
+  "dblCardNote": "{day} 请款单上的手写: 「{note}」 {amount}"
 }

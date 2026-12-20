@@ -6343,4 +6343,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aikSpareSet => '已更改备用密钥';
+
+  @override
+  String dblFMemo(String note) {
+    return '手写备注「$note」';
+  }
+
+  @override
+  String dblFMemoBeside(String note, String v) {
+    return '手写备注「$note」（$v 那一行）';
+  }
+
+  @override
+  String dblNoteWritten(String note) {
+    return '备注「$note」';
+  }
+
+  @override
+  String dblNoteNamesPay1(String day, String ev) {
+    return '＝ $day 的第 1 次汇款 $ev';
+  }
+
+  @override
+  String dblNoteNamesPay2(String day, String ev) {
+    return '＝ $day 的第 2 次汇款 $ev';
+  }
+
+  @override
+  String dblWhatNotes(String day, String notes) {
+    return '供应商 $day 的请款单上手写着 $notes。';
+  }
+
+  @override
+  String dblWhatNotesBoth(String day, String notes) {
+    return '供应商 $day 的请款单上手写着 $notes。供应商也收到了两次汇款。';
+  }
+
+  @override
+  String dblCardNote(String day, String note, String amount) {
+    return '$day 请款单上的手写: 「$note」 $amount';
+  }
 }
