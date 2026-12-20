@@ -458,6 +458,10 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
     ref.invalidate(pcBillsProvider);
     ref.invalidate(pcOrdersProvider);
     pcToast(context, [l.blSaved('RC-${id.toString().padLeft(6, '0')}'), if (receiptNo != null) l.blAlsoReceiptSaved(receiptNo)].join(' '));
+    // The bill checked as it comes in (0303): what it raises shown at once,
+    // its 資料 to make there.
+    await pcCheckBill(context, ref, id);
+    if (!mounted) return;
     context.go(AppRoutes.bill(id));
   }
 
@@ -752,8 +756,15 @@ class BillScreen extends ConsumerWidget {
               Text(l.rvSummary(r.lines.length, r.lines.fold(0, (a, x) => a + x.qty), unsure, over)),
             ]),
             const SizedBox(height: 12),
-            for (final d in ref.watch(pcDoublePaysProvider).valueOrNull ?? const <PcDoublePay>[])
-              if (d.involves(r.id)) PcDoublePayCard(d: d, from: r.id),
+            if (ref.watch(pcDoublePaysProvider).valueOrNull case final checks?)
+              if (checks.where((d) => d.involves(r.id)).isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(l.pckClear, key: const ValueKey('bl-check-ok'), style: TextStyle(color: t.colorScheme.primary)),
+                )
+              else
+                for (final d in checks)
+                  if (d.involves(r.id)) PcDoublePayCard(d: d, from: r.id),
             _payment(context, ref, r, may, after),
             const SizedBox(height: 12),
             if (r.shares.isNotEmpty)
@@ -894,7 +905,9 @@ class BillScreen extends ConsumerWidget {
                   await pcRun(context,
                       repo.billUpdate({'id': id, 'paid_on': _iso(pay.on), 'paid_amount': amount}, paymentName: pay.fileName, paymentBytes: pay.bytes));
                 }
-                after(ok);
+                await after(ok);
+                // The payment checked at once (0303).
+                if (ok == true && context.mounted) await pcCheckBill(context, ref, r.id);
               },
               icon: const Icon(Icons.payments_outlined, size: 18),
               label: Text(l.blPay),
@@ -1221,6 +1234,37 @@ class PcDoublePayCard extends ConsumerStatefulWidget {
 class _PcDoublePayCardState extends ConsumerState<PcDoublePayCard> {
   bool _busy = false;
 
+  /// Set aside as right, after asking (and why, if a person will say).
+  Future<void> _setAside() async {
+    final l = AppLocalizations.of(context);
+    final note = TextEditingController();
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.pckSetAsideTitle),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.pckSetAsideHelp),
+          const SizedBox(height: 8),
+          TextField(key: const ValueKey('bl-dbl-ok-note'), controller: note, decoration: InputDecoration(labelText: l.pckSetAsideNote)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.pcCancel)),
+          FilledButton(key: const ValueKey('bl-dbl-ok-yes'), onPressed: () => Navigator.pop(c, true), child: Text(l.pckSetAside)),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() => _busy = true);
+    final ok = await pcRun(context,
+        ref.read(procurementRepositoryProvider).payCheckOk(widget.d, note: note.text.trim().isEmpty ? null : note.text.trim()));
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok == true) {
+      ref.invalidate(pcDoublePaysProvider);
+      pcToast(context, l.pckSetAsideDone);
+    }
+  }
+
   Future<void> _make() async {
     final l = AppLocalizations.of(context);
     final d = widget.d;
@@ -1250,27 +1294,25 @@ class _PcDoublePayCardState extends ConsumerState<PcDoublePayCard> {
     final t = Theme.of(context);
     final d = widget.d;
     final color = pcDoublePayColor(context, d);
-    final text = switch (d.state) {
-      PcDoublePayState.warn => l.dblCardWarn(fmtMoney(d.amount), fmtDay(d.first.day), fmtMoney(d.toPay)),
-      PcDoublePayState.twice => l.dblCardTwice(fmtMoney(d.amount), fmtDay(d.first.day)),
-      PcDoublePayState.refunded => l.dblCardRefunded(fmtMoney(d.amount), fmtDay(d.refund?.day)),
-    };
-    final bills = [d.first, d.second, ...d.after];
+    final text = pcPayCheckText(l, d);
+    final bills = [d.first, if (d.second.id != d.first.id) d.second, ...d.after];
+    final may = ref.watch(pcRightsProvider).edit;
+    final tag = pcPayCheckTag(d);
     return Card(
-      key: ValueKey('bl-dbl-${d.second.id}'),
+      key: ValueKey('bl-dbl-$tag'),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: color.withValues(alpha: 0.7))),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text([if (d.supplierName != null) d.supplierName!, text].join('  '),
-              key: ValueKey('bl-dbl-text-${d.second.id}'), style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+              key: ValueKey('bl-dbl-text-$tag'), style: TextStyle(color: color, fontWeight: FontWeight.w700)),
           if (d.state == PcDoublePayState.twice && d.refunded > 0.5)
             Text(l.dblCardRefunding(fmtMoney(d.refunded), fmtMoney(d.amount)), style: t.textTheme.bodySmall),
           // What the supplier wrote by hand on its later papers (0302).
           for (final (i, n) in d.notes.indexed)
             Text(
               l.dblCardNote(fmtDay(n.paper.day), n.note, n.amount == null ? '' : '¥${fmtMoney(n.amount)}'),
-              key: ValueKey('bl-dbl-note-${d.second.id}-$i'),
+              key: ValueKey('bl-dbl-note-$tag-$i'),
               style: t.textTheme.bodySmall?.copyWith(color: n.payment == 1 ? t.colorScheme.error : null),
             ),
           const SizedBox(height: 6),
@@ -1278,20 +1320,77 @@ class _PcDoublePayCardState extends ConsumerState<PcDoublePayCard> {
             for (final b in bills)
               if (b.id != widget.from)
                 ActionChip(
-                  key: ValueKey('bl-dbl-open-${d.second.id}-${b.id}'),
+                  key: ValueKey('bl-dbl-open-$tag-${b.id}'),
                   label: Text('${fmtDay(b.day)}  ¥${fmtMoney(b.amount)}'),
                   onPressed: () => context.go(AppRoutes.bill(b.id)),
                 ),
-            if (d.state != PcDoublePayState.warn)
-              FilledButton.tonalIcon(
-                key: ValueKey('bl-dbl-make-${d.second.id}'),
-                onPressed: _busy ? null : _make,
-                icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                label: Text(l.dblMake),
+            // The 資料 at once, even before anything is paid (0303).
+            FilledButton.tonalIcon(
+              key: ValueKey('bl-dbl-make-$tag'),
+              onPressed: _busy ? null : _make,
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+              label: Text(l.dblMake),
+            ),
+            if (may && !d.ok)
+              TextButton(
+                key: ValueKey('bl-dbl-ok-$tag'),
+                onPressed: _busy ? null : _setAside,
+                child: Text(l.pckSetAside),
               ),
           ]),
         ]),
       ),
     );
   }
+}
+
+/// A finding's key part: the 繰越 kind by its second bill (as before 0303),
+/// the others by kind too.
+String pcPayCheckTag(PcDoublePay d) => d.kind == PcPayCheckKind.carry ? '${d.second.id}' : '${d.kindName}-${d.second.id}';
+
+/// What a finding says, by its kind and state.
+String pcPayCheckText(AppLocalizations l, PcDoublePay d) {
+  final amount = fmtMoney(d.amount);
+  if (d.state == PcDoublePayState.refunded) {
+    return d.kind == PcPayCheckKind.carry ? l.dblCardRefunded(amount, fmtDay(d.refund?.day)) : l.pckRefunded(amount, fmtDay(d.refund?.day));
+  }
+  return switch (d.kind) {
+    PcPayCheckKind.carry => d.state == PcDoublePayState.warn
+        ? l.dblCardWarn(amount, fmtDay(d.first.day), fmtMoney(d.toPay))
+        : l.dblCardTwice(amount, fmtDay(d.first.day)),
+    PcPayCheckKind.sameBill =>
+      d.state == PcDoublePayState.warn ? l.pckSameWarn(fmtDay(d.first.day), amount) : l.pckSameTwice(fmtDay(d.first.day), amount),
+    PcPayCheckKind.overPaid => l.pckOverTwice(fmtDay(d.first.day), amount, fmtMoney(d.toPay)),
+    PcPayCheckKind.supplierSays => l.pckSupplierTwice(fmtDay(d.first.day), amount),
+  };
+}
+
+/// 二重払いの検査 of one bill (0303), as it comes in or is paid: what it
+/// raises shown in a dialog, each with its 資料 to make; else said clear.
+Future<void> pcCheckBill(BuildContext context, WidgetRef ref, int billId) async {
+  final l = AppLocalizations.of(context);
+  final got = await ref.read(procurementRepositoryProvider).doublePays(billId: billId);
+  ref.invalidate(pcDoublePaysProvider);
+  if (!context.mounted) return;
+  final found = switch (got) { ApiSuccess(:final data) => data, _ => null };
+  if (found == null) return pcToast(context, l.pckFailed);
+  if (found.isEmpty) return pcToast(context, l.pckClear);
+  await showDialog<void>(
+    context: context,
+    builder: (c) => AlertDialog(
+      key: const ValueKey('bl-check-dialog'),
+      title: Text(l.pckFoundTitle, style: TextStyle(color: Theme.of(c).colorScheme.error)),
+      content: SizedBox(
+        width: 560,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.pckFoundHelp),
+            const SizedBox(height: 8),
+            for (final d in found) PcDoublePayCard(d: d),
+          ]),
+        ),
+      ),
+      actions: [TextButton(key: const ValueKey('bl-check-close'), onPressed: () => Navigator.pop(c), child: Text(l.pckClose))],
+    ),
+  );
 }

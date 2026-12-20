@@ -6426,4 +6426,188 @@ class AppLocalizationsJa extends AppLocalizations {
   String dblCardNote(String day, String note, String amount) {
     return '$day の請求書の手書き: 「$note」 $amount';
   }
+
+  @override
+  String get pckSetAside => '問題なしにする';
+
+  @override
+  String get pckSetAsideTitle => 'この疑いを「問題なし」にしますか？';
+
+  @override
+  String get pckSetAsideHelp => '確かめて二重払いではなかったときだけ。理由を書いておくと後で分かります。';
+
+  @override
+  String get pckSetAsideNote => '理由（任意）';
+
+  @override
+  String get pckSetAsideDone => '「問題なし」にしました';
+
+  @override
+  String get pckClear => '二重払いの検査: 問題なし';
+
+  @override
+  String get pckFailed => '二重払いの検査ができませんでした';
+
+  @override
+  String get pckFoundTitle => '二重払いの疑いがあります';
+
+  @override
+  String get pckFoundHelp =>
+      '登録した書類を検査しました。下の「資料を作る」で、すぐに資料（流れ・計算・書類のどこを見るか）を作れます。';
+
+  @override
+  String get pckClose => '閉じる';
+
+  @override
+  String pckRefunded(String amount, String day) {
+    return '払いすぎ $amount は $day に返金を受けました';
+  }
+
+  @override
+  String pckSameWarn(String day, String amount) {
+    return '同じ請求書（$day・$amount）が 2 件登録されています。払うのは 1 回だけにしてください';
+  }
+
+  @override
+  String pckSameTwice(String day, String amount) {
+    return '同じ請求書（$day）を 2 回払った疑い $amount';
+  }
+
+  @override
+  String pckOverTwice(String day, String amount, String due) {
+    return '$day の請求書を $amount 多く払った疑い（払う額は $due）';
+  }
+
+  @override
+  String pckSupplierTwice(String day, String amount) {
+    return '$day の仕入先の書類が $amount の払いすぎを示しています';
+  }
+
+  @override
+  String pckSubCarryWarn(String supplier, String day, String amount) {
+    return '$supplier　$day の請求 $amount を 2 回払うおそれ（まだ払っていない）';
+  }
+
+  @override
+  String pckSubSame(String supplier, String day, String amount) {
+    return '$supplier　同じ請求書（$day・$amount）が 2 件';
+  }
+
+  @override
+  String pckSubOver(String supplier, String day, String amount) {
+    return '$supplier　$day の請求書を $amount 多く払った';
+  }
+
+  @override
+  String pckSubSupplier(String supplier, String day, String amount) {
+    return '$supplier　$day の仕入先の書類が $amount の払いすぎを示す';
+  }
+
+  @override
+  String get pckAtRisk => '二重に払うおそれのある額';
+
+  @override
+  String pckStateWarn(String toPay) {
+    return 'まだ払っていません → 払うのは $toPay だけ';
+  }
+
+  @override
+  String get pckStateWarnSame => 'まだ払っていません → 2 件目は払わない';
+
+  @override
+  String pckHowNo(String no) {
+    return '同じ請求書番号 $no';
+  }
+
+  @override
+  String get pckHowFile => '同じファイル';
+
+  @override
+  String get pckHowDayAmount => '同じ日付・同じ金額';
+
+  @override
+  String pckWhatCarryWarn(String toPay) {
+    return 'まだ払っていない。今回払うのは $toPay だけ（繰越の分は払わない）。';
+  }
+
+  @override
+  String pckWhatSame1(String day, String amount) {
+    return '$day の請求書 $amount が登録された。';
+  }
+
+  @override
+  String pckWhatSame2(String how) {
+    return '同じ請求書がもう一度登録された（$how）。';
+  }
+
+  @override
+  String pckWhatSamePaid(String paidOn, String paid) {
+    return '$paidOn に 2 件目も $paid 払った。';
+  }
+
+  @override
+  String get pckWhatSameWarn => '2 件目はまだ払っていない。払わないこと。';
+
+  @override
+  String pckWhatOver1(String day, String amount, String due) {
+    return '$day の請求書 $amount（払う額は $due）。';
+  }
+
+  @override
+  String pckWhatOver2(String paidOn, String paid, String over) {
+    return '$paidOn に $paid を払い、$over 多かった。';
+  }
+
+  @override
+  String pckWhatSupplier(String day, String amount) {
+    return '$day の仕入先の書類が $amount の払いすぎを示している（マイナスの請求・繰越、または前月の請求より多い入金）。';
+  }
+
+  @override
+  String get pckWhatSupplierAsk => 'どの支払いが多かったかを仕入先に確かめる。';
+
+  @override
+  String get pckCalcBill => '今回の請求額';
+
+  @override
+  String get pckCalcAlready => 'うち支払済みの繰越';
+
+  @override
+  String get pckCalcToPay => '払う額';
+
+  @override
+  String get pckCalcFirst => '1 件目';
+
+  @override
+  String get pckCalcSecond => '2 件目（同じ請求書）';
+
+  @override
+  String get pckCalcOnce => '本当に払う額';
+
+  @override
+  String pckFlowPayOver(String over) {
+    return '請求額より $over 多く払った';
+  }
+
+  @override
+  String get pckFlowSameAgain => '同じ請求書がもう一度';
+
+  @override
+  String get pckFlowPayAgain => '同じ請求書を 2 回目として払った';
+
+  @override
+  String get pckFlowSupplier => '仕入先の書類で払いすぎ';
+
+  @override
+  String pckWhereSame(String how) {
+    return '同じ請求書（$how）が 2 件登録されていた。1 件だけ払い、もう 1 件は登録を直す。';
+  }
+
+  @override
+  String pckWhereOver(String due, String paid) {
+    return '払う額は $due だったが、$paid を払っていた。';
+  }
+
+  @override
+  String get pckWhereSupplier => '仕入先の書類だけが払いすぎを示している。こちらの支払いの記録と照らし合わせる。';
 }

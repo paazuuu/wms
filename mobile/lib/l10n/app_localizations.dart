@@ -11112,6 +11112,288 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{day} の請求書の手書き: 「{note}」 {amount}'**
   String dblCardNote(String day, String note, String amount);
+
+  /// No description provided for @pckSetAside.
+  ///
+  /// In ja, this message translates to:
+  /// **'問題なしにする'**
+  String get pckSetAside;
+
+  /// No description provided for @pckSetAsideTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'この疑いを「問題なし」にしますか？'**
+  String get pckSetAsideTitle;
+
+  /// No description provided for @pckSetAsideHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'確かめて二重払いではなかったときだけ。理由を書いておくと後で分かります。'**
+  String get pckSetAsideHelp;
+
+  /// No description provided for @pckSetAsideNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由（任意）'**
+  String get pckSetAsideNote;
+
+  /// No description provided for @pckSetAsideDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'「問題なし」にしました'**
+  String get pckSetAsideDone;
+
+  /// No description provided for @pckClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払いの検査: 問題なし'**
+  String get pckClear;
+
+  /// No description provided for @pckFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払いの検査ができませんでした'**
+  String get pckFailed;
+
+  /// No description provided for @pckFoundTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重払いの疑いがあります'**
+  String get pckFoundTitle;
+
+  /// No description provided for @pckFoundHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録した書類を検査しました。下の「資料を作る」で、すぐに資料（流れ・計算・書類のどこを見るか）を作れます。'**
+  String get pckFoundHelp;
+
+  /// No description provided for @pckClose.
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get pckClose;
+
+  /// No description provided for @pckRefunded.
+  ///
+  /// In ja, this message translates to:
+  /// **'払いすぎ {amount} は {day} に返金を受けました'**
+  String pckRefunded(String amount, String day);
+
+  /// No description provided for @pckSameWarn.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ請求書（{day}・{amount}）が 2 件登録されています。払うのは 1 回だけにしてください'**
+  String pckSameWarn(String day, String amount);
+
+  /// No description provided for @pckSameTwice.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ請求書（{day}）を 2 回払った疑い {amount}'**
+  String pckSameTwice(String day, String amount);
+
+  /// No description provided for @pckOverTwice.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書を {amount} 多く払った疑い（払う額は {due}）'**
+  String pckOverTwice(String day, String amount, String due);
+
+  /// No description provided for @pckSupplierTwice.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の仕入先の書類が {amount} の払いすぎを示しています'**
+  String pckSupplierTwice(String day, String amount);
+
+  /// No description provided for @pckSubCarryWarn.
+  ///
+  /// In ja, this message translates to:
+  /// **'{supplier}　{day} の請求 {amount} を 2 回払うおそれ（まだ払っていない）'**
+  String pckSubCarryWarn(String supplier, String day, String amount);
+
+  /// No description provided for @pckSubSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'{supplier}　同じ請求書（{day}・{amount}）が 2 件'**
+  String pckSubSame(String supplier, String day, String amount);
+
+  /// No description provided for @pckSubOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'{supplier}　{day} の請求書を {amount} 多く払った'**
+  String pckSubOver(String supplier, String day, String amount);
+
+  /// No description provided for @pckSubSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'{supplier}　{day} の仕入先の書類が {amount} の払いすぎを示す'**
+  String pckSubSupplier(String supplier, String day, String amount);
+
+  /// No description provided for @pckAtRisk.
+  ///
+  /// In ja, this message translates to:
+  /// **'二重に払うおそれのある額'**
+  String get pckAtRisk;
+
+  /// No description provided for @pckStateWarn.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ払っていません → 払うのは {toPay} だけ'**
+  String pckStateWarn(String toPay);
+
+  /// No description provided for @pckStateWarnSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ払っていません → 2 件目は払わない'**
+  String get pckStateWarnSame;
+
+  /// No description provided for @pckHowNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ請求書番号 {no}'**
+  String pckHowNo(String no);
+
+  /// No description provided for @pckHowFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じファイル'**
+  String get pckHowFile;
+
+  /// No description provided for @pckHowDayAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ日付・同じ金額'**
+  String get pckHowDayAmount;
+
+  /// No description provided for @pckWhatCarryWarn.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ払っていない。今回払うのは {toPay} だけ（繰越の分は払わない）。'**
+  String pckWhatCarryWarn(String toPay);
+
+  /// No description provided for @pckWhatSame1.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書 {amount} が登録された。'**
+  String pckWhatSame1(String day, String amount);
+
+  /// No description provided for @pckWhatSame2.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ請求書がもう一度登録された（{how}）。'**
+  String pckWhatSame2(String how);
+
+  /// No description provided for @pckWhatSamePaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'{paidOn} に 2 件目も {paid} 払った。'**
+  String pckWhatSamePaid(String paidOn, String paid);
+
+  /// No description provided for @pckWhatSameWarn.
+  ///
+  /// In ja, this message translates to:
+  /// **'2 件目はまだ払っていない。払わないこと。'**
+  String get pckWhatSameWarn;
+
+  /// No description provided for @pckWhatOver1.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の請求書 {amount}（払う額は {due}）。'**
+  String pckWhatOver1(String day, String amount, String due);
+
+  /// No description provided for @pckWhatOver2.
+  ///
+  /// In ja, this message translates to:
+  /// **'{paidOn} に {paid} を払い、{over} 多かった。'**
+  String pckWhatOver2(String paidOn, String paid, String over);
+
+  /// No description provided for @pckWhatSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} の仕入先の書類が {amount} の払いすぎを示している（マイナスの請求・繰越、または前月の請求より多い入金）。'**
+  String pckWhatSupplier(String day, String amount);
+
+  /// No description provided for @pckWhatSupplierAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの支払いが多かったかを仕入先に確かめる。'**
+  String get pckWhatSupplierAsk;
+
+  /// No description provided for @pckCalcBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回の請求額'**
+  String get pckCalcBill;
+
+  /// No description provided for @pckCalcAlready.
+  ///
+  /// In ja, this message translates to:
+  /// **'うち支払済みの繰越'**
+  String get pckCalcAlready;
+
+  /// No description provided for @pckCalcToPay.
+  ///
+  /// In ja, this message translates to:
+  /// **'払う額'**
+  String get pckCalcToPay;
+
+  /// No description provided for @pckCalcFirst.
+  ///
+  /// In ja, this message translates to:
+  /// **'1 件目'**
+  String get pckCalcFirst;
+
+  /// No description provided for @pckCalcSecond.
+  ///
+  /// In ja, this message translates to:
+  /// **'2 件目（同じ請求書）'**
+  String get pckCalcSecond;
+
+  /// No description provided for @pckCalcOnce.
+  ///
+  /// In ja, this message translates to:
+  /// **'本当に払う額'**
+  String get pckCalcOnce;
+
+  /// No description provided for @pckFlowPayOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求額より {over} 多く払った'**
+  String pckFlowPayOver(String over);
+
+  /// No description provided for @pckFlowSameAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ請求書がもう一度'**
+  String get pckFlowSameAgain;
+
+  /// No description provided for @pckFlowPayAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ請求書を 2 回目として払った'**
+  String get pckFlowPayAgain;
+
+  /// No description provided for @pckFlowSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の書類で払いすぎ'**
+  String get pckFlowSupplier;
+
+  /// No description provided for @pckWhereSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ請求書（{how}）が 2 件登録されていた。1 件だけ払い、もう 1 件は登録を直す。'**
+  String pckWhereSame(String how);
+
+  /// No description provided for @pckWhereOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'払う額は {due} だったが、{paid} を払っていた。'**
+  String pckWhereOver(String due, String paid);
+
+  /// No description provided for @pckWhereSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の書類だけが払いすぎを示している。こちらの支払いの記録と照らし合わせる。'**
+  String get pckWhereSupplier;
 }
 
 class _AppLocalizationsDelegate

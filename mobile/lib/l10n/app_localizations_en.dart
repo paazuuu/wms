@@ -6543,4 +6543,191 @@ class AppLocalizationsEn extends AppLocalizations {
   String dblCardNote(String day, String note, String amount) {
     return 'Handwritten on the bill of $day: \"$note\" $amount';
   }
+
+  @override
+  String get pckSetAside => 'Mark as fine';
+
+  @override
+  String get pckSetAsideTitle => 'Mark this as fine?';
+
+  @override
+  String get pckSetAsideHelp =>
+      'Only when you checked and it is not a double payment. A reason helps later.';
+
+  @override
+  String get pckSetAsideNote => 'Reason (optional)';
+
+  @override
+  String get pckSetAsideDone => 'Marked as fine';
+
+  @override
+  String get pckClear => 'Double payment check: clear';
+
+  @override
+  String get pckFailed => 'The double payment check could not run';
+
+  @override
+  String get pckFoundTitle => 'Possible double payment';
+
+  @override
+  String get pckFoundHelp =>
+      'The paper just added was checked. Make the report below (the flow, the sums, where to look on each paper) right away.';
+
+  @override
+  String get pckClose => 'Close';
+
+  @override
+  String pckRefunded(String amount, String day) {
+    return 'The $amount paid too much was given back on $day';
+  }
+
+  @override
+  String pckSameWarn(String day, String amount) {
+    return 'The same bill ($day, $amount) is registered twice. Pay it only once';
+  }
+
+  @override
+  String pckSameTwice(String day, String amount) {
+    return 'The same bill ($day) may have been paid twice: $amount';
+  }
+
+  @override
+  String pckOverTwice(String day, String amount, String due) {
+    return 'The bill of $day may have been paid $amount too much (it asks $due)';
+  }
+
+  @override
+  String pckSupplierTwice(String day, String amount) {
+    return 'The supplier\'s paper of $day shows $amount paid too much';
+  }
+
+  @override
+  String pckSubCarryWarn(String supplier, String day, String amount) {
+    return '$supplier: the bill of $day, $amount, about to be paid twice (not paid yet)';
+  }
+
+  @override
+  String pckSubSame(String supplier, String day, String amount) {
+    return '$supplier: the same bill ($day, $amount) twice';
+  }
+
+  @override
+  String pckSubOver(String supplier, String day, String amount) {
+    return '$supplier: the bill of $day paid $amount too much';
+  }
+
+  @override
+  String pckSubSupplier(String supplier, String day, String amount) {
+    return '$supplier: the supplier\'s paper of $day shows $amount paid too much';
+  }
+
+  @override
+  String get pckAtRisk => 'At risk of being paid twice';
+
+  @override
+  String pckStateWarn(String toPay) {
+    return 'Not paid yet → pay only $toPay';
+  }
+
+  @override
+  String get pckStateWarnSame => 'Not paid yet → do not pay the second';
+
+  @override
+  String pckHowNo(String no) {
+    return 'the same bill number $no';
+  }
+
+  @override
+  String get pckHowFile => 'the same file';
+
+  @override
+  String get pckHowDayAmount => 'the same day and amount';
+
+  @override
+  String pckWhatCarryWarn(String toPay) {
+    return 'Not paid yet. Pay only $toPay (not the 繰越 already paid).';
+  }
+
+  @override
+  String pckWhatSame1(String day, String amount) {
+    return 'The bill of $day, $amount, was registered.';
+  }
+
+  @override
+  String pckWhatSame2(String how) {
+    return 'The same bill was registered again ($how).';
+  }
+
+  @override
+  String pckWhatSamePaid(String paidOn, String paid) {
+    return 'On $paidOn the second was paid too: $paid.';
+  }
+
+  @override
+  String get pckWhatSameWarn => 'The second is not paid yet. Do not pay it.';
+
+  @override
+  String pckWhatOver1(String day, String amount, String due) {
+    return 'The bill of $day, $amount (to pay: $due).';
+  }
+
+  @override
+  String pckWhatOver2(String paidOn, String paid, String over) {
+    return 'On $paidOn, $paid was paid: $over too much.';
+  }
+
+  @override
+  String pckWhatSupplier(String day, String amount) {
+    return 'The supplier\'s paper of $day shows $amount paid too much (a minus bill or 繰越, or more received than last month\'s bill).';
+  }
+
+  @override
+  String get pckWhatSupplierAsk =>
+      'Ask the supplier which payment was too much.';
+
+  @override
+  String get pckCalcBill => 'This bill';
+
+  @override
+  String get pckCalcAlready => 'Of it, 繰越 already paid';
+
+  @override
+  String get pckCalcToPay => 'To pay';
+
+  @override
+  String get pckCalcFirst => 'First';
+
+  @override
+  String get pckCalcSecond => 'Second (the same bill)';
+
+  @override
+  String get pckCalcOnce => 'Truly to pay';
+
+  @override
+  String pckFlowPayOver(String over) {
+    return 'Paid $over more than asked';
+  }
+
+  @override
+  String get pckFlowSameAgain => 'The same bill again';
+
+  @override
+  String get pckFlowPayAgain => 'The same bill paid a second time';
+
+  @override
+  String get pckFlowSupplier => 'Paid too much, says the supplier';
+
+  @override
+  String pckWhereSame(String how) {
+    return 'The same bill ($how) was registered twice. Pay one only and set the other right.';
+  }
+
+  @override
+  String pckWhereOver(String due, String paid) {
+    return '$due was to be paid, but $paid was paid.';
+  }
+
+  @override
+  String get pckWhereSupplier =>
+      'Only the supplier\'s paper shows it. Check it against our payments.';
 }

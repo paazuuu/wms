@@ -252,9 +252,12 @@ abstract class ProcurementRepository {
   /// The supplier bills, newest first.
   Future<ApiResult<List<PcReceipt>>> bills({int? supplierId});
 
-  /// 二重払い (0298): the bills paid twice (or about to be), of a supplier
-  /// or of the papers of one bill.
-  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId});
+  /// 二重払いの検査 (0298, 0303): the bills paid twice (or about to be), of a
+  /// supplier or of the papers of one bill; [withOk]: those set aside too.
+  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId, bool withOk = false});
+
+  /// A finding set aside as right ([ok]), or brought back.
+  Future<ApiResult<bool>> payCheckOk(PcDoublePay d, {bool ok = true, String? note});
 
   /// The supplier's 注番 for a case set by hand ('' takes it off) (0296).
   Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code);
@@ -567,9 +570,15 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       (d) => [for (final e in _list(d)) PcReceipt.fromJson(e)]);
 
   @override
-  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId}) =>
-      _rpc('pc_double_pays', {'p': {'supplier_id': supplierId, 'bill_id': billId}},
+  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId, bool withOk = false}) =>
+      _rpc('pc_pay_checks', {'p': {'supplier_id': supplierId, 'bill_id': billId, if (withOk) 'with_ok': true}},
           (d) => [for (final e in _list(d)) PcDoublePay.fromJson(e)]);
+
+  @override
+  Future<ApiResult<bool>> payCheckOk(PcDoublePay d, {bool ok = true, String? note}) => _rpc(
+      'pc_pay_check_ok',
+      {'p': {'kind': d.kindName, 'first_id': d.first.id, 'second_id': d.second.id, 'ok': ok, if (note != null) 'note': note}},
+      (r) => r == true);
 
   @override
   Future<ApiResult<bool>> setCaseOrderCode(int caseId, String code) =>

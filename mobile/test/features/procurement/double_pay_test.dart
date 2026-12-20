@@ -240,4 +240,81 @@ void main() {
         pageImage: (b, n) async => null, pageText: (b) async => null);
     expect(RegExp(r'/Type\s*/Page\b').allMatches(latin1.decode(bare)).length, 7);
   });
+
+  // 0303: the other checks, each with its own papers and boxes.
+  PcDoublePay check(String kind, {String state = 'twice'}) => PcDoublePay.fromJson({
+        'kind': kind,
+        'state': state,
+        'supplier_id': 44,
+        'supplier_name': 'テスト商事',
+        'amount': kind == 'over_paid' ? 500 : 3300,
+        'to_pay': kind == 'over_paid' ? 2800 : 0,
+        'refunded': 0,
+        'first': kind == 'supplier_says'
+            ? _brief(12, '2026-11-07', -3300, carry: -3300, prev: 3300, received: 6600, file: '20261107_-3,300_テスト商事_請求書.pdf')
+            : _brief(7, '2026-11-02', 3300, paidOn: '2026-11-03', paid: kind == 'over_paid' ? 3300 : 3300,
+                file: '20261102_3,300_テスト商事_仕入_請求書.pdf', payFile: '20261103_3,300_テスト商事_振込受付書.pdf'),
+        'second': kind == 'supplier_says'
+            ? _brief(12, '2026-11-07', -3300, carry: -3300, prev: 3300, received: 6600, file: '20261107_-3,300_テスト商事_請求書.pdf')
+            : kind == 'over_paid'
+                ? _brief(7, '2026-11-02', 3300, paidOn: '2026-11-03', paid: 3300,
+                    file: '20261102_3,300_テスト商事_仕入_請求書.pdf', payFile: '20261103_3,300_テスト商事_振込受付書.pdf')
+                : _brief(9, '2026-11-02', 3300,
+                    paidOn: state == 'warn' ? null : '2026-11-10', paid: state == 'warn' ? null : 3300,
+                    file: '20261102_3,300_テスト商事_仕入_請求書 (1).pdf', payFile: state == 'warn' ? null : '20261110_3,300_テスト商事_振込受付書.pdf'),
+        'after': const [],
+      });
+
+  test('the other checks read: their kind, their papers, what each box is drawn in', () {
+    final same = check('same_bill');
+    expect((same.kind, same.kindName, same.ok), (PcPayCheckKind.sameBill, 'same_bill', false));
+    expect(same.papers.map((p) => p.role),
+        [PcPaperRole.firstBill, PcPaperRole.firstPayment, PcPaperRole.secondBill, PcPaperRole.secondPayment]);
+    expect([for (final p in same.papers) p.inkOf('amount', same)], [PcInk.red, PcInk.red, PcInk.red, PcInk.red]);
+    expect(same.papers[2].inkOf('purchase', same), isNull);
+    // Not yet paid twice: the second bill with no payment.
+    final warn = check('same_bill', state: 'warn');
+    expect(warn.state, PcDoublePayState.warn);
+    expect(warn.papers.map((p) => p.role), [PcPaperRole.firstBill, PcPaperRole.firstPayment, PcPaperRole.secondBill]);
+
+    // Paid too much: one bill and its payment; what it asks blue, what was paid red.
+    final over = check('over_paid');
+    expect(over.papers.map((p) => p.role), [PcPaperRole.firstBill, PcPaperRole.firstPayment]);
+    expect([over.papers[0].inkOf('amount', over), over.papers[1].inkOf('amount', over)], [PcInk.blue, PcInk.red]);
+    expect(over.papers[0].inkOf('doc_date', over), PcInk.yellow);
+
+    // The supplier's paper: itself only, what it says paid too much red.
+    final says = check('supplier_says');
+    expect(says.papers.map((p) => p.role), [PcPaperRole.over]);
+    expect([says.papers[0].inkOf('received', says), says.papers[0].inkOf('prev_amount', says)], [PcInk.red, PcInk.blue]);
+
+    // Before 0303 the server sent no kind: 繰越.
+    expect(_twice().kind, PcPayCheckKind.carry);
+    expect(PcDoublePay.fromJson(const {'kind': 'same_bill', 'ok': true, 'first': {'id': 1}, 'second': {'id': 2}}).ok, isTrue);
+  });
+
+  test('the 資料 of each other check, and of one not yet paid twice, as a PDF', () async {
+    Future<int> pages(PcDoublePay d) async {
+      final bytes = await buildDoublePayPdf(AppLocalizationsJa(), d,
+          files: {for (final p in d.papers) if (p.path != null) p.path!: Uint8List.fromList([1, 2, 3])},
+          pageImage: (b, n) async => _png(85, 60),
+          pageText: (b) async => null);
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      return RegExp(r'/Type\s*/Page\b').allMatches(latin1.decode(bytes)).length;
+    }
+
+    // A summary, the flow, then each paper.
+    expect(await pages(check('same_bill')), 2 + 4);
+    expect(await pages(check('same_bill', state: 'warn')), 2 + 3);
+    expect(await pages(check('over_paid')), 2 + 2);
+    expect(await pages(check('supplier_says')), 2 + 1);
+    // 繰越 not yet paid: the first bill and payment, the second bill.
+    final carryWarn = PcDoublePay.fromJson({
+      'state': 'warn', 'supplier_id': 44, 'supplier_name': 'テスト商事', 'amount': 2200, 'to_pay': 1100, 'refunded': 0,
+      'first': _brief(1, '2026-11-02', 2200, paidOn: '2026-11-02', paid: 2200, file: 'a.pdf', payFile: 'b.pdf'),
+      'second': _brief(2, '2026-11-06', 3300, carry: 2200, file: 'c.pdf'),
+      'after': const [],
+    });
+    expect(await pages(carryWarn), 2 + 3);
+  });
 }

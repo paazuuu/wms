@@ -5265,5 +5265,265 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pckSetAside": "問題なしにする",
+  "pckSetAsideTitle": "この疑いを「問題なし」にしますか？",
+  "pckSetAsideHelp": "確かめて二重払いではなかったときだけ。理由を書いておくと後で分かります。",
+  "pckSetAsideNote": "理由（任意）",
+  "pckSetAsideDone": "「問題なし」にしました",
+  "pckClear": "二重払いの検査: 問題なし",
+  "pckFailed": "二重払いの検査ができませんでした",
+  "pckFoundTitle": "二重払いの疑いがあります",
+  "pckFoundHelp": "登録した書類を検査しました。下の「資料を作る」で、すぐに資料（流れ・計算・書類のどこを見るか）を作れます。",
+  "pckClose": "閉じる",
+  "pckRefunded": "払いすぎ {amount} は {day} に返金を受けました",
+  "@pckRefunded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "pckSameWarn": "同じ請求書（{day}・{amount}）が 2 件登録されています。払うのは 1 回だけにしてください",
+  "@pckSameWarn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckSameTwice": "同じ請求書（{day}）を 2 回払った疑い {amount}",
+  "@pckSameTwice": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckOverTwice": "{day} の請求書を {amount} 多く払った疑い（払う額は {due}）",
+  "@pckOverTwice": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "pckSupplierTwice": "{day} の仕入先の書類が {amount} の払いすぎを示しています",
+  "@pckSupplierTwice": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckSubCarryWarn": "{supplier}　{day} の請求 {amount} を 2 回払うおそれ（まだ払っていない）",
+  "@pckSubCarryWarn": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckSubSame": "{supplier}　同じ請求書（{day}・{amount}）が 2 件",
+  "@pckSubSame": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckSubOver": "{supplier}　{day} の請求書を {amount} 多く払った",
+  "@pckSubOver": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckSubSupplier": "{supplier}　{day} の仕入先の書類が {amount} の払いすぎを示す",
+  "@pckSubSupplier": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckAtRisk": "二重に払うおそれのある額",
+  "pckStateWarn": "まだ払っていません → 払うのは {toPay} だけ",
+  "@pckStateWarn": {
+    "placeholders": {
+      "toPay": {
+        "type": "String"
+      }
+    }
+  },
+  "pckStateWarnSame": "まだ払っていません → 2 件目は払わない",
+  "pckHowNo": "同じ請求書番号 {no}",
+  "@pckHowNo": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "pckHowFile": "同じファイル",
+  "pckHowDayAmount": "同じ日付・同じ金額",
+  "pckWhatCarryWarn": "まだ払っていない。今回払うのは {toPay} だけ（繰越の分は払わない）。",
+  "@pckWhatCarryWarn": {
+    "placeholders": {
+      "toPay": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhatSame1": "{day} の請求書 {amount} が登録された。",
+  "@pckWhatSame1": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhatSame2": "同じ請求書がもう一度登録された（{how}）。",
+  "@pckWhatSame2": {
+    "placeholders": {
+      "how": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhatSamePaid": "{paidOn} に 2 件目も {paid} 払った。",
+  "@pckWhatSamePaid": {
+    "placeholders": {
+      "paidOn": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhatSameWarn": "2 件目はまだ払っていない。払わないこと。",
+  "pckWhatOver1": "{day} の請求書 {amount}（払う額は {due}）。",
+  "@pckWhatOver1": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhatOver2": "{paidOn} に {paid} を払い、{over} 多かった。",
+  "@pckWhatOver2": {
+    "placeholders": {
+      "paidOn": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhatSupplier": "{day} の仕入先の書類が {amount} の払いすぎを示している（マイナスの請求・繰越、または前月の請求より多い入金）。",
+  "@pckWhatSupplier": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhatSupplierAsk": "どの支払いが多かったかを仕入先に確かめる。",
+  "pckCalcBill": "今回の請求額",
+  "pckCalcAlready": "うち支払済みの繰越",
+  "pckCalcToPay": "払う額",
+  "pckCalcFirst": "1 件目",
+  "pckCalcSecond": "2 件目（同じ請求書）",
+  "pckCalcOnce": "本当に払う額",
+  "pckFlowPayOver": "請求額より {over} 多く払った",
+  "@pckFlowPayOver": {
+    "placeholders": {
+      "over": {
+        "type": "String"
+      }
+    }
+  },
+  "pckFlowSameAgain": "同じ請求書がもう一度",
+  "pckFlowPayAgain": "同じ請求書を 2 回目として払った",
+  "pckFlowSupplier": "仕入先の書類で払いすぎ",
+  "pckWhereSame": "同じ請求書（{how}）が 2 件登録されていた。1 件だけ払い、もう 1 件は登録を直す。",
+  "@pckWhereSame": {
+    "placeholders": {
+      "how": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhereOver": "払う額は {due} だったが、{paid} を払っていた。",
+  "@pckWhereOver": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "pckWhereSupplier": "仕入先の書類だけが払いすぎを示している。こちらの支払いの記録と照らし合わせる。"
 }

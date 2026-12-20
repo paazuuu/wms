@@ -6383,4 +6383,187 @@ class AppLocalizationsZh extends AppLocalizations {
   String dblCardNote(String day, String note, String amount) {
     return '$day 请款单上的手写: 「$note」 $amount';
   }
+
+  @override
+  String get pckSetAside => '标记为无问题';
+
+  @override
+  String get pckSetAsideTitle => '将此疑点标记为无问题？';
+
+  @override
+  String get pckSetAsideHelp => '仅在确认不是重复付款时使用。写下理由便于日后查看。';
+
+  @override
+  String get pckSetAsideNote => '理由（可选）';
+
+  @override
+  String get pckSetAsideDone => '已标记为无问题';
+
+  @override
+  String get pckClear => '重复付款检查：无问题';
+
+  @override
+  String get pckFailed => '无法进行重复付款检查';
+
+  @override
+  String get pckFoundTitle => '疑似重复付款';
+
+  @override
+  String get pckFoundHelp => '已检查刚登记的单据。可在下方立即生成资料（经过、计算、各单据要看的位置）。';
+
+  @override
+  String get pckClose => '关闭';
+
+  @override
+  String pckRefunded(String amount, String day) {
+    return '多付的 $amount 已于 $day 退回';
+  }
+
+  @override
+  String pckSameWarn(String day, String amount) {
+    return '同一张请款单（$day・$amount）登记了 2 次。只需支付一次';
+  }
+
+  @override
+  String pckSameTwice(String day, String amount) {
+    return '同一张请款单（$day）疑似支付了 2 次 $amount';
+  }
+
+  @override
+  String pckOverTwice(String day, String amount, String due) {
+    return '$day 的请款单疑似多付了 $amount（应付 $due）';
+  }
+
+  @override
+  String pckSupplierTwice(String day, String amount) {
+    return '供应商 $day 的单据显示多付了 $amount';
+  }
+
+  @override
+  String pckSubCarryWarn(String supplier, String day, String amount) {
+    return '$supplier　$day 的请款 $amount 有被支付 2 次的风险（尚未支付）';
+  }
+
+  @override
+  String pckSubSame(String supplier, String day, String amount) {
+    return '$supplier　同一张请款单（$day・$amount）有 2 件';
+  }
+
+  @override
+  String pckSubOver(String supplier, String day, String amount) {
+    return '$supplier　$day 的请款单多付了 $amount';
+  }
+
+  @override
+  String pckSubSupplier(String supplier, String day, String amount) {
+    return '$supplier　供应商 $day 的单据显示多付了 $amount';
+  }
+
+  @override
+  String get pckAtRisk => '有重复支付风险的金额';
+
+  @override
+  String pckStateWarn(String toPay) {
+    return '尚未支付 → 只需支付 $toPay';
+  }
+
+  @override
+  String get pckStateWarnSame => '尚未支付 → 第 2 件不要支付';
+
+  @override
+  String pckHowNo(String no) {
+    return '相同的请款单号 $no';
+  }
+
+  @override
+  String get pckHowFile => '相同的文件';
+
+  @override
+  String get pckHowDayAmount => '相同的日期和金额';
+
+  @override
+  String pckWhatCarryWarn(String toPay) {
+    return '尚未支付。本次只需支付 $toPay（结转部分不再支付）。';
+  }
+
+  @override
+  String pckWhatSame1(String day, String amount) {
+    return '登记了 $day 的请款单 $amount。';
+  }
+
+  @override
+  String pckWhatSame2(String how) {
+    return '同一张请款单又登记了一次（$how）。';
+  }
+
+  @override
+  String pckWhatSamePaid(String paidOn, String paid) {
+    return '$paidOn 第 2 件也支付了 $paid。';
+  }
+
+  @override
+  String get pckWhatSameWarn => '第 2 件尚未支付。请勿支付。';
+
+  @override
+  String pckWhatOver1(String day, String amount, String due) {
+    return '$day 的请款单 $amount（应付 $due）。';
+  }
+
+  @override
+  String pckWhatOver2(String paidOn, String paid, String over) {
+    return '$paidOn 支付了 $paid，多付了 $over。';
+  }
+
+  @override
+  String pckWhatSupplier(String day, String amount) {
+    return '供应商 $day 的单据显示多付了 $amount（负数的请款・结转，或入金多于上月请款）。';
+  }
+
+  @override
+  String get pckWhatSupplierAsk => '向供应商确认是哪一笔多付了。';
+
+  @override
+  String get pckCalcBill => '本次请款额';
+
+  @override
+  String get pckCalcAlready => '其中已付的结转';
+
+  @override
+  String get pckCalcToPay => '应付金额';
+
+  @override
+  String get pckCalcFirst => '第 1 件';
+
+  @override
+  String get pckCalcSecond => '第 2 件（同一请款单）';
+
+  @override
+  String get pckCalcOnce => '实际应付金额';
+
+  @override
+  String pckFlowPayOver(String over) {
+    return '比请款多付了 $over';
+  }
+
+  @override
+  String get pckFlowSameAgain => '同一请款单再次出现';
+
+  @override
+  String get pckFlowPayAgain => '同一请款单第 2 次支付';
+
+  @override
+  String get pckFlowSupplier => '供应商单据显示多付';
+
+  @override
+  String pckWhereSame(String how) {
+    return '同一张请款单（$how）登记了 2 件。只支付 1 件，另 1 件请修正登记。';
+  }
+
+  @override
+  String pckWhereOver(String due, String paid) {
+    return '应付 $due，却支付了 $paid。';
+  }
+
+  @override
+  String get pckWhereSupplier => '仅供应商单据显示多付。请与我方付款记录核对。';
 }

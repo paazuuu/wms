@@ -116,6 +116,9 @@ void main() {
     expect((lines[0] as Map)['allocs'], [
       {'line_id': 11, 'qty': 10, 'basis': 'fifo', 'sure': false},
     ]);
+    // Checked for paying twice as it came in; nothing found, so straight on (0303).
+    expect(repo.checksAsked, contains(9));
+    expect(find.byKey(const ValueKey('bl-check-dialog')), findsNothing);
     expect(find.text('at /bills/9'), findsOneWidget);
   });
 
@@ -401,7 +404,9 @@ void main() {
       await pumpPc(tester, const BillScreen(id: 2), repo, size: const Size(1400, 1400));
       await tester.pumpAndSettle();
       expect(find.text('テスト商事  繰越 2,200 は 2026/11/02 の請求書で支払済みです。今回払うのは 1,100 です'), findsOneWidget);
-      expect(find.byKey(const ValueKey('bl-dbl-make-2')), findsNothing);
+      // The 資料 can be made before paying (0303).
+      expect(find.byKey(const ValueKey('bl-dbl-make-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-check-ok')), findsNothing);
       expect(find.byKey(const ValueKey('bl-unpaid')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('bl-pay')));
       await tester.pumpAndSettle();
@@ -410,6 +415,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bl-pay-ok')));
       await tester.pumpAndSettle();
       expect(repo.billUpdates.last, {'id': 2, 'paid_on': _iso(DateTime.now()), 'paid_amount': 1100.0});
+      // Paid: checked again at once, and what is still found shown.
+      expect(repo.checksAsked, contains(2));
+      expect(find.byKey(const ValueKey('bl-check-dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bl-check-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bl-check-dialog')), findsNothing);
     });
 
     testWidgets("the supplier's bill of what was paid too much: nothing to pay; given back, said in blue", (tester) async {
@@ -429,6 +440,85 @@ void main() {
       // This bill is not offered to open from itself.
       expect(find.byKey(const ValueKey('bl-dbl-open-2-3')), findsNothing);
       expect(find.byKey(const ValueKey('bl-dbl-open-2-4')), findsOneWidget);
+    });
+
+    // 0303: the other checks.
+    PcDoublePay found(String kind, {String state = 'twice', int firstId = 7, int secondId = 9}) => PcDoublePay.fromJson({
+          'kind': kind,
+          'state': state,
+          'supplier_id': 44,
+          'supplier_name': 'テスト商事',
+          'amount': kind == 'over_paid' ? 500 : 3300,
+          'to_pay': kind == 'over_paid' ? 2800 : 0,
+          'refunded': 0,
+          'first': {'id': firstId, 'doc_no': 'INV-1', 'doc_date': '2026-11-02', 'amount': 3300, 'paid_on': '2026-11-03', 'paid_amount': 3300},
+          'second': {'id': secondId, 'doc_no': 'INV-1', 'doc_date': '2026-11-02', 'amount': 3300, if (state != 'warn') 'paid_on': '2026-11-10', if (state != 'warn') 'paid_amount': 3300},
+          'after': const [],
+        });
+
+    testWidgets('a bill come in twice: said at once in a dialog as it is kept, with its 資料; then on to the bill', (tester) async {
+      final repo = FakeProcurementRepository(readResult: PcRead.fromJson(const {'header': {'amount': 3300, 'invoice_no': 'INV-1'}}))
+        ..doublePayList = [found('same_bill', state: 'warn')];
+      await pumpPc(tester, const BillNewScreen(), repo,
+          size: const Size(1400, 1400), overrides: [suppliersProvider.overrideWith((ref) async => const [Named(44, 'テスト商事')])]);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('bl-supplier')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('テスト商事').last);
+      await tester.pumpAndSettle();
+      picker.toPick.add(PlatformFile(name: 'seikyu.pdf', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+      await tester.tap(find.byKey(const ValueKey('bl-file')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('bl-save')));
+      await tester.pumpAndSettle();
+      expect(repo.checksAsked, contains(9));
+      expect(find.byKey(const ValueKey('bl-check-dialog')), findsOneWidget);
+      expect(find.text('二重払いの疑いがあります'), findsOneWidget);
+      expect(find.text('テスト商事  同じ請求書（2026/11/02・3,300）が 2 件登録されています。払うのは 1 回だけにしてください'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-dbl-make-same_bill-9')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bl-check-close')));
+      await tester.pumpAndSettle();
+      expect(find.text('at /bills/9'), findsOneWidget);
+    });
+
+    testWidgets('each check said in its words; one set aside as right, with why, and gone', (tester) async {
+      final repo = FakeProcurementRepository()
+        ..doublePayList = [
+          found('same_bill'),
+          found('over_paid', firstId: 11, secondId: 11),
+          found('supplier_says', firstId: 12, secondId: 12),
+        ];
+      await pumpPc(tester, const BillsScreen(), repo, size: const Size(1400, 1400));
+      await tester.pumpAndSettle();
+      expect(find.text('テスト商事  同じ請求書（2026/11/02）を 2 回払った疑い 3,300'), findsOneWidget);
+      expect(find.text('テスト商事  2026/11/02 の請求書を 500 多く払った疑い（払う額は 2,800）'), findsOneWidget);
+      expect(find.text('テスト商事  2026/11/02 の仕入先の書類が 3,300 の払いすぎを示しています'), findsOneWidget);
+      for (final tag in ['same_bill-9', 'over_paid-11', 'supplier_says-12']) {
+        expect(find.byKey(ValueKey('bl-dbl-make-$tag')), findsOneWidget);
+        expect(find.byKey(ValueKey('bl-dbl-ok-$tag')), findsOneWidget);
+      }
+      await tester.tap(find.byKey(const ValueKey('bl-dbl-ok-over_paid-11')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('bl-dbl-ok-note')), '値引き分を差し引いて払った');
+      await tester.tap(find.byKey(const ValueKey('bl-dbl-ok-yes')));
+      await tester.pumpAndSettle();
+      expect(repo.setAside.single.kind, PcPayCheckKind.overPaid);
+      expect(find.text('「問題なし」にしました'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bl-dbl-over_paid-11')), findsNothing);
+      expect(find.byKey(const ValueKey('bl-dbl-same_bill-9')), findsOneWidget);
+    });
+
+    testWidgets('a bill with nothing found: 問題なし said on it', (tester) async {
+      final repo = FakeProcurementRepository()
+        ..receiptDetail = PcReceipt.fromJson(const {
+          'id': 5, 'receipt_no': 'RC-000005', 'kind': 'invoice', 'supplier_id': 44, 'supplier_name': 'テスト商事', 'doc_date': '2026-11-06',
+          'amount': 3300,
+        })
+        ..doublePayList = [found('same_bill')];
+      await pumpPc(tester, const BillScreen(id: 5), repo, size: const Size(1400, 1400));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bl-check-ok')), findsOneWidget);
+      expect(find.text('二重払いの検査: 問題なし'), findsOneWidget);
     });
 
     testWidgets('a bill read: 前月御請求額, 御入金額 and where each thing is, kept; a paper with no lines kept too', (tester) async {

@@ -506,10 +506,26 @@ class FakeProcurementRepository implements ProcurementRepository {
   List<PcDoublePay> doublePayList = [];
 
   @override
-  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId}) async => ApiSuccess([
-        for (final d in doublePayList)
-          if ((supplierId == null || d.supplierId == supplierId) && (billId == null || d.involves(billId))) d,
-      ]);
+  Future<ApiResult<List<PcDoublePay>>> doublePays({int? supplierId, int? billId, bool withOk = false}) async {
+    checksAsked.add(billId);
+    return ApiSuccess([
+      for (final d in doublePayList)
+        if ((supplierId == null || d.supplierId == supplierId) && (billId == null || d.involves(billId)) && (withOk || !setAside.contains(d)))
+          d,
+    ]);
+  }
+
+  /// The bills the check was asked about (null: all) (0303).
+  final checksAsked = <int?>[];
+
+  /// The findings set aside as right.
+  final setAside = <PcDoublePay>[];
+
+  @override
+  Future<ApiResult<bool>> payCheckOk(PcDoublePay d, {bool ok = true, String? note}) async {
+    ok ? setAside.add(d) : setAside.remove(d);
+    return const ApiSuccess(true);
+  }
 
   @override
   Future<ApiResult<List<PcUnbilled>>> unbilled(int supplierId) async => ApiSuccess(unbilledLines);

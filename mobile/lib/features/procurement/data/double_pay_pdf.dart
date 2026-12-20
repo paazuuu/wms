@@ -147,6 +147,82 @@ Future<Uint8List> buildDoublePayPdf(
   final refundPaper = d.refund;
   final overPaper = d.after.where((a) => a.role != 'refund').firstOrNull;
   final notes = d.notes;
+  final warn = d.state == PcDoublePayState.warn;
+  final kind = d.kind;
+
+  // What page 1 says, by the kind of finding and whether it is paid yet (0303).
+  final subtitle = switch (kind) {
+    PcPayCheckKind.carry => warn
+        ? l.pckSubCarryWarn(supplier, fmtDay(first.day), y(d.amount))
+        : l.dblSubtitle(supplier, fmtDay(first.day), y(d.amount)),
+    PcPayCheckKind.sameBill => l.pckSubSame(supplier, fmtDay(first.day), y(second.amount)),
+    PcPayCheckKind.overPaid => l.pckSubOver(supplier, fmtDay(first.day), y(d.amount)),
+    PcPayCheckKind.supplierSays => l.pckSubSupplier(supplier, fmtDay(first.day), y(d.amount)),
+  };
+  String sameHow() {
+    if (first.docNo != null && first.docNo == second.docNo) return l.pckHowNo(first.docNo!);
+    if (first.fileName != null && first.fileName == second.fileName) return l.pckHowFile;
+    return l.pckHowDayAmount;
+  }
+
+  final whats = <String>[
+    ...switch (kind) {
+      PcPayCheckKind.carry => [
+          l.dblWhat1(fmtDay(first.day), y(first.amount), fmtDay(first.paidOn)),
+          l.dblWhat2(fmtDay(second.day), y(second.carryOver), y(second.amount)),
+          if (second.paidOn != null) l.dblWhat3(fmtDay(second.paidOn), y(second.paidAmount), y(d.amount), y(second.goods)),
+          if (warn) l.pckWhatCarryWarn(y(d.toPay)),
+        ],
+      PcPayCheckKind.sameBill => [
+          first.paidOn == null
+              ? l.pckWhatSame1(fmtDay(first.day), y(first.amount))
+              : l.dblWhat1(fmtDay(first.day), y(first.amount), fmtDay(first.paidOn)),
+          l.pckWhatSame2(sameHow()),
+          if (second.paidOn != null) l.pckWhatSamePaid(fmtDay(second.paidOn), y(second.paidAmount)) else l.pckWhatSameWarn,
+        ],
+      PcPayCheckKind.overPaid => [
+          l.pckWhatOver1(fmtDay(first.day), y(first.amount), y(d.toPay)),
+          l.pckWhatOver2(fmtDay(first.paidOn), y(first.paidAmount), y(d.amount)),
+        ],
+      PcPayCheckKind.supplierSays => [l.pckWhatSupplier(fmtDay(first.day), y(d.amount)), l.pckWhatSupplierAsk],
+    },
+    if (overPaper != null && kind != PcPayCheckKind.supplierSays) l.dblWhat4(fmtDay(overPaper.day), y(overPaper.amount)),
+    if (notes.isNotEmpty)
+      (notes.any((n) => n.payment == 1) && notes.any((n) => n.payment == 2) ? l.dblWhatNotesBoth : l.dblWhatNotes)(
+          fmtDay(notes.first.paper.day), notes.map((n) => n.amount == null ? '「${n.note}」' : '「${n.note}」${y(n.amount)}').join('・')),
+    if (refundPaper != null) l.dblWhat5(fmtDay(refundPaper.day), y(d.refunded)),
+  ];
+  final backRows = [
+    (l.dblCalcRefund, refundPaper == null ? '—' : fmtDay(refundPaper.day), y(d.refunded == 0 ? 0 : -d.refunded), PcInk.red),
+    (l.dblCalcLeft, '${y(d.amount)} − ${y(d.refunded)}', y(d.amount - d.refunded), PcInk.blue),
+  ];
+  final calc = <(String, String, String, PcInk)>[
+    ...switch (kind) {
+      PcPayCheckKind.carry when warn => [
+          (l.pckCalcBill, fmtDay(second.day), y(second.amount), PcInk.blue),
+          (l.pckCalcAlready, fmtDay(first.paidOn), y(-d.amount), PcInk.red),
+          (l.pckCalcToPay, '${y(second.amount)} − ${y(d.amount)}', y(d.toPay), PcInk.blue),
+        ],
+      PcPayCheckKind.carry => [
+          (l.dblCalcPaid, '${y(first.paidAmount)} ＋ ${y(second.paidAmount)}', y(paidTotal), PcInk.blue),
+          (l.dblCalcBilled, '${y(first.amount)} ＋ ${y(second.goods)}', y(billedTotal), PcInk.blue),
+          (l.dblCalcOver, '${y(paidTotal)} − ${y(billedTotal)}', y(d.amount), PcInk.red),
+        ],
+      PcPayCheckKind.sameBill => [
+          (l.pckCalcFirst, fmtDay(first.day), y(first.amount), PcInk.blue),
+          (l.pckCalcSecond, fmtDay(second.day), y(second.amount), PcInk.red),
+          (l.pckCalcOnce, '', y(first.amount), PcInk.blue),
+          (warn ? l.pckAtRisk : l.dblCalcOver, warn ? '' : '${y(first.paidAmount)} ＋ ${y(second.paidAmount)} − ${y(first.amount)}', y(d.amount), PcInk.red),
+        ],
+      PcPayCheckKind.overPaid => [
+          (l.pckCalcToPay, fmtDay(first.day), y(d.toPay), PcInk.blue),
+          (l.dblCalcPaid, fmtDay(first.paidOn), y(first.paidAmount), PcInk.blue),
+          (l.dblCalcOver, '${y(first.paidAmount)} − ${y(d.toPay)}', y(d.amount), PcInk.red),
+        ],
+      PcPayCheckKind.supplierSays => [(l.dblCalcOver, fmtDay(first.day), y(d.amount), PcInk.red)],
+    },
+    if (!warn) ...backRows,
+  ];
 
   // 1: まとめ
   doc.addPage(pw.Page(
@@ -154,7 +230,7 @@ Future<Uint8List> buildDoublePayPdf(
     build: (c) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
       t(l.dblTitle, size: 22),
       pw.SizedBox(height: 4),
-      t(l.dblSubtitle(supplier, fmtDay(first.day), y(d.amount)), size: 12),
+      t(subtitle, size: 12),
       pw.SizedBox(height: 14),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
         pw.Expanded(
@@ -162,7 +238,7 @@ Future<Uint8List> buildDoublePayPdf(
                 PcInk.red,
                 height: 84,
                 pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                  t(l.dblTwiceAmount, size: 9, color: _grey),
+                  t(warn ? l.pckAtRisk : l.dblTwiceAmount, size: 9, color: _grey),
                   pw.SizedBox(height: 4),
                   t(y(d.amount), size: 24, color: _red),
                 ]))),
@@ -175,9 +251,11 @@ Future<Uint8List> buildDoublePayPdf(
                   t(l.dblNow, size: 9, color: _grey),
                   pw.SizedBox(height: 6),
                   t(
-                      d.state == PcDoublePayState.refunded
-                          ? l.dblStateRefunded(fmtDay(refundPaper?.day))
-                          : l.dblStateTwice(y(d.refunded), y(d.amount)),
+                      switch (d.state) {
+                        PcDoublePayState.refunded => l.dblStateRefunded(fmtDay(refundPaper?.day)),
+                        PcDoublePayState.warn => kind == PcPayCheckKind.sameBill ? l.pckStateWarnSame : l.pckStateWarn(y(d.toPay)),
+                        PcDoublePayState.twice => l.dblStateTwice(y(d.refunded), y(d.amount)),
+                      },
                       size: 13,
                       color: d.state == PcDoublePayState.refunded ? _blue : _red),
                   if (refundPaper != null && evNo(PcPaperRole.refund, refundPaper.id) != null) pw.SizedBox(height: 4),
@@ -192,16 +270,7 @@ Future<Uint8List> buildDoublePayPdf(
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             t(l.dblWhat, size: 13),
             pw.SizedBox(height: 6),
-            for (final s in [
-              l.dblWhat1(fmtDay(first.day), y(first.amount), fmtDay(first.paidOn)),
-              l.dblWhat2(fmtDay(second.day), y(second.carryOver), y(second.amount)),
-              if (second.paidOn != null) l.dblWhat3(fmtDay(second.paidOn), y(second.paidAmount), y(d.amount), y(second.goods)),
-              if (overPaper != null) l.dblWhat4(fmtDay(overPaper.day), y(overPaper.amount)),
-              if (notes.isNotEmpty)
-                (notes.any((n) => n.payment == 1) && notes.any((n) => n.payment == 2) ? l.dblWhatNotesBoth : l.dblWhatNotes)(
-                    fmtDay(notes.first.paper.day), notes.map((n) => n.amount == null ? '「${n.note}」' : '「${n.note}」${y(n.amount)}').join('・')),
-              if (refundPaper != null) l.dblWhat5(fmtDay(refundPaper.day), y(d.refunded)),
-            ])
+            for (final s in whats)
               pw.Padding(padding: const pw.EdgeInsets.only(bottom: 4, left: 6), child: t('・$s')),
             pw.SizedBox(height: 10),
             t(l.dblCalc, size: 13),
@@ -211,13 +280,7 @@ Future<Uint8List> buildDoublePayPdf(
               1: pw.FlexColumnWidth(),
               2: pw.FixedColumnWidth(90),
             }, children: [
-              for (final (k, how, v, ink) in [
-                (l.dblCalcPaid, '${y(first.paidAmount)} ＋ ${y(second.paidAmount)}', y(paidTotal), PcInk.blue),
-                (l.dblCalcBilled, '${y(first.amount)} ＋ ${y(second.goods)}', y(billedTotal), PcInk.blue),
-                (l.dblCalcOver, '${y(paidTotal)} − ${y(billedTotal)}', y(d.amount), PcInk.red),
-                (l.dblCalcRefund, refundPaper == null ? '—' : fmtDay(refundPaper.day), y(d.refunded == 0 ? 0 : -d.refunded), PcInk.red),
-                (l.dblCalcLeft, '${y(d.amount)} − ${y(d.refunded)}', y(d.amount - d.refunded), PcInk.blue),
-              ])
+              for (final (k, how, v, ink) in calc)
                 pw.TableRow(children: [
                   pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 2), child: t(k)),
                   pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 2), child: t(how, color: _grey)),
@@ -256,7 +319,25 @@ Future<Uint8List> buildDoublePayPdf(
   ));
 
   // 2: 流れ
-  final steps = <(String, String, String, PcInk, int?)>[
+  final steps = kind != PcPayCheckKind.carry
+      ? <(String, String, String, PcInk, int?)>[
+          for (final (i, p) in papers.indexed)
+            (
+              fmtDay(p.day),
+              y(p.role == PcPaperRole.refund ? (p.bill.received ?? p.bill.prevAmount) : p.amount),
+              switch (p.role) {
+                PcPaperRole.firstBill => l.dblFlowBill1,
+                PcPaperRole.firstPayment => kind == PcPayCheckKind.overPaid ? l.pckFlowPayOver(y(d.amount)) : l.dblFlowPay1,
+                PcPaperRole.secondBill => l.pckFlowSameAgain,
+                PcPaperRole.secondPayment => l.pckFlowPayAgain,
+                PcPaperRole.over => kind == PcPayCheckKind.supplierSays ? l.pckFlowSupplier : l.dblFlowOver,
+                PcPaperRole.refund => l.dblFlowRefund,
+              },
+              p.role == PcPaperRole.firstBill && kind == PcPayCheckKind.overPaid ? PcInk.blue : PcInk.red,
+              i + 1,
+            ),
+        ]
+      : <(String, String, String, PcInk, int?)>[
     (fmtDay(first.day), y(first.amount), l.dblFlowBill1, PcInk.red, evNo(PcPaperRole.firstBill)),
     if (first.paidOn != null) (fmtDay(first.paidOn), y(first.paidAmount), l.dblFlowPay1, PcInk.red, evNo(PcPaperRole.firstPayment)),
     (fmtDay(second.day), y(second.amount), l.dblFlowBill2(y(second.carryOver), y(second.goods)), PcInk.blue, evNo(PcPaperRole.secondBill)),
@@ -303,9 +384,16 @@ Future<Uint8List> buildDoublePayPdf(
           pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             t(l.dblWhere, size: 12, color: _red),
             pw.SizedBox(height: 6),
-            t(l.dblWhere1(secondNo == null ? '' : l.dblEvidence('$secondNo'))),
-            pw.SizedBox(height: 3),
-            t(l.dblWhere2(fmtDay(second.day), y(second.goods))),
+            ...switch (kind) {
+              PcPayCheckKind.carry => [
+                  t(l.dblWhere1(secondNo == null ? '' : l.dblEvidence('$secondNo'))),
+                  pw.SizedBox(height: 3),
+                  t(l.dblWhere2(fmtDay(second.day), y(second.goods))),
+                ],
+              PcPayCheckKind.sameBill => [t(l.pckWhereSame(sameHow()))],
+              PcPayCheckKind.overPaid => [t(l.pckWhereOver(y(d.toPay), y(first.paidAmount)))],
+              PcPayCheckKind.supplierSays => [t(l.pckWhereSupplier)],
+            },
           ])),
       pw.Spacer(),
       footer(c),

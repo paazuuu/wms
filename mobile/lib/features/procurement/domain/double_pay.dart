@@ -76,6 +76,7 @@ class PcBillBrief extends Equatable {
   const PcBillBrief({
     required this.id,
     this.receiptNo = '',
+    this.docNo,
     this.supplierName,
     this.docDate,
     this.receivedOn,
@@ -98,6 +99,7 @@ class PcBillBrief extends Equatable {
   factory PcBillBrief.fromJson(Map<String, dynamic> j) => PcBillBrief(
         id: _i(j['id']) ?? 0,
         receiptNo: _s(j['receipt_no']) ?? '',
+        docNo: _s(j['doc_no']),
         supplierName: _s(j['supplier_name']),
         docDate: _day(j['doc_date']),
         receivedOn: _day(j['received_on']),
@@ -119,6 +121,9 @@ class PcBillBrief extends Equatable {
 
   final int id;
   final String receiptNo;
+
+  /// 請求書番号.
+  final String? docNo;
   final String? supplierName;
   final DateTime? docDate, receivedOn;
   final double? amount, taxAmount, carryOver, prevAmount, received;
@@ -136,15 +141,29 @@ class PcBillBrief extends Equatable {
   double? get goods => amount == null ? null : amount! - (carryOver ?? 0);
 
   @override
-  List<Object?> get props => [id, receiptNo, docDate, amount, carryOver, prevAmount, received, paidOn, paidAmount, fileName,
+  List<Object?> get props => [id, receiptNo, docNo, docDate, amount, carryOver, prevAmount, received, paidOn, paidAmount, fileName,
         storagePath, paymentFileName, paymentPath, marks, paymentMarks, role];
 }
 
 enum PcDoublePayState { warn, twice, refunded }
 
+/// What the check found (0303): a 繰越 carrying a bill already paid; the
+/// same bill registered twice; a bill paid more than it asks; a supplier's
+/// paper saying it was paid too much.
+enum PcPayCheckKind { carry, sameBill, overPaid, supplierSays }
+
+const _kindNames = {
+  PcPayCheckKind.carry: 'carry',
+  PcPayCheckKind.sameBill: 'same_bill',
+  PcPayCheckKind.overPaid: 'over_paid',
+  PcPayCheckKind.supplierSays: 'supplier_says',
+};
+
 /// A bill paid twice, or about to be.
 class PcDoublePay extends Equatable {
   const PcDoublePay({
+    this.kind = PcPayCheckKind.carry,
+    this.ok = false,
     required this.state,
     this.supplierId,
     this.supplierName,
@@ -157,6 +176,8 @@ class PcDoublePay extends Equatable {
   });
 
   factory PcDoublePay.fromJson(Map<String, dynamic> j) => PcDoublePay(
+        kind: _kindNames.entries.where((e) => e.value == _s(j['kind'])).firstOrNull?.key ?? PcPayCheckKind.carry,
+        ok: j['ok'] == true,
         state: switch (_s(j['state'])) {
           'warn' => PcDoublePayState.warn,
           'refunded' => PcDoublePayState.refunded,
@@ -171,6 +192,14 @@ class PcDoublePay extends Equatable {
         second: PcBillBrief.fromJson((j['second'] is Map ? j['second'] as Map : const {}).cast()),
         after: [for (final e in (j['after'] is List ? j['after'] as List : const [])) if (e is Map) PcBillBrief.fromJson(e.cast())],
       );
+
+  final PcPayCheckKind kind;
+
+  /// Set aside by a person as right (pc_pay_check_ok).
+  final bool ok;
+
+  /// The kind as the server names it.
+  String get kindName => _kindNames[kind]!;
 
   final PcDoublePayState state;
   final int? supplierId;
@@ -221,17 +250,28 @@ class PcDoublePay extends Equatable {
   /// The refund's paper, when there is one.
   PcBillBrief? get refund => after.where((a) => a.role == 'refund').lastOrNull;
 
-  /// The papers of the 資料, in order: each bill and its payment.
-  List<PcPaper> get papers => [
+  /// The papers of the 資料, in order: each bill and its payment. A bill
+  /// paid too much, or a supplier's paper, is one bill (first and second
+  /// the same).
+  List<PcPaper> get papers {
+    bool paid(PcBillBrief b) => b.paymentFileName != null || b.paymentPath != null;
+    return [
+      if (kind == PcPayCheckKind.supplierSays)
+        PcPaper(PcPaperRole.over, first)
+      else ...[
         PcPaper(PcPaperRole.firstBill, first),
-        if (first.paymentFileName != null || first.paymentPath != null) PcPaper(PcPaperRole.firstPayment, first),
-        PcPaper(PcPaperRole.secondBill, second),
-        if (second.paymentFileName != null || second.paymentPath != null) PcPaper(PcPaperRole.secondPayment, second),
-        for (final a in after) PcPaper(a.role == 'refund' ? PcPaperRole.refund : PcPaperRole.over, a),
-      ];
+        if (paid(first)) PcPaper(PcPaperRole.firstPayment, first),
+        if (kind != PcPayCheckKind.overPaid) ...[
+          PcPaper(PcPaperRole.secondBill, second),
+          if (paid(second)) PcPaper(PcPaperRole.secondPayment, second),
+        ],
+      ],
+      for (final a in after) PcPaper(a.role == 'refund' ? PcPaperRole.refund : PcPaperRole.over, a),
+    ];
+  }
 
   @override
-  List<Object?> get props => [state, supplierId, amount, toPay, refunded, first, second, after];
+  List<Object?> get props => [kind, ok, state, supplierId, amount, toPay, refunded, first, second, after];
 }
 
 enum PcPaperRole { firstBill, firstPayment, secondBill, secondPayment, over, refund }
@@ -261,6 +301,14 @@ class PcPaper {
     if (field == 'doc_date' || field == 'payee' || field == 'status') return PcInk.yellow;
     // A handwritten note: red when it names the payment made twice.
     if (field == 'memo') return d.paymentOf(value: value, day: day) == 1 ? PcInk.red : PcInk.blue;
+    // The same bill twice: each bill's amount, and each payment, red.
+    if (d.kind == PcPayCheckKind.sameBill && role != PcPaperRole.over && role != PcPaperRole.refund) {
+      return field == 'amount' ? PcInk.red : null;
+    }
+    // A bill paid too much: what it asks blue, what was paid red.
+    if (d.kind == PcPayCheckKind.overPaid && (role == PcPaperRole.firstBill || role == PcPaperRole.firstPayment)) {
+      return field == 'amount' ? (role == PcPaperRole.firstPayment ? PcInk.red : PcInk.blue) : (field == 'carry_over' ? PcInk.blue : null);
+    }
     return switch (role) {
       PcPaperRole.firstBill => field == 'amount' ? PcInk.red : (field == 'prev_amount' || field == 'received' ? PcInk.blue : null),
       PcPaperRole.firstPayment => field == 'amount' ? PcInk.red : null,
