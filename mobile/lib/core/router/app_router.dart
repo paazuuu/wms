@@ -11,6 +11,7 @@ import '../../features/home/presentation/dashboard_screen.dart';
 import '../../features/knowledge/presentation/knowledge_screen.dart';
 import '../../features/invoice_ai/presentation/invoice_ai_screen.dart';
 import '../../features/packing_ai/presentation/packing_ai_screen.dart';
+import '../../features/procurement/presentation/suppliers_screen.dart';
 import '../../features/procurement/presentation/case_detail_screen.dart';
 import '../../features/procurement/presentation/documents_screen.dart';
 import '../../features/procurement/presentation/order_detail_screen.dart';
@@ -46,6 +47,7 @@ class AppRoutes {
   static const receiptNew = '/receipts/new';
   static String receipt(int id) => '/receipts/$id';
   static const bills = '/bills';
+  static const suppliers = '/suppliers';
   static const billNew = '/bills/new';
   static String bill(int id) => '/bills/$id';
 
@@ -110,6 +112,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.settings, builder: (_, __) => const SettingsScreen()),
           GoRoute(path: AppRoutes.undelivered, builder: (_, __) => const UndeliveredScreen()),
           GoRoute(path: AppRoutes.bills, builder: (_, __) => const BillsScreen()),
+          GoRoute(path: AppRoutes.suppliers, builder: (_, __) => const SuppliersScreen()),
           GoRoute(path: AppRoutes.billNew, builder: (_, __) => const BillNewScreen()),
           GoRoute(
             path: '/bills/:id',

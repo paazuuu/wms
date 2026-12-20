@@ -164,6 +164,48 @@ void main() {
     expect(find.byKey(const ValueKey('row-unanswered-tag-3')).hitTestable(), findsOneWidget);
   });
 
+  testWidgets('the supplier\'s answer against what was wished: more, fewer, 欠品・0, 回答なし marked on the rows (0306)', (tester) async {
+    final repo = FakeProcurementRepository();
+    await pumpPc(tester, StepScreen(pcCase: _case(), kind: PcStepKind.answer), repo, size: const Size(1900, 1200));
+    for (var i = 0; i < 5; i++) {
+      await tester.enterText(find.byKey(ValueKey('pc-qty-$i')), '');
+    }
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-0')), '120');
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-1')), '30');
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-2')), '0');
+    await tester.enterText(find.byKey(const ValueKey('pc-qty-4')), '5');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('vs-up-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('vs-down-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('vs-zero-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('vs-unanswered-3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('vs-same-4')), findsNothing);
+    expect(find.text('増えた 1'), findsOneWidget);
+    expect(find.text('減った 1'), findsOneWidget);
+    expect(find.text('欠品・0 1'), findsOneWidget);
+    expect(find.text('回答なし 1'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('mark-vs-zero')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  test('against the step before: each step\'s count against what the step before said', () {
+    const x = PcLine(wished: 100, available: 'partial', availableQty: 60, reply: 50, confirmed: 40, delivered: 10);
+    expect(pcBeforeCount(x, PcStepKind.answer), 100);
+    expect(pcBeforeCount(x, PcStepKind.reply), 60);
+    expect(pcBeforeCount(x, PcStepKind.confirm), 50);
+    expect(pcBeforeCount(x, PcStepKind.invoice), 40);
+    expect(pcBeforeCount(x, PcStepKind.delivery), 30);
+    expect(pcVsBefore(PcStepKind.answer, before: 100, available: 'no'), PcVsBefore.zero);
+    expect(pcVsBefore(PcStepKind.reply, before: 60, count: 70), PcVsBefore.up);
+    expect(pcVsBefore(PcStepKind.delivery, before: 30, count: 20), PcVsBefore.down);
+    expect(pcVsBefore(PcStepKind.delivery, before: 30), PcVsBefore.none);
+    expect(pcVsBefore(PcStepKind.confirm, before: 50), PcVsBefore.unanswered);
+    expect(pcVsBefore(PcStepKind.confirm, before: 50, count: 50), PcVsBefore.same);
+    expect(pcVsBefore(PcStepKind.reply, before: 60, count: 70, answered: false), PcVsBefore.none);
+  });
+
   testWidgets('a bill chosen is read by the AI at once and filled in (marked); the slip too; pay later records the bill only',
       (tester) async {
     const c = PcCase(id: 1, caseNo: 'PC-000001', status: PcStatus.confirmed, supplierName: 'テスト通商', lines: [

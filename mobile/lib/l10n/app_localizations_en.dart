@@ -6962,4 +6962,282 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prnFixOther => 'Pass the error on to an administrator.';
+
+  @override
+  String suaAutoChip(String name) {
+    return '$name (new supplier, registered on save)';
+  }
+
+  @override
+  String suaAutoText(String name) {
+    return '\"$name\" is not a supplier yet. It is registered as a new supplier when you save (if wrong, merge or split it later on the Suppliers screen).';
+  }
+
+  @override
+  String get suaRename => 'Fix the name';
+
+  @override
+  String get suaNoAuto => 'Don\'t register automatically';
+
+  @override
+  String suaLike(String name, String same, String total) {
+    return '$same/$total part numbers match $name\'s orders — use $name';
+  }
+
+  @override
+  String get suaAutoTip => 'Supplier registered automatically from a file';
+
+  @override
+  String suaSimilarTip(String found, String name) {
+    return '\"$found\" in the file is close to $name, so $name was chosen';
+  }
+
+  @override
+  String suaSimilarFileTip(String name) {
+    return 'No supplier name in the file, but most part numbers match $name\'s orders, so $name was chosen';
+  }
+
+  @override
+  String suaRegistered(String name) {
+    return 'Supplier \"$name\" registered automatically';
+  }
+
+  @override
+  String get suaNav => 'Suppliers';
+
+  @override
+  String get suaNavHelp =>
+      'Suppliers: check those registered from files, merge, split, undo';
+
+  @override
+  String get suaTitle => 'Suppliers';
+
+  @override
+  String get suaReload => 'Reload';
+
+  @override
+  String get suaHelp =>
+      'Suppliers found in file names or contents are registered automatically (yellow frame). Merge when one company became two; split when another company\'s orders got mixed in. Both can be undone from the history below.';
+
+  @override
+  String get suaNoRight => 'Only people who manage orders can merge or split';
+
+  @override
+  String get suaSearch => 'Filter by name, alias or file name';
+
+  @override
+  String get suaShowMerged => 'Show merged';
+
+  @override
+  String suaAutoCount(String n) {
+    return '$n registered automatically';
+  }
+
+  @override
+  String get suaEmpty => 'No suppliers yet';
+
+  @override
+  String get suaHistory => 'Merge and split history';
+
+  @override
+  String get suaHistoryNone => 'No merges or splits yet';
+
+  @override
+  String suaHistMerge(String from, String into) {
+    return 'Merged \"$from\" into \"$into\"';
+  }
+
+  @override
+  String suaHistSplit(String from, String into, String cases) {
+    return 'Split from \"$from\" to \"$into\" ($cases cases)';
+  }
+
+  @override
+  String suaMoved(String n) {
+    return '$n rows moved';
+  }
+
+  @override
+  String suaAliasesMoved(String names) {
+    return 'Aliases: $names';
+  }
+
+  @override
+  String suaKept(String n) {
+    return '$n rows stayed (the target has the same already)';
+  }
+
+  @override
+  String suaUndoneAt(String day) {
+    return 'Undone on $day';
+  }
+
+  @override
+  String get suaUndo => 'Undo';
+
+  @override
+  String suaUndoAsk(String kind) {
+    return 'Undo this $kind? The orders, bills, prices and aliases moved go back to where they were.';
+  }
+
+  @override
+  String get suaKindMerge => 'merge';
+
+  @override
+  String get suaKindSplit => 'split';
+
+  @override
+  String get suaUndone => 'Undone';
+
+  @override
+  String get suaActions => 'Merge or split';
+
+  @override
+  String get suaMerge => 'Merge';
+
+  @override
+  String get suaSplit => 'Split';
+
+  @override
+  String get suaAutoBadge => 'Auto-registered';
+
+  @override
+  String suaAutoFrom(String found, String file) {
+    return '\"$found\" registered from $file';
+  }
+
+  @override
+  String suaMergedBadge(String name) {
+    return 'Merged into $name';
+  }
+
+  @override
+  String suaCounts(String orders, String cases, String bills) {
+    return '$orders orders · $cases cases · $bills bills';
+  }
+
+  @override
+  String get suaAliases => 'Aliases';
+
+  @override
+  String suaAlike(String name) {
+    return 'Similar name: $name';
+  }
+
+  @override
+  String suaAlikeMerge(String name) {
+    return 'Similar name: $name — merge';
+  }
+
+  @override
+  String suaMergeTitle(String name) {
+    return 'Merge \"$name\"';
+  }
+
+  @override
+  String get suaMergeTarget => 'Merge into (the supplier kept)';
+
+  @override
+  String suaMergeAsk(String from, String into) {
+    return 'Everything of \"$from\" (orders, bills, prices…) moves to \"$into\"; \"$from\" becomes an alias of \"$into\" and is no longer used. You can undo it from the history.';
+  }
+
+  @override
+  String suaMergeDone(String from, String into) {
+    return 'Merged \"$from\" into \"$into\"';
+  }
+
+  @override
+  String suaSplitTitle(String name) {
+    return 'Split from \"$name\"';
+  }
+
+  @override
+  String get suaSplitHelp =>
+      'Choose another company\'s orders and move them to a new (or existing) supplier. Bills and prices of only those orders move with them.';
+
+  @override
+  String get suaSplitOrders => 'Orders to move';
+
+  @override
+  String get suaSplitAliases => 'Aliases to move';
+
+  @override
+  String get suaSplitInto => 'Move to';
+
+  @override
+  String get suaSplitNew => 'A new supplier';
+
+  @override
+  String get suaSplitName => 'Name of the new supplier';
+
+  @override
+  String suaSplitDone(String n, String name) {
+    return 'Moved $n orders to \"$name\"';
+  }
+
+  @override
+  String get suaSplitNothing => 'Choose orders or aliases to move';
+
+  @override
+  String suaLines(String n) {
+    return '$n lines';
+  }
+
+  @override
+  String suaFoundAs(String name) {
+    return 'Named \"$name\" in the file';
+  }
+
+  @override
+  String get suaErrLaterFirst => 'Undo the later merge or split first';
+
+  @override
+  String get suaErrSameName => 'The new supplier needs a different name';
+
+  @override
+  String get suaErrMerged => 'This supplier is merged already';
+
+  @override
+  String get vsTitle => 'Against the step before:';
+
+  @override
+  String vsUp(String n) {
+    return 'More $n';
+  }
+
+  @override
+  String vsDown(String n) {
+    return 'Fewer $n';
+  }
+
+  @override
+  String vsZero(String n) {
+    return 'Out / 0 $n';
+  }
+
+  @override
+  String vsNone(String n) {
+    return 'No answer $n';
+  }
+
+  @override
+  String vsUpTip(String before, String now) {
+    return 'Step before $before → $now (more)';
+  }
+
+  @override
+  String vsDownTip(String before, String now) {
+    return 'Step before $before → $now (fewer)';
+  }
+
+  @override
+  String vsZeroTip(String before) {
+    return 'Step before $before → 0 / none (out)';
+  }
+
+  @override
+  String vsNoneTip(String before) {
+    return 'Step before $before → no answer in the file';
+  }
 }

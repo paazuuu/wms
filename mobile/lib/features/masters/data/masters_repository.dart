@@ -28,9 +28,9 @@ class MastersRepositoryImpl implements MastersRepository {
 
   final Dio _rest;
 
-  Future<ApiResult<List<Named>>> _get(String table, String order) async {
+  Future<ApiResult<List<Named>>> _get(String table, String order, {Map<String, String> where = const {}}) async {
     try {
-      final r = await _rest.get('/$table', queryParameters: {'select': 'id,name,code', 'order': order});
+      final r = await _rest.get('/$table', queryParameters: {'select': 'id,name,code', 'order': order, ...where});
       return ApiSuccess([
         for (final e in (r.data is List ? r.data as List : const []).whereType<Map>())
           Named((e['id'] as num).toInt(), '${e['name'] ?? ''}', code: e['code']?.toString()),
@@ -44,7 +44,8 @@ class MastersRepositoryImpl implements MastersRepository {
   Future<ApiResult<List<Named>>> warehouses() => _get('warehouses', 'id');
 
   @override
-  Future<ApiResult<List<Named>>> suppliers() => _get('delivery_suppliers', 'name');
+  // A supplier made part of another (統合, 0306) is not chosen any more.
+  Future<ApiResult<List<Named>>> suppliers() => _get('delivery_suppliers', 'name', where: const {'status': 'eq.active'});
 }
 
 final mastersRepositoryProvider = Provider<MastersRepository>((ref) => MastersRepositoryImpl(ref.watch(restDioProvider)));

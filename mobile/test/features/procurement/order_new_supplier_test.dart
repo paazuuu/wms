@@ -94,6 +94,10 @@ void main() {
     final repo = _repo(unknown);
     await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1500, 1400));
     await _readFile(tester, picker);
+    // Registered by itself on saving (0306) unless a person says not to.
+    expect(find.byKey(const ValueKey('order-supplier-auto-card')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('supplier-no-auto')));
+    await tester.pumpAndSettle();
     expect(find.text('ファイル名に「新東光」とありますが、仕入先にまだ登録されていません。'), findsOneWidget);
     expect(find.text('次は：仕入先「新東光」を登録するか、登録済みの仕入先に結びつけてください'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('supplier-register')));
@@ -116,6 +120,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo2.learnt.single, (5, '新東光'));
     expect(find.text('テスト商事'), findsOneWidget);
+  });
+
+  testWidgets('a name of no supplier is registered by itself on saving; saving does not stop to ask (0306)', (tester) async {
+    final repo = _repo(const PcSupplierGuess(names: [(name: 'テスト玩具', source: 'file_name')], unknown: [(name: 'テスト玩具', source: 'file_name')]));
+    await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1500, 1400));
+    await _readFile(tester, picker);
+    expect(repo.guessedCodes.single, ['TN-100B']);
+    expect(find.text('テスト玩具（新しい仕入先・保存時に自動登録）'), findsOneWidget);
+    expect(find.textContaining('保存するときに新しい仕入先として自動で登録します'), findsOneWidget);
+    expect(repo.autoAdded, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('order-save')));
+    await tester.pump(const Duration(milliseconds: 300));
+    if (find.byKey(const ValueKey('unchecked-save')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const ValueKey('unchecked-save')));
+    }
+    await _settle(tester);
+    expect(repo.autoAdded.single, ('テスト玩具', null, _name));
+    final d = repo.createdOrders.single;
+    expect(d.suppliers.single.$1, 44);
+    final picked = (d.supplierDetect!['picked'] as List).single as Map;
+    expect((picked['how'], picked['found']), ('auto_new', 'テスト玩具'));
+  });
+
+  testWidgets('a new name whose file is like a supplier\'s orders: that supplier in one tap (0306)', (tester) async {
+    final repo = _repo(const PcSupplierGuess(
+      names: [(name: 'テスト玩具', source: 'file_name')],
+      unknown: [(name: 'テスト玩具', source: 'file_name')],
+      similar: [(id: 5, name: 'テスト商事', same: 3, total: 4)],
+    ));
+    await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1500, 1400));
+    await _readFile(tester, picker);
+    expect(find.text('テスト商事 の注文と同じ品番が 3/4 件 — テスト商事 にする'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('supplier-like-5')));
+    await tester.pumpAndSettle();
+    expect(repo.learnt.single, (5, 'テスト玩具'));
+    expect(find.byKey(const ValueKey('order-supplier-auto-card')), findsNothing);
+    expect(find.byKey(const ValueKey('order-supplier-5')), findsOneWidget);
   });
 
   testWidgets('a supplier picked from the file can be changed or removed by hand', (tester) async {

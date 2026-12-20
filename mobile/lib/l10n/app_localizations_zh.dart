@@ -6788,4 +6788,280 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get prnFixOther => '请把错误内容告知管理员。';
+
+  @override
+  String suaAutoChip(String name) {
+    return '$name（新供应商・保存时自动登记）';
+  }
+
+  @override
+  String suaAutoText(String name) {
+    return '「$name」尚未登记为供应商。保存时将自动登记为新供应商（如有误，之后可在「供应商」画面合并或拆分）。';
+  }
+
+  @override
+  String get suaRename => '修改名称';
+
+  @override
+  String get suaNoAuto => '不自动登记';
+
+  @override
+  String suaLike(String name, String same, String total) {
+    return '与 $name 的订单有 $same/$total 个相同品番 — 设为 $name';
+  }
+
+  @override
+  String get suaAutoTip => '从文件自动登记的供应商';
+
+  @override
+  String suaSimilarTip(String found, String name) {
+    return '文件中的「$found」与 $name 名称相近，已选择 $name';
+  }
+
+  @override
+  String suaSimilarFileTip(String name) {
+    return '文件中无供应商名称，但多数品番与 $name 的订单相同，已选择 $name';
+  }
+
+  @override
+  String suaRegistered(String name) {
+    return '已自动登记供应商「$name」';
+  }
+
+  @override
+  String get suaNav => '供应商';
+
+  @override
+  String get suaNavHelp => '供应商列表：确认从文件自动登记的供应商、合并、拆分、撤销';
+
+  @override
+  String get suaTitle => '供应商';
+
+  @override
+  String get suaReload => '重新加载';
+
+  @override
+  String get suaHelp =>
+      '从文件名或内容中找到的供应商会自动登记（黄色框）。同一公司被分成两个时用「合并」，混入其他公司订单时用「拆分」。两者都可在下方履历中撤销。';
+
+  @override
+  String get suaNoRight => '只有可管理订单的人可以合并或拆分';
+
+  @override
+  String get suaSearch => '按名称、别名、文件名筛选';
+
+  @override
+  String get suaShowMerged => '显示已合并';
+
+  @override
+  String suaAutoCount(String n) {
+    return '自动登记 $n 个';
+  }
+
+  @override
+  String get suaEmpty => '暂无供应商';
+
+  @override
+  String get suaHistory => '合并・拆分履历';
+
+  @override
+  String get suaHistoryNone => '暂无合并或拆分';
+
+  @override
+  String suaHistMerge(String from, String into) {
+    return '将「$from」合并到「$into」';
+  }
+
+  @override
+  String suaHistSplit(String from, String into, String cases) {
+    return '从「$from」拆分到「$into」（案件 $cases）';
+  }
+
+  @override
+  String suaMoved(String n) {
+    return '移动 $n 行';
+  }
+
+  @override
+  String suaAliasesMoved(String names) {
+    return '别名: $names';
+  }
+
+  @override
+  String suaKept(String n) {
+    return '$n 行未移动（目标已有相同项）';
+  }
+
+  @override
+  String suaUndoneAt(String day) {
+    return '已于 $day 撤销';
+  }
+
+  @override
+  String get suaUndo => '撤销';
+
+  @override
+  String suaUndoAsk(String kind) {
+    return '撤销此$kind吗？移动的订单、账单、进价、别名将恢复到原供应商。';
+  }
+
+  @override
+  String get suaKindMerge => '合并';
+
+  @override
+  String get suaKindSplit => '拆分';
+
+  @override
+  String get suaUndone => '已撤销';
+
+  @override
+  String get suaActions => '合并・拆分';
+
+  @override
+  String get suaMerge => '合并';
+
+  @override
+  String get suaSplit => '拆分';
+
+  @override
+  String get suaAutoBadge => '自动登记';
+
+  @override
+  String suaAutoFrom(String found, String file) {
+    return '从 $file 登记「$found」';
+  }
+
+  @override
+  String suaMergedBadge(String name) {
+    return '已合并到 $name';
+  }
+
+  @override
+  String suaCounts(String orders, String cases, String bills) {
+    return '订单 $orders · 案件 $cases · 账单 $bills';
+  }
+
+  @override
+  String get suaAliases => '别名';
+
+  @override
+  String suaAlike(String name) {
+    return '相似名称: $name';
+  }
+
+  @override
+  String suaAlikeMerge(String name) {
+    return '相似名称: $name — 合并';
+  }
+
+  @override
+  String suaMergeTitle(String name) {
+    return '合并「$name」';
+  }
+
+  @override
+  String get suaMergeTarget => '合并到（保留的供应商）';
+
+  @override
+  String suaMergeAsk(String from, String into) {
+    return '将「$from」的订单、账单、进价等全部移到「$into」，「$from」作为「$into」的别名不再使用。之后可从履历撤销。';
+  }
+
+  @override
+  String suaMergeDone(String from, String into) {
+    return '已将「$from」合并到「$into」';
+  }
+
+  @override
+  String suaSplitTitle(String name) {
+    return '从「$name」拆分';
+  }
+
+  @override
+  String get suaSplitHelp => '选择其他公司的订单，移到新供应商（或已登记的供应商）。仅属于这些订单的账单、进价也一起移动。';
+
+  @override
+  String get suaSplitOrders => '要移动的订单';
+
+  @override
+  String get suaSplitAliases => '要移动的别名';
+
+  @override
+  String get suaSplitInto => '移到';
+
+  @override
+  String get suaSplitNew => '新建供应商';
+
+  @override
+  String get suaSplitName => '新供应商名称';
+
+  @override
+  String suaSplitDone(String n, String name) {
+    return '已将 $n 个订单移到「$name」';
+  }
+
+  @override
+  String get suaSplitNothing => '请选择要移动的订单或别名';
+
+  @override
+  String suaLines(String n) {
+    return '$n 行';
+  }
+
+  @override
+  String suaFoundAs(String name) {
+    return '文件中的名称「$name」';
+  }
+
+  @override
+  String get suaErrLaterFirst => '请先撤销之后进行的合并或拆分';
+
+  @override
+  String get suaErrSameName => '不能使用与原供应商相同的名称';
+
+  @override
+  String get suaErrMerged => '该供应商已被合并';
+
+  @override
+  String get vsTitle => '与上一步相比:';
+
+  @override
+  String vsUp(String n) {
+    return '增加 $n';
+  }
+
+  @override
+  String vsDown(String n) {
+    return '减少 $n';
+  }
+
+  @override
+  String vsZero(String n) {
+    return '缺货・0 $n';
+  }
+
+  @override
+  String vsNone(String n) {
+    return '无回复 $n';
+  }
+
+  @override
+  String vsUpTip(String before, String now) {
+    return '上一步 $before → $now（增加）';
+  }
+
+  @override
+  String vsDownTip(String before, String now) {
+    return '上一步 $before → $now（减少）';
+  }
+
+  @override
+  String vsZeroTip(String before) {
+    return '上一步 $before → 0・无（缺货）';
+  }
+
+  @override
+  String vsNoneTip(String before) {
+    return '上一步 $before → 文件中无回复';
+  }
 }

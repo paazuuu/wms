@@ -7,6 +7,7 @@ import 'package:wms_mobile/features/procurement/domain/double_pay.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/procurement/domain/supplier_admin.dart';
 import 'package:wms_mobile/features/procurement/domain/receipt.dart';
 
 /// 仕入れ案件 in memory: what is given back, and what was asked.
@@ -732,15 +733,60 @@ class FakeProcurementRepository implements ProcurementRepository {
   final learnt = <(int, String)>[];
 
   @override
-  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText) async {
+  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText,
+      {List<String> codes = const [], List<String> jans = const []}) async {
     guessed.add((fileName, supplierText));
+    guessedCodes.add(codes);
     return ApiSuccess(guess);
   }
 
+  /// The 品番 each guess was given.
+  final guessedCodes = <List<String>>[];
+
+  /// Suppliers registered by themselves (name, short name, file).
+  final autoAdded = <(String, String?, String?)>[];
+
   @override
-  Future<ApiResult<int>> supplierAdd(String name, {String? alias}) async {
+  Future<ApiResult<int>> supplierAdd(String name, {String? alias, bool auto = false, String? fileName}) async {
     addedSuppliers2.add((name, alias));
+    if (auto) autoAdded.add((name, alias, fileName));
     return const ApiSuccess(44);
+  }
+
+  /// The suppliers' screen (0306): what it shows, and what was asked of it.
+  List<PcSupplierRow> supplierRows = const [];
+  List<PcSupplierChange> supplierChanges = const [];
+  List<PcSupplierOrder> supplierOrderRows = const [];
+  final merges = <(int, int)>[];
+  final splits = <(int, String?, List<int>, List<String>)>[];
+  final undone = <int>[];
+
+  @override
+  Future<ApiResult<List<PcSupplierRow>>> supplierOverview() async => ApiSuccess(supplierRows);
+
+  @override
+  Future<ApiResult<List<PcSupplierChange>>> supplierHistory({int? supplierId}) async => ApiSuccess(supplierChanges);
+
+  @override
+  Future<ApiResult<List<PcSupplierOrder>>> supplierOrders(int supplierId) async => ApiSuccess(supplierOrderRows);
+
+  @override
+  Future<ApiResult<int>> supplierMerge(int fromId, int intoId, {String? note}) async {
+    merges.add((fromId, intoId));
+    return const ApiSuccess(1);
+  }
+
+  @override
+  Future<ApiResult<int>> supplierSplit(int supplierId,
+      {String? name, int? intoId, List<int> orderIds = const [], List<int> caseIds = const [], List<String> aliases = const [], String? note}) async {
+    splits.add((supplierId, name, orderIds, aliases));
+    return const ApiSuccess(77);
+  }
+
+  @override
+  Future<ApiResult<int>> supplierUndo(int changeId) async {
+    undone.add(changeId);
+    return const ApiSuccess(3);
   }
 
   @override

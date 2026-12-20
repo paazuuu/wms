@@ -319,6 +319,107 @@ PcTrend pcLineTrend(PcLine x, PcStepKind kind) {
 
 const pcUpColor = Color(0xFF1E88E5);
 
+/// How the count this step gives stands against the step before it (0306):
+/// more (↗ blue), fewer (↘ red), none of it — 0 or ない (欠品, red), the
+/// file said nothing of it (回答なし, amber), the same, or nothing to say.
+enum PcVsBefore { none, same, up, down, zero, unanswered }
+
+/// What the step before [kind] said of a line: what was wished (返信), what
+/// the supplier could give (最終案), what was replied (正式発注), the order
+/// (請求・出庫), what is left to deliver (納品).
+int? pcBeforeCount(PcLine x, PcStepKind kind) {
+  int? offered() => x.available == 'no' ? 0 : (x.availableQty ?? x.wished);
+  return switch (kind) {
+    PcStepKind.answer => x.wished,
+    PcStepKind.reply => offered(),
+    PcStepKind.confirm => x.reply ?? offered(),
+    PcStepKind.invoice || PcStepKind.shipment => x.confirmed ?? x.reply ?? offered(),
+    PcStepKind.delivery => (() {
+        final o = x.confirmed ?? x.reply ?? offered();
+        return o == null ? null : (o - (x.delivered ?? 0)).clamp(0, o);
+      })(),
+    _ => null,
+  };
+}
+
+/// [count] (this step's, from the file or typed) against [before].
+/// [available] (返信's 有無) and [answered] (any row was given a count) say
+/// whether nothing written is 回答なし.
+PcVsBefore pcVsBefore(PcStepKind kind, {int? before, int? count, String? available, bool answered = true}) {
+  if (kind == PcStepKind.inquiry || !answered) return PcVsBefore.none;
+  final now = kind == PcStepKind.answer && available == 'no' ? 0 : count;
+  final b = before ?? 0;
+  if (now == null) {
+    final asks = kind == PcStepKind.answer || kind == PcStepKind.reply || kind == PcStepKind.confirm;
+    return asks && b > 0 && available == null ? PcVsBefore.unanswered : PcVsBefore.none;
+  }
+  if (now <= 0) return b > 0 ? PcVsBefore.zero : PcVsBefore.none;
+  if (before == null) return PcVsBefore.up;
+  if (now > b) return PcVsBefore.up;
+  if (now < b) return PcVsBefore.down;
+  return PcVsBefore.same;
+}
+
+/// The mark of [v]: its icon, colour and what it says.
+(IconData, Color, String)? pcVsMark(BuildContext context, PcVsBefore v, int? before, int? now) {
+  final l = AppLocalizations.of(context);
+  final t = Theme.of(context);
+  final b = before == null ? '—' : '$before', n = now == null ? '—' : '$now';
+  return switch (v) {
+    PcVsBefore.up => (Icons.trending_up, pcUpColor, l.vsUpTip(b, n)),
+    PcVsBefore.down => (Icons.trending_down, t.colorScheme.error, l.vsDownTip(b, n)),
+    PcVsBefore.zero => (Icons.remove_shopping_cart_outlined, t.colorScheme.error, l.vsZeroTip(b)),
+    PcVsBefore.unanswered => (Icons.help_outline, Colors.amber.shade800, l.vsNoneTip(b)),
+    _ => null,
+  };
+}
+
+/// How many rows against the step before have each mark, each a chip that
+/// goes to the next of them (0306).
+class PcVsLegend extends StatelessWidget {
+  const PcVsLegend({super.key, required this.marks, this.onGo});
+
+  final List<PcVsBefore> marks;
+  final void Function(String mark)? onGo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final n = {for (final k in PcVsBefore.values) k: marks.where((x) => x == k).length};
+    final shown = [PcVsBefore.up, PcVsBefore.down, PcVsBefore.zero, PcVsBefore.unanswered].where((k) => n[k]! > 0).toList();
+    if (shown.isEmpty) return const SizedBox.shrink();
+    final s = t.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700);
+    return Padding(
+      key: const ValueKey('vs-legend'),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text(l.vsTitle, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+        for (final k in shown)
+          Builder(builder: (context) {
+            final (icon, color, _) = pcVsMark(context, k, null, null)!;
+            final text = switch (k) {
+              PcVsBefore.up => l.vsUp('${n[k]}'),
+              PcVsBefore.down => l.vsDown('${n[k]}'),
+              PcVsBefore.zero => l.vsZero('${n[k]}'),
+              _ => l.vsNone('${n[k]}'),
+            };
+            return ActionChip(
+              key: ValueKey('mark-vs-${k.name}'),
+              avatar: Icon(icon, size: 18, color: color),
+              label: Text(text, style: s?.copyWith(color: color)),
+              side: BorderSide(color: color.withValues(alpha: 0.6)),
+              backgroundColor: color.withValues(alpha: 0.08),
+              visualDensity: VisualDensity.compact,
+              tooltip: l.trGoNext,
+              onPressed: onGo == null ? null : () => onGo!('vs-${k.name}'),
+            );
+          }),
+      ]),
+    );
+  }
+}
+
 /// Two lines through a row not ordered.
 class _StrikePainter extends CustomPainter {
   const _StrikePainter(this.color);
@@ -516,7 +617,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
     }
     const wFound = 190.0, wCodeFound = 170.0, wFix = 116.0;
     const wNo = 56.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wName = 240.0, wCls = 90.0, wRef = 76.0,
-        wAvail = 110.0, wQty = 96.0, wGap = 64.0, wDel = 44.0;
+        wAvail = 110.0, wQty = 96.0, wGap = 112.0, wDel = 44.0;
     final width = wFix + wFound + wCodeFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
         (widget.kind == PcStepKind.inquiry ? 0 : wGap) + wDel;
     final gapRef = switch (widget.kind) {
@@ -535,6 +636,13 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
         r.base.availableQty == null &&
         (r.base.wished ?? 0) > 0;
     PcTrend trendOf(PcEditRow r) => zero(r) ? PcTrend.notOrdered : (r.fixed ? pcLineTrend(r.base, widget.kind) : PcTrend.same);
+    // This step's count against the step before (0306), once any row has
+    // one (a file read, or typed).
+    final answered = widget.rows.any((r) => r.count != null || (answer && r.available != null));
+    int? beforeOf(PcEditRow r) => r.fixed ? pcBeforeCount(r.base, widget.kind) : null;
+    PcVsBefore vsOf(PcEditRow r) => r.isBlank
+        ? PcVsBefore.none
+        : pcVsBefore(widget.kind, before: beforeOf(r), count: r.count, available: answer ? r.available : null, answered: answered);
     final amber = Colors.amber.shade800;
     Widget rowBody(int i, PcEditRow r, PcTrend trend) => Container(
       key: ObjectKey(r),
@@ -662,10 +770,23 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
             wGap,
             Align(
               alignment: Alignment.centerRight,
-              child: GapText(r.count == null || gapRef(r.base) == null
-                  ? null
-                  : (widget.kind == PcStepKind.delivery ? (r.base.delivered ?? 0) + r.count! : r.count!) -
-                      gapRef(r.base)!),
+              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                if (pcVsMark(context, vsOf(r), beforeOf(r), answer && r.available == 'no' ? 0 : r.count) case (final icon, final color, final tip))
+                  Tooltip(
+                    message: tip,
+                    child: Icon(icon, size: 18, color: color, key: ValueKey('vs-${vsOf(r).name}-$i')),
+                  ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: GapText(r.count == null || gapRef(r.base) == null
+                        ? null
+                        : (widget.kind == PcStepKind.delivery ? (r.base.delivered ?? 0) + r.count! : r.count!) - gapRef(r.base)!),
+                  ),
+                ),
+              ]),
             ),
           ),
         cell(
@@ -720,7 +841,9 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
 
     // The next row with [mark] after the one gone to last, brought into view.
     void goNext(String mark) {
-      bool has(PcEditRow r) => mark == 'unanswered' ? unanswered(r) && trendOf(r) != PcTrend.notOrdered : trendOf(r).name == mark;
+      bool has(PcEditRow r) => mark.startsWith('vs-')
+          ? vsOf(r).name == mark.substring(3)
+          : (mark == 'unanswered' ? unanswered(r) && trendOf(r) != PcTrend.notOrdered : trendOf(r).name == mark);
       final rows = widget.rows;
       final from = (_went[mark] ?? -1) + 1;
       final order = [for (var k = 0; k < rows.length; k++) (from + k) % rows.length];
@@ -741,6 +864,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
         unanswered: [for (final r in widget.rows) unanswered(r) && trendOf(r) != PcTrend.notOrdered],
         onGo: goNext,
       ),
+      PcVsLegend(marks: [for (final r in widget.rows) vsOf(r)], onGo: goNext),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [

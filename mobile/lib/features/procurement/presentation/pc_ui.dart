@@ -178,6 +178,10 @@ String pcErrorText(AppLocalizations l, String message) {
   if (message.contains('eml_no_lines')) return l.pcErrNoLines;
   if (message.contains('office_not_configured')) return l.pcOfficeNotConfigured;
   if (message.contains('office_file_kind')) return l.pcOfficeFileKind;
+  if (message.contains('pc_supplier_merge_later_first')) return l.suaErrLaterFirst;
+  if (message.contains('pc_supplier_split_nothing')) return l.suaSplitNothing;
+  if (message.contains('pc_supplier_split_same_name')) return l.suaErrSameName;
+  if (message.contains('pc_supplier_merged_already')) return l.suaErrMerged;
   if (message.contains('not permitted')) return l.pcErrNotPermitted;
   return message;
 }

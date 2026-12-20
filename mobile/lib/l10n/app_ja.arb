@@ -5717,5 +5717,354 @@
   "prnFixSave": "権限と通信を確かめて、もう一度試してください。",
   "prnFixNetwork": "通信を確かめて、もう一度試してください。終わるまで画面を閉じないでください。",
   "prnFixLost": "品目を分けて振り分けてください。続くときは管理者に実行ログを見せてください。",
-  "prnFixOther": "エラーの内容を管理者に伝えてください。"
+  "prnFixOther": "エラーの内容を管理者に伝えてください。",
+  "suaAutoChip": "{name}（新しい仕入先・保存時に自動登録）",
+  "@suaAutoChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaAutoText": "「{name}」はまだ仕入先にありません。保存するときに新しい仕入先として自動で登録します（間違っていたら、あとで「仕入先」画面から統合・分離できます）。",
+  "@suaAutoText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaRename": "名前を直す",
+  "suaNoAuto": "自動で登録しない",
+  "suaLike": "{name} の注文と同じ品番が {same}/{total} 件 — {name} にする",
+  "@suaLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "same": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "suaAutoTip": "ファイルから自動で登録した仕入先",
+  "suaSimilarTip": "ファイルの「{found}」は {name} に近い名前のため {name} にしました",
+  "@suaSimilarTip": {
+    "placeholders": {
+      "found": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaSimilarFileTip": "ファイルに仕入先名はありませんが、{name} の注文と同じ品番が多いため {name} にしました",
+  "@suaSimilarFileTip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaRegistered": "仕入先「{name}」を自動で登録しました",
+  "@suaRegistered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaNav": "仕入先",
+  "suaNavHelp": "仕入先の一覧。ファイルから自動で登録した仕入先の確認、統合・分離、元に戻す",
+  "suaTitle": "仕入先",
+  "suaReload": "再読み込み",
+  "suaHelp": "ファイルの名前や中身から見つけた仕入先は自動で登録されます（黄色の枠）。同じ会社が2つに分かれたときは「統合」、別の会社の注文が混ざったときは「分離」。どちらも下の履歴から元に戻せます。",
+  "suaNoRight": "統合・分離は発注を管理できる人だけが行えます",
+  "suaSearch": "名前・別名・ファイル名で絞り込む",
+  "suaShowMerged": "統合済みも表示",
+  "suaAutoCount": "自動登録 {n} 件",
+  "@suaAutoCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "suaEmpty": "仕入先はまだありません",
+  "suaHistory": "統合・分離の履歴",
+  "suaHistoryNone": "まだ統合・分離はありません",
+  "suaHistMerge": "「{from}」を「{into}」に統合",
+  "@suaHistMerge": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "into": {
+        "type": "String"
+      }
+    }
+  },
+  "suaHistSplit": "「{from}」から「{into}」へ分離（注文の案件 {cases}）",
+  "@suaHistSplit": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "into": {
+        "type": "String"
+      },
+      "cases": {
+        "type": "String"
+      }
+    }
+  },
+  "suaMoved": "動かした行 {n}",
+  "@suaMoved": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "suaAliasesMoved": "別名: {names}",
+  "@suaAliasesMoved": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "suaKept": "{n} 行は移せず元のまま（移し先に同じものがあるため）",
+  "@suaKept": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "suaUndoneAt": "{day} に元に戻し済み",
+  "@suaUndoneAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "suaUndo": "元に戻す",
+  "suaUndoAsk": "この{kind}を元に戻しますか？動かした注文・請求書・仕入値・別名を元の仕入先に戻します。",
+  "@suaUndoAsk": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "suaKindMerge": "統合",
+  "suaKindSplit": "分離",
+  "suaUndone": "元に戻しました",
+  "suaActions": "統合・分離",
+  "suaMerge": "統合する",
+  "suaSplit": "分離する",
+  "suaAutoBadge": "自動登録",
+  "suaAutoFrom": "「{found}」を {file} から登録",
+  "@suaAutoFrom": {
+    "placeholders": {
+      "found": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "suaMergedBadge": "{name} に統合済み",
+  "@suaMergedBadge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaCounts": "注文 {orders} · 案件 {cases} · 請求書 {bills}",
+  "@suaCounts": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      },
+      "cases": {
+        "type": "String"
+      },
+      "bills": {
+        "type": "String"
+      }
+    }
+  },
+  "suaAliases": "別名",
+  "suaAlike": "似た名前: {name}",
+  "@suaAlike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaAlikeMerge": "似た名前: {name} — 統合する",
+  "@suaAlikeMerge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaMergeTitle": "「{name}」を統合",
+  "@suaMergeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaMergeTarget": "統合先（残す仕入先）",
+  "suaMergeAsk": "「{from}」の注文・請求書・仕入値などをすべて「{into}」に移し、「{from}」は「{into}」の別名にして使わなくします。あとで履歴から元に戻せます。",
+  "@suaMergeAsk": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "into": {
+        "type": "String"
+      }
+    }
+  },
+  "suaMergeDone": "「{from}」を「{into}」に統合しました",
+  "@suaMergeDone": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "into": {
+        "type": "String"
+      }
+    }
+  },
+  "suaSplitTitle": "「{name}」から分離",
+  "@suaSplitTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaSplitHelp": "別の会社の注文を選んで、新しい仕入先（または登録済みの仕入先）に移します。その注文だけの請求書・仕入値も一緒に移ります。",
+  "suaSplitOrders": "移す注文",
+  "suaSplitAliases": "移す別名",
+  "suaSplitInto": "移し先",
+  "suaSplitNew": "新しい仕入先を作る",
+  "suaSplitName": "新しい仕入先の名前",
+  "suaSplitDone": "{n} 件の注文を「{name}」に移しました",
+  "@suaSplitDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaSplitNothing": "移す注文か別名を選んでください",
+  "suaLines": "{n} 行",
+  "@suaLines": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "suaFoundAs": "ファイルでの名前「{name}」",
+  "@suaFoundAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suaErrLaterFirst": "あとで行った統合・分離を先に元に戻してください",
+  "suaErrSameName": "元と同じ名前では分離できません",
+  "suaErrMerged": "この仕入先はすでに統合されています",
+  "vsTitle": "前のステップと比べて:",
+  "vsUp": "増えた {n}",
+  "@vsUp": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "vsDown": "減った {n}",
+  "@vsDown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "vsZero": "欠品・0 {n}",
+  "@vsZero": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "vsNone": "回答なし {n}",
+  "@vsNone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "vsUpTip": "前のステップ {before} → {now}（増えた）",
+  "@vsUpTip": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "vsDownTip": "前のステップ {before} → {now}（減った）",
+  "@vsDownTip": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "vsZeroTip": "前のステップ {before} → 0・なし（欠品）",
+  "@vsZeroTip": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "vsNoneTip": "前のステップ {before} → ファイルに回答なし",
+  "@vsNoneTip": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -11785,6 +11785,420 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'エラーの内容を管理者に伝えてください。'**
   String get prnFixOther;
+
+  /// No description provided for @suaAutoChip.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}（新しい仕入先・保存時に自動登録）'**
+  String suaAutoChip(String name);
+
+  /// No description provided for @suaAutoText.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」はまだ仕入先にありません。保存するときに新しい仕入先として自動で登録します（間違っていたら、あとで「仕入先」画面から統合・分離できます）。'**
+  String suaAutoText(String name);
+
+  /// No description provided for @suaRename.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前を直す'**
+  String get suaRename;
+
+  /// No description provided for @suaNoAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動で登録しない'**
+  String get suaNoAuto;
+
+  /// No description provided for @suaLike.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} の注文と同じ品番が {same}/{total} 件 — {name} にする'**
+  String suaLike(String name, String same, String total);
+
+  /// No description provided for @suaAutoTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルから自動で登録した仕入先'**
+  String get suaAutoTip;
+
+  /// No description provided for @suaSimilarTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの「{found}」は {name} に近い名前のため {name} にしました'**
+  String suaSimilarTip(String found, String name);
+
+  /// No description provided for @suaSimilarFileTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルに仕入先名はありませんが、{name} の注文と同じ品番が多いため {name} にしました'**
+  String suaSimilarFileTip(String name);
+
+  /// No description provided for @suaRegistered.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先「{name}」を自動で登録しました'**
+  String suaRegistered(String name);
+
+  /// No description provided for @suaNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get suaNav;
+
+  /// No description provided for @suaNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の一覧。ファイルから自動で登録した仕入先の確認、統合・分離、元に戻す'**
+  String get suaNavHelp;
+
+  /// No description provided for @suaTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get suaTitle;
+
+  /// No description provided for @suaReload.
+  ///
+  /// In ja, this message translates to:
+  /// **'再読み込み'**
+  String get suaReload;
+
+  /// No description provided for @suaHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルの名前や中身から見つけた仕入先は自動で登録されます（黄色の枠）。同じ会社が2つに分かれたときは「統合」、別の会社の注文が混ざったときは「分離」。どちらも下の履歴から元に戻せます。'**
+  String get suaHelp;
+
+  /// No description provided for @suaNoRight.
+  ///
+  /// In ja, this message translates to:
+  /// **'統合・分離は発注を管理できる人だけが行えます'**
+  String get suaNoRight;
+
+  /// No description provided for @suaSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前・別名・ファイル名で絞り込む'**
+  String get suaSearch;
+
+  /// No description provided for @suaShowMerged.
+  ///
+  /// In ja, this message translates to:
+  /// **'統合済みも表示'**
+  String get suaShowMerged;
+
+  /// No description provided for @suaAutoCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動登録 {n} 件'**
+  String suaAutoCount(String n);
+
+  /// No description provided for @suaEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先はまだありません'**
+  String get suaEmpty;
+
+  /// No description provided for @suaHistory.
+  ///
+  /// In ja, this message translates to:
+  /// **'統合・分離の履歴'**
+  String get suaHistory;
+
+  /// No description provided for @suaHistoryNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ統合・分離はありません'**
+  String get suaHistoryNone;
+
+  /// No description provided for @suaHistMerge.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{from}」を「{into}」に統合'**
+  String suaHistMerge(String from, String into);
+
+  /// No description provided for @suaHistSplit.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{from}」から「{into}」へ分離（注文の案件 {cases}）'**
+  String suaHistSplit(String from, String into, String cases);
+
+  /// No description provided for @suaMoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'動かした行 {n}'**
+  String suaMoved(String n);
+
+  /// No description provided for @suaAliasesMoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'別名: {names}'**
+  String suaAliasesMoved(String names);
+
+  /// No description provided for @suaKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 行は移せず元のまま（移し先に同じものがあるため）'**
+  String suaKept(String n);
+
+  /// No description provided for @suaUndoneAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} に元に戻し済み'**
+  String suaUndoneAt(String day);
+
+  /// No description provided for @suaUndo.
+  ///
+  /// In ja, this message translates to:
+  /// **'元に戻す'**
+  String get suaUndo;
+
+  /// No description provided for @suaUndoAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'この{kind}を元に戻しますか？動かした注文・請求書・仕入値・別名を元の仕入先に戻します。'**
+  String suaUndoAsk(String kind);
+
+  /// No description provided for @suaKindMerge.
+  ///
+  /// In ja, this message translates to:
+  /// **'統合'**
+  String get suaKindMerge;
+
+  /// No description provided for @suaKindSplit.
+  ///
+  /// In ja, this message translates to:
+  /// **'分離'**
+  String get suaKindSplit;
+
+  /// No description provided for @suaUndone.
+  ///
+  /// In ja, this message translates to:
+  /// **'元に戻しました'**
+  String get suaUndone;
+
+  /// No description provided for @suaActions.
+  ///
+  /// In ja, this message translates to:
+  /// **'統合・分離'**
+  String get suaActions;
+
+  /// No description provided for @suaMerge.
+  ///
+  /// In ja, this message translates to:
+  /// **'統合する'**
+  String get suaMerge;
+
+  /// No description provided for @suaSplit.
+  ///
+  /// In ja, this message translates to:
+  /// **'分離する'**
+  String get suaSplit;
+
+  /// No description provided for @suaAutoBadge.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動登録'**
+  String get suaAutoBadge;
+
+  /// No description provided for @suaAutoFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{found}」を {file} から登録'**
+  String suaAutoFrom(String found, String file);
+
+  /// No description provided for @suaMergedBadge.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} に統合済み'**
+  String suaMergedBadge(String name);
+
+  /// No description provided for @suaCounts.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {orders} · 案件 {cases} · 請求書 {bills}'**
+  String suaCounts(String orders, String cases, String bills);
+
+  /// No description provided for @suaAliases.
+  ///
+  /// In ja, this message translates to:
+  /// **'別名'**
+  String get suaAliases;
+
+  /// No description provided for @suaAlike.
+  ///
+  /// In ja, this message translates to:
+  /// **'似た名前: {name}'**
+  String suaAlike(String name);
+
+  /// No description provided for @suaAlikeMerge.
+  ///
+  /// In ja, this message translates to:
+  /// **'似た名前: {name} — 統合する'**
+  String suaAlikeMerge(String name);
+
+  /// No description provided for @suaMergeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を統合'**
+  String suaMergeTitle(String name);
+
+  /// No description provided for @suaMergeTarget.
+  ///
+  /// In ja, this message translates to:
+  /// **'統合先（残す仕入先）'**
+  String get suaMergeTarget;
+
+  /// No description provided for @suaMergeAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{from}」の注文・請求書・仕入値などをすべて「{into}」に移し、「{from}」は「{into}」の別名にして使わなくします。あとで履歴から元に戻せます。'**
+  String suaMergeAsk(String from, String into);
+
+  /// No description provided for @suaMergeDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{from}」を「{into}」に統合しました'**
+  String suaMergeDone(String from, String into);
+
+  /// No description provided for @suaSplitTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」から分離'**
+  String suaSplitTitle(String name);
+
+  /// No description provided for @suaSplitHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'別の会社の注文を選んで、新しい仕入先（または登録済みの仕入先）に移します。その注文だけの請求書・仕入値も一緒に移ります。'**
+  String get suaSplitHelp;
+
+  /// No description provided for @suaSplitOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'移す注文'**
+  String get suaSplitOrders;
+
+  /// No description provided for @suaSplitAliases.
+  ///
+  /// In ja, this message translates to:
+  /// **'移す別名'**
+  String get suaSplitAliases;
+
+  /// No description provided for @suaSplitInto.
+  ///
+  /// In ja, this message translates to:
+  /// **'移し先'**
+  String get suaSplitInto;
+
+  /// No description provided for @suaSplitNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい仕入先を作る'**
+  String get suaSplitNew;
+
+  /// No description provided for @suaSplitName.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい仕入先の名前'**
+  String get suaSplitName;
+
+  /// No description provided for @suaSplitDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 件の注文を「{name}」に移しました'**
+  String suaSplitDone(String n, String name);
+
+  /// No description provided for @suaSplitNothing.
+  ///
+  /// In ja, this message translates to:
+  /// **'移す注文か別名を選んでください'**
+  String get suaSplitNothing;
+
+  /// No description provided for @suaLines.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 行'**
+  String suaLines(String n);
+
+  /// No description provided for @suaFoundAs.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルでの名前「{name}」'**
+  String suaFoundAs(String name);
+
+  /// No description provided for @suaErrLaterFirst.
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで行った統合・分離を先に元に戻してください'**
+  String get suaErrLaterFirst;
+
+  /// No description provided for @suaErrSameName.
+  ///
+  /// In ja, this message translates to:
+  /// **'元と同じ名前では分離できません'**
+  String get suaErrSameName;
+
+  /// No description provided for @suaErrMerged.
+  ///
+  /// In ja, this message translates to:
+  /// **'この仕入先はすでに統合されています'**
+  String get suaErrMerged;
+
+  /// No description provided for @vsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'前のステップと比べて:'**
+  String get vsTitle;
+
+  /// No description provided for @vsUp.
+  ///
+  /// In ja, this message translates to:
+  /// **'増えた {n}'**
+  String vsUp(String n);
+
+  /// No description provided for @vsDown.
+  ///
+  /// In ja, this message translates to:
+  /// **'減った {n}'**
+  String vsDown(String n);
+
+  /// No description provided for @vsZero.
+  ///
+  /// In ja, this message translates to:
+  /// **'欠品・0 {n}'**
+  String vsZero(String n);
+
+  /// No description provided for @vsNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'回答なし {n}'**
+  String vsNone(String n);
+
+  /// No description provided for @vsUpTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'前のステップ {before} → {now}（増えた）'**
+  String vsUpTip(String before, String now);
+
+  /// No description provided for @vsDownTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'前のステップ {before} → {now}（減った）'**
+  String vsDownTip(String before, String now);
+
+  /// No description provided for @vsZeroTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'前のステップ {before} → 0・なし（欠品）'**
+  String vsZeroTip(String before);
+
+  /// No description provided for @vsNoneTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'前のステップ {before} → ファイルに回答なし'**
+  String vsNoneTip(String before);
 }
 
 class _AppLocalizationsDelegate

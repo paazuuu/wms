@@ -6836,4 +6836,281 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get prnFixOther => 'エラーの内容を管理者に伝えてください。';
+
+  @override
+  String suaAutoChip(String name) {
+    return '$name（新しい仕入先・保存時に自動登録）';
+  }
+
+  @override
+  String suaAutoText(String name) {
+    return '「$name」はまだ仕入先にありません。保存するときに新しい仕入先として自動で登録します（間違っていたら、あとで「仕入先」画面から統合・分離できます）。';
+  }
+
+  @override
+  String get suaRename => '名前を直す';
+
+  @override
+  String get suaNoAuto => '自動で登録しない';
+
+  @override
+  String suaLike(String name, String same, String total) {
+    return '$name の注文と同じ品番が $same/$total 件 — $name にする';
+  }
+
+  @override
+  String get suaAutoTip => 'ファイルから自動で登録した仕入先';
+
+  @override
+  String suaSimilarTip(String found, String name) {
+    return 'ファイルの「$found」は $name に近い名前のため $name にしました';
+  }
+
+  @override
+  String suaSimilarFileTip(String name) {
+    return 'ファイルに仕入先名はありませんが、$name の注文と同じ品番が多いため $name にしました';
+  }
+
+  @override
+  String suaRegistered(String name) {
+    return '仕入先「$name」を自動で登録しました';
+  }
+
+  @override
+  String get suaNav => '仕入先';
+
+  @override
+  String get suaNavHelp => '仕入先の一覧。ファイルから自動で登録した仕入先の確認、統合・分離、元に戻す';
+
+  @override
+  String get suaTitle => '仕入先';
+
+  @override
+  String get suaReload => '再読み込み';
+
+  @override
+  String get suaHelp =>
+      'ファイルの名前や中身から見つけた仕入先は自動で登録されます（黄色の枠）。同じ会社が2つに分かれたときは「統合」、別の会社の注文が混ざったときは「分離」。どちらも下の履歴から元に戻せます。';
+
+  @override
+  String get suaNoRight => '統合・分離は発注を管理できる人だけが行えます';
+
+  @override
+  String get suaSearch => '名前・別名・ファイル名で絞り込む';
+
+  @override
+  String get suaShowMerged => '統合済みも表示';
+
+  @override
+  String suaAutoCount(String n) {
+    return '自動登録 $n 件';
+  }
+
+  @override
+  String get suaEmpty => '仕入先はまだありません';
+
+  @override
+  String get suaHistory => '統合・分離の履歴';
+
+  @override
+  String get suaHistoryNone => 'まだ統合・分離はありません';
+
+  @override
+  String suaHistMerge(String from, String into) {
+    return '「$from」を「$into」に統合';
+  }
+
+  @override
+  String suaHistSplit(String from, String into, String cases) {
+    return '「$from」から「$into」へ分離（注文の案件 $cases）';
+  }
+
+  @override
+  String suaMoved(String n) {
+    return '動かした行 $n';
+  }
+
+  @override
+  String suaAliasesMoved(String names) {
+    return '別名: $names';
+  }
+
+  @override
+  String suaKept(String n) {
+    return '$n 行は移せず元のまま（移し先に同じものがあるため）';
+  }
+
+  @override
+  String suaUndoneAt(String day) {
+    return '$day に元に戻し済み';
+  }
+
+  @override
+  String get suaUndo => '元に戻す';
+
+  @override
+  String suaUndoAsk(String kind) {
+    return 'この$kindを元に戻しますか？動かした注文・請求書・仕入値・別名を元の仕入先に戻します。';
+  }
+
+  @override
+  String get suaKindMerge => '統合';
+
+  @override
+  String get suaKindSplit => '分離';
+
+  @override
+  String get suaUndone => '元に戻しました';
+
+  @override
+  String get suaActions => '統合・分離';
+
+  @override
+  String get suaMerge => '統合する';
+
+  @override
+  String get suaSplit => '分離する';
+
+  @override
+  String get suaAutoBadge => '自動登録';
+
+  @override
+  String suaAutoFrom(String found, String file) {
+    return '「$found」を $file から登録';
+  }
+
+  @override
+  String suaMergedBadge(String name) {
+    return '$name に統合済み';
+  }
+
+  @override
+  String suaCounts(String orders, String cases, String bills) {
+    return '注文 $orders · 案件 $cases · 請求書 $bills';
+  }
+
+  @override
+  String get suaAliases => '別名';
+
+  @override
+  String suaAlike(String name) {
+    return '似た名前: $name';
+  }
+
+  @override
+  String suaAlikeMerge(String name) {
+    return '似た名前: $name — 統合する';
+  }
+
+  @override
+  String suaMergeTitle(String name) {
+    return '「$name」を統合';
+  }
+
+  @override
+  String get suaMergeTarget => '統合先（残す仕入先）';
+
+  @override
+  String suaMergeAsk(String from, String into) {
+    return '「$from」の注文・請求書・仕入値などをすべて「$into」に移し、「$from」は「$into」の別名にして使わなくします。あとで履歴から元に戻せます。';
+  }
+
+  @override
+  String suaMergeDone(String from, String into) {
+    return '「$from」を「$into」に統合しました';
+  }
+
+  @override
+  String suaSplitTitle(String name) {
+    return '「$name」から分離';
+  }
+
+  @override
+  String get suaSplitHelp =>
+      '別の会社の注文を選んで、新しい仕入先（または登録済みの仕入先）に移します。その注文だけの請求書・仕入値も一緒に移ります。';
+
+  @override
+  String get suaSplitOrders => '移す注文';
+
+  @override
+  String get suaSplitAliases => '移す別名';
+
+  @override
+  String get suaSplitInto => '移し先';
+
+  @override
+  String get suaSplitNew => '新しい仕入先を作る';
+
+  @override
+  String get suaSplitName => '新しい仕入先の名前';
+
+  @override
+  String suaSplitDone(String n, String name) {
+    return '$n 件の注文を「$name」に移しました';
+  }
+
+  @override
+  String get suaSplitNothing => '移す注文か別名を選んでください';
+
+  @override
+  String suaLines(String n) {
+    return '$n 行';
+  }
+
+  @override
+  String suaFoundAs(String name) {
+    return 'ファイルでの名前「$name」';
+  }
+
+  @override
+  String get suaErrLaterFirst => 'あとで行った統合・分離を先に元に戻してください';
+
+  @override
+  String get suaErrSameName => '元と同じ名前では分離できません';
+
+  @override
+  String get suaErrMerged => 'この仕入先はすでに統合されています';
+
+  @override
+  String get vsTitle => '前のステップと比べて:';
+
+  @override
+  String vsUp(String n) {
+    return '増えた $n';
+  }
+
+  @override
+  String vsDown(String n) {
+    return '減った $n';
+  }
+
+  @override
+  String vsZero(String n) {
+    return '欠品・0 $n';
+  }
+
+  @override
+  String vsNone(String n) {
+    return '回答なし $n';
+  }
+
+  @override
+  String vsUpTip(String before, String now) {
+    return '前のステップ $before → $now（増えた）';
+  }
+
+  @override
+  String vsDownTip(String before, String now) {
+    return '前のステップ $before → $now（減った）';
+  }
+
+  @override
+  String vsZeroTip(String before) {
+    return '前のステップ $before → 0・なし（欠品）';
+  }
+
+  @override
+  String vsNoneTip(String before) {
+    return '前のステップ $before → ファイルに回答なし';
+  }
 }

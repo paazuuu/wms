@@ -56,6 +56,13 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   PcSupplierGuess? _guess;
   final List<PcFoundName> _unknown = [];
 
+  /// A name found in the file that is no supplier yet (0306): registered by
+  /// itself when the order is saved — (name, short name in the file's name).
+  (String, String?)? _autoNew;
+
+  /// How a supplier found was matched (name, alias, part, similar_name …).
+  final Map<int, String> _via = {};
+
   /// Whether a person changed what was found.
   bool _changed = false;
   final _searchKey = GlobalKey();
@@ -304,7 +311,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     });
     final l = AppLocalizations.of(context);
     final repo = ref.read(procurementRepositoryProvider);
-    await _guessSupplier(repo, got.name, head.supplier ?? got.read.supplier, suppliers);
+    await _guessSupplier(repo, got.name, head.supplier ?? got.read.supplier, suppliers, got.read.lines);
     if (!mounted) return;
     // Each row checked: by its JAN (the 品番 it belongs to), else by its 品番.
     final warned = await pcVerifyWithProgress(context, repo, _rows);
@@ -326,8 +333,15 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   /// The supplier the file is from, by its name and what the AI read inside
   /// it: the best match chosen (when none is chosen yet), the names not
   /// known kept to register or link.
-  Future<void> _guessSupplier(ProcurementRepository repo, String fileName, String? read, List<Named> suppliers) async {
-    final r = await repo.supplierGuess(fileName, read);
+  ///
+  /// A name close to a supplier's, or a file like a supplier's orders (its
+  /// 品番・JAN), is that supplier (0306); a name of no supplier is registered
+  /// by itself when the order is saved, so saving does not stop to ask.
+  Future<void> _guessSupplier(ProcurementRepository repo, String fileName, String? read, List<Named> suppliers,
+      [List<PcLine> lines = const []]) async {
+    final r = await repo.supplierGuess(fileName, read,
+        codes: {for (final x in lines) if ((x.productCode ?? '').trim().isNotEmpty) x.productCode!.trim()}.toList(),
+        jans: {for (final x in lines) if ((x.janCode ?? '').trim().isNotEmpty) x.janCode!.trim()}.toList());
     if (!mounted) return;
     if (r case ApiSuccess(:final data)) {
       setState(() {
@@ -339,9 +353,11 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         if (b != null && _suppliers.isEmpty) {
           final s = suppliers.where((x) => x.id == b.id).firstOrNull ?? Named(b.id, b.name);
           _suppliers.add(s);
-          _how[s.id] = b.source;
+          _how[s.id] = b.source == 'file_lines' ? 'file_content' : b.source;
           _foundAs[s.id] = b.found;
+          _via[s.id] = b.via;
         }
+        _autoNew = _suppliers.isEmpty ? data.newName : null;
         // A name both found and matched is not asked about again.
         _unknown.removeWhere((u) => data.matches.any((m) => m.found == u.name));
       });
@@ -366,7 +382,37 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         if (_how[s.id] == 'file_name' || _how[s.id] == 'file_content') _changed = true;
         _suppliers.remove(s);
         _how.remove(s.id);
+        _via.remove(s.id);
       });
+
+  /// The name to register by itself, put right first (not registered yet).
+  Future<void> _renameAuto() async {
+    final a = _autoNew;
+    if (a == null) return;
+    final got = await showDialog<(String, String?)>(context: context, builder: (_) => _RegisterDialog(name: a.$1, alias: a.$2 ?? a.$1));
+    if (got == null || !mounted) return;
+    setState(() => _autoNew = (got.$1, got.$2 ?? a.$2));
+  }
+
+  /// The name found registered as a supplier now, by itself (0306). Its id.
+  Future<int?> _registerAuto() async {
+    final a = _autoNew;
+    if (a == null) return null;
+    final l = AppLocalizations.of(context);
+    final id = await pcRun(context, ref.read(procurementRepositoryProvider).supplierAdd(a.$1, alias: a.$2, auto: true, fileName: _file?.name));
+    if (id == null || !mounted) return null;
+    ref.invalidate(suppliersProvider);
+    setState(() {
+      final s = Named(id, a.$1);
+      _suppliers.add(s);
+      _how[id] = 'auto_new';
+      _foundAs[id] = a.$2 ?? a.$1;
+      _autoNew = null;
+      _unknown.removeWhere((u) => u.name == a.$1 || u.name == a.$2);
+    });
+    pcToast(context, l.suaRegistered(a.$1));
+    return id;
+  }
 
   /// A name found in the file, registered as a new supplier (its full name
   /// as a person writes it; the name found kept as its short name).
@@ -388,7 +434,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   Future<void> _link(String found, Named s) async {
     final l = AppLocalizations.of(context);
     _pick(s);
-    setState(() => _unknown.removeWhere((u) => u.name == found));
+    setState(() {
+      _unknown.removeWhere((u) => u.name == found);
+      _autoNew = null;
+    });
     final r = await ref.read(procurementRepositoryProvider).supplierLearn(s.id, found);
     if (!mounted) return;
     ref.invalidate(suppliersProvider);
@@ -490,6 +539,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         if (!r.isBlank) r.toLine(PcStepKind.inquiry)
     ];
     if (lines.isEmpty) return pcToast(context, l.pcErrNoLines);
+    // A name of no supplier found in the file: registered by itself (0306).
+    if (_suppliers.isEmpty && _autoNew != null && await _registerAuto() == null) return;
+    if (!mounted) return;
     if (_suppliers.isEmpty) return pcToast(context, l.pcNeedSupplier);
     setState(() => _saving = true);
     final repo = ref.read(procurementRepositoryProvider);
@@ -510,13 +562,21 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
             'file_name': _file?.name,
             ...?_guess?.toJson(),
             'picked': [
-              for (final s in _suppliers) {'id': s.id, 'name': s.name, 'how': _how[s.id] ?? 'manual', 'found': _foundAs[s.id]}
+              for (final s in _suppliers) {'id': s.id, 'name': s.name, 'how': _how[s.id] ?? 'manual', 'found': _foundAs[s.id], if (_via[s.id] != null) 'via': _via[s.id]}
             ],
             'changed': _changed,
           },
         )));
     // What a person settled kept in the knowledge, for the next file (0272).
     if (id != null) await pcKeepFixes(repo, _rows);
+    // A name close to the supplier's learnt as its short name (0306): the
+    // next file by it is that supplier at once.
+    if (id != null) {
+      for (final s in _suppliers) {
+        final f = _foundAs[s.id];
+        if ((_via[s.id] ?? '').startsWith('similar_name') && f != null && f.isNotEmpty) await repo.supplierLearn(s.id, f);
+      }
+    }
     // What the one supplier asks, from its file (0275).
     if (id != null && _suppliers.length == 1) {
       await pcKeepPrices(repo, _rows,
@@ -550,13 +610,15 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     context.go(AppRoutes.order(id));
   }
 
-  bool get _ready => _rows.any((r) => !r.isBlank) && _suppliers.isNotEmpty && _warehouseId != null;
+  bool get _hasSupplier => _suppliers.isNotEmpty || _autoNew != null;
+
+  bool get _ready => _rows.any((r) => !r.isBlank) && _hasSupplier && _warehouseId != null;
 
   /// What to do next, said in one line.
   String _nextText(AppLocalizations l) {
     final noJan = _rows.where((r) => !r.isBlank && r.jan.text.trim().isEmpty).length;
     if (_rows.every((r) => r.isBlank)) return l.onNextRows;
-    if (_suppliers.isEmpty) return _unknown.isNotEmpty ? l.onNextUnknown(_unknown.first.name) : l.onNextSupplier;
+    if (!_hasSupplier) return _unknown.isNotEmpty ? l.onNextUnknown(_unknown.first.name) : l.onNextSupplier;
     if (_warehouseId == null) return l.onNextWarehouse;
     if (noJan > 0) return l.onNextMissing(noJan);
     return l.onNextReady;
@@ -602,7 +664,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
         PcStepChips(key: const ValueKey('order-new-steps'), steps: [
           (l.orderStepFile, _file != null || _rows.isNotEmpty),
           (l.orderStepCheck, _rows.isNotEmpty),
-          (l.orderStepSuppliers, _suppliers.isNotEmpty && _warehouseId != null),
+          (l.orderStepSuppliers, _hasSupplier && _warehouseId != null),
           (l.orderStepSave, false),
         ]),
         const SizedBox(height: 12),
@@ -654,17 +716,29 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
                         onSelected: (x) => _pick(x, instead: s),
                         child: InputChip(
                           avatar: Icon(
-                              _how[s.id] == 'file_name' || _how[s.id] == 'file_content' ? Icons.auto_awesome : Icons.person_outline,
+                              const {'file_name', 'file_content', 'auto_new'}.contains(_how[s.id]) ? Icons.auto_awesome : Icons.person_outline,
                               size: 16),
                           label: Text(s.name),
-                          tooltip: switch (_how[s.id]) {
-                            'file_name' => l.supFromFileName(_foundAs[s.id] ?? ''),
-                            'file_content' => l.supFromContent(_foundAs[s.id] ?? ''),
-                            'new' => l.supNewOne,
+                          tooltip: switch ((_how[s.id], _via[s.id])) {
+                            (_, 'similar_name' || 'similar_name_file') => l.suaSimilarTip(_foundAs[s.id] ?? '', s.name),
+                            (_, 'similar_file') => l.suaSimilarFileTip(s.name),
+                            ('file_name', _) => l.supFromFileName(_foundAs[s.id] ?? ''),
+                            ('file_content', _) => l.supFromContent(_foundAs[s.id] ?? ''),
+                            ('auto_new', _) => l.suaAutoTip,
+                            ('new', _) => l.supNewOne,
                             _ => l.supManual,
                           },
                           onDeleted: () => _unpick(s),
                         ),
+                      ),
+                    if (_suppliers.isEmpty && _autoNew != null)
+                      InputChip(
+                        key: const ValueKey('order-supplier-auto'),
+                        avatar: Icon(Icons.auto_awesome, size: 16, color: Colors.amber.shade800),
+                        label: Text(l.suaAutoChip(_autoNew!.$1)),
+                        tooltip: l.suaAutoTip,
+                        onPressed: _renameAuto,
+                        onDeleted: () => setState(() => _autoNew = null),
                       ),
                     PopupMenuButton<Object>(
                       key: const ValueKey('order-supplier-add'),
@@ -680,10 +754,27 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
                     ),
                   ]),
                 ),
+                if (_suppliers.isEmpty && _autoNew != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _AutoSupplier(
+                      key: const ValueKey('order-supplier-auto-card'),
+                      name: _autoNew!.$1,
+                      similar: _guess?.similar ?? const [],
+                      suppliers: [
+                        for (final x in suppliers)
+                          if (!x.name.startsWith('未確認')) x
+                      ],
+                      onRename: _renameAuto,
+                      onLink: (s) => _link(_autoNew?.$2 ?? _autoNew!.$1, s),
+                      onNoAuto: () => setState(() => _autoNew = null),
+                    ),
+                  ),
                 for (final u in _unknown)
                   // The full name read inside the file goes with the name in
-                  // the file's name: one question, not two.
-                  if (!(u.source == 'file_content' && _unknown.any((x) => x.source == 'file_name')))
+                  // the file's name: one question, not two. Registered by
+                  // itself on saving (0306): not asked.
+                  if (_autoNew == null && !(u.source == 'file_content' && _unknown.any((x) => x.source == 'file_name')))
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: _UnknownSupplier(
@@ -962,6 +1053,72 @@ class _NextHint extends StatelessWidget {
               icon: const Icon(Icons.send_outlined),
               label: Text(l.pcSaveInquiry)),
         ],
+      ]),
+    );
+  }
+}
+
+/// A name the file gave for its supplier that is no supplier yet (0306): it
+/// is registered by itself when the order is saved. Its name put right, a
+/// supplier whose orders look like the file chosen instead, one there is
+/// linked, or not registered by itself.
+class _AutoSupplier extends StatelessWidget {
+  const _AutoSupplier(
+      {super.key,
+      required this.name,
+      required this.similar,
+      required this.suppliers,
+      required this.onRename,
+      required this.onLink,
+      required this.onNoAuto});
+
+  final String name;
+  final List<PcSupplierLike> similar;
+  final List<Named> suppliers;
+  final VoidCallback onRename;
+  final void Function(Named s) onLink;
+  final VoidCallback onNoAuto;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final amber = Colors.amber.shade800;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+          color: Colors.amber.withValues(alpha: 0.10), border: Border.all(color: amber), borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.auto_awesome, size: 18, color: amber),
+          const SizedBox(width: 8),
+          Expanded(child: Text(l.suaAutoText(name), style: t.textTheme.bodyMedium)),
+        ]),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final x in similar)
+            ActionChip(
+              key: ValueKey('supplier-like-${x.id}'),
+              avatar: Icon(Icons.compare_arrows, size: 18, color: t.colorScheme.primary),
+              label: Text(l.suaLike(x.name, '${x.same}', '${x.total}')),
+              onPressed: () => onLink(suppliers.where((s) => s.id == x.id).firstOrNull ?? Named(x.id, x.name)),
+            ),
+          OutlinedButton.icon(
+            key: const ValueKey('supplier-auto-rename'),
+            onPressed: onRename,
+            icon: const Icon(Icons.edit_outlined, size: 18),
+            label: Text(l.suaRename),
+          ),
+          if (suppliers.isNotEmpty)
+            PopupMenuButton<Named>(
+              key: const ValueKey('supplier-link'),
+              tooltip: l.supLink,
+              itemBuilder: (_) => [for (final s in suppliers) PopupMenuItem(value: s, child: Text(s.name))],
+              onSelected: onLink,
+              child: Chip(avatar: const Icon(Icons.link, size: 18), label: Text(l.supLink)),
+            ),
+          TextButton(key: const ValueKey('supplier-no-auto'), onPressed: onNoAuto, child: Text(l.suaNoAuto)),
+        ]),
       ]),
     );
   }

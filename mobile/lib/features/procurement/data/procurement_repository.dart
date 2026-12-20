@@ -13,6 +13,7 @@ import '../domain/order.dart';
 import '../domain/order_ask.dart';
 import '../domain/double_pay.dart';
 import '../domain/procurement.dart';
+import '../domain/supplier_admin.dart';
 import 'file_rows.dart';
 
 /// Which cases to list.
@@ -136,15 +137,33 @@ typedef PcFoundName = ({String name, String source});
 /// 95 a short name learnt, 80 one inside the other), by what, from where.
 typedef PcSupplierMatch = ({int id, String name, int score, String via, String source, String found});
 
+/// A supplier whose orders have [same] of the file's [total] 品番・JAN (0306).
+typedef PcSupplierLike = ({int id, String name, int same, int total});
+
 /// The suppliers a file may be from (0251): the names found, those matched,
 /// the best, and those not known yet.
 class PcSupplierGuess {
-  const PcSupplierGuess({this.names = const [], this.matches = const [], this.best, this.unknown = const []});
+  const PcSupplierGuess({this.names = const [], this.matches = const [], this.best, this.unknown = const [], this.similar = const []});
 
   final List<PcFoundName> names;
   final List<PcSupplierMatch> matches;
   final PcSupplierMatch? best;
   final List<PcFoundName> unknown;
+
+  /// The suppliers whose orders look like the file (0306): how many of its
+  /// 品番・JAN they have, of how many.
+  final List<PcSupplierLike> similar;
+
+  /// The name to register a file's supplier by, when none matched: the full
+  /// name read inside the file, else the one in the file's name. (name,
+  /// short name).
+  (String, String?)? get newName {
+    if (best != null || unknown.isEmpty) return null;
+    final inName = unknown.where((u) => u.source == 'file_name').firstOrNull?.name;
+    final inside = unknown.where((u) => u.source == 'file_content').firstOrNull?.name;
+    final name = inside ?? inName!;
+    return (name, inName != null && inName != name ? inName : null);
+  }
 
   static PcFoundName _name(Map j) => (name: '${j['name'] ?? ''}', source: '${j['source'] ?? 'file_name'}');
   static PcSupplierMatch _match(Map j) => (
@@ -161,12 +180,23 @@ class PcSupplierGuess {
         matches: [for (final e in (j['matches'] is List ? j['matches'] as List : const [])) if (e is Map && e['id'] != null) _match(e)],
         best: j['best'] is Map && (j['best'] as Map)['id'] != null ? _match(j['best'] as Map) : null,
         unknown: [for (final e in (j['unknown'] is List ? j['unknown'] as List : const [])) if (e is Map) _name(e)],
+        similar: [
+          for (final e in (j['similar'] is List ? j['similar'] as List : const []))
+            if (e is Map && e['id'] != null)
+              (
+                id: (e['id'] as num).toInt(),
+                name: '${e['name'] ?? ''}',
+                same: (e['same'] as num?)?.toInt() ?? 0,
+                total: (e['total'] as num?)?.toInt() ?? 0,
+              ),
+        ],
       );
 
   Map<String, dynamic> toJson() => {
         'names': [for (final n in names) {'name': n.name, 'source': n.source}],
         'matches': [for (final m in matches) {'id': m.id, 'name': m.name, 'score': m.score, 'via': m.via, 'source': m.source}],
         'unknown': [for (final n in unknown) {'name': n.name, 'source': n.source}],
+        if (similar.isNotEmpty) 'similar': [for (final x in similar) {'id': x.id, 'name': x.name, 'same': x.same, 'total': x.total}],
       };
 }
 
@@ -325,11 +355,36 @@ abstract class ProcurementRepository {
 
   /// The suppliers a file may be from: by its name and the supplier read
   /// inside it (0251).
-  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText);
+  ///
+  /// [codes] and [jans] (the file's lines, 0306) find the suppliers whose
+  /// orders look like the file.
+  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText,
+      {List<String> codes = const [], List<String> jans = const []});
 
   /// A supplier registered by the name found (or the one there by it), [alias]
-  /// kept as a short name it goes by. Its id.
-  Future<ApiResult<int>> supplierAdd(String name, {String? alias});
+  /// kept as a short name it goes by. Its id. [auto] (0306): registered by
+  /// itself from the file [fileName], marked so.
+  Future<ApiResult<int>> supplierAdd(String name, {String? alias, bool auto = false, String? fileName});
+
+  /// The suppliers with what is theirs, and those alike (0306).
+  Future<ApiResult<List<PcSupplierRow>>> supplierOverview();
+
+  /// The 統合・分離 done (of one supplier, or all), newest first.
+  Future<ApiResult<List<PcSupplierChange>>> supplierHistory({int? supplierId});
+
+  /// A supplier's orders, to choose those to move (分離).
+  Future<ApiResult<List<PcSupplierOrder>>> supplierOrders(int supplierId);
+
+  /// 統合: all of [fromId] moved to [intoId]. The record's id.
+  Future<ApiResult<int>> supplierMerge(int fromId, int intoId, {String? note});
+
+  /// 分離: the orders [orderIds] and short names [aliases] of [supplierId]
+  /// moved to a new supplier [name] (or [intoId]). Its id.
+  Future<ApiResult<int>> supplierSplit(int supplierId,
+      {String? name, int? intoId, List<int> orderIds = const [], List<int> caseIds = const [], List<String> aliases = const [], String? note});
+
+  /// 元に戻す: a 統合 or 分離 undone. How many rows went back.
+  Future<ApiResult<int>> supplierUndo(int changeId);
 
   /// A short name learnt for a supplier (a person chose it for a file whose
   /// name said so).
@@ -703,13 +758,59 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   }
 
   @override
-  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText) => _rpc('pc_supplier_guess', {
-        'p': {'file_name': fileName, 'supplier_text': supplierText},
+  Future<ApiResult<PcSupplierGuess>> supplierGuess(String? fileName, String? supplierText,
+          {List<String> codes = const [], List<String> jans = const []}) =>
+      _rpc('pc_supplier_guess', {
+        'p': {
+          'file_name': fileName,
+          'supplier_text': supplierText,
+          if (codes.isNotEmpty) 'codes': codes.take(400).toList(),
+          if (jans.isNotEmpty) 'jans': jans.take(400).toList(),
+        },
       }, (d) => PcSupplierGuess.fromJson((d as Map).cast()));
 
   @override
-  Future<ApiResult<int>> supplierAdd(String name, {String? alias}) => _rpc('pc_supplier_add', {
-        'p': {'name': name, 'alias': alias},
+  Future<ApiResult<int>> supplierAdd(String name, {String? alias, bool auto = false, String? fileName}) => _rpc('pc_supplier_add', {
+        'p': {'name': name, 'alias': alias, if (auto) 'auto': true, if (fileName != null) 'file_name': fileName},
+      }, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<List<PcSupplierRow>>> supplierOverview() =>
+      _rpc('pc_supplier_overview', const {}, (d) => [for (final e in _list(d)) PcSupplierRow.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcSupplierChange>>> supplierHistory({int? supplierId}) => _rpc('pc_supplier_history', {
+        'p': {if (supplierId != null) 'supplier_id': supplierId},
+      }, (d) => [for (final e in _list(d)) PcSupplierChange.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcSupplierOrder>>> supplierOrders(int supplierId) => _rpc('pc_supplier_cases', {
+        'p': {'supplier_id': supplierId},
+      }, (d) => [for (final e in _list(d)) PcSupplierOrder.fromJson(e)]);
+
+  @override
+  Future<ApiResult<int>> supplierMerge(int fromId, int intoId, {String? note}) => _rpc('pc_supplier_merge', {
+        'p': {'from_id': fromId, 'into_id': intoId, 'note': note},
+      }, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<int>> supplierSplit(int supplierId,
+          {String? name, int? intoId, List<int> orderIds = const [], List<int> caseIds = const [], List<String> aliases = const [], String? note}) =>
+      _rpc('pc_supplier_split', {
+        'p': {
+          'supplier_id': supplierId,
+          'name': name,
+          'into_id': intoId,
+          'order_ids': orderIds,
+          'case_ids': caseIds,
+          'aliases': aliases,
+          'note': note,
+        },
+      }, (d) => ((d as Map)['supplier_id'] as num).toInt());
+
+  @override
+  Future<ApiResult<int>> supplierUndo(int changeId) => _rpc('pc_supplier_unmerge', {
+        'p': {'merge_id': changeId},
       }, (d) => (d as num).toInt());
 
   @override
