@@ -355,3 +355,145 @@ export function nextRules(oldMd: string, rewritten: unknown, lessons: string[], 
   if (!lessons.length) return oldMd;
   return `${oldMd.trim()}\n\n### ${stamp}\n${lessons.map((x) => `- ${x}`).join("\n")}\n`;
 }
+
+// 0307: the AI no longer writes the whole packing list (with 190 lines it
+// answered with almost nothing, or not in time). It is given the draft the
+// pallets were figured into (packDraft: every piece put, the height and the
+// weight kept) and answers only the moves that make it better by the rules
+// and the examples — a short answer, quick, and a draft to fall back on.
+
+/** A move of the draft: [qty] of line [line_no] from pallet [from] to
+ * pallet [to] (a number after the last: a new pallet). */
+export type PMove = { line_no: number; from: number; to: number; qty: number; reason: string | null };
+
+export const REFINE_SCHEMA = {
+  type: "object",
+  properties: {
+    moves: {
+      type: "array",
+      items: { type: "object", properties: { line_no: num, from: num, to: num, qty: num, reason: str } },
+    },
+    rationale: str,
+  },
+  required: ["moves"],
+};
+
+/** The same schema for Claude's structured outputs (strict JSON schema:
+ * every property required, no others). */
+export const REFINE_JSON_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["moves", "rationale"],
+  properties: {
+    moves: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["line_no", "from", "to", "qty", "reason"],
+        properties: {
+          line_no: { type: "integer" },
+          from: { type: "integer" },
+          to: { type: "integer" },
+          qty: { type: "integer" },
+          reason: { type: "string" },
+        },
+      },
+    },
+    rationale: { type: "string" },
+  },
+};
+
+type DraftIn = { no: number; class_code?: string | null; lines: { line_no?: number | null; qty?: number | null }[] };
+
+/** The draft as the AI is shown it: each pallet's 識別コード, size and
+ * weight, then its lines (#line × qty). */
+export function draftText(pallets: (DraftIn & { est_height_cm?: number | null; est_weight_kg?: number | null; est_volume_m3?: number | null })[]): string {
+  return pallets.map((p) =>
+    `P${p.no}${p.class_code ? `［${p.class_code}］` : ""}（約${p.est_volume_m3 ?? "?"}m³・${p.est_weight_kg ?? "?"}kg・高さ${p.est_height_cm ?? "?"}cm）: ` +
+    p.lines.map((l) => `#${l.line_no}×${l.qty}`).join(", ")
+  ).join("\n");
+}
+
+export function refinePrompt(p: {
+  lines: (PLine & { class_code?: string | null })[];
+  draft: string;
+  examples: Example[];
+  rulesMd: string;
+  constraints?: string | null;
+  pallet: { spec: PalletSpec; plan: Plan };
+}): string {
+  return [
+    "あなたは倉庫のパッキング担当のアシスタントです。発注の商品を計算でパレットに振り分けた「下書き」があります。",
+    "当社の決まり・条件・過去の事例に照らして、下書きを良くする「移動」だけを答えてください。直す必要がなければ moves は空でかまいません。",
+    "",
+    "## 当社のパッキングの決まり（必ず守る）",
+    p.rulesMd.trim() || "（まだありません）",
+    "",
+    p.constraints?.trim() ? `## 今回の条件（いちばん優先）\n${p.constraints.trim()}\n` : null,
+    "## 参考: 過去の似た発注と、そのとき実際に作ったパッキングリスト",
+    p.examples.length ? p.examples.map((e) => exampleText(e)).join("\n\n") : "（まだ事例はありません）",
+    "",
+    "## 今回の発注（#の番号は line_no。［］は識別コード）",
+    p.lines.map((l) => (l.class_code ? `［${l.class_code}］` : "") + lineText(l)).join("\n"),
+    "",
+    palletText(p.pallet.spec, p.pallet.plan, p.lines),
+    "",
+    "## 計算での下書き（すべての数が入っていて、高さ・重さも守っています）",
+    p.draft,
+    "",
+    "## 答え方",
+    "- moves に、移動ごとに line_no、from（今のパレット番号）、to（移す先のパレット番号。新しいパレットは最後の番号の次）、qty（移す数。なるべく1箱の入数の倍数）、reason（短く）。",
+    "- 移したあとも、高さ・重さの上限を超えないこと。識別コードの違う商品を同じパレットに混ぜないこと。",
+    "- 数を増やしたり減らしたりしないこと（移すだけ）。",
+    "- rationale に、何を直したか・なぜか（直さなかったときはその理由）を日本語で短く。",
+  ].filter((l) => l !== null).join("\n");
+}
+
+/** The moves put on the draft, each checked: the line must be on [from]
+ * with at least [qty]; [to] an existing pallet or a new one just after the
+ * last (at most 5 new). What could not be done is said. The pallets
+ * numbered again, empty ones gone. */
+export function applyMoves<P extends DraftIn>(pallets: P[], raw: unknown): { pallets: P[]; done: PMove[]; skipped: string[] } {
+  const ps = pallets.map((p) => ({ ...p, lines: p.lines.map((l) => ({ ...l })) }));
+  const done: PMove[] = [];
+  const skipped: string[] = [];
+  const last = Math.max(0, ...ps.map((p) => p.no));
+  for (const m of (Array.isArray(raw) ? raw : []).slice(0, 300) as Record<string, unknown>[]) {
+    const mv: PMove = { line_no: Number(m?.line_no), from: Number(m?.from), to: Number(m?.to), qty: Math.floor(Number(m?.qty)), reason: s(m?.reason) };
+    if (![mv.line_no, mv.from, mv.to, mv.qty].every(Number.isFinite) || mv.qty <= 0 || mv.from === mv.to) {
+      skipped.push(`#${m?.line_no}: 移動の書き方が正しくない`);
+      continue;
+    }
+    const from = ps.find((p) => p.no === mv.from);
+    const at = from?.lines.find((l) => l.line_no === mv.line_no);
+    if (!from || !at || (at.qty ?? 0) < mv.qty) {
+      skipped.push(`#${mv.line_no}: P${mv.from} にその数がない`);
+      continue;
+    }
+    let to = ps.find((p) => p.no === mv.to);
+    if (!to) {
+      if (mv.to < 1 || mv.to > last + 5) {
+        skipped.push(`#${mv.line_no}: 移す先 P${mv.to} がない`);
+        continue;
+      }
+      to = { ...from, no: mv.to, lines: [] };
+      ps.push(to);
+    }
+    if ((from.class_code ?? null) !== (to.class_code ?? null) && to.lines.length) {
+      skipped.push(`#${mv.line_no}: 識別コードの違うパレットには移さない`);
+      continue;
+    }
+    at.qty = (at.qty ?? 0) - mv.qty;
+    const there = to.lines.find((l) => l.line_no === mv.line_no);
+    if (there) there.qty = (there.qty ?? 0) + mv.qty;
+    else to.lines.push({ line_no: mv.line_no, qty: mv.qty });
+    done.push(mv);
+  }
+  const out = ps
+    .map((p) => ({ ...p, lines: p.lines.filter((l) => (l.qty ?? 0) > 0) }))
+    .filter((p) => p.lines.length)
+    .sort((a, b) => a.no - b.no)
+    .map((p, i) => ({ ...p, no: i + 1 }));
+  return { pallets: out, done, skipped };
+}

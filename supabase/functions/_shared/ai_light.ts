@@ -49,6 +49,16 @@ async function record(row: Record<string, unknown>) {
   } catch (_) { /* the record is not worth failing for */ }
 }
 
+/** A call to another AI (Claude, 0307) recorded as Gemini's are. */
+export function lightRecord(row: Record<string, unknown>): Promise<void> {
+  return record(row);
+}
+
+/** A database function called with the service key (null when it failed). */
+export function serviceRpc(name: string, body: unknown): Promise<unknown> {
+  return rpc(name, body);
+}
+
 export function failureKind(status: number | null, body = ""): string {
   if (status === null) return "network";
   if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(body)) return "auth";

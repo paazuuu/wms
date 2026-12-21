@@ -27,12 +27,12 @@ Deno.test("a run's steps said in order; a 中止 heard at the next step; its end
   await run.step("knowledge");
   await run.step("ai", "3 品目");
   assertEquals(run.stage, "ai");
-  assertEquals(said[1][1], { job: "job-12345678", stage: "ai", step: 4, steps: 8, note: "3 品目", title: "テスト", products: 3 });
+  assertEquals(said[1][1], { job: "job-12345678", stage: "ai", step: 5, steps: 9, note: "3 品目", title: "テスト", products: 3 });
   stop = true;
   await assertRejects(() => run.step("check"), PackingCancelled);
   await run.end({ status: "failed", error: "x", cause: "other" });
   assertEquals(said.at(-1), ["packing_run_end", { job: "job-12345678", title: "テスト", products: 3, status: "failed", error: "x", cause: "other", error_stage: "check" }]);
-  assertEquals([stageNo("knowledge"), stageNo("save"), PACKING_STAGES.length], [1, 8, 8]);
+  assertEquals([stageNo("knowledge"), stageNo("save"), PACKING_STAGES.length], [1, 9, 9]);
 
   // Without a job: nothing said, nothing stopped.
   const quiet = packingRun(null, {}, () => Promise.reject(new Error("not to be called")));

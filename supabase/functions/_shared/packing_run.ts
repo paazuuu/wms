@@ -4,7 +4,7 @@
 
 /** The steps of a proposal, in order. 'harness' only when the first
  * proposal fails a check; 'split' only when a pallet is too tall. */
-export const PACKING_STAGES = ["knowledge", "cartons", "examples", "ai", "check", "harness", "split", "save"] as const;
+export const PACKING_STAGES = ["knowledge", "cartons", "examples", "draft", "ai", "check", "harness", "split", "save"] as const;
 export type PackingStage = typeof PACKING_STAGES[number];
 
 /** A step's number, from 1. */

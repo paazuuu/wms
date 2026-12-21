@@ -26,18 +26,19 @@
 //        as changed: the differences weighed by the AI and the rules rewritten
 //        as a new version; taken at all: kept as an example for the next.
 import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
+import { claudeJson, claudeKey } from "../_shared/claude_light.ts";
 import {
   type CartonEstimate, type CartonFound, cartonPrompt, ESTIMATE_SCHEMA, type EstimateAsk, estimatePrompt, parseCarton, parseEstimates,
 } from "../_shared/carton_find.ts";
 import {
-  diffPacking, type Example, nextRules, PACKING_SCHEMA, type PLine, PROPOSAL_SCHEMA, proposalLines, proposePrompt,
-  readPackingPrompt, REVIEW_SCHEMA, reviewPrompt, tidyPacking, tidyProposal,
+  applyMoves, diffPacking, draftText, type Example, nextRules, PACKING_SCHEMA, type PLine, type Proposal, proposalLines,
+  readPackingPrompt, REFINE_JSON_SCHEMA, REFINE_SCHEMA, refinePrompt, REVIEW_SCHEMA, reviewPrompt, tidyPacking, tidyProposal,
   type ProposalPallet,
 } from "../_shared/packing_ai.ts";
 import {
   acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, hFailing, hHasError, hScore, packingChecks, pickBest, proposeEditPrompt,
 } from "../_shared/harness.ts";
-import { type CartonFact, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
+import { type CartonFact, packDraft, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
 import { beforeDeadline, PACKING_DEADLINE_MS, PackingCancelled, packingFailCause, packingJob, packingRun } from "../_shared/packing_run.ts";
 
 const cors = {
@@ -57,7 +58,7 @@ function rowsText(rows: unknown[][]): string {
     .join("\n");
 }
 
-function lines(v: unknown): PLine[] {
+function lines(v: unknown): (PLine & { class_code?: string | null })[] {
   return (Array.isArray(v) ? v : []).filter((x) => x && typeof x === "object").slice(0, 400).map((x, i) => {
     const r = x as Record<string, unknown>;
     const num = (k: string) => (r[k] == null || r[k] === "" ? null : Number(r[k]));
@@ -72,6 +73,8 @@ function lines(v: unknown): PLine[] {
       note: r.note ? String(r.note).slice(0, 200) : null,
       weight_g: num("weight_g"),
       size: r.size ? String(r.size).slice(0, 60) : null,
+      // 0307: the 識別コード (HL, BL …): one to a pallet.
+      class_code: r.class_code ? String(r.class_code).slice(0, 20) : null,
     };
   });
 }
@@ -154,18 +157,78 @@ Deno.serve(async (req) => {
       // The function is cut off at 150 s (HTTP 546), with nothing kept: the
       // AI given until 135 s from the start, so a run that will not finish
       // ends itself and says why (0305).
-      const proposeWith = async (md: string) =>
-        figured(tidyProposal(await beforeDeadline(geminiLight([{ text: proposePrompt({ lines: input, examples, rulesMd: md, constraints, pallet: { spec, plan } }) }],
-          PROPOSAL_SCHEMA, "packing_propose", true), started + PACKING_DEADLINE_MS), input));
-      await run.step("ai", `${input.length} 品目・見積もり ${plan.min_pallets ?? "?"} 枚`);
-      let proposal = await proposeWith(rules.body_md ?? "");
+      //
+      // 0307: the draft first (計算での振り分け: every piece put, the height
+      // and the weight kept), then the AI asked only for the moves that make
+      // it better — a short answer. Gemini first; Claude when Gemini could
+      // not (or when chosen: engine 'claude'); the draft itself when neither
+      // could, or when no AI is wanted (engine 'draft'). Never "no pallets".
+      await run.step("draft");
+      const classOf = (pl: { lines: { line_no?: number | null }[] }) =>
+        input.find((l) => l.line_no === pl.lines[0]?.line_no)?.class_code ?? null;
+      const asProposal = (ps: { no: number; lines: { line_no?: number | null; qty?: number | null }[] }[], rationale: string) =>
+        figured(tidyProposal({ pallets: ps.map((p) => ({ no: p.no, lines: p.lines.map((l) => ({ line_no: l.line_no, qty: l.qty })) })), rationale }, input));
+      const withClass = (p: Proposal) => p.pallets.map((pl) => ({ ...pl, class_code: classOf(pl) }));
+      const draft = asProposal(packDraft(input.map((l) => ({ ...l, line_no: l.line_no ?? 0 })), plan, spec),
+        "計算での振り分け（下書き）: 識別コードごとにパレットを分け、重いメーカー・重い商品から順に、高さと重さの上限まで積みました。");
+      const engine = ["gemini", "claude", "draft"].includes(String(body.engine)) ? String(body.engine) : "auto";
+      const claude = engine === "auto" || engine === "claude" ? await claudeKey() : null;
+      const refineWith = async (md: string, ai: "gemini" | "claude", until: number) => {
+        const prompt = refinePrompt({ lines: input, draft: draftText(withClass(draft)), examples, rulesMd: md, constraints, pallet: { spec, plan } });
+        const raw = ai === "gemini"
+          ? await beforeDeadline(geminiLight([{ text: prompt }], REFINE_SCHEMA, "packing_refine", true), until)
+          : await beforeDeadline(claudeJson(claude!, prompt, REFINE_JSON_SCHEMA, "packing_refine", until - Date.now()), until);
+        if (!Array.isArray(raw.moves)) throw new Error(`bad answer: ${ai === "gemini" ? "Gemini" : "Claude"} gave no moves`);
+        const moved = applyMoves(withClass(draft), raw.moves);
+        const why = String(raw.rationale ?? "").trim();
+        return { p: asProposal(moved.pallets, why || (moved.done.length ? "" : "下書きのままでよいと判断しました。")), done: moved.done, skipped: moved.skipped };
+      };
+      type Tried = { ai: string; ok: boolean; ms: number; moves?: number; skipped?: number; error?: string };
+      const tried: Tried[] = [];
+      const attempt = async (ai: "gemini" | "claude", until: number, md: string) => {
+        const t = Date.now();
+        try {
+          const r = await refineWith(md, ai, until);
+          tried.push({ ai, ok: true, ms: Date.now() - t, moves: r.done.length, skipped: r.skipped.length });
+          return r;
+        } catch (e) {
+          if (e instanceof PackingCancelled) throw e;
+          const f = lightFailure();
+          tried.push({ ai, ok: false, ms: Date.now() - t, error: [String((e as Error)?.message ?? e), f ? `(${f.kind} ${f.status ?? ""})` : ""].join(" ").trim().slice(0, 300) });
+          return null;
+        }
+      };
+      let proposal = draft;
+      let source = "draft";
+      let skippedMoves: string[] = [];
+      if (engine !== "draft") {
+        await run.step("ai", `${input.length} 品目・下書き ${draft.pallets.length} 枚を ${engine === "claude" ? "Claude" : "Gemini"} で手直し`);
+        let got = engine === "claude" ? null : await attempt("gemini", started + (claude ? 80_000 : PACKING_DEADLINE_MS), rules.body_md ?? "");
+        let by = "gemini";
+        if (!got && claude) {
+          if (engine !== "claude") await run.step("ai", "Gemini で手直しできなかったため Claude で手直し");
+          got = await attempt("claude", started + PACKING_DEADLINE_MS, rules.body_md ?? "");
+          by = "claude";
+        }
+        if (got) {
+          const dScore = hScore(packingChecks(draft, constraints, spec.max_height_cm));
+          const rScore = hScore(packingChecks(got.p, constraints, spec.max_height_cm));
+          if (got.p.pallets.length && rScore <= dScore) {
+            proposal = got.p;
+            source = by;
+            skippedMoves = got.skipped;
+          } else {
+            tried.push({ ai: by, ok: false, ms: 0, error: "手直しで決まりに合わなくなったため、下書きを使いました" });
+          }
+        }
+      }
       await run.step("check", `${proposal.pallets.length} 枚`);
       const baseChecks = packingChecks(proposal, constraints, spec.max_height_cm);
       let checks = baseChecks;
       let chosen = "base";
-      let tried = 0;
+      let triedEdits = 0;
       let runId: number | null = null;
-      if (hHasError(baseChecks) && rules.body_md && body.harness !== false && Date.now() - started < 60000) {
+      if (hHasError(baseChecks) && rules.body_md && body.harness !== false && engine !== "draft" && Date.now() - started < 60000) {
         await run.step("harness", hFailing(baseChecks).map((c) => c.message).join(" / ").slice(0, 280));
         const evidence = [
           `## 今回の発注（${input.length} 行）\n` + input.slice(0, 60).map((l) =>
@@ -187,7 +250,9 @@ Deno.serve(async (req) => {
           keep_base: (r as Record<string, unknown>).keep_base === true,
           rationale: typeof (r as Record<string, unknown>).rationale === "string" ? String((r as Record<string, unknown>).rationale).slice(0, 600) : null,
         }));
-        const probes = await Promise.all(edits.map((e) => (e.md ? proposeWith(e.md).catch(() => null) : Promise.resolve(null))));
+        const probes = await Promise.all(edits.map((e) =>
+          e.md ? refineWith(e.md, "gemini", started + PACKING_DEADLINE_MS).then((r) => r.p).catch(() => null) : Promise.resolve(null)
+        ));
         const cands: (HCandidate & { p?: typeof proposal })[] = [
           { label: "base", score: hScore(baseChecks), checks: baseChecks, p: proposal },
           ...edits.map((e, i) => {
@@ -196,7 +261,7 @@ Deno.serve(async (req) => {
             return { label: e.label, score: c ? hScore(c) : null, checks: c, keep_base: e.keep_base, harness_md: e.md, rationale: e.rationale, p: pr ?? undefined };
           }),
         ];
-        tried = edits.filter((e) => e.md).length;
+        triedEdits = edits.filter((e) => e.md).length;
         const best = pickBest(cands);
         chosen = best.label;
         if (best.p) proposal = best.p;
@@ -209,8 +274,14 @@ Deno.serve(async (req) => {
         });
         runId = typeof id === "number" ? id : null;
       }
+      if (source === "draft" && engine !== "draft") {
+        const why = tried.filter((t) => !t.ok).map((t) => `${t.ai === "claude" ? "Claude" : "Gemini"}: ${t.error ?? ""}`).join(" / ");
+        proposal.warnings.push(`AIで手直しできなかったため、計算での振り分け（下書き）を出しました${why ? `（${why.slice(0, 200)}）` : ""}`);
+        if (!claude && engine !== "gemini") proposal.warnings.push("Claude のキーが AI設定 にないため、Claude では試していません");
+      }
+      if (skippedMoves.length) proposal.warnings.push(`AIの移動のうち ${skippedMoves.length} 件は守れないため行いませんでした: ${skippedMoves.slice(0, 3).join(" / ")}`);
       if (!proposal.pallets.length) {
-        await run.end({ status: "failed", error: "the AI gave no pallets", cause: "no_pallets" });
+        await run.end({ status: "failed", error: "no pallets: nothing to pack", cause: "no_pallets" });
         return json({ message: "the AI gave no pallets", ai_failure: lightFailure() }, 502);
       }
       // Still too tall: split at whole cartons, so no pallet passes the height.
@@ -227,7 +298,7 @@ Deno.serve(async (req) => {
         cap_m3: plan.cap_m3, known: plan.known,
       };
       const harnessInfo = {
-        version: rules.version ?? null, run_id: runId, chosen, tried, base_score: hScore(baseChecks), score: hScore(checks),
+        version: rules.version ?? null, run_id: runId, chosen, tried: triedEdits, base_score: hScore(baseChecks), score: hScore(checks),
         problems: hFailing(checks).map((c) => ({ severity: c.severity, message: c.message })),
       };
       await run.step("save");
@@ -236,7 +307,10 @@ Deno.serve(async (req) => {
           title: String(body.title ?? "").slice(0, 200) || "パッキング提案",
           order_id: body.order_id ?? null, order_file_name: body.order_file_name ?? null, order_path: body.order_path ?? null,
           input_lines: input, constraints, rationale: proposal.rationale,
-          proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan },
+          proposal: {
+            pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan,
+            source, engine, tried, draft_pallets: draft.pallets.length,
+          },
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null,
         },
       });
@@ -248,7 +322,11 @@ Deno.serve(async (req) => {
       await run.end({ status: "done", proposal_id: id, pallets: proposal.pallets.length });
       return json({
         data: {
-          id, proposal: { pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan },
+          id,
+          proposal: {
+            pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan,
+            source, engine, tried, draft_pallets: draft.pallets.length,
+          },
           rationale: proposal.rationale,
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null, ai_failure: lightFailure(),
         },

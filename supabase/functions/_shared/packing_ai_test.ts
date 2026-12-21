@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { diffPacking, diffText, nextRules, proposalLines, proposePrompt, tidyPacking, tidyProposal } from "./packing_ai.ts";
+import { applyMoves, diffPacking, diffText, nextRules, proposalLines, proposePrompt, tidyPacking, tidyProposal } from "./packing_ai.ts";
 
 Deno.test("a packing list read: lines with their pallet, totals left out, pallets found", () => {
   const p = tidyPacking({
@@ -65,4 +65,32 @@ Deno.test("the prompt carries the rules, the examples and the order; the rules r
   const old = "# 決まり\n" + "- 基本".repeat(50);
   assertEquals(nextRules(old, "壊れた答え", ["箱物は別パレット"], "提案#3").endsWith("### 提案#3\n- 箱物は別パレット\n"), true);
   assertEquals(nextRules(old, "# 新しい決まり\n" + "- 基本".repeat(60), [], "x").startsWith("# 新しい決まり"), true);
+});
+
+Deno.test("the AI's moves on the draft: good ones done, wrong ones left with a reason, no piece lost", () => {
+  const draft = [
+    { no: 1, class_code: "BL", lines: [{ line_no: 1, qty: 100 }, { line_no: 2, qty: 40 }] },
+    { no: 2, class_code: "BL", lines: [{ line_no: 3, qty: 60 }] },
+    { no: 3, class_code: "HL", lines: [{ line_no: 4, qty: 10 }] },
+  ];
+  const r = applyMoves(draft, [
+    { line_no: 2, from: 1, to: 2, qty: 40, reason: "同じメーカーをまとめる" },
+    { line_no: 1, from: 1, to: 2, qty: 500, reason: null }, // more than there
+    { line_no: 3, from: 2, to: 3, qty: 10, reason: null }, // into another 識別コード
+    { line_no: 4, from: 3, to: 99, qty: 1, reason: null }, // nowhere
+    { line_no: "x", from: 1, to: 2, qty: 1 },
+    { line_no: 1, from: 1, to: 4, qty: 50, reason: "高さ" }, // a new pallet
+  ]);
+  assertEquals(r.done.length, 2);
+  assertEquals(r.skipped.length, 4);
+  assertEquals(r.pallets.map((p) => [p.no, p.class_code, p.lines]), [
+    [1, "BL", [{ line_no: 1, qty: 50 }]],
+    [2, "BL", [{ line_no: 3, qty: 60 }, { line_no: 2, qty: 40 }]],
+    [3, "HL", [{ line_no: 4, qty: 10 }]],
+    [4, "BL", [{ line_no: 1, qty: 50 }]],
+  ]);
+  // The draft itself is not changed.
+  assertEquals(draft[0].lines[1].qty, 40);
+  // Nothing (or not a list) leaves the draft as it was.
+  assertEquals(applyMoves(draft, null).pallets.length, 3);
 });

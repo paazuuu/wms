@@ -255,3 +255,88 @@ export function splitTall<P extends SplitPallet>(
   }
   return { pallets: out.map((p, i) => ({ ...p, no: i + 1 })), split };
 }
+
+/** A line for the draft: its 識別コード (HL, BL …) and maker as well. */
+export type DraftLine = PlanLine & { line_no: number; product_code?: string | null; maker?: string | null; class_code?: string | null };
+export type DraftPallet = { no: number; class_code: string | null; lines: { line_no: number; qty: number }[] };
+
+/** 計算での振り分け (the draft, no AI): every piece put, always. One
+ * 識別コード to a pallet (the rules: different codes on different
+ * pallets); within it the makers with the most weight first, and each
+ * maker's heaviest lines first (heavy at the bottom, the first pallets).
+ * Pallets are filled to the volume under the height and to the weight; a
+ * line is cut at whole cartons only when it must be — when the room left
+ * is small and the whole line fits on a pallet of its own, it starts the
+ * next pallet instead (the same 品番 kept together). */
+export function packDraft(lines: DraftLine[], plan: Plan, spec: PalletSpec): DraftPallet[] {
+  void spec;
+  const kgOf = (e: LineEst) => e.kg ?? e.cartons * TYPICAL_CARTON.goods_kg;
+  const classes = new Map<string, DraftLine[]>();
+  for (const l of lines) {
+    if ((l.qty ?? 0) <= 0) continue;
+    const k = String(l.class_code ?? "").trim().toUpperCase();
+    classes.set(k, [...(classes.get(k) ?? []), l]);
+  }
+  const order = [...classes.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+  const out: DraftPallet[] = [];
+  for (const ck of order) {
+    const g = classes.get(ck)!;
+    const makerKg = new Map<string, number>();
+    const maker = (l: DraftLine) => String(l.maker ?? "").trim().toUpperCase();
+    const lineKg = (l: DraftLine) => {
+      const e = plan.per.get(l.line_no);
+      return e ? kgOf(e) : 0;
+    };
+    for (const l of g) makerKg.set(maker(l), (makerKg.get(maker(l)) ?? 0) + lineKg(l));
+    g.sort((a, b) =>
+      (makerKg.get(maker(b)) ?? 0) - (makerKg.get(maker(a)) ?? 0) || maker(a).localeCompare(maker(b)) ||
+      lineKg(b) - lineKg(a) || a.line_no - b.line_no
+    );
+    let cur: DraftPallet = { no: 0, class_code: ck || null, lines: [] };
+    let m3 = 0, kg = 0;
+    const open = () => {
+      cur = { no: out.length + 1, class_code: ck || null, lines: [] };
+      out.push(cur);
+      m3 = 0;
+      kg = 0;
+    };
+    const put = (line_no: number, qty: number) => {
+      const at = cur.lines.find((x) => x.line_no === line_no);
+      if (at) at.qty += qty;
+      else cur.lines.push({ line_no, qty });
+    };
+    open();
+    for (const l of g) {
+      const all = l.qty ?? 0;
+      const e = plan.per.get(l.line_no);
+      if (!e || e.cartons <= 0) {
+        put(l.line_no, all);
+        continue;
+      }
+      const pm3 = e.vol_m3 / all, pkg = kgOf(e) / all;
+      const step = Math.max(1, Math.round(all / e.cartons)); // one carton's pieces
+      const roomM3 = plan.cap_m3 - m3, roomKg = plan.cap_kg - kg;
+      const fitsHere = all * pm3 <= roomM3 && all * pkg <= roomKg;
+      const fitsAlone = all * pm3 <= plan.cap_m3 && all * pkg <= plan.cap_kg;
+      if (!fitsHere && fitsAlone && cur.lines.length && (roomM3 < plan.cap_m3 * 0.2 || roomKg < plan.cap_kg * 0.2)) open();
+      let left = all;
+      while (left > 0) {
+        let fit = Math.floor(Math.min((plan.cap_m3 - m3) / pm3, (plan.cap_kg - kg) / Math.max(pkg, 1e-9)) + 1e-9);
+        fit = Math.floor(fit / step) * step;
+        if (fit <= 0) {
+          if (cur.lines.length) {
+            open();
+            continue;
+          }
+          fit = step; // one carton bigger than a pallet: on its own
+        }
+        const take = Math.min(left, fit);
+        put(l.line_no, take);
+        m3 += take * pm3;
+        kg += take * pkg;
+        left -= take;
+      }
+    }
+  }
+  return out.filter((p) => p.lines.length).map((p, i) => ({ ...p, no: i + 1 }));
+}

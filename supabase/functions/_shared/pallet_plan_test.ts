@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { estimateLine, PALLET_DEFAULTS, palletFigures, palletSpec, planPallets, splitTall, tareEstimate } from "./pallet_plan.ts";
+import { estimateLine, packDraft, PALLET_DEFAULTS, palletFigures, palletSpec, planPallets, splitTall, tareEstimate } from "./pallet_plan.ts";
 
 const spec = PALLET_DEFAULTS;
 
@@ -52,4 +52,32 @@ Deno.test("the fewest pallets under the height; a pallet too tall is split at wh
   // A pallet low enough is left as it is.
   const low = [{ no: 1, lines: [{ line_no: 2, qty: 6000 }] }];
   assertEquals(splitTall(low, plan, lineQty, spec).split, []);
+});
+
+Deno.test("the draft: every piece put, one 識別コード to a pallet, under the height and weight, a line kept whole when it fits alone", () => {
+  const spec = palletSpec({}, null);
+  const big = { pcs: 10, l: 60, w: 40, h: 40, kg: 12 }; // 0.096 m³ a carton
+  const small = { pcs: 100, l: 30, w: 20, h: 20, kg: 3 };
+  const lines = [
+    { line_no: 1, qty: 120, maker: "テスト玩具", class_code: "BL", carton: big },
+    { line_no: 2, qty: 50, maker: "テスト玩具", class_code: "BL", carton: big },
+    { line_no: 3, qty: 1000, maker: "テスト商事", class_code: "BL", carton: small },
+    { line_no: 4, qty: 300, maker: "テスト商事", class_code: "HL", carton: small },
+    { line_no: 5, qty: 7, maker: null, class_code: null, carton: null },
+  ];
+  const plan = planPallets(lines, spec);
+  const d = packDraft(lines, plan, spec);
+  const put = new Map<number, number>();
+  for (const p of d) for (const x of p.lines) put.set(x.line_no, (put.get(x.line_no) ?? 0) + x.qty);
+  assertEquals([...put.entries()].sort((a, b) => a[0] - b[0]), lines.map((l) => [l.line_no, l.qty]));
+  // Each pallet one 識別コード; BL first, then HL, then none.
+  assertEquals(d.map((p) => p.class_code).filter((c, i, a) => a.indexOf(c) === i), ["BL", "HL", null]);
+  const qty = new Map(lines.map((l) => [l.line_no, l.qty]));
+  for (const p of d) {
+    const f = palletFigures(p, plan, qty, spec);
+    assert(f.height_cm <= spec.max_height_cm + 2, `P${p.no} ${f.height_cm}cm`);
+    // Cut only at whole cartons.
+    for (const x of p.lines) if (x.line_no <= 2) assertEquals(x.qty % 10, 0);
+  }
+  assertEquals(d.map((p) => p.no), d.map((_, i) => i + 1));
 });
