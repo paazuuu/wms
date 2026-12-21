@@ -371,9 +371,21 @@ export const REFINE_SCHEMA = {
   properties: {
     moves: {
       type: "array",
-      items: { type: "object", properties: { line_no: num, from: num, to: num, qty: num, reason: str } },
+      items: {
+        type: "object",
+        properties: {
+          line_no: { type: "integer" },
+          from: { type: "integer" },
+          to: { type: "integer" },
+          qty: { type: "integer" },
+          reason: { type: "string" },
+        },
+        // Every number is asked for: with nullable fields the model once
+        // answered {"from":2,"to":1e-322} and nothing else.
+        required: ["line_no", "from", "to", "qty"],
+      },
     },
-    rationale: str,
+    rationale: { type: "string" },
   },
   required: ["moves"],
 };
