@@ -2091,5 +2091,19 @@
   "ackRetireAsk": "停止使用 Claude 密钥“{name}”吗？",
   "ackStop": "停用",
   "ackStopped": "已停用",
-  "ackModelHint": "模型（空白为 claude-opus-5-5）"
+  "ackModelHint": "模型（空白为 claude-opus-5-5）",
+  "oplHowTitle": "共有 {n} 个装箱单文件",
+  "oplHowBody": "合并为一个出库，还是每个文件各建一个出库？\n一个订单要分成两个以上的托盘或出库（如大件商品）时，请选择“每个文件一个出库”。合并时，托盘编号按文件顺序连续编号。",
+  "oplMerge": "合并为一个出库",
+  "oplSplit": "每个文件一个出库",
+  "oplNoteFile": "自制装箱单：{file}",
+  "oplFilesTitle": "已读取装箱单文件",
+  "oplFileTook": "已装 {took} 个（装箱单为 {qty} 个）",
+  "oplFilePallets": "托盘 {from}～{to}",
+  "oplFileIssues": "库存中没有 {missing} 行、无法确定商品 {many} 行、超过剩余 {short} 行",
+  "oplFileOpen": "打开出库 #{id}",
+  "oplFileThis": "这是本画面的出库。",
+  "oplFileNone": "没有可装的库存，未建立出库。",
+  "oplUnread": "无法读取的文件：{n} 个（没有品番或JAN及数量列）",
+  "oplSplitDone": "已建立 {n} 个出库（预定），各自保留相应库存。"
 }

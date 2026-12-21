@@ -6305,5 +6305,87 @@
   },
   "ackStop": "使わない",
   "ackStopped": "使わないようにしました",
-  "ackModelHint": "モデル（空欄なら claude-opus-5-5）"
+  "ackModelHint": "モデル（空欄なら claude-opus-5-5）",
+  "oplHowTitle": "PLファイルが {n} 個あります",
+  "@oplHowTitle": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "oplHowBody": "1つの出庫にまとめますか？ それともファイルごとに別の出庫にしますか？\n大きな商品などで、1つの発注を2つ以上のパレット・出庫に分けるときは「ファイルごとに出庫」を選んでください。まとめるときは、パレット番号をファイルの順に続けて付けます。",
+  "oplMerge": "1つの出庫にまとめる",
+  "oplSplit": "ファイルごとに出庫",
+  "oplNoteFile": "自作のPL：{file}",
+  "@oplNoteFile": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "oplFilesTitle": "PLファイルを読み込みました",
+  "oplFileTook": "{took} 個を載せました（PLは {qty} 個）",
+  "@oplFileTook": {
+    "placeholders": {
+      "took": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "oplFilePallets": "パレット {from}〜{to}",
+  "@oplFilePallets": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "oplFileIssues": "在庫にない {missing} 行・品が決まらない {many} 行・残りより多い {short} 行",
+  "@oplFileIssues": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      },
+      "many": {
+        "type": "String"
+      },
+      "short": {
+        "type": "String"
+      }
+    }
+  },
+  "oplFileOpen": "出庫 #{id} を開く",
+  "@oplFileOpen": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "oplFileThis": "この画面の出庫です。",
+  "oplFileNone": "載せられる在庫がなかったため、出庫は作っていません。",
+  "oplUnread": "読めなかったファイル：{n} 個（品番またはJANと数量の列がありません）",
+  "@oplUnread": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "oplSplitDone": "{n} 個の出庫（予定）を作りました。それぞれ、その分の在庫を取り置きます。",
+  "@oplSplitDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

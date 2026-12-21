@@ -7448,4 +7448,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ackModelHint => 'Model (blank: claude-opus-5-5)';
+
+  @override
+  String oplHowTitle(String n) {
+    return '$n packing list files';
+  }
+
+  @override
+  String get oplHowBody =>
+      'Put them all in one shipment, or make a shipment for each file?\nChoose “A shipment per file” when one order goes out in two or more shipments (large products, for example). When they are put together, the pallets are numbered on, file after file.';
+
+  @override
+  String get oplMerge => 'One shipment';
+
+  @override
+  String get oplSplit => 'A shipment per file';
+
+  @override
+  String oplNoteFile(String file) {
+    return 'Own packing list: $file';
+  }
+
+  @override
+  String get oplFilesTitle => 'Packing lists read in';
+
+  @override
+  String oplFileTook(String took, String qty) {
+    return '$took pieces put (the list has $qty)';
+  }
+
+  @override
+  String oplFilePallets(String from, String to) {
+    return 'Pallets $from–$to';
+  }
+
+  @override
+  String oplFileIssues(String missing, String many, String short) {
+    return '$missing rows not in stock, $many rows unclear, $short rows more than is left';
+  }
+
+  @override
+  String oplFileOpen(String id) {
+    return 'Open shipment #$id';
+  }
+
+  @override
+  String get oplFileThis => 'This is the shipment on this screen.';
+
+  @override
+  String get oplFileNone => 'No stock left to put, so no shipment was made.';
+
+  @override
+  String oplUnread(String n) {
+    return 'Files not read: $n (no 品番 or JAN and quantity columns)';
+  }
+
+  @override
+  String oplSplitDone(String n) {
+    return '$n planned shipments made; each holds its stock.';
+  }
 }

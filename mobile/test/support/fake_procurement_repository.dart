@@ -370,7 +370,8 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<int>> saveShipment(Map<String, dynamic> shipment) async {
     savedShipments.add(shipment);
-    return ApiSuccess((shipment['id'] as int?) ?? 7);
+    // 7 for the first new one, then 8, 9 …
+    return ApiSuccess((shipment['id'] as int?) ?? 6 + savedShipments.where((x) => x['id'] == null).length);
   }
 
   @override

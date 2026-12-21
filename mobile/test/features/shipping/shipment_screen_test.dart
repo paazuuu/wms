@@ -29,7 +29,9 @@ class _Picker extends FilePicker {
     bool lockParentWindow = false,
     bool readSequential = false,
   }) async =>
-      toPick.isEmpty ? null : FilePickerResult([toPick.removeAt(0)]);
+      toPick.isEmpty
+          ? null
+          : FilePickerResult(allowMultiple ? [for (; toPick.isNotEmpty;) toPick.removeAt(0)] : [toPick.removeAt(0)]);
 
   @override
   Future<String?> saveFile({
@@ -100,6 +102,97 @@ void main() {
     ]);
     // The file kept as the shipment's packing list.
     expect(repo.docs.map((d) => (d.$2, d.$3)), contains(('packing_list', 'my_pl.csv')));
+  });
+
+  List<PcStockLine> twoOrders() => [
+        // The big product: 30 in order 1, 20 in order 2 (the oldest first).
+        PcStockLine(
+          line: const PcLine(id: 21, lineNo: 1, productCode: 'BIG-1', name: '大きな商品', delivered: 30),
+          caseNo: 'PC-000001',
+          free: 30,
+          classCode: 'AB12',
+          warehouseId: 1,
+          orderId: 1,
+          orderAt: DateTime(2026, 9, 1),
+        ),
+        PcStockLine(
+          line: const PcLine(id: 31, lineNo: 1, productCode: 'BIG-1', name: '大きな商品', delivered: 20),
+          caseNo: 'PC-000002',
+          free: 20,
+          classCode: 'AB12',
+          warehouseId: 1,
+          orderId: 2,
+          orderAt: DateTime(2026, 10, 1),
+        ),
+        const PcStockLine(
+          line: PcLine(id: 22, lineNo: 2, productCode: 'SML-2', name: '小さな商品', delivered: 100),
+          caseNo: 'PC-000001',
+          free: 100,
+          classCode: 'AB12',
+          warehouseId: 1,
+          orderId: 1,
+        ),
+      ];
+  PlatformFile csvFile(String name, String csv) =>
+      PlatformFile(name: name, size: csv.length, bytes: Uint8List.fromList(utf8.encode(csv)));
+
+  testWidgets('two PLs made by hand, a shipment to each: the second takes only what the first left', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: twoOrders());
+    await pumpPc(tester, const ShipmentScreen(), repo, size: const Size(1400, 1400));
+    picker.toPick
+      ..add(csvFile('pl_1.csv', 'パレット,品番,数量\n1,BIG-1,40\n2,SML-2,100\n'))
+      ..add(csvFile('pl_2.csv', 'パレット,品番,数量\n1,BIG-1,20\n'))
+      ..add(csvFile('memo.csv', 'メモ\nこんにちは\n'));
+    await tester.tap(find.byKey(const ValueKey('shipment-own-pl')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('own-pl-how')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('own-pl-split')));
+    await tester.pumpAndSettle();
+    // This one: 40 of BIG-1 (30 of order 1, 10 of order 2) and SML-2.
+    expect(repo.savedShipments[0]['lines'], [
+      {'line_id': 21, 'pallet_no': 1, 'qty': 30},
+      {'line_id': 31, 'pallet_no': 1, 'qty': 10},
+      {'line_id': 22, 'pallet_no': 2, 'qty': 100},
+    ]);
+    // The second file: the 10 left of BIG-1 only, a shipment of its own.
+    final second = repo.savedShipments[1];
+    expect(second['lines'], [
+      {'line_id': 31, 'pallet_no': 1, 'qty': 10},
+    ]);
+    expect(second['note'], '自作のPL：pl_2.csv');
+    expect(second['warehouse_id'], 1);
+    expect(repo.docs.map((d) => (d.$1.shipmentId, d.$2, d.$3)), [(7, 'packing_list', 'pl_1.csv'), (8, 'packing_list', 'pl_2.csv')]);
+    expect(find.byKey(const ValueKey('own-pl-files')), findsOneWidget);
+    expect(find.text('2 個の出庫（予定）を作りました。それぞれ、その分の在庫を取り置きます。'), findsOneWidget);
+    expect(find.text('10 個を載せました（PLは 20 個）'), findsOneWidget);
+    expect(find.text('在庫にない 0 行・品が決まらない 0 行・残りより多い 1 行'), findsOneWidget);
+    expect(find.byKey(const ValueKey('own-pl-open-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('own-pl-unread')), findsOneWidget);
+    expect(find.text('・memo.csv'), findsOneWidget);
+  });
+
+  testWidgets('two PLs made by hand in one shipment: the pallets numbered on, both files kept', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: twoOrders());
+    await pumpPc(tester, const ShipmentScreen(), repo, size: const Size(1400, 1400));
+    picker.toPick
+      ..add(csvFile('pl_a.csv', 'パレット,品番,数量\n1,BIG-1,30\n'))
+      ..add(csvFile('pl_b.csv', 'パレット,品番,数量\n1,BIG-1,20\n2,SML-2,50\n'));
+    await tester.tap(find.byKey(const ValueKey('shipment-own-pl')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('own-pl-merge')));
+    await tester.pumpAndSettle();
+    expect(find.text('パレット 2〜3'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('own-pl-ok')));
+    await tester.pumpAndSettle();
+    expect(repo.savedShipments, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('shipment-save')));
+    await tester.pumpAndSettle();
+    expect(repo.savedShipments.single['lines'], [
+      {'line_id': 21, 'pallet_no': 1, 'qty': 30},
+      {'line_id': 31, 'pallet_no': 2, 'qty': 20},
+      {'line_id': 22, 'pallet_no': 3, 'qty': 50},
+    ]);
+    expect(repo.docs.map((d) => d.$3), ['pl_a.csv', 'pl_b.csv']);
   });
 
   testWidgets('stock put on two pallets, saved and shipped', (tester) async {

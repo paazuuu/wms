@@ -173,3 +173,83 @@ int pcOwnPlMatch(PcOwnPlRow row, List<({String? code, String? jan})> products) {
   if (ends.length == 1) return ends.single;
   return ends.isEmpty ? -1 : -2;
 }
+
+/// One 自作のPL put on the stock: what each stock line gives to which
+/// pallet, and what could not be put.
+class PcOwnPlPlan {
+  const PcOwnPlPlan({
+    required this.takes,
+    required this.missing,
+    required this.many,
+    required this.short,
+    required this.learn,
+  });
+
+  /// (the product's group, the stock line, the pallet, pieces).
+  final List<({int group, int id, int pallet, int qty})> takes;
+  final List<PcOwnPlRow> missing, many;
+
+  /// The rows asking more than is left, and by how many.
+  final List<(PcOwnPlRow, int)> short;
+
+  /// The cartons the PL tells (one carton to the row), by 品番.
+  final Map<String, Map<String, dynamic>> learn;
+
+  int get took => takes.fold(0, (a, t) => a + t.qty);
+  Set<int> get pallets => {for (final t in takes) t.pallet};
+}
+
+/// [pl] put on the stock: each row on the product it names ([products],
+/// one to a group of [groups]), taken from the group's lines in order (the
+/// oldest order first) as far as each has [left] — what was taken by the
+/// rows before (and by the files before, when [used] is given; it is
+/// added to) counted. The row's pallet is its パレット column (else 1),
+/// plus [palletBase]: several PLs in one shipment go on after each other.
+PcOwnPlPlan pcOwnPlPlan(
+  PcOwnPl pl,
+  List<({String? code, String? jan})> products,
+  List<List<({int id, int left})>> groups, {
+  int palletBase = 0,
+  Map<int, int>? used,
+}) {
+  final use = used ?? <int, int>{};
+  final takes = <({int group, int id, int pallet, int qty})>[];
+  final missing = <PcOwnPlRow>[], many = <PcOwnPlRow>[];
+  final short = <(PcOwnPlRow, int)>[];
+  final learn = <String, Map<String, dynamic>>{};
+  for (final r in pl.rows) {
+    final i = pcOwnPlMatch(r, products);
+    if (i < 0) {
+      (i == -1 ? missing : many).add(r);
+      continue;
+    }
+    final no = (r.palletNo ?? 1) + palletBase;
+    var rest = r.qty;
+    for (final s in groups[i]) {
+      if (rest <= 0) break;
+      final free = s.left - (use[s.id] ?? 0);
+      final t = free < rest ? (free < 0 ? 0 : free) : rest;
+      if (t <= 0) continue;
+      takes.add((group: i, id: s.id, pallet: no, qty: t));
+      use[s.id] = (use[s.id] ?? 0) + t;
+      rest -= t;
+    }
+    if (rest > 0) short.add((r, rest));
+    // One carton to the row: its 入数, size and weight are the carton's.
+    final code = products[i].code;
+    final d = r.dims;
+    if (code != null && r.boxes == 1 && !learn.containsKey(code) && (d != null || r.weightKg != null)) {
+      learn[code] = {
+        'code': code,
+        'pcs': r.qty,
+        if (d != null) ...{'l': d.$1, 'w': d.$2, 'h': d.$3},
+        if (r.weightKg != null) 'kg': r.weightKg,
+      };
+    }
+  }
+  return PcOwnPlPlan(takes: takes, missing: missing, many: many, short: short, learn: learn);
+}
+
+/// One file read in: its name, what it said, how it was put, and the
+/// shipment it made (several PLs, a shipment to each).
+typedef PcOwnPlDone = ({String name, PcOwnPl pl, PcOwnPlPlan plan, int? id});

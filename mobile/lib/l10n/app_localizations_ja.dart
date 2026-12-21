@@ -7317,4 +7317,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ackModelHint => 'モデル（空欄なら claude-opus-5-5）';
+
+  @override
+  String oplHowTitle(String n) {
+    return 'PLファイルが $n 個あります';
+  }
+
+  @override
+  String get oplHowBody =>
+      '1つの出庫にまとめますか？ それともファイルごとに別の出庫にしますか？\n大きな商品などで、1つの発注を2つ以上のパレット・出庫に分けるときは「ファイルごとに出庫」を選んでください。まとめるときは、パレット番号をファイルの順に続けて付けます。';
+
+  @override
+  String get oplMerge => '1つの出庫にまとめる';
+
+  @override
+  String get oplSplit => 'ファイルごとに出庫';
+
+  @override
+  String oplNoteFile(String file) {
+    return '自作のPL：$file';
+  }
+
+  @override
+  String get oplFilesTitle => 'PLファイルを読み込みました';
+
+  @override
+  String oplFileTook(String took, String qty) {
+    return '$took 個を載せました（PLは $qty 個）';
+  }
+
+  @override
+  String oplFilePallets(String from, String to) {
+    return 'パレット $from〜$to';
+  }
+
+  @override
+  String oplFileIssues(String missing, String many, String short) {
+    return '在庫にない $missing 行・品が決まらない $many 行・残りより多い $short 行';
+  }
+
+  @override
+  String oplFileOpen(String id) {
+    return '出庫 #$id を開く';
+  }
+
+  @override
+  String get oplFileThis => 'この画面の出庫です。';
+
+  @override
+  String get oplFileNone => '載せられる在庫がなかったため、出庫は作っていません。';
+
+  @override
+  String oplUnread(String n) {
+    return '読めなかったファイル：$n 個（品番またはJANと数量の列がありません）';
+  }
+
+  @override
+  String oplSplitDone(String n) {
+    return '$n 個の出庫（予定）を作りました。それぞれ、その分の在庫を取り置きます。';
+  }
 }

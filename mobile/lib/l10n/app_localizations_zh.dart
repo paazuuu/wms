@@ -7265,4 +7265,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ackModelHint => '模型（空白为 claude-opus-5-5）';
+
+  @override
+  String oplHowTitle(String n) {
+    return '共有 $n 个装箱单文件';
+  }
+
+  @override
+  String get oplHowBody =>
+      '合并为一个出库，还是每个文件各建一个出库？\n一个订单要分成两个以上的托盘或出库（如大件商品）时，请选择“每个文件一个出库”。合并时，托盘编号按文件顺序连续编号。';
+
+  @override
+  String get oplMerge => '合并为一个出库';
+
+  @override
+  String get oplSplit => '每个文件一个出库';
+
+  @override
+  String oplNoteFile(String file) {
+    return '自制装箱单：$file';
+  }
+
+  @override
+  String get oplFilesTitle => '已读取装箱单文件';
+
+  @override
+  String oplFileTook(String took, String qty) {
+    return '已装 $took 个（装箱单为 $qty 个）';
+  }
+
+  @override
+  String oplFilePallets(String from, String to) {
+    return '托盘 $from～$to';
+  }
+
+  @override
+  String oplFileIssues(String missing, String many, String short) {
+    return '库存中没有 $missing 行、无法确定商品 $many 行、超过剩余 $short 行';
+  }
+
+  @override
+  String oplFileOpen(String id) {
+    return '打开出库 #$id';
+  }
+
+  @override
+  String get oplFileThis => '这是本画面的出库。';
+
+  @override
+  String get oplFileNone => '没有可装的库存，未建立出库。';
+
+  @override
+  String oplUnread(String n) {
+    return '无法读取的文件：$n 个（没有品番或JAN及数量列）';
+  }
+
+  @override
+  String oplSplitDone(String n) {
+    return '已建立 $n 个出库（预定），各自保留相应库存。';
+  }
 }

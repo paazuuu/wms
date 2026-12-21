@@ -23,7 +23,7 @@ import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/carton.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/data/file_rows.dart' show readSheetRows;
-import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions, pcPickFile;
+import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions, pcPickFiles;
 import '../../procurement/presentation/pc_ui.dart';
 import '../data/packing_pdf.dart';
 import '../domain/own_pl.dart';
@@ -106,8 +106,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   String _aiEngine = 'auto';
 
   /// 自作のPL read in and not yet kept with the shipment (it is new): kept
-  /// as its packing list once saved.
-  (String, Uint8List)? _ownPl;
+  /// as its packing lists once saved (several PLs may make one shipment).
+  List<(String, Uint8List)> _ownPls = const [];
 
   /// The cartons not known, looked up by themselves on opening (0292).
   String? _cartonNote;
@@ -403,26 +403,28 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       if (i >= 0) {
         _lines[i] = _lines[i].copyWith(qty: _lines[i].qty + qty);
       } else {
-        _lines.add(PcPackLine(
-          lineId: s.line.id!,
-          pallet: on,
-          qty: qty,
-          caseNo: s.caseNo,
-          label: s.line.label,
-          janCode: s.line.janCode,
-          productCode: s.line.productCode,
-          maker: s.line.maker,
-          classCode: s.line.classCode ?? s.classCode,
-          nameEn: s.line.nameEn,
-          unitPrice: s.line.unitPrice,
-          orderNo: s.orderNo,
-          unitWeightG: s.line.unitWeightG,
-          weightSource: s.line.weightSource,
-        ));
+        _lines.add(_packLineOf(s, qty, on));
       }
       _warehouseId ??= s.warehouseId;
     });
   }
+
+  PcPackLine _packLineOf(PcStockLine s, int qty, int pallet) => PcPackLine(
+        lineId: s.line.id!,
+        pallet: pallet,
+        qty: qty,
+        caseNo: s.caseNo,
+        label: s.line.label,
+        janCode: s.line.janCode,
+        productCode: s.line.productCode,
+        maker: s.line.maker,
+        classCode: s.line.classCode ?? s.classCode,
+        nameEn: s.line.nameEn,
+        unitPrice: s.line.unitPrice,
+        orderNo: s.orderNo,
+        unitWeightG: s.line.unitWeightG,
+        weightSource: s.line.weightSource,
+      );
 
   Map<String, dynamic> _payload() => {
         if (widget.id != null) 'id': widget.id,
@@ -457,7 +459,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final id = await pcRun(context, ref.read(procurementRepositoryProvider).saveShipment(_payload()));
     if (mounted) setState(() => _busy = false);
     if (id != null) {
-      if (_ownPl != null) await _keepOwnPl(id);
+      if (_ownPls.isNotEmpty) await _keepOwnPl(id);
       _refreshLists();
       if (_ai != null && mounted) await _takeAi(id);
     }
@@ -691,19 +693,49 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     return t;
   }
 
-  /// 自作のPL: a packing list made by hand (Excel or CSV) read in — its
+  /// 自作のPL: packing lists made by hand (Excel or CSV) read in — their
   /// rows put on the stock (by JAN or 品番, the oldest order first), on
-  /// the pallets its パレット column says (else pallet 1), in place of what
-  /// was packed. The file is kept as the shipment's packing list, and its
-  /// cartons (入数, size, weight) learnt for the packing AI. What it names
-  /// that is not in the stock, or more than is left, is said.
+  /// the pallets their パレット column says (else pallet 1), in place of
+  /// what was packed. Several files at once: one shipment of them all (the
+  /// pallets numbered on after each other), or a shipment to each file
+  /// (an order put out in several shipments: a big product needs pallets
+  /// of its own). Each file is kept as its shipment's packing list, and the
+  /// cartons (入数, size, weight) learnt for the packing AI. What a file
+  /// names that is not in the stock, or more than is left, is said.
   Future<void> _importOwnPl() async {
     final l = AppLocalizations.of(context);
-    final f = await pcPickFile();
-    if (f == null || !mounted) return;
-    final sheet = readSheetRows(f.$1, f.$2);
-    final pl = sheet == null ? null : pcReadOwnPl(sheet);
-    if (pl == null || pl.rows.isEmpty) return pcToast(context, l.oplNoColumns);
+    final files = await pcPickFiles();
+    if (files.isEmpty || !mounted) return;
+    final read = <((String, Uint8List), PcOwnPl)>[];
+    final unread = <String>[];
+    for (final f in files) {
+      final sheet = readSheetRows(f.$1, f.$2);
+      final pl = sheet == null ? null : pcReadOwnPl(sheet);
+      if (pl == null || pl.rows.isEmpty) {
+        unread.add(f.$1);
+      } else {
+        read.add((f, pl));
+      }
+    }
+    if (read.isEmpty) return pcToast(context, l.oplNoColumns);
+    var split = false;
+    if (read.length > 1) {
+      final m = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          key: const ValueKey('own-pl-how'),
+          title: Text(l.oplHowTitle('${read.length}')),
+          content: Text(l.oplHowBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(c).pop(), child: Text(l.pcCancel)),
+            OutlinedButton(key: const ValueKey('own-pl-merge'), onPressed: () => Navigator.of(c).pop(false), child: Text(l.oplMerge)),
+            FilledButton(key: const ValueKey('own-pl-split'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.oplSplit)),
+          ],
+        ),
+      );
+      if (m == null || !mounted) return;
+      split = m;
+    }
     if (_lines.isNotEmpty) {
       final ok = await showDialog<bool>(
         context: context,
@@ -721,79 +753,126 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     if (_ai != null) _undoAi(silent: true);
     final groups = pcStockGroups(_shownStock);
     final products = [for (final g in groups) (code: g.first.line.productCode, jan: g.first.line.janCode)];
-    final missing = <PcOwnPlRow>[], many = <PcOwnPlRow>[];
-    final short = <(PcOwnPlRow, int)>[];
-    final learn = <String, Map<String, dynamic>>{};
-    var took = 0;
+    final left = [
+      for (final g in groups) [for (final s in g) (id: s.line.id!, left: s.free)]
+    ];
+    final byId = {
+      for (final g in groups)
+        for (final s in g) s.line.id!: s
+    };
+    final used = <int, int>{};
+    final done = <PcOwnPlDone>[];
     setState(() {
       _lines = [];
       _pallets = [const PcPallet(no: 1)];
       _pallet = 1;
       _aiFig = const {};
     });
-    for (final r in pl.rows) {
-      final i = pcOwnPlMatch(r, products);
-      if (i < 0) {
-        (i == -1 ? missing : many).add(r);
-        continue;
+    // This shipment: every file (one after another), or the first.
+    var base = 0;
+    for (final (f, pl) in split ? read.take(1) : read) {
+      final p = pcOwnPlPlan(pl, products, left, palletBase: base, used: used);
+      final nos = {...p.pallets, if (p.pallets.isEmpty) base + 1};
+      setState(() {
+        for (final no in nos) {
+          if (!_pallets.any((x) => x.no == no)) _pallets = [..._pallets, PcPallet(no: no)];
+        }
+        _pallets.sort((a, b) => a.no.compareTo(b.no));
+      });
+      for (final t in p.takes) {
+        _add(byId[t.id]!, t.qty, pallet: t.pallet);
       }
-      final g = groups[i];
-      final no = r.palletNo ?? 1;
-      if (!_pallets.any((p) => p.no == no)) _pallets = [..._pallets, PcPallet(no: no)]..sort((a, b) => a.no.compareTo(b.no));
-      final left = g.fold<int>(0, (a, s) => a + s.free - _packed(s.line.id!));
-      final take = r.qty.clamp(0, left < 0 ? 0 : left);
-      if (take < r.qty) short.add((r, r.qty - take));
-      var rest = take;
-      for (final s in g) {
-        if (rest <= 0) break;
-        final t = (s.free - _packed(s.line.id!)).clamp(0, rest);
-        if (t > 0) _add(s, t, pallet: no);
-        rest -= t;
-      }
-      took += take;
-      // One carton to the row: its 入数, size and weight are the carton's.
-      final code = g.first.line.productCode;
-      final d = r.dims;
-      if (code != null && r.boxes == 1 && !learn.containsKey(code) && (d != null || r.weightKg != null)) {
-        learn[code] = {
-          'code': code,
-          'pcs': r.qty,
-          if (d != null) ...{'l': d.$1, 'w': d.$2, 'h': d.$3},
-          if (r.weightKg != null) 'kg': r.weightKg,
-        };
-      }
+      base = _pallets.last.no;
+      done.add((name: f.$1, pl: pl, plan: p, id: null));
     }
     setState(() {
       _pallet = _pallets.first.no;
-      _ownPl = f;
+      _ownPls = [for (final (f, _) in split ? read.take(1) : read) f];
     });
     final repo = ref.read(procurementRepositoryProvider);
+    var id = widget.id ?? _loaded?.id;
+    final others = <PcOwnPlDone>[];
+    if (split) {
+      // This one saved first, so the others take only what is left.
+      id = _editable ? await _save() : id;
+      if (id == null || !mounted) return;
+      done[0] = (name: done[0].name, pl: done[0].pl, plan: done[0].plan, id: id);
+      for (final (f, pl) in read.skip(1)) {
+        final p = pcOwnPlPlan(pl, products, left, used: used);
+        int? made;
+        if (p.takes.isNotEmpty) {
+          final r = await repo.saveShipment({
+            'warehouse_id': byId[p.takes.first.id]!.warehouseId ?? _warehouseId,
+            'shipped_on': _payload()['shipped_on'],
+            'destination': _dest.text.trim().isEmpty ? null : _dest.text.trim(),
+            'class_code': _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
+            'note': l.oplNoteFile(f.$1),
+            'pallets': [
+              for (final no in p.pallets.toList()..sort()) PcPallet(no: no).toJson()
+            ],
+            'lines': [for (final t in p.takes) _packLineOf(byId[t.id]!, t.qty, t.pallet).toJson()],
+          });
+          made = r.when(success: (v) => v, failure: (_) => null);
+          if (made != null) await repo.addDoc(PcDocOwner.shipment(made), 'packing_list', f.$1, f.$2);
+        }
+        others.add((name: f.$1, pl: pl, plan: p, id: made));
+      }
+      _refreshLists();
+      await _loadStock();
+    }
+    final learn = <String, Map<String, dynamic>>{};
+    for (final d in [...done, ...others]) {
+      for (final e in d.plan.learn.entries) {
+        learn.putIfAbsent(e.key, () => e.value);
+      }
+    }
     if (learn.isNotEmpty) await repo.cartonLearn(learn.values.toList());
-    final id = widget.id ?? _loaded?.id;
-    if (id != null && _editable) await _keepOwnPl(id);
+    if (!split && id != null && _editable) await _keepOwnPl(id);
     if (!mounted) return;
-    await showDialog<void>(
+    if (read.length == 1 && unread.isEmpty) {
+      final d = done.single;
+      await showDialog<void>(
+        context: context,
+        builder: (c) => _OwnPlResult(
+          pl: d.pl,
+          took: d.plan.took,
+          missing: d.plan.missing,
+          many: d.plan.many,
+          short: d.plan.short,
+          learnt: learn.length,
+          kept: id != null,
+        ),
+      );
+      return;
+    }
+    final go = await showDialog<int>(
       context: context,
-      builder: (c) => _OwnPlResult(
-        pl: pl,
-        took: took,
-        missing: missing,
-        many: many,
-        short: short,
+      builder: (c) => _OwnPlFiles(
+        files: [...done, ...others],
+        split: split,
+        unread: unread,
         learnt: learn.length,
         kept: id != null,
       ),
     );
+    if (!mounted) return;
+    if (go != null) {
+      context.go(AppRoutes.shipment(go));
+    } else if (split && widget.id == null && id != null) {
+      context.go(AppRoutes.shipment(id));
+    }
   }
 
-  /// The 自作のPL kept with the shipment as its packing list.
+  /// The 自作のPL kept with the shipment as its packing lists.
   Future<void> _keepOwnPl(int id) async {
-    final f = _ownPl;
-    if (f == null) return;
-    final r = await ref.read(procurementRepositoryProvider).addDoc(PcDocOwner.shipment(id), 'packing_list', f.$1, f.$2);
-    if (r is! ApiSuccess<PcDocAdded>) return;
-    _ownPl = null;
-    final s = await ref.read(procurementRepositoryProvider).shipment(id);
+    final fs = _ownPls;
+    if (fs.isEmpty) return;
+    _ownPls = const [];
+    final repo = ref.read(procurementRepositoryProvider);
+    for (final f in fs) {
+      await repo.addDoc(PcDocOwner.shipment(id), 'packing_list', f.$1, f.$2);
+    }
+    final s = await repo.shipment(id);
     if (!mounted) return;
     s.when(success: (x) => setState(() => _loaded = x), failure: (_) {});
   }
@@ -1924,6 +2003,76 @@ class _OwnPlResult extends StatelessWidget {
               const SizedBox(height: 8),
               Text(l.oplShort('${short.length}'), key: const ValueKey('own-pl-short'), style: s(amber)),
               for (final (r, n) in short.take(30)) Text('・${code(r)}  ${l.oplShortBy(fmtQty(n))}'),
+            ],
+            const SizedBox(height: 8),
+            Text(kept ? l.oplKept : l.oplKeptOnSave, style: t.textTheme.bodySmall),
+            if (learnt > 0) Text(l.oplLearnt('$learnt'), style: t.textTheme.bodySmall),
+          ]),
+        ),
+      ),
+      actions: [FilledButton(key: const ValueKey('own-pl-ok'), onPressed: () => Navigator.of(context).pop(), child: Text(l.oplOk))],
+    );
+  }
+}
+
+/// Several 自作のPL read in: each file's pieces put, what was wrong with it,
+/// and (a shipment to each file) its shipment to open — the one popped.
+class _OwnPlFiles extends StatelessWidget {
+  const _OwnPlFiles({required this.files, required this.split, required this.unread, required this.learnt, required this.kept});
+
+  final List<PcOwnPlDone> files;
+  final bool split, kept;
+  final List<String> unread;
+  final int learnt;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final red = t.colorScheme.error;
+    final amber = Colors.amber.shade800;
+    final blue = t.colorScheme.primary;
+    TextStyle s(Color c) => TextStyle(color: c, fontWeight: FontWeight.w600);
+    final made = files.where((f) => f.id != null).length;
+    return AlertDialog(
+      key: const ValueKey('own-pl-files'),
+      title: Text(l.oplFilesTitle),
+      content: SizedBox(
+        width: 520,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (split) Text(l.oplSplitDone('$made'), key: const ValueKey('own-pl-made'), style: s(made == files.length ? blue : amber)),
+            for (final (i, f) in files.indexed) ...[
+              const Divider(),
+              Text(f.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(l.oplFileTook(fmtQty(f.plan.took), fmtQty(f.pl.qty)),
+                  key: ValueKey('own-pl-file-$i'), style: s(f.plan.took == f.pl.qty ? blue : amber)),
+              if (f.plan.pallets.isNotEmpty)
+                Text(l.oplFilePallets('${f.plan.pallets.reduce((a, b) => a < b ? a : b)}',
+                    '${f.plan.pallets.reduce((a, b) => a > b ? a : b)}')),
+              if (f.plan.missing.isNotEmpty || f.plan.many.isNotEmpty || f.plan.short.isNotEmpty)
+                Text(
+                    l.oplFileIssues('${f.plan.missing.length}', '${f.plan.many.length}', '${f.plan.short.length}'),
+                    style: s(f.plan.missing.isNotEmpty || f.plan.many.isNotEmpty ? red : amber)),
+              for (final r in [...f.plan.missing, ...f.plan.many].take(10))
+                Text('・${l.oplRow('${r.row}')} ${r.code ?? r.jan ?? ''}  ${fmtQty(r.qty)}', style: t.textTheme.bodySmall),
+              if (split && f.id == null) Text(l.oplFileNone, style: s(red)),
+              if (split && f.id != null && i > 0)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: ValueKey('own-pl-open-$i'),
+                    onPressed: () => Navigator.of(context).pop(f.id),
+                    icon: const Icon(Icons.open_in_new, size: 16),
+                    label: Text(l.oplFileOpen('${f.id}')),
+                  ),
+                ),
+              if (split && i == 0) Text(l.oplFileThis, style: t.textTheme.bodySmall),
+            ],
+            if (unread.isNotEmpty) ...[
+              const Divider(),
+              Text(l.oplUnread('${unread.length}'), key: const ValueKey('own-pl-unread'), style: s(red)),
+              for (final n in unread) Text('・$n'),
             ],
             const SizedBox(height: 8),
             Text(kept ? l.oplKept : l.oplKeptOnSave, style: t.textTheme.bodySmall),

@@ -12511,6 +12511,90 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'モデル（空欄なら claude-opus-5-5）'**
   String get ackModelHint;
+
+  /// No description provided for @oplHowTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLファイルが {n} 個あります'**
+  String oplHowTitle(String n);
+
+  /// No description provided for @oplHowBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'1つの出庫にまとめますか？ それともファイルごとに別の出庫にしますか？\n大きな商品などで、1つの発注を2つ以上のパレット・出庫に分けるときは「ファイルごとに出庫」を選んでください。まとめるときは、パレット番号をファイルの順に続けて付けます。'**
+  String get oplHowBody;
+
+  /// No description provided for @oplMerge.
+  ///
+  /// In ja, this message translates to:
+  /// **'1つの出庫にまとめる'**
+  String get oplMerge;
+
+  /// No description provided for @oplSplit.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルごとに出庫'**
+  String get oplSplit;
+
+  /// No description provided for @oplNoteFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'自作のPL：{file}'**
+  String oplNoteFile(String file);
+
+  /// No description provided for @oplFilesTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLファイルを読み込みました'**
+  String get oplFilesTitle;
+
+  /// No description provided for @oplFileTook.
+  ///
+  /// In ja, this message translates to:
+  /// **'{took} 個を載せました（PLは {qty} 個）'**
+  String oplFileTook(String took, String qty);
+
+  /// No description provided for @oplFilePallets.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット {from}〜{to}'**
+  String oplFilePallets(String from, String to);
+
+  /// No description provided for @oplFileIssues.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫にない {missing} 行・品が決まらない {many} 行・残りより多い {short} 行'**
+  String oplFileIssues(String missing, String many, String short);
+
+  /// No description provided for @oplFileOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫 #{id} を開く'**
+  String oplFileOpen(String id);
+
+  /// No description provided for @oplFileThis.
+  ///
+  /// In ja, this message translates to:
+  /// **'この画面の出庫です。'**
+  String get oplFileThis;
+
+  /// No description provided for @oplFileNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'載せられる在庫がなかったため、出庫は作っていません。'**
+  String get oplFileNone;
+
+  /// No description provided for @oplUnread.
+  ///
+  /// In ja, this message translates to:
+  /// **'読めなかったファイル：{n} 個（品番またはJANと数量の列がありません）'**
+  String oplUnread(String n);
+
+  /// No description provided for @oplSplitDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 個の出庫（予定）を作りました。それぞれ、その分の在庫を取り置きます。'**
+  String oplSplitDone(String n);
 }
 
 class _AppLocalizationsDelegate

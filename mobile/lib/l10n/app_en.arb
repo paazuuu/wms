@@ -2091,5 +2091,19 @@
   "ackRetireAsk": "Stop using the Claude key “{name}”?",
   "ackStop": "Stop using",
   "ackStopped": "No longer used",
-  "ackModelHint": "Model (blank: claude-opus-5-5)"
+  "ackModelHint": "Model (blank: claude-opus-5-5)",
+  "oplHowTitle": "{n} packing list files",
+  "oplHowBody": "Put them all in one shipment, or make a shipment for each file?\nChoose “A shipment per file” when one order goes out in two or more shipments (large products, for example). When they are put together, the pallets are numbered on, file after file.",
+  "oplMerge": "One shipment",
+  "oplSplit": "A shipment per file",
+  "oplNoteFile": "Own packing list: {file}",
+  "oplFilesTitle": "Packing lists read in",
+  "oplFileTook": "{took} pieces put (the list has {qty})",
+  "oplFilePallets": "Pallets {from}–{to}",
+  "oplFileIssues": "{missing} rows not in stock, {many} rows unclear, {short} rows more than is left",
+  "oplFileOpen": "Open shipment #{id}",
+  "oplFileThis": "This is the shipment on this screen.",
+  "oplFileNone": "No stock left to put, so no shipment was made.",
+  "oplUnread": "Files not read: {n} (no 品番 or JAN and quantity columns)",
+  "oplSplitDone": "{n} planned shipments made; each holds its stock."
 }

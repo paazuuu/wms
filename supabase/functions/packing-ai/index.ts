@@ -189,6 +189,12 @@ Deno.serve(async (req) => {
         const t = Date.now();
         try {
           const r = await refineWith(md, ai, until);
+          if (!r.done.length && r.skipped.length) {
+            // Moves, but none that could be made (a broken answer): not a
+            // refinement — the next AI is tried.
+            tried.push({ ai, ok: false, ms: Date.now() - t, skipped: r.skipped.length, error: `moves unusable: ${r.skipped.slice(0, 3).join(" / ")}`.slice(0, 300) });
+            return null;
+          }
           tried.push({ ai, ok: true, ms: Date.now() - t, moves: r.done.length, skipped: r.skipped.length });
           return r;
         } catch (e) {

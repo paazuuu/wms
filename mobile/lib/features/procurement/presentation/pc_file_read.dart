@@ -377,3 +377,14 @@ Future<(String, Uint8List)?> pcPickFile() async {
   final f = r?.files.firstOrNull;
   return f?.bytes == null ? null : (f!.name, f.bytes!);
 }
+
+/// Several files chosen at once (自作のPL, one to a pallet group or a
+/// shipment): each one's name and bytes.
+Future<List<(String, Uint8List)>> pcPickFiles() async {
+  final r = await FilePicker.platform
+      .pickFiles(withData: true, allowMultiple: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
+  return [
+    for (final f in r?.files ?? const <PlatformFile>[])
+      if (f.bytes != null) (f.name, f.bytes!)
+  ];
+}

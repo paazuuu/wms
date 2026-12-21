@@ -77,4 +77,30 @@ void main() {
     ]);
     expect((ok.clear, ok.deliveredValue), (true, 1000.0));
   });
+
+  test('a PL put on the stock: oldest line first, what the file before took counted, pallets numbered on', () {
+    final a = pcReadOwnPl([
+      ['箱番号', 'パレット', '品番', '数量', 'サイズ', '单箱重量（kg）'],
+      ['1', '1', 'BIG-1', '40', '60*50*40', '12'],
+      ['2', '2', 'NONE-9', '5', '', ''],
+    ])!;
+    final b = pcReadOwnPl([
+      ['品番', '数量'],
+      ['BIG-1', '20'],
+    ])!;
+    final products = [(code: 'BIG-1', jan: null)];
+    final groups = [
+      [(id: 21, left: 30), (id: 31, left: 20)],
+    ];
+    final used = <int, int>{};
+    final p1 = pcOwnPlPlan(a, products, groups, used: used);
+    expect(p1.takes, [(group: 0, id: 21, pallet: 1, qty: 30), (group: 0, id: 31, pallet: 1, qty: 10)]);
+    expect(p1.missing.single.code, 'NONE-9');
+    expect(p1.learn['BIG-1'], {'code': 'BIG-1', 'pcs': 40, 'l': 60.0, 'w': 50.0, 'h': 40.0, 'kg': 12.0});
+    final p2 = pcOwnPlPlan(b, products, groups, palletBase: 1, used: used);
+    expect(p2.takes, [(group: 0, id: 31, pallet: 2, qty: 10)]);
+    expect(p2.short.single.$2, 10);
+    expect(p2.took, 10);
+    expect(used, {21: 30, 31: 20});
+  });
 }
