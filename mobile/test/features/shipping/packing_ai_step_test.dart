@@ -32,6 +32,7 @@ const _proposal = PkProposal(
 
 class _Packing implements PackingAiRepository {
   final proposed = <(List<PkLine>, String?, int?)>[];
+  final engines = <String?>[];
   final decided = <(int, bool, PkPacking?)>[];
 
   /// 0305: the call held until let go; what it answers; the run as read.
@@ -63,8 +64,9 @@ class _Packing implements PackingAiRepository {
 
   @override
   Future<ApiResult<int>> propose(
-      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop}) async {
+      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop, String? engine}) async {
     proposed.add((lines, constraints, orderId));
+    engines.add(engine);
     jobs.add(job ?? '');
     stops.add(stop);
     if (hold != null) return hold!.future;
@@ -112,11 +114,17 @@ const _stock = [
 ];
 
 void main() {
-  testWidgets('from step ⑦ the AI packs the stock at once; saved, it is taken and learnt from', (tester) async {
+  testWidgets('from step ⑦ the AI waits for its button (a PL may be made by hand); asked, saved, it is taken and learnt from', (tester) async {
     final repo = FakeProcurementRepository(stockLines: _stock);
     final packing = _Packing();
     await pumpPc(tester, const ShipmentScreen(classCode: 'AB12', ai: true), repo,
         size: const Size(1400, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+    await tester.pumpAndSettle();
+    // Nothing starts by itself.
+    expect(packing.proposed, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('pai-propose-top')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-go')));
     await tester.pumpAndSettle();
     // Asked about what is not yet on a pallet, all of it from one order.
     final (lines, conditions, orderId) = packing.proposed.single;
@@ -199,6 +207,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(packing.proposed, hasLength(1));
     expect(find.byKey(const ValueKey('pai-pallet-1')), findsOneWidget);
+  });
+
+  testWidgets('0307: how the pallets are made is chosen (計算のみ), kept for the next time; the 識別コード goes with each line', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: _stock);
+    final packing = _Packing();
+    await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
+        size: const Size(1400, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(packing)]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pai-propose-top')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Geminiで手直し'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pai-engine-draft')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('AIを使わず'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pai-go')));
+    await tester.pumpAndSettle();
+    expect(packing.engines, ['draft']);
+    expect(packing.proposed.single.$1.map((x) => x.classCode), ['AB12', 'AB12']);
+    expect(packing.proposed.single.$1.first.toJson()['class_code'], 'AB12');
+    // Asked again: the same choice is offered.
+    await tester.tap(find.byKey(const ValueKey('pai-again')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('AIを使わず'), findsOneWidget);
+  });
+
+  test('0307: who made the pallets and each AI tried, read from the proposal', () {
+    final p = PkProposal.fromJson(const {
+      'id': 2,
+      'title': 't',
+      'proposal': {
+        'pallets': [],
+        'source': 'claude',
+        'engine': 'auto',
+        'draft_pallets': 7,
+        'tried': [
+          {'ai': 'gemini', 'ok': false, 'ms': 80000, 'error': 'timeout'},
+          {'ai': 'claude', 'ok': true, 'ms': 41000, 'moves': 6, 'skipped': 1},
+        ],
+      },
+    });
+    expect((p.source, p.engine, p.draftPallets), ('claude', 'auto', 7));
+    expect(p.tried.map((x) => (x.ai, x.ok, x.moves)), [('gemini', false, null), ('claude', true, 6)]);
+    expect(p.tried.first.error, 'timeout');
   });
 
   test('an empty carton from its size: about half a kilo for 48×27×23 cm', () {
@@ -343,7 +394,7 @@ void main() {
     });
     await tester.pump(const Duration(milliseconds: 1600));
     await tester.pump();
-    expect(find.textContaining(RegExp(r'^全体の 1\d%（4/8 AIが振り分ける）')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^全体の 1\d%（5/9 AIが振り分ける）')), findsOneWidget);
     expect(find.text('2 品目・見積もり 2 枚'), findsOneWidget);
     expect(find.byKey(const ValueKey('pai-step-save')), findsOneWidget);
 
@@ -396,7 +447,7 @@ void main() {
         {'stage': 'ai', 'at': t0.toUtc().toIso8601String()},
       ],
     });
-    expect(r.progress(t0), closeTo(0.12, 0.001));
+    expect(r.progress(t0), closeTo(0.16, 0.001));
     final later = r.progress(t0.add(const Duration(seconds: 80)));
     expect(later, inInclusiveRange(0.4, 0.72));
     expect(r.progress(t0.add(const Duration(hours: 1))), lessThan(0.7201));

@@ -45,7 +45,7 @@ abstract class PackingAiRepository {
   /// name, for its steps to be read as it goes (run) and to stop it
   /// (cancelRun, 0305); [stop]: the call itself given up on.
   Future<ApiResult<int>> propose(
-      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop});
+      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop, String? engine});
 
   /// A run as it goes (one's own); null when not heard of yet.
   Future<ApiResult<PkRun?>> run(String job);
@@ -202,7 +202,7 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
 
   @override
   Future<ApiResult<int>> propose(
-      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop}) async {
+      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop, String? engine}) async {
     String? path;
     if (orderFile != null) {
       final r = await _upload('pp', orderFile);
@@ -217,6 +217,7 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
       'order_file_name': orderFile?.name,
       'order_path': path,
       if (job != null) 'job': job,
+      if (engine != null && engine != 'auto') 'engine': engine,
     }, stop: stop);
     return switch (r) {
       ApiSuccess(:final data) => ApiSuccess((data['id'] as num).toInt()),

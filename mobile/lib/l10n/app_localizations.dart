@@ -12367,6 +12367,150 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'OK'**
   String get oplOk;
+
+  /// No description provided for @prnStDraft.
+  ///
+  /// In ja, this message translates to:
+  /// **'計算で下書きを作る'**
+  String get prnStDraft;
+
+  /// No description provided for @paeEngine.
+  ///
+  /// In ja, this message translates to:
+  /// **'振り分ける方法（試験中）'**
+  String get paeEngine;
+
+  /// No description provided for @paeAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'おまかせ'**
+  String get paeAuto;
+
+  /// No description provided for @paeAutoHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'計算で下書きを作り、Geminiで手直し。うまく行かなければClaudeで手直し。どちらもだめなら下書きを出します。'**
+  String get paeAutoHint;
+
+  /// No description provided for @paeGemini.
+  ///
+  /// In ja, this message translates to:
+  /// **'Gemini'**
+  String get paeGemini;
+
+  /// No description provided for @paeClaude.
+  ///
+  /// In ja, this message translates to:
+  /// **'Claude'**
+  String get paeClaude;
+
+  /// No description provided for @paeDraft.
+  ///
+  /// In ja, this message translates to:
+  /// **'計算のみ'**
+  String get paeDraft;
+
+  /// No description provided for @paeDraftHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIを使わず、識別コード・重さ・高さから計算で振り分けます（数秒）。'**
+  String get paeDraftHint;
+
+  /// No description provided for @paeSourceDraft.
+  ///
+  /// In ja, this message translates to:
+  /// **'計算での振り分け（下書き）'**
+  String get paeSourceDraft;
+
+  /// No description provided for @paeSourceGemini.
+  ///
+  /// In ja, this message translates to:
+  /// **'下書きをGeminiが手直し'**
+  String get paeSourceGemini;
+
+  /// No description provided for @paeSourceClaude.
+  ///
+  /// In ja, this message translates to:
+  /// **'下書きをClaudeが手直し'**
+  String get paeSourceClaude;
+
+  /// No description provided for @paeTriedOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'{ai}: {secs}秒・移動 {moves} 件'**
+  String paeTriedOk(String ai, String secs, String moves);
+
+  /// No description provided for @paeTriedNg.
+  ///
+  /// In ja, this message translates to:
+  /// **'{ai}: 使えませんでした（{why}）'**
+  String paeTriedNg(String ai, String why);
+
+  /// No description provided for @paeMade.
+  ///
+  /// In ja, this message translates to:
+  /// **'作り方: {source}'**
+  String paeMade(String source);
+
+  /// No description provided for @ackTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Claude のキー（試験中）'**
+  String get ackTitle;
+
+  /// No description provided for @ackHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングAIで Gemini がうまく行かないとき、Claude で試します（どちらがうまく行くかの試験）。いちばん新しいキーを使います。キーは Anthropic の Console で作り、ここにだけ入れてください。'**
+  String get ackHelp;
+
+  /// No description provided for @ackAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'Claude のキーを登録'**
+  String get ackAdd;
+
+  /// No description provided for @ackNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'Claude のキーはまだありません（パッキングは Gemini と計算だけで行います）'**
+  String get ackNone;
+
+  /// No description provided for @ackInUse.
+  ///
+  /// In ja, this message translates to:
+  /// **'使用中'**
+  String get ackInUse;
+
+  /// No description provided for @ackDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'Claude の24時間: {calls} 回（失敗 {failed} 回）'**
+  String ackDay(String calls, String failed);
+
+  /// No description provided for @ackRetireAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'Claude のキー「{name}」を使わないようにしますか？'**
+  String ackRetireAsk(String name);
+
+  /// No description provided for @ackStop.
+  ///
+  /// In ja, this message translates to:
+  /// **'使わない'**
+  String get ackStop;
+
+  /// No description provided for @ackStopped.
+  ///
+  /// In ja, this message translates to:
+  /// **'使わないようにしました'**
+  String get ackStopped;
+
+  /// No description provided for @ackModelHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'モデル（空欄なら claude-opus-5-5）'**
+  String get ackModelHint;
 }
 
 class _AppLocalizationsDelegate

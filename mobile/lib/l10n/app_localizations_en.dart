@@ -7362,4 +7362,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oplOk => 'OK';
+
+  @override
+  String get prnStDraft => 'Work out a draft by calculation';
+
+  @override
+  String get paeEngine => 'How to sort (trial)';
+
+  @override
+  String get paeAuto => 'Auto';
+
+  @override
+  String get paeAutoHint =>
+      'A draft by calculation, bettered by Gemini; if that fails, by Claude; if both fail, the draft itself.';
+
+  @override
+  String get paeGemini => 'Gemini';
+
+  @override
+  String get paeClaude => 'Claude';
+
+  @override
+  String get paeDraft => 'Calculation only';
+
+  @override
+  String get paeDraftHint =>
+      'No AI: sorted by calculation from the class code, weight and height (a few seconds).';
+
+  @override
+  String get paeSourceDraft => 'Sorted by calculation (the draft)';
+
+  @override
+  String get paeSourceGemini => 'The draft bettered by Gemini';
+
+  @override
+  String get paeSourceClaude => 'The draft bettered by Claude';
+
+  @override
+  String paeTriedOk(String ai, String secs, String moves) {
+    return '$ai: ${secs}s, $moves moves';
+  }
+
+  @override
+  String paeTriedNg(String ai, String why) {
+    return '$ai: not used ($why)';
+  }
+
+  @override
+  String paeMade(String source) {
+    return 'Made by: $source';
+  }
+
+  @override
+  String get ackTitle => 'Claude keys (trial)';
+
+  @override
+  String get ackHelp =>
+      'Where Gemini cannot do the packing, Claude is tried (a trial of which does better). The newest key is used. Make the key in Anthropic\'s Console and enter it only here.';
+
+  @override
+  String get ackAdd => 'Register a Claude key';
+
+  @override
+  String get ackNone =>
+      'No Claude key yet (packing uses Gemini and calculation only)';
+
+  @override
+  String get ackInUse => 'In use';
+
+  @override
+  String ackDay(String calls, String failed) {
+    return 'Claude in 24 hours: $calls calls ($failed failed)';
+  }
+
+  @override
+  String ackRetireAsk(String name) {
+    return 'Stop using the Claude key “$name”?';
+  }
+
+  @override
+  String get ackStop => 'Stop using';
+
+  @override
+  String get ackStopped => 'No longer used';
+
+  @override
+  String get ackModelHint => 'Model (blank: claude-opus-5-5)';
 }

@@ -7182,4 +7182,87 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get oplOk => '确定';
+
+  @override
+  String get prnStDraft => '通过计算生成草稿';
+
+  @override
+  String get paeEngine => '分配方式（试验中）';
+
+  @override
+  String get paeAuto => '自动';
+
+  @override
+  String get paeAutoHint => '先计算出草稿，由Gemini修改；失败时由Claude修改；都失败则给出草稿。';
+
+  @override
+  String get paeGemini => 'Gemini';
+
+  @override
+  String get paeClaude => 'Claude';
+
+  @override
+  String get paeDraft => '仅计算';
+
+  @override
+  String get paeDraftHint => '不使用AI，按识别码、重量和高度计算分配（几秒）。';
+
+  @override
+  String get paeSourceDraft => '计算分配（草稿）';
+
+  @override
+  String get paeSourceGemini => '由Gemini修改的草稿';
+
+  @override
+  String get paeSourceClaude => '由Claude修改的草稿';
+
+  @override
+  String paeTriedOk(String ai, String secs, String moves) {
+    return '$ai：$secs秒・移动 $moves 件';
+  }
+
+  @override
+  String paeTriedNg(String ai, String why) {
+    return '$ai：未采用（$why）';
+  }
+
+  @override
+  String paeMade(String source) {
+    return '生成方式：$source';
+  }
+
+  @override
+  String get ackTitle => 'Claude 密钥（试验中）';
+
+  @override
+  String get ackHelp =>
+      '装箱AI中Gemini失败时，用Claude尝试（比较哪个更好的试验）。使用最新的密钥。请在Anthropic控制台创建密钥，只在这里输入。';
+
+  @override
+  String get ackAdd => '登记 Claude 密钥';
+
+  @override
+  String get ackNone => '还没有 Claude 密钥（装箱只用 Gemini 和计算）';
+
+  @override
+  String get ackInUse => '使用中';
+
+  @override
+  String ackDay(String calls, String failed) {
+    return 'Claude 24小时：$calls 次（失败 $failed 次）';
+  }
+
+  @override
+  String ackRetireAsk(String name) {
+    return '停止使用 Claude 密钥“$name”吗？';
+  }
+
+  @override
+  String get ackStop => '停用';
+
+  @override
+  String get ackStopped => '已停用';
+
+  @override
+  String get ackModelHint => '模型（空白为 claude-opus-5-5）';
 }

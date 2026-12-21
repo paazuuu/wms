@@ -6234,5 +6234,76 @@
       }
     }
   },
-  "oplOk": "OK"
+  "oplOk": "OK",
+  "prnStDraft": "計算で下書きを作る",
+  "paeEngine": "振り分ける方法（試験中）",
+  "paeAuto": "おまかせ",
+  "paeAutoHint": "計算で下書きを作り、Geminiで手直し。うまく行かなければClaudeで手直し。どちらもだめなら下書きを出します。",
+  "paeGemini": "Gemini",
+  "paeClaude": "Claude",
+  "paeDraft": "計算のみ",
+  "paeDraftHint": "AIを使わず、識別コード・重さ・高さから計算で振り分けます（数秒）。",
+  "paeSourceDraft": "計算での振り分け（下書き）",
+  "paeSourceGemini": "下書きをGeminiが手直し",
+  "paeSourceClaude": "下書きをClaudeが手直し",
+  "paeTriedOk": "{ai}: {secs}秒・移動 {moves} 件",
+  "@paeTriedOk": {
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      },
+      "secs": {
+        "type": "String"
+      },
+      "moves": {
+        "type": "String"
+      }
+    }
+  },
+  "paeTriedNg": "{ai}: 使えませんでした（{why}）",
+  "@paeTriedNg": {
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "paeMade": "作り方: {source}",
+  "@paeMade": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "ackTitle": "Claude のキー（試験中）",
+  "ackHelp": "パッキングAIで Gemini がうまく行かないとき、Claude で試します（どちらがうまく行くかの試験）。いちばん新しいキーを使います。キーは Anthropic の Console で作り、ここにだけ入れてください。",
+  "ackAdd": "Claude のキーを登録",
+  "ackNone": "Claude のキーはまだありません（パッキングは Gemini と計算だけで行います）",
+  "ackInUse": "使用中",
+  "ackDay": "Claude の24時間: {calls} 回（失敗 {failed} 回）",
+  "@ackDay": {
+    "placeholders": {
+      "calls": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "ackRetireAsk": "Claude のキー「{name}」を使わないようにしますか？",
+  "@ackRetireAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ackStop": "使わない",
+  "ackStopped": "使わないようにしました",
+  "ackModelHint": "モデル（空欄なら claude-opus-5-5）"
 }

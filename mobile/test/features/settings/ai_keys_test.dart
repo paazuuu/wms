@@ -18,6 +18,7 @@ class FakeAiKeysRepository implements AiKeysRepository {
   AiPing pingAnswer = const AiPing(ok: true, model: 'gemini-test-lite', latencyMs: 420);
 
   AiKeys get _now => AiKeys(
+        claudeKeys: claude,
         keys: keys,
         usingServerKey: !keys.any((k) => k.reading),
         lookupUsesReading: !keys.any((k) => k.lookup),
@@ -32,6 +33,23 @@ class FakeAiKeysRepository implements AiKeysRepository {
 
   @override
   Future<ApiResult<AiKeys>> list() async => ApiSuccess(_now);
+
+  /// 0307: the Claude keys.
+  List<ClaudeKey> claude = [];
+
+  @override
+  Future<ApiResult<int>> addClaude({required String label, required String key, String? model, String? note}) async {
+    calls.add('add claude $label ${key.substring(key.length - 4)} $model');
+    claude = [ClaudeKey(id: 200 + claude.length, label: label, hint: '…${key.substring(key.length - 4)}', model: model), ...claude];
+    return ApiSuccess(claude.first.id);
+  }
+
+  @override
+  Future<ApiResult<bool>> retireClaude(int id) async {
+    calls.add('stop claude $id');
+    claude = [for (final k in claude) if (k.id != id) k];
+    return const ApiSuccess(true);
+  }
 
   @override
   Future<ApiResult<int>> add(
@@ -193,5 +211,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(keys.calls.last, 'spare 5');
     expect(find.byKey(const ValueKey('aik-is-spare-5')), findsOneWidget);
+  });
+
+  testWidgets('a Claude key (0307) is registered apart from Gemini, the newest in use, and stopped after asking', (tester) async {
+    final repo = await _pump(tester, _systemAdmin);
+    expect(find.byKey(const ValueKey('ack-none')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('ack-add')));
+    await tester.tap(find.byKey(const ValueKey('ack-add')));
+    await tester.pumpAndSettle();
+    // No tier and no use to choose for Claude.
+    expect(find.byKey(const ValueKey('aik-f-tier')), findsNothing);
+    expect(find.byKey(const ValueKey('aik-f-purpose')), findsNothing);
+    const key = 'TESTCLAUDE00000000000000000qrst';
+    await tester.enterText(find.byKey(const ValueKey('aik-f-label')), 'テストClaude');
+    await tester.enterText(find.byKey(const ValueKey('aik-f-key')), key);
+    await tester.tap(find.byKey(const ValueKey('aik-f-save')));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['add claude テストClaude qrst null']);
+    expect(repo.added, isNull);
+    expect(find.text('テストClaude …qrst ・使用中'), findsOneWidget);
+    expect(find.textContaining(key), findsNothing);
+    expect(find.byKey(const ValueKey('ack-day')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('ack-stop-200')));
+    await tester.tap(find.byKey(const ValueKey('ack-stop-200')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('ack-stop-ok')));
+    await tester.pumpAndSettle();
+    expect(repo.calls.last, 'stop claude 200');
+    expect(find.byKey(const ValueKey('ack-none')), findsOneWidget);
   });
 }

@@ -25,6 +25,7 @@ List<PkLine> pcPackingInput(List<(PcStockLine, int)> left) => [
           maker: left[i].$1.line.maker,
           qty: left[i].$2.toDouble(),
           weightG: left[i].$1.line.unitWeightG,
+          classCode: left[i].$1.classCode,
           note: [left[i].$1.orderNo, left[i].$1.caseNo].whereType<String>().where((x) => x.isNotEmpty).join(' '),
         ),
     ];
@@ -58,15 +59,25 @@ PkPacking pcPackingTaken(List<PcPallet> pallets, List<PcPackLine> lines, Map<int
 }
 
 /// The conditions for a proposal asked for; null when cancelled.
-Future<String?> pcAskPackingConditions(BuildContext context, {required int products, required int qty, String? initial}) =>
-    showDialog<String>(context: context, builder: (_) => _ConditionsDialog(products: products, qty: qty, initial: initial));
+/// What the AI is asked with (0307): the conditions written, and how the
+/// pallets are made — 'auto' (the draft by calculation, bettered by Gemini,
+/// else by Claude), 'gemini', 'claude', or 'draft' (calculation only).
+typedef PcPackingAsk = ({String conditions, String engine});
+
+const pcPackingEngines = ['auto', 'gemini', 'claude', 'draft'];
+
+Future<PcPackingAsk?> pcAskPackingConditions(BuildContext context,
+        {required int products, required int qty, String? initial, String engine = 'auto'}) =>
+    showDialog<PcPackingAsk>(
+        context: context, builder: (_) => _ConditionsDialog(products: products, qty: qty, initial: initial, engine: engine));
 
 class _ConditionsDialog extends StatefulWidget {
-  const _ConditionsDialog({required this.products, required this.qty, this.initial});
+  const _ConditionsDialog({required this.products, required this.qty, this.initial, this.engine = 'auto'});
 
   final int products;
   final int qty;
   final String? initial;
+  final String engine;
 
   @override
   State<_ConditionsDialog> createState() => _ConditionsDialogState();
@@ -74,6 +85,7 @@ class _ConditionsDialog extends StatefulWidget {
 
 class _ConditionsDialogState extends State<_ConditionsDialog> {
   late final _c = TextEditingController(text: widget.initial ?? '');
+  late String _engine = pcPackingEngines.contains(widget.engine) ? widget.engine : 'auto';
 
   @override
   void dispose() {
@@ -98,13 +110,30 @@ class _ConditionsDialogState extends State<_ConditionsDialog> {
             maxLines: 4,
             decoration: InputDecoration(labelText: l.paiConditions, hintText: l.paiConditionsHint, border: const OutlineInputBorder()),
           ),
+          const SizedBox(height: 14),
+          Text(l.paeEngine, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 6),
+          SegmentedButton<String>(
+            key: const ValueKey('pai-engine'),
+            segments: [
+              ButtonSegment(value: 'auto', label: Text(l.paeAuto, key: const ValueKey('pai-engine-auto'))),
+              ButtonSegment(value: 'gemini', label: Text(l.paeGemini, key: const ValueKey('pai-engine-gemini'))),
+              ButtonSegment(value: 'claude', label: Text(l.paeClaude, key: const ValueKey('pai-engine-claude'))),
+              ButtonSegment(value: 'draft', label: Text(l.paeDraft, key: const ValueKey('pai-engine-draft'))),
+            ],
+            selected: {_engine},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => setState(() => _engine = v.first),
+          ),
+          const SizedBox(height: 6),
+          Text(_engine == 'draft' ? l.paeDraftHint : l.paeAutoHint, style: Theme.of(context).textTheme.bodySmall),
         ]),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
         FilledButton.icon(
           key: const ValueKey('pai-go'),
-          onPressed: () => Navigator.of(context).pop(_c.text.trim()),
+          onPressed: () => Navigator.of(context).pop((conditions: _c.text.trim(), engine: _engine)),
           icon: const Icon(Icons.auto_awesome, size: 18),
           label: Text(l.paiGo),
         ),
@@ -112,6 +141,14 @@ class _ConditionsDialogState extends State<_ConditionsDialog> {
     );
   }
 }
+
+String pcPackingAiName(String ai) => switch (ai) { 'claude' => 'Claude', 'gemini' => 'Gemini', _ => ai };
+
+String pcPackingSourceLabel(AppLocalizations l, String source) => switch (source) {
+      'gemini' => l.paeSourceGemini,
+      'claude' => l.paeSourceClaude,
+      _ => l.paeSourceDraft,
+    };
 
 /// The proposal on the screen, not yet taken: why the AI packed it so,
 /// what to check, what it followed; discard it, or ask again.
@@ -147,6 +184,15 @@ class PcPackingAiNote extends StatelessWidget {
             TextButton(key: const ValueKey('pai-undo'), onPressed: busy ? null : onUndo, child: Text(l.paiUndo)),
           ]),
           Text(l.paiPallets(proposal.pallets.length)),
+          if (proposal.source != null)
+            Text(l.paeMade(pcPackingSourceLabel(l, proposal.source!)), key: const ValueKey('pai-source'), style: small),
+          for (final x in proposal.tried)
+            Text(
+              x.ok
+                  ? l.paeTriedOk(pcPackingAiName(x.ai), ((x.ms ?? 0) / 1000).toStringAsFixed(0), '${x.moves ?? 0}')
+                  : l.paeTriedNg(pcPackingAiName(x.ai), x.error ?? '—'),
+              style: small?.copyWith(color: x.ok ? null : Colors.amber.shade800),
+            ),
           if ((proposal.rationale ?? '').isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(proposal.rationale!, key: const ValueKey('pai-rationale')),

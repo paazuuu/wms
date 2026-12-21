@@ -15,6 +15,7 @@ String pkStageLabel(AppLocalizations l, PkStage? s) => switch (s) {
       PkStage.knowledge => l.prnStKnowledge,
       PkStage.cartons => l.prnStCartons,
       PkStage.examples => l.prnStExamples,
+      PkStage.draft => l.prnStDraft,
       PkStage.ai => l.prnStAi,
       PkStage.check => l.prnStCheck,
       PkStage.harness => l.prnStHarness,

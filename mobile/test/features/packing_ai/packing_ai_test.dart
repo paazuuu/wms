@@ -140,7 +140,7 @@ class _FakePacking implements PackingAiRepository {
 
   @override
   Future<ApiResult<int>> propose(
-      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop}) async {
+      {required String title, required List<PkLine> lines, String? constraints, int? orderId, PkFile? orderFile, String? job, PkStop? stop, String? engine}) async {
     proposed.add((title, lines, constraints, orderId));
     return const ApiSuccess(5);
   }
@@ -405,7 +405,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('prn-run-pk-run00002')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('prn-run-error-pk-run00002')), findsOneWidget);
-    expect(find.textContaining('4. AIが振り分ける（150 品目）'), findsOneWidget);
+    expect(find.textContaining('5. AIが振り分ける（150 品目）'), findsOneWidget);
     // Only those that could not be made.
     await tester.tap(find.byKey(const ValueKey('prn-only-failed')));
     await tester.pumpAndSettle();

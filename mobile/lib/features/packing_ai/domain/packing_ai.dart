@@ -12,7 +12,7 @@ List<Map<String, dynamic>> _list(Object? v) => [for (final e in (v is List ? v :
 
 /// One line of an order or of a packing list (0248).
 class PkLine extends Equatable {
-  const PkLine({this.lineNo, this.palletNo, this.code, this.jan, this.name, this.maker, this.qty, this.note, this.reason, this.weightG, this.size});
+  const PkLine({this.lineNo, this.palletNo, this.code, this.jan, this.name, this.maker, this.qty, this.note, this.reason, this.weightG, this.size, this.classCode});
 
   final int? lineNo;
   final int? palletNo;
@@ -28,6 +28,9 @@ class PkLine extends Equatable {
   final double? weightG;
   final String? size;
 
+  /// The 識別コード (HL, BL …): different codes go on different pallets.
+  final String? classCode;
+
   String get label => name ?? code ?? jan ?? (lineNo == null ? '—' : '#$lineNo');
 
   factory PkLine.fromJson(Map<String, dynamic> j) => PkLine(
@@ -42,6 +45,7 @@ class PkLine extends Equatable {
         reason: _s(j['reason']),
         weightG: _d(j['weight_g']),
         size: _s(j['size']),
+        classCode: _s(j['class_code']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -54,10 +58,11 @@ class PkLine extends Equatable {
         'qty': qty,
         'note': note,
         'weight_g': weightG,
+        if (classCode != null) 'class_code': classCode,
       };
 
   @override
-  List<Object?> get props => [lineNo, palletNo, code, jan, name, maker, qty, note, reason, weightG, size];
+  List<Object?> get props => [lineNo, palletNo, code, jan, name, maker, qty, note, reason, weightG, size, classCode];
 }
 
 class PkPallet extends Equatable {
@@ -239,7 +244,20 @@ class PkProposal extends Equatable {
     this.changed = false,
     this.harness,
     this.plan,
+    this.source,
+    this.engine,
+    this.tried = const [],
+    this.draftPallets,
   });
+
+  /// 0307: who made the pallets — 'draft' (計算での振り分け), 'gemini' or
+  /// 'claude' (the AI's moves on the draft); what was asked for ('auto',
+  /// 'gemini', 'claude', 'draft'); each AI tried and how it went; how many
+  /// pallets the draft had.
+  final String? source;
+  final String? engine;
+  final List<PkTry> tried;
+  final int? draftPallets;
 
   /// What the pallets were planned by (0289): the height kept under, how
   /// much there is, the fewest pallets, how many products' cartons were
@@ -298,6 +316,10 @@ class PkProposal extends Equatable {
       warnings: [for (final x in (p['warnings'] is List ? p['warnings'] as List : const [])) '$x'],
       harness: AiHarnessInfo.fromJson(p['harness']),
       plan: p['plan'] is Map ? PkPlan.fromJson((p['plan'] as Map).cast()) : null,
+      source: _s(p['source']),
+      engine: _s(p['engine']),
+      tried: [for (final e in _list(p['tried'])) PkTry.fromJson(e)],
+      draftPallets: _i(p['draft_pallets']),
       rationale: _s(j['rationale']),
       rulesVersion: _i(j['rules_version']),
       exampleIds: [for (final x in (j['example_ids'] is List ? j['example_ids'] as List : const [])) if (_i(x) != null) _i(x)!],
@@ -320,7 +342,32 @@ class PkProposal extends Equatable {
   @override
   List<Object?> get props => [id, title, status, orderId, orderNo, orderFileName, inputLines, constraints, pallets, warnings,
         rationale, rulesVersion, exampleIds, takenPallets, takenLines, finalFileName, finalPath, diff, review, newRulesVersion,
-        at, decidedAt, by, palletCount, lineCount, changed, harness, plan];
+        at, decidedAt, by, palletCount, lineCount, changed, harness, plan, source, engine, tried, draftPallets];
+}
+
+/// One AI asked to better the draft (0307): which, whether its answer was
+/// used, how long, how many moves it made and how many could not be done.
+class PkTry extends Equatable {
+  const PkTry({required this.ai, required this.ok, this.ms, this.moves, this.skipped, this.error});
+
+  factory PkTry.fromJson(Map<String, dynamic> j) => PkTry(
+        ai: _s(j['ai']) ?? '',
+        ok: j['ok'] == true,
+        ms: _i(j['ms']),
+        moves: _i(j['moves']),
+        skipped: _i(j['skipped']),
+        error: _s(j['error']),
+      );
+
+  final String ai;
+  final bool ok;
+  final int? ms;
+  final int? moves;
+  final int? skipped;
+  final String? error;
+
+  @override
+  List<Object?> get props => [ai, ok, ms, moves, skipped, error];
 }
 
 /// What a proposal's pallets were planned by (0289).
@@ -386,15 +433,16 @@ typedef PkDecision = ({PkDiff? diff, PkReview? review, int? rulesVersion});
 
 /// The steps of a run, in order (as packing-ai says them). [harness]: the
 /// rules mended and tried again, only when the first proposal fails a
-/// check; [split]: a pallet too tall split.
-enum PkStage { knowledge, cartons, examples, ai, check, harness, split, save }
+/// check; [split]: a pallet too tall split; [draft] (0307): the pallets
+/// worked out by calculation first, which the AI then only betters.
+enum PkStage { knowledge, cartons, examples, draft, ai, check, harness, split, save }
 
 PkStage? pkStageOf(Object? v) => PkStage.values.where((s) => s.name == _s(v)).firstOrNull;
 
 /// How much of the whole each step is, and how long it is thought to take
 /// (seconds); the AI's own step by the number of products.
 const _stageWeight = {
-  PkStage.knowledge: 4, PkStage.cartons: 4, PkStage.examples: 4, PkStage.ai: 60,
+  PkStage.knowledge: 4, PkStage.cartons: 4, PkStage.examples: 4, PkStage.draft: 4, PkStage.ai: 56,
   PkStage.check: 3, PkStage.harness: 20, PkStage.split: 2, PkStage.save: 3,
 };
 

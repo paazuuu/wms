@@ -55,6 +55,70 @@ class _AiKeysSectionState extends ConsumerState<AiKeysSection> {
         l.aikSaved);
   }
 
+  Future<void> _addClaude() async {
+    final l = AppLocalizations.of(context);
+    final f = await showDialog<_KeyForm>(context: context, builder: (_) => const _KeyDialog(claude: true));
+    if (f == null || !mounted) return;
+    await _run(() => _repo.addClaude(label: f.label, key: f.key!, model: f.model, note: f.note), l.aikSaved);
+  }
+
+  Future<void> _stopClaude(ClaudeKey k) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        content: Text(l.ackRetireAsk(k.label)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.aikCancel)),
+          FilledButton(key: const ValueKey('ack-stop-ok'), onPressed: () => Navigator.pop(c, true), child: Text(l.ackStop)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await _run(() => _repo.retireClaude(k.id), l.ackStopped);
+  }
+
+  /// 0307: the Claude keys, under the Gemini ones.
+  Widget _claude(AppLocalizations l, ThemeData t, AiKeys d) {
+    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    return Column(key: const ValueKey('ack-section'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Divider(height: 32),
+      Row(children: [
+        Expanded(child: Text(l.ackTitle, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+        OutlinedButton.icon(
+          key: const ValueKey('ack-add'),
+          onPressed: _busy ? null : _addClaude,
+          icon: const Icon(Icons.add),
+          label: Text(l.ackAdd),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      Text(l.ackHelp, style: muted),
+      const SizedBox(height: 8),
+      if (d.claudeKeys.isEmpty)
+        Text(l.ackNone, key: const ValueKey('ack-none'), style: muted)
+      else ...[
+        for (final (i, k) in d.claudeKeys.indexed)
+          ListTile(
+            key: ValueKey('ack-key-${k.id}'),
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.vpn_key_outlined, color: i == 0 ? t.colorScheme.primary : t.colorScheme.onSurfaceVariant),
+            title: Text([k.label, k.hint ?? '', if (i == 0) '・${l.ackInUse}'].where((x) => x.isNotEmpty).join(' ')),
+            subtitle: Text([
+              if (k.model != null) l.aikModel(k.model!),
+              if (k.note != null) k.note!,
+            ].join(' · ')),
+            trailing: TextButton(
+              key: ValueKey('ack-stop-${k.id}'),
+              onPressed: _busy ? null : () => _stopClaude(k),
+              child: Text(l.ackStop),
+            ),
+          ),
+        Text(l.ackDay('${d.claudeCalls24h}', '${d.claudeFailed24h}'), key: const ValueKey('ack-day'), style: muted),
+      ],
+    ]);
+  }
+
   Future<void> _edit(AiKey k) async {
     final l = AppLocalizations.of(context);
     final f = await showDialog<_KeyForm>(context: context, builder: (_) => _KeyDialog(editing: k));
@@ -158,6 +222,7 @@ class _AiKeysSectionState extends ConsumerState<AiKeysSection> {
         Text(l.aikNone, style: TextStyle(color: t.colorScheme.onSurfaceVariant))
       else
         for (final k in d.keys) Padding(padding: const EdgeInsets.only(top: 8), child: _tile(l, t, k)),
+      _claude(l, t, d),
     ]);
   }
 
@@ -290,9 +355,12 @@ class _KeyForm {
 }
 
 class _KeyDialog extends StatefulWidget {
-  const _KeyDialog({this.editing});
+  const _KeyDialog({this.editing, this.claude = false});
 
   final AiKey? editing;
+
+  /// 0307: a Claude key — no tier, no use to choose (the newest is used).
+  final bool claude;
 
   @override
   State<_KeyDialog> createState() => _KeyDialogState();
@@ -348,7 +416,7 @@ class _KeyDialogState extends State<_KeyDialog> {
     final adding = widget.editing == null;
     const gap = SizedBox(height: 12);
     return AlertDialog(
-      title: Text(adding ? l.aikAddTitle : l.aikEditTitle),
+      title: Text(widget.claude ? l.ackAdd : (adding ? l.aikAddTitle : l.aikEditTitle)),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -376,6 +444,7 @@ class _KeyDialogState extends State<_KeyDialog> {
                 ),
               ),
             ),
+            if (!widget.claude) ...[
             gap,
             DropdownButtonFormField<String>(
               key: const ValueKey('aik-f-tier'),
@@ -386,11 +455,12 @@ class _KeyDialogState extends State<_KeyDialog> {
               ],
               onChanged: (v) => setState(() => _tier = v ?? 'unknown'),
             ),
+            ],
             gap,
             TextField(
               key: const ValueKey('aik-f-model'),
               controller: _model,
-              decoration: InputDecoration(labelText: l.aikFModel, border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: widget.claude ? l.ackModelHint : l.aikFModel, border: const OutlineInputBorder()),
             ),
             gap,
             TextField(
@@ -398,7 +468,7 @@ class _KeyDialogState extends State<_KeyDialog> {
               controller: _note,
               decoration: InputDecoration(labelText: l.aikFNote, border: const OutlineInputBorder()),
             ),
-            if (adding) ...[
+            if (adding && !widget.claude) ...[
               gap,
               Text(l.aikFPurpose, style: t.textTheme.labelLarge),
               SegmentedButton<String>(

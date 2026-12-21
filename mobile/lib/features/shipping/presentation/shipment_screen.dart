@@ -101,6 +101,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   Map<int, PkPallet> _aiFig = const {};
   String? _aiConditions;
 
+  /// How the pallets are made (0307): auto, gemini, claude or draft; the
+  /// last choice kept for the next time.
+  String _aiEngine = 'auto';
+
   /// 自作のPL read in and not yet kept with the shipment (it is new): kept
   /// as its packing list once saved.
   (String, Uint8List)? _ownPl;
@@ -155,17 +159,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     await _loadStock();
     if (mounted) setState(() => _loading = false);
     if (mounted && _editable) _autoCartons();
-    // From step ⑦: the AI proposes at once, when there is stock to pack.
-    if (widget.ai &&
-        widget.id == null &&
-        _lines.isEmpty &&
-        mounted &&
-        ref.read(pcRightsProvider).ship &&
-        pcPackingLeft(_shownStock, _packed).isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _propose(ask: false);
-      });
-    }
+    // From step ⑦ (?ai=1) nothing starts by itself: the packing list may
+    // be made by hand or a PL file read in; the AI is asked with its button.
   }
 
   /// The AI's packing for the stock not yet on a pallet (from past
@@ -173,7 +168,11 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   /// ones in use; [ask]: the conditions asked for first.
   Future<void> _propose({bool ask = true}) async {
     final l = AppLocalizations.of(context);
-    final left = pcPackingLeft(_shownStock, _packed);
+    // Asked again: what is left once the last proposal goes (all of it was
+    // on the AI's pallets, so nothing would seem left).
+    final before = _ai == null ? null : _beforeAi?.$2;
+    int packedBefore(int lineId) => (before ?? _lines).where((e) => e.lineId == lineId).fold(0, (a, e) => a + e.qty);
+    final left = pcPackingLeft(_shownStock, packedBefore);
     if (left.isEmpty) return pcToast(context, l.paiNothing);
     final repo = ref.read(packingAiRepositoryProvider);
     if (_aiConditions == null) {
@@ -185,10 +184,12 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     }
     String? conditions = _aiConditions;
     if (ask) {
-      conditions =
-          await pcAskPackingConditions(context, products: left.length, qty: left.fold(0, (a, x) => a + x.$2), initial: _aiConditions);
-      if (conditions == null || !mounted) return;
+      final asked = await pcAskPackingConditions(context,
+          products: left.length, qty: left.fold(0, (a, x) => a + x.$2), initial: _aiConditions, engine: _aiEngine);
+      if (asked == null || !mounted) return;
+      conditions = asked.conditions;
       _aiConditions = conditions;
+      _aiEngine = asked.engine;
     }
     // Asked again: the last proposal goes first, as if it never came.
     if (_ai != null) _undoAi(silent: true);
@@ -213,6 +214,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       orderId: orders.length == 1 ? orders.single : null,
       job: job,
       stop: stop,
+      engine: _aiEngine,
     );
     if (stop.stopped) return;
     PkProposal? got;

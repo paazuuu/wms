@@ -7233,4 +7233,88 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get oplOk => 'OK';
+
+  @override
+  String get prnStDraft => '計算で下書きを作る';
+
+  @override
+  String get paeEngine => '振り分ける方法（試験中）';
+
+  @override
+  String get paeAuto => 'おまかせ';
+
+  @override
+  String get paeAutoHint =>
+      '計算で下書きを作り、Geminiで手直し。うまく行かなければClaudeで手直し。どちらもだめなら下書きを出します。';
+
+  @override
+  String get paeGemini => 'Gemini';
+
+  @override
+  String get paeClaude => 'Claude';
+
+  @override
+  String get paeDraft => '計算のみ';
+
+  @override
+  String get paeDraftHint => 'AIを使わず、識別コード・重さ・高さから計算で振り分けます（数秒）。';
+
+  @override
+  String get paeSourceDraft => '計算での振り分け（下書き）';
+
+  @override
+  String get paeSourceGemini => '下書きをGeminiが手直し';
+
+  @override
+  String get paeSourceClaude => '下書きをClaudeが手直し';
+
+  @override
+  String paeTriedOk(String ai, String secs, String moves) {
+    return '$ai: $secs秒・移動 $moves 件';
+  }
+
+  @override
+  String paeTriedNg(String ai, String why) {
+    return '$ai: 使えませんでした（$why）';
+  }
+
+  @override
+  String paeMade(String source) {
+    return '作り方: $source';
+  }
+
+  @override
+  String get ackTitle => 'Claude のキー（試験中）';
+
+  @override
+  String get ackHelp =>
+      'パッキングAIで Gemini がうまく行かないとき、Claude で試します（どちらがうまく行くかの試験）。いちばん新しいキーを使います。キーは Anthropic の Console で作り、ここにだけ入れてください。';
+
+  @override
+  String get ackAdd => 'Claude のキーを登録';
+
+  @override
+  String get ackNone => 'Claude のキーはまだありません（パッキングは Gemini と計算だけで行います）';
+
+  @override
+  String get ackInUse => '使用中';
+
+  @override
+  String ackDay(String calls, String failed) {
+    return 'Claude の24時間: $calls 回（失敗 $failed 回）';
+  }
+
+  @override
+  String ackRetireAsk(String name) {
+    return 'Claude のキー「$name」を使わないようにしますか？';
+  }
+
+  @override
+  String get ackStop => '使わない';
+
+  @override
+  String get ackStopped => '使わないようにしました';
+
+  @override
+  String get ackModelHint => 'モデル（空欄なら claude-opus-5-5）';
 }

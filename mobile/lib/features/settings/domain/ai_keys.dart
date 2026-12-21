@@ -86,16 +86,33 @@ class AiKey {
 /// server's own key (GEMINI_API_KEY) is used; with none for the lookup, the
 /// reading key.
 class AiKeys {
-  const AiKeys({this.keys = const [], this.usingServerKey = false, this.lookupUsesReading = true});
+  const AiKeys(
+      {this.keys = const [],
+      this.usingServerKey = false,
+      this.lookupUsesReading = true,
+      this.claudeKeys = const [],
+      this.claudeCalls24h = 0,
+      this.claudeFailed24h = 0});
 
   final List<AiKey> keys;
   final bool usingServerKey;
   final bool lookupUsesReading;
 
+  /// 0307: the Claude keys (the newest is used where Gemini fails), and how
+  /// Claude's calls went in the last 24 hours.
+  final List<ClaudeKey> claudeKeys;
+  final int claudeCalls24h;
+  final int claudeFailed24h;
+
   factory AiKeys.fromJson(Map<String, dynamic> j) => AiKeys(
         keys: [for (final e in (j['keys'] is List ? j['keys'] as List : const []).whereType<Map>()) AiKey.fromJson(e.cast())],
         usingServerKey: j['using_server_key'] == true,
         lookupUsesReading: j['spec_uses_general'] != false,
+        claudeKeys: [
+          for (final e in (j['claude_keys'] is List ? j['claude_keys'] as List : const []).whereType<Map>()) ClaudeKey.fromJson(e.cast())
+        ],
+        claudeCalls24h: (j['claude_calls_24h'] as num?)?.toInt() ?? 0,
+        claudeFailed24h: (j['claude_failed_24h'] as num?)?.toInt() ?? 0,
       );
 
   AiKey? get readingKey => keys.where((k) => k.reading).firstOrNull;
@@ -119,5 +136,31 @@ class AiPing {
         latencyMs: (j['latency_ms'] as num?)?.toInt(),
         errorKind: j['error_kind'] as String?,
         message: j['message'] as String?,
+      );
+}
+
+/// A Claude (Anthropic) key (0307): tried where Gemini cannot make the
+/// packing better. Never the key itself: its name and last four characters.
+class ClaudeKey {
+  const ClaudeKey({required this.id, required this.label, this.hint, this.model, this.note, this.lastUsedAt, this.createdAt, this.createdBy});
+
+  final int id;
+  final String label;
+  final String? hint;
+  final String? model;
+  final String? note;
+  final DateTime? lastUsedAt;
+  final DateTime? createdAt;
+  final String? createdBy;
+
+  factory ClaudeKey.fromJson(Map<String, dynamic> j) => ClaudeKey(
+        id: (j['id'] as num).toInt(),
+        label: (j['label'] ?? '').toString(),
+        hint: j['key_hint'] as String?,
+        model: j['model'] as String?,
+        note: j['note'] as String?,
+        lastUsedAt: DateTime.tryParse('${j['last_used_at'] ?? ''}')?.toLocal(),
+        createdAt: DateTime.tryParse('${j['created_at'] ?? ''}')?.toLocal(),
+        createdBy: j['created_by_name'] as String?,
       );
 }

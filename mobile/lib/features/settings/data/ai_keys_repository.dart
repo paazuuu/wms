@@ -34,6 +34,12 @@ abstract class AiKeysRepository {
 
   /// Makes [id] the spare, or none with null (0301).
   Future<ApiResult<bool>> spare(int? id);
+
+  /// 0307: a Claude key registered (the newest is the one used); its id.
+  Future<ApiResult<int>> addClaude({required String label, required String key, String? model, String? note});
+
+  /// No longer used.
+  Future<ApiResult<bool>> retireClaude(int id);
 }
 
 class AiKeysRepositoryImpl implements AiKeysRepository {
@@ -87,6 +93,13 @@ class AiKeysRepositoryImpl implements AiKeysRepository {
 
   @override
   Future<ApiResult<bool>> spare(int? id) => _rpc('ai_key_spare', {'p_id': id}, (d) => d == true);
+
+  @override
+  Future<ApiResult<int>> addClaude({required String label, required String key, String? model, String? note}) =>
+      _rpc('ai_claude_key_add', {'p_label': label, 'p_key': key, 'p_model': model, 'p_note': note}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> retireClaude(int id) => _rpc('ai_claude_key_retire', {'p_id': id}, (d) => d == true);
 
   @override
   Future<ApiResult<AiPing>> ping(int id) async {
