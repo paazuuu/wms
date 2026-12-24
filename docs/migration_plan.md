@@ -11342,6 +11342,15 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - 表の列: どの行にも値がない列は出さない。幅が足りないときは商品名の列から縮め、数の列が画面の外に出ないようにする。
 - 試験: `table_first_test.dart`（1280×680 で表が見えること、1つずつ開くこと、空の列、電話の幅）。試験で折りたたんだ中を見るときは `openPanel(tester, id)`。
 
+## ダッシュボードに未納の案件・納品の表の列を減らす
+
+- 納品の表では「JAN（品番から）」「品番（JANから）」を出さない（値があっても）。納品は発注と照らし合わせるもので、Web で調べた JAN とは比べない。ほかの段階では、値がある行があるときだけ出す。
+- ダッシュボード（`lib/features/home/presentation/owed_section.dart`）:
+  - タイル「未納の案件」: 案件の数と品目の数。目安日を過ぎた案件があれば赤、なければ黄。押すと「納品の確認」。
+  - 一覧: 1案件1行（仕入先・注文番号／品目・残り／残っている品番と数／確認の目安日）。目安日の早い順に5件まで。押すとその注文の未納の商品が開く。折りたためる。
+  - データは 0316 の `pc_delivery_search`（state=open）。届く日は分からないので出さない。納品を記録すると更新される。
+- 試験: `owed_section_test.dart`、`table_first_test.dart`。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

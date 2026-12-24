@@ -8595,4 +8595,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unColLeft => '剩余';
+
+  @override
+  String get hoOwed => '未到货的案件';
+
+  @override
+  String hoOwedTitle(String n) {
+    return '未到货的案件 $n 件（还没到的商品）';
+  }
+
+  @override
+  String hoOwedPast(String n) {
+    return '超过确认日 $n 件';
+  }
+
+  @override
+  String get hoOwedNone => '没有未到货的案件';
+
+  @override
+  String get hoOwedAll => '查看全部';
+
+  @override
+  String hoOwedMore(String n) {
+    return '另有 $n 种';
+  }
+
+  @override
+  String hoOwedCases(String n) {
+    return '查看另外 $n 件';
+  }
 }

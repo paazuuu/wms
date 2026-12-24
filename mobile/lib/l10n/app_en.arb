@@ -2482,5 +2482,12 @@
   "fdItems": "{n} products, {qty} left",
   "fdItemsOnly": "{n} products",
   "unColCame": "Came",
-  "unColLeft": "Left"
+  "unColLeft": "Left",
+  "hoOwed": "Orders with goods to come",
+  "hoOwedTitle": "{n} orders with goods not here yet",
+  "hoOwedPast": "{n} past the day to ask",
+  "hoOwedNone": "Everything ordered has come",
+  "hoOwedAll": "See all",
+  "hoOwedMore": "{n} more",
+  "hoOwedCases": "See {n} more"
 }

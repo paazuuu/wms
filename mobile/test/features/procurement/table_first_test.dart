@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/procurement/presentation/lines_editor.dart';
 import 'package:wms_mobile/features/procurement/presentation/step_screen.dart';
 
 import '../../support/fake_procurement_repository.dart';
@@ -40,6 +41,17 @@ void main() {
     expect(find.text('メーカー'), findsNothing);
     expect(find.text('JAN（品番から）'), findsNothing);
     expect(find.text('今回納品'), findsOneWidget);
+  });
+
+  testWidgets('a delivery never shows the JAN and 品番 found; a new order does', (tester) async {
+    for (final (kind, n) in [(PcStepKind.delivery, findsNothing), (PcStepKind.inquiry, findsOneWidget)]) {
+      final row = PcEditRow(const PcLine(id: 1, lineNo: 1, janCode: '4909999000014', productCode: 'TEST-1', confirmed: 5))
+        ..found = const PcFoundJan(jan: '4909999000014', source: 'web')
+        ..foundCode = const PcFoundCode(code: 'TEST-1', source: 'web');
+      await pumpPc(tester, Scaffold(body: PcLinesEditor(rows: [row], kind: kind, lazy: true, onChanged: () {})), FakeProcurementRepository(), size: small);
+      expect(find.text('JAN（品番から）'), n);
+      expect(find.text('品番（JANから）'), n);
+    }
   });
 
   testWidgets('a phone: nothing overflows, the page scrolls to the table', (tester) async {

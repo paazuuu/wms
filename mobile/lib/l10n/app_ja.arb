@@ -7274,5 +7274,40 @@
     }
   },
   "unColCame": "届いた日と数",
-  "unColLeft": "残り"
+  "unColLeft": "残り",
+  "hoOwed": "未納の案件",
+  "hoOwedTitle": "未納の案件 {n} 件（まだ届いていない商品）",
+  "@hoOwedTitle": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "hoOwedPast": "目安日を過ぎた {n} 件",
+  "@hoOwedPast": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "hoOwedNone": "未納の案件はありません",
+  "hoOwedAll": "すべて見る",
+  "hoOwedMore": "ほか {n} 品目",
+  "@hoOwedMore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "hoOwedCases": "ほか {n} 件を見る",
+  "@hoOwedCases": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -8817,4 +8817,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unColLeft => 'Left';
+
+  @override
+  String get hoOwed => 'Orders with goods to come';
+
+  @override
+  String hoOwedTitle(String n) {
+    return '$n orders with goods not here yet';
+  }
+
+  @override
+  String hoOwedPast(String n) {
+    return '$n past the day to ask';
+  }
+
+  @override
+  String get hoOwedNone => 'Everything ordered has come';
+
+  @override
+  String get hoOwedAll => 'See all';
+
+  @override
+  String hoOwedMore(String n) {
+    return '$n more';
+  }
+
+  @override
+  String hoOwedCases(String n) {
+    return 'See $n more';
+  }
 }

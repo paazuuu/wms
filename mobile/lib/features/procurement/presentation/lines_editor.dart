@@ -629,8 +629,11 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
     // Columns with nothing in any row take no room (all the rows are the
     // order's, and nothing was looked up): the count typed stays in sight.
     final added = widget.rows.any((r) => !r.fixed);
-    final showFound = widget.rows.any((r) => r.found != null);
-    final showCodeFound = widget.rows.any((r) => r.foundCode != null);
+    // A delivery is set against the order, not against the JAN of the web:
+    // the two JAN／品番 found columns are never shown there.
+    final lookup = widget.kind != PcStepKind.delivery;
+    final showFound = lookup && widget.rows.any((r) => r.found != null);
+    final showCodeFound = lookup && widget.rows.any((r) => r.foundCode != null);
     final showMaker = added || widget.rows.any((r) => r.maker.text.trim().isNotEmpty);
     final showCls = added || widget.rows.any((r) => r.cls.text.trim().isNotEmpty);
     final others = wNo + (added ? wFix : 0) + wJan + (showFound ? wFound : 0) + (showMaker ? wMaker : 0) + wCode +

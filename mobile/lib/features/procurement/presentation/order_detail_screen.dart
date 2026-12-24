@@ -23,6 +23,7 @@ import 'pc_timeline.dart';
 import 'order_prep.dart';
 import 'lines_editor.dart';
 import 'pc_ui.dart';
+import 'undelivered_screen.dart' show pcDeliverySearchProvider;
 
 /// One order whole, from 発注 to the invoice that goes with the goods: the
 /// nine steps and how far each has come, each supplier's own progress, the
@@ -269,6 +270,8 @@ void _refreshOrder(WidgetRef ref, int id) {
   ref.invalidate(pcOrdersProvider);
   ref.invalidate(pcDashboardProvider);
   ref.invalidate(pcAlertsProvider);
+  // 未納の案件 on the dashboard, 納品の確認.
+  ref.invalidate(pcDeliverySearchProvider);
 }
 
 Future<void> _editLines(BuildContext context, WidgetRef ref, PcOrder o) async {

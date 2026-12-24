@@ -14857,6 +14857,48 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'残り'**
   String get unColLeft;
+
+  /// No description provided for @hoOwed.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納の案件'**
+  String get hoOwed;
+
+  /// No description provided for @hoOwedTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納の案件 {n} 件（まだ届いていない商品）'**
+  String hoOwedTitle(String n);
+
+  /// No description provided for @hoOwedPast.
+  ///
+  /// In ja, this message translates to:
+  /// **'目安日を過ぎた {n} 件'**
+  String hoOwedPast(String n);
+
+  /// No description provided for @hoOwedNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納の案件はありません'**
+  String get hoOwedNone;
+
+  /// No description provided for @hoOwedAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて見る'**
+  String get hoOwedAll;
+
+  /// No description provided for @hoOwedMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほか {n} 品目'**
+  String hoOwedMore(String n);
+
+  /// No description provided for @hoOwedCases.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほか {n} 件を見る'**
+  String hoOwedCases(String n);
 }
 
 class _AppLocalizationsDelegate

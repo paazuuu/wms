@@ -8655,4 +8655,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unColLeft => '残り';
+
+  @override
+  String get hoOwed => '未納の案件';
+
+  @override
+  String hoOwedTitle(String n) {
+    return '未納の案件 $n 件（まだ届いていない商品）';
+  }
+
+  @override
+  String hoOwedPast(String n) {
+    return '目安日を過ぎた $n 件';
+  }
+
+  @override
+  String get hoOwedNone => '未納の案件はありません';
+
+  @override
+  String get hoOwedAll => 'すべて見る';
+
+  @override
+  String hoOwedMore(String n) {
+    return 'ほか $n 品目';
+  }
+
+  @override
+  String hoOwedCases(String n) {
+    return 'ほか $n 件を見る';
+  }
 }

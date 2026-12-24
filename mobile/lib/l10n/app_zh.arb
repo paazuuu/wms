@@ -2482,5 +2482,12 @@
   "fdItems": "{n} 项・剩余 {qty}",
   "fdItemsOnly": "{n} 项",
   "unColCame": "到货日与数量",
-  "unColLeft": "剩余"
+  "unColLeft": "剩余",
+  "hoOwed": "未到货的案件",
+  "hoOwedTitle": "未到货的案件 {n} 件（还没到的商品）",
+  "hoOwedPast": "超过确认日 {n} 件",
+  "hoOwedNone": "没有未到货的案件",
+  "hoOwedAll": "查看全部",
+  "hoOwedMore": "另有 {n} 种",
+  "hoOwedCases": "查看另外 {n} 件"
 }

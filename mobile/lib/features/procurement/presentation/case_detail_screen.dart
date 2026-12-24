@@ -18,6 +18,7 @@ import '../domain/order.dart';
 import 'flow_stepper.dart';
 import 'next_work.dart';
 import 'pc_timeline.dart';
+import 'undelivered_screen.dart' show pcDeliverySearchProvider;
 
 /// One case: who and what, each step on a line of time (with the file it
 /// came in), and every line's counts side by side — 希望 against what the
@@ -96,6 +97,8 @@ void _refresh(WidgetRef ref, int id) {
   ref.invalidate(pcOrderProvider);
   ref.invalidate(pcDashboardProvider);
   ref.invalidate(pcAlertsProvider);
+  // 未納の案件 on the dashboard, 納品の確認.
+  ref.invalidate(pcDeliverySearchProvider);
 }
 
 class _Actions extends ConsumerWidget {
