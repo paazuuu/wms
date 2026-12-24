@@ -3702,7 +3702,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ordUncheckedHelp =>
-      '品番でも JAN でも確かめられないまま保存された行です。行の「直す」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。';
+      '品番でも JAN でも確かめられないまま保存された行です。「直す行を選ぶ」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。';
 
   @override
   String get ordUncheckedMark => '未処理';
@@ -8360,4 +8360,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mnAudience => '社外用・社内用';
+
+  @override
+  String get odtTodo => 'やること';
+
+  @override
+  String odtProducts(String n) {
+    return '商品 $n';
+  }
+
+  @override
+  String get odtSuppliers => '仕入先・注文の内容';
+
+  @override
+  String get odtShip => '出庫・書類';
+
+  @override
+  String get odtFixRow => '直す行を選ぶ';
 }

@@ -2617,7 +2617,7 @@
       }
     }
   },
-  "ordUncheckedHelp": "品番でも JAN でも確かめられないまま保存された行です。行の「直す」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。",
+  "ordUncheckedHelp": "品番でも JAN でも確かめられないまま保存された行です。「直す行を選ぶ」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。",
   "ordUncheckedMark": "未処理",
   "ordFixLine": "直す",
   "ordFixTitle": "行 {no} を直す",
@@ -7024,5 +7024,17 @@
   "mnRegister": "登録する",
   "mnSelect": "まとめて選ぶ",
   "mnUseFor": "使い道を変える",
-  "mnAudience": "社外用・社内用"
+  "mnAudience": "社外用・社内用",
+  "odtTodo": "やること",
+  "odtProducts": "商品 {n}",
+  "@odtProducts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "odtSuppliers": "仕入先・注文の内容",
+  "odtShip": "出庫・書類",
+  "odtFixRow": "直す行を選ぶ"
 }

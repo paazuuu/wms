@@ -53,7 +53,9 @@ class PcUndeliveredSection extends ConsumerWidget {
     final settings = ref.watch(pcSettingsProvider).valueOrNull ?? (35, 7);
     return PcSection(
       key: const ValueKey('order-undelivered'),
-      foldKey: 'order-undelivered',
+      // Not yet due: only waited for, so folded.
+      foldKey: groups.any((g) => pcPastDue(o, g.$1, settings.$1) ?? false) ? 'order-undelivered' : 'order-undelivered-waiting',
+      open: groups.any((g) => pcPastDue(o, g.$1, settings.$1) ?? false),
       title: l.crTitle(groups.fold<int>(0, (a, g) => a + g.$2.length)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(l.unRule(settings.$1), style: t.textTheme.bodySmall),

@@ -60,6 +60,9 @@ void main() {
     final repo = FakeProcurementRepository(orderList: [_order(confirmed: 10, delivered: 6, shipped: 6)]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 1400));
     expect(find.byKey(const ValueKey('order-undelivered')), findsOneWidget);
+    // Not past due: folded, and opened to see.
+    await tester.tap(find.byKey(const ValueKey('fold-order-undelivered-waiting')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('確定 10・納品 6・残り 4'), findsOneWidget);
     expect(find.byKey(const ValueKey('order-completable')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('order-cancel-rest-11')));
@@ -125,7 +128,18 @@ void main() {
     final repo = FakeProcurementRepository(
         orderList: [_order(confirmed: 10, delivered: 6, shipped: 6, wish: DateTime(now.year, now.month, now.day - 3))]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 1400));
+    // Not past due: folded, and opened to see.
+    await tester.tap(find.byKey(const ValueKey('fold-order-undelivered-waiting')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('入荷待ち（分割で後から届く見込み）'), findsOneWidget);
     expect(find.text('期日前にキャンセル'), findsOneWidget);
+  });
+
+  testWidgets('past its due day the outstanding list is open', (tester) async {
+    final now = DateTime.now();
+    final repo = FakeProcurementRepository(
+        orderList: [_order(confirmed: 10, delivered: 6, shipped: 6, wish: DateTime(now.year, now.month, now.day - 60))]);
+    await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 1400));
+    expect(find.textContaining('確定 10・納品 6・残り 4'), findsOneWidget);
   });
 }

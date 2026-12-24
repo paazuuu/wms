@@ -114,15 +114,19 @@ void main() {
     expect(find.text('OD-000001'), findsOneWidget);
     expect(find.text('1. 発注'), findsOneWidget);
     expect(find.text('8. インボイス作成'), findsOneWidget);
+    await orderTab(tester, 'suppliers');
     expect(find.byKey(const ValueKey('order-suppliers')), findsOneWidget);
     expect(find.text('仕入先A'), findsWidgets);
     expect(find.text('仕入先B'), findsWidgets);
     // Per supplier: 提供可能 / 正式発注.
+    await orderTab(tester, 'products');
     expect(find.text('60 / 60'), findsOneWidget);
     expect(find.text('40'), findsWidgets);
     expect(find.text('-40'), findsWidgets);
     // The timeline names the supplier of each step.
-    expect(find.text('請求書を受領'), findsNWidgets(2)); // the suppliers' column and the timeline
+    await orderTab(tester, 'log');
+    expect(find.text('請求書を受領'), findsOneWidget);
+    await orderTab(tester, 'suppliers');
     await tester.tap(find.text('PC-000011'));
     await tester.pumpAndSettle();
     expect(find.text('at /cases/11'), findsOneWidget);
@@ -136,6 +140,7 @@ void main() {
       ]),
     ]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo);
+    await orderTab(tester, 'suppliers');
     await tester.tap(find.byKey(const ValueKey('order-add-supplier')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('add-supplier-pick')));
@@ -155,8 +160,13 @@ void main() {
     final repo = FakeProcurementRepository(orderList: [_order()]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(390, 844));
     expect(tester.takeException(), isNull);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    for (final tab in ['todo', 'products', 'suppliers', 'ship', 'log']) {
+      await tester.ensureVisible(find.byKey(ValueKey('order-tab-$tab')));
+      await tester.pumpAndSettle();
+      await orderTab(tester, tab);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: tab);
+    }
   });
 }

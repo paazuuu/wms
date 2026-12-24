@@ -21,6 +21,12 @@ Future<void> tapMenu(WidgetTester tester, String menu, String item) async {
   await tester.pump();
 }
 
+/// On an order's screen, its tab [name] (todo, products, suppliers, ship, log).
+Future<void> orderTab(WidgetTester tester, String name) async {
+  await tester.tap(find.byKey(ValueKey('order-tab-$name')));
+  await tester.pumpAndSettle();
+}
+
 /// [child] on a screen of its own, in Japanese, with every right, against
 /// [repo]; any route it goes to shows the location (so a test can see where).
 Future<void> pumpPc(WidgetTester tester, Widget child, FakeProcurementRepository repo,

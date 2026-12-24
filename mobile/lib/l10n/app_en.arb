@@ -1088,7 +1088,7 @@
   "uncheckedAskWip": "Save for later",
   "uncheckedAskSave": "Save the order as it is",
   "ordUnchecked": "Not yet put right ({n} rows)",
-  "ordUncheckedHelp": "Saved before their 品番 or JAN showed them right. Check each with 直す; the cases' lines change with it.",
+  "ordUncheckedHelp": "Saved before their 品番 or JAN showed them right. Choose a row to fix; the cases' lines change with it.",
   "ordUncheckedMark": "Unchecked",
   "ordFixLine": "Fix",
   "ordFixTitle": "Fix row {no}",
@@ -2399,5 +2399,10 @@
   "mnRegister": "Register",
   "mnSelect": "Select many",
   "mnUseFor": "Change its use",
-  "mnAudience": "For whom"
+  "mnAudience": "For whom",
+  "odtTodo": "To do",
+  "odtProducts": "Products {n}",
+  "odtSuppliers": "Suppliers and order",
+  "odtShip": "Shipping and papers",
+  "odtFixRow": "Choose a row to fix"
 }

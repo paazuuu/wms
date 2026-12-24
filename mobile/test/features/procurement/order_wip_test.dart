@@ -105,10 +105,12 @@ void main() {
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1800, 1600));
     await tester.pumpAndSettle();
     expect(find.text('未処理項目あり（1 行）'), findsOneWidget);
-    expect(find.byKey(const ValueKey('unchecked-row-6')), findsOneWidget);
     expect(find.byKey(const ValueKey('next-work-hand')), findsOneWidget);
     expect(find.byKey(const ValueKey('flow-now')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('unchecked-list-6')));
+    await orderTab(tester, 'products');
+    expect(find.byKey(const ValueKey('unchecked-row-6')), findsOneWidget);
+    await orderTab(tester, 'todo');
+    await tapMenu(tester, 'unchecked-menu', 'unchecked-list-6');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('oline-fix')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('pc-code-0')), 'ZZ-405');

@@ -6614,7 +6614,7 @@ abstract class AppLocalizations {
   /// No description provided for @ordUncheckedHelp.
   ///
   /// In ja, this message translates to:
-  /// **'品番でも JAN でも確かめられないまま保存された行です。行の「直す」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。'**
+  /// **'品番でも JAN でも確かめられないまま保存された行です。「直す行を選ぶ」から JAN・品番を確かめてください。直すと案件の明細にも反映されます。'**
   String get ordUncheckedHelp;
 
   /// No description provided for @ordUncheckedMark.
@@ -14359,6 +14359,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'社外用・社内用'**
   String get mnAudience;
+
+  /// No description provided for @odtTodo.
+  ///
+  /// In ja, this message translates to:
+  /// **'やること'**
+  String get odtTodo;
+
+  /// No description provided for @odtProducts.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品 {n}'**
+  String odtProducts(String n);
+
+  /// No description provided for @odtSuppliers.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先・注文の内容'**
+  String get odtSuppliers;
+
+  /// No description provided for @odtShip.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫・書類'**
+  String get odtShip;
+
+  /// No description provided for @odtFixRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'直す行を選ぶ'**
+  String get odtFixRow;
 }
 
 class _AppLocalizationsDelegate

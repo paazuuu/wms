@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/ui/menu_button.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
@@ -41,185 +42,226 @@ class OrderDetailScreen extends ConsumerWidget {
       error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcOrderProvider(id))),
       data: (o) {
         nameTab(ref, AppRoutes.order(id), o.orderNo);
-        return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
-          title: Row(children: [
-            Text(o.orderNo),
-            if (o.removed)
-              ...[const SizedBox(width: 8), StatusPill(tone: StatusTone.danger, label: l.pcFilterRemoved, dense: true)]
-            else if (o.closed)
-              ...[const SizedBox(width: 8), StatusPill(tone: StatusTone.neutral, label: l.pcStatusClosed, dense: true)],
-          ]),
-          actions: [_Actions(o), const SizedBox(width: 8)],
-        ),
-        body: RefreshIndicator(
-          onRefresh: () async => ref.invalidate(pcOrderProvider(id)),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
-            // 削除した注文 (0277): said first, with 元に戻す.
-            if (o.removed) ...[
-              PcRemovedBanner(o, onChanged: () => _refreshOrder(ref, o.id)),
-              const SizedBox(height: 16),
-            ],
-            if (o.draft && !o.closed) ...[
-              MaterialBanner(
-                key: const ValueKey('order-draft-banner'),
-                content: Text(l.ordDraftBanner(o.orderNo)),
-                leading: const Icon(Icons.edit_note),
-                actions: [
-                  FilledButton(
-                    key: const ValueKey('order-draft-continue'),
-                    onPressed: () => context.go(AppRoutes.orderDraft(o.id)),
-                    child: Text(l.ordContinue),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-            ],
-            // いまの状況 (0285): the screen grouped, each part folding (アコーディオン).
-            PcGroupLabel(l.grpNow),
-            // The whole way, from the wish list to the invoice, large and first.
-            PcSection(
-              key: const ValueKey('order-flow'),
-              foldKey: 'order-flow',
-              title: l.flowOrderTitle,
-              child: PcFlowStepper(stages: pcOrderStages(o), now: pcOrderNow(pcOrderStages(o))),
-            ),
-            // 未処理 (0276): rows saved before anyone put them right — red, first.
-            if (o.unchecked.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              _UncheckedBanner(o),
-            ],
-            const SizedBox(height: 16),
-            // 次にやること: a yellow hand pointing at it, set in a little.
-            PcSection(
-              key: const ValueKey('order-next-work'),
-              foldKey: 'order-next-work',
-              title: l.nextWorkTitle,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child: RotatedBox(
-                        quarterTurns: 1, child: Icon(Icons.pan_tool_alt, key: ValueKey('next-work-hand'), size: 30, color: pcNowColor)),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(child: PcOrderNextWork(o, onChanged: () => _refreshOrder(ref, o.id))),
+        final names = {for (final c in o.cases) if (c.supplierName != null) c.supplierName!};
+        final under = [names.join('・'), if (o.classCode != null) o.classCode!].where((x) => x.isNotEmpty).join('  ');
+        final t = Theme.of(context);
+        // One thing at a time: what to do now, and the rest each on its tab.
+        return DefaultTabController(
+          key: ValueKey('order-tabs-$id'),
+          length: 5,
+          child: Scaffold(
+            appBar: AppBar(
+              leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
+              title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(child: Text(o.orderNo, overflow: TextOverflow.ellipsis)),
+                  if (o.removed)
+                    ...[const SizedBox(width: 8), StatusPill(tone: StatusTone.danger, label: l.pcFilterRemoved, dense: true)]
+                  else if (o.closed)
+                    ...[const SizedBox(width: 8), StatusPill(tone: StatusTone.neutral, label: l.pcStatusClosed, dense: true)],
                 ]),
-              ),
-            ),
-            if (pcUndelivered(o).isNotEmpty) ...[
-              const SizedBox(height: 16),
-              PcUndeliveredSection(o, onChanged: () => _refreshOrder(ref, o.id)),
-            ],
-            // 商品台帳 (社内確認): what does not add up, what has ended nowhere.
-            if (pcOrderCompletable(o)) ...[
-              const SizedBox(height: 16),
-              PcCompleteBanner(o, onChanged: () => _refreshOrder(ref, o.id)),
-            ],
-            if (ref.watch(pcRightsProvider).edit && !o.draft && o.lines.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              PcGroupLabel(l.grpCheck),
-              PcLedgerCard(o),
-            ],
-            const SizedBox(height: 16),
-            PcGroupLabel(l.grpContent),
-            _Header(o),
-            const SizedBox(height: 16),
-            PcSection(
-              title: l.pcSuppliersSection(o.cases.length),
-              foldKey: 'order-suppliers',
-              padding: false,
-              trailing: ref.watch(pcRightsProvider).edit && !o.closed
-                  ? TextButton.icon(
-                      key: const ValueKey('order-add-supplier'),
-                      onPressed: () => _addSupplier(context, ref, o),
-                      icon: const Icon(Icons.person_add_alt),
-                      label: Text(l.pcAddSupplier),
-                    )
-                  : null,
-              child: _Suppliers(o),
-            ),
-            const SizedBox(height: 16),
-            PcSection(
-              title: '${l.pcLines} (${o.lines.length})',
-              foldKey: 'order-products',
-              open: false,
-              padding: false,
-              trailing: Wrap(spacing: 4, children: [
-                // 発注のあとも (0277): the products put right, added, taken off.
-                if (ref.watch(pcRightsProvider).edit && !o.closed)
-                  TextButton.icon(
-                    key: const ValueKey('order-edit-lines-btn'),
-                    onPressed: () => _editLines(context, ref, o),
-                    icon: const Icon(Icons.edit_note),
-                    label: Text(l.oeEditLines),
+                if (under.isNotEmpty)
+                  Text(under,
+                      key: const ValueKey('order-under-title'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+              ]),
+              actions: [_Actions(o), const SizedBox(width: 8)],
+              bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+                Tab(
+                  key: const ValueKey('order-tab-todo'),
+                  child: Badge(
+                    isLabelVisible: o.unchecked.isNotEmpty,
+                    label: Text('${o.unchecked.length}'),
+                    offset: const Offset(14, -8),
+                    child: Text(l.odtTodo),
                   ),
-                TextButton.icon(
-                  key: const ValueKey('order-stock'),
-                  onPressed: () => context.go(AppRoutes.stockFor(o.id)),
-                  icon: const Icon(Icons.inventory_outlined),
-                  label: Text(l.stOpenStock),
                 ),
-              ]),
-              child: _Products(o),
-            ),
-            const SizedBox(height: 16),
-            PcSection(
-              key: const ValueKey('order-prep'),
-              foldKey: 'order-prep',
-              open: false,
-              title: l.prepTitle,
-              child: PcPrepCard(orderId: o.id, items: [
-                for (final x in o.lines)
-                  if ((x.productCode ?? '').trim().isNotEmpty) (x.lineNo, x.productCode!, x.maker, x.name),
+                Tab(key: const ValueKey('order-tab-products'), text: l.odtProducts('${o.lines.length}')),
+                Tab(key: const ValueKey('order-tab-suppliers'), text: l.odtSuppliers),
+                Tab(key: const ValueKey('order-tab-ship'), text: l.odtShip),
+                Tab(key: const ValueKey('order-tab-log'), text: l.pcTimeline),
               ]),
             ),
-            const SizedBox(height: 16),
-            PcGroupLabel(l.grpShipDocs),
-            PcSection(
-              title: l.pcShipmentsSection,
-              foldKey: 'order-shipments',
-              trailing: ref.watch(pcRightsProvider).ship && !o.closed
-                  ? TextButton.icon(
-                      key: const ValueKey('order-new-shipment'),
-                      onPressed: () => context.go(AppRoutes.shipmentNewFor(o.classCode)),
-                      icon: const Icon(Icons.pallet),
-                      label: Text(l.pcNewShipment),
-                    )
-                  : null,
-              child: _Shipments(o),
-            ),
-            const SizedBox(height: 16),
-            PcSection(
-              title: l.pcDocsSection,
-              foldKey: 'order-docs',
-              open: false,
-              // 書類一式（輸出・税務）: 発注・税務 only (0271).
-              trailing: ref.watch(pcRightsProvider).edit
-                  ? TextButton.icon(
-                      key: const ValueKey('order-bundle'),
-                      onPressed: () => pcSaveBundle(context, ref, o),
-                      icon: const Icon(Icons.folder_zip_outlined),
-                      label: Text(l.tbButton),
-                    )
-                  : null,
-              child: _Docs(o),
-            ),
-            const SizedBox(height: 16),
-            PcSection(
-              title: l.pcTimeline,
-              foldKey: 'order-timeline',
-              open: false,
-              child: PcTimeline(pcOrderEvents(l, o, openShipment: (sid) => context.go(AppRoutes.shipment(sid)))),
-            ),
-          ]),
-        ),
-      );
+            body: Builder(builder: (context) {
+              final tabs = DefaultTabController.of(context);
+              return ListenableBuilder(
+                listenable: tabs,
+                builder: (context, _) => Consumer(
+                  builder: (context, ref, _) => RefreshIndicator(
+                    onRefresh: () async => ref.invalidate(pcOrderProvider(id)),
+                    child: ListView(key: ValueKey('order-tab-body-${tabs.index}'), padding: const EdgeInsets.all(16), children: [
+                      ..._banners(context, ref, l, o),
+                      ...switch (tabs.index) {
+                        0 => _todo(ref, l, o),
+                        1 => _products(context, ref, l, o),
+                        2 => _suppliers(context, ref, l, o),
+                        3 => _ship(context, ref, l, o),
+                        _ => [PcTimeline(pcOrderEvents(l, o, openShipment: (sid) => context.go(AppRoutes.shipment(sid))))],
+                      },
+                    ]),
+                  ),
+                ),
+              );
+            }),
+          ),
+        );
       },
     );
   }
+
+  List<Widget> _banners(BuildContext context, WidgetRef ref, AppLocalizations l, PcOrder o) => [
+        // 削除した注文 (0277): said first, with 元に戻す.
+        if (o.removed) ...[
+          PcRemovedBanner(o, onChanged: () => _refreshOrder(ref, o.id)),
+          const SizedBox(height: 16),
+        ],
+        if (o.draft && !o.closed) ...[
+          MaterialBanner(
+            key: const ValueKey('order-draft-banner'),
+            content: Text(l.ordDraftBanner(o.orderNo)),
+            leading: const Icon(Icons.edit_note),
+            actions: [
+              FilledButton(
+                key: const ValueKey('order-draft-continue'),
+                onPressed: () => context.go(AppRoutes.orderDraft(o.id)),
+                child: Text(l.ordContinue),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
+      ];
+
+  List<Widget> _todo(WidgetRef ref, AppLocalizations l, PcOrder o) => [
+        // The whole way, from the wish list to the invoice, large and first.
+        PcSection(
+          key: const ValueKey('order-flow'),
+          foldKey: 'order-flow',
+          title: l.flowOrderTitle,
+          child: PcFlowStepper(stages: pcOrderStages(o), now: pcOrderNow(pcOrderStages(o))),
+        ),
+        // 未処理 (0276): rows saved before anyone put them right — red, first.
+        if (o.unchecked.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          _UncheckedBanner(o),
+        ],
+        const SizedBox(height: 16),
+        // 次にやること: a yellow hand pointing at it, set in a little.
+        PcSection(
+          key: const ValueKey('order-next-work'),
+          foldKey: 'order-next-work',
+          title: l.nextWorkTitle,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: RotatedBox(
+                    quarterTurns: 1, child: Icon(Icons.pan_tool_alt, key: ValueKey('next-work-hand'), size: 30, color: pcNowColor)),
+              ),
+              const SizedBox(width: 20),
+              Expanded(child: PcOrderNextWork(o, onChanged: () => _refreshOrder(ref, o.id))),
+            ]),
+          ),
+        ),
+        if (pcUndelivered(o).isNotEmpty) ...[
+          const SizedBox(height: 16),
+          PcUndeliveredSection(o, onChanged: () => _refreshOrder(ref, o.id)),
+        ],
+        if (pcOrderCompletable(o)) ...[
+          const SizedBox(height: 16),
+          PcCompleteBanner(o, onChanged: () => _refreshOrder(ref, o.id)),
+        ],
+      ];
+
+  List<Widget> _products(BuildContext context, WidgetRef ref, AppLocalizations l, PcOrder o) => [
+        PcSection(
+          title: '${l.pcLines} (${o.lines.length})',
+          padding: false,
+          trailing: Wrap(spacing: 4, children: [
+            // 発注のあとも (0277): the products put right, added, taken off.
+            if (ref.watch(pcRightsProvider).edit && !o.closed)
+              TextButton.icon(
+                key: const ValueKey('order-edit-lines-btn'),
+                onPressed: () => _editLines(context, ref, o),
+                icon: const Icon(Icons.edit_note),
+                label: Text(l.oeEditLines),
+              ),
+            TextButton.icon(
+              key: const ValueKey('order-stock'),
+              onPressed: () => context.go(AppRoutes.stockFor(o.id)),
+              icon: const Icon(Icons.inventory_outlined),
+              label: Text(l.stOpenStock),
+            ),
+          ]),
+          child: _Products(o),
+        ),
+        if (ref.watch(pcRightsProvider).edit && !o.draft && o.lines.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          // 商品台帳 (社内確認): what does not add up, what has ended nowhere.
+          PcLedgerCard(o),
+        ],
+        const SizedBox(height: 16),
+        PcSection(
+          key: const ValueKey('order-prep'),
+          foldKey: 'order-prep',
+          open: false,
+          title: l.prepTitle,
+          child: PcPrepCard(orderId: o.id, items: [
+            for (final x in o.lines)
+              if ((x.productCode ?? '').trim().isNotEmpty) (x.lineNo, x.productCode!, x.maker, x.name),
+          ]),
+        ),
+      ];
+
+  List<Widget> _suppliers(BuildContext context, WidgetRef ref, AppLocalizations l, PcOrder o) => [
+        _Header(o),
+        const SizedBox(height: 16),
+        PcSection(
+          title: l.pcSuppliersSection(o.cases.length),
+          padding: false,
+          trailing: ref.watch(pcRightsProvider).edit && !o.closed
+              ? TextButton.icon(
+                  key: const ValueKey('order-add-supplier'),
+                  onPressed: () => _addSupplier(context, ref, o),
+                  icon: const Icon(Icons.person_add_alt),
+                  label: Text(l.pcAddSupplier),
+                )
+              : null,
+          child: _Suppliers(o),
+        ),
+      ];
+
+  List<Widget> _ship(BuildContext context, WidgetRef ref, AppLocalizations l, PcOrder o) => [
+        PcSection(
+          title: l.pcShipmentsSection,
+          trailing: ref.watch(pcRightsProvider).ship && !o.closed
+              ? TextButton.icon(
+                  key: const ValueKey('order-new-shipment'),
+                  onPressed: () => context.go(AppRoutes.shipmentNewFor(o.classCode)),
+                  icon: const Icon(Icons.pallet),
+                  label: Text(l.pcNewShipment),
+                )
+              : null,
+          child: _Shipments(o),
+        ),
+        const SizedBox(height: 16),
+        PcSection(
+          title: l.pcDocsSection,
+          // 書類一式（輸出・税務）: 発注・税務 only (0271).
+          trailing: ref.watch(pcRightsProvider).edit
+              ? TextButton.icon(
+                  key: const ValueKey('order-bundle'),
+                  onPressed: () => pcSaveBundle(context, ref, o),
+                  icon: const Icon(Icons.folder_zip_outlined),
+                  label: Text(l.tbButton),
+                )
+              : null,
+          child: _Docs(o),
+        ),
+      ];
 }
 
 void _refreshOrder(WidgetRef ref, int id) {
@@ -490,7 +532,7 @@ class _ProductsState extends State<_Products> {
                   // 未処理 (0276): red, and put right from here.
                   if (x.checkState != null) ...[
                     const SizedBox(width: 6),
-                    _UncheckedChip(o, x),
+                    _UncheckedTag(o, x),
                   ],
                 ])),
                 DataCell(Text(x.productCode ?? '')),
@@ -771,80 +813,76 @@ class _EditOrderDialogState extends ConsumerState<_EditOrderDialog> {
 
 /// 未処理項目あり (0276): the order's lines saved before anyone put them
 /// right, in red — each to open and fix.
-class _UncheckedBanner extends StatelessWidget {
+class _UncheckedBanner extends ConsumerWidget {
   const _UncheckedBanner(this.o);
 
   final PcOrder o;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final red = t.colorScheme.error;
+    final canFix = ref.watch(pcRightsProvider).edit && !o.closed;
+    String row(PcOrderLine x) => [
+          l.pcLineNoShort(x.lineNo),
+          if ((x.productCode ?? '').isNotEmpty) x.productCode! else if ((x.name ?? '').isNotEmpty) x.name!,
+          if ((x.janCode ?? '').isNotEmpty) x.janCode!,
+        ].join(' · ');
     return Container(
       key: const ValueKey('order-unchecked'),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: red.withValues(alpha: 0.10),
-        border: Border.all(color: red, width: 2),
-        borderRadius: BorderRadius.circular(10),
+        border: Border(left: BorderSide(color: red, width: 4)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
+      child: Wrap(spacing: 16, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.error_outline, color: red),
           const SizedBox(width: 8),
-          Text(l.ordUnchecked(o.unchecked.length), style: t.textTheme.titleMedium?.copyWith(color: red, fontWeight: FontWeight.w800)),
+          Flexible(
+              child: Text(l.ordUnchecked(o.unchecked.length),
+                  style: t.textTheme.titleSmall?.copyWith(color: red, fontWeight: FontWeight.w800))),
+          const SizedBox(width: 4),
+          Tooltip(message: l.ordUncheckedHelp, child: Icon(Icons.info_outline, size: 18, color: t.colorScheme.onSurfaceVariant)),
         ]),
-        const SizedBox(height: 4),
-        Text(l.ordUncheckedHelp, style: t.textTheme.bodySmall),
-        const SizedBox(height: 8),
-        Wrap(spacing: 6, runSpacing: 6, children: [for (final x in o.unchecked) _UncheckedChip(o, x, long: true)]),
+        MenuButton(key: const ValueKey('unchecked-menu'), label: l.odtFixRow, icon: Icons.build_circle_outlined, actions: [
+          for (final x in o.unchecked)
+            MenuAction(row(x), canFix ? () => _fixOrderLine(context, ref, o, x) : null, key: ValueKey('unchecked-list-${x.id}')),
+        ]),
       ]),
     );
   }
 }
 
-/// One 未処理 line: red; opens the fix when the person may.
-class _UncheckedChip extends ConsumerWidget {
-  const _UncheckedChip(this.o, this.x, {this.long = false});
+Future<void> _fixOrderLine(BuildContext context, WidgetRef ref, PcOrder o, PcOrderLine x) async {
+  final n = await showDialog<int>(context: context, builder: (_) => _OrderLineFixDialog(x));
+  if (n == null || !context.mounted) return;
+  pcToast(context, AppLocalizations.of(context).ordFixed(n));
+  _refreshOrder(ref, o.id);
+}
+
+/// 未処理, in the table: a small red tag beside the row's number; opens the
+/// fix when the person may.
+class _UncheckedTag extends ConsumerWidget {
+  const _UncheckedTag(this.o, this.x);
 
   final PcOrder o;
   final PcOrderLine x;
-  final bool long;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final canFix = ref.watch(pcRightsProvider).edit && !o.closed;
     final red = Theme.of(context).colorScheme.error;
-    final label = long
-        ? [l.pcLineNoShort(x.lineNo), if ((x.productCode ?? '').isNotEmpty) x.productCode!, if ((x.janCode ?? '').isNotEmpty) x.janCode!].join(' · ')
-        : l.ordUncheckedMark;
-    Future<void> open() async {
-      final n = await showDialog<int>(context: context, builder: (_) => _OrderLineFixDialog(x));
-      if (n == null || !context.mounted) return;
-      pcToast(context, l.ordFixed(n));
-      _refreshOrder(ref, o.id);
-    }
-
-    // In the table: a small red tag beside the row's number.
-    if (!long) {
-      return InkWell(
-        key: ValueKey('unchecked-row-${x.id}'),
-        onTap: canFix ? open : null,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-          decoration: BoxDecoration(border: Border.all(color: red), borderRadius: BorderRadius.circular(6)),
-          child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: red, fontWeight: FontWeight.w800)),
-        ),
-      );
-    }
-    return ActionChip(
-      key: ValueKey('unchecked-${long ? 'list' : 'row'}-${x.id}'),
-      avatar: Icon(canFix ? Icons.build_circle_outlined : Icons.error_outline, size: 16, color: red),
-      side: BorderSide(color: red),
-      label: Text(canFix && long ? '$label　${l.ordFixLine}' : label, style: TextStyle(color: red, fontWeight: FontWeight.w700)),
-      onPressed: canFix ? open : null,
+    return InkWell(
+      key: ValueKey('unchecked-row-${x.id}'),
+      onTap: canFix ? () => _fixOrderLine(context, ref, o, x) : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        decoration: BoxDecoration(border: Border.all(color: red), borderRadius: BorderRadius.circular(6)),
+        child: Text(AppLocalizations.of(context).ordUncheckedMark,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: red, fontWeight: FontWeight.w800)),
+      ),
     );
   }
 }

@@ -109,6 +109,7 @@ void main() {
       ]),
     ]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1800, 1400));
+    await orderTab(tester, 'products');
     expect(find.byKey(const ValueKey('order-fix-5')), findsOneWidget);
     expect(pcFixText(lookupAppLocalizations(const Locale('ja')), const PcLineFix(PcFixKind.code, fileJan: '4909999000014', fileCode: 'J3J2-BL')),
         '手動で更新: 品番を優先\n読み取った値: JAN 4909999000014・品番 J3J2-BL');

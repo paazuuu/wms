@@ -1088,7 +1088,7 @@
   "uncheckedAskWip": "暂存",
   "uncheckedAskSave": "直接保存订单",
   "ordUnchecked": "有未处理项目（{n} 行）",
-  "ordUncheckedHelp": "这些行在型号和JAN都未确认的情况下保存。请通过“修改”确认JAN、型号，修改后也会反映到采购单明细。",
+  "ordUncheckedHelp": "这些行在型号和JAN都未确认的情况下保存。请从“选择要修正的行”确认JAN、型号，修改后也会反映到采购单明细。",
   "ordUncheckedMark": "未处理",
   "ordFixLine": "修改",
   "ordFixTitle": "修改第 {no} 行",
@@ -2399,5 +2399,10 @@
   "mnRegister": "登记",
   "mnSelect": "批量选择",
   "mnUseFor": "更改用途",
-  "mnAudience": "对外・对内"
+  "mnAudience": "对外・对内",
+  "odtTodo": "待办",
+  "odtProducts": "商品 {n}",
+  "odtSuppliers": "供应商・订单内容",
+  "odtShip": "出库・文件",
+  "odtFixRow": "选择要修正的行"
 }

@@ -38,6 +38,7 @@ void main() {
     final repo = FakeProcurementRepository(orderList: [_order()]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1900, 1600));
     await tester.pumpAndSettle();
+    await orderTab(tester, 'products');
     await tester.tap(find.byKey(const ValueKey('order-edit-lines-btn')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('order-edit-lines')), findsOneWidget);
@@ -76,11 +77,12 @@ void main() {
     ]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1900, 1200));
     await tester.pumpAndSettle();
+    await orderTab(tester, 'products');
     // The order shows its first 30 products; the rest on asking.
-    await tester.scrollUntilVisible(find.text('残り 90 行を表示'), 500, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('残り 90 行を表示'), 500, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     expect(find.text('P-30'), findsWidgets);
     expect(find.text('P-31'), findsNothing);
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('order-edit-lines-btn')), -500, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('order-edit-lines-btn')), -500, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     await tester.ensureVisible(find.byKey(const ValueKey('order-edit-lines-btn')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('order-edit-lines-btn')));
@@ -101,6 +103,7 @@ void main() {
     final repo = FakeProcurementRepository(orderList: [_order()]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1900, 1600));
     await tester.pumpAndSettle();
+    await orderTab(tester, 'products');
     await tester.tap(find.byKey(const ValueKey('order-edit-lines-btn')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('oe-save')));
@@ -129,7 +132,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('order-removed')), findsOneWidget);
     expect(find.text('理由: 客先がキャンセル'), findsOneWidget);
+    await orderTab(tester, 'products');
     expect(find.byKey(const ValueKey('order-edit-lines-btn')), findsNothing);
+    // The banner is on every tab.
     await tester.tap(find.byKey(const ValueKey('order-restore')));
     await tester.pumpAndSettle();
     expect(again.restoredOrders, [1]);

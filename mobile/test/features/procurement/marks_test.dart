@@ -312,7 +312,7 @@ void main() {
     expect(repo.docs.single.$3, endsWith('_PC-000001_納品予定リスト.xlsx'));
   });
 
-  testWidgets('the order is grouped; parts fold and open with their heading, and stay so', (tester) async {
+  testWidgets('the order is on tabs; its parts fold with their heading, and stay so', (tester) async {
     final repo = FakeProcurementRepository(orderList: [
       PcOrder(id: 1, orderNo: 'OD-000001', cases: [_case()], lines: const [
         PcOrderLine(id: 101, lineNo: 1, productCode: 'ABC-1', janCode: '4909999000014', wished: 100),
@@ -320,22 +320,19 @@ void main() {
     ]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 2400));
     await tester.pumpAndSettle();
-    for (final g in [l.grpNow, l.grpContent, l.grpShipDocs]) {
-      expect(find.text(g), findsOneWidget);
-    }
-    // 商品 starts folded: its heading only.
-    expect(find.byKey(const ValueKey('fold-order-products')), findsOneWidget);
+    // What to do now first; the products on their own tab.
+    expect(find.byKey(const ValueKey('order-next-work')), findsOneWidget);
     expect(find.byKey(const ValueKey('order-edit-lines-btn')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('fold-order-products')));
-    await tester.pumpAndSettle();
+    await orderTab(tester, 'products');
+    expect(find.byKey(const ValueKey('order-next-work')), findsNothing);
     expect(find.byKey(const ValueKey('order-edit-lines-btn')), findsOneWidget);
-    // 次にやること folds too, and is kept folded when the screen comes back.
+    await orderTab(tester, 'todo');
+    // 次にやること folds, and is kept folded when the screen comes back.
     await tester.tap(find.byKey(const ValueKey('fold-order-next-work')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('next-work-hand')), findsNothing);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 2400));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('next-work-hand')), findsNothing);
-    expect(find.byKey(const ValueKey('order-edit-lines-btn')), findsOneWidget);
   });
 }

@@ -3672,7 +3672,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ordUncheckedHelp =>
-      '这些行在型号和JAN都未确认的情况下保存。请通过“修改”确认JAN、型号，修改后也会反映到采购单明细。';
+      '这些行在型号和JAN都未确认的情况下保存。请从“选择要修正的行”确认JAN、型号，修改后也会反映到采购单明细。';
 
   @override
   String get ordUncheckedMark => '未处理';
@@ -8300,4 +8300,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mnAudience => '对外・对内';
+
+  @override
+  String get odtTodo => '待办';
+
+  @override
+  String odtProducts(String n) {
+    return '商品 $n';
+  }
+
+  @override
+  String get odtSuppliers => '供应商・订单内容';
+
+  @override
+  String get odtShip => '出库・文件';
+
+  @override
+  String get odtFixRow => '选择要修正的行';
 }

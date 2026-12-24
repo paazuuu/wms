@@ -22,7 +22,9 @@ void main() {
     final repo = FakeProcurementRepository(orderList: [const PcOrder(id: 1, orderNo: 'OD-000001')]);
     await pumpPc(tester, const OrderDetailScreen(id: 1), repo, size: const Size(1600, 1400), rights: _warehouse);
     expect(find.text('OD-000001'), findsOneWidget);
+    await orderTab(tester, 'ship');
     expect(find.byKey(const ValueKey('order-bundle')), findsNothing);
+    expect(find.text('書類'), findsOneWidget);
   });
 
   testWidgets('the warehouse may leave a memo on what has not come, but not cancel it', (tester) async {

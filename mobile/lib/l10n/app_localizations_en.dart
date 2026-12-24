@@ -3783,7 +3783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ordUncheckedHelp =>
-      'Saved before their 品番 or JAN showed them right. Check each with 直す; the cases\' lines change with it.';
+      'Saved before their 品番 or JAN showed them right. Choose a row to fix; the cases\' lines change with it.';
 
   @override
   String get ordUncheckedMark => 'Unchecked';
@@ -8513,4 +8513,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mnAudience => 'For whom';
+
+  @override
+  String get odtTodo => 'To do';
+
+  @override
+  String odtProducts(String n) {
+    return 'Products $n';
+  }
+
+  @override
+  String get odtSuppliers => 'Suppliers and order';
+
+  @override
+  String get odtShip => 'Shipping and papers';
+
+  @override
+  String get odtFixRow => 'Choose a row to fix';
 }
