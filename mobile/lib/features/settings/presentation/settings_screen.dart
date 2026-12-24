@@ -75,7 +75,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       Text(l.setNavHelp, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
       const SizedBox(height: 16),
       PcSection(
-        title: l.unTitle,
+        title: l.unSetTitle,
         child: Wrap(spacing: 16, runSpacing: 16, crossAxisAlignment: WrapCrossAlignment.end, children: [
           field(const ValueKey('set-due-days'), _due, l.setDueDays, help: l.setDueDaysHelp),
           field(const ValueKey('set-warn-days'), _warn, l.setWarnDays),

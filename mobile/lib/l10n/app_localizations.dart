@@ -6074,31 +6074,31 @@ abstract class AppLocalizations {
   /// No description provided for @unTitle.
   ///
   /// In ja, this message translates to:
-  /// **'未納品（期日つき）'**
+  /// **'納品の確認（未納を探す）'**
   String get unTitle;
 
   /// No description provided for @unHelp.
   ///
   /// In ja, this message translates to:
-  /// **'確定したのに届いていない商品です。期日は発注日（正式発注の日。まだなら作成日）から数え、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。'**
+  /// **'注文した商品が届いたかを、品番や仕入先で探せます。まだ届いていない商品も、あとから届いた商品も出ます。'**
   String get unHelp;
 
   /// No description provided for @unButton.
   ///
   /// In ja, this message translates to:
-  /// **'未納品'**
+  /// **'納品の確認（未納）'**
   String get unButton;
 
   /// No description provided for @unNone.
   ///
   /// In ja, this message translates to:
-  /// **'未納品はありません'**
+  /// **'当てはまる商品はありません'**
   String get unNone;
 
   /// No description provided for @unDue.
   ///
   /// In ja, this message translates to:
-  /// **'期日 {date}'**
+  /// **'確認の目安日 {date}'**
   String unDue(String date);
 
   /// No description provided for @unDaysLeft.
@@ -6116,7 +6116,7 @@ abstract class AppLocalizations {
   /// No description provided for @unDueToday.
   ///
   /// In ja, this message translates to:
-  /// **'今日まで'**
+  /// **'今日'**
   String get unDueToday;
 
   /// No description provided for @unAsked.
@@ -6218,19 +6218,19 @@ abstract class AppLocalizations {
   /// No description provided for @setNavHelp.
   ///
   /// In ja, this message translates to:
-  /// **'期日の日数・AI のキーなど（システム管理者だけ）'**
+  /// **'未納を確認する目安の日数・AI のキーなど（システム管理者だけ）'**
   String get setNavHelp;
 
   /// No description provided for @setDueDays.
   ///
   /// In ja, this message translates to:
-  /// **'期日（発注日から何日）'**
+  /// **'仕入先に確認する目安（注文日から何日）'**
   String get setDueDays;
 
   /// No description provided for @setDueDaysHelp.
   ///
   /// In ja, this message translates to:
-  /// **'正式発注の日（まだなら作成日）から数えます。未納品の期日と、未納のアラートに使います。'**
+  /// **'届く日の予告ではありません。最初の注文日からこの日数が過ぎても届いていない商品を赤で知らせます。'**
   String get setDueDaysHelp;
 
   /// No description provided for @setWarnDays.
@@ -6260,7 +6260,7 @@ abstract class AppLocalizations {
   /// No description provided for @setRange.
   ///
   /// In ja, this message translates to:
-  /// **'日数が範囲外です（期日 1〜365、赤 0〜90）'**
+  /// **'日数が範囲外です（目安 1〜365、赤 0〜90）'**
   String get setRange;
 
   /// No description provided for @fixMenu.
@@ -8859,19 +8859,19 @@ abstract class AppLocalizations {
   /// No description provided for @unRule.
   ///
   /// In ja, this message translates to:
-  /// **'期日は最初の発注希望（注文日）から {days} 日。期日までは分割で後から届く見込みとして「入荷待ち」、過ぎたら「未納」としてアラートを出し、キャンセルの候補にします。'**
+  /// **'残りがいつ届くかは分かりません。注文日から {days} 日を、社内で仕入先に確認する目安日にしています。過ぎると赤になります。'**
   String unRule(int days);
 
   /// No description provided for @unWaiting.
   ///
   /// In ja, this message translates to:
-  /// **'入荷待ち（分割で後から届く見込み）'**
+  /// **'まだ届いていない（次の入荷日は未定）'**
   String get unWaiting;
 
   /// No description provided for @unPast.
   ///
   /// In ja, this message translates to:
-  /// **'未納（期日を過ぎました）'**
+  /// **'まだ届いていない（目安日を過ぎました。仕入先に確認）'**
   String get unPast;
 
   /// No description provided for @unCancelPast.
@@ -8883,25 +8883,25 @@ abstract class AppLocalizations {
   /// No description provided for @unCancelEarly.
   ///
   /// In ja, this message translates to:
-  /// **'期日前にキャンセル'**
+  /// **'目安日前にキャンセル'**
   String get unCancelEarly;
 
   /// No description provided for @unPickPast.
   ///
   /// In ja, this message translates to:
-  /// **'期日を過ぎた未納品をすべて選んでいます。まだ届く見込みのある商品だけ外してください。'**
+  /// **'目安日を過ぎても届いていない商品をすべて選んでいます。仕入先が送ると答えた商品は外してください。'**
   String get unPickPast;
 
   /// No description provided for @unPickEarly.
   ///
   /// In ja, this message translates to:
-  /// **'まだ期日前です（分割で後から届くことがあります）。どうしても今キャンセルする商品だけ選んでください。'**
+  /// **'まだ目安日の前で、残りがあとから届くかもしれません。今キャンセルする商品だけ選んでください。'**
   String get unPickEarly;
 
   /// No description provided for @dpTitle.
   ///
   /// In ja, this message translates to:
-  /// **'納品予定リスト'**
+  /// **'納品照合リスト'**
   String get dpTitle;
 
   /// No description provided for @dpFull.
@@ -8913,19 +8913,19 @@ abstract class AppLocalizations {
   /// No description provided for @dpMore.
   ///
   /// In ja, this message translates to:
-  /// **'予定より多い'**
+  /// **'残りより多い'**
   String get dpMore;
 
   /// No description provided for @dpSheetNote.
   ///
   /// In ja, this message translates to:
-  /// **'正式発注から前回までの納品を引いた「今回届く予定（残り）」の一覧です。納品書と照らし合わせ、今回の納品数を書き込んでください。黄色は期日まで入荷待ち（分割で後から届く見込み）、赤は期日を過ぎた未納です。'**
+  /// **'正式発注からこれまでの納品を引いた、まだ届いていない商品の一覧です（届く日の予告ではありません）。納品書と照らし合わせ、今回の納品数を書き込んでください。黄色はまだ届いていない商品、赤は確認の目安日を過ぎても届いていない商品です。'**
   String get dpSheetNote;
 
   /// No description provided for @dpColLeft.
   ///
   /// In ja, this message translates to:
-  /// **'今回届く予定（残り）'**
+  /// **'まだ届いていない数'**
   String get dpColLeft;
 
   /// No description provided for @dpColNow.
@@ -8943,25 +8943,25 @@ abstract class AppLocalizations {
   /// No description provided for @dpHead.
   ///
   /// In ja, this message translates to:
-  /// **'納品予定 {n} 品目・{qty} 点（正式発注から前回までの納品を引いた残り）'**
+  /// **'まだ届いていない {n} 品目・{qty} 点（正式発注 − これまでの納品）'**
   String dpHead(int n, String qty);
 
   /// No description provided for @dpSave.
   ///
   /// In ja, this message translates to:
-  /// **'納品予定リストを保存（Excel）'**
+  /// **'納品照合リストを保存（Excel）'**
   String get dpSave;
 
   /// No description provided for @dpHelp.
   ///
   /// In ja, this message translates to:
-  /// **'納品書が来たら、ファイルを読み込むか今回の数を入れてください。予定と照らし合わせて、届かなかった分を入荷待ちか未納かに分けます。'**
+  /// **'納品書が来たら、ファイルを読み込むか今回の数を入れてください。届いた商品と、まだ届いていない商品に分けます。'**
   String get dpHelp;
 
   /// No description provided for @dpHelpRead.
   ///
   /// In ja, this message translates to:
-  /// **'納品書と予定の照合'**
+  /// **'納品書と、まだ届いていない数の照合'**
   String get dpHelpRead;
 
   /// No description provided for @dpCountFull.
@@ -8985,25 +8985,25 @@ abstract class AppLocalizations {
   /// No description provided for @dpCountMore.
   ///
   /// In ja, this message translates to:
-  /// **'予定より多い {n}'**
+  /// **'残りより多い {n}'**
   String dpCountMore(int n);
 
   /// No description provided for @dpRestWaiting.
   ///
   /// In ja, this message translates to:
-  /// **'届かなかった {n} 品目は、期日 {due} まで入荷待ち（分割で後から届く見込み）です。'**
+  /// **'まだ届いていない {n} 品目を残します。次の入荷日は未定です。{due} を過ぎても届かなければ、赤で知らせます。'**
   String dpRestWaiting(int n, String due);
 
   /// No description provided for @dpRestPast.
   ///
   /// In ja, this message translates to:
-  /// **'届かなかった {n} 品目は、期日を過ぎたため未納です（アラートと未納品のキャンセル候補になります）。'**
+  /// **'まだ届いていない {n} 品目は、確認の目安日を過ぎています。仕入先に確認してください。'**
   String dpRestPast(int n);
 
   /// No description provided for @dpLeftNow.
   ///
   /// In ja, this message translates to:
-  /// **'予定 {left}・今回 {now}・残り {rest}'**
+  /// **'残り {left}・今回 {now}・まだ {rest}'**
   String dpLeftNow(String left, String now, String rest);
 
   /// No description provided for @grpNow.
@@ -9231,7 +9231,7 @@ abstract class AppLocalizations {
   /// No description provided for @askStateOwed.
   ///
   /// In ja, this message translates to:
-  /// **'未納・入荷待ち'**
+  /// **'未納（まだ届いていない）'**
   String get askStateOwed;
 
   /// No description provided for @askStateDelivered.
@@ -14551,6 +14551,144 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'正式発注書を仕入先へ送り、納品書（パッキングリスト）が来たら納品を記録します。請求書が先に届いたら「ほかの段階を記録・直す」から記録できます'**
   String get hintOrdered;
+
+  /// No description provided for @unSetTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'未納の確認'**
+  String get unSetTitle;
+
+  /// No description provided for @unSearchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JAN・商品名・仕入先・注文番号で探す'**
+  String get unSearchHint;
+
+  /// No description provided for @unFOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ届いていない'**
+  String get unFOpen;
+
+  /// No description provided for @unFPast.
+  ///
+  /// In ja, this message translates to:
+  /// **'目安日を過ぎた'**
+  String get unFPast;
+
+  /// No description provided for @unFLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'あとから届いた'**
+  String get unFLater;
+
+  /// No description provided for @unFCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセルした'**
+  String get unFCancelled;
+
+  /// No description provided for @unFAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get unFAll;
+
+  /// No description provided for @unFDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いた'**
+  String get unFDone;
+
+  /// No description provided for @unFStopped.
+  ///
+  /// In ja, this message translates to:
+  /// **'届かないまま終了'**
+  String get unFStopped;
+
+  /// No description provided for @unROpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品の数が、正式発注の数（確定）より少ない商品です。1つも届いていない商品も、一部だけ届いた商品も出ます。完了した注文は出ません。'**
+  String get unROpen;
+
+  /// No description provided for @unRPast.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ届いていない商品のうち、注文日から {days} 日を過ぎた商品です。仕入先に確認してください。'**
+  String unRPast(String days);
+
+  /// No description provided for @unRLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'1回目の納品では足りず、2回目以降で全部そろった商品です。'**
+  String get unRLater;
+
+  /// No description provided for @unRCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'届かなかった数をキャンセルした商品です。'**
+  String get unRCancelled;
+
+  /// No description provided for @unRAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文が決まった商品をすべて出します。届いたかどうかは、左の状態と納品日で確かめてください。'**
+  String get unRAll;
+
+  /// No description provided for @unLineCame.
+  ///
+  /// In ja, this message translates to:
+  /// **'{date} に {qty}'**
+  String unLineCame(String date, String qty);
+
+  /// No description provided for @unLineNever.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品の記録なし'**
+  String get unLineNever;
+
+  /// No description provided for @unElsewhere.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの状態には {n} 件あります'**
+  String unElsewhere(String n);
+
+  /// No description provided for @unShowAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてから見る'**
+  String get unShowAll;
+
+  /// No description provided for @unFirst.
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめの {n} 件を出しています。品番などで絞ってください。'**
+  String unFirst(String n);
+
+  /// No description provided for @unOpenOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文を開く'**
+  String get unOpenOrder;
+
+  /// No description provided for @unFindHere.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いたか確認する'**
+  String get unFindHere;
+
+  /// No description provided for @unDoneLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ届いていない商品が {n} 品目あります（次の入荷日は未定）。残りが届いたら、同じ「納品」でもう一度記録します。'**
+  String unDoneLeft(String n);
+
+  /// No description provided for @unFPart.
+  ///
+  /// In ja, this message translates to:
+  /// **'一部だけ届いた'**
+  String get unFPart;
 }
 
 class _AppLocalizationsDelegate

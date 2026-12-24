@@ -284,7 +284,7 @@ void main() {
     ]);
   });
 
-  testWidgets('the delivery step: the expected list, then the note against it — what did not come waited for until the due day',
+  testWidgets('the delivery step: the expected list, then the note against it — what did not come has no day of arrival',
       (tester) async {
     final now = DateTime.now();
     final c = PcCase(
@@ -298,18 +298,18 @@ void main() {
         ]);
     final repo = FakeProcurementRepository();
     await pumpPc(tester, StepScreen(pcCase: c, kind: PcStepKind.delivery), repo, size: const Size(1800, 1400));
-    expect(find.text('納品予定 2 品目・15 点（正式発注から前回までの納品を引いた残り）'), findsOneWidget);
+    expect(find.text('まだ届いていない 2 品目・15 点（正式発注 − これまでの納品）'), findsOneWidget);
     expect(find.byKey(const ValueKey('delivery-plan-counts')), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('pc-qty-0')), '10');
     await tester.enterText(find.byKey(const ValueKey('pc-qty-1')), '2');
     await tester.pump();
     expect(find.text('全数 1'), findsOneWidget);
     expect(find.text('一部 1'), findsOneWidget);
-    expect(find.textContaining('まで入荷待ち（分割で後から届く見込み）'), findsOneWidget);
+    expect(find.textContaining('次の入荷日は未定です'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('delivery-plan-xlsx')));
     await tester.pumpAndSettle();
     expect((repo.docs.single.$2, repo.docSlots.single), ('comparison', 4));
-    expect(repo.docs.single.$3, endsWith('_PC-000001_納品予定リスト.xlsx'));
+    expect(repo.docs.single.$3, endsWith('_PC-000001_納品照合リスト.xlsx'));
   });
 
   testWidgets('the order is on tabs; its parts fold with their heading, and stay so', (tester) async {

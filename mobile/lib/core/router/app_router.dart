@@ -21,6 +21,7 @@ import '../../features/procurement/presentation/order_new_screen.dart';
 import '../../features/procurement/presentation/bill_screen.dart';
 import '../../features/procurement/presentation/receipt_screen.dart';
 import '../../features/procurement/presentation/undelivered_screen.dart';
+import '../../features/procurement/domain/procurement.dart' show PcDeliveryFilter;
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/procurement/presentation/stock_screen.dart';
 import '../../features/procurement/presentation/inbox_screen.dart';
@@ -43,8 +44,10 @@ class AppRoutes {
   static const settings = '/settings';
   static const orderNew = '/orders/new';
 
-  /// 未納品（期日つき）(0269).
+  /// 納品の確認（未納を探す）(0269, 0316).
   static const undelivered = '/orders/undelivered';
+  static String undeliveredFor(String q, {String? show}) =>
+      Uri(path: undelivered, queryParameters: {'q': q, if (show != null) 'show': show}).toString();
 
   /// 入荷は仕入先ごと (0293): the delivery notes that came in.
   static const receipts = '/receipts';
@@ -121,7 +124,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(path: AppRoutes.settings, builder: (_, __) => const SettingsScreen()),
-          GoRoute(path: AppRoutes.undelivered, builder: (_, __) => const UndeliveredScreen()),
+          GoRoute(
+            path: AppRoutes.undelivered,
+            builder: (_, s) => UndeliveredScreen(
+              key: ValueKey('undelivered-${s.uri.query}'),
+              q: s.uri.queryParameters['q'] ?? '',
+              filter: PcDeliveryFilter.values.asNameMap()[s.uri.queryParameters['show']] ?? PcDeliveryFilter.open,
+            ),
+          ),
           GoRoute(path: AppRoutes.inbox, builder: (_, __) => const InboxScreen()),
           GoRoute(path: AppRoutes.money, builder: (_, __) => const MoneyScreen()),
           GoRoute(path: AppRoutes.bills, builder: (_, __) => const BillsScreen()),

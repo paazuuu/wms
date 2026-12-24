@@ -12,10 +12,10 @@ import 'order_complete.dart';
 import 'order_proposal.dart' show pcDayStamp;
 import 'pc_ui.dart';
 
-/// 納品予定と納品書の照合 (0285): what is still to come of each product
-/// ordered (正式発注 less what came before) set against this delivery —
-/// all of it, a part (the rest waited for until the 期日, 未納 after it),
-/// none this time, or more than was left.
+/// 納品書との照合 (0285): what is not here yet of each product ordered
+/// (正式発注 less what came before) set against this delivery — all of it, a
+/// part, none this time, or more than was left. When the rest comes is not
+/// known and never said; past our day to ask the supplier it turns red.
 enum PcPlanState { full, part, none, more }
 
 typedef PcPlanLine = ({PcLine line, int left, int now, PcPlanState state});

@@ -3363,21 +3363,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tbMissingPermit => '輸出許可通知書がまだありません（出荷済み）';
 
   @override
-  String get unTitle => '未納品（期日つき）';
+  String get unTitle => '納品の確認（未納を探す）';
 
   @override
-  String get unHelp =>
-      '確定したのに届いていない商品です。期日は発注日（正式発注の日。まだなら作成日）から数え、近づくと赤になります。仕入先に確かめ、届かないものはキャンセルします。';
+  String get unHelp => '注文した商品が届いたかを、品番や仕入先で探せます。まだ届いていない商品も、あとから届いた商品も出ます。';
 
   @override
-  String get unButton => '未納品';
+  String get unButton => '納品の確認（未納）';
 
   @override
-  String get unNone => '未納品はありません';
+  String get unNone => '当てはまる商品はありません';
 
   @override
   String unDue(String date) {
-    return '期日 $date';
+    return '確認の目安日 $date';
   }
 
   @override
@@ -3391,7 +3390,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get unDueToday => '今日まで';
+  String get unDueToday => '今日';
 
   @override
   String unAsked(String date, String by, String note) {
@@ -3452,13 +3451,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setNav => 'システム設定';
 
   @override
-  String get setNavHelp => '期日の日数・AI のキーなど（システム管理者だけ）';
+  String get setNavHelp => '未納を確認する目安の日数・AI のキーなど（システム管理者だけ）';
 
   @override
-  String get setDueDays => '期日（発注日から何日）';
+  String get setDueDays => '仕入先に確認する目安（注文日から何日）';
 
   @override
-  String get setDueDaysHelp => '正式発注の日（まだなら作成日）から数えます。未納品の期日と、未納のアラートに使います。';
+  String get setDueDaysHelp =>
+      '届く日の予告ではありません。最初の注文日からこの日数が過ぎても届いていない商品を赤で知らせます。';
 
   @override
   String get setWarnDays => '赤にする残り日数';
@@ -3473,7 +3473,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setOnlyAdmin => 'この画面はシステム管理者だけが使えます';
 
   @override
-  String get setRange => '日数が範囲外です（期日 1〜365、赤 0〜90）';
+  String get setRange => '日数が範囲外です（目安 1〜365、赤 0〜90）';
 
   @override
   String get fixMenu => 'この行を直す';
@@ -5046,43 +5046,42 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String unRule(int days) {
-    return '期日は最初の発注希望（注文日）から $days 日。期日までは分割で後から届く見込みとして「入荷待ち」、過ぎたら「未納」としてアラートを出し、キャンセルの候補にします。';
+    return '残りがいつ届くかは分かりません。注文日から $days 日を、社内で仕入先に確認する目安日にしています。過ぎると赤になります。';
   }
 
   @override
-  String get unWaiting => '入荷待ち（分割で後から届く見込み）';
+  String get unWaiting => 'まだ届いていない（次の入荷日は未定）';
 
   @override
-  String get unPast => '未納（期日を過ぎました）';
+  String get unPast => 'まだ届いていない（目安日を過ぎました。仕入先に確認）';
 
   @override
   String get unCancelPast => '未納品をキャンセル';
 
   @override
-  String get unCancelEarly => '期日前にキャンセル';
+  String get unCancelEarly => '目安日前にキャンセル';
 
   @override
-  String get unPickPast => '期日を過ぎた未納品をすべて選んでいます。まだ届く見込みのある商品だけ外してください。';
+  String get unPickPast => '目安日を過ぎても届いていない商品をすべて選んでいます。仕入先が送ると答えた商品は外してください。';
 
   @override
-  String get unPickEarly =>
-      'まだ期日前です（分割で後から届くことがあります）。どうしても今キャンセルする商品だけ選んでください。';
+  String get unPickEarly => 'まだ目安日の前で、残りがあとから届くかもしれません。今キャンセルする商品だけ選んでください。';
 
   @override
-  String get dpTitle => '納品予定リスト';
+  String get dpTitle => '納品照合リスト';
 
   @override
   String get dpFull => '全数届いた';
 
   @override
-  String get dpMore => '予定より多い';
+  String get dpMore => '残りより多い';
 
   @override
   String get dpSheetNote =>
-      '正式発注から前回までの納品を引いた「今回届く予定（残り）」の一覧です。納品書と照らし合わせ、今回の納品数を書き込んでください。黄色は期日まで入荷待ち（分割で後から届く見込み）、赤は期日を過ぎた未納です。';
+      '正式発注からこれまでの納品を引いた、まだ届いていない商品の一覧です（届く日の予告ではありません）。納品書と照らし合わせ、今回の納品数を書き込んでください。黄色はまだ届いていない商品、赤は確認の目安日を過ぎても届いていない商品です。';
 
   @override
-  String get dpColLeft => '今回届く予定（残り）';
+  String get dpColLeft => 'まだ届いていない数';
 
   @override
   String get dpColNow => '今回の納品';
@@ -5092,18 +5091,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String dpHead(int n, String qty) {
-    return '納品予定 $n 品目・$qty 点（正式発注から前回までの納品を引いた残り）';
+    return 'まだ届いていない $n 品目・$qty 点（正式発注 − これまでの納品）';
   }
 
   @override
-  String get dpSave => '納品予定リストを保存（Excel）';
+  String get dpSave => '納品照合リストを保存（Excel）';
 
   @override
-  String get dpHelp =>
-      '納品書が来たら、ファイルを読み込むか今回の数を入れてください。予定と照らし合わせて、届かなかった分を入荷待ちか未納かに分けます。';
+  String get dpHelp => '納品書が来たら、ファイルを読み込むか今回の数を入れてください。届いた商品と、まだ届いていない商品に分けます。';
 
   @override
-  String get dpHelpRead => '納品書と予定の照合';
+  String get dpHelpRead => '納品書と、まだ届いていない数の照合';
 
   @override
   String dpCountFull(int n) {
@@ -5122,22 +5120,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String dpCountMore(int n) {
-    return '予定より多い $n';
+    return '残りより多い $n';
   }
 
   @override
   String dpRestWaiting(int n, String due) {
-    return '届かなかった $n 品目は、期日 $due まで入荷待ち（分割で後から届く見込み）です。';
+    return 'まだ届いていない $n 品目を残します。次の入荷日は未定です。$due を過ぎても届かなければ、赤で知らせます。';
   }
 
   @override
   String dpRestPast(int n) {
-    return '届かなかった $n 品目は、期日を過ぎたため未納です（アラートと未納品のキャンセル候補になります）。';
+    return 'まだ届いていない $n 品目は、確認の目安日を過ぎています。仕入先に確認してください。';
   }
 
   @override
   String dpLeftNow(String left, String now, String rest) {
-    return '予定 $left・今回 $now・残り $rest';
+    return '残り $left・今回 $now・まだ $rest';
   }
 
   @override
@@ -5259,7 +5257,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get askStateAsking => '手配中（正式発注前）';
 
   @override
-  String get askStateOwed => '未納・入荷待ち';
+  String get askStateOwed => '未納（まだ届いていない）';
 
   @override
   String get askStateDelivered => '納品済み';
@@ -8477,4 +8475,84 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get hintOrdered =>
       '正式発注書を仕入先へ送り、納品書（パッキングリスト）が来たら納品を記録します。請求書が先に届いたら「ほかの段階を記録・直す」から記録できます';
+
+  @override
+  String get unSetTitle => '未納の確認';
+
+  @override
+  String get unSearchHint => '品番・JAN・商品名・仕入先・注文番号で探す';
+
+  @override
+  String get unFOpen => 'まだ届いていない';
+
+  @override
+  String get unFPast => '目安日を過ぎた';
+
+  @override
+  String get unFLater => 'あとから届いた';
+
+  @override
+  String get unFCancelled => 'キャンセルした';
+
+  @override
+  String get unFAll => 'すべて';
+
+  @override
+  String get unFDone => '届いた';
+
+  @override
+  String get unFStopped => '届かないまま終了';
+
+  @override
+  String get unROpen =>
+      '納品の数が、正式発注の数（確定）より少ない商品です。1つも届いていない商品も、一部だけ届いた商品も出ます。完了した注文は出ません。';
+
+  @override
+  String unRPast(String days) {
+    return 'まだ届いていない商品のうち、注文日から $days 日を過ぎた商品です。仕入先に確認してください。';
+  }
+
+  @override
+  String get unRLater => '1回目の納品では足りず、2回目以降で全部そろった商品です。';
+
+  @override
+  String get unRCancelled => '届かなかった数をキャンセルした商品です。';
+
+  @override
+  String get unRAll => '注文が決まった商品をすべて出します。届いたかどうかは、左の状態と納品日で確かめてください。';
+
+  @override
+  String unLineCame(String date, String qty) {
+    return '$date に $qty';
+  }
+
+  @override
+  String get unLineNever => '納品の記録なし';
+
+  @override
+  String unElsewhere(String n) {
+    return 'ほかの状態には $n 件あります';
+  }
+
+  @override
+  String get unShowAll => 'すべてから見る';
+
+  @override
+  String unFirst(String n) {
+    return 'はじめの $n 件を出しています。品番などで絞ってください。';
+  }
+
+  @override
+  String get unOpenOrder => '注文を開く';
+
+  @override
+  String get unFindHere => '届いたか確認する';
+
+  @override
+  String unDoneLeft(String n) {
+    return 'まだ届いていない商品が $n 品目あります（次の入荷日は未定）。残りが届いたら、同じ「納品」でもう一度記録します。';
+  }
+
+  @override
+  String get unFPart => '一部だけ届いた';
 }

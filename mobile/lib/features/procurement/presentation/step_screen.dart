@@ -280,7 +280,7 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                 if (widget.kind == PcStepKind.reply || widget.kind == PcStepKind.confirm) Text(l.pcMailHint, style: Theme.of(context).textTheme.bodySmall),
                 if (_file != null) Text(l.pcFromFile(_file!.name), style: Theme.of(context).textTheme.bodySmall),
                 if (_proposed) ...[const SizedBox(height: 8), PcReplyProposalCard(widget.pcCase), const SizedBox(height: 8)],
-              // 納品予定と納品書の照合 (0285).
+              // 納品書との照合 (0285).
               if (widget.kind == PcStepKind.delivery) ...[
                 const SizedBox(height: 8),
                 PcDeliveryPlanCard(c: widget.pcCase, rows: _rows),

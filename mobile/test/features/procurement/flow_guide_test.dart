@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/presentation/case_detail_screen.dart';
+import 'package:wms_mobile/features/procurement/presentation/next_work.dart';
 import 'package:wms_mobile/features/procurement/presentation/order_detail_screen.dart';
 
 import '../../support/fake_procurement_repository.dart';
@@ -100,5 +101,26 @@ void main() {
     expect(find.byKey(const ValueKey('guide-next')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('guide-later')));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a part delivered: the window says what is not here, and goes to where it is looked up', (tester) async {
+    final repo = FakeProcurementRepository(cases: [
+      _c(PcStatus.delivered, lines: const [
+        PcLine(id: 1, lineNo: 1, productCode: 'TN-1', confirmed: 8, delivered: 8),
+        PcLine(id: 2, lineNo: 2, productCode: 'TN-2', confirmed: 9, delivered: 3),
+      ]),
+    ]);
+    await pumpPc(
+        tester,
+        Builder(
+            builder: (context) => TextButton(
+                onPressed: () => pcGuideAfter(context, 5, PcStepKind.delivery, onChanged: () {}), child: const Text('go'))),
+        repo);
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('まだ届いていない商品が 1 品目あります（次の入荷日は未定）'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('guide-owed-search')));
+    await tester.pumpAndSettle();
+    expect(find.text('at /orders/undelivered?q=OD-000001&show=open'), findsOneWidget);
   });
 }

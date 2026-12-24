@@ -134,8 +134,8 @@ void main() {
     // Not past due: folded, and opened to see.
     await tester.tap(find.byKey(const ValueKey('fold-order-undelivered-waiting')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('入荷待ち（分割で後から届く見込み）'), findsOneWidget);
-    expect(find.text('期日前にキャンセル'), findsOneWidget);
+    expect(find.textContaining('まだ届いていない（次の入荷日は未定）'), findsOneWidget);
+    expect(find.text('目安日前にキャンセル'), findsOneWidget);
   });
 
   testWidgets('past its due day the outstanding list is open', (tester) async {

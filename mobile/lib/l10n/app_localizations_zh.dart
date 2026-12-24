@@ -3334,21 +3334,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tbMissingPermit => '尚无出口许可通知书（已出货）';
 
   @override
-  String get unTitle => '未交货（含期限）';
+  String get unTitle => '到货确认（查找未到货）';
 
   @override
-  String get unHelp =>
-      '已确定但未到货的商品。期限从订货日（正式订货日；尚未则为制作日）起算，临近时变红。向供应商确认，不会到货的取消。';
+  String get unHelp => '可按货号或供应商查询订购的商品是否已到货，包括尚未到货的和之后到货的。';
 
   @override
-  String get unButton => '未交货';
+  String get unButton => '到货确认（未到货）';
 
   @override
-  String get unNone => '没有未交货';
+  String get unNone => '没有符合的商品';
 
   @override
   String unDue(String date) {
-    return '期限 $date';
+    return '确认参考日 $date';
   }
 
   @override
@@ -3362,7 +3361,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get unDueToday => '今天到期';
+  String get unDueToday => '今天';
 
   @override
   String unAsked(String date, String by, String note) {
@@ -3423,13 +3422,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setNav => '系统设置';
 
   @override
-  String get setNavHelp => '期限天数、AI 密钥等（仅系统管理员）';
+  String get setNavHelp => '未到货的确认参考天数、AI 密钥等（仅系统管理员）';
 
   @override
-  String get setDueDays => '期限（订货日起多少天）';
+  String get setDueDays => '向供应商确认的参考日（下单日起多少天）';
 
   @override
-  String get setDueDaysHelp => '从正式订货日（尚未则为制作日）起算。用于未交货的期限和提醒。';
+  String get setDueDaysHelp => '并非到货日的预告。从最初下单日起超过此天数仍未到货的商品以红色提示。';
 
   @override
   String get setWarnDays => '剩余多少天变红';
@@ -3444,7 +3443,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setOnlyAdmin => '仅系统管理员可使用此页面';
 
   @override
-  String get setRange => '天数超出范围（期限 1～365，变红 0～90）';
+  String get setRange => '天数超出范围（参考 1～365，变红 0～90）';
 
   @override
   String get fixMenu => '修正此行';
@@ -5008,42 +5007,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String unRule(int days) {
-    return '期限为最初下单希望（订单日）起 $days 天。期限前视为可能分批到货（等待到货），超过后视为\"未到货\"并发出提醒、列为取消候选。';
+    return '无法得知剩余部分何时到货。下单日起 $days 天是公司内部向供应商确认的参考日，超过后变红。';
   }
 
   @override
-  String get unWaiting => '等待到货（可能分批到达）';
+  String get unWaiting => '尚未到货（下次到货日未定）';
 
   @override
-  String get unPast => '未到货（已过期限）';
+  String get unPast => '尚未到货（已过参考日，请向供应商确认）';
 
   @override
   String get unCancelPast => '取消未到货商品';
 
   @override
-  String get unCancelEarly => '在期限前取消';
+  String get unCancelEarly => '在参考日前取消';
 
   @override
-  String get unPickPast => '已选中所有过期未到货商品。请仅取消勾选仍可能到货的商品。';
+  String get unPickPast => '已选中所有过了参考日仍未到货的商品。供应商答复会发货的请取消勾选。';
 
   @override
-  String get unPickEarly => '尚未到期限（可能分批到货）。请只选择必须立即取消的商品。';
+  String get unPickEarly => '尚未到参考日，剩余部分之后可能到货。请只选择现在要取消的商品。';
 
   @override
-  String get dpTitle => '预计到货清单';
+  String get dpTitle => '到货核对清单';
 
   @override
   String get dpFull => '全部到货';
 
   @override
-  String get dpMore => '比预计多';
+  String get dpMore => '多于剩余';
 
   @override
   String get dpSheetNote =>
-      '这是正式下单减去之前到货后的\"本次预计到货（剩余）\"清单。请对照送货单填写本次到货数量。黄色为期限内等待到货（可能分批），红色为已过期限的未到货。';
+      '这是正式下单减去已到货后尚未到货的商品清单（并非到货日预告）。请对照送货单填写本次到货数量。黄色为尚未到货，红色为过了确认参考日仍未到货。';
 
   @override
-  String get dpColLeft => '本次预计（剩余）';
+  String get dpColLeft => '尚未到货数';
 
   @override
   String get dpColNow => '本次到货';
@@ -5053,17 +5052,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dpHead(int n, String qty) {
-    return '预计到货 $n 项・$qty 件（正式下单减去之前到货的剩余）';
+    return '尚未到货 $n 项・$qty 件（正式下单 − 已到货）';
   }
 
   @override
-  String get dpSave => '保存预计到货清单（Excel）';
+  String get dpSave => '保存到货核对清单（Excel）';
 
   @override
-  String get dpHelp => '送货单到达后，请读取文件或输入本次数量。将与预计对照，未到的部分分为等待到货或未到货。';
+  String get dpHelp => '送货单到达后，请读取文件或输入本次数量，将分为已到货和尚未到货。';
 
   @override
-  String get dpHelpRead => '送货单与预计的核对';
+  String get dpHelpRead => '送货单与尚未到货数的核对';
 
   @override
   String dpCountFull(int n) {
@@ -5082,22 +5081,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dpCountMore(int n) {
-    return '多于预计 $n';
+    return '多于剩余 $n';
   }
 
   @override
   String dpRestWaiting(int n, String due) {
-    return '未到的 $n 项在期限 $due 前为等待到货（可能分批到达）。';
+    return '保留 $n 项为尚未到货，下次到货日未定。若过了 $due 仍未到货，将以红色提示。';
   }
 
   @override
   String dpRestPast(int n) {
-    return '未到的 $n 项已过期限，视为未到货（将提醒并列为取消候选）。';
+    return '尚未到货的 $n 项已过确认参考日，请向供应商确认。';
   }
 
   @override
   String dpLeftNow(String left, String now, String rest) {
-    return '预计 $left・本次 $now・剩余 $rest';
+    return '剩余 $left・本次 $now・仍缺 $rest';
   }
 
   @override
@@ -5219,7 +5218,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askStateAsking => '安排中（正式下单前）';
 
   @override
-  String get askStateOwed => '未到货・等待入库';
+  String get askStateOwed => '未到货';
 
   @override
   String get askStateDelivered => '已到货';
@@ -8417,4 +8416,83 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get hintOrdered =>
       '将正式订购单发给供应商，收到交货单（装箱单）后记录到货。如果请款单先到，可从“记录或修改其他阶段”中记录';
+
+  @override
+  String get unSetTitle => '未到货的确认';
+
+  @override
+  String get unSearchHint => '按货号、JAN、商品名、供应商、订单号查找';
+
+  @override
+  String get unFOpen => '尚未到货';
+
+  @override
+  String get unFPast => '已过参考日';
+
+  @override
+  String get unFLater => '之后到货';
+
+  @override
+  String get unFCancelled => '已取消';
+
+  @override
+  String get unFAll => '全部';
+
+  @override
+  String get unFDone => '已到货';
+
+  @override
+  String get unFStopped => '未到货即结束';
+
+  @override
+  String get unROpen => '到货数少于正式下单数的商品，包括完全未到和只到了一部分的。已完成的订单不显示。';
+
+  @override
+  String unRPast(String days) {
+    return '尚未到货的商品中，下单已满 $days 天的。请向供应商确认。';
+  }
+
+  @override
+  String get unRLater => '第一次到货不足，之后全部到齐的商品。';
+
+  @override
+  String get unRCancelled => '因未到货而取消了数量的商品。';
+
+  @override
+  String get unRAll => '显示所有已确定订购的商品，可通过状态和到货日确认是否到货。';
+
+  @override
+  String unLineCame(String date, String qty) {
+    return '$date 到 $qty';
+  }
+
+  @override
+  String get unLineNever => '没有到货记录';
+
+  @override
+  String unElsewhere(String n) {
+    return '其他状态中有 $n 条';
+  }
+
+  @override
+  String get unShowAll => '查看全部';
+
+  @override
+  String unFirst(String n) {
+    return '仅显示前 $n 条，请用货号等缩小范围。';
+  }
+
+  @override
+  String get unOpenOrder => '打开订单';
+
+  @override
+  String get unFindHere => '确认是否到货';
+
+  @override
+  String unDoneLeft(String n) {
+    return '还有 $n 项尚未到货（下次到货日未定）。剩余部分到货后，请再次记录\"到货\"。';
+  }
+
+  @override
+  String get unFPart => '只到了一部分';
 }

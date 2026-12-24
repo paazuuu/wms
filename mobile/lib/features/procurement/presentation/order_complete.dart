@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/api/api_result.dart';
@@ -58,7 +60,15 @@ class PcUndeliveredSection extends ConsumerWidget {
       open: groups.any((g) => pcPastDue(o, g.$1, settings.$1) ?? false),
       title: l.crTitle(groups.fold<int>(0, (a, g) => a + g.$2.length)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(l.unRule(settings.$1), style: t.textTheme.bodySmall),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Text(l.unRule(settings.$1), style: t.textTheme.bodySmall)),
+          TextButton.icon(
+            key: const ValueKey('order-delivery-search'),
+            onPressed: () => context.go(AppRoutes.undeliveredFor(o.orderNo, show: 'all')),
+            icon: const Icon(Icons.search, size: 18),
+            label: Text(l.unFindHere),
+          ),
+        ]),
         const SizedBox(height: 8),
         for (final (c, lines) in groups) ...[
           Builder(builder: (context) {
@@ -119,7 +129,7 @@ class _CancelDialog extends ConsumerStatefulWidget {
   final PcCase c;
   final List<PcLine> lines;
 
-  /// 未納 (期日 passed, 0285): the list comes with all of it chosen; before
+  /// Past our day to ask (0285): the list comes with all of it chosen; before
   /// the day (they may yet come in parts) with none.
   final bool pastDue;
 
@@ -342,8 +352,9 @@ final pcSettingsProvider = FutureProvider<(int, int)>((ref) async {
 /// the case's, else its 正式発注's day — what the 期日 is counted from.
 DateTime? pcFirstWish(PcOrder? o, PcCase c) => o?.wishDate ?? c.wishDate ?? pcOrderedOn(c, null);
 
-/// Whether what is still not delivered of [c] is 未納 (its 期日 passed) or may
-/// yet come in parts (入荷待ち); null when there is no day to count from.
+/// Whether what is still not delivered of [c] is past our day to ask the
+/// supplier (when the rest comes is not known); null when there is no day to
+/// count from.
 bool? pcPastDue(PcOrder? o, PcCase c, int days, {DateTime? today}) {
   final w = pcFirstWish(o, c);
   if (w == null) return null;
@@ -351,7 +362,7 @@ bool? pcPastDue(PcOrder? o, PcCase c, int days, {DateTime? today}) {
   return !DateTime(now.year, now.month, now.day).isBefore(pcDueOf(w, days));
 }
 
-/// The day a product ordered on [orderedOn] is due, [days] after it.
+/// The day to ask by about a product ordered on [orderedOn], [days] after it.
 DateTime pcDueOf(DateTime orderedOn, [int days = 35]) => DateTime(orderedOn.year, orderedOn.month, orderedOn.day + days);
 
 /// 発注日 of a case: its 正式発注's day; before it, its 作成日 ([made]).
@@ -363,7 +374,7 @@ DateTime? pcOrderedOn(PcCase c, DateTime? made) {
   return DateTime(d.year, d.month, d.day);
 }
 
-/// 期日 12/01（あと 3 日）: red from [warn] days before it, bold once past.
+/// 確認の目安日 12/01（あと 3 日）: red from [warn] days before it, bold once past.
 TextSpan pcDueSpan(BuildContext context, DateTime due, {DateTime? today, int warn = 7}) {
   final l = AppLocalizations.of(context);
   final t = Theme.of(context);

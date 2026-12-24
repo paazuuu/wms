@@ -295,7 +295,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
     setState(() => _busy = false);
     if (id == null) return;
     ref.invalidate(pcReceiptsProvider);
-    ref.invalidate(pcUndeliveredProvider);
+    ref.invalidate(pcDeliverySearchProvider);
     ref.invalidate(pcOrdersProvider);
     pcToast(context, l.rvSaved('RC-${id.toString().padLeft(6, '0')}'));
     if (widget.start != null) return Navigator.of(context).pop(AppRoutes.receipt(id));
@@ -453,7 +453,7 @@ class ReceiptScreen extends ConsumerWidget {
       if (ok != true) return;
       ref.invalidate(pcReceiptProvider(id));
       ref.invalidate(pcReceiptsProvider);
-      ref.invalidate(pcUndeliveredProvider);
+      ref.invalidate(pcDeliverySearchProvider);
     }
 
     return Scaffold(

@@ -3440,21 +3440,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tbMissingPermit => 'No export permit yet (shipped)';
 
   @override
-  String get unTitle => 'Not delivered (with due dates)';
+  String get unTitle => 'Deliveries: find what has not come';
 
   @override
   String get unHelp =>
-      'Products ordered and not delivered. The due date counts from the order date (the formal order; before it, the day made); red as it nears. Check with the supplier; cancel what will not come.';
+      'Look up whether what was ordered has come, by product code or supplier: what has not come yet, and what came later.';
 
   @override
-  String get unButton => 'Not delivered';
+  String get unButton => 'Deliveries (not come)';
 
   @override
-  String get unNone => 'Nothing waiting';
+  String get unNone => 'Nothing matches';
 
   @override
   String unDue(String date) {
-    return 'Due $date';
+    return 'Ask the supplier by $date';
   }
 
   @override
@@ -3468,7 +3468,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unDueToday => 'Due today';
+  String get unDueToday => 'today';
 
   @override
   String unAsked(String date, String by, String note) {
@@ -3530,14 +3530,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setNavHelp =>
-      'Due days, the AI keys and the like (system administrators only)';
+      'When to ask about what has not come, the AI keys and the like (system administrators only)';
 
   @override
-  String get setDueDays => 'Due (days after the order date)';
+  String get setDueDays => 'Ask the supplier (days after the order date)';
 
   @override
   String get setDueDaysHelp =>
-      'Counted from the formal order (before it, the day made). Used for the due dates and the not-delivered alerts.';
+      'Not a forecast of the arrival: what has not come this many days after the first order date is shown in red.';
 
   @override
   String get setWarnDays => 'Red when this many days are left';
@@ -3552,7 +3552,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setOnlyAdmin => 'Only system administrators can use this screen';
 
   @override
-  String get setRange => 'Out of range (due 1–365, red 0–90)';
+  String get setRange => 'Out of range (days to ask 1–365, red 0–90)';
 
   @override
   String get fixMenu => 'Fix this row';
@@ -5147,44 +5147,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unRule(int days) {
-    return 'The due day is $days days after the first wish (the order date). Until then what has not come may still come in parts (waiting); after it, it is not delivered: alerted and offered for cancelling.';
+    return 'Nobody knows when the rest will come. $days days after the order date is only our own day to ask the supplier; past it, this turns red.';
   }
 
   @override
-  String get unWaiting => 'Waiting (may still come in parts)';
+  String get unWaiting => 'Not here yet (no date known)';
 
   @override
-  String get unPast => 'Not delivered (past due)';
+  String get unPast => 'Not here yet (past our day: ask the supplier)';
 
   @override
   String get unCancelPast => 'Cancel what did not come';
 
   @override
-  String get unCancelEarly => 'Cancel before the due day';
+  String get unCancelEarly => 'Cancel before our day to ask';
 
   @override
   String get unPickPast =>
-      'All that is past due is chosen. Untick only what may still come.';
+      'All that has not come past our day is chosen. Untick what the supplier says will be sent.';
 
   @override
   String get unPickEarly =>
-      'Not yet due (it may still come in parts). Choose only what must be cancelled now.';
+      'Our day to ask has not come, and the rest may still arrive. Choose only what is to be cancelled now.';
 
   @override
-  String get dpTitle => 'Expected delivery list';
+  String get dpTitle => 'Delivery check list';
 
   @override
   String get dpFull => 'All came';
 
   @override
-  String get dpMore => 'More than expected';
+  String get dpMore => 'More than was left';
 
   @override
   String get dpSheetNote =>
-      'What should come now: the final order less what came before. Check it against the delivery note and write this delivery\'s counts. Yellow: waited for until the due day (may come in parts); red: past due, not delivered.';
+      'What has not come yet: the final order less what came before (not a forecast of when). Check it against the delivery note and write this delivery\'s counts. Yellow: not here yet; red: not here past our day to ask.';
 
   @override
-  String get dpColLeft => 'Expected now (left)';
+  String get dpColLeft => 'Not here yet';
 
   @override
   String get dpColNow => 'This delivery';
@@ -5194,18 +5194,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dpHead(int n, String qty) {
-    return 'Expected: $n products, $qty pieces (the final order less what came before)';
+    return 'Not here yet: $n products, $qty pieces (the final order less what came before)';
   }
 
   @override
-  String get dpSave => 'Save the expected list (Excel)';
+  String get dpSave => 'Save the check list (Excel)';
 
   @override
   String get dpHelp =>
-      'When the delivery note comes, read it or type this delivery\'s counts: it is checked against what was expected, and what did not come is set apart as waited for or not delivered.';
+      'When the delivery note comes, read it or type this delivery\'s counts: what came is set apart from what has not.';
 
   @override
-  String get dpHelpRead => 'The delivery note against what was expected';
+  String get dpHelpRead => 'The delivery note against what was still to come';
 
   @override
   String dpCountFull(int n) {
@@ -5229,17 +5229,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dpRestWaiting(int n, String due) {
-    return 'The $n that did not come are waited for until $due (they may come in parts).';
+    return '$n products stay as not here yet; when they come is not known. If they are not here after $due, they turn red.';
   }
 
   @override
   String dpRestPast(int n) {
-    return 'The $n that did not come are past due: not delivered (alerted, and offered for cancelling).';
+    return '$n products are not here past our day to ask. Ask the supplier.';
   }
 
   @override
   String dpLeftNow(String left, String now, String rest) {
-    return 'expected $left · now $now · left $rest';
+    return 'left $left · now $now · still $rest';
   }
 
   @override
@@ -5364,7 +5364,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askStateAsking => 'Being arranged (before the final order)';
 
   @override
-  String get askStateOwed => 'Owed / awaiting delivery';
+  String get askStateOwed => 'Not here yet';
 
   @override
   String get askStateDelivered => 'Delivered';
@@ -8635,4 +8635,86 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hintOrdered =>
       'Send the purchase order, and record the delivery when the delivery note comes. A bill that comes first can be recorded from \"Record or fix another step\"';
+
+  @override
+  String get unSetTitle => 'What has not come';
+
+  @override
+  String get unSearchHint => 'Product code, JAN, name, supplier or order no.';
+
+  @override
+  String get unFOpen => 'Not here yet';
+
+  @override
+  String get unFPast => 'Past our day to ask';
+
+  @override
+  String get unFLater => 'Came later';
+
+  @override
+  String get unFCancelled => 'Cancelled';
+
+  @override
+  String get unFAll => 'All';
+
+  @override
+  String get unFDone => 'Came';
+
+  @override
+  String get unFStopped => 'Closed without coming';
+
+  @override
+  String get unROpen =>
+      'Fewer came than were ordered: none, or only a part. Orders already closed are left out.';
+
+  @override
+  String unRPast(String days) {
+    return 'Of what is not here yet, what was ordered $days days ago or more. Ask the supplier.';
+  }
+
+  @override
+  String get unRLater => 'Short at the first delivery, and all here since.';
+
+  @override
+  String get unRCancelled =>
+      'Products with a count cancelled because it did not come.';
+
+  @override
+  String get unRAll =>
+      'Every product ordered. See by its state and delivery days whether it came.';
+
+  @override
+  String unLineCame(String date, String qty) {
+    return '$qty on $date';
+  }
+
+  @override
+  String get unLineNever => 'No delivery recorded';
+
+  @override
+  String unElsewhere(String n) {
+    return '$n found under other states';
+  }
+
+  @override
+  String get unShowAll => 'Show all';
+
+  @override
+  String unFirst(String n) {
+    return 'The first $n are shown. Narrow by code or name.';
+  }
+
+  @override
+  String get unOpenOrder => 'Open the order';
+
+  @override
+  String get unFindHere => 'Check what came';
+
+  @override
+  String unDoneLeft(String n) {
+    return '$n products are not here yet (no date known). When the rest comes, record it as a delivery again.';
+  }
+
+  @override
+  String get unFPart => 'Only a part came';
 }

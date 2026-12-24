@@ -454,6 +454,30 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<List<PcUndeliveredLine>>> undelivered() async => ApiSuccess(undeliveredLines);
 
+  /// What deliverySearch was asked for (0316); it looks through
+  /// [undeliveredLines] as the database does.
+  final deliverySearches = <(String, PcDeliveryFilter)>[];
+
+  @override
+  Future<ApiResult<PcDeliverySearch>> deliverySearch({String q = '', PcDeliveryFilter filter = PcDeliveryFilter.open}) async {
+    deliverySearches.add((q, filter));
+    final found = [
+      for (final x in undeliveredLines)
+        if (q.split(' ').every((w) => [x.line.productCode, x.line.name, x.supplierName, x.orderNo].join(' ').contains(w))) x,
+    ];
+    bool has(PcUndeliveredLine x, PcDeliveryFilter f) => switch (f) {
+          PcDeliveryFilter.open => x.state == PcCameState.open,
+          PcDeliveryFilter.past => x.state == PcCameState.open && x.due != null && !DateTime.now().isBefore(x.due!),
+          PcDeliveryFilter.later => x.state == PcCameState.later,
+          PcDeliveryFilter.cancelled => (x.line.cancelled ?? 0) > 0,
+          PcDeliveryFilter.all => true,
+        };
+    return ApiSuccess(PcDeliverySearch(
+      rows: [for (final x in found) if (has(x, filter)) x],
+      counts: {for (final f in PcDeliveryFilter.values) f: found.where((x) => has(x, f)).length},
+    ));
+  }
+
   /// 入荷 (0293): the plan given for each line asked (by its key), what was
   /// asked, the papers kept and the guesses set right.
   Map<int, PcReceiptPlan> receiptPlans = {};

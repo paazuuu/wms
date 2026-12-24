@@ -475,7 +475,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
       if (!mounted) return;
       if (rid != null) receiptNo = 'RC-${rid.toString().padLeft(6, '0')}';
       ref.invalidate(pcReceiptsProvider);
-      ref.invalidate(pcUndeliveredProvider);
+      ref.invalidate(pcDeliverySearchProvider);
     }
     setState(() => _busy = false);
     ref.invalidate(pcBillsProvider);

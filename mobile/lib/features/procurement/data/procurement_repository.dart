@@ -254,6 +254,10 @@ abstract class ProcurementRepository {
   /// (0269), the soonest due first.
   Future<ApiResult<List<PcUndeliveredLine>>> undelivered();
 
+  /// What was ordered and what came of it (0316), those with all the words
+  /// of [q], shown by [filter].
+  Future<ApiResult<PcDeliverySearch>> deliverySearch({String q = '', PcDeliveryFilter filter = PcDeliveryFilter.open});
+
   /// 入荷は仕入先ごと (0293): for the lines of a supplier's delivery note
   /// ({key, product_code, jan_code, qty, order_date, class_code}), the order
   /// lines each fills — sure, or a guess (目星) — and what is left over.
@@ -735,6 +739,18 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<List<PcUndeliveredLine>>> undelivered() =>
       _rpc('pc_undelivered', const {'p': {}}, (d) => [for (final e in _list(d)) PcUndeliveredLine.fromJson(e)]);
+
+  @override
+  Future<ApiResult<PcDeliverySearch>> deliverySearch({String q = '', PcDeliveryFilter filter = PcDeliveryFilter.open}) => _rpc(
+      'pc_delivery_search',
+      {
+        'p': {
+          if (q.isNotEmpty) 'q': q,
+          'state': filter == PcDeliveryFilter.past ? 'open' : filter.name,
+          if (filter == PcDeliveryFilter.past) 'past': true,
+        }
+      },
+      (d) => PcDeliverySearch.fromJson((d as Map).cast<String, dynamic>()));
 
   @override
   Future<ApiResult<List<Map<String, dynamic>>>> orderChanges(int id) => _rpc('pc_order_changes', {'p_id': id}, _list);

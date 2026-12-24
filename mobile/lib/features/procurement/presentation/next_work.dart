@@ -219,6 +219,9 @@ Future<void> pcGuideAfter(BuildContext context, int caseId, PcStepKind done,
         await _sendOut(nav.context, box, c, pcSendDoc(c)!);
         onChanged();
         announce = false;
+      case 'owed':
+        router?.go(AppRoutes.undeliveredFor(c.orderNo ?? c.caseNo, show: 'open'));
+        return;
       case 'packing':
         router?.go(AppRoutes.shipmentNewFor(c.classCode, ai: true));
         return;
@@ -247,6 +250,7 @@ class _StepDoneDialog extends StatelessWidget {
     final t = Theme.of(context);
     final doc = pcSendDoc(c);
     final stock = c.lines.fold<int>(0, (a, x) => a + (x.stock > 0 ? x.stock : 0));
+    final owed = c.lines.where((x) => (x.confirmed ?? 0) > (x.delivered ?? 0)).length;
     final label = pcStepLabel(l, done);
     return AlertDialog(
       key: const ValueKey('step-done-dialog'),
@@ -269,6 +273,20 @@ class _StepDoneDialog extends StatelessWidget {
             Text(l.nextWorkDone, textAlign: TextAlign.center, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text(stock > 0 ? l.hintDelivered : l.nextWorkNone, textAlign: TextAlign.center),
+          ],
+          // Not all came: said where to look for the rest later.
+          if (done == PcStepKind.delivery && owed > 0) ...[
+            const SizedBox(height: 16),
+            Text(l.unDoneLeft('$owed'), key: const ValueKey('guide-owed'), textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.amber.shade800)),
+            Center(
+              child: TextButton.icon(
+                key: const ValueKey('guide-owed-search'),
+                onPressed: () => Navigator.of(context).pop('owed'),
+                icon: const Icon(Icons.search, size: 18),
+                label: Text(l.unFindHere),
+              ),
+            ),
           ],
         ]),
       ),

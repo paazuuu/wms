@@ -1748,7 +1748,7 @@ class PcDocRow extends Equatable {
 class PcUndeliveredLine extends Equatable {
   const PcUndeliveredLine(
       {required this.line, required this.caseId, required this.caseNo, this.supplierName, this.orderId, this.orderNo, this.classCode,
-      this.due, this.orderedOn, this.madeOn, this.orderedAt, this.asked});
+      this.due, this.orderedOn, this.madeOn, this.orderedAt, this.asked, this.state = PcCameState.open, this.deliveries = const []});
 
   final PcLine line;
   final int caseId;
@@ -1757,7 +1757,8 @@ class PcUndeliveredLine extends Equatable {
   final int? orderId;
   final String? orderNo;
   final String? classCode;
-  /// 期日: 発注日 + 35 days (0270).
+  /// The day to ask the supplier by: 注文日 + 35 days (0270). Our own day,
+  /// not when it comes: that is not known.
   final DateTime? due;
 
   /// 発注日: the day of the 正式発注 (0271); null before it.
@@ -1767,6 +1768,10 @@ class PcUndeliveredLine extends Equatable {
   final DateTime? madeOn;
   final DateTime? orderedAt;
   final PcAlertAction? asked;
+
+  /// What came of it, and each delivery that brought some (0316).
+  final PcCameState state;
+  final List<({DateTime? at, int qty})> deliveries;
 
   int get rest => (line.confirmed ?? 0) - (line.delivered ?? 0);
 
@@ -1783,8 +1788,46 @@ class PcUndeliveredLine extends Equatable {
         madeOn: _day(j['made_on']),
         orderedAt: _at(j['ordered_at']),
         asked: j['asked'] is Map ? PcAlertAction.fromJson((j['asked'] as Map).cast()) : null,
+        state: PcCameState.values.asNameMap()[_s(j['state'])] ?? PcCameState.open,
+        deliveries: [
+          for (final e in j['deliveries'] is List ? j['deliveries'] as List : const [])
+            if (e is Map) (at: _at(e['at']), qty: _i(e['qty']) ?? 0),
+        ],
       );
 
   @override
-  List<Object?> get props => [line, caseId, caseNo, supplierName, orderId, orderNo, classCode, due, orderedOn, madeOn, orderedAt, asked];
+  List<Object?> get props =>
+      [line, caseId, caseNo, supplierName, orderId, orderNo, classCode, due, orderedOn, madeOn, orderedAt, asked, state, deliveries];
+}
+
+/// What came of a product ordered: fewer than ordered yet; short at the
+/// first delivery and all here since; all here at once; cancelled whole; or
+/// the order closed without it.
+enum PcCameState { open, later, done, cancelled, stopped }
+
+/// Which of the products ordered to show (納品の確認, 0316).
+enum PcDeliveryFilter { open, past, later, cancelled, all }
+
+/// The products found, and how many each filter would show.
+class PcDeliverySearch extends Equatable {
+  const PcDeliverySearch({this.rows = const [], this.counts = const {}});
+
+  final List<PcUndeliveredLine> rows;
+  final Map<PcDeliveryFilter, int> counts;
+
+  int count(PcDeliveryFilter f) => counts[f] ?? 0;
+
+  factory PcDeliverySearch.fromJson(Map<String, dynamic> j) {
+    final c = j['counts'] is Map ? j['counts'] as Map : const {};
+    return PcDeliverySearch(
+      rows: [
+        for (final e in j['rows'] is List ? j['rows'] as List : const [])
+          if (e is Map) PcUndeliveredLine.fromJson(e.cast()),
+      ],
+      counts: {for (final f in PcDeliveryFilter.values) f: _i(c[f.name]) ?? 0},
+    );
+  }
+
+  @override
+  List<Object?> get props => [rows, counts];
 }

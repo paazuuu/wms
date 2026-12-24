@@ -35,6 +35,8 @@ void main() {
       ];
     await pumpPc(tester, const UndeliveredScreen(), repo, rights: _warehouse);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('undelivered-more-11')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('undelivered-ask-11')), findsOneWidget);
     expect(find.byKey(const ValueKey('undelivered-cancel-11')), findsNothing);
   });
