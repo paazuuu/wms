@@ -20,6 +20,9 @@ export type CartonFact = {
   dims_from?: string | null;
   /** What each supplier sends it in (0319). */
   by?: SupplierCarton[] | null;
+  /** Its size not known: the volume (m³) a piece of the products with a
+   * like 品番 takes in its carton (0320). */
+  m3_pc?: number | null;
 };
 
 export type SupplierCarton = {
@@ -148,21 +151,43 @@ export function estimateLine(l: PlanLine, spec: PalletSpec): LineEst {
       tare_estimated: !tareKnown,
     };
   }
+  // The size not known: the volume by the like 品番s (0320), else a typical
+  // carton's. The app reckons the same (pcLineLoad).
+  const by = c?.m3_pc ? qty * c.m3_pc : null;
+  if (pcs) {
+    const cartons = Math.ceil(qty / pcs);
+    const tare = c?.tare ?? tareEstimate(40, 30, 25, spec.board_kg_m2);
+    const empty = tare + (c?.packing ?? 0);
+    const kg = l.weight_g != null
+      ? (qty * l.weight_g) / 1000 + cartons * empty
+      : c?.kg != null
+      ? (qty / pcs) * Math.max(0, c.kg - empty) + cartons * Math.min(c.kg, empty)
+      : null;
+    return {
+      cartons,
+      vol_m3: cartons * (c?.m3_pc ? c.m3_pc * pcs : TYPICAL_CARTON.m3),
+      kg: kg === null ? null : Math.round(kg * 10) / 10,
+      basis: "carton",
+      tare_kg: tare,
+      tare_estimated: c?.tare == null,
+    };
+  }
+  const likely = by === null ? null : Math.max(1, Math.ceil(by / TYPICAL_CARTON.m3));
   if (l.weight_g != null && l.weight_g > 0) {
     const goods = (qty * l.weight_g) / 1000;
-    const cartons = Math.max(1, Math.ceil(goods / TYPICAL_CARTON.goods_kg));
+    const cartons = likely ?? Math.max(1, Math.ceil(goods / TYPICAL_CARTON.goods_kg));
     const tare = tareEstimate(40, 30, 25, spec.board_kg_m2);
     return {
       cartons,
-      vol_m3: cartons * TYPICAL_CARTON.m3,
+      vol_m3: by ?? cartons * TYPICAL_CARTON.m3,
       kg: Math.round((goods + cartons * tare) * 10) / 10,
       basis: "weight",
       tare_kg: tare,
       tare_estimated: true,
     };
   }
-  const cartons = Math.max(1, Math.ceil(qty / TYPICAL_CARTON.pcs));
-  return { cartons, vol_m3: cartons * TYPICAL_CARTON.m3, kg: null, basis: "typical", tare_kg: null, tare_estimated: true };
+  const cartons = likely ?? Math.max(1, Math.ceil(qty / TYPICAL_CARTON.pcs));
+  return { cartons, vol_m3: by ?? cartons * TYPICAL_CARTON.m3, kg: null, basis: "typical", tare_kg: null, tare_estimated: true };
 }
 
 export type Plan = {

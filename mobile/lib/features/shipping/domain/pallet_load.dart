@@ -20,12 +20,21 @@ double _r1(double v) => (v * 10).roundToDouble() / 10;
 
 typedef PcLineLoad = ({int cartons, double kg, double m3, PcLoadFrom from});
 
+/// A full carton's volume (m³): its size; not known, by the like 品番s
+/// (0320); else a typical one's.
+double pcCartonM3(PcCarton c) =>
+    c.sized ? c.l! * c.w! * c.h! / 1e6 : (c.m3Pc != null && (c.pcs ?? 0) > 0 ? c.m3Pc! * c.pcs! : _typicalM3);
+
+/// An empty carton with its packing (kg).
+double pcCartonTare(PcCarton c, double boardKgM2) =>
+    (c.tare ?? (c.sized ? pcTareEstimate(c.l!, c.w!, c.h!, boardKgM2) : pcTareEstimate(40, 30, 25, boardKgM2))) + (c.packing ?? 0);
+
 PcLineLoad pcLineLoad(int qty, {double? weightG, PcCarton? carton, required PcPalletSettings set}) {
   final c = carton;
-  if (qty > 0 && c != null && c.sized && c.pcs! > 0) {
+  if (qty > 0 && c != null && (c.pcs ?? 0) > 0) {
     final n = (qty / c.pcs!).ceil();
-    final empty = (c.tare ?? pcTareEstimate(c.l!, c.w!, c.h!, set.boardKgM2)) + (c.packing ?? 0);
-    final m3 = n * c.l! * c.w! * c.h! / 1e6;
+    final empty = pcCartonTare(c, set.boardKgM2);
+    final m3 = n * pcCartonM3(c);
     if (weightG != null) return (cartons: n, kg: qty * weightG / 1000 + n * empty, m3: m3, from: PcLoadFrom.piece);
     if (c.kg != null) {
       final kg = qty / c.pcs! * max(0.0, c.kg! - empty) + n * min(c.kg!, empty);
@@ -33,13 +42,16 @@ PcLineLoad pcLineLoad(int qty, {double? weightG, PcCarton? carton, required PcPa
     }
     return (cartons: n, kg: n * _typicalKg, m3: m3, from: PcLoadFrom.typical);
   }
+  // Its volume by the like 品番s, when there are any.
+  final m3 = c?.m3Pc == null ? null : qty * c!.m3Pc!;
+  final by = m3 == null ? null : max(1, (m3 / _typicalM3).ceil());
   if (weightG != null && weightG > 0) {
     final goods = qty * weightG / 1000;
-    final n = max(1, (goods / _typicalKg).ceil());
-    return (cartons: n, kg: goods + n * pcTareEstimate(40, 30, 25, set.boardKgM2), m3: n * _typicalM3, from: PcLoadFrom.piece);
+    final n = by ?? max(1, (goods / _typicalKg).ceil());
+    return (cartons: n, kg: goods + n * pcTareEstimate(40, 30, 25, set.boardKgM2), m3: m3 ?? n * _typicalM3, from: PcLoadFrom.piece);
   }
-  final n = max(1, (qty / _typicalPcs).ceil());
-  return (cartons: n, kg: n * _typicalKg, m3: n * _typicalM3, from: PcLoadFrom.typical);
+  final n = by ?? max(1, (qty / _typicalPcs).ceil());
+  return (cartons: n, kg: n * _typicalKg, m3: m3 ?? n * _typicalM3, from: PcLoadFrom.typical);
 }
 
 class PcPalletLoad {

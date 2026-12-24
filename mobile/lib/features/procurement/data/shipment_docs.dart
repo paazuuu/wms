@@ -1,9 +1,10 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../../core/export/xlsx.dart';
 import '../../../core/export/xlsx_styled.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../shipping/domain/house_pl.dart';
+import '../domain/carton.dart' show PcPenInk;
 import '../domain/procurement.dart';
 import 'doc_name.dart';
 
@@ -25,6 +26,9 @@ double _r(double v, int places) {
   final f = places == 3 ? 1000 : (places == 2 ? 100 : 1);
   return (v * f).roundToDouble() / f;
 }
+
+/// A carton's volume as it is, to 5 places (36×32×30 cm = 0.03456 m³).
+double _r5(double v) => (v * 100000).roundToDouble() / 100000;
 
 String _norm(String k) => k.toLowerCase().replaceAll(RegExp(r'[\s._/()（）・:：-]'), '');
 
@@ -166,7 +170,8 @@ class _Group {
 /// their price too; the unit price the amount over the quantity), the total in figures and in words, packages
 /// and weights, and the signature. [terms] — the shipment's own over the
 /// defaults — say who sends, who receives and how.
-Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
+Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, HousePl pl,
+    {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) {
   final t = terms ?? s.invoice;
   final currency = (t.currency ?? 'JPY').toUpperCase();
   final heights = <int, double>{};
@@ -198,7 +203,8 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceT
 
   final groups = <String, _Group>{};
   for (final x in s.lines) {
-    final desc = (x.nameEn ?? '').trim();
+    // Oil-based ballpoint pens apart: customs count them apart (0320).
+    final desc = (x.nameEn ?? '').trim().isEmpty ? '' : _inkOf(inks, x).over(x.nameEn!.trim());
     final origin = _pick(x.extra, _originKeys) ?? t.origin ?? 'JAPAN';
     final unit = _pick(x.extra, _unitKeys) ?? t.unit ?? 'PCS';
     final price = s.invoicePriceOf(x);
@@ -256,13 +262,12 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceT
   rows.add([XC(sayTotal(_r(amount, 2), currency), XStyle.bold, 7, 1, missing)]);
   rows.add([]);
 
-  final packages = {...s.lines.map((e) => e.pallet)}.length;
-  final cbm = _cbm(s);
+  // The same cartons, weights and volume as the packing list says.
   rows
-    ..add(_labelValue('Total Packages', '$packages PKGS'))
-    ..add(_labelValue('Net Weight (N.W.)', '${s.goodsKg.toStringAsFixed(2)} KG', flag: s.unweighed > 0))
-    ..add(_labelValue('Gross Weight (G.W.)', '${s.palletsKg.toStringAsFixed(2)} KG', flag: s.unweighed > 0))
-    ..add(_labelValue('Measurement', cbm == null ? '' : '${cbm.toStringAsFixed(3)} CBM'));
+    ..add(_labelValue('Total Packages', cartonsText(pl), flag: !pl.counted))
+    ..add(_labelValue('Net Weight (N.W.)', '${pl.nw.toStringAsFixed(2)} KG', flag: pl.noWeight.isNotEmpty))
+    ..add(_labelValue('Gross Weight (G.W.)', '${pl.gw.toStringAsFixed(2)} KG', flag: !pl.weighed))
+    ..add(_labelValue('Measurement', '${pl.boxes.fold<double>(0, (a, b) => a + _r5(b.m3)).toStringAsFixed(3)} M3', flag: !pl.sized));
   if ((t.remarks ?? '').isNotEmpty) rows.add(_labelValue('Remarks', t.remarks, valueSpan: 5));
   rows.add([]);
   rows.addAll(_signature(t, 5, 2, heights, rows.length));
@@ -272,18 +277,8 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceT
   ]);
 }
 
-double? _cbm(PcShipment s) {
-  final pallets = {for (final p in s.pallets) p.no: p};
-  double? sum;
-  for (final no in {...s.lines.map((e) => e.pallet)}) {
-    final (a, b, c) = cartonCm(pallets[no]?.size);
-    if (a != null && b != null && c != null) sum = (sum ?? 0) + a * b * c / 1000000;
-  }
-  return sum;
-}
-
 /// Ours: per product its English and Japanese name, 品番, JAN, quantity,
-/// price, weight, pallets, 識別コード, case and what was kept behind.
+/// price, weight, 識別コード, case and what was kept behind.
 XStyledSheet _invoiceDetail(AppLocalizations l, PcShipment s) {
   final byLine = <int, List<PcPackLine>>{};
   for (final x in s.lines) {
@@ -300,13 +295,13 @@ XStyledSheet _invoiceDetail(AppLocalizations l, PcShipment s) {
     if ((x.nameEn ?? '').isEmpty) flagged.add((i, 1));
     if (price == null) flagged.add((i, 6));
     if (x.unitWeightG == null) flagged.add((i, 8));
-    if (_belowCost(s, x)) flagged.add((i, 14));
+    if (_belowCost(s, x)) flagged.add((i, 13));
     total += amount ?? 0;
     count += qty;
     rows.add([
       i + 1, x.nameEn ?? '', x.label, x.productCode ?? '', x.janCode ?? '', qty, price, amount, x.unitWeightG,
       x.unitWeightG == null ? null : _r(x.unitWeightG! * qty / 1000, 3),
-      ({for (final p in e.value) p.pallet}.toList()..sort()).join(', '), x.classCode ?? '', x.caseNo, _extraText(x.extra),
+      x.classCode ?? '', x.caseNo, _extraText(x.extra),
       x.unitPrice,
     ]);
   }
@@ -314,36 +309,44 @@ XStyledSheet _invoiceDetail(AppLocalizations l, PcShipment s) {
     name: l.shcInvDetail,
     headers: [
       l.pcColNo, l.pcColDescriptionEn, l.pcColName, l.pcColProductCode, l.pcColJan, l.pcColQty, l.etColInvPrice,
-      l.pcColAmount, l.pkUnitG, l.pkNetKg, l.pcColPallet, l.pcClassCode, l.pcCaseNo, l.ivColExtra, l.etColPrice,
+      l.pcColAmount, l.pkUnitG, l.pkNetKg, l.pcClassCode, l.pcCaseNo, l.ivColExtra, l.etColPrice,
     ],
     rows: rows,
     flagged: flagged,
-    total: ['', l.pcTotal, '', '', '', count, null, total, null, _r(s.goodsKg, 3), '', '', '', '', null],
-    widths: const [6, 30, 32, 16, 16, 9, 11, 13, 11, 11, 10, 10, 12, 30, 14],
+    total: ['', l.pcTotal, '', '', '', count, null, total, null, _r(s.goodsKg, 3), '', '', '', null],
+    widths: const [6, 30, 32, 16, 16, 9, 11, 13, 11, 11, 10, 12, 30, 14],
   );
 }
 
-/// The packing list: per carton (pallet) what is in it, the net weight of
-/// each line, the carton's gross weight and size (L × W × H cm), its
-/// measurement (CBM), volume weight (L×W×H/5000; by sea 1 CBM = 1,000 kg)
-/// and the weight charged (the larger, the pallet and its wrap left out); the totals; the goods summed by
-/// description; the signature.
-Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) =>
-    buildStyledXlsx([packingListSheet(l, s, terms: terms)]);
+/// The packing list (包装明細書) that goes out with the invoice: who sends
+/// and who receives, the ports, then carton by carton ([pl]) its number, how
+/// many cartons, what is in it, N.W. and G.W., its size and volume; the
+/// totals; the goods summed by description; the signature. No pallets: they
+/// are ours. [inks]: the ink of pens by 品番 (0320), a column when any has.
+Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s, HousePl pl, {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) =>
+    buildStyledXlsx([packingListSheet(l, s, pl, terms: terms, inks: inks)]);
+
+PcPenInk _inkOf(Map<String, PcPenInk> inks, PcPackLine x) => inks[(x.productCode ?? '').trim()] ?? const PcPenInk();
+
+String _descriptionOf(PcPackLine x) => (x.nameEn ?? '').trim().isEmpty ? x.label : x.nameEn!.trim();
+
+/// 36×32×30.
+String cartonSizeText((double, double, double) d) => [d.$1, d.$2, d.$3].map(_plain).join('×');
+
+/// The cartons in words: 12 CTNS; with ? when some are not counted.
+String cartonsText(HousePl pl) => '${pl.cartons} CTNS${pl.counted ? '' : ' + ?'}';
 
 /// The packing list's sheet, for a workbook with others beside it.
-XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
+XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, HousePl pl,
+    {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) {
   final t = terms ?? s.invoice;
-  final sea = RegExp(r'sea|ocean|vessel|船|海', caseSensitive: false).hasMatch(t.mode ?? '');
-  final div = sea ? 1000 : 5000;
-  final pallets = {for (final p in s.pallets) p.no: p};
-  final nos = {...s.lines.map((e) => e.pallet)}.toList()..sort();
-  final heights = <int, double>{};
+  final ink = s.lines.any((x) => _inkOf(inks, x).need);
+  final cols = ink ? 10 : 9;
+  final heights = <int, double>{0: 32};
   final rows = <List<XC?>>[
-    [const XC('PACKING LIST', XStyle.title, 12)],
+    [XC('PACKING LIST', XStyle.title, cols)],
     [],
   ];
-  heights[0] = 32;
   rows.addAll(_parties(
       t,
       [
@@ -354,162 +357,151 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, {PcInvoiceTerms?
         ('Vessel / Voy.', t.vessel ?? '', false),
         ('Port of Loading', t.portLoading ?? '', (t.portLoading ?? '').isEmpty),
         ('Port of Discharge', t.portDischarge ?? '', (t.portDischarge ?? '').isEmpty),
-        ('Total Packages', '${nos.length} PKGS', false),
+        ('Total Packages', cartonsText(pl), !pl.counted),
       ],
       heights,
       rows.length,
       left: 4,
-      labels: 3,
-      values: 5));
+      labels: 2,
+      values: cols - 6));
   rows.add([]);
 
   heights[rows.length] = 30;
   rows.add([
-    for (final h in ['C/No.', 'Description of Goods', 'Item No.', "Q'TY", 'N.W.\n(kg)', 'G.W.\n(kg)', 'L\n(cm)', 'W\n(cm)', 'H\n(cm)',
-      'CBM', 'Vol. Wt (kg)\nL×W×H/$div', s.pallets.any((p) => (p.tareKg ?? 0) > 0) ? 'Chargeable\n(kg, ex. pallet)' : 'Chargeable\n(kg)'])
+    for (final h in ['C/No.', 'No. of\nCartons', 'Description of Goods', 'Item No.', "Q'TY\n(PCS)", 'N.W.\n(kg)', 'G.W.\n(kg)',
+      'Size (cm)\nL×W×H', 'M3', if (ink) 'Ink'])
       XC(h, XStyle.head),
   ]);
   final first = rows.length + 1;
-  final descriptions = <String>[];
-  var qty = 0, nw = 0.0, gw = 0.0, cbm = 0.0, vol = 0.0, charged = 0.0;
-  for (final no in nos) {
-    final on = s.lines.where((e) => e.pallet == no).toList();
-    final p = pallets[no];
-    final (a, b, c) = cartonCm(p?.size);
-    final known = on.fold<double>(0, (sum, x) => sum + (x.weightKg ?? 0));
-    final g = _r(p?.weightKg ?? known, 2);
-    final dims = a != null && b != null && c != null;
-    final r0 = rows.length + 1;
-    final m3 = dims ? _r(a * b * c / 1000000, 3) : null;
-    final v = dims ? _r(a * b * c / div, 2) : null;
-    // Freight is paid for without the pallet and its wrap (0318).
-    final tare = p?.weightKg == null ? 0.0 : _r(p?.tareKg ?? 0, 2);
-    final paid = _r(math.max(0.0, g - tare), 2);
-    final ch = v == null ? paid : (v > paid ? v : paid);
-    gw += g;
-    cbm += m3 ?? 0;
-    vol += v ?? 0;
-    charged += ch;
-    final n = on.length;
-    for (final (i, x) in on.indexed) {
-      final desc = (x.nameEn ?? '').trim().isEmpty ? x.label : x.nameEn!.trim();
-      if (!descriptions.contains(desc)) descriptions.add(desc);
-      final lineKg = x.weightKg == null ? null : _r(x.weightKg!, 3);
-      qty += x.qty;
-      nw += lineKg ?? 0;
+  for (final b in pl.boxes) {
+    final n = b.items.length;
+    for (final (i, x) in b.items.indexed) {
+      final k = _inkOf(inks, x.line);
       rows.add([
-        i == 0 ? XC(no, XStyle.center, 1, n) : null,
-        XC(desc, XStyle.text, 1, 1, (x.nameEn ?? '').trim().isEmpty),
-        XC(x.productCode ?? '', XStyle.text),
+        i == 0 ? XC(b.no ?? '?', XStyle.center, 1, n, b.no == null) : null,
+        i == 0 ? XC(b.no == null ? null : 1, XStyle.int0, 1, n, b.no == null) : null,
+        XC(_descriptionOf(x.line), XStyle.text, 1, 1, (x.line.nameEn ?? '').trim().isEmpty),
+        XC(x.line.productCode ?? x.line.janCode ?? '', XStyle.text),
         XC(x.qty, XStyle.int0),
-        XC(lineKg, XStyle.num3, 1, 1, lineKg == null),
+        XC(x.nw, XStyle.num3, 1, 1, x.nw == null),
         if (i == 0) ...[
-          XC(g, XStyle.num2, 1, n, p?.weightKg == null),
-          XC(a, XStyle.center, 1, n, a == null),
-          XC(b, XStyle.center, 1, n, b == null),
-          XC(c, XStyle.center, 1, n, c == null),
-          XC(dims ? XlsxFormula('ROUND(G$r0*H$r0*I$r0/1000000,3)', cached: m3) : null, XStyle.num3, 1, n),
-          XC(dims ? XlsxFormula('ROUND(G$r0*H$r0*I$r0/$div,2)', cached: v) : null, XStyle.num2, 1, n),
-          XC(
-              XlsxFormula(
-                  switch ((dims, tare > 0)) {
-                    (true, true) => 'MAX(F$r0-${_plain(tare)},K$r0)',
-                    (true, false) => 'MAX(F$r0,K$r0)',
-                    (false, true) => 'F$r0-${_plain(tare)}',
-                    (false, false) => 'F$r0',
-                  },
-                  cached: ch),
-              XStyle.num2,
-              1,
-              n),
-        ],
+          XC(b.kg, XStyle.num2, 1, n, b.kg == null),
+          XC(b.size == null ? null : cartonSizeText(b.size!), XStyle.center, 1, n, b.size == null),
+          // Reckoned (its size not known): yellow, to be measured.
+          XC(_r5(b.m3), XStyle.price, 1, n, b.size == null),
+        ] else ...[null, null, null],
+        if (ink) XC(k.need ? k.label : null, XStyle.center, 1, 1, k.missing),
       ]);
     }
   }
   final last = rows.length;
   final total = rows.length + 1;
-  XC sum(String col, double cached, XStyle style) => XC(XlsxFormula('SUM($col$first:$col$last)', cached: cached), style);
+  final nw = _r(pl.nw, 3);
+  final gw = _r(pl.gw, 2);
+  final m3 = _r(pl.boxes.fold<double>(0, (a, b) => a + _r5(b.m3)), 3);
+  XC sum(String col, num cached, XStyle style) => XC(XlsxFormula('SUM($col$first:$col$last)', cached: cached), style);
   rows.add([
-    const XC('TOTAL', XStyle.totalLabel, 3),
-    null,
-    null,
-    sum('D', qty.toDouble(), XStyle.totalInt0),
-    sum('E', _r(nw, 3), XStyle.totalNum3),
-    sum('F', _r(gw, 2), XStyle.totalNum2),
-    XC('${nos.length} PKGS', XStyle.totalLabel, 3),
-    null,
-    null,
-    sum('J', _r(cbm, 3), XStyle.totalNum3),
-    sum('K', _r(vol, 2), XStyle.totalNum2),
-    sum('L', _r(charged, 2), XStyle.totalNum2),
+    const XC('TOTAL', XStyle.totalLabel),
+    sum('B', pl.cartons, XStyle.totalInt0),
+    const XC.blank(XStyle.totalLabel),
+    const XC.blank(XStyle.totalLabel),
+    sum('E', pl.qty, XStyle.totalInt0),
+    sum('F', nw, XStyle.totalNum3),
+    sum('G', gw, XStyle.totalNum2),
+    const XC.blank(XStyle.totalLabel),
+    sum('I', m3, XStyle.totalNum3),
+    if (ink) const XC.blank(XStyle.totalLabel),
   ]);
   rows
     ..add([])
-    ..add([null, const XC('SUMMARY BY DESCRIPTION', XStyle.subtitle, 2)])
-    ..add([null, const XC('Description of Goods', XStyle.head, 2), null, const XC("Q'TY", XStyle.head), const XC('N.W. (kg)', XStyle.head)]);
+    ..add([null, null, const XC('SUMMARY BY DESCRIPTION', XStyle.subtitle, 2)])
+    ..add([null, null, const XC('Description of Goods', XStyle.head, 2), null, const XC("Q'TY", XStyle.head), const XC('N.W. (kg)', XStyle.head)]);
+  // Pens of oil and of water ink apart, as the INV has them.
+  final kinds = <String, (String, String?, int, double)>{};
+  for (final b in pl.boxes) {
+    for (final x in b.items) {
+      final d = _descriptionOf(x.line), k = _inkOf(inks, x.line);
+      final label = k.over(d);
+      final had = kinds[label];
+      kinds[label] = (d, label == d ? null : k.label, (had?.$3 ?? 0) + x.qty, (had?.$4 ?? 0) + (x.nw ?? 0));
+    }
+  }
+  final split = {for (final k in kinds.values) if (k.$2 != null) k.$1};
   final s1 = rows.length + 1;
-  for (final d in descriptions) {
-    final r = rows.length + 1;
-    final lines = s.lines.where((x) => ((x.nameEn ?? '').trim().isEmpty ? x.label : x.nameEn!.trim()) == d);
+  for (final e in kinds.entries) {
+    final (d, i, qty, kg) = e.value;
+    String of(String col) {
+      final by = '\$C\$$first:\$C\$$last,"${d.replaceAll('"', '""')}"';
+      if (!split.contains(d)) return 'SUMIF($by,\$$col\$$first:\$$col\$$last)';
+      String only(String ink) => 'SUMIFS(\$$col\$$first:\$$col\$$last,$by,\$J\$$first:\$J\$$last,"$ink")';
+      // The rest of that description: neither of the two.
+      return i != null ? only(i) : 'SUMIF($by,\$$col\$$first:\$$col\$$last)-${only('Water-based')}-${only('Oil-based')}';
+    }
+
     rows.add([
       null,
-      XC(d, XStyle.text, 2),
       null,
-      XC(XlsxFormula('SUMIF(\$B\$$first:\$B\$$last,B$r,\$D\$$first:\$D\$$last)', cached: lines.fold<int>(0, (a, x) => a + x.qty)),
-          XStyle.int0),
-      XC(XlsxFormula('SUMIF(\$B\$$first:\$B\$$last,B$r,\$E\$$first:\$E\$$last)',
-          cached: _r(lines.fold<double>(0, (a, x) => a + (x.weightKg ?? 0)), 3)), XStyle.num3),
+      XC(e.key, XStyle.text, 2),
+      null,
+      XC(XlsxFormula(of('E'), cached: qty), XStyle.int0),
+      XC(XlsxFormula(of('F'), cached: _r(kg, 3)), XStyle.num3),
     ]);
   }
   final s2 = rows.length;
+  List<XC?> tell(String label, Object? value, String unit, {XStyle style = XStyle.value, bool flag = false}) =>
+      [null, null, XC(label, XStyle.label, 2), null, XC(value, style, 2, 1, flag), null, XC(unit, XStyle.bold)];
   rows
     ..add([
       null,
+      null,
       const XC('TOTAL', XStyle.totalLabel, 2),
       null,
-      XC(XlsxFormula('SUM(D$s1:D$s2)', cached: qty), XStyle.totalInt0),
-      XC(XlsxFormula('SUM(E$s1:E$s2)', cached: _r(nw, 3)), XStyle.totalNum3),
+      XC(XlsxFormula('SUM(E$s1:E$s2)', cached: pl.qty), XStyle.totalInt0),
+      XC(XlsxFormula('SUM(F$s1:F$s2)', cached: nw), XStyle.totalNum3),
     ])
     ..add([])
-    ..add(_labelValue('Total Packages', '${nos.length} PKGS', valueSpan: 1))
-    ..add(_labelValue('Net Weight (N.W.)', XlsxFormula('E$total', cached: _r(nw, 3)),
-        style: XStyle.num3, flag: s.unweighed > 0, unit: 'KG', valueSpan: 1))
-    ..add(_labelValue('Gross Weight (G.W.)', XlsxFormula('F$total', cached: _r(gw, 2)), style: XStyle.num2, unit: 'KG', valueSpan: 1))
-    ..add(_labelValue('Measurement', XlsxFormula('J$total', cached: _r(cbm, 3)), style: XStyle.num3, unit: 'CBM', valueSpan: 1))
-    ..add(_labelValue('Chargeable Weight', XlsxFormula('L$total', cached: _r(charged, 2)), style: XStyle.num2, unit: 'KG', valueSpan: 1))
+    ..add(tell('Total Packages', XlsxFormula('B$total', cached: pl.cartons), 'CTNS', style: XStyle.int0, flag: !pl.counted))
+    ..add(tell('Net Weight (N.W.)', XlsxFormula('F$total', cached: nw), 'KG', style: XStyle.num3, flag: pl.noWeight.isNotEmpty))
+    ..add(tell('Gross Weight (G.W.)', XlsxFormula('G$total', cached: gw), 'KG', style: XStyle.num2, flag: !pl.weighed))
+    ..add(tell('Measurement', XlsxFormula('I$total', cached: m3), 'M3', style: XStyle.num3, flag: !pl.sized))
     ..add([]);
-  rows.addAll(_signature(t, 9, 3, heights, rows.length));
+  rows.addAll(_signature(t, cols - 4, 4, heights, rows.length));
 
   return XStyledSheet(
-      name: 'Packing List', widths: const [7, 34, 18, 9, 10, 10, 7, 7, 7, 9, 12, 12], rows: rows, heights: heights, landscape: true);
+      name: 'Packing List',
+      widths: [7, 9, 30, 20, 10, 11, 11, 15, 10, if (ink) 13],
+      rows: rows,
+      heights: heights,
+      landscape: true);
 }
 
-/// Ours: every line on every pallet with its Japanese name, maker, JAN,
-/// 識別コード, case, the pallet's size and weight, and what was kept behind.
+/// Ours: every line with its Japanese name, maker, JAN, 識別コード, case, its
+/// weight and what was kept behind.
 XStyledSheet _packingDetail(AppLocalizations l, PcShipment s) {
-  final pallets = {for (final p in s.pallets) p.no: p};
   final rows = <List<Object?>>[];
   final flagged = <(int, int)>{};
-  final lines = [...s.lines]..sort((a, b) => a.pallet.compareTo(b.pallet));
-  for (final x in lines) {
-    if (x.unitWeightG == null) flagged.add((rows.length, 11));
-    final p = pallets[x.pallet];
+  // A line on two pallets is one row: the pallets are not on paper.
+  final by = <int, PcPackLine>{};
+  for (final x in s.lines) {
+    by[x.lineId] = by[x.lineId]?.copyWith(qty: by[x.lineId]!.qty + x.qty) ?? x;
+  }
+  for (final x in by.values) {
+    if (x.unitWeightG == null) flagged.add((rows.length, 8));
     rows.add([
-      x.pallet, x.label, x.nameEn ?? '', x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.qty, x.classCode ?? '', x.caseNo,
-      p?.size ?? '', p?.weightKg, x.unitWeightG, x.weightKg == null ? null : _r(x.weightKg!, 3), _extraText(x.extra),
+      x.label, x.nameEn ?? '', x.maker ?? '', x.productCode ?? '', x.janCode ?? '', x.qty, x.classCode ?? '', x.caseNo,
+      x.unitWeightG, x.weightKg == null ? null : _r(x.weightKg!, 3), _extraText(x.extra),
     ]);
   }
   return styledTable(
     name: l.shcPlDetail,
     headers: [
-      l.pcColPallet, l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode,
-      l.pcCaseNo, l.pcColPalletSize, l.pcColWeight, l.pkUnitG, l.pkLineKg, l.ivColExtra,
+      l.pcColName, l.pcColNameEn, l.pcColMaker, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcClassCode, l.pcCaseNo, l.pkUnitG,
+      l.pkLineKg, l.ivColExtra,
     ],
     rows: rows,
     flagged: flagged,
-    total: ['', l.pcTotal, '', '', '', '', s.lines.fold<int>(0, (a, x) => a + x.qty), '', '', '', _r(s.palletsKg, 2), null,
-      _r(s.goodsKg, 3), ''],
-    widths: const [8, 32, 24, 14, 16, 16, 9, 11, 12, 14, 11, 11, 11, 30],
+    total: [l.pcTotal, '', '', '', '', s.lines.fold<int>(0, (a, x) => a + x.qty), '', '', null, _r(s.goodsKg, 3), ''],
+    widths: const [32, 24, 14, 16, 16, 9, 11, 12, 11, 11, 30],
   );
 }
 
@@ -550,7 +542,8 @@ String shipDocName(AppLocalizations l, PcShipment s, PcInvoiceTerms? terms, Stri
 }
 
 /// What to put right (red) or look at (yellow) before the PL and the INV go.
-List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
+List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, HousePl pl,
+    {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) {
   final t = terms ?? s.invoice;
   final out = <(bool, String)>[];
   final noEnglish = s.lines.where((x) => (x.nameEn ?? '').trim().isEmpty).length;
@@ -561,14 +554,10 @@ List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, {PcInvoice
   if (noPrice > 0) out.add((true, l.shcNoPrice(noPrice)));
   if (below > 0) out.add((false, l.inpBelow('$below')));
   if (s.unweighed > 0) out.add((false, l.shcNoWeight(s.unweighed)));
-  final pallets = {for (final p in s.pallets) p.no: p};
-  final nos = {...s.lines.map((e) => e.pallet)}.toList()..sort();
-  final bare = nos.where((n) => cartonCm(pallets[n]?.size).$3 == null || pallets[n]?.weightKg == null).length;
-  if (bare > 0) out.add((false, l.shcBoxNoSize(bare)));
-  if (nos.isNotEmpty) {
-    final missing = [for (var n = 1; n < nos.last; n++) if (!nos.contains(n)) n];
-    if (missing.isNotEmpty) out.add((false, l.shcBoxGap(missing.take(10).join('・'))));
-  }
+  if (pl.noPcs.isNotEmpty) out.add((true, l.shcNoPcs('${pl.noPcs.length}')));
+  if (pl.noSize.isNotEmpty) out.add((false, l.shcNoSize('${pl.noSize.length}')));
+  final noInk = {for (final x in s.lines) if (_inkOf(inks, x).missing) x.productCode}.length;
+  if (noInk > 0) out.add((false, l.inkMissingN('$noInk')));
   if ([t.terms, t.mode, t.portLoading, t.portDischarge].any((v) => (v ?? '').trim().isEmpty)) out.add((false, l.shcNoTerms));
   out.addAll(shipmentPermitChecks(l, s, terms: t));
   return out;
@@ -596,9 +585,10 @@ List<(bool, String)> shipmentPermitChecks(AppLocalizations l, PcShipment s, {PcI
 
 /// The 社内確認 of a shipment's papers (never sent): what to put right
 /// before they go, the INV's lines and the PL's, with all that is ours.
-Uint8List buildShipmentCheckXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
-  final checks = shipmentChecks(l, s, terms: terms);
-  final boxes = {...s.lines.map((e) => e.pallet)}.length;
+Uint8List buildShipmentCheckXlsx(AppLocalizations l, PcShipment s, HousePl pl,
+    {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) {
+  final checks = shipmentChecks(l, s, pl, terms: terms, inks: inks);
+  final boxes = pl.cartons;
   final qty = s.lines.fold<int>(0, (a, x) => a + x.qty);
   final rows = <List<Object?>>[
     for (final (red, text) in checks) [red ? l.lgLevelRed : l.lgLevelYellow, text],

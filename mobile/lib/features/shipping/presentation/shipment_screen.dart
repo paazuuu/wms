@@ -36,6 +36,7 @@ import '../domain/house_pl.dart';
 import '../domain/own_pl.dart';
 import '../domain/pallet_load.dart';
 import 'carton_dialogs.dart';
+import 'ink_dialog.dart';
 import 'invoice_prices_dialog.dart';
 import 'packing_ai_step.dart';
 import 'shipments_screen.dart';
@@ -149,6 +150,67 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     if (codes.isEmpty) return;
     final r = await ref.read(procurementRepositoryProvider).cartonFacts(codes);
     if (mounted && r is ApiSuccess<Map<String, PcCarton>>) setState(() => _facts = {..._facts, ...r.data});
+    await _readInks();
+  }
+
+  /// The ink of the pens here (0320).
+  Map<String, PcPenInk> _inks = const {};
+
+  Future<void> _readInks() async {
+    final by = <String, ({String code, String? name, String? nameEn})>{
+      for (final x in _stock)
+        if ((x.line.productCode ?? '').trim().isNotEmpty)
+          x.line.productCode!.trim(): (code: x.line.productCode!.trim(), name: x.line.label, nameEn: x.line.nameEn),
+      for (final e in _lines)
+        if ((e.productCode ?? '').trim().isNotEmpty) e.productCode!.trim(): (code: e.productCode!.trim(), name: e.label, nameEn: e.nameEn),
+    };
+    if (by.isEmpty) return;
+    final r = await ref.read(procurementRepositoryProvider).inks(by.values.toList());
+    if (mounted && r is ApiSuccess<Map<String, PcPenInk>>) setState(() => _inks = {..._inks, ...r.data});
+  }
+
+  /// The pens packed whose ink is not known (once each).
+  int get _noInk => {
+        for (final e in _lines)
+          if (_inks[(e.productCode ?? '').trim()]?.missing ?? false) e.productCode!.trim()
+      }.length;
+
+  Future<void> _editInks() async {
+    final done = await pcInkDialog(
+        context,
+        ref.read(procurementRepositoryProvider),
+        {for (final e in _lines) (e.productCode ?? '').trim(): (code: (e.productCode ?? '').trim(), name: e.label)}.values.toList(),
+        _inks);
+    if (done && mounted) await _readInks();
+  }
+
+  /// The goods packed as cartons, whichever pallets they are on: what the
+  /// PL and the INV say.
+  HousePl _house() => housePl(_lines, _facts, boardKgM2: _palletSet.boardKgM2);
+
+  /// The lines chosen to be moved together: (line, pallet).
+  final _picked = <(int, int)>{};
+
+  List<PcPackLine> get _pickedLines => [for (final e in _lines) if (_picked.contains((e.lineId, e.pallet))) e];
+
+  /// The chosen lines all onto pallet [to] (null: a new one).
+  void _movePicked(int? to) {
+    final l = AppLocalizations.of(context);
+    final moved = _pickedLines;
+    if (moved.isEmpty) return;
+    final no = to ?? _pallets.map((p) => p.no).fold(0, (a, b) => a > b ? a : b) + 1;
+    setState(() {
+      if (to == null) _pallets = [..._pallets, _newPallet(no)];
+      for (final e in moved) {
+        if (e.pallet == no) continue;
+        _lines.remove(e);
+        // Onto a pallet that already holds the line: one row.
+        final j = _lines.indexWhere((x) => x.lineId == e.lineId && x.pallet == no);
+        j < 0 ? _lines.add(e.copyWith(pallet: no)) : _lines[j] = _lines[j].copyWith(qty: _lines[j].qty + e.qty);
+      }
+      _picked.clear();
+    });
+    pcToast(context, l.mvDone('${moved.length}', '$no'));
   }
 
   /// The carton of a line, as its supplier sends it (0319).
@@ -611,7 +673,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       return;
     }
     final name = shipDocName(l, _current(), _terms.over(_defaults), 'PL');
-    final bytes = buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults));
+    final bytes = buildPackingListXlsx(l, _current(), _house(), terms: _terms.over(_defaults), inks: _inks);
     final v = await pcRun(context, repo.addDoc(PcDocOwner.shipment(id), 'packing_list', name, bytes));
     if (v == null || !mounted) {
       tab?.close();
@@ -628,7 +690,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   }
 
   /// The proposal as it is on the screen, made into a workbook to check
-  /// with — by pallet, carton by carton in our own format, and what to put
+  /// with — the PL as it goes out, the same with our names, and what to put
   /// right — without saving the shipment. In Excel (a download), or in
   /// ONLYOFFICE ([office]: kept as a 作業用の書類, opened in a tab).
   Future<void> _checkPacking({bool office = false}) async {
@@ -641,22 +703,15 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       return;
     }
     setState(() => _busy = true);
-    final codes = {
-      for (final e in _lines)
-        if ((e.productCode ?? '').trim().isNotEmpty) e.productCode!.trim(),
-    }.toList();
-    final facts = await repo.cartonFacts(codes);
-    final set = await repo.palletSettings();
+    await _readFacts();
     if (!mounted) {
       tab?.close();
       return;
     }
-    final pl = housePl(_lines, facts is ApiSuccess<Map<String, PcCarton>> ? facts.data : const {},
-        boardKgM2: (set is ApiSuccess<PcPalletSettings> ? set.data : const PcPalletSettings()).boardKgM2);
     final now = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
     final name = '${now.year}${two(now.month)}${two(now.day)}_${two(now.hour)}${two(now.minute)}_${l.paiCheckFile}.xlsx';
-    final bytes = buildPackingCheckXlsx(l, _current(), pl, terms: _terms.over(_defaults));
+    final bytes = buildPackingCheckXlsx(l, _current(), _house(), terms: _terms.over(_defaults), inks: _inks);
     if (office) {
       final doc = await pcRun(context, repo.addWorkDoc(name, bytes, kind: 'packing_list', title: l.paiCheckFile));
       if (doc == null || !mounted) {
@@ -1110,7 +1165,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     await _ensureEnglish();
     if (!mounted) return;
     final terms = t.over(_defaults);
-    await _keep('invoice', shipDocName(l, _current(), terms, 'INV'), buildShipmentInvoiceXlsx(l, _current(), terms: terms));
+    await _keep('invoice', shipDocName(l, _current(), terms, 'INV'), buildShipmentInvoiceXlsx(l, _current(), _house(), terms: terms, inks: _inks));
   }
 
   /// 社内確認 of the PL and the INV: what to put right before they go, and
@@ -1119,7 +1174,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final l = AppLocalizations.of(context);
     final terms = _terms.over(_defaults);
     await _keep('comparison', '${l.lgInternalMark}${shipDocName(l, _current(), terms, 'PL・INV')}',
-        buildShipmentCheckXlsx(l, _current(), terms: terms),
+        buildShipmentCheckXlsx(l, _current(), _house(), terms: terms, inks: _inks),
         title: l.shcTitle);
   }
 
@@ -1185,6 +1240,26 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           const SizedBox(width: 12),
         ],
       ),
+      // Where the chosen products go: at the foot, seen wherever the list is.
+      bottomNavigationBar: !can || _pickedLines.isEmpty
+          ? null
+          : Material(
+              key: const ValueKey('move-bar'),
+              elevation: 8,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text(l.mvPicked('${_pickedLines.length}'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  MenuButton(key: const ValueKey('move-to'), label: l.mvMove, icon: Icons.move_down, filled: true, actions: [
+                    for (final p in _pallets)
+                      MenuAction(l.pcPalletNo(p.no), () => _movePicked(p.no), icon: Icons.view_module_outlined, key: ValueKey('move-to-${p.no}')),
+                    MenuAction(l.mvNew, () => _movePicked(null), icon: Icons.add, key: const ValueKey('move-to-new')),
+                  ]),
+                  TextButton(key: const ValueKey('move-clear'), onPressed: () => setState(_picked.clear), child: Text(l.mvClear)),
+                ]),
+              ),
+            ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         _ShipSteps(
           lines: _lines,
@@ -1198,13 +1273,13 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             await _ensureEnglish();
             if (!mounted) return;
             await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL'),
-                buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults)));
+                buildPackingListXlsx(l, _current(), _house(), terms: _terms.over(_defaults), inks: _inks));
           },
           onPackingOffice: can || rights.edit ? _openPackingInOffice : null,
           onPackingPdf: () async {
             await _ensureEnglish();
             if (!mounted) return;
-            final pdf = await buildPackingListPdf(l, _current());
+            final pdf = await buildPackingListPdf(_current(), _house(), terms: _terms.over(_defaults), inks: _inks);
             if (mounted) await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'), pdf);
           },
           onInvoice: _makeInvoice,
@@ -1213,6 +1288,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           onUpload: _uploadPaper,
           onExportSet: _exportSet,
           onOwnPl: can && !_busy && !_aiBusy ? _importOwnPl : null,
+          noInk: _noInk,
+          onInks: rights.edit && _lines.any((e) => _inks[(e.productCode ?? '').trim()]?.applies ?? false) ? _editInks : null,
         ),
         const SizedBox(height: 16),
         PcSection(
@@ -1423,6 +1500,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             if (_lines.isNotEmpty) ...[
               _FreightTotal(
                 shipment: _current(),
+                house: can ? _house() : null,
                 loads: can ? [for (final p in _pallets) if (_lines.any((e) => e.pallet == p.no)) _loadOf(p)] : const [],
               ),
               const SizedBox(height: 12),
@@ -1448,7 +1526,14 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                           if (_pallet == p.no) _pallet = _pallets.first.no;
                         })
                     : null,
+                picked: {for (final (id, no) in _picked) if (no == p.no) id},
+                onPick: (ids, on) => setState(() {
+                  for (final id in ids) {
+                    on ? _picked.add((id, p.no)) : _picked.remove((id, p.no));
+                  }
+                }),
                 onLine: (old, nw) => setState(() {
+                  _picked.remove((old.lineId, old.pallet));
                   final i = _lines.indexOf(old);
                   if (i < 0) return;
                   if (nw == null || nw.qty <= 0) {
@@ -1743,7 +1828,13 @@ class _PalletCard extends StatelessWidget {
     required this.onPallet,
     required this.onRemovePallet,
     required this.onLine,
+    required this.picked,
+    required this.onPick,
   });
+
+  /// The lines (ids) chosen to be moved, and choosing some in or out.
+  final Set<int> picked;
+  final void Function(Iterable<int> ids, bool on) onPick;
 
   final PcPallet pallet;
   final List<PcPackLine> lines;
@@ -1792,6 +1883,16 @@ class _PalletCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
             child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              if (editable && lines.isNotEmpty)
+                Tooltip(
+                  message: l.mvAll,
+                  child: Checkbox(
+                    key: ValueKey('pick-all-${pallet.no}'),
+                    tristate: true,
+                    value: picked.isEmpty ? false : (lines.every((e) => picked.contains(e.lineId)) ? true : null),
+                    onChanged: (_) => onPick(lines.map((e) => e.lineId), !lines.every((e) => picked.contains(e.lineId))),
+                  ),
+                ),
               Text(l.pcPalletNo(pallet.no), style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               if (current) StatusPill(tone: StatusTone.info, label: l.pcPalletCurrent, dense: true),
               Text('${l.pcColQty} ${fmtQty(total)}'),
@@ -1832,6 +1933,14 @@ class _PalletCard extends StatelessWidget {
         for (final e in lines)
           ListTile(
             dense: true,
+            selected: picked.contains(e.lineId),
+            leading: editable
+                ? Checkbox(
+                    key: ValueKey('pick-${e.lineId}-${e.pallet}'),
+                    value: picked.contains(e.lineId),
+                    onChanged: (v) => onPick([e.lineId], v ?? false),
+                  )
+                : null,
             title: Text(e.label),
             subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text([
@@ -1888,7 +1997,10 @@ class _PalletCard extends StatelessWidget {
 /// The shipment's weight for freight (0318): without the pallets and their
 /// wrap; with them, and the volume, beside it; what of it is estimated.
 class _FreightTotal extends StatelessWidget {
-  const _FreightTotal({required this.shipment, required this.loads});
+  const _FreightTotal({required this.shipment, required this.loads, this.house});
+
+  /// The goods in cartons, as the PL has them (null: shipped, as it was).
+  final HousePl? house;
 
   final PcShipment shipment;
 
@@ -1899,7 +2011,11 @@ class _FreightTotal extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
-    final m3 = loads.fold<double>(0, (a, x) => a + x.m3);
+    // As the PL says, unless a pallet was weighed by hand.
+    final h = shipment.pallets.any((p) => p.typed) ? null : house;
+    final m3 = house?.m3 ?? 0;
+    final kg = h?.kg ?? shipment.freightKg;
+    final gross = h == null ? shipment.palletsKg : h.kg + loads.fold<double>(0, (a, x) => a + x.baseKg);
     final byCarton = loads.fold<int>(0, (a, x) => a + x.byCarton), typical = loads.fold<int>(0, (a, x) => a + x.typical);
     final amber = t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800);
     return Container(
@@ -1909,14 +2025,18 @@ class _FreightTotal extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: 16, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(l.frTitle),
-          Text('${shipment.freightKg.toStringAsFixed(1)} kg',
+          Text('${kg.toStringAsFixed(1)} kg',
               key: const ValueKey('freight-kg'), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          Text(l.frGross(shipment.palletsKg.toStringAsFixed(1)), style: t.textTheme.bodySmall),
+          if (house != null)
+            Text(l.frCartons('${house!.counted ? '' : l.frAbout}${house!.allCartons}'),
+                key: const ValueKey('freight-cartons'), style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(l.frGross(gross.toStringAsFixed(1)), style: t.textTheme.bodySmall),
           if (m3 > 0)
             Text(l.frVol(m3.toStringAsFixed(2), (m3 * 200).toStringAsFixed(0), (m3 * 1000).toStringAsFixed(0)), style: t.textTheme.bodySmall),
         ]),
         if (byCarton > 0) Text(l.frGuess('$byCarton'), style: amber),
         if (typical > 0) Text(l.frUnknown('$typical'), style: amber),
+        if (house != null && !house!.sized) Text(l.shcNoSize('${house!.noSize.length + house!.noPcs.length}'), style: amber),
       ]),
     );
   }
@@ -2076,10 +2196,16 @@ class _ShipSteps extends StatelessWidget {
     required this.onUpload,
     required this.onExportSet,
     this.onOwnPl,
+    this.noInk = 0,
+    this.onInks,
   });
 
   /// 自作のPL read in (null: not allowed now).
   final VoidCallback? onOwnPl;
+
+  /// The pens whose ink is not known, and saying which (null: no pens).
+  final int noInk;
+  final VoidCallback? onInks;
 
   /// A paper from customs or the forwarder kept with the shipment (0267):
   /// other:export_permit (輸出許可通知書), other:bl_awb (B/L・AWB).
@@ -2143,6 +2269,8 @@ class _ShipSteps extends StatelessWidget {
                 if (onPackingOffice != null)
                   MenuAction(l.plOffice, none || busy ? null : onPackingOffice, icon: Icons.edit_document, key: const ValueKey('packing-office')),
                 MenuAction(l.pcExportPackingPdf, none ? null : onPackingPdf, icon: Icons.picture_as_pdf_outlined, key: const ValueKey('packing-pdf')),
+                if (onInks != null)
+                  MenuAction(noInk == 0 ? l.inkMenu : l.inkMenuN('$noInk'), onInks, icon: Icons.water_drop_outlined, key: const ValueKey('packing-inks')),
                 if (onOwnPl != null) MenuAction(l.oplButton, onOwnPl, icon: Icons.upload_file, key: const ValueKey('shipment-own-pl')),
               ],
             ),

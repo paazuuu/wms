@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wms_mobile/core/export/xlsx.dart';
-import 'package:wms_mobile/features/procurement/data/shipment_docs.dart';
 import 'package:wms_mobile/features/procurement/domain/carton.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/presentation/pc_ui.dart';
 import 'package:wms_mobile/features/settings/presentation/settings_screen.dart';
 import 'package:wms_mobile/features/shipping/domain/pallet_load.dart';
 import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
-import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
@@ -54,7 +51,8 @@ void main() {
     await tester.pumpAndSettle();
     expect((_kg(tester, 1), _kg(tester, 2)), ('25.5', ''));
     expect(find.text('荷物 約3箱 23 kg ＋ パレット・ラップ 2.5 kg'), findsOneWidget);
-    expect(_freight(tester), '23.0 kg');
+    // Two cartons, what is left of the two in one: as the PL has them.
+    expect(_freight(tester), '22.6 kg');
     expect(find.text('1個の重さが未登録の商品 1 件は、箱の情報からの見積もりです'), findsOneWidget);
 
     // The pen moved to pallet 2.
@@ -67,8 +65,8 @@ void main() {
 
     await move(2);
     expect((_kg(tester, 1), _kg(tester, 2)), ('15.8', '12.2'));
-    expect(_freight(tester), '23.0 kg');
-    expect(find.text('パレット込み 28.0 kg'), findsOneWidget);
+    expect(_freight(tester), '22.6 kg');
+    expect(find.text('パレット込み 27.6 kg'), findsOneWidget);
 
     // Put in by hand: kept, the reckoned one said, and gone back to.
     await tester.enterText(find.byKey(const ValueKey('pallet-kg-2')), '20');
@@ -77,7 +75,7 @@ void main() {
     expect(_freight(tester), '30.8 kg');
     await tester.tap(find.byKey(const ValueKey('pallet-reckon-2')));
     await tester.pumpAndSettle();
-    expect((_kg(tester, 2), _freight(tester)), ('12.2', '23.0 kg'));
+    expect((_kg(tester, 2), _freight(tester)), ('12.2', '22.6 kg'));
 
     await tester.tap(find.byKey(const ValueKey('shipment-save')));
     await tester.pumpAndSettle();
@@ -87,7 +85,43 @@ void main() {
     ]);
   });
 
-  test('a pallet as kept: weights of before are left as they were; the packing list charges without the pallet', () {
+  testWidgets('several products chosen are moved to another pallet at once; a line already there becomes one row', (tester) async {
+    final repo = FakeProcurementRepository(stockLines: [_line(11, 'PEN', 400), _line(12, 'REF', 2500, g: 5), _line(13, 'ZED', 100, g: 5)])
+      ..pallet = _set
+      ..cartons = {'PEN': _pen, 'REF': _refill};
+    await pumpPc(tester, const ShipmentScreen(), repo, size: const Size(1500, 2600));
+    await tester.pumpAndSettle();
+    Future<void> tap(String key) async {
+      final f = find.byKey(ValueKey(key));
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    for (final id in [11, 12, 13]) {
+      await tap('stock-add-$id');
+    }
+    expect(find.byKey(const ValueKey('move-bar')), findsNothing);
+    final before = _freight(tester);
+    await tap('pick-11-1');
+    await tap('pick-12-1');
+    expect(find.text('2 商品を選択中'), findsOneWidget);
+    await tap('move-to');
+    await tap('move-to-new');
+    expect(find.byKey(const ValueKey('move-bar')), findsNothing);
+    expect(find.descendant(of: find.byKey(const ValueKey('pallet-2')), matching: find.byType(DropdownButton<int>)), findsNWidgets(2));
+    // The weight to pay for is the same whichever pallet they are on.
+    expect(_freight(tester), before);
+    // All of pallet 2 back onto 1.
+    await tap('pick-all-2');
+    await tap('move-to');
+    await tap('move-to-1');
+    await tap('shipment-save');
+    expect([for (final x in repo.savedShipments.single['lines'] as List) (x as Map)['pallet_no']], everyElement(1));
+    expect((repo.savedShipments.single['lines'] as List).length, 3);
+  });
+
+  test('a pallet as kept: weights of before are left as they were; freight is without the pallet', () {
     expect(PcPallet.fromJson(const {'pallet_no': 1, 'weight_kg': 9}).typed, isTrue);
     expect(PcPallet.fromJson(const {'pallet_no': 1}).typed, isFalse);
     expect(PcPallet.fromJson(const {'pallet_no': 1, 'weight_kg': 9, 'kg_set': false}).typed, isFalse);
@@ -102,12 +136,6 @@ void main() {
       ],
     );
     expect((s.palletsKg, s.freightKg), (33.5, 31.0));
-    final cells = [
-      for (final row in packingListSheet(AppLocalizationsJa(), s).rows)
-        for (final c in row)
-          if (c?.value case final XlsxFormula f) f.formula
-    ];
-    expect(cells, containsAll([matches(r'^F\d+-2\.5$'), matches(r'^MAX\(F\d+,K\d+\)$')]));
   });
 
   testWidgets('システム設定: the usual pallet, and the kinds of carton kept, added and no longer used', (tester) async {

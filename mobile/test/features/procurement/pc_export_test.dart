@@ -4,7 +4,10 @@ import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
 import 'package:wms_mobile/features/procurement/data/pc_export.dart';
+import 'package:wms_mobile/features/procurement/domain/carton.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/shipping/domain/house_pl.dart';
+import 'package:wms_mobile/features/shipping/domain/own_pl.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
 void main() {
@@ -56,41 +59,57 @@ void main() {
     invoiceNo: 'INV-001',
   );
 
-  test('the packing list: per carton, its weights, size, CBM, volume and chargeable weight, and the totals', () {
+  const facts = {
+    'BP-1': PcCarton(pcs: 30, l: 56, w: 38, h: 33.5, tare: 0.5),
+    'MK-1': PcCarton(pcs: 20, m3Pc: 0.001),
+  };
+
+  test('the packing list: a row to each carton, no pallets; ballpoint pens of oil and water ink apart; the totals', () {
     const s = PcShipment(
       id: 1,
       shipNo: 'SH-000003',
       status: 'planned',
-      pallets: [PcPallet(no: 1, size: '56*38*33.5', weightKg: 12), PcPallet(no: 2, size: '600x400x300')],
+      pallets: [PcPallet(no: 1, size: '1100x1100', weightKg: 12), PcPallet(no: 2)],
       lines: [
         PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', nameEn: 'Ballpoint Pen', productCode: 'BP-1', unitWeightG: 250),
-        PcPackLine(lineId: 2, pallet: 1, qty: 10, label: '商品B'),
-        PcPackLine(lineId: 1, pallet: 2, qty: 40, label: '商品A', nameEn: 'Ballpoint Pen', productCode: 'BP-1', unitWeightG: 250),
+        PcPackLine(lineId: 2, pallet: 1, qty: 10, label: '商品B', productCode: 'ZZ-1'),
+        PcPackLine(lineId: 1, pallet: 2, qty: 30, label: '商品A', nameEn: 'Ballpoint Pen', productCode: 'BP-1', unitWeightG: 250),
+        PcPackLine(lineId: 3, pallet: 2, qty: 20, label: '商品C', nameEn: 'Ballpoint Pen', productCode: 'MK-1', unitWeightG: 10),
       ],
     );
-    final bytes = buildPackingListXlsx(l, s, terms: terms);
+    const inks = {'BP-1': PcPenInk(applies: true, need: true, ink: 'oil'), 'MK-1': PcPenInk(applies: true, need: true)};
+    final pl = housePl(s.lines, facts);
+    final bytes = buildPackingListXlsx(l, s, pl, terms: terms, inks: inks);
     final rows = readXlsx(bytes);
     final flat = rows.map((r) => r.join('|')).join('\n');
     expect(rows.first.first, 'PACKING LIST');
-    for (final v in ['Test Trading Co., Ltd.', 'Test Consignee Ltd.', 'INV-001', 'SH-000003', 'TOKYO', 'TIANJIN', '2 PKGS']) {
+    for (final v in ['Test Trading Co., Ltd.', 'Test Consignee Ltd.', 'INV-001', 'SH-000003', 'TOKYO', 'TIANJIN', '3 CTNS + ?']) {
       expect(flat, contains(v));
     }
+    expect(flat.toLowerCase(), isNot(contains('pallet')));
     final head = rows.indexWhere((r) => r.isNotEmpty && r.first == 'C/No.');
-    // Carton 1: 56 × 38 × 33.5 cm, 12 kg as weighed; the line not weighed has no N.W.
-    expect(rows[head + 1], ['1', 'Ballpoint Pen', 'BP-1', '30', '7.5', '12', '56', '38', '33.5', '0.071', '14.26', '14.26']);
-    expect(rows[head + 2].sublist(0, 5), ['', '商品B', '', '10', '']); // no English name: the Japanese, yellow
-    // Carton 2: 600 × 400 × 300 mm → 60 × 40 × 30 cm; not weighed → the goods' 10 kg.
-    expect(rows[head + 3], ['2', 'Ballpoint Pen', 'BP-1', '40', '10', '10', '60', '40', '30', '0.072', '14.4', '14.4']);
-    expect(rows[head + 4], ['TOTAL', '', '', '80', '17.5', '22', '2 PKGS', '', '', '0.143', '28.66', '28.66']);
-    final pen = rows.firstWhere((r) => r.length > 4 && r[1] == 'Ballpoint Pen' && r[0] == '');
-    expect(pen.sublist(1, 5), ['Ballpoint Pen', '', '70', '17.5']); // summed by description
-    expect(rows.firstWhere((r) => r.length > 2 && r[1] == 'Chargeable Weight').sublist(1, 4), ['Chargeable Weight', '28.66', 'KG']);
+    expect(rows[head].sublist(1, 3), ['No. of\nCartons', 'Description of Goods']);
+    // Two cartons of 30, whichever pallet they are on: 7.5 kg + the carton.
+    expect(rows[head + 1], ['1', '1', 'Ballpoint Pen', 'BP-1', '30', '7.5', '8', '56×38×33.5', '0.07129', 'Oil-based']);
+    expect(rows[head + 2].first, '2');
+    expect(rows[head + 3].sublist(0, 6), ['?', '', '商品B', 'ZZ-1', '10', '']); // not counted, no English name: yellow
+    // Its size not known: the volume by the like 品番s, yellow.
+    expect(rows[head + 4].sublist(0, 9), ['3', '1', 'Ballpoint Pen', 'MK-1', '20', '0.2', '0.71', '', '0.02']);
+    expect(rows[head + 5].sublist(0, 9), ['TOTAL', '3', '', '', '90', '15.2', '16.71', '', '0.193']);
+    // Summed by description, the pens by their ink.
+    final sum = rows.indexWhere((r) => r.length > 2 && r[2] == 'SUMMARY BY DESCRIPTION');
+    expect([for (final r in rows.sublist(sum + 2, sum + 6)) (r[2], r[4])], [('Ballpoint Pen (Oil-based)', '60'), ('商品B', '10'), ('Ballpoint Pen', '20'), ('TOTAL', '90')]);
+    // Read back as one of our own.
+    final back = pcReadOwnPl(rows)!;
+    expect((back.qty, back.rows.first.code), (90, 'BP-1'));
     // 社外用: the packing list alone; ours (every line with its Japanese
     // name) is the 社内確認, a file of its own.
     expect(readXlsxSheets(bytes, keepRowNumbers: false).length, 1);
-    final check = readXlsxSheets(buildShipmentCheckXlsx(l, s, terms: terms), keepRowNumbers: false);
+    final check = readXlsxSheets(buildShipmentCheckXlsx(l, s, pl, terms: terms, inks: inks), keepRowNumbers: false);
     expect(check.map((x) => x.name), ['要確認', 'INVの明細', 'PLの明細']);
-    expect(check[2].rows.where((r) => r.contains('商品A')).length, 2);
+    // A line on two pallets is one row.
+    expect(check[2].rows.where((r) => r.contains('商品A')).single, contains('60'));
+    expect([for (final x in check) for (final r in x.rows) ...r].where((c) => c.contains('パレット')), isEmpty);
   });
 
   test('a size is read in cm, or in mm when it is marked or large', () {
@@ -109,13 +128,14 @@ void main() {
       status: 'planned',
       pallets: [PcPallet(no: 1, weightKg: 30), PcPallet(no: 2)],
       lines: [
-        PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', nameEn: 'Ballpoint Pen', unitPrice: 50, unitWeightG: 250),
+        PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', productCode: 'A', nameEn: 'Ballpoint Pen', unitPrice: 50, unitWeightG: 250),
         PcPackLine(lineId: 2, pallet: 2, qty: 10, label: '商品B', nameEn: 'ballpoint pen', unitPrice: 45, unitWeightG: 250),
         PcPackLine(lineId: 3, pallet: 2, qty: 4, label: '商品C', nameEn: 'File Folder', unitPrice: 69, extra: {'原産国': 'CHINA', '単位': 'PCS'}),
         PcPackLine(lineId: 4, pallet: 2, qty: 2, label: '商品D'),
       ],
     );
-    final bytes = buildShipmentInvoiceXlsx(l, s, terms: terms);
+    final pl = housePl(s.lines, const {'A': PcCarton(pcs: 20, l: 40, w: 30, h: 20, tare: 0.5)});
+    final bytes = buildShipmentInvoiceXlsx(l, s, pl, terms: terms);
     final rows = readXlsx(bytes);
     final flat = rows.map((r) => r.join('|')).join('\n');
     expect(rows.first.first, 'INVOICE');
@@ -131,13 +151,13 @@ void main() {
     expect(rows[head + 4], ['TOTAL', '', '', '46', 'PCS', '', '2226']);
     expect(rows[head + 5].first, 'SAY TOTAL JAPANESE YEN TWO THOUSAND TWO HUNDRED TWENTY-SIX ONLY');
     String box(String k) => rows.firstWhere((r) => r.length > 2 && r[1] == k)[2];
-    expect(box('Total Packages'), '2 PKGS');
+    expect(box('Total Packages'), '2 CTNS + ?'); // as the packing list has them
     expect(box('Net Weight (N.W.)'), '10.00 KG');
-    expect(box('Gross Weight (G.W.)'), '32.50 KG'); // pallet 1 as weighed (30) + pallet 2's goods (2.5)
+    expect(box('Gross Weight (G.W.)'), '8.50 KG'); // the two cartons counted, no pallet
     expect(flat, contains('Authorized Signature'));
     // Ours (社内確認): per product, the Japanese name and what was kept behind.
     expect(readXlsxSheets(bytes, keepRowNumbers: false).length, 1);
-    final detail = readXlsxSheets(buildShipmentCheckXlsx(l, s, terms: terms), keepRowNumbers: false)[1];
+    final detail = readXlsxSheets(buildShipmentCheckXlsx(l, s, pl, terms: terms), keepRowNumbers: false)[1];
     expect(detail.rows.firstWhere((r) => r.contains('商品C')).sublist(detail.rows.firstWhere((r) => r.contains('商品C')).length - 2), ['原産国: CHINA / 単位: PCS', '69']); // what was kept behind; what it was bought at (0313)
   });
 
@@ -153,7 +173,7 @@ void main() {
         PcPackLine(lineId: 3, pallet: 1, qty: 100, label: '商品C', nameEn: 'ballpoint refill', unitPrice: 58.8),
       ],
     );
-    final bytes = buildShipmentInvoiceXlsx(l, s);
+    final bytes = buildShipmentInvoiceXlsx(l, s, housePl(s.lines, const {}));
     final rows = readXlsx(bytes);
     final head = rows.indexWhere((r) => r.isNotEmpty && r.first == 'No.');
     expect(rows[head + 1].sublist(3, 7), ['3', 'PCS', '12.345', '37.035']);
@@ -162,7 +182,7 @@ void main() {
     final styles = utf8.decode(ZipDecoder().decodeBytes(bytes).findFile('xl/styles.xml')!.content as List<int>);
     expect(styles, contains('formatCode="#,##0.00##########"'));
     // 社内確認: the price there as it is, too.
-    final detail = readXlsxSheets(buildShipmentCheckXlsx(l, s), keepRowNumbers: false)[1];
+    final detail = readXlsxSheets(buildShipmentCheckXlsx(l, s, housePl(s.lines, const {})), keepRowNumbers: false)[1];
     expect(detail.rows.firstWhere((r) => r.contains('商品A')), contains('12.345'));
   });
 
@@ -189,13 +209,15 @@ void main() {
     const terms = PcInvoiceTerms(consigneeName: '贝塔乐(天津)贸易有限公司\nNo.101', terms: 'FOB', mode: 'AVIATION', portLoading: 'KIX');
     expect(shipDocName(l, s, terms, 'INV', on: DateTime(2026, 12, 11)), '20261211_160,000_贝塔乐(天津)贸易有限公司_売上高_INV.xlsx');
     expect(shipDocName(l, s, const PcInvoiceTerms(), 'PL', on: DateTime(2026, 12, 11)), '20261211_160,000_SH-000009_売上高_PL.xlsx');
-    final checks = shipmentChecks(l, s, terms: terms).map((c) => '${c.$1 ? 'red' : 'yellow'} ${c.$2}').toList();
+    final checks = shipmentChecks(l, s, housePl(s.lines, const {'HRG10RPL5': PcCarton(pcs: 500)}),
+            terms: terms, inks: const {'BAC30MFMG': PcPenInk(applies: true, need: true)}).map((c) => '${c.$1 ? 'red' : 'yellow'} ${c.$2}').toList();
     expect(checks, [
       'red 英語名のない商品が 1 行あります（INVとPLの品名が空になります）',
       'red 単価のない商品が 1 行あります（INVの金額が出せません）',
       'yellow 重さの分からない商品が 1 行あります',
-      'yellow サイズ（縦×横×高さ）か重さのない箱が 1 個あります',
-      'yellow 箱番号が飛んでいます（2 がありません）',
+      'red 1箱の個数が分からず、箱数を数えられない商品が 1 件あります',
+      'yellow 箱のサイズが分からない商品が 1 件あります（容積は似た品番か標準の箱からの見積もり）',
+      'yellow 水性・油性が未確認のペンが 1 商品あります',
       'yellow 取引条件・輸送方法・積地・揚地のどれかが空です',
     ]);
   });

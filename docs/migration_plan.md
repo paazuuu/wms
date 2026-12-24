@@ -11382,6 +11382,22 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
   在庫に当てない過去の PL では、その品番を納品した仕入先が1社だけなら、その仕入先とする。2社以上なら「仕入先不明」で残す。
 - 過去の PL から取り出した実際の記録は DB にだけ入れ、リポジトリには置かない。
 
+## PLは箱だけ・容積の見積もり・水性/油性・商品の一括移動（0320）
+
+- **PLは箱だけが標準**: `housePl` はパレットに関係なく箱を作り（識別コードが違う商品は同じ箱に入れない）、箱番号は通しにする。
+  パレット番号は画面の中だけに残す（後で「どの箱をどのパレットに置くか」を付けるため）。Excel・ONLYOFFICE・PDF・INV・社内確認・
+  INVのAI案のどれにもパレットの列は出さない。例外は「AIのパレット振り分け案」のファイル（振り分けそのものを直して戻す用）。
+- **PLの列**: C/No.・No. of Cartons（箱量）・Description・Item No.・Q'TY・N.W.・G.W.・Size・M3・Ink（ペンがある時だけ）。
+  詰め合わせの箱は中の商品を行で並べ、箱の欄は結合する。合計・品名ごとの合計は計算式。分からない値・見積もりは黄色。
+  INV の Total Packages・N.W.・G.W.・Measurement と、画面の運賃の重さ・箱数・容積は同じ箱から出す。
+- **容積**: サイズが分かる箱は 縦×横×高さ。分からない箱は `pc_carton_volume`（品番の先頭が同じ商品の1個あたり容積の中央値）× 個数、
+  それも無ければ標準の箱 0.03 m³。`packing_carton_facts` が `m3_pc`・`m3_like` を返し、アプリ（`pcLineLoad`）と
+  `pallet_plan.ts`（`estimateLine`）が同じ計算をする。
+- **水性・油性**: 表 `goods_ink`（手入力 `hand`・過去PL `pl`）。無ければ商品名の言葉、次に同じシリーズから（`goods_ink_of`）。
+  油性ボールペンは日本の輸出統計で番号が分かれるので、INV の品名も Ballpoint Pen (Oil-based) / (Water-based) に分ける。
+  替芯・シャープペン・その他の文房具では聞かない。出庫の「PLを作る・確認」→「水性・油性を確認」、または商品の画面で選ぶ。
+- **一括移動**: パレットの中の商品にチェック → 画面の下の「パレットをまとめて変更」（新しいパレットも可）。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

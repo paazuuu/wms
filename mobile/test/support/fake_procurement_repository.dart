@@ -755,6 +755,22 @@ class FakeProcurementRepository implements ProcurementRepository {
   Future<ApiResult<Map<String, PcCarton>>> cartonFacts(List<String> codes) async =>
       ApiSuccess({for (final c in codes) if (cartons[c] != null) c: cartons[c]!});
 
+  Map<String, PcPenInk> inkOf = const {};
+  final inksSet = <Map<String, String>>[];
+
+  @override
+  Future<ApiResult<Map<String, PcPenInk>>> inks(List<({String code, String? name, String? nameEn})> items) async => ApiSuccess(inkOf);
+
+  @override
+  Future<ApiResult<int>> setInks(Map<String, String> inks) async {
+    inksSet.add(inks);
+    inkOf = {
+      ...inkOf,
+      for (final e in inks.entries) e.key: PcPenInk(applies: true, need: inkOf[e.key]?.need ?? true, ink: e.value, how: 'hand'),
+    };
+    return ApiSuccess(inks.length);
+  }
+
   final cartonsRecorded = <(String, List<Map<String, dynamic>>)>[];
 
   @override

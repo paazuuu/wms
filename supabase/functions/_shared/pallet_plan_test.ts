@@ -105,3 +105,12 @@ Deno.test("a carton is as its supplier sends it (0319)", () => {
   if (cartonFor(c, null, "テスト商事")!.pcs !== 100) throw new Error("no size");
   if (cartonFor(c, 9, "ほか")!.pcs !== 100 || cartonFor(null, 1) !== null || cartonFor(c)!.pcs !== 100) throw new Error("its own");
 });
+
+Deno.test("a carton whose size is not known: its volume by the like 品番s, as the app reckons it (0320)", () => {
+  const spec = palletSpec({}, null);
+  const r3 = (v: number) => Math.round(v * 1000) / 1000;
+  const a = estimateLine({ qty: 250, weight_g: 20, carton: { pcs: 100, tare: 0.4, m3_pc: 0.0005 } }, spec);
+  assertEquals([a.cartons, r3(a.vol_m3), a.kg], [3, 0.15, 6.2]);
+  const b = estimateLine({ qty: 200, carton: { m3_pc: 0.0005 } }, spec);
+  assertEquals([b.cartons, r3(b.vol_m3), b.kg], [4, 0.1, null]);
+});

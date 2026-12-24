@@ -8,7 +8,9 @@ import '../../../core/ui/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/data/jan_photos.dart';
 import '../../procurement/presentation/pc_ui.dart';
+import '../../procurement/data/procurement_repository.dart';
 import '../../shipping/presentation/carton_dialogs.dart' show pcCartonByLine;
+import '../../shipping/presentation/ink_dialog.dart';
 import '../data/goods_repository.dart';
 import '../domain/goods.dart';
 import 'goods_edit.dart';
@@ -119,6 +121,23 @@ class GoodScreen extends ConsumerWidget {
               kv(l.pcColJan, SelectableText(g.jan ?? '—')),
               kv(l.pcColMaker, Text(g.maker ?? '—')),
               kv(l.gdsCarton, Text(carton.isEmpty ? l.gdsUnknownValue : [carton, if (d.cartonSource != null) '（${d.cartonSource}）'].join())),
+              if (d.ink.applies)
+                kv(
+                    l.inkRow,
+                    Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      PcInkField(
+                        key: const ValueKey('good-ink'),
+                        ink: d.ink.ink,
+                        onInk: !canEdit || g.code == null
+                            ? null
+                            : (v) async {
+                                if (await pcRun(context, ref.read(procurementRepositoryProvider).setInks({g.code!: v})) != null) {
+                                  ref.invalidate(goodsDetailProvider(goodKey));
+                                }
+                              },
+                      ),
+                      if (d.ink.how != null) Text('（${inkHow(l, d.ink.how)}）', style: sub),
+                    ])),
               if (d.cartonBy.isNotEmpty)
                 kv(
                     l.cbyTitle,

@@ -362,6 +362,10 @@ abstract class ProcurementRepository {
   /// (0319): [{code, supplier_id, supplier, pcs, l, w, h, kg, cartons}].
   Future<ApiResult<int>> cartonRecord(String ref, List<Map<String, dynamic>> items);
 
+  /// The ink of pens, markers and refills by 品番 (0320), and putting it in.
+  Future<ApiResult<Map<String, PcPenInk>>> inks(List<({String code, String? name, String? nameEn})> items);
+  Future<ApiResult<int>> setInks(Map<String, String> inks);
+
   /// The outer cartons of [items] looked for on the web by the AI and
   /// learnt (0291): how many were found.
   Future<ApiResult<PcCartonLookup>> cartonLookup(List<({String code, String? maker, String? name})> items);
@@ -900,6 +904,19 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
         final m = (d is Map ? d : const {}).cast<String, dynamic>();
         return {for (final e in m.entries) if (e.value is Map) e.key: PcCarton.fromJson((e.value as Map).cast())};
       });
+
+  @override
+  Future<ApiResult<Map<String, PcPenInk>>> inks(List<({String code, String? name, String? nameEn})> items) => _rpc('goods_inks', {
+        'p': [for (final x in items) {'code': x.code, 'name': x.name, 'name_en': x.nameEn}],
+      }, (d) => {
+            if (d is Map)
+              for (final e in d.entries)
+                if (e.value is Map) '${e.key}': PcPenInk.fromJson((e.value as Map).cast<String, dynamic>()),
+          });
+
+  @override
+  Future<ApiResult<int>> setInks(Map<String, String> inks) =>
+      _rpc('goods_ink_set', {'p': [for (final e in inks.entries) {'code': e.key, 'ink': e.value}]}, (d) => d is num ? d.toInt() : 0);
 
   @override
   Future<ApiResult<int>> cartonRecord(String ref, List<Map<String, dynamic>> items) =>

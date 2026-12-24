@@ -8788,4 +8788,108 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cbyTitle => '各供应商的箱规';
+
+  @override
+  String get hplNoSize => '箱子尺寸不明（体积按相近货号或标准箱估算）';
+
+  @override
+  String get hplTodoSize => '箱子尺寸不明';
+
+  @override
+  String get hplTodoSizeFix => '测量箱子的长宽高，填入「外箱」';
+
+  @override
+  String get hplTodoInk => '水性·油性未确认';
+
+  @override
+  String get hplTodoInkFix => '在「制作PL」的「确认水性·油性」中选择';
+
+  @override
+  String get inkWater => '水性';
+
+  @override
+  String get inkOil => '油性';
+
+  @override
+  String get inkOther => '其他（酒精等）';
+
+  @override
+  String get inkUnknown => '未确认';
+
+  @override
+  String get inkHowHand => '手动输入';
+
+  @override
+  String get inkHowPl => '来自过往PL';
+
+  @override
+  String get inkHowName => '根据商品名';
+
+  @override
+  String get inkHowFamily => '根据同系列';
+
+  @override
+  String get inkTitle => '确认水性·油性';
+
+  @override
+  String get inkBody => '日本出口统计中，油性圆珠笔与其他圆珠笔编号不同。中性笔请选水性。所选内容按商品保存，下次自动填入。';
+
+  @override
+  String get inkNone => '没有笔、记号笔或笔芯';
+
+  @override
+  String inkMissingN(String n) {
+    return '有 $n 种笔的水性·油性未确认';
+  }
+
+  @override
+  String get inkMenu => '确认水性·油性';
+
+  @override
+  String inkMenuN(String n) {
+    return '确认水性·油性（未确认 $n）';
+  }
+
+  @override
+  String shcNoPcs(String n) {
+    return '有 $n 种商品因每箱数量不明，无法计算箱数';
+  }
+
+  @override
+  String shcNoSize(String n) {
+    return '有 $n 种商品的箱子尺寸不明（体积为估算）';
+  }
+
+  @override
+  String mvPicked(String n) {
+    return '已选 $n 种商品';
+  }
+
+  @override
+  String get mvMove => '批量更改托盘';
+
+  @override
+  String get mvNew => '新托盘';
+
+  @override
+  String get mvClear => '取消选择';
+
+  @override
+  String get mvAll => '选择此托盘的全部商品';
+
+  @override
+  String mvDone(String n, String p) {
+    return '已将 $n 种商品移到托盘 $p';
+  }
+
+  @override
+  String frCartons(String n) {
+    return '$n 箱';
+  }
+
+  @override
+  String get frAbout => '约';
+
+  @override
+  String get inkRow => '水性·油性';
 }

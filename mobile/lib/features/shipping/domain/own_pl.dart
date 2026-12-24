@@ -72,6 +72,7 @@ _Col? _colOf(String header) {
   final h = _norm(header);
   if (h.isEmpty) return null;
   bool any(List<String> xs) => xs.any(h.contains);
+  if (['no.ofcartons', 'noofcartons', 'cartons'].contains(h)) return _Col.boxes;
   if (any(['箱番号', '箱号', '箱號', 'carton', 'ctnno', 'c/no', 'boxno', 'ケース番号', 'ｃ／ｎｏ'])) return _Col.box;
   if (['箱量', '箱数', 'ctns', 'ctn'].contains(h)) return _Col.boxes;
   if (any(['パレット', '托盘', '栈板', 'pallet', 'plt'])) return _Col.pallet;
@@ -81,6 +82,7 @@ _Col? _colOf(String header) {
   // 箱数・箱量 count the cartons, not the pieces.
   if (any(['数量', '個数', '数', 'qty', 'quantity', 'pcs']) && !h.contains('箱') && !h.contains('ctn')) return _Col.qty;
   if (any(['サイズ', '尺寸', 'size', 'dimension', '寸法', 'meas'])) return _Col.size;
+  if (any(['n.w', 'netweight', '净重', '正味'])) return null;
   if (any(['重量', '重さ', '毛重', 'weight', 'g.w', 'kg'])) return _Col.weight;
   return null;
 }

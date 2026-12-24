@@ -8850,4 +8850,109 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cbyTitle => '仕入先ごとの箱';
+
+  @override
+  String get hplNoSize => '箱のサイズが不明（容積は似た品番か標準の箱からの見積もり）';
+
+  @override
+  String get hplTodoSize => '箱のサイズが不明';
+
+  @override
+  String get hplTodoSizeFix => '箱の縦・横・高さを測り、「外箱」に入れる（容積は今、似た品番か標準の箱からの見積もり）';
+
+  @override
+  String get hplTodoInk => '水性・油性が未確認';
+
+  @override
+  String get hplTodoInkFix => '「PLを作る・確認」の「水性・油性を確認」で選ぶ';
+
+  @override
+  String get inkWater => '水性';
+
+  @override
+  String get inkOil => '油性';
+
+  @override
+  String get inkOther => 'その他（アルコールなど）';
+
+  @override
+  String get inkUnknown => '未確認';
+
+  @override
+  String get inkHowHand => '手で入力';
+
+  @override
+  String get inkHowPl => '過去のPL';
+
+  @override
+  String get inkHowName => '商品名から';
+
+  @override
+  String get inkHowFamily => '同じシリーズから';
+
+  @override
+  String get inkTitle => '水性・油性を確認';
+
+  @override
+  String get inkBody =>
+      '日本の輸出統計では、油性ボールペンとその他のボールペンの番号が分かれています。ゲルインクは水性を選んでください。選んだ内容は商品ごとに保存され、次からは自動で入ります。';
+
+  @override
+  String get inkNone => 'ペン・マーカー・替芯はありません';
+
+  @override
+  String inkMissingN(String n) {
+    return '水性・油性が未確認のペンが $n 商品あります';
+  }
+
+  @override
+  String get inkMenu => '水性・油性を確認';
+
+  @override
+  String inkMenuN(String n) {
+    return '水性・油性を確認（未確認 $n）';
+  }
+
+  @override
+  String shcNoPcs(String n) {
+    return '1箱の個数が分からず、箱数を数えられない商品が $n 件あります';
+  }
+
+  @override
+  String shcNoSize(String n) {
+    return '箱のサイズが分からない商品が $n 件あります（容積は似た品番か標準の箱からの見積もり）';
+  }
+
+  @override
+  String mvPicked(String n) {
+    return '$n 商品を選択中';
+  }
+
+  @override
+  String get mvMove => 'パレットをまとめて変更';
+
+  @override
+  String get mvNew => '新しいパレット';
+
+  @override
+  String get mvClear => '選択を外す';
+
+  @override
+  String get mvAll => 'このパレットの商品をすべて選ぶ';
+
+  @override
+  String mvDone(String n, String p) {
+    return '$n 商品をパレット $p に移しました';
+  }
+
+  @override
+  String frCartons(String n) {
+    return '$n 箱';
+  }
+
+  @override
+  String get frAbout => '約';
+
+  @override
+  String get inkRow => '水性・油性';
 }

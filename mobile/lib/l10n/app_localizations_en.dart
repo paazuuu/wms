@@ -9012,4 +9012,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cbyTitle => 'Cartons by supplier';
+
+  @override
+  String get hplNoSize =>
+      'Carton size not known (volume from like products or a typical carton)';
+
+  @override
+  String get hplTodoSize => 'Carton size not known';
+
+  @override
+  String get hplTodoSizeFix => 'Measure the carton and enter it under Cartons';
+
+  @override
+  String get hplTodoInk => 'Ink not known';
+
+  @override
+  String get hplTodoInkFix => 'Choose it under PL > Ink';
+
+  @override
+  String get inkWater => 'Water-based';
+
+  @override
+  String get inkOil => 'Oil-based';
+
+  @override
+  String get inkOther => 'Other (alcohol etc.)';
+
+  @override
+  String get inkUnknown => 'Not known';
+
+  @override
+  String get inkHowHand => 'Put in by hand';
+
+  @override
+  String get inkHowPl => 'From a past PL';
+
+  @override
+  String get inkHowName => 'From its name';
+
+  @override
+  String get inkHowFamily => 'From its series';
+
+  @override
+  String get inkTitle => 'Ink of the pens';
+
+  @override
+  String get inkBody =>
+      'Japan\'s export statistics count oil-based ballpoint pens apart from others. Choose water-based for gel ink. What you choose is kept for the product.';
+
+  @override
+  String get inkNone => 'No pens, markers or refills';
+
+  @override
+  String inkMissingN(String n) {
+    return '$n pens whose ink is not known';
+  }
+
+  @override
+  String get inkMenu => 'Ink (water/oil)';
+
+  @override
+  String inkMenuN(String n) {
+    return 'Ink (water/oil): $n not known';
+  }
+
+  @override
+  String shcNoPcs(String n) {
+    return '$n products whose cartons cannot be counted';
+  }
+
+  @override
+  String shcNoSize(String n) {
+    return '$n products whose carton size is not known';
+  }
+
+  @override
+  String mvPicked(String n) {
+    return '$n products chosen';
+  }
+
+  @override
+  String get mvMove => 'Move to pallet';
+
+  @override
+  String get mvNew => 'A new pallet';
+
+  @override
+  String get mvClear => 'Clear';
+
+  @override
+  String get mvAll => 'Choose all on this pallet';
+
+  @override
+  String mvDone(String n, String p) {
+    return '$n products moved to pallet $p';
+  }
+
+  @override
+  String frCartons(String n) {
+    return '$n cartons';
+  }
+
+  @override
+  String get frAbout => 'about ';
+
+  @override
+  String get inkRow => 'Ink';
 }

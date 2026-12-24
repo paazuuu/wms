@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
 import 'package:wms_mobile/features/procurement/data/shipment_docs.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/shipping/domain/house_pl.dart';
 import 'package:wms_mobile/features/shipping/domain/invoice_prices.dart';
 import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
@@ -27,7 +28,7 @@ PcShipment _shipment({Map<int, double> prices = const {}, List<PcDoc> docs = con
     );
 
 List<List<String>> _inv(PcShipment s) {
-  final rows = readXlsxSheets(buildShipmentInvoiceXlsx(AppLocalizationsJa(), s), keepRowNumbers: false).first.rows;
+  final rows = readXlsxSheets(buildShipmentInvoiceXlsx(AppLocalizationsJa(), s, housePl(s.lines, const {})), keepRowNumbers: false).first.rows;
   final at = rows.indexWhere((r) => r.isNotEmpty && r.first == 'No.');
   return [for (final r in rows.skip(at + 1).takeWhile((r) => r.first != 'TOTAL')) [r[1], r[3], r[5]]];
 }
@@ -63,8 +64,8 @@ void main() {
     expect(_inv(_shipment(prices: const {1: 60, 2: 60})).first, ['Pen', '19', '60']);
     // Below what it was bought at: said, never in the way.
     final l = AppLocalizationsJa();
-    expect(shipmentChecks(l, s), contains((false, l.inpBelow('1'))));
-    expect(shipmentChecks(l, _shipment()).where((c) => c.$2 == l.inpBelow('1')), isEmpty);
+    expect(shipmentChecks(l, s, housePl(s.lines, const {})), contains((false, l.inpBelow('1'))));
+    expect(shipmentChecks(l, _shipment(), housePl(_shipment().lines, const {})).where((c) => c.$2 == l.inpBelow('1')), isEmpty);
   });
 
   test('kept with the shipment', () {

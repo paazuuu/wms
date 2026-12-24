@@ -1,4 +1,4 @@
-import '../../procurement/domain/carton.dart' show PcSupplierCarton, pcSupplierCartons;
+import '../../procurement/domain/carton.dart' show PcPenInk, PcSupplierCarton, pcSupplierCartons;
 
 String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
 double? _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
@@ -217,6 +217,7 @@ class GoodsDetail {
     this.kg,
     this.cartonSource,
     this.cartonBy = const [],
+    this.ink = const PcPenInk(),
     this.weightG,
     this.sizeText,
     this.sourceUrl,
@@ -233,6 +234,9 @@ class GoodsDetail {
 
   /// What each supplier sends it in (0319).
   final List<PcSupplierCarton> cartonBy;
+
+  /// Its ink, when it is a pen (0320).
+  final PcPenInk ink;
   final double? weightG;
   final String? sizeText, sourceUrl;
   final List<({int caseId, int? orderId, String? orderNo, String? supplier, DateTime? madeOn, int? qty})> cases;
@@ -253,6 +257,7 @@ class GoodsDetail {
       kg: _d(c['kg']),
       cartonSource: _s(c['source']),
       cartonBy: pcSupplierCartons(j['carton_by']),
+      ink: j['ink'] is Map ? PcPenInk.fromJson((j['ink'] as Map).cast<String, dynamic>()) : const PcPenInk(),
       weightG: _d(n['weight_g']),
       sizeText: _s(n['size_text']) ?? (dims.contains(null) ? null : '${dims.map((e) => e!.toStringAsFixed(0)).join('×')} mm'),
       sourceUrl: _s(n['source_url']),

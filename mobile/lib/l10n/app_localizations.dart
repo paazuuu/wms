@@ -15163,6 +15163,186 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'仕入先ごとの箱'**
   String get cbyTitle;
+
+  /// No description provided for @hplNoSize.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱のサイズが不明（容積は似た品番か標準の箱からの見積もり）'**
+  String get hplNoSize;
+
+  /// No description provided for @hplTodoSize.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱のサイズが不明'**
+  String get hplTodoSize;
+
+  /// No description provided for @hplTodoSizeFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱の縦・横・高さを測り、「外箱」に入れる（容積は今、似た品番か標準の箱からの見積もり）'**
+  String get hplTodoSizeFix;
+
+  /// No description provided for @hplTodoInk.
+  ///
+  /// In ja, this message translates to:
+  /// **'水性・油性が未確認'**
+  String get hplTodoInk;
+
+  /// No description provided for @hplTodoInkFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'「PLを作る・確認」の「水性・油性を確認」で選ぶ'**
+  String get hplTodoInkFix;
+
+  /// No description provided for @inkWater.
+  ///
+  /// In ja, this message translates to:
+  /// **'水性'**
+  String get inkWater;
+
+  /// No description provided for @inkOil.
+  ///
+  /// In ja, this message translates to:
+  /// **'油性'**
+  String get inkOil;
+
+  /// No description provided for @inkOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'その他（アルコールなど）'**
+  String get inkOther;
+
+  /// No description provided for @inkUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'未確認'**
+  String get inkUnknown;
+
+  /// No description provided for @inkHowHand.
+  ///
+  /// In ja, this message translates to:
+  /// **'手で入力'**
+  String get inkHowHand;
+
+  /// No description provided for @inkHowPl.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去のPL'**
+  String get inkHowPl;
+
+  /// No description provided for @inkHowName.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品名から'**
+  String get inkHowName;
+
+  /// No description provided for @inkHowFamily.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じシリーズから'**
+  String get inkHowFamily;
+
+  /// No description provided for @inkTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'水性・油性を確認'**
+  String get inkTitle;
+
+  /// No description provided for @inkBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本の輸出統計では、油性ボールペンとその他のボールペンの番号が分かれています。ゲルインクは水性を選んでください。選んだ内容は商品ごとに保存され、次からは自動で入ります。'**
+  String get inkBody;
+
+  /// No description provided for @inkNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'ペン・マーカー・替芯はありません'**
+  String get inkNone;
+
+  /// No description provided for @inkMissingN.
+  ///
+  /// In ja, this message translates to:
+  /// **'水性・油性が未確認のペンが {n} 商品あります'**
+  String inkMissingN(String n);
+
+  /// No description provided for @inkMenu.
+  ///
+  /// In ja, this message translates to:
+  /// **'水性・油性を確認'**
+  String get inkMenu;
+
+  /// No description provided for @inkMenuN.
+  ///
+  /// In ja, this message translates to:
+  /// **'水性・油性を確認（未確認 {n}）'**
+  String inkMenuN(String n);
+
+  /// No description provided for @shcNoPcs.
+  ///
+  /// In ja, this message translates to:
+  /// **'1箱の個数が分からず、箱数を数えられない商品が {n} 件あります'**
+  String shcNoPcs(String n);
+
+  /// No description provided for @shcNoSize.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱のサイズが分からない商品が {n} 件あります（容積は似た品番か標準の箱からの見積もり）'**
+  String shcNoSize(String n);
+
+  /// No description provided for @mvPicked.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 商品を選択中'**
+  String mvPicked(String n);
+
+  /// No description provided for @mvMove.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットをまとめて変更'**
+  String get mvMove;
+
+  /// No description provided for @mvNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいパレット'**
+  String get mvNew;
+
+  /// No description provided for @mvClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'選択を外す'**
+  String get mvClear;
+
+  /// No description provided for @mvAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'このパレットの商品をすべて選ぶ'**
+  String get mvAll;
+
+  /// No description provided for @mvDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 商品をパレット {p} に移しました'**
+  String mvDone(String n, String p);
+
+  /// No description provided for @frCartons.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 箱'**
+  String frCartons(String n);
+
+  /// No description provided for @frAbout.
+  ///
+  /// In ja, this message translates to:
+  /// **'約'**
+  String get frAbout;
+
+  /// No description provided for @inkRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'水性・油性'**
+  String get inkRow;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import '../../../core/export/xlsx.dart' show XlsxFormula;
 import '../../../core/export/xlsx_styled.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../procurement/data/shipment_docs.dart';
+import '../../procurement/domain/carton.dart' show PcPenInk;
 import '../../procurement/domain/procurement.dart';
 import '../domain/house_pl.dart';
 
@@ -13,17 +14,20 @@ String _flag(AppLocalizations l, HousePlFlag f) => switch (f) {
       HousePlFlag.part => l.hplPart,
       HousePlFlag.mixed => l.hplMixed,
       HousePlFlag.noPcs => l.hplNoPcs,
+      HousePlFlag.noSize => l.hplNoSize,
       HousePlFlag.family => l.hplFamily,
       HousePlFlag.estimate => l.hplEstimate,
     };
 
-/// 箱ごと: the columns as our packing lists have them, then ours to check
-/// with (pallet, name, note).
-XStyledSheet housePlSheet(AppLocalizations l, HousePl pl) {
+/// 箱ごと: the columns as our packing lists have them (水性 and 油性 when
+/// there are pens), then ours to check with (name, note). No pallets.
+XStyledSheet housePlSheet(AppLocalizations l, HousePl pl, {Map<String, PcPenInk> inks = const {}}) {
+  PcPenInk inkOf(PcPackLine x) => inks[(x.productCode ?? '').trim()] ?? const PcPenInk();
+  final ink = pl.boxes.any((b) => b.items.any((x) => inkOf(x.line).applies));
   final rows = <List<XC?>>[
     [
       for (final h in [l.hplBox, l.hplBoxes, l.hplName, l.pcColProductCode, l.pcColQty, 'サイズ', l.hplVolume, l.hplWeight,
-        l.pcColPallet, l.hplNameJa, l.hplNote])
+        if (ink) ...[l.inkWater, l.inkOil], l.hplNameJa, l.hplNote])
         XC(h, XStyle.head),
     ],
   ];
@@ -39,9 +43,11 @@ XStyledSheet housePlSheet(AppLocalizations l, HousePl pl) {
         XC(x.qty, XStyle.int0),
         XC(first && b.size != null ? '${_n(b.size!.$1)}*${_n(b.size!.$2)}*${_n(b.size!.$3)}' : null, XStyle.center, 1, 1,
             first && b.size == null),
-        XC(first ? b.m3 : null, XStyle.num3, 1, 1, first && b.m3 == null),
+        XC(first ? (b.m3 * 100000).roundToDouble() / 100000 : null, XStyle.price, 1, 1, first && b.size == null),
         XC(first ? b.kg : null, XStyle.num2, 1, 1, first && b.kg == null),
-        XC(b.pallet, XStyle.center),
+        if (ink)
+          for (final k in ['water', 'oil'])
+            XC(inkOf(x.line).ink == k ? '○' : null, XStyle.center, 1, 1, inkOf(x.line).missing),
         XC(x.line.label, XStyle.text),
         XC(first ? b.flags.map((f) => _flag(l, f)).join('・') : null, XStyle.text),
       ]);
@@ -56,24 +62,31 @@ XStyledSheet housePlSheet(AppLocalizations l, HousePl pl) {
     const XC(null, XStyle.totalLabel),
     sum('E', pl.qty, XStyle.totalInt0),
     const XC(null, XStyle.totalLabel),
-    sum('G', pl.boxes.fold<double>(0, (a, b) => a + (b.m3 ?? 0)), XStyle.totalNum3),
+    sum('G', pl.m3, XStyle.totalNum3),
     sum('H', pl.boxes.fold<double>(0, (a, b) => a + (b.kg ?? 0)), XStyle.totalNum2),
-    const XC(null, XStyle.totalLabel),
+    if (ink) ...[const XC(null, XStyle.totalLabel), const XC(null, XStyle.totalLabel)],
     const XC(null, XStyle.totalLabel),
     const XC(null, XStyle.totalLabel),
   ]);
   return XStyledSheet(
-      name: l.hplSheet, widths: const [9, 7, 24, 20, 9, 16, 11, 11, 9, 44, 34], rows: rows, landscape: true, freezeRows: 1);
+      name: l.hplSheet, widths: [9, 7, 24, 20, 9, 16, 11, 11, if (ink) ...[7, 7], 44, 34], rows: rows, landscape: true, freezeRows: 1);
 }
 
 /// What is still to be put right, and how.
-XStyledSheet housePlTodoSheet(AppLocalizations l, HousePl pl) {
+XStyledSheet housePlTodoSheet(AppLocalizations l, HousePl pl, {Map<String, PcPenInk> inks = const {}}) {
+  final noInk = <String, PcPackLine>{
+    for (final b in pl.boxes)
+      for (final x in b.items)
+        if (inks[(x.line.productCode ?? '').trim()]?.missing ?? false) x.line.productCode!: x.line,
+  };
   final rows = <List<XC?>>[
     [XC(l.hplTodoWhat, XStyle.head), XC(l.pcColProductCode, XStyle.head), XC(l.hplTodoWhere, XStyle.head), XC(l.hplTodoFix, XStyle.head)],
     for (final (what, xs, fix) in [
       (l.hplTodoDesc, pl.noEnglish, l.hplTodoDescFix),
       (l.hplTodoPcs, pl.noPcs, l.hplTodoPcsFix),
+      (l.hplTodoSize, pl.noSize, l.hplTodoSizeFix),
       (l.hplTodoWeight, pl.noWeight, l.hplTodoWeightFix),
+      (l.hplTodoInk, noInk.values, l.hplTodoInkFix),
     ])
       for (final x in xs)
         [XC(what, XStyle.text, 1, 1, true), XC(x.productCode ?? x.janCode ?? '', XStyle.text), XC(x.label, XStyle.text), XC(fix, XStyle.text)],
@@ -83,7 +96,12 @@ XStyledSheet housePlTodoSheet(AppLocalizations l, HousePl pl) {
 }
 
 /// The workbook to check a proposal with, before it is saved (request: PL
-/// in Excel or ONLYOFFICE): the PL by pallet, the same by carton in our own
-/// format, and what to put right.
-Uint8List buildPackingCheckXlsx(AppLocalizations l, PcShipment s, HousePl pl, {PcInvoiceTerms? terms}) =>
-    buildStyledXlsx([packingListSheet(l, s, terms: terms), housePlSheet(l, pl), housePlTodoSheet(l, pl)]);
+/// in Excel or ONLYOFFICE): the PL as it goes out, the same with our names
+/// and notes, and what to put right.
+Uint8List buildPackingCheckXlsx(AppLocalizations l, PcShipment s, HousePl pl,
+        {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) =>
+    buildStyledXlsx([
+      packingListSheet(l, s, pl, terms: terms, inks: inks),
+      housePlSheet(l, pl, inks: inks),
+      housePlTodoSheet(l, pl, inks: inks),
+    ]);

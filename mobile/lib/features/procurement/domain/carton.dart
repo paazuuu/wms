@@ -107,6 +107,8 @@ class PcCarton {
     this.note,
     this.by = const [],
     this.of,
+    this.m3Pc,
+    this.m3Like,
   });
 
   factory PcCarton.fromJson(Map<String, dynamic> j) => PcCarton(
@@ -123,6 +125,8 @@ class PcCarton {
         family: _s(j['match']) == 'family',
         note: _s(j['note']),
         by: pcSupplierCartons(j['by']),
+        m3Pc: _d(j['m3_pc']),
+        m3Like: _s(j['m3_like']),
       );
 
   final int? pcs;
@@ -148,6 +152,11 @@ class PcCarton {
   final List<PcSupplierCarton> by;
   final PcSupplierCarton? of;
 
+  /// Its size not known: the volume (m³) a piece of the products with a
+  /// like 品番 takes in its carton, and one of them (0320).
+  final double? m3Pc;
+  final String? m3Like;
+
   bool get sized => pcs != null && l != null && w != null && h != null;
 
   /// As this supplier sends it: its 入数, size and weight where they are
@@ -172,6 +181,8 @@ class PcCarton {
       note: x.hasSize ? null : note,
       by: by,
       of: x,
+      m3Pc: m3Pc,
+      m3Like: m3Like,
     );
   }
 }
@@ -320,4 +331,30 @@ class PcPalletSettings {
         'board_kg_m2': boardKgM2,
         'sizes': [for (final s in choices) s.toJson()],
       };
+}
+
+/// The ink of a pen, marker or refill (0320): customs count oil-based
+/// ballpoint pens apart from the others.
+class PcPenInk {
+  const PcPenInk({this.applies = false, this.need = false, this.ink, this.how});
+
+  factory PcPenInk.fromJson(Map<String, dynamic> j) =>
+      PcPenInk(applies: j['applies'] == true, need: j['need'] == true, ink: _s(j['ink']), how: _s(j['how']));
+
+  /// It has ink at all; it is asked which (not a refill).
+  final bool applies, need;
+
+  /// water, oil or other; null: not known.
+  final String? ink;
+
+  /// hand, pl (a past packing list), name (the words of its name), family.
+  final String? how;
+
+  bool get missing => need && ink == null;
+
+  /// As the papers say it.
+  String? get label => switch (ink) { 'water' => 'Water-based', 'oil' => 'Oil-based', 'other' => 'Other', _ => null };
+
+  /// The Description on the INV: Ballpoint Pen (Oil-based).
+  String over(String description) => need && (ink == 'water' || ink == 'oil') ? '$description ($label)' : description;
 }

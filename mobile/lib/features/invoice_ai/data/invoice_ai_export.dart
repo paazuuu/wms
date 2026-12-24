@@ -36,7 +36,7 @@ double _r(double v) => (v * 100).roundToDouble() / 100;
 /// The AI's proposal as an invoice to look at, change and upload again
 /// ("直したファイルで採用"): its terms above, then per product the English
 /// description, 品名, 品番, JAN, HS code, origin, quantity, unit, unit price,
-/// amount, net weight, pallets and why; what is missing filled yellow.
+/// amount, net weight and why; what is missing filled yellow.
 Uint8List buildInvoiceProposalXlsx(AppLocalizations l, IvProposal p) {
   final rows = <List<Object?>>[];
   final flagged = <(int, int)>{};
@@ -47,7 +47,7 @@ Uint8List buildInvoiceProposalXlsx(AppLocalizations l, IvProposal p) {
     if (x.unitPrice == null) flagged.add((i, 9));
     rows.add([
       i + 1, x.descriptionEn ?? '', x.name ?? '', x.code ?? '', x.jan ?? '', x.hsCode ?? '', x.origin ?? '', x.qty, x.unit ?? '',
-      x.unitPrice, x.amount, x.netKg, x.pallets ?? '', x.reason ?? '',
+      x.unitPrice, x.amount, x.netKg, x.reason ?? '',
     ]);
   }
   return buildXlsx(
@@ -67,14 +67,14 @@ Uint8List buildInvoiceProposalXlsx(AppLocalizations l, IvProposal p) {
     ],
     headers: [
       l.pcColNo, l.pcColDescriptionEn, l.pcColName, l.pcColProductCode, l.pcColJan, l.ivaHs, l.ivaOrigin, l.pcColQty, l.ivaUnit,
-      l.pcColUnitPrice, l.pcColAmount, l.pkNetKg, l.pcColPallet, l.pkaReason,
+      l.pcColUnitPrice, l.pcColAmount, l.pkNetKg, l.pkaReason,
     ],
     rows: rows,
     flagged: flagged,
     bottom: [
-      ['', l.pcTotal, '', '', '', '', '', p.qty, '', p.header.currency ?? '', _r(p.total), _r(p.netKg), '', ''],
+      ['', l.pcTotal, '', '', '', '', '', p.qty, '', p.header.currency ?? '', _r(p.total), _r(p.netKg), ''],
     ],
-    widths: const [6, 30, 30, 16, 16, 12, 10, 8, 8, 12, 14, 10, 10, 36],
+    widths: const [6, 30, 30, 16, 16, 12, 10, 8, 8, 12, 14, 10, 36],
     landscape: true,
   );
 }

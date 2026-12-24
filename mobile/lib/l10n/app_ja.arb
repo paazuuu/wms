@@ -7483,5 +7483,87 @@
       }
     }
   },
-  "cbyTitle": "仕入先ごとの箱"
+  "cbyTitle": "仕入先ごとの箱",
+  "hplNoSize": "箱のサイズが不明（容積は似た品番か標準の箱からの見積もり）",
+  "hplTodoSize": "箱のサイズが不明",
+  "hplTodoSizeFix": "箱の縦・横・高さを測り、「外箱」に入れる（容積は今、似た品番か標準の箱からの見積もり）",
+  "hplTodoInk": "水性・油性が未確認",
+  "hplTodoInkFix": "「PLを作る・確認」の「水性・油性を確認」で選ぶ",
+  "inkWater": "水性",
+  "inkOil": "油性",
+  "inkOther": "その他（アルコールなど）",
+  "inkUnknown": "未確認",
+  "inkHowHand": "手で入力",
+  "inkHowPl": "過去のPL",
+  "inkHowName": "商品名から",
+  "inkHowFamily": "同じシリーズから",
+  "inkTitle": "水性・油性を確認",
+  "inkBody": "日本の輸出統計では、油性ボールペンとその他のボールペンの番号が分かれています。ゲルインクは水性を選んでください。選んだ内容は商品ごとに保存され、次からは自動で入ります。",
+  "inkNone": "ペン・マーカー・替芯はありません",
+  "inkMissingN": "水性・油性が未確認のペンが {n} 商品あります",
+  "@inkMissingN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inkMenu": "水性・油性を確認",
+  "inkMenuN": "水性・油性を確認（未確認 {n}）",
+  "@inkMenuN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "shcNoPcs": "1箱の個数が分からず、箱数を数えられない商品が {n} 件あります",
+  "@shcNoPcs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "shcNoSize": "箱のサイズが分からない商品が {n} 件あります（容積は似た品番か標準の箱からの見積もり）",
+  "@shcNoSize": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mvPicked": "{n} 商品を選択中",
+  "@mvPicked": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mvMove": "パレットをまとめて変更",
+  "mvNew": "新しいパレット",
+  "mvClear": "選択を外す",
+  "mvAll": "このパレットの商品をすべて選ぶ",
+  "mvDone": "{n} 商品をパレット {p} に移しました",
+  "@mvDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "frCartons": "{n} 箱",
+  "@frCartons": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "frAbout": "約",
+  "inkRow": "水性・油性"
 }
