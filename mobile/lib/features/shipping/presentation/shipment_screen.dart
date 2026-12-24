@@ -14,6 +14,7 @@ import '../../../core/ui/menu_button.dart';
 import '../../../core/ui/open_window.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
+import '../../../core/ui/table_first.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/application/shell_state.dart';
 import '../../masters/data/masters_repository.dart';
@@ -103,8 +104,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   PkStop? _aiStop;
   Timer? _aiPoll;
 
-  /// The packing list below, to go to from the AI's proposal (0288).
-  final _listKey = GlobalKey();
+  /// The part open above the packing list (TableFirst; null: none).
+  String? _panel;
 
   /// The AI's pallets as it figured them (0289), by the pallet's number
   /// here: cartons and height.
@@ -285,8 +286,13 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     if (d is ApiSuccess<PcInvoiceTerms>) _defaults = d.data;
     await _loadStock();
     await _readFacts();
-    if (mounted) setState(() => _loading = false);
-    if (mounted && _editable) _autoCartons();
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      // Nothing packed yet: what to pack is open (from step ⑦, the AI's part).
+      if (_editable && ref.read(pcRightsProvider).ship && _lines.isEmpty) _panel = widget.ai ? 'ai' : 'stock';
+    });
+    if (_editable) _autoCartons();
     // From step ⑦ (?ai=1) nothing starts by itself: the packing list may
     // be made by hand or a PL file read in; the AI is asked with its button.
   }
@@ -330,6 +336,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final stop = PkStop();
     setState(() {
       _aiBusy = true;
+      // How far it has got, and 中止: seen while it works.
+      _panel = 'ai';
       _aiStop = stop;
       _aiRun = PkRun(job: job, products: input.length, startedAt: DateTime.now());
     });
@@ -1195,106 +1203,12 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final can = rights.ship && _editable;
     final warehouses = ref.watch(warehousesProvider).valueOrNull ?? const <Named>[];
     final total = _lines.fold<int>(0, (a, e) => a + e.qty);
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.shipments)),
-        title: Row(children: [
-          Text(_loaded?.shipNo ?? l.pcNewShipment),
-          const SizedBox(width: 8),
-          StatusPill(
-              tone: shipmentTone(_loaded?.status ?? 'planned'), label: shipmentStatusLabel(l, _loaded?.status ?? 'planned'), dense: true),
-        ]),
-        actions: [
-          if (can) ...[
-            OutlinedButton(
-              key: const ValueKey('shipment-save'),
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      final id = await _save();
-                      if (id != null && context.mounted) {
-                        pcToast(context, l.pcSavedToast);
-                        if (widget.id == null) context.go(AppRoutes.shipment(id));
-                      }
-                    },
-              child: Text(l.pcSavePlan),
-            ),
-            const SizedBox(width: 8),
-            FilledButton.icon(
-              key: const ValueKey('shipment-ship'),
-              onPressed: _busy || _lines.isEmpty ? null : _ship,
-              icon: const Icon(Icons.local_shipping),
-              label: Text(l.pcShipNow),
-            ),
-            if (_loaded != null)
-              MenuButton(key: const ValueKey('shipment-app-more'), tooltip: l.mnMore, actions: [
-                MenuAction(l.pcCancelShipment, () async {
-                  final ok = await pcRun(context, ref.read(procurementRepositoryProvider).cancelShipment(_loaded!.id));
-                  if (ok != null && context.mounted) {
-                    _refreshLists();
-                    context.go(AppRoutes.shipments);
-                  }
-                }, icon: Icons.block, key: const ValueKey('shipment-cancel'), color: Theme.of(context).colorScheme.error),
-              ]),
-          ],
-          const SizedBox(width: 12),
-        ],
-      ),
-      // Where the chosen products go: at the foot, seen wherever the list is.
-      bottomNavigationBar: !can || _pickedLines.isEmpty
-          ? null
-          : Material(
-              key: const ValueKey('move-bar'),
-              elevation: 8,
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text(l.mvPicked('${_pickedLines.length}'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  MenuButton(key: const ValueKey('move-to'), label: l.mvMove, icon: Icons.move_down, filled: true, actions: [
-                    for (final p in _pallets)
-                      MenuAction(l.pcPalletNo(p.no), () => _movePicked(p.no), icon: Icons.view_module_outlined, key: ValueKey('move-to-${p.no}')),
-                    MenuAction(l.mvNew, () => _movePicked(null), icon: Icons.add, key: const ValueKey('move-to-new')),
-                  ]),
-                  TextButton(key: const ValueKey('move-clear'), onPressed: () => setState(_picked.clear), child: Text(l.mvClear)),
-                ]),
-              ),
-            ),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        _ShipSteps(
-          lines: _lines,
-          current: _current(),
-          onFindWeights: _findWeights,
-          shipment: _loaded,
-          busy: _busy,
-          canEdit: rights.edit,
-          onEnglish: _fillEnglish,
-          onPackingXlsx: () async {
-            await _ensureEnglish();
-            if (!mounted) return;
-            await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL'),
-                buildPackingListXlsx(l, _current(), _house(), terms: _terms.over(_defaults), inks: _inks));
-          },
-          onPackingOffice: can || rights.edit ? _openPackingInOffice : null,
-          onPackingPdf: () async {
-            await _ensureEnglish();
-            if (!mounted) return;
-            final pdf = await buildPackingListPdf(_current(), _house(), terms: _terms.over(_defaults), inks: _inks);
-            if (mounted) await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'), pdf);
-          },
-          onInvoice: _makeInvoice,
-          onPrices: _editPrices,
-          onCheck: _makeCheck,
-          onUpload: _uploadPaper,
-          onExportSet: _exportSet,
-          onOwnPl: can && !_busy && !_aiBusy ? _importOwnPl : null,
-          noInk: _noInk,
-          onInks: rights.edit && _lines.any((e) => _inks[(e.productCode ?? '').trim()]?.applies ?? false) ? _editInks : null,
-        ),
-        const SizedBox(height: 16),
-        PcSection(
-          title: l.pcShipmentHeader,
-          child: Wrap(spacing: 12, runSpacing: 12, children: [
+    final now = _current();
+    final house = can ? _house() : null;
+    final loads = can ? [for (final p in _pallets) if (_lines.any((e) => e.pallet == p.no)) _loadOf(p)] : const <PcPalletLoad>[];
+    final left = can ? pcPackingLeft(_shownStock, _packed) : const <(PcStockLine, int)>[];
+    final red = Theme.of(context).colorScheme.error, amber = Colors.amber.shade800;
+    final shipHeader = Wrap(spacing: 12, runSpacing: 12, children: [
             SizedBox(
               width: 240,
               child: DropdownButtonFormField<int>(
@@ -1353,158 +1267,265 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 decoration: InputDecoration(labelText: l.pcNote, border: const OutlineInputBorder()),
               ),
             ),
-          ]),
-        ),
-        // AIで振り分け (0288): at the top, where it is seen while it works.
-        if (can) ...[
-          const SizedBox(height: 16),
-          () {
-            final left = pcPackingLeft(_shownStock, _packed);
-            final sums = <int, ({Set<int> ids, int qty})>{};
-            for (final e in _lines) {
-              final x = sums[e.pallet] ?? (ids: <int>{}, qty: 0);
-              sums[e.pallet] = (ids: {...x.ids, e.lineId}, qty: x.qty + e.qty);
-            }
-            return PcPackingAiPanel(
-              products: left.length,
-              qty: left.fold(0, (a, x) => a + x.$2),
-              busy: _aiBusy,
-              proposal: _ai,
-              pallets: [
-                for (final p in _weighed)
-                  if (sums[p.no] != null)
-                    (
-                      no: p.no,
-                      products: sums[p.no]!.ids.length,
-                      qty: sums[p.no]!.qty,
-                      size: p.size,
-                      kg: p.weightKg,
-                      cartons: _editable ? _loadOf(p).cartons : null,
-                      heightCm: _editable ? _loadOf(p).heightCm : null,
-                    ),
-              ],
-              disabled: _busy,
-              run: _aiRun,
-              onCancel: _cancelAi,
-              onLog: () => context.go('${AppRoutes.packingAi}?tab=runs'),
-              onPropose: () => _propose(),
-              onUndo: _undoAi,
-              onAgain: () => _propose(),
-              onSettings: rights.edit ? _palletSettings : null,
-              cartonNote: _cartonNote,
-              cartonBusy: _cartonBusy,
-              onCartons: () async {
-                await pcCartonDialog(context, ref.read(procurementRepositoryProvider), [
-                // A product of two suppliers: a row for each (0319).
-                for (final g in pcStockGroups(_shownStock))
-                  if ((g.first.line.productCode ?? '').trim().isNotEmpty)
-                    for (final (id, name) in {for (final s in g) (s.supplierId, s.supplierName)})
-                      (
-                        code: g.first.line.productCode!.trim(),
-                        name: g.first.line.label,
-                        weightG: g.first.line.unitWeightG,
-                        maker: g.first.line.maker,
-                        supplierId: id,
-                        supplier: name,
-                      ),
-                ]);
-                await _readFacts();
-              },
-              onShowList: () {
-                final c = _listKey.currentContext;
-                if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
-              },
-              onExcel: () => _checkPacking(),
-              onOffice: rights.edit ? () => _checkPacking(office: true) : null,
-            );
-          }(),
-        ],
-        if (_loaded != null && (_loaded!.orders.isNotEmpty || _loaded!.docs.isNotEmpty)) ...[
-          const SizedBox(height: 16),
-          PcSection(
-            title: l.pcShipmentOrdersDocs,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 8, runSpacing: 4, children: [
-                for (final (id, no) in _loaded!.orders)
-                  ActionChip(
-                    key: ValueKey('shipment-order-$id'),
-                    avatar: const Icon(Icons.folder_open, size: 16),
-                    label: Text(no),
-                    onPressed: () => context.go(AppRoutes.order(id)),
-                  ),
-              ]),
-              for (final d in _loaded!.docs.reversed)
-                PcDocTile(d, onChanged: () async {
-                  final r = await ref.read(procurementRepositoryProvider).shipment(_loaded!.id);
-                  if (mounted) r.when(success: (s) => setState(() => _loaded = s), failure: (_) {});
-                }),
-            ]),
-          ),
-        ],
-        if (can) ...[
-          const SizedBox(height: 16),
-          _StockSection(
-            stock: _stock,
-            excluded: _excluded,
-            period: _period,
-            onPeriod: (p) => setState(() => _period = p),
-            onOrder: (id) => setState(() => _excluded.contains(id) ? _excluded.remove(id) : _excluded.add(id)),
-            packed: _packed,
-            pallet: _pallet,
-            query: _stockQ,
-            onAdd: _addFifo,
-            onReload: _loadStock,
-            onQuery: () => setState(() {}),
-            onPick: _pickByCode,
-            onPallets: (g) {
-              final ids = {for (final x in g) x.line.id};
-              final by = <int, int>{};
-              for (final e in _lines) {
-                if (ids.contains(e.lineId)) by[e.pallet] = (by[e.pallet] ?? 0) + e.qty;
-              }
-              return [for (final k in by.keys.toList()..sort()) (k, by[k]!)];
-            },
-          ),
-        ],
-        if (_aiBusy) ...[
-          const SizedBox(height: 16),
-          Row(key: const ValueKey('pai-busy'), children: [
-            const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-            const SizedBox(width: 10),
-            Expanded(child: Text(l.paiProposing)),
-          ]),
-        ],
-        const SizedBox(height: 16),
-        PcSection(
-          key: _listKey,
-          title: '${l.pcPackingList} · ${l.pcPalletCountN(_pallets.length)} · ${l.pcColQty} ${fmtQty(total)}',
-          trailing: can
-              ? Wrap(spacing: 8, runSpacing: 8, children: [
-                  OutlinedButton.icon(
-                    key: const ValueKey('pallet-add'),
-                    onPressed: () => setState(() {
-                      final no = (_pallets.map((p) => p.no).fold(0, (a, b) => a > b ? a : b)) + 1;
-                      _pallets = [..._pallets, _newPallet(no)];
-                      _pallet = no;
-                    }),
-                    icon: const Icon(Icons.add),
-                    label: Text(l.pcAddPallet),
-                  ),
-                  // The AI's button is above; here to do the whole again.
-                  MenuButton(key: const ValueKey('pack-more'), tooltip: l.mnMore, actions: [
-                    MenuAction(l.paiPropose, _aiBusy || _busy ? null : () => _propose(), icon: Icons.auto_awesome, key: const ValueKey('pai-propose')),
-                  ]),
-                ])
-              : null,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (_lines.isNotEmpty) ...[
-              _FreightTotal(
-                shipment: _current(),
-                house: can ? _house() : null,
-                loads: can ? [for (final p in _pallets) if (_lines.any((e) => e.pallet == p.no)) _loadOf(p)] : const [],
+          ]);
+    Widget? aiFold;
+    if (can) {
+      final sums = <int, ({Set<int> ids, int qty})>{};
+      for (final e in _lines) {
+        final x = sums[e.pallet] ?? (ids: <int>{}, qty: 0);
+        sums[e.pallet] = (ids: {...x.ids, e.lineId}, qty: x.qty + e.qty);
+      }
+      aiFold = PcPackingAiPanel(
+        products: left.length,
+        qty: left.fold(0, (a, x) => a + x.$2),
+        busy: _aiBusy,
+        proposal: _ai,
+        pallets: [
+          for (final p in _weighed)
+            if (sums[p.no] != null)
+              (
+                no: p.no,
+                products: sums[p.no]!.ids.length,
+                qty: sums[p.no]!.qty,
+                size: p.size,
+                kg: p.weightKg,
+                cartons: _editable ? _loadOf(p).cartons : null,
+                heightCm: _editable ? _loadOf(p).heightCm : null,
               ),
-              const SizedBox(height: 12),
-            ],
+        ],
+        disabled: _busy,
+        run: _aiRun,
+        onCancel: _cancelAi,
+        onLog: () => context.go('${AppRoutes.packingAi}?tab=runs'),
+        onPropose: () => _propose(),
+        onUndo: _undoAi,
+        onAgain: () => _propose(),
+        onSettings: rights.edit ? _palletSettings : null,
+        cartonNote: _cartonNote,
+        cartonBusy: _cartonBusy,
+        onCartons: () async {
+          await pcCartonDialog(context, ref.read(procurementRepositoryProvider), [
+          // A product of two suppliers: a row for each (0319).
+          for (final g in pcStockGroups(_shownStock))
+            if ((g.first.line.productCode ?? '').trim().isNotEmpty)
+              for (final (id, name) in {for (final s in g) (s.supplierId, s.supplierName)})
+                (
+                  code: g.first.line.productCode!.trim(),
+                  name: g.first.line.label,
+                  weightG: g.first.line.unitWeightG,
+                  maker: g.first.line.maker,
+                  supplierId: id,
+                  supplier: name,
+                ),
+          ]);
+          await _readFacts();
+        },
+        onShowList: () => setState(() => _panel = null),
+        onExcel: () => _checkPacking(),
+        onOffice: rights.edit ? () => _checkPacking(office: true) : null,
+      );
+    }
+    // The steps from packing to shipped, those done ticked.
+    final docs = _loaded?.docs ?? const <PcDoc>[];
+    final steps = [
+      (l.shipStepPack, _lines.isNotEmpty),
+      (l.shipStepEnglish, _lines.isNotEmpty && _lines.every((e) => (e.nameEn ?? '').isNotEmpty)),
+      (l.pcPackingList, docs.any((d) => d.kind == 'packing_list')),
+      (l.pcDocInvoice, docs.any((d) => d.kind == 'invoice')),
+      (l.pcShipNow, _loaded?.status == 'shipped'),
+    ];
+    final permits = rights.edit && _loaded != null ? shipmentPermitChecks(l, _loaded!) : const <(bool, String)>[];
+    final noPermit = rights.edit && _loaded?.status == 'shipped' && !docs.any((d) => d.kind == 'other:export_permit');
+    final guessed = loads.any((x) => x.byCarton + x.typical > 0) || (house != null && !house.sized);
+    final headerSays = [warehouses.where((w) => w.id == _warehouseId).firstOrNull?.name, fmtDay(_day), _dest.text.trim()]
+        .whereType<String>()
+        .where((x) => x.isNotEmpty)
+        .join(' · ');
+    final status = _loaded?.status ?? 'planned';
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final save = _busy
+        ? null
+        : () async {
+            final id = await _save();
+            if (id != null && context.mounted) {
+              pcToast(context, l.pcSavedToast);
+              if (widget.id == null) context.go(AppRoutes.shipment(id));
+            }
+          };
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.shipments)),
+        title: Row(children: [
+          Flexible(child: Text(_loaded?.shipNo ?? l.pcNewShipment, overflow: TextOverflow.ellipsis)),
+          // On a phone, said on the line under the bar.
+          if (!narrow) ...[
+            const SizedBox(width: 8),
+            StatusPill(tone: shipmentTone(status), label: shipmentStatusLabel(l, status), dense: true),
+          ],
+        ]),
+        actions: [
+          if (can) ...[
+            // On a phone, its icon alone.
+            if (narrow)
+              IconButton.outlined(key: const ValueKey('shipment-save'), tooltip: l.pcSavePlan, onPressed: save, icon: const Icon(Icons.save_outlined))
+            else
+              OutlinedButton(key: const ValueKey('shipment-save'), onPressed: save, child: Text(l.pcSavePlan)),
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              key: const ValueKey('shipment-ship'),
+              onPressed: _busy || _lines.isEmpty ? null : _ship,
+              icon: const Icon(Icons.local_shipping),
+              label: Text(l.pcShipNow),
+            ),
+            if (_loaded != null)
+              MenuButton(key: const ValueKey('shipment-app-more'), tooltip: l.mnMore, actions: [
+                MenuAction(l.pcCancelShipment, () async {
+                  final ok = await pcRun(context, ref.read(procurementRepositoryProvider).cancelShipment(_loaded!.id));
+                  if (ok != null && context.mounted) {
+                    _refreshLists();
+                    context.go(AppRoutes.shipments);
+                  }
+                }, icon: Icons.block, key: const ValueKey('shipment-cancel'), color: Theme.of(context).colorScheme.error),
+              ]),
+          ],
+          const SizedBox(width: 12),
+        ],
+      ),
+      // Where the chosen products go: at the foot, seen wherever the list is.
+      bottomNavigationBar: !can || _pickedLines.isEmpty
+          ? null
+          : Material(
+              key: const ValueKey('move-bar'),
+              elevation: 8,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text(l.mvPicked('${_pickedLines.length}'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  MenuButton(key: const ValueKey('move-to'), label: l.mvMove, icon: Icons.move_down, filled: true, actions: [
+                    for (final p in _pallets)
+                      MenuAction(l.pcPalletNo(p.no), () => _movePicked(p.no), icon: Icons.view_module_outlined, key: ValueKey('move-to-${p.no}')),
+                    MenuAction(l.mvNew, () => _movePicked(null), icon: Icons.add, key: const ValueKey('move-to-new')),
+                  ]),
+                  TextButton(key: const ValueKey('move-clear'), onPressed: () => setState(_picked.clear), child: Text(l.mvClear)),
+                ]),
+              ),
+            ),
+      body: TableFirst(
+        title: '${narrow ? '${shipmentStatusLabel(l, status)} · ' : ''}${l.pcPackingList} · ${l.pcPalletCountN(_pallets.length)} · ${l.pcColQty} ${fmtQty(total)}',
+        trailing: _ShipActions(
+          lines: _lines,
+          current: now,
+          shipment: _loaded,
+          busy: _busy,
+          canEdit: rights.edit,
+          onEnglish: _fillEnglish,
+          onPackingXlsx: () async {
+            await _ensureEnglish();
+            if (!mounted) return;
+            await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL'),
+                buildPackingListXlsx(l, _current(), _house(), terms: _terms.over(_defaults), inks: _inks));
+          },
+          onPackingOffice: can || rights.edit ? _openPackingInOffice : null,
+          onPackingPdf: () async {
+            await _ensureEnglish();
+            if (!mounted) return;
+            final pdf = await buildPackingListPdf(_current(), _house(), terms: _terms.over(_defaults), inks: _inks);
+            if (mounted) await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'), pdf);
+          },
+          onInvoice: _makeInvoice,
+          onPrices: _editPrices,
+          onCheck: _makeCheck,
+          onExportSet: _exportSet,
+          onOwnPl: can && !_busy && !_aiBusy ? _importOwnPl : null,
+          noInk: _noInk,
+          onInks: rights.edit && _lines.any((e) => _inks[(e.productCode ?? '').trim()]?.applies ?? false) ? _editInks : null,
+          onAddPallet: can
+              ? () => setState(() {
+                    final no = (_pallets.map((p) => p.no).fold(0, (a, b) => a > b ? a : b)) + 1;
+                    _pallets = [..._pallets, _newPallet(no)];
+                    _pallet = no;
+                  })
+              : null,
+          onPropose: can && !_aiBusy && !_busy ? () => _propose() : null,
+        ),
+        // What is paid for (0318), seen without opening anything.
+        note: _lines.isEmpty
+            ? Text(l.plNeedLines, key: const ValueKey('ship-steps-empty'), style: Theme.of(context).textTheme.bodySmall)
+            : _FreightTotal(shipment: now, house: house, loads: loads),
+        share: _lines.isEmpty ? 0.75 : 0.42,
+        open: _panel,
+        onOpen: (v) => setState(() => _panel = v),
+        items: [
+          if (can)
+            FoldItem('stock', left.isEmpty ? l.sfStockNone : l.sfStock('${left.length}'), Icons.inventory_2_outlined, _StockSection(
+              stock: _stock,
+              excluded: _excluded,
+              period: _period,
+              onPeriod: (p) => setState(() => _period = p),
+              onOrder: (id) => setState(() => _excluded.contains(id) ? _excluded.remove(id) : _excluded.add(id)),
+              packed: _packed,
+              pallet: _pallet,
+              query: _stockQ,
+              onAdd: _addFifo,
+              onReload: _loadStock,
+              onQuery: () => setState(() {}),
+              onPick: _pickByCode,
+              onPallets: (g) {
+                final ids = {for (final x in g) x.line.id};
+                final by = <int, int>{};
+                for (final e in _lines) {
+                  if (ids.contains(e.lineId)) by[e.pallet] = (by[e.pallet] ?? 0) + e.qty;
+                }
+                return [for (final k in by.keys.toList()..sort()) (k, by[k]!)];
+              },
+            ), fills: true),
+          if (aiFold != null)
+            FoldItem('ai', _aiBusy ? l.sfAiBusy : l.sfAi, Icons.auto_awesome, aiFold,
+                color: _aiBusy ? Theme.of(context).colorScheme.primary : null),
+          FoldItem('header', '${l.pcShipmentHeader}: $headerSays', Icons.local_shipping_outlined, shipHeader),
+          if (_lines.isNotEmpty)
+            FoldItem(
+                'weight',
+                now.unweighed > 0 ? l.sfWeightN('${now.unweighed}') : l.sfWeight,
+                Icons.scale_outlined,
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  _Weights(current: now, busy: _busy, onFind: _findWeights),
+                  _FreightNotes(loads: loads, house: house),
+                ]),
+                color: now.unweighed > 0 ? red : (guessed ? amber : null)),
+          if (_loaded != null)
+            FoldItem(
+                'papers',
+                noPermit ? l.sfPapersNoPermit : l.sfPapers('${docs.length}'),
+                Icons.folder_open,
+                _ShipPapers(
+                  shipment: _loaded!,
+                  canEdit: rights.edit,
+                  busy: _busy,
+                  permits: permits,
+                  noPermit: noPermit,
+                  onUpload: _uploadPaper,
+                  onChanged: () async {
+                    final r = await ref.read(procurementRepositoryProvider).shipment(_loaded!.id);
+                    if (mounted) r.when(success: (s) => setState(() => _loaded = s), failure: (_) {});
+                  },
+                ),
+                color: noPermit || permits.any((x) => x.$1) ? red : (permits.isNotEmpty ? amber : null)),
+          FoldItem(
+              'steps',
+              l.sfSteps('${steps.where((x) => x.$2).length}', '${steps.length}'),
+              Icons.checklist,
+              Column(key: const ValueKey('ship-steps'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+                PcStepChips(steps: steps),
+                if (_loaded == null && _lines.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(l.shipSaveFirst, style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ])),
+        ],
+        table: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final p in _weighed)
               _PalletCard(
                 key: ValueKey('pallet-${p.no}'),
@@ -1552,7 +1573,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               ),
           ]),
         ),
-      ]),
+      ),
     );
   }
 }
@@ -1615,28 +1636,25 @@ class _StockSection extends StatelessWidget {
                 .any((v) => v.toLowerCase().contains(q))))
           g,
     ];
-    return PcSection(
-      title: l.pcStockToShip(stock.length),
-      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(
-          width: 260,
-          child: TextField(
-            key: const ValueKey('stock-search'),
-            controller: query,
-            onChanged: (_) => onQuery(),
-            onSubmitted: onPick,
-            decoration:
-                InputDecoration(isDense: true, prefixIcon: const Icon(Icons.qr_code_scanner, size: 18), hintText: l.pcPickByCodeHint),
+    // The search stays, on one line with the period and the orders; only the
+    // products under it scroll.
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
+        child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          SizedBox(
+            width: 260,
+            child: TextField(
+              key: const ValueKey('stock-search'),
+              controller: query,
+              onChanged: (_) => onQuery(),
+              onSubmitted: onPick,
+              decoration:
+                  InputDecoration(isDense: true, prefixIcon: const Icon(Icons.qr_code_scanner, size: 18), hintText: l.pcPickByCodeHint),
+            ),
           ),
-        ),
-        IconButton(tooltip: l.retry, onPressed: onReload, icon: const Icon(Icons.refresh)),
-      ]),
-      padding: false,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (stock.any((s) => s.orderId != null))
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          IconButton(tooltip: l.retry, onPressed: onReload, icon: const Icon(Icons.refresh)),
+          if (stock.any((s) => s.orderId != null)) ...[
               ActionChip(
                 key: const ValueKey('stock-period'),
                 avatar: const Icon(Icons.date_range, size: 18),
@@ -1668,14 +1686,17 @@ class _StockSection extends StatelessWidget {
                     label:
                         Text('${s.orderNo ?? s.caseNo}${s.orderWishDate == null ? '' : '（${l.shipOrderWish(fmtDay(s.orderWishDate))}）'}'),
                   ),
-            ]),
-          ),
+          ],
+        ]),
+      ),
         if (shown.isEmpty)
           Padding(padding: const EdgeInsets.all(16), child: Text(l.pcNoStock))
         else
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 360),
-            child: ListView(shrinkWrap: true, children: [
+          Flexible(
+            // A tile paints on the Material nearest: this one, not the panel's.
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListView(shrinkWrap: true, children: [
               for (final g in shown)
                 _StockRow(
                     g: g,
@@ -1684,10 +1705,10 @@ class _StockSection extends StatelessWidget {
                     pallet: pallet,
                     onAdd: onAdd,
                     on: onPallets?.call(g) ?? const []),
-            ]),
+              ]),
+            ),
           ),
-      ]),
-    );
+    ]);
   }
 }
 
@@ -1764,7 +1785,7 @@ class _StockRowState extends State<_StockRow> {
         ].join(' · '),
         // Each order's part, oldest first: taken in this order.
         [for (final x in g) '${x.orderNo ?? x.caseNo} ${fmtQty(x.free - widget.packed(x.line.id!))}'].join(' → '),
-      ].join('\n')),
+      ].where((x) => x.isNotEmpty).join(' · ')),
       // On which pallets (0288): what the AI (or a person) put where.
       leading: widget.on.isEmpty
           ? null
@@ -1994,8 +2015,8 @@ class _PalletCard extends StatelessWidget {
   }
 }
 
-/// The shipment's weight for freight (0318): without the pallets and their
-/// wrap; with them, and the volume, beside it; what of it is estimated.
+/// The shipment's weight for freight (0318), on one line: without the
+/// pallets and their wrap; with them, and the volume, beside it.
 class _FreightTotal extends StatelessWidget {
   const _FreightTotal({required this.shipment, required this.loads, this.house});
 
@@ -2016,29 +2037,37 @@ class _FreightTotal extends StatelessWidget {
     final m3 = house?.m3 ?? 0;
     final kg = h?.kg ?? shipment.freightKg;
     final gross = h == null ? shipment.palletsKg : h.kg + loads.fold<double>(0, (a, x) => a + x.baseKg);
+    return Wrap(key: const ValueKey('freight-total'), spacing: 16, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      Text(l.frTitle),
+      Text('${kg.toStringAsFixed(1)} kg',
+          key: const ValueKey('freight-kg'), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      if (house != null)
+        Text(l.frCartons('${house!.counted ? '' : l.frAbout}${house!.allCartons}'),
+            key: const ValueKey('freight-cartons'), style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      Text(l.frGross(gross.toStringAsFixed(1)), style: t.textTheme.bodySmall),
+      if (m3 > 0)
+        Text(l.frVol(m3.toStringAsFixed(2), (m3 * 200).toStringAsFixed(0), (m3 * 1000).toStringAsFixed(0)), style: t.textTheme.bodySmall),
+    ]);
+  }
+}
+
+/// What of the weight and the volume is only estimated.
+class _FreightNotes extends StatelessWidget {
+  const _FreightNotes({required this.loads, this.house});
+
+  final HousePl? house;
+  final List<PcPalletLoad> loads;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final byCarton = loads.fold<int>(0, (a, x) => a + x.byCarton), typical = loads.fold<int>(0, (a, x) => a + x.typical);
-    final amber = t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800);
-    return Container(
-      key: const ValueKey('freight-total'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: t.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 16, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text(l.frTitle),
-          Text('${kg.toStringAsFixed(1)} kg',
-              key: const ValueKey('freight-kg'), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          if (house != null)
-            Text(l.frCartons('${house!.counted ? '' : l.frAbout}${house!.allCartons}'),
-                key: const ValueKey('freight-cartons'), style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          Text(l.frGross(gross.toStringAsFixed(1)), style: t.textTheme.bodySmall),
-          if (m3 > 0)
-            Text(l.frVol(m3.toStringAsFixed(2), (m3 * 200).toStringAsFixed(0), (m3 * 1000).toStringAsFixed(0)), style: t.textTheme.bodySmall),
-        ]),
-        if (byCarton > 0) Text(l.frGuess('$byCarton'), style: amber),
-        if (typical > 0) Text(l.frUnknown('$typical'), style: amber),
-        if (house != null && !house!.sized) Text(l.shcNoSize('${house!.noSize.length + house!.noPcs.length}'), style: amber),
-      ]),
-    );
+    final amber = Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.amber.shade800);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (byCarton > 0) Text(l.frGuess('$byCarton'), style: amber),
+      if (typical > 0) Text(l.frUnknown('$typical'), style: amber),
+      if (house != null && !house!.sized) Text(l.shcNoSize('${house!.noSize.length + house!.noPcs.length}'), style: amber),
+    ]);
   }
 }
 
@@ -2175,14 +2204,12 @@ class _PalletSizeFieldState extends State<_PalletSizeField> {
   }
 }
 
-/// The packing list's way out, as steps: goods put on pallets, English
-/// names for the invoice, the packing list, the invoice, and shipped — each
-/// paper made from here with its name on the button.
-class _ShipSteps extends StatelessWidget {
-  const _ShipSteps({
+/// The papers made from the packing list: a pull-down for each, what is
+/// seldom done behind ⋮.
+class _ShipActions extends StatelessWidget {
+  const _ShipActions({
     required this.lines,
     required this.current,
-    required this.onFindWeights,
     required this.shipment,
     required this.busy,
     required this.canEdit,
@@ -2193,12 +2220,16 @@ class _ShipSteps extends StatelessWidget {
     required this.onInvoice,
     required this.onPrices,
     required this.onCheck,
-    required this.onUpload,
     required this.onExportSet,
     this.onOwnPl,
     this.noInk = 0,
     this.onInks,
+    this.onAddPallet,
+    this.onPropose,
   });
+
+  /// Another pallet, and the AI's packing asked again (null: not now).
+  final VoidCallback? onAddPallet, onPropose;
 
   /// 自作のPL read in (null: not allowed now).
   final VoidCallback? onOwnPl;
@@ -2207,18 +2238,13 @@ class _ShipSteps extends StatelessWidget {
   final int noInk;
   final VoidCallback? onInks;
 
-  /// A paper from customs or the forwarder kept with the shipment (0267):
-  /// other:export_permit (輸出許可通知書), other:bl_awb (B/L・AWB).
-  final void Function(String kind) onUpload;
-
   /// The export's papers with the trace to its orders and bills.
   final VoidCallback onExportSet;
 
   final List<PcPackLine> lines;
 
-  /// The packing list as it stands now (for its weights).
+  /// The packing list as it stands now.
   final PcShipment current;
-  final VoidCallback onFindWeights;
   final PcShipment? shipment;
   final bool busy;
   final bool canEdit;
@@ -2239,114 +2265,125 @@ class _ShipSteps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final docs = shipment?.docs ?? const <PcDoc>[];
-    final english = lines.isNotEmpty && lines.every((e) => (e.nameEn ?? '').isNotEmpty);
     final none = lines.isEmpty;
     final priced = {for (final x in lines) if (current.invoicePrices.containsKey(x.lineId)) x.lineId}.length;
-    return Card(
-      key: const ValueKey('ship-steps'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          PcStepChips(steps: [
-            (l.shipStepPack, lines.isNotEmpty),
-            (l.shipStepEnglish, english),
-            (l.pcPackingList, docs.any((d) => d.kind == 'packing_list')),
-            (l.pcDocInvoice, docs.any((d) => d.kind == 'invoice')),
-            (l.pcShipNow, shipment?.status == 'shipped'),
-          ]),
-          const SizedBox(height: 12),
-          // One pull-down for each paper; what is seldom done behind ⋮.
-          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            MenuButton(
-              key: const ValueKey('packing-menu'),
-              label: l.mnMakePl,
-              icon: Icons.inventory_2_outlined,
-              filled: true,
-              actions: [
-                MenuAction(l.pcExportPackingXlsx, none ? null : onPackingXlsx, icon: Icons.grid_on, key: const ValueKey('packing-xlsx')),
-                if (onPackingOffice != null)
-                  MenuAction(l.plOffice, none || busy ? null : onPackingOffice, icon: Icons.edit_document, key: const ValueKey('packing-office')),
-                MenuAction(l.pcExportPackingPdf, none ? null : onPackingPdf, icon: Icons.picture_as_pdf_outlined, key: const ValueKey('packing-pdf')),
-                if (onInks != null)
-                  MenuAction(noInk == 0 ? l.inkMenu : l.inkMenuN('$noInk'), onInks, icon: Icons.water_drop_outlined, key: const ValueKey('packing-inks')),
-                if (onOwnPl != null) MenuAction(l.oplButton, onOwnPl, icon: Icons.upload_file, key: const ValueKey('shipment-own-pl')),
-              ],
-            ),
-            if (canEdit)
-              MenuButton(
-                key: const ValueKey('invoice-menu'),
-                label: l.mnMakeInv,
-                icon: Icons.request_page_outlined,
-                filled: true,
-                actions: [
-                  MenuAction(l.pcExportShipmentInvoice, none ? null : onInvoice, icon: Icons.grid_on, key: const ValueKey('shipment-invoice')),
-                  if (shipment != null)
-                    MenuAction(priced == 0 ? l.inpButton : l.inpButtonN('$priced'), none || busy ? null : onPrices,
-                        icon: Icons.price_change_outlined, key: const ValueKey('shipment-prices')),
-                  if (shipment != null)
-                    MenuAction(l.ivaAiButton, none ? null : () => context.go(AppRoutes.invoiceAiFor(shipment!.id)),
-                        icon: Icons.auto_awesome, key: const ValueKey('shipment-invoice-ai')),
-                  MenuAction(l.shcButton, none ? null : onCheck, icon: Icons.fact_check_outlined, key: const ValueKey('shipment-check')),
-                ],
-              ),
-            if (shipment != null && canEdit)
-              MenuButton(
-                key: const ValueKey('papers-menu'),
-                label: l.mnAddPapers,
-                icon: Icons.upload_file,
-                actions: [
-                  MenuAction(l.tbUploadPermit, busy ? null : () => onUpload('other:export_permit'),
-                      icon: docs.any((d) => d.kind == 'other:export_permit') ? Icons.task_alt : Icons.upload_file,
-                      key: const ValueKey('shipment-upload-permit')),
-                  MenuAction(l.tbUploadBl, busy ? null : () => onUpload('other:bl_awb'),
-                      icon: docs.any((d) => d.kind == 'other:bl_awb') ? Icons.task_alt : Icons.upload_file,
-                      key: const ValueKey('shipment-upload-bl')),
-                ],
-              ),
-            if (canEdit)
-              MenuButton(key: const ValueKey('shipment-more'), tooltip: l.mnMore, actions: [
-                MenuAction(l.pcFillEnglish, none || busy ? null : onEnglish, icon: Icons.translate, key: const ValueKey('shipment-english')),
-                if (shipment != null)
-                  MenuAction(l.etButton, busy || none ? null : onExportSet, icon: Icons.folder_zip_outlined, key: const ValueKey('shipment-export-set')),
-              ]),
-          ]),
-          if (none)
-            Padding(
-              key: const ValueKey('ship-steps-empty'),
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(l.plNeedLines, style: Theme.of(context).textTheme.bodySmall),
-            ),
-          // The 輸出許可通知書's name against the INV: its amount, its day.
-          if (canEdit && shipment != null)
-            for (final (red, text) in shipmentPermitChecks(l, shipment!))
-              Padding(
-                key: const ValueKey('shipment-permit-check'),
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(text,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: red ? Theme.of(context).colorScheme.error : pcNowColor, fontWeight: FontWeight.w600)),
-              ),
-          if (canEdit && shipment != null && shipment!.status == 'shipped' && !docs.any((d) => d.kind == 'other:export_permit')) ...[
-            const SizedBox(height: 8),
-            Text(l.tbMissingPermit,
-                key: const ValueKey('shipment-permit-missing'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+    return Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      if (onAddPallet != null)
+        OutlinedButton.icon(
+          key: const ValueKey('pallet-add'),
+          onPressed: onAddPallet,
+          icon: const Icon(Icons.add, size: 18),
+          label: Text(l.pcAddPallet),
+        ),
+      if (canEdit)
+        MenuButton(
+          key: const ValueKey('invoice-menu'),
+          label: l.mnMakeInv,
+          icon: Icons.request_page_outlined,
+          actions: [
+            MenuAction(l.pcExportShipmentInvoice, none ? null : onInvoice, icon: Icons.grid_on, key: const ValueKey('shipment-invoice')),
+            if (shipment != null)
+              MenuAction(priced == 0 ? l.inpButton : l.inpButtonN('$priced'), none || busy ? null : onPrices,
+                  icon: Icons.price_change_outlined, key: const ValueKey('shipment-prices')),
+            if (shipment != null)
+              MenuAction(l.ivaAiButton, none ? null : () => context.go(AppRoutes.invoiceAiFor(shipment!.id)),
+                  icon: Icons.auto_awesome, key: const ValueKey('shipment-invoice-ai')),
+            MenuAction(l.shcButton, none ? null : onCheck, icon: Icons.fact_check_outlined, key: const ValueKey('shipment-check')),
           ],
-          if (lines.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _Weights(current: current, busy: busy, onFind: onFindWeights),
-          ],
-          if (shipment == null && lines.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(l.shipSaveFirst, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ]),
+        ),
+      MenuButton(
+        key: const ValueKey('packing-menu'),
+        label: l.mnMakePl,
+        icon: Icons.inventory_2_outlined,
+        filled: true,
+        actions: [
+          MenuAction(l.pcExportPackingXlsx, none ? null : onPackingXlsx, icon: Icons.grid_on, key: const ValueKey('packing-xlsx')),
+          if (onPackingOffice != null)
+            MenuAction(l.plOffice, none || busy ? null : onPackingOffice, icon: Icons.edit_document, key: const ValueKey('packing-office')),
+          MenuAction(l.pcExportPackingPdf, none ? null : onPackingPdf, icon: Icons.picture_as_pdf_outlined, key: const ValueKey('packing-pdf')),
+          if (onInks != null)
+            MenuAction(noInk == 0 ? l.inkMenu : l.inkMenuN('$noInk'), onInks, icon: Icons.water_drop_outlined, key: const ValueKey('packing-inks')),
+          if (onOwnPl != null) MenuAction(l.oplButton, onOwnPl, icon: Icons.upload_file, key: const ValueKey('shipment-own-pl')),
+        ],
       ),
-    );
+      if (canEdit || onPropose != null)
+        MenuButton(key: const ValueKey('shipment-more'), tooltip: l.mnMore, actions: [
+          if (onPropose != null) MenuAction(l.paiPropose, onPropose, icon: Icons.auto_awesome, key: const ValueKey('pai-propose')),
+          if (canEdit)
+            MenuAction(l.pcFillEnglish, none || busy ? null : onEnglish, icon: Icons.translate, key: const ValueKey('shipment-english')),
+          if (canEdit && shipment != null)
+            MenuAction(l.etButton, busy || none ? null : onExportSet, icon: Icons.folder_zip_outlined, key: const ValueKey('shipment-export-set')),
+        ]),
+    ]);
+  }
+}
+
+/// The shipment's orders and papers: those kept, those from customs and the
+/// forwarder put in (0267: 輸出許可通知書, B/L・AWB), and what does not agree.
+class _ShipPapers extends StatelessWidget {
+  const _ShipPapers({
+    required this.shipment,
+    required this.canEdit,
+    required this.busy,
+    required this.permits,
+    required this.noPermit,
+    required this.onUpload,
+    required this.onChanged,
+  });
+
+  final PcShipment shipment;
+  final bool canEdit, busy;
+
+  /// The 輸出許可通知書's name against the INV: its amount, its day.
+  final List<(bool, String)> permits;
+
+  /// Shipped, and no 輸出許可通知書 kept yet.
+  final bool noPermit;
+  final void Function(String kind) onUpload;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final docs = shipment.docs;
+    bool has(String kind) => docs.any((d) => d.kind == kind);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final (red, text) in permits)
+        Padding(
+          key: const ValueKey('shipment-permit-check'),
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(text, style: t.textTheme.bodySmall?.copyWith(color: red ? t.colorScheme.error : pcNowColor, fontWeight: FontWeight.w600)),
+        ),
+      if (noPermit)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(l.tbMissingPermit,
+              key: const ValueKey('shipment-permit-missing'), style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.error)),
+        ),
+      Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        if (canEdit)
+          MenuButton(
+            key: const ValueKey('papers-menu'),
+            label: l.mnAddPapers,
+            icon: Icons.upload_file,
+            actions: [
+              MenuAction(l.tbUploadPermit, busy ? null : () => onUpload('other:export_permit'),
+                  icon: has('other:export_permit') ? Icons.task_alt : Icons.upload_file, key: const ValueKey('shipment-upload-permit')),
+              MenuAction(l.tbUploadBl, busy ? null : () => onUpload('other:bl_awb'),
+                  icon: has('other:bl_awb') ? Icons.task_alt : Icons.upload_file, key: const ValueKey('shipment-upload-bl')),
+            ],
+          ),
+        for (final (id, no) in shipment.orders)
+          ActionChip(
+            key: ValueKey('shipment-order-$id'),
+            avatar: const Icon(Icons.folder_open, size: 16),
+            label: Text(no),
+            onPressed: () => context.go(AppRoutes.order(id)),
+          ),
+      ]),
+      for (final d in docs.reversed) PcDocTile(d, onChanged: onChanged),
+    ]);
   }
 }
 

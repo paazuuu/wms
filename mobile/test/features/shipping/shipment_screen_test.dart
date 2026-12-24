@@ -234,6 +234,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('stock-add-11')));
     await tester.pump();
     expect(find.text('残 0'), findsOneWidget);
+    await openPanel(tester, 'header');
     await tester.enterText(find.byKey(const ValueKey('shipment-dest')), '大阪センター');
     await tester.tap(find.byKey(const ValueKey('shipment-ship')));
     await tester.pumpAndSettle();
@@ -335,6 +336,8 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('stock-qty-12')), '4');
     await tester.tap(find.byKey(const ValueKey('stock-add-12')));
     await tester.pump();
+    expect(find.text('重さが不明 1'), findsOneWidget);
+    await openPanel(tester, 'weight');
     final w = find.byKey(const ValueKey('ship-weights'));
     expect(find.descendant(of: w, matching: find.text('商品重量 合計: 2.50 kg')), findsOneWidget);
     expect(find.descendant(of: w, matching: find.text('重量不明 1行')), findsOneWidget);
@@ -403,6 +406,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('stock-add-21')));
     await tester.pump();
     expect(find.text('残 4'), findsOneWidget);
+    await openPanel(tester, 'header');
     await tester.enterText(find.byKey(const ValueKey('shipment-dest')), '大阪');
     await tester.tap(find.byKey(const ValueKey('shipment-ship')));
     await tester.pumpAndSettle();

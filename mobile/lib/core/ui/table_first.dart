@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 /// One thing said about a table, folded into a small button above it.
 class FoldItem {
-  const FoldItem(this.id, this.label, this.icon, this.child, {this.color});
+  const FoldItem(this.id, this.label, this.icon, this.child, {this.color, this.fills = false});
 
   final String id;
   final String label;
@@ -13,6 +13,10 @@ class FoldItem {
 
   /// Red or yellow when it asks for a look; null: nothing to look at.
   final Color? color;
+
+  /// It scrolls by itself (a list under a search box that stays): given the
+  /// height there is, instead of being scrolled as a whole.
+  final bool fills;
 }
 
 /// A screen whose table comes first: its title and buttons on one line, all
@@ -31,6 +35,7 @@ class TableFirst extends StatelessWidget {
     required this.table,
     this.trailing,
     this.note,
+    this.share = 0.42,
   });
 
   final String title;
@@ -39,6 +44,10 @@ class TableFirst extends StatelessWidget {
   /// The one line to be seen without opening anything.
   final Widget? note;
   final List<FoldItem?> items;
+
+  /// The most of the height an open part takes: more while the table has
+  /// nothing in it yet.
+  final double share;
 
   /// Which part is open (its id), and what is asked for (null: none).
   final String? open;
@@ -75,22 +84,30 @@ class TableFirst extends StatelessWidget {
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final x in list) _Tab(x, open: x.id == open, onTap: () => onOpen(x.id == open ? null : x.id)),
             ]),
-            if (shown != null)
-              Container(
-                key: ValueKey('panel-body-${shown.id}'),
-                margin: const EdgeInsets.only(top: 6),
-                constraints: BoxConstraints(maxHeight: h * 0.42),
-                decoration: BoxDecoration(
-                  color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: shown.child),
-                ),
-              ),
-            const SizedBox(height: 4),
-            Expanded(child: table),
+            // What is left of the height is shared: however many lines the
+            // buttons take (a phone), nothing runs over the foot.
+            Expanded(
+              child: LayoutBuilder(builder: (context, rest) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (shown != null)
+                  Container(
+                    key: ValueKey('panel-body-${shown.id}'),
+                    margin: const EdgeInsets.only(top: 6),
+                    constraints: BoxConstraints(maxHeight: math.min(h * share, rest.maxHeight * 0.85)),
+                    decoration: BoxDecoration(
+                      color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: shown.fills
+                        ? shown.child
+                        : SingleChildScrollView(
+                            padding: const EdgeInsets.all(12),
+                            child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: shown.child),
+                          ),
+                  ),
+                const SizedBox(height: 4),
+                Expanded(child: table),
+              ])),
+            ),
           ]),
         ),
       );

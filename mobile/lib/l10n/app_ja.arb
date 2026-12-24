@@ -7565,5 +7565,45 @@
     }
   },
   "frAbout": "約",
-  "inkRow": "水性・油性"
+  "inkRow": "水性・油性",
+  "sfStock": "在庫から積む（残り {n} 商品）",
+  "@sfStock": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sfStockNone": "在庫（全部積みました）",
+  "sfAi": "AIで振り分け",
+  "sfAiBusy": "AIが振り分け中…",
+  "sfWeight": "重さ・容積",
+  "sfWeightN": "重さが不明 {n}",
+  "@sfWeightN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sfPapers": "注文・書類 {n}",
+  "@sfPapers": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sfPapersNoPermit": "輸出許可通知書がまだ",
+  "sfSteps": "進み方 {a}/{b}",
+  "@sfSteps": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  }
 }

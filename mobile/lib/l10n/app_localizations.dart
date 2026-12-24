@@ -15343,6 +15343,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'水性・油性'**
   String get inkRow;
+
+  /// No description provided for @sfStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫から積む（残り {n} 商品）'**
+  String sfStock(String n);
+
+  /// No description provided for @sfStockNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'在庫（全部積みました）'**
+  String get sfStockNone;
+
+  /// No description provided for @sfAi.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIで振り分け'**
+  String get sfAi;
+
+  /// No description provided for @sfAiBusy.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが振り分け中…'**
+  String get sfAiBusy;
+
+  /// No description provided for @sfWeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さ・容積'**
+  String get sfWeight;
+
+  /// No description provided for @sfWeightN.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さが不明 {n}'**
+  String sfWeightN(String n);
+
+  /// No description provided for @sfPapers.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文・書類 {n}'**
+  String sfPapers(String n);
+
+  /// No description provided for @sfPapersNoPermit.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書がまだ'**
+  String get sfPapersNoPermit;
+
+  /// No description provided for @sfSteps.
+  ///
+  /// In ja, this message translates to:
+  /// **'進み方 {a}/{b}'**
+  String sfSteps(String a, String b);
 }
 
 class _AppLocalizationsDelegate

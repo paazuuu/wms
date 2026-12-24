@@ -8955,4 +8955,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inkRow => '水性・油性';
+
+  @override
+  String sfStock(String n) {
+    return '在庫から積む（残り $n 商品）';
+  }
+
+  @override
+  String get sfStockNone => '在庫（全部積みました）';
+
+  @override
+  String get sfAi => 'AIで振り分け';
+
+  @override
+  String get sfAiBusy => 'AIが振り分け中…';
+
+  @override
+  String get sfWeight => '重さ・容積';
+
+  @override
+  String sfWeightN(String n) {
+    return '重さが不明 $n';
+  }
+
+  @override
+  String sfPapers(String n) {
+    return '注文・書類 $n';
+  }
+
+  @override
+  String get sfPapersNoPermit => '輸出許可通知書がまだ';
+
+  @override
+  String sfSteps(String a, String b) {
+    return '進み方 $a/$b';
+  }
 }

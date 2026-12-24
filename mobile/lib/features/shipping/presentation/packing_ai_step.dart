@@ -307,7 +307,9 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
   }
 
   void _start() {
-    _secs = 0;
+    // Folded and opened again while it works: from when it began.
+    final at = widget.run?.startedAt;
+    _secs = at == null ? 0 : DateTime.now().difference(at).inSeconds.clamp(0, 86400);
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _secs++);

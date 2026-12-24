@@ -8892,4 +8892,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inkRow => '水性·油性';
+
+  @override
+  String sfStock(String n) {
+    return '从库存装载（剩 $n 种）';
+  }
+
+  @override
+  String get sfStockNone => '库存（已全部装载）';
+
+  @override
+  String get sfAi => 'AI分配';
+
+  @override
+  String get sfAiBusy => 'AI分配中…';
+
+  @override
+  String get sfWeight => '重量·体积';
+
+  @override
+  String sfWeightN(String n) {
+    return '重量不明 $n';
+  }
+
+  @override
+  String sfPapers(String n) {
+    return '订单·文件 $n';
+  }
+
+  @override
+  String get sfPapersNoPermit => '还没有出口许可通知书';
+
+  @override
+  String sfSteps(String a, String b) {
+    return '进度 $a/$b';
+  }
 }

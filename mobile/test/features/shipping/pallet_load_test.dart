@@ -53,6 +53,7 @@ void main() {
     expect(find.text('荷物 約3箱 23 kg ＋ パレット・ラップ 2.5 kg'), findsOneWidget);
     // Two cartons, what is left of the two in one: as the PL has them.
     expect(_freight(tester), '22.6 kg');
+    await openPanel(tester, 'weight');
     expect(find.text('1個の重さが未登録の商品 1 件は、箱の情報からの見積もりです'), findsOneWidget);
 
     // The pen moved to pallet 2.

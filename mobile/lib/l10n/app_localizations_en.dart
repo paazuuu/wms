@@ -9118,4 +9118,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inkRow => 'Ink';
+
+  @override
+  String sfStock(String n) {
+    return 'Pack from stock ($n left)';
+  }
+
+  @override
+  String get sfStockNone => 'Stock (all packed)';
+
+  @override
+  String get sfAi => 'Sort by AI';
+
+  @override
+  String get sfAiBusy => 'The AI is sorting…';
+
+  @override
+  String get sfWeight => 'Weight and volume';
+
+  @override
+  String sfWeightN(String n) {
+    return 'Weight not known: $n';
+  }
+
+  @override
+  String sfPapers(String n) {
+    return 'Orders and papers: $n';
+  }
+
+  @override
+  String get sfPapersNoPermit => 'No export permit yet';
+
+  @override
+  String sfSteps(String a, String b) {
+    return 'Steps $a/$b';
+  }
 }

@@ -2563,5 +2563,14 @@
   "mvDone": "已将 {n} 种商品移到托盘 {p}",
   "frCartons": "{n} 箱",
   "frAbout": "约",
-  "inkRow": "水性·油性"
+  "inkRow": "水性·油性",
+  "sfStock": "从库存装载（剩 {n} 种）",
+  "sfStockNone": "库存（已全部装载）",
+  "sfAi": "AI分配",
+  "sfAiBusy": "AI分配中…",
+  "sfWeight": "重量·体积",
+  "sfWeightN": "重量不明 {n}",
+  "sfPapers": "订单·文件 {n}",
+  "sfPapersNoPermit": "还没有出口许可通知书",
+  "sfSteps": "进度 {a}/{b}"
 }

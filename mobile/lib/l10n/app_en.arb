@@ -2563,5 +2563,14 @@
   "mvDone": "{n} products moved to pallet {p}",
   "frCartons": "{n} cartons",
   "frAbout": "about ",
-  "inkRow": "Ink"
+  "inkRow": "Ink",
+  "sfStock": "Pack from stock ({n} left)",
+  "sfStockNone": "Stock (all packed)",
+  "sfAi": "Sort by AI",
+  "sfAiBusy": "The AI is sorting…",
+  "sfWeight": "Weight and volume",
+  "sfWeightN": "Weight not known: {n}",
+  "sfPapers": "Orders and papers: {n}",
+  "sfPapersNoPermit": "No export permit yet",
+  "sfSteps": "Steps {a}/{b}"
 }
