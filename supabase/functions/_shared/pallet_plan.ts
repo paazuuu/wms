@@ -18,7 +18,39 @@ export type CartonFact = {
   packing?: number | null;
   match?: string | null;
   dims_from?: string | null;
+  /** What each supplier sends it in (0319). */
+  by?: SupplierCarton[] | null;
 };
+
+export type SupplierCarton = {
+  supplier_id?: number | null;
+  supplier?: string | null;
+  pcs?: number | null;
+  l?: number | null;
+  w?: number | null;
+  h?: number | null;
+  kg?: number | null;
+  typed?: boolean | null;
+};
+
+/** The carton as this supplier sends it: its 入数, size and weight where
+ * known, the rest as the product's own. The app does the same
+ * (PcCarton.forSupplier). */
+export function cartonFor(c: CartonFact | null, id?: number | null, name?: string | null): CartonFact | null {
+  const x = (c?.by ?? []).find((e) =>
+    (id != null && e.supplier_id === id) || (e.supplier_id == null && e.supplier != null && e.supplier === name)
+  );
+  const sized = x != null && x.l != null && x.w != null && x.h != null;
+  if (!c || !x || x.pcs == null || (!sized && x.pcs !== c.pcs)) return c;
+  const same = x.pcs === c.pcs;
+  return {
+    ...c,
+    pcs: x.pcs,
+    ...(sized ? { l: x.l, w: x.w, h: x.h, dims_from: x.typed ? "measured" : "pl" } : {}),
+    kg: x.kg ?? (same ? c.kg : null),
+    kg_from: x.kg != null ? (x.typed ? "measured" : "pl") : same ? c.kg_from : null,
+  };
+}
 
 /** The pallet packed for (pc_settings 'pallet', over the defaults). */
 export type PalletSpec = {

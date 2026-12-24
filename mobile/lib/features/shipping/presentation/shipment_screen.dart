@@ -151,6 +151,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     if (mounted && r is ApiSuccess<Map<String, PcCarton>>) setState(() => _facts = {..._facts, ...r.data});
   }
 
+  /// The carton of a line, as its supplier sends it (0319).
+  PcCarton? _cartonOf(PcPackLine e) => pcCartonOf(_facts, e.productCode, supplierId: e.supplierId, supplier: e.supplierName);
+
   PcPalletLoad _loadOf(PcPallet p) => pcPalletLoad(_lines.where((e) => e.pallet == p.no), p.size, _facts, _palletSet);
 
   /// The pallets with their weights as of now (0318): reckoned from what is
@@ -484,6 +487,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         orderNo: s.orderNo,
         unitWeightG: s.line.unitWeightG,
         weightSource: s.line.weightSource,
+        supplierId: s.supplierId,
+        supplierName: s.supplierName,
       );
 
   Map<String, dynamic> _payload() => {
@@ -967,6 +972,11 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     }
     if (learn.isNotEmpty) {
       await repo.cartonLearn(learn.values.toList());
+      // The same by supplier: each carton with whose goods were in it.
+      for (final d in [...done, ...others]) {
+        final seen = pcOwnPlSeen(d.plan, (id) => {'supplier_id': byId[id]?.supplierId, 'supplier': byId[id]?.supplierName});
+        if (seen.isNotEmpty) await repo.cartonRecord(d.name, seen);
+      }
       if (mounted) await _readFacts();
     }
     // What the files call their goods, for the Descriptions after (0309).
@@ -1308,14 +1318,18 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               cartonBusy: _cartonBusy,
               onCartons: () async {
                 await pcCartonDialog(context, ref.read(procurementRepositoryProvider), [
+                // A product of two suppliers: a row for each (0319).
                 for (final g in pcStockGroups(_shownStock))
                   if ((g.first.line.productCode ?? '').trim().isNotEmpty)
-                    (
-                      code: g.first.line.productCode!.trim(),
-                      name: g.first.line.label,
-                      weightG: g.first.line.unitWeightG,
-                      maker: g.first.line.maker,
-                    ),
+                    for (final (id, name) in {for (final s in g) (s.supplierId, s.supplierName)})
+                      (
+                        code: g.first.line.productCode!.trim(),
+                        name: g.first.line.label,
+                        weightG: g.first.line.unitWeightG,
+                        maker: g.first.line.maker,
+                        supplierId: id,
+                        supplier: name,
+                      ),
                 ]);
                 await _readFacts();
               },
@@ -1423,7 +1437,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 pallets: _pallets.map((e) => e.no).toList(),
                 sizes: _palletSet.choices,
                 load: can ? _loadOf(p) : null,
-                lineLoad: (e) => pcLineLoad(e.qty, weightG: e.unitWeightG, carton: _facts[(e.productCode ?? '').trim()], set: _palletSet),
+                lineLoad: (e) => pcLineLoad(e.qty, weightG: e.unitWeightG, carton: _cartonOf(e), set: _palletSet),
+                cartonBy: (e) => _facts[(e.productCode ?? '').trim()]?.by ?? const [],
                 onRegister: ref.watch(pcRightsProvider).edit ? _palletSettings : null,
                 onSelect: () => setState(() => _pallet = p.no),
                 onPallet: (f) => setState(() => _pallets = [for (final x in _pallets) x.no == p.no ? f(x) : x]),
@@ -1722,6 +1737,7 @@ class _PalletCard extends StatelessWidget {
     required this.sizes,
     required this.load,
     required this.lineLoad,
+    required this.cartonBy,
     this.onRegister,
     required this.onSelect,
     required this.onPallet,
@@ -1742,6 +1758,9 @@ class _PalletCard extends StatelessWidget {
   /// What is on it, reckoned as it stands (null: shipped), and each line's.
   final PcPalletLoad? load;
   final PcLineLoad Function(PcPackLine e) lineLoad;
+
+  /// What each supplier sends the line's product in (0319).
+  final List<PcSupplierCarton> Function(PcPackLine e) cartonBy;
   final VoidCallback onSelect;
 
   /// A change to the pallet, made to it as it is.
@@ -1814,18 +1833,24 @@ class _PalletCard extends StatelessWidget {
           ListTile(
             dense: true,
             title: Text(e.label),
-            subtitle: Text([
-              e.caseNo,
-              if (e.classCode != null) e.classCode!,
-              if (e.productCode != null) e.productCode!,
-              if (e.janCode != null) e.janCode!,
-              if (e.unitWeightG != null)
-                '${_g(e.unitWeightG!)}g × ${e.qty} = ${_kg(e.weightKg!)} kg'
-              else if (lineLoad(e) case (:final cartons, :final kg, m3: _, from: PcLoadFrom.carton))
-                l.pzLineEst('$cartons', _kg1(kg))
-              else
-                l.pkNoWeight,
-            ].join(' · ')),
+            subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text([
+                e.caseNo,
+                if (e.classCode != null) e.classCode!,
+                if (e.productCode != null) e.productCode!,
+                if (e.janCode != null) e.janCode!,
+                if (e.unitWeightG != null)
+                  '${_g(e.unitWeightG!)}g × ${e.qty} = ${_kg(e.weightKg!)} kg'
+                else if (lineLoad(e) case (:final cartons, :final kg, m3: _, from: PcLoadFrom.carton))
+                  l.pzLineEst('$cartons', _kg1(kg))
+                else
+                  l.pkNoWeight,
+              ].join(' · ')),
+              // Only where its suppliers' cartons are not the same.
+              if (cartonBy(e) case final by when pcCartonsDiffer(by))
+                PcCartonByText(
+                    key: ValueKey('pack-by-${e.lineId}-${e.pallet}'), by: by, supplierId: e.supplierId, supplier: e.supplierName),
+            ]),
             trailing: editable
                 ? Row(mainAxisSize: MainAxisSize.min, children: [
                     if (pallets.length > 1)

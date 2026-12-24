@@ -8762,4 +8762,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pzRecalc => '恢复为计算重量';
+
+  @override
+  String cbyFrom(String supplier, String n) {
+    return '$supplier的过往PL（$n箱）';
+  }
+
+  @override
+  String get cbyNoSupplier => '供应商不明';
+
+  @override
+  String cbyPcs(String n) {
+    return '$n个';
+  }
+
+  @override
+  String cbyCartons(String n) {
+    return '$n箱';
+  }
+
+  @override
+  String cbyDiffer(String list) {
+    return '其他供应商箱规不同: $list';
+  }
+
+  @override
+  String get cbyTitle => '各供应商的箱规';
 }

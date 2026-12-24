@@ -15127,6 +15127,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'計算の重さに戻す'**
   String get pzRecalc;
+
+  /// No description provided for @cbyFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'{supplier}の過去のPL（{n}箱）'**
+  String cbyFrom(String supplier, String n);
+
+  /// No description provided for @cbyNoSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先不明'**
+  String get cbyNoSupplier;
+
+  /// No description provided for @cbyPcs.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}個'**
+  String cbyPcs(String n);
+
+  /// No description provided for @cbyCartons.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}箱'**
+  String cbyCartons(String n);
+
+  /// No description provided for @cbyDiffer.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先で箱が違う: {list}'**
+  String cbyDiffer(String list);
+
+  /// No description provided for @cbyTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先ごとの箱'**
+  String get cbyTitle;
 }
 
 class _AppLocalizationsDelegate

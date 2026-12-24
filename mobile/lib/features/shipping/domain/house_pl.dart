@@ -69,6 +69,8 @@ HousePl housePl(List<PcPackLine> lines, Map<String, PcCarton> facts, {double boa
   final byKey = {for (final e in facts.entries) pcCodeKey(e.key) ?? e.key: e.value};
   final noPcs = <String, PcPackLine>{}, noWeight = <String, PcPackLine>{}, noEnglish = <String, PcPackLine>{};
   String keyOf(PcPackLine x) => pcCodeKey(x.productCode) ?? x.janCode ?? x.label;
+  // As its supplier sends it (0319).
+  PcCarton? cartonOf(PcPackLine x) => byKey[keyOf(x)]?.forSupplier(x.supplierId, x.supplierName);
   double tare(PcCarton c) => (c.tare ?? pcTareEstimate(c.l!, c.w!, c.h!, boardKgM2)) + (c.packing ?? 0);
 
   /// What [qty] of it weighs, without the carton.
@@ -83,10 +85,12 @@ HousePl housePl(List<PcPackLine> lines, Map<String, PcCarton> facts, {double boa
   var no = 0;
   final pallets = {for (final x in lines) x.pallet}.toList()..sort();
   for (final p in pallets) {
-    // One product to a group: the same one of two orders is packed together.
+    // One product to a group: the same one of two orders is packed together,
+    // unless its suppliers send it in different cartons.
     final groups = <String, (PcPackLine, int)>{};
     for (final x in lines.where((e) => e.pallet == p && e.qty > 0)) {
-      final k = keyOf(x);
+      final c = cartonOf(x);
+      final k = c?.of == null ? keyOf(x) : '${keyOf(x)}|${c!.pcs}|${c.l}|${c.w}|${c.h}';
       final had = groups[k];
       groups[k] = (had?.$1 ?? x, (had?.$2 ?? 0) + x.qty);
     }
@@ -94,7 +98,7 @@ HousePl housePl(List<PcPackLine> lines, Map<String, PcCarton> facts, {double boa
     for (final e in groups.entries) {
       final (x, qty) = e.value;
       if ((x.nameEn ?? '').trim().isEmpty) noEnglish.putIfAbsent(e.key, () => x);
-      final c = byKey[e.key];
+      final c = cartonOf(x);
       if (c == null || !c.sized || c.pcs! <= 0) {
         noPcs.putIfAbsent(e.key, () => x);
         if (x.unitWeightG == null) noWeight.putIfAbsent(e.key, () => x);

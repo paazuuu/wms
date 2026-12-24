@@ -2527,5 +2527,11 @@
   "frUnknown": "{n} products with neither weight nor carton known are counted at 5 kg a carton",
   "frList": "freight weight {kg} kg",
   "pzTyped": "Put in by hand (reckoned: {kg} kg)",
-  "pzRecalc": "Back to the reckoned weight"
+  "pzRecalc": "Back to the reckoned weight",
+  "cbyFrom": "{supplier}: past PLs ({n} cartons)",
+  "cbyNoSupplier": "Supplier not known",
+  "cbyPcs": "{n} pcs",
+  "cbyCartons": "{n} cartons",
+  "cbyDiffer": "Other carton: {list}",
+  "cbyTitle": "Cartons by supplier"
 }

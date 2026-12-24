@@ -8,9 +8,9 @@ import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/carton.dart';
 import '../../procurement/presentation/pc_ui.dart';
 
-/// A product to pack, for the carton dialog: its 品番, name and one piece's
-/// weight (the knowledge's, grams).
-typedef PcCartonItem = ({String code, String name, double? weightG, String? maker});
+/// A product to pack, for the carton dialog: its 品番, name, one piece's
+/// weight; [supplier]: whom it was bought from (0319).
+typedef PcCartonItem = ({String code, String name, double? weightG, String? maker, int? supplierId, String? supplier});
 
 double? _n(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', ''));
 String _t(num? v) => v == null ? '' : (v == v.roundToDouble() ? '${v.toInt()}' : '$v');
@@ -333,13 +333,64 @@ class _TypesDialogState extends State<_TypesDialog> {
   }
 }
 
+String pcCartonByLine(AppLocalizations l, PcSupplierCarton x) => [
+      x.supplier ?? l.cbyNoSupplier,
+      [if (x.pcs != null) l.cbyPcs('${x.pcs}'), if (x.size != null) x.size!].join('・'),
+    ].join(' ');
+
+/// By supplier, in short (0319): whose goods these are; where another
+/// supplier sends the same 品番 in another carton, that one in amber. All of
+/// them, with the cartons seen, on hover.
+class PcCartonByText extends StatelessWidget {
+  const PcCartonByText({required this.by, this.supplierId, this.supplier, super.key});
+
+  final List<PcSupplierCarton> by;
+  final int? supplierId;
+  final String? supplier;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    bool own(PcSupplierCarton x) => x.supplierId != null ? x.supplierId == supplierId : x.supplier != null && x.supplier == supplier;
+    final mine = by.where(own).firstOrNull;
+    final ref = mine ?? by.firstOrNull;
+    final off = [
+      for (final x in by)
+        if (!own(x) && ref != null && !identical(x, ref) && !x.alike(ref)) x
+    ];
+    if (supplier == null && off.isEmpty) return const SizedBox.shrink();
+    return Tooltip(
+      message: [
+        for (final x in by) ...[
+          '${pcCartonByLine(l, x)}（${l.cbyCartons('${x.cartons}')}）',
+          for (final o in x.others) '　${[if (o.pcs != null) l.cbyPcs('${o.pcs}'), if (o.size != null) o.size!].join('・')}（${l.cbyCartons('${o.cartons}')}）',
+        ],
+      ].join('\n'),
+      child: Text.rich(
+        TextSpan(children: [
+          if (supplier != null) TextSpan(text: supplier),
+          if (off.isNotEmpty)
+            TextSpan(
+              text: '${supplier == null ? '' : '　'}${l.cbyDiffer(off.map((x) => pcCartonByLine(l, x)).join(' / '))}',
+              style: TextStyle(color: Colors.amber.shade800, fontWeight: FontWeight.w600),
+            ),
+        ]),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: small,
+      ),
+    );
+  }
+}
+
 /// 箱の情報 (0290): for each product to pack, its 入数, the carton's size,
 /// the empty carton's weight (ダンボールだけ; blank: estimated from the size)
 /// and its packing (梱包材; blank: none) — where each came from, and what one
 /// carton then weighs. What is changed is kept as put in by hand. The number
 /// kept.
 Future<int?> pcCartonDialog(BuildContext context, ProcurementRepository repo, List<PcCartonItem> items) async {
-  final codes = [for (final i in items) i.code];
+  final codes = {for (final i in items) i.code}.toList();
   final settings = await repo.palletSettings();
   final s = settings is ApiSuccess<PcPalletSettings> ? settings.data : const PcPalletSettings();
   final types = await repo.cartonTypes();
@@ -418,6 +469,9 @@ class _Row {
         if (_n(tare) != null) 'tare': _n(tare),
         // Cleared: no packing.
         'packing': _n(packing) ?? 0,
+        // Kept as this supplier's (0319).
+        if (item.supplierId != null) 'supplier_id': item.supplierId,
+        if (item.supplier != null) 'supplier': item.supplier,
       };
 }
 
@@ -436,7 +490,7 @@ class _CartonDialog extends StatefulWidget {
 }
 
 class _CartonDialogState extends State<_CartonDialog> {
-  late final _rows = [for (final i in widget.items) _Row(i, widget.known[i.code])];
+  late final _rows = [for (final i in widget.items) _Row(i, pcCartonOf(widget.known, i.code, supplierId: i.supplierId, supplier: i.supplier))];
   late bool _onlyMissing = _rows.any((r) => r.missing);
 
   @override
@@ -466,6 +520,7 @@ class _CartonDialogState extends State<_CartonDialog> {
       PcCartonFrom.estimate => l.cbFromEstimate,
       _ => l.cbFromNone,
     };
+    if (f.of case final x? when !x.typed) return l.cbyFrom(x.supplier ?? '', '${x.cartons}');
     return f.family ? '$dims（${l.cbFromFamily}）' : dims;
   }
 
@@ -492,7 +547,7 @@ class _CartonDialogState extends State<_CartonDialog> {
     return AlertDialog(
       title: Text(l.cbTitle),
       content: SizedBox(
-        width: 1100,
+        width: 1160,
         height: 560,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(l.cbHelp, style: small),
@@ -512,13 +567,13 @@ class _CartonDialogState extends State<_CartonDialog> {
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: 1120,
+                width: 1160,
                 child: Column(children: [
                   Row(children: [
                     head(l.cbProduct, 300),
-                    head(l.cbPcs, 72),
+                    head(l.cbPcs, 100),
                     head(l.cbSize, 256),
-                    head(l.cbTare, 96),
+                    head(l.cbTare, 128),
                     head(l.cbPacking, 96),
                     head(l.cbCartonKg, 100),
                     head(l.cbFrom, 160),
@@ -533,15 +588,21 @@ class _CartonDialogState extends State<_CartonDialog> {
                         final est = _n(r.tare) == null ? r.tareOr(widget.settings) : null;
                         final kg = r.cartonKg(widget.settings);
                         return Padding(
-                          key: ValueKey('cb-row-${r.item.code}'),
+                          key: ValueKey(_rows.indexWhere((e) => e.item.code == r.item.code) == i
+                              ? 'cb-row-${r.item.code}'
+                              : 'cb-row-${r.item.code}-${r.item.supplierId}'),
                           padding: const EdgeInsets.symmetric(vertical: 3),
                           child: Row(children: [
                             SizedBox(
                               width: 300,
-                              child: Text('${r.item.code}  ${r.item.name}', maxLines: 2, overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: r.missing ? Colors.amber.shade800 : null)),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text('${r.item.code}  ${r.item.name}', maxLines: 2, overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: r.missing ? Colors.amber.shade800 : null)),
+                                PcCartonByText(by: r.fact?.by ?? const [], supplierId: r.item.supplierId, supplier: r.item.supplier,
+                                    key: ValueKey('cb-by-$i')),
+                              ]),
                             ),
-                            SizedBox(width: 72, child: Padding(padding: const EdgeInsets.only(right: 8), child: box(r.pcs, 'cb-pcs-$i'))),
+                            SizedBox(width: 100, child: Padding(padding: const EdgeInsets.only(right: 8), child: box(r.pcs, 'cb-pcs-$i', width: 92))),
                             SizedBox(
                               width: 256,
                               child: Row(children: [
@@ -564,10 +625,10 @@ class _CartonDialogState extends State<_CartonDialog> {
                               ]),
                             ),
                             SizedBox(
-                              width: 96,
+                              width: 128,
                               child: Padding(
                                 padding: const EdgeInsets.only(right: 8),
-                                child: box(r.tare, 'cb-tare-$i', width: 80, hint: est == null ? null : l.cbEstimate(_t(est))),
+                                child: box(r.tare, 'cb-tare-$i', width: 120, hint: est == null ? null : l.cbEstimate(_t(est))),
                               ),
                             ),
                             SizedBox(

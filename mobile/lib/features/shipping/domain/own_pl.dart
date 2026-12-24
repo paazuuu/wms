@@ -252,6 +252,7 @@ class PcOwnPlPlan {
     required this.many,
     required this.short,
     required this.learn,
+    this.seen = const [],
   });
 
   /// (the product's group, the stock line, the pallet, pieces).
@@ -263,6 +264,10 @@ class PcOwnPlPlan {
 
   /// The cartons the PL tells (one carton to the row), by 品番.
   final Map<String, Map<String, dynamic>> learn;
+
+  /// Every carton of one product alone, with the stock line it went to
+  /// (whose supplier sent it) and how many there were (0319).
+  final List<({int id, int boxes, Map<String, dynamic> carton})> seen;
 
   int get took => takes.fold(0, (a, t) => a + t.qty);
   Set<int> get pallets => {for (final t in takes) t.pallet};
@@ -286,6 +291,7 @@ PcOwnPlPlan pcOwnPlPlan(
   final missing = <PcOwnPlRow>[], many = <PcOwnPlRow>[];
   final short = <(PcOwnPlRow, int)>[];
   final learn = <String, Map<String, dynamic>>{};
+  final seen = <({int id, int boxes, Map<String, dynamic> carton})>[];
   final alone = {for (final r in pcOwnPlAlone(pl)) r.row};
   for (final r in pl.rows) {
     final i = pcOwnPlMatch(r, products);
@@ -295,6 +301,7 @@ PcOwnPlPlan pcOwnPlPlan(
     }
     final no = (r.palletNo ?? 1) + palletBase;
     var rest = r.qty;
+    final before = takes.length;
     for (final s in groups[i]) {
       if (rest <= 0) break;
       final free = s.left - (use[s.id] ?? 0);
@@ -307,9 +314,36 @@ PcOwnPlPlan pcOwnPlPlan(
     if (rest > 0) short.add((r, rest));
     // A carton of this product alone: its 入数, size and weight.
     final code = products[i].code;
-    if (code != null && alone.contains(r.row) && !learn.containsKey(code)) learn[code] = _cartonOf(r, code);
+    if (code != null && alone.contains(r.row)) {
+      final c = _cartonOf(r, code);
+      learn.putIfAbsent(code, () => c);
+      final id = takes.length > before ? takes[before].id : groups[i].firstOrNull?.id;
+      if (id != null) seen.add((id: id, boxes: r.boxes!, carton: c));
+    }
   }
-  return PcOwnPlPlan(takes: takes, missing: missing, many: many, short: short, learn: learn);
+  return PcOwnPlPlan(takes: takes, missing: missing, many: many, short: short, learn: learn, seen: seen);
+}
+
+/// The cartons of one product alone on a past PL, the same ones counted
+/// together (0319); whose they were is not said there.
+List<Map<String, dynamic>> pcOwnPlCartons(PcOwnPl pl) => pcOwnPlSeen(
+    PcOwnPlPlan(takes: const [], missing: const [], many: const [], short: const [], learn: const {}, seen: [
+      for (final r in pcOwnPlAlone(pl))
+        if (r.code != null) (id: 0, boxes: r.boxes!, carton: _cartonOf(r, r.code!)),
+    ]),
+    (_) => const {});
+
+/// The cartons of one PL to keep (0319): the same ones counted together,
+/// each with what [who] says of the stock line it went to.
+List<Map<String, dynamic>> pcOwnPlSeen(PcOwnPlPlan plan, Map<String, dynamic> Function(int id) who) {
+  final by = <String, Map<String, dynamic>>{};
+  for (final x in plan.seen) {
+    final m = {...x.carton, ...who(x.id)};
+    final k = [for (final f in ['code', 'supplier_id', 'supplier', 'pcs', 'l', 'w', 'h']) '${m[f]}'].join('|');
+    final had = by[k];
+    by[k] = {...?had, if (had == null) ...m, 'cartons': ((had?['cartons'] as int?) ?? 0) + x.boxes};
+  }
+  return by.values.toList();
 }
 
 /// One file read in: its name, what it said, how it was put, and the

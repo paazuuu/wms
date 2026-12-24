@@ -905,7 +905,7 @@ class PcDashboard extends Equatable {
 
 /// A line held in stock, to be put on a packing list.
 class PcStockLine extends Equatable {
-  const PcStockLine({required this.line, required this.caseNo, required this.free, this.classCode, this.supplierName, this.warehouseId,
+  const PcStockLine({required this.line, required this.caseNo, required this.free, this.classCode, this.supplierName, this.supplierId, this.warehouseId,
       this.orderId, this.orderNo, this.orderAt, this.orderWishDate});
 
   final int? orderId;
@@ -921,6 +921,7 @@ class PcStockLine extends Equatable {
   final int free;
   final String? classCode;
   final String? supplierName;
+  final int? supplierId;
   final int? warehouseId;
 
   factory PcStockLine.fromJson(Map<String, dynamic> j) => PcStockLine(
@@ -929,6 +930,7 @@ class PcStockLine extends Equatable {
         free: _i(j['free_qty']) ?? 0,
         classCode: _s(j['class_code']) ?? _s(j['case_class_code']),
         supplierName: _s(j['supplier_name']),
+        supplierId: _i(j['supplier_id']),
         warehouseId: _i(j['warehouse_id']),
         orderId: _i(j['order_id']),
         orderNo: _s(j['order_no']),
@@ -937,7 +939,7 @@ class PcStockLine extends Equatable {
       );
 
   @override
-  List<Object?> get props => [line, caseNo, free, classCode, supplierName, warehouseId, orderId, orderNo, orderAt, orderWishDate];
+  List<Object?> get props => [line, caseNo, free, classCode, supplierName, supplierId, warehouseId, orderId, orderNo, orderAt, orderWishDate];
 }
 
 /// A pallet of a packing list.
@@ -989,7 +991,11 @@ class PcPallet extends Equatable {
 class PcPackLine extends Equatable {
   const PcPackLine({required this.lineId, required this.pallet, required this.qty, this.caseNo = '', this.label = '',
       this.janCode, this.productCode, this.maker, this.classCode, this.nameEn, this.unitPrice, this.orderNo, this.unitWeightG,
-      this.weightSource, this.extra = const {}});
+      this.weightSource, this.extra = const {}, this.supplierId, this.supplierName});
+
+  /// Whom it was bought from: its cartons are as that supplier sends them.
+  final int? supplierId;
+  final String? supplierName;
 
   /// The columns its file had beyond the steps' own (0263): 原産国, HS …
   final Map<String, String> extra;
@@ -1031,6 +1037,8 @@ class PcPackLine extends Equatable {
         unitWeightG: _d((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['g']),
         weightSource: _s((j['unit_weight'] is Map ? j['unit_weight'] as Map : const {})['source']),
         extra: pcExtra(j['extra']),
+        supplierId: _i(j['supplier_id']),
+        supplierName: _s(j['supplier_name']),
       );
 
   Map<String, dynamic> toJson() => {'line_id': lineId, 'pallet_no': pallet, 'qty': qty};
@@ -1039,7 +1047,7 @@ class PcPackLine extends Equatable {
       lineId: lineId, pallet: pallet ?? this.pallet, qty: qty ?? this.qty, caseNo: caseNo, label: label,
       janCode: janCode, productCode: productCode, maker: maker, classCode: classCode, nameEn: nameEn ?? this.nameEn,
       unitPrice: unitPrice, orderNo: orderNo, unitWeightG: unitWeightG ?? this.unitWeightG, weightSource: weightSource ?? this.weightSource,
-      extra: extra);
+      extra: extra, supplierId: supplierId, supplierName: supplierName);
 
   @override
   List<Object?> get props =>

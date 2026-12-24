@@ -26,6 +26,71 @@ PcCartonFrom pcCartonFrom(Object? v) => switch ('$v') {
 /// nothing was found.
 typedef PcCartonLookup = ({int found, int estimated});
 
+/// What one supplier usually sends a product in (0319): the 入数 and size
+/// seen in the most of its cartons, or put in by hand for it. With no
+/// supplier: seen on a packing list that does not say whose it was.
+class PcSupplierCarton {
+  const PcSupplierCarton({this.supplierId, this.supplier, this.pcs, this.l, this.w, this.h, this.kg, this.cartons = 1, this.last,
+      this.typed = false, this.others = const []});
+
+  factory PcSupplierCarton.fromJson(Map<String, dynamic> j) => PcSupplierCarton(
+        supplierId: _i(j['supplier_id']),
+        supplier: _s(j['supplier']),
+        pcs: _i(j['pcs']),
+        l: _d(j['l']),
+        w: _d(j['w']),
+        h: _d(j['h']),
+        kg: _d(j['kg']),
+        cartons: _i(j['cartons']) ?? 1,
+        last: DateTime.tryParse('${j['last'] ?? ''}'),
+        typed: j['typed'] == true,
+        others: pcSupplierCartons(j['others']),
+      );
+
+  final int? supplierId;
+  final String? supplier;
+  final int? pcs;
+  final double? l, w, h, kg;
+
+  /// The cartons seen, and when last.
+  final int cartons;
+  final DateTime? last;
+
+  /// Put in by hand for this supplier.
+  final bool typed;
+
+  /// The other cartons it has come in.
+  final List<PcSupplierCarton> others;
+
+  bool get hasSize => l != null && w != null && h != null;
+
+  /// 36×32×30.
+  String? get size {
+    String n(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
+    return hasSize ? '${n(l!)}×${n(w!)}×${n(h!)}' : null;
+  }
+
+  /// The same carton but for how it was measured: the 入数 the same, and
+  /// each side within 3 cm, whichever way it was laid.
+  bool alike(PcSupplierCarton o) {
+    if (pcs != null && o.pcs != null && pcs != o.pcs) return false;
+    if (!hasSize || !o.hasSize) return true;
+    final a = [l!, w!, h!]..sort(), b = [o.l!, o.w!, o.h!]..sort();
+    return [0, 1, 2].every((i) => (a[i] - b[i]).abs() <= 3);
+  }
+}
+
+List<PcSupplierCarton> pcSupplierCartons(Object? v) =>
+    [for (final e in v is List ? v : const []) if (e is Map) PcSupplierCarton.fromJson(e.cast<String, dynamic>())];
+
+/// Whether the suppliers of [by] send it in different cartons.
+bool pcCartonsDiffer(List<PcSupplierCarton> by) => by.skip(1).any((x) => !x.alike(by.first));
+
+/// The carton of a product as its supplier sends it (its own when nothing
+/// is known of that supplier's).
+PcCarton? pcCartonOf(Map<String, PcCarton> facts, String? code, {int? supplierId, String? supplier}) =>
+    facts[(code ?? '').trim()]?.forSupplier(supplierId, supplier);
+
 class PcCarton {
   const PcCarton({
     this.pcs,
@@ -40,6 +105,8 @@ class PcCarton {
     this.dimsFrom = PcCartonFrom.none,
     this.family = false,
     this.note,
+    this.by = const [],
+    this.of,
   });
 
   factory PcCarton.fromJson(Map<String, dynamic> j) => PcCarton(
@@ -55,6 +122,7 @@ class PcCarton {
         dimsFrom: pcCartonFrom(j['dims_from']),
         family: _s(j['match']) == 'family',
         note: _s(j['note']),
+        by: pcSupplierCartons(j['by']),
       );
 
   final int? pcs;
@@ -76,7 +144,36 @@ class PcCarton {
   /// Why (the AI's reason for an estimate).
   final String? note;
 
+  /// What each supplier sends it in (0319), and the one these figures are of.
+  final List<PcSupplierCarton> by;
+  final PcSupplierCarton? of;
+
   bool get sized => pcs != null && l != null && w != null && h != null;
+
+  /// As this supplier sends it: its 入数, size and weight where they are
+  /// known; the rest (the empty carton, its packing) as it is.
+  PcCarton forSupplier(int? id, String? name) {
+    final x = by
+        .where((e) => id != null && e.supplierId == id || e.supplierId == null && e.supplier != null && e.supplier == name)
+        .firstOrNull;
+    if (x == null || x.pcs == null || (!x.hasSize && x.pcs != pcs)) return this;
+    final from = x.typed ? PcCartonFrom.measured : PcCartonFrom.pl;
+    return PcCarton(
+      pcs: x.pcs,
+      l: x.hasSize ? x.l : l,
+      w: x.hasSize ? x.w : w,
+      h: x.hasSize ? x.h : h,
+      kg: x.kg ?? (x.pcs == pcs ? kg : null),
+      kgFrom: x.kg != null ? from : (x.pcs == pcs ? kgFrom : PcCartonFrom.none),
+      tare: tare,
+      tareFrom: tareFrom,
+      packing: packing,
+      dimsFrom: x.hasSize ? from : dimsFrom,
+      note: x.hasSize ? null : note,
+      by: by,
+      of: x,
+    );
+  }
 }
 
 /// An empty carton's weight from its size (cm): the board of a regular

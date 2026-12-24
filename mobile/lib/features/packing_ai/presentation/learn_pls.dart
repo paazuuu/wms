@@ -62,6 +62,7 @@ Future<void> learnPackingLists(BuildContext context, WidgetRef ref) async {
     for (final e in (await packing.examples()).when(success: (d) => d, failure: (_) => const <PkExample>[])) e.packingFileName,
   };
   final read = <PcOwnPl>[];
+  final fileNames = <String>[];
   final bad = <String>[];
   String? error;
   for (final f in files) {
@@ -76,6 +77,7 @@ Future<void> learnPackingLists(BuildContext context, WidgetRef ref) async {
       bad.add(f.$1);
     } else {
       read.add(pl);
+      fileNames.add(f.$1);
       if (had.add(f.$1)) {
         final r = await packing.saveExample(
           title: f.$1.replaceFirst(RegExp(r'\.[A-Za-z]+$'), ''),
@@ -94,6 +96,11 @@ Future<void> learnPackingLists(BuildContext context, WidgetRef ref) async {
   void keep(ApiResult<int> r, void Function(int) ok) => r.when(success: ok, failure: (e) => error ??= e.message);
   if (got.cartons.isNotEmpty) {
     keep(await ref.read(procurementRepositoryProvider).cartonLearn(got.cartons), (n) => cartons = n);
+    // By supplier (0319): the one that delivered it, when there is just one.
+    for (final (i, pl) in read.indexed) {
+      final seen = pcOwnPlCartons(pl);
+      if (seen.isNotEmpty) keep(await ref.read(procurementRepositoryProvider).cartonRecord(fileNames[i], seen), (_) {});
+    }
   }
   if (got.names.isNotEmpty) keep(await ref.read(goodsRepositoryProvider).learn(got.names), (n) => names = n);
   nav.pop();

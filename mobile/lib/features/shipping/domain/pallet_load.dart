@@ -72,7 +72,7 @@ PcPalletLoad pcPalletLoad(Iterable<PcPackLine> lines, String? size, Map<String, 
   var n = 0, byCarton = 0, typical = 0;
   var kg = 0.0, m3 = 0.0;
   for (final e in lines) {
-    final x = pcLineLoad(e.qty, weightG: e.unitWeightG, carton: cartons[(e.productCode ?? '').trim()], set: set);
+    final x = pcLineLoad(e.qty, weightG: e.unitWeightG, carton: pcCartonOf(cartons, e.productCode, supplierId: e.supplierId, supplier: e.supplierName), set: set);
     n += x.cartons;
     kg += x.kg;
     m3 += x.m3;

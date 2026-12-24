@@ -8824,4 +8824,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pzRecalc => '計算の重さに戻す';
+
+  @override
+  String cbyFrom(String supplier, String n) {
+    return '$supplierの過去のPL（$n箱）';
+  }
+
+  @override
+  String get cbyNoSupplier => '仕入先不明';
+
+  @override
+  String cbyPcs(String n) {
+    return '$n個';
+  }
+
+  @override
+  String cbyCartons(String n) {
+    return '$n箱';
+  }
+
+  @override
+  String cbyDiffer(String list) {
+    return '仕入先で箱が違う: $list';
+  }
+
+  @override
+  String get cbyTitle => '仕入先ごとの箱';
 }

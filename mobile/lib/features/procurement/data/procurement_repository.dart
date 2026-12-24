@@ -358,6 +358,10 @@ abstract class ProcurementRepository {
   /// tare, packing}]; how many were kept.
   Future<ApiResult<int>> cartonLearn(List<Map<String, dynamic>> items);
 
+  /// Cartons seen on a packing list ([ref], its file), kept by supplier
+  /// (0319): [{code, supplier_id, supplier, pcs, l, w, h, kg, cartons}].
+  Future<ApiResult<int>> cartonRecord(String ref, List<Map<String, dynamic>> items);
+
   /// The outer cartons of [items] looked for on the web by the AI and
   /// learnt (0291): how many were found.
   Future<ApiResult<PcCartonLookup>> cartonLookup(List<({String code, String? maker, String? name})> items);
@@ -896,6 +900,10 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
         final m = (d is Map ? d : const {}).cast<String, dynamic>();
         return {for (final e in m.entries) if (e.value is Map) e.key: PcCarton.fromJson((e.value as Map).cast())};
       });
+
+  @override
+  Future<ApiResult<int>> cartonRecord(String ref, List<Map<String, dynamic>> items) =>
+      _rpc('pc_carton_record', {'p': {'ref': ref, 'items': items}}, (d) => d is num ? d.toInt() : 0);
 
   @override
   Future<ApiResult<int>> cartonLearn(List<Map<String, dynamic>> items) =>

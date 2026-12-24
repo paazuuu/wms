@@ -1,3 +1,5 @@
+import '../../procurement/domain/carton.dart' show PcSupplierCarton, pcSupplierCartons;
+
 String? _s(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
 double? _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
 int? _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
@@ -214,6 +216,7 @@ class GoodsDetail {
     this.h,
     this.kg,
     this.cartonSource,
+    this.cartonBy = const [],
     this.weightG,
     this.sizeText,
     this.sourceUrl,
@@ -227,6 +230,9 @@ class GoodsDetail {
   final int? pcs;
   final double? l, w, h, kg;
   final String? cartonSource;
+
+  /// What each supplier sends it in (0319).
+  final List<PcSupplierCarton> cartonBy;
   final double? weightG;
   final String? sizeText, sourceUrl;
   final List<({int caseId, int? orderId, String? orderNo, String? supplier, DateTime? madeOn, int? qty})> cases;
@@ -246,6 +252,7 @@ class GoodsDetail {
       h: _d(c['h']),
       kg: _d(c['kg']),
       cartonSource: _s(c['source']),
+      cartonBy: pcSupplierCartons(j['carton_by']),
       weightG: _d(n['weight_g']),
       sizeText: _s(n['size_text']) ?? (dims.contains(null) ? null : '${dims.map((e) => e!.toStringAsFixed(0)).join('×')} mm'),
       sourceUrl: _s(n['source_url']),

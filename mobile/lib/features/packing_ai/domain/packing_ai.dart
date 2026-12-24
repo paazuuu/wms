@@ -12,7 +12,7 @@ List<Map<String, dynamic>> _list(Object? v) => [for (final e in (v is List ? v :
 
 /// One line of an order or of a packing list (0248).
 class PkLine extends Equatable {
-  const PkLine({this.lineNo, this.palletNo, this.code, this.jan, this.name, this.maker, this.qty, this.note, this.reason, this.weightG, this.size, this.classCode});
+  const PkLine({this.lineNo, this.palletNo, this.code, this.jan, this.name, this.maker, this.qty, this.note, this.reason, this.weightG, this.size, this.classCode, this.supplierId, this.supplier});
 
   final int? lineNo;
   final int? palletNo;
@@ -30,6 +30,10 @@ class PkLine extends Equatable {
 
   /// The 識別コード (HL, BL …): different codes go on different pallets.
   final String? classCode;
+
+  /// Whom it was bought from: its cartons are that supplier's (0319).
+  final int? supplierId;
+  final String? supplier;
 
   String get label => name ?? code ?? jan ?? (lineNo == null ? '—' : '#$lineNo');
 
@@ -59,6 +63,8 @@ class PkLine extends Equatable {
         'note': note,
         'weight_g': weightG,
         if (classCode != null) 'class_code': classCode,
+        if (supplierId != null) 'supplier_id': supplierId,
+        if (supplier != null) 'supplier': supplier,
       };
 
   @override

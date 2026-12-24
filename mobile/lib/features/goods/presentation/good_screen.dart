@@ -8,6 +8,7 @@ import '../../../core/ui/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/data/jan_photos.dart';
 import '../../procurement/presentation/pc_ui.dart';
+import '../../shipping/presentation/carton_dialogs.dart' show pcCartonByLine;
 import '../data/goods_repository.dart';
 import '../domain/goods.dart';
 import 'goods_edit.dart';
@@ -118,6 +119,15 @@ class GoodScreen extends ConsumerWidget {
               kv(l.pcColJan, SelectableText(g.jan ?? '—')),
               kv(l.pcColMaker, Text(g.maker ?? '—')),
               kv(l.gdsCarton, Text(carton.isEmpty ? l.gdsUnknownValue : [carton, if (d.cartonSource != null) '（${d.cartonSource}）'].join())),
+              if (d.cartonBy.isNotEmpty)
+                kv(
+                    l.cbyTitle,
+                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (final x in d.cartonBy)
+                        Text('${pcCartonByLine(l, x)}（${l.cbyCartons('${x.cartons}')}）',
+                            // Not the same as the first's: amber.
+                            style: x.alike(d.cartonBy.first) ? null : TextStyle(color: Colors.amber.shade800, fontWeight: FontWeight.w600)),
+                    ])),
               kv(
                   l.gdsWeight,
                   d.sourceUrl == null

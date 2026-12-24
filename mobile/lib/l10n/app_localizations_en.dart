@@ -8986,4 +8986,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pzRecalc => 'Back to the reckoned weight';
+
+  @override
+  String cbyFrom(String supplier, String n) {
+    return '$supplier: past PLs ($n cartons)';
+  }
+
+  @override
+  String get cbyNoSupplier => 'Supplier not known';
+
+  @override
+  String cbyPcs(String n) {
+    return '$n pcs';
+  }
+
+  @override
+  String cbyCartons(String n) {
+    return '$n cartons';
+  }
+
+  @override
+  String cbyDiffer(String list) {
+    return 'Other carton: $list';
+  }
+
+  @override
+  String get cbyTitle => 'Cartons by supplier';
 }

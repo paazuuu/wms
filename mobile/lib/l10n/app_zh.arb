@@ -2527,5 +2527,11 @@
   "frUnknown": "{n} 件重量和箱都不明的商品按每箱5kg暂计",
   "frList": "计费重量 {kg} kg",
   "pzTyped": "手动输入（计算值 {kg} kg）",
-  "pzRecalc": "恢复为计算重量"
+  "pzRecalc": "恢复为计算重量",
+  "cbyFrom": "{supplier}的过往PL（{n}箱）",
+  "cbyNoSupplier": "供应商不明",
+  "cbyPcs": "{n}个",
+  "cbyCartons": "{n}箱",
+  "cbyDiffer": "其他供应商箱规不同: {list}",
+  "cbyTitle": "各供应商的箱规"
 }

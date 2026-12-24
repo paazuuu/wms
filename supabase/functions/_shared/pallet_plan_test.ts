@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { estimateLine, packDraft, PALLET_DEFAULTS, palletFigures, palletSpec, planPallets, splitTall, tareEstimate } from "./pallet_plan.ts";
+import { cartonFor, estimateLine, packDraft, PALLET_DEFAULTS, palletFigures, palletSpec, planPallets, splitTall, tareEstimate } from "./pallet_plan.ts";
 
 const spec = PALLET_DEFAULTS;
 
@@ -87,4 +87,21 @@ Deno.test("the last carton, part full, weighs only what is in it", () => {
   const refill = { qty: 2500, carton: { pcs: 2000, l: 30, w: 20, h: 15, kg: 10, tare: 0.4 } };
   assertEquals([estimateLine(pen, spec).cartons, estimateLine(pen, spec).kg], [1, 9.7]);
   assertEquals([estimateLine(refill, spec).cartons, estimateLine(refill, spec).kg], [2, 12.8]);
+});
+
+Deno.test("a carton is as its supplier sends it (0319)", () => {
+  const c = {
+    pcs: 100, l: 40, w: 30, h: 20, kg: 5, kg_from: "pl", tare: 0.4, by: [
+      { supplier_id: 1, supplier: "テスト通商", pcs: 100, l: 41, w: 30, h: 20, kg: 5.1 },
+      { supplier_id: 2, supplier: "テスト玩具", pcs: 240, l: 50, w: 40, h: 30, typed: true },
+      { supplier: "テスト商事", pcs: 60 },
+      { pcs: 10, l: 10, w: 10, h: 10 },
+    ],
+  };
+  const two = cartonFor(c, 2, "テスト玩具")!;
+  if (two.pcs !== 240 || two.l !== 50 || two.kg !== null || two.tare !== 0.4 || two.dims_from !== "measured") throw new Error(JSON.stringify(two));
+  if (cartonFor(c, 1)!.kg !== 5.1) throw new Error("its own weight");
+  // Its 入数 alone, not the product's: the size is not known to go with it.
+  if (cartonFor(c, null, "テスト商事")!.pcs !== 100) throw new Error("no size");
+  if (cartonFor(c, 9, "ほか")!.pcs !== 100 || cartonFor(null, 1) !== null || cartonFor(c)!.pcs !== 100) throw new Error("its own");
 });

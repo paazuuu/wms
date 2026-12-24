@@ -7446,5 +7446,42 @@
       }
     }
   },
-  "pzRecalc": "計算の重さに戻す"
+  "pzRecalc": "計算の重さに戻す",
+  "cbyFrom": "{supplier}の過去のPL（{n}箱）",
+  "@cbyFrom": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "cbyNoSupplier": "仕入先不明",
+  "cbyPcs": "{n}個",
+  "@cbyPcs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "cbyCartons": "{n}箱",
+  "@cbyCartons": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "cbyDiffer": "仕入先で箱が違う: {list}",
+  "@cbyDiffer": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "cbyTitle": "仕入先ごとの箱"
 }

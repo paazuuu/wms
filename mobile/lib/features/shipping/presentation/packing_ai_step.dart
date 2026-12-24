@@ -27,6 +27,8 @@ List<PkLine> pcPackingInput(List<(PcStockLine, int)> left) => [
           qty: left[i].$2.toDouble(),
           weightG: left[i].$1.line.unitWeightG,
           classCode: left[i].$1.classCode,
+          supplierId: left[i].$1.supplierId,
+          supplier: left[i].$1.supplierName,
           note: [left[i].$1.orderNo, left[i].$1.caseNo].whereType<String>().where((x) => x.isNotEmpty).join(' '),
         ),
     ];

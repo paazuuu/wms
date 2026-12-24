@@ -38,7 +38,7 @@ import {
 import {
   acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, hFailing, hHasError, hScore, packingChecks, pickBest, proposeEditPrompt,
 } from "../_shared/harness.ts";
-import { type CartonFact, packDraft, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
+import { cartonFor, type CartonFact, packDraft, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
 import { beforeDeadline, PACKING_DEADLINE_MS, PackingCancelled, packingFailCause, packingJob, packingRun } from "../_shared/packing_run.ts";
 
 const cors = {
@@ -58,7 +58,7 @@ function rowsText(rows: unknown[][]): string {
     .join("\n");
 }
 
-function lines(v: unknown): (PLine & { class_code?: string | null })[] {
+function lines(v: unknown): (PLine & { class_code?: string | null; supplier_id?: number | null; supplier?: string | null })[] {
   return (Array.isArray(v) ? v : []).filter((x) => x && typeof x === "object").slice(0, 400).map((x, i) => {
     const r = x as Record<string, unknown>;
     const num = (k: string) => (r[k] == null || r[k] === "" ? null : Number(r[k]));
@@ -75,6 +75,9 @@ function lines(v: unknown): (PLine & { class_code?: string | null })[] {
       size: r.size ? String(r.size).slice(0, 60) : null,
       // 0307: the 識別コード (HL, BL …): one to a pallet.
       class_code: r.class_code ? String(r.class_code).slice(0, 20) : null,
+      // 0319: whose goods: the cartons are as that supplier sends them.
+      supplier_id: num("supplier_id"),
+      supplier: r.supplier ? String(r.supplier).slice(0, 80) : null,
     };
   });
 }
@@ -137,7 +140,7 @@ Deno.serve(async (req) => {
       const cartons = (await rpc("packing_carton_facts", {
         p_codes: [...new Set(input.map((l) => l.product_code).filter((c): c is string => !!c))],
       }) ?? {}) as Record<string, CartonFact>;
-      for (const l of input) l.carton = l.product_code ? cartons[l.product_code] ?? null : null;
+      for (const l of input) l.carton = l.product_code ? cartonFor(cartons[l.product_code] ?? null, l.supplier_id, l.supplier) : null;
       const spec = palletSpec(await rpc("packing_pallet_settings", {}), body.constraints ? String(body.constraints) : null);
       const plan = planPallets(input, spec);
       const lineQty = new Map(input.map((l) => [l.line_no ?? 0, l.qty ?? 0]));
