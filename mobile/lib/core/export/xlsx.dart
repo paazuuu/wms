@@ -326,6 +326,12 @@ List<(String, String)> _sheetTargets(String? Function(String) text, {bool firstO
   return targets;
 }
 
+/// The sheets of an unzipped workbook: each one's name and path in the zip.
+List<(String, String)> xlsxSheetPaths(Archive zip) => _sheetTargets((name) {
+      final b = zip.findFile(name)?.readBytes();
+      return b == null ? null : utf8.decode(b, allowMalformed: true);
+    });
+
 /// The workbook as it came, its first sheet's rows in [marks] (0-based, in
 /// the order the sheet holds its rows — as [readXlsx] reads them) filled
 /// light red with a red frame, and why each was not taken written in a new

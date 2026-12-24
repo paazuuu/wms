@@ -7507,4 +7507,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String oplSplitDone(String n) {
     return '$n planned shipments made; each holds its stock.';
   }
+
+  @override
+  String get picModeOff => 'Without pictures';
+
+  @override
+  String get picModeOn => 'With pictures (trial)';
+
+  @override
+  String get picHelp =>
+      'Tap a picture to add that product as a line. With no code typed, the products that have a picture are shown, newest first.';
+
+  @override
+  String get picCatHelp => 'Tap a picture to open its catalog.';
+
+  @override
+  String get picGalleryNone =>
+      'No product has a picture yet. Collect them from the Excel files kept, or search by code and add one.';
+
+  @override
+  String get picNone => 'No picture';
+
+  @override
+  String get picOnly => 'Only with a picture';
+
+  @override
+  String get picOnlyNone => 'None of these has a picture.';
+
+  @override
+  String picLookWeb(String n) {
+    return 'Look for pictures on the web ($n)';
+  }
+
+  @override
+  String picLookDone(String n) {
+    return '$n pictures found on the web';
+  }
+
+  @override
+  String get picFromDocs => 'Collect pictures from the Excel files kept';
+
+  @override
+  String picFromDocsAt(String at, String of) {
+    return 'Reading Excel files $at/$of';
+  }
+
+  @override
+  String picFromDocsDone(String files, String n) {
+    return '$files Excel files read, $n pictures kept';
+  }
+
+  @override
+  String picFromDocsFailed(String n) {
+    return '$n Excel files could not be opened';
+  }
+
+  @override
+  String picFromFile(String n) {
+    return '$n pictures from the Excel kept as product pictures';
+  }
+
+  @override
+  String get picAdd => 'Add or replace the picture';
+
+  @override
+  String get picZoom => 'Enlarge';
+
+  @override
+  String get picSaved => 'Picture kept';
+
+  @override
+  String get picNotKept =>
+      'The picture was not kept (check the JAN, and that it is under 2 MB)';
+
+  @override
+  String get picSrcWeb => 'From the web';
+
+  @override
+  String get picSrcFile => 'From an Excel';
+
+  @override
+  String get picSrcHand => 'Added by hand';
+
+  @override
+  String get picSrcProduct => 'From the product';
 }

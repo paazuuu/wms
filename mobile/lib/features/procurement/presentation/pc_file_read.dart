@@ -11,6 +11,7 @@ import '../../../core/ui/ai_work_log.dart';
 import '../../../core/ui/reading_swarm.dart';
 import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../catalog/data/jan_photos.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'order_fill.dart';
@@ -63,7 +64,20 @@ Future<PcPicked?> pcReadBytes(BuildContext context, WidgetRef ref, PcStepKind ki
     ),
   );
   if (got == null) return null;
+  if (context.mounted && ref.read(pcRightsProvider).edit) unawaited(_keepPhotos(context, ref, name, bytes));
   return PcPicked(name, bytes, got);
+}
+
+/// The product pictures on the rows of an Excel just read, kept for the
+/// search with pictures (0308) — behind the work, saying so when some were.
+Future<void> _keepPhotos(BuildContext context, WidgetRef ref, String name, Uint8List bytes) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final version = ref.read(janPhotosKeptProvider.notifier);
+  final n = await keepSheetPhotos(() => ref.read(janPhotoRepositoryProvider), name, bytes);
+  if (n == 0) return;
+  if (version.mounted) version.state++;
+  if (messenger != null && messenger.mounted) messenger.showSnackBar(SnackBar(content: Text(l.picFromFile('$n'))));
 }
 
 /// A document kept in 書類 — one made or edited in ONLYOFFICE, its newest

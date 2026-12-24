@@ -7376,4 +7376,86 @@ class AppLocalizationsJa extends AppLocalizations {
   String oplSplitDone(String n) {
     return '$n 個の出庫（予定）を作りました。それぞれ、その分の在庫を取り置きます。';
   }
+
+  @override
+  String get picModeOff => '画像なし';
+
+  @override
+  String get picModeOn => '画像あり（試験中）';
+
+  @override
+  String get picHelp => '写真を押すと、その商品を行に追加します。品番を入れないときは、写真のある商品を新しい順に出します。';
+
+  @override
+  String get picCatHelp => '写真を押すと、そのカタログを開きます。';
+
+  @override
+  String get picGalleryNone =>
+      '写真のある商品はまだありません。「保管済みのExcelから写真を集める」を押すか、品番で探して写真を追加してください。';
+
+  @override
+  String get picNone => '写真なし';
+
+  @override
+  String get picOnly => '写真のあるものだけ';
+
+  @override
+  String get picOnlyNone => 'この結果に写真のある商品はありません。';
+
+  @override
+  String picLookWeb(String n) {
+    return '写真をWebで探す（$n）';
+  }
+
+  @override
+  String picLookDone(String n) {
+    return 'Webで$n件の写真が見つかりました';
+  }
+
+  @override
+  String get picFromDocs => '保管済みのExcelから写真を集める';
+
+  @override
+  String picFromDocsAt(String at, String of) {
+    return 'Excelを確認中 $at/$of';
+  }
+
+  @override
+  String picFromDocsDone(String files, String n) {
+    return 'Excel $files件を確認し、$n件の写真を登録しました';
+  }
+
+  @override
+  String picFromDocsFailed(String n) {
+    return '開けなかったExcelが$n件あります';
+  }
+
+  @override
+  String picFromFile(String n) {
+    return 'Excelの写真$n件を商品の写真に登録しました';
+  }
+
+  @override
+  String get picAdd => '写真を追加・差し替え';
+
+  @override
+  String get picZoom => '大きく見る';
+
+  @override
+  String get picSaved => '写真を登録しました';
+
+  @override
+  String get picNotKept => '写真を登録できませんでした（JANが正しいか、画像が2MB以下かを確認してください）';
+
+  @override
+  String get picSrcWeb => 'Webの写真';
+
+  @override
+  String get picSrcFile => 'Excelの写真';
+
+  @override
+  String get picSrcHand => '手で登録';
+
+  @override
+  String get picSrcProduct => '商品マスタの写真';
 }

@@ -19,12 +19,17 @@
 //   POST   /jan-catalog/pdf/finish  counted, and products' weights filled
 //   POST   /jan-catalog/photos      products' pictures from the web page their
 //                                  name was found on (0166)
+//   POST   /jan-catalog/photos/jans the kept pictures of JANs, as links
+//                                  (0179; with look: looked up on the web)
+//   POST   /jan-catalog/photos/keep pictures put in (0308): from an Excel's
+//                                  rows, or by a person
 // After every read, products' weights are filled from the catalogs (and the
 // AI's where there is none) by apply_jan_weights (0155).
 // Writing needs product.manage (or the scheduler's secret) and goes through
 // the service role; reading the table is open to product.view.
 import { adminClient, callerClient, clientPermitted, notPermittedMessage } from "../_shared/require_permission.ts";
 import { purgeAllowed } from "../_shared/purge.ts";
+import { PHOTO_EXT, photoIn, photoReplaces } from "../_shared/jan_photo.ts";
 import { htmlText, htmlTitle, pageImageUrl, safeReferenceUrl, sha256Hex, snapshotFolder } from "../_shared/reference.ts";
 import {
   type CatalogEntry,
@@ -351,9 +356,12 @@ async function fetchPagePhoto(page: string | null): Promise<Fetched> {
   const url = page ? safeReferenceUrl(page) : null;
   if (!url) return { reason: "no_page", page };
   let html: string;
+  // The page itself when the address only led to it (a search's link).
+  let at = url;
   try {
     const res = await fetch(url, { headers: { "User-Agent": BROWSER_UA, "Accept": "text/html" }, signal: AbortSignal.timeout(15000) });
     if (!res.ok) return { reason: `page_http_${res.status}`, page: url.href };
+    at = safeReferenceUrl(res.url) ?? url;
     const bytes = new Uint8Array(await res.arrayBuffer());
     if (bytes.length > PHOTO_PAGE_MAX) return { reason: "page_too_large", page: url.href };
     const type = res.headers.get("content-type") ?? "";
@@ -366,12 +374,12 @@ async function fetchPagePhoto(page: string | null): Promise<Fetched> {
   } catch (e) {
     return { reason: `page_unreachable: ${e}`.slice(0, 200), page: url.href };
   }
-  const img = pageImageUrl(html, url);
+  const img = pageImageUrl(html, at);
   const safe = img ? safeReferenceUrl(img.href) : null;
   if (!safe) return { reason: "no_image", page: url.href };
   let body: Uint8Array, ctype: string;
   try {
-    const res = await fetch(safe, { headers: { "User-Agent": BROWSER_UA, "Referer": url.href }, signal: AbortSignal.timeout(15000) });
+    const res = await fetch(safe, { headers: { "User-Agent": BROWSER_UA, "Referer": at.href }, signal: AbortSignal.timeout(15000) });
     if (!res.ok) return { reason: `image_http_${res.status}`, page: url.href };
     ctype = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
     body = new Uint8Array(await res.arrayBuffer());
@@ -386,7 +394,7 @@ async function fetchPagePhoto(page: string | null): Promise<Fetched> {
   }
   if (!PHOTO_TYPES[ctype]) return { reason: "not_an_image", page: url.href };
   if (body.length < 1000 || body.length > PHOTO_MAX) return { reason: "image_size", page: url.href };
-  return { body, ctype, page: url.href, image: safe.href };
+  return { body, ctype, page: at.href, image: safe.href };
 }
 
 /** The page a JAN's name was found on (0164), if it was looked up. */
@@ -395,7 +403,10 @@ async function pageOf(admin: Admin, jan: string): Promise<string | null> {
   return (data?.source_url as string | null) ?? null;
 }
 
-type JanPhoto = { jan: string; found: boolean; storage_path: string | null; content_type: string | null; page_url: string | null };
+type JanPhoto = {
+  jan: string; found: boolean; storage_path: string | null; content_type: string | null; page_url: string | null;
+  source?: string | null; from_name?: string | null;
+};
 
 /** A JAN's picture as kept (0179): looked up on the web only the first time
  * — found or not — and kept in product-images under jan/. [look] false: only
@@ -404,10 +415,13 @@ type JanPhoto = { jan: string; found: boolean; storage_path: string | null; cont
 async function janPhoto(admin: Admin, jan: string, look: boolean, pageUrl: string | null = null): Promise<JanPhoto | null> {
   const { data: kept } = await admin.from("jan_photos").select("*").eq("jan", jan).maybeSingle();
   if (kept && !pageUrl) return kept as JanPhoto;
+  // One from a file or put in by a person is not lost to the web's (0308).
+  if (kept?.found && kept.source !== "web") return kept as JanPhoto;
   if (!look) return null;
   const got = await fetchPagePhoto(pageUrl ?? await pageOf(admin, jan));
   if ("reason" in got) {
     if (got.reason === "no_page") return null;
+    if (kept?.found) return kept as JanPhoto;
     const row = { jan, found: false, reason: got.reason, page_url: got.page, storage_path: null, content_type: null, looked_at: new Date().toISOString() };
     await admin.from("jan_photos").upsert(row);
     return row as JanPhoto;
@@ -464,8 +478,25 @@ async function janPhotosRoute(admin: Admin, body: any): Promise<[number, unknown
   // rest come back next time).
   const { data: keptRows } = await admin.from("jan_photos").select("*").in("jan", jans);
   const kept = new Map((keptRows ?? []).map((r) => [r.jan as string, r as JanPhoto]));
+  // A product's own picture (0166) for a JAN with none of its own.
+  const bare = jans.filter((j) => !kept.get(j)?.found);
+  if (bare.length > 0) {
+    const { data: prods } = await admin.from("products").select("id, jan_code").in("jan_code", bare);
+    const janOf = new Map((prods ?? []).map((p) => [p.id as number, p.jan_code as string]));
+    if (janOf.size > 0) {
+      const { data: own } = await admin.from("product_images").select("product_id, storage_path, content_type, source_url")
+        .in("product_id", [...janOf.keys()]).is("withdrawn_at", null).order("position").order("id");
+      for (const o of own ?? []) {
+        const jan = janOf.get(o.product_id as number)!;
+        if (kept.get(jan)?.found) continue;
+        kept.set(jan, { jan, found: true, storage_path: o.storage_path, content_type: o.content_type, page_url: o.source_url, source: "product" });
+      }
+    }
+  }
   let looked = 0;
-  const results: { jan: string; found: boolean; url: string | null; page_url: string | null }[] = [];
+  const results: {
+    jan: string; found: boolean; looked: boolean; url: string | null; page_url: string | null; source: string | null; from_name: string | null;
+  }[] = [];
   for (const jan of jans) {
     let photo = kept.get(jan) ?? null;
     if (!photo && look && looked < 10) {
@@ -477,9 +508,50 @@ async function janPhotosRoute(admin: Admin, body: any): Promise<[number, unknown
       const { data } = await admin.storage.from("product-images").createSignedUrl(photo.storage_path, 3600);
       url = data?.signedUrl ?? null;
     }
-    results.push({ jan, found: !!photo?.found, url, page_url: photo?.page_url ?? null });
+    results.push({
+      jan, found: !!photo?.found, looked: !!photo, url, page_url: photo?.page_url ?? null,
+      source: photo?.found ? photo.source ?? "web" : null, from_name: photo?.from_name ?? null,
+    });
   }
   return [200, { data: { results } }];
+}
+
+/** POST /photos/keep {source: file | hand, from_name?, items: [{jan, data}]}:
+ * pictures put in for JANs (0308), at most ten a call. */
+// deno-lint-ignore no-explicit-any
+async function keepPhotosRoute(admin: Admin, body: any, userId: string): Promise<[number, unknown]> {
+  const source = body?.source === "hand" ? "hand" : body?.source === "file" ? "file" : null;
+  if (!source) return [400, { message: "source must be file or hand" }];
+  const items = (Array.isArray(body?.items) ? body.items : []).slice(0, 10);
+  if (items.length === 0) return [400, { message: "items are required" }];
+  const from = String(body?.from_name ?? "").trim().slice(0, 300) || null;
+  const results: { jan: string; ok: boolean; reason?: string }[] = [];
+  for (const raw of items) {
+    const p = photoIn(raw);
+    const jan = String(raw?.jan ?? "").slice(0, 20);
+    if ("reason" in p) {
+      results.push({ jan, ok: false, reason: p.reason });
+      continue;
+    }
+    const { data: kept } = await admin.from("jan_photos").select("*").eq("jan", p.jan).maybeSingle();
+    if (!photoReplaces(kept, source)) {
+      results.push({ jan, ok: false, reason: "has_photo" });
+      continue;
+    }
+    // A name of its own: a link to the one before is not kept showing it.
+    const path = `jan/${p.jan}_${Date.now()}.${PHOTO_EXT[p.ctype]}`;
+    const up = await admin.storage.from("product-images").upload(path, p.body, { contentType: p.ctype, upsert: false });
+    if (up.error) {
+      results.push({ jan, ok: false, reason: `upload: ${up.error.message}` });
+      continue;
+    }
+    const { error } = await admin.from("jan_photos").upsert({
+      jan: p.jan, found: true, storage_path: path, content_type: p.ctype, byte_size: p.body.length, source, from_name: from,
+      kept_by: userId, page_url: null, image_url: null, reason: null, looked_at: new Date().toISOString(),
+    });
+    results.push(error ? { jan, ok: false, reason: error.message } : { jan, ok: true });
+  }
+  return [200, { data: { results, kept: results.filter((r) => r.ok).length } }];
 }
 
 /** POST /photos {product_ids? | jans?, page_url?, again?}: up to ten
@@ -801,6 +873,23 @@ Deno.serve(async (req) => {
       return json({ data: data ?? [] });
     }
 
+    // A JAN's picture shown to who may see the goods' pictures, looked up or
+    // put in by who may make an order (0308) — before the check below, which
+    // is for the catalogs themselves.
+    if (req.method === "POST" && rest[0] === "photos" && rest.length === 2 && (rest[1] === "jans" || rest[1] === "keep")) {
+      const who = byScheduler ? null : (await caller.auth.getUser()).data?.user?.id ?? null;
+      if (!who) return json({ message: "sign in required" }, 401);
+      const body = await req.json().catch(() => ({}));
+      const writes = rest[1] === "keep" || body?.look === true;
+      const may = async (fn: string) => (await caller.rpc(fn)).data === true;
+      const ok = writes
+        ? (await may("pc_can_edit")) || (await clientPermitted(caller, "product.manage"))
+        : (await may("can_view_product_images")) || (await may("pc_can_view"));
+      if (!ok) return json({ message: notPermittedMessage(writes ? "purchase_order.manage" : "product.view") }, 403);
+      const [status, out] = rest[1] === "keep" ? await keepPhotosRoute(admin, body, who) : await janPhotosRoute(admin, body);
+      return json(out, status);
+    }
+
     if (!byScheduler && !(await clientPermitted(caller, "product.manage"))) {
       return json({ message: notPermittedMessage("product.manage") }, 403);
     }
@@ -844,14 +933,6 @@ Deno.serve(async (req) => {
         const [status, out] = await referenceRoute(admin, rest, body, userId);
         return json(out, status);
       }
-    }
-
-    // A JAN's kept picture, looked up once (0179): anyone signed in.
-    if (req.method === "POST" && rest[0] === "photos" && rest.length === 2 && rest[1] === "jans") {
-      if (byScheduler || !userId) return json({ message: "sign in required" }, 401);
-      const body = await req.json().catch(() => ({}));
-      const [status, out] = await janPhotosRoute(admin, body);
-      return json(out, status);
     }
 
     // A product's picture from the web (0166): as the person who asked.

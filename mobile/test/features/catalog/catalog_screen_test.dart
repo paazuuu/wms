@@ -3,13 +3,16 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/api/api_result.dart';
+import 'package:wms_mobile/core/ui/local_prefs.dart';
 import 'package:wms_mobile/features/catalog/data/catalog_repository.dart';
+import 'package:wms_mobile/features/catalog/data/jan_photos.dart';
 import 'package:wms_mobile/features/catalog/data/pdf_text.dart';
 import 'package:wms_mobile/features/catalog/domain/catalog.dart';
 import 'package:wms_mobile/features/catalog/presentation/catalog_screen.dart';
 
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
+import 'jan_pictures_test.dart' show FakePhotos;
 
 class _FakeCatalogs implements CatalogRepository {
   final filters = <CatalogFilter>[];
@@ -257,6 +260,26 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(cats.searchedBy.last, ('ボールペン 黒', CatalogField.name, 'テスト文具', null));
+  });
+
+  testWidgets('the search with pictures, and back to the list', (tester) async {
+    addTearDown(() => writeLocalPref('search.pictures', null));
+    await pumpPc(tester, const CatalogScreen(), FakeProcurementRepository(), overrides: [
+      catalogRepositoryProvider.overrideWithValue(_FakeCatalogs()),
+      catalogCanEditProvider.overrideWithValue(false),
+      janPhotoRepositoryProvider.overrideWithValue(FakePhotos()),
+    ]);
+    await tester.enterText(find.byKey(const ValueKey('catalog-find')), 'TN-1');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('picture-grid')), findsNothing);
+    await tester.tap(find.text('画像あり（試験中）'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('picture-grid')), findsOneWidget);
+    expect(find.text('JAN 4909999000014'), findsOneWidget);
+    await tester.tap(find.text('画像なし'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('picture-grid')), findsNothing);
   });
 
   test('what an address added by URL is kept as', () {

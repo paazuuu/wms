@@ -7324,4 +7324,85 @@ class AppLocalizationsZh extends AppLocalizations {
   String oplSplitDone(String n) {
     return '已建立 $n 个出库（预定），各自保留相应库存。';
   }
+
+  @override
+  String get picModeOff => '无图片';
+
+  @override
+  String get picModeOn => '有图片（试用）';
+
+  @override
+  String get picHelp => '点击图片即可将该商品添加为一行。未输入型号时，按时间从新到旧显示有图片的商品。';
+
+  @override
+  String get picCatHelp => '点击图片即可打开该目录。';
+
+  @override
+  String get picGalleryNone => '还没有带图片的商品。请从已保存的Excel中收集图片，或按型号搜索后添加。';
+
+  @override
+  String get picNone => '无图片';
+
+  @override
+  String get picOnly => '仅显示有图片的';
+
+  @override
+  String get picOnlyNone => '这些结果中没有带图片的商品。';
+
+  @override
+  String picLookWeb(String n) {
+    return '在网上查找图片（$n）';
+  }
+
+  @override
+  String picLookDone(String n) {
+    return '在网上找到$n张图片';
+  }
+
+  @override
+  String get picFromDocs => '从已保存的Excel中收集图片';
+
+  @override
+  String picFromDocsAt(String at, String of) {
+    return '正在读取Excel $at/$of';
+  }
+
+  @override
+  String picFromDocsDone(String files, String n) {
+    return '已读取$files个Excel，登记了$n张图片';
+  }
+
+  @override
+  String picFromDocsFailed(String n) {
+    return '有$n个Excel无法打开';
+  }
+
+  @override
+  String picFromFile(String n) {
+    return '已将Excel中的$n张图片登记为商品图片';
+  }
+
+  @override
+  String get picAdd => '添加或更换图片';
+
+  @override
+  String get picZoom => '放大';
+
+  @override
+  String get picSaved => '图片已登记';
+
+  @override
+  String get picNotKept => '图片未能登记（请确认JAN是否正确、图片是否小于2MB）';
+
+  @override
+  String get picSrcWeb => '来自网络';
+
+  @override
+  String get picSrcFile => '来自Excel';
+
+  @override
+  String get picSrcHand => '手动登记';
+
+  @override
+  String get picSrcProduct => '来自商品资料';
 }

@@ -13,6 +13,7 @@ import '../../procurement/presentation/pc_ui.dart';
 import '../data/catalog_repository.dart';
 import '../data/pdf_text.dart';
 import '../domain/catalog.dart';
+import 'jan_picture_grid.dart';
 
 /// Who may keep catalogs: those who manage orders or products.
 final catalogCanEditProvider = Provider<bool>((ref) {
@@ -205,6 +206,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
               ]),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                const PictureModeSwitch(),
                 for (final f in CatalogField.values)
                   ChoiceChip(
                     key: ValueKey('find-field-${f.name}'),
@@ -248,7 +250,24 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
               if (_hits != null && !_searching) ...[
                 const SizedBox(height: 8),
                 Text(l.catHits(_hits!.length), style: t.textTheme.bodySmall),
-                for (final h in _hits!) _HitTile(h),
+                if (ref.watch(pictureModeProvider) && _hits!.isNotEmpty) ...[
+                  Text(l.picCatHelp, style: t.textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  JanPictureGrid(
+                    canEdit: canEdit || ref.watch(pcRightsProvider).edit,
+                    maxHeight: 640,
+                    items: [
+                      for (final h in _hits!)
+                        PictureItem(
+                          jan: h.jan,
+                          title: h.lineText ?? h.codeHint ?? h.catalog,
+                          lines: [h.catalog, [if (h.year != null) l.catYear(h.year!), if (h.page != null) l.catPage(h.page!)].join(' · ')],
+                          onTap: () => _openHit(context, ref, h),
+                        ),
+                    ],
+                  ),
+                ] else
+                  for (final h in _hits!) _HitTile(h),
               ],
             ]),
           ),
@@ -840,6 +859,23 @@ class _FileTile extends ConsumerWidget {
   }
 }
 
+/// The page a hit is on: its PDF opened, or the catalog on the web.
+Future<void> _openHit(BuildContext context, WidgetRef ref, CatalogHit h) async {
+  if (h.filePath != null) {
+    final tab = openHtmlTab();
+    final b = await pcRun(context, ref.read(catalogRepositoryProvider).bytes(h.filePath!));
+    if (b == null) {
+      tab?.close();
+    } else if (tab != null) {
+      tab.showBytes(b, 'application/pdf');
+    } else {
+      await saveBytes(h.fileName ?? 'catalog.pdf', b);
+    }
+  } else if (h.pageUrl != null) {
+    openExternalUrl(h.pageUrl!);
+  }
+}
+
 class _HitTile extends ConsumerWidget {
   const _HitTile(this.h);
 
@@ -859,21 +895,7 @@ class _HitTile extends ConsumerWidget {
       ].join('\n')),
       isThreeLine: h.lineText != null,
       trailing: const Icon(Icons.open_in_new, size: 18),
-      onTap: () async {
-        if (h.filePath != null) {
-          final tab = openHtmlTab();
-          final b = await pcRun(context, ref.read(catalogRepositoryProvider).bytes(h.filePath!));
-          if (b == null) {
-            tab?.close();
-          } else if (tab != null) {
-            tab.showBytes(b, 'application/pdf');
-          } else {
-            await saveBytes(h.fileName ?? 'catalog.pdf', b);
-          }
-        } else if (h.pageUrl != null) {
-          openExternalUrl(h.pageUrl!);
-        }
-      },
+      onTap: () => _openHit(context, ref, h),
     );
   }
 }

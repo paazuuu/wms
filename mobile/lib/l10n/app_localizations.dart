@@ -12595,6 +12595,144 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{n} 個の出庫（予定）を作りました。それぞれ、その分の在庫を取り置きます。'**
   String oplSplitDone(String n);
+
+  /// No description provided for @picModeOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'画像なし'**
+  String get picModeOff;
+
+  /// No description provided for @picModeOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'画像あり（試験中）'**
+  String get picModeOn;
+
+  /// No description provided for @picHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を押すと、その商品を行に追加します。品番を入れないときは、写真のある商品を新しい順に出します。'**
+  String get picHelp;
+
+  /// No description provided for @picCatHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を押すと、そのカタログを開きます。'**
+  String get picCatHelp;
+
+  /// No description provided for @picGalleryNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真のある商品はまだありません。「保管済みのExcelから写真を集める」を押すか、品番で探して写真を追加してください。'**
+  String get picGalleryNone;
+
+  /// No description provided for @picNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真なし'**
+  String get picNone;
+
+  /// No description provided for @picOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真のあるものだけ'**
+  String get picOnly;
+
+  /// No description provided for @picOnlyNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'この結果に写真のある商品はありません。'**
+  String get picOnlyNone;
+
+  /// No description provided for @picLookWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真をWebで探す（{n}）'**
+  String picLookWeb(String n);
+
+  /// No description provided for @picLookDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webで{n}件の写真が見つかりました'**
+  String picLookDone(String n);
+
+  /// No description provided for @picFromDocs.
+  ///
+  /// In ja, this message translates to:
+  /// **'保管済みのExcelから写真を集める'**
+  String get picFromDocs;
+
+  /// No description provided for @picFromDocsAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excelを確認中 {at}/{of}'**
+  String picFromDocsAt(String at, String of);
+
+  /// No description provided for @picFromDocsDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel {files}件を確認し、{n}件の写真を登録しました'**
+  String picFromDocsDone(String files, String n);
+
+  /// No description provided for @picFromDocsFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'開けなかったExcelが{n}件あります'**
+  String picFromDocsFailed(String n);
+
+  /// No description provided for @picFromFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excelの写真{n}件を商品の写真に登録しました'**
+  String picFromFile(String n);
+
+  /// No description provided for @picAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を追加・差し替え'**
+  String get picAdd;
+
+  /// No description provided for @picZoom.
+  ///
+  /// In ja, this message translates to:
+  /// **'大きく見る'**
+  String get picZoom;
+
+  /// No description provided for @picSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を登録しました'**
+  String get picSaved;
+
+  /// No description provided for @picNotKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を登録できませんでした（JANが正しいか、画像が2MB以下かを確認してください）'**
+  String get picNotKept;
+
+  /// No description provided for @picSrcWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webの写真'**
+  String get picSrcWeb;
+
+  /// No description provided for @picSrcFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excelの写真'**
+  String get picSrcFile;
+
+  /// No description provided for @picSrcHand.
+  ///
+  /// In ja, this message translates to:
+  /// **'手で登録'**
+  String get picSrcHand;
+
+  /// No description provided for @picSrcProduct.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品マスタの写真'**
+  String get picSrcProduct;
 }
 
 class _AppLocalizationsDelegate

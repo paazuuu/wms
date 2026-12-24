@@ -6387,5 +6387,76 @@
         "type": "String"
       }
     }
-  }
+  },
+  "picModeOff": "画像なし",
+  "picModeOn": "画像あり（試験中）",
+  "picHelp": "写真を押すと、その商品を行に追加します。品番を入れないときは、写真のある商品を新しい順に出します。",
+  "picCatHelp": "写真を押すと、そのカタログを開きます。",
+  "picGalleryNone": "写真のある商品はまだありません。「保管済みのExcelから写真を集める」を押すか、品番で探して写真を追加してください。",
+  "picNone": "写真なし",
+  "picOnly": "写真のあるものだけ",
+  "picOnlyNone": "この結果に写真のある商品はありません。",
+  "picLookWeb": "写真をWebで探す（{n}）",
+  "@picLookWeb": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "picLookDone": "Webで{n}件の写真が見つかりました",
+  "@picLookDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "picFromDocs": "保管済みのExcelから写真を集める",
+  "picFromDocsAt": "Excelを確認中 {at}/{of}",
+  "@picFromDocsAt": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "of": {
+        "type": "String"
+      }
+    }
+  },
+  "picFromDocsDone": "Excel {files}件を確認し、{n}件の写真を登録しました",
+  "@picFromDocsDone": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "picFromDocsFailed": "開けなかったExcelが{n}件あります",
+  "@picFromDocsFailed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "picFromFile": "Excelの写真{n}件を商品の写真に登録しました",
+  "@picFromFile": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "picAdd": "写真を追加・差し替え",
+  "picZoom": "大きく見る",
+  "picSaved": "写真を登録しました",
+  "picNotKept": "写真を登録できませんでした（JANが正しいか、画像が2MB以下かを確認してください）",
+  "picSrcWeb": "Webの写真",
+  "picSrcFile": "Excelの写真",
+  "picSrcHand": "手で登録",
+  "picSrcProduct": "商品マスタの写真"
 }

@@ -222,6 +222,9 @@ typedef PcOfficeStatus = ({bool configured, String? server, bool ok});
 typedef PcDocAdded = ({int id, int version, String? label});
 
 abstract class ProcurementRepository {
+  /// The products with a picture kept, newest first, as search hits (0308).
+  Future<ApiResult<List<PcCodeHit>>> photoGallery({String? maker, int limit = 60});
+
   Future<ApiResult<List<PcOrderRow>>> orders(PcFilter filter);
   Future<ApiResult<PcOrder>> order(int id);
 
@@ -1117,6 +1120,10 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
         'p': {'case_id': caseId, 'kind': kind.name, 'happened_at': at?.toUtc().toIso8601String(), 'note': note},
       },
       (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<List<PcCodeHit>>> photoGallery({String? maker, int limit = 60}) => _rpc(
+      'pc_photo_gallery', {'p': {'maker': maker, 'limit': limit}}, (d) => [for (final e in _list(d)) PcCodeHit.fromJson(e)]);
 
   @override
   Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30}) => _rpc(

@@ -815,6 +815,12 @@ class FakeProcurementRepository implements ProcurementRepository {
   final codeAsked = <String>[];
 
   @override
+  Future<ApiResult<List<PcCodeHit>>> photoGallery({String? maker, int limit = 60}) async => ApiSuccess(gallery);
+
+  /// The products with a picture kept.
+  List<PcCodeHit> gallery = const [];
+
+  @override
   Future<ApiResult<List<PcCodeHit>>> codeSearch(String q, {String? maker, int limit = 30}) async {
     codeAsked.add(q);
     String key(String? s) => (s ?? '').toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
