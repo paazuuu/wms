@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/ui/menu_button.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/doc_name.dart';
@@ -67,24 +68,31 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 onSubmitted: (v) => setState(() => _word = v.trim().isEmpty ? null : v.trim()),
               ),
             ),
-            ChoiceChip(label: Text(l.pcFilterAll), selected: _kind == null, onSelected: (_) => setState(() => _kind = null)),
-            for (final k in _kinds)
-              if (ref.watch(pcRightsProvider).edit || !const {'invoice', 'comparison'}.contains(k))
-              ChoiceChip(
-                key: ValueKey('docs-kind-$k'),
-                label: Text(pcDocLabel(l, k)),
-                selected: _kind == k,
-                onSelected: (_) => setState(() => _kind = _kind == k ? null : k),
-              ),
+            // What is chosen is on the button itself.
+            MenuButton(
+              key: const ValueKey('docs-kind'),
+              label: _kind == null ? l.ibxKind : pcDocLabel(l, _kind!),
+              icon: Icons.filter_alt_outlined,
+              filled: _kind != null,
+              actions: [
+                MenuAction(l.pcFilterAll, () => setState(() => _kind = null), key: const ValueKey('docs-kind-all')),
+                for (final k in _kinds)
+                  if (ref.watch(pcRightsProvider).edit || !const {'invoice', 'comparison'}.contains(k))
+                    MenuAction(pcDocLabel(l, k), () => setState(() => _kind = k), key: ValueKey('docs-kind-$k')),
+              ],
+            ),
             // 社外用・社内用・受け取り: what goes out kept apart from what is ours.
-            for (final a in PcAudience.values)
-              ChoiceChip(
-                key: ValueKey('docs-aud-${a.name}'),
-                avatar: const Icon(Icons.filter_alt_outlined, size: 16),
-                label: Text(pcAudienceLabel(l, a)),
-                selected: _audience == a,
-                onSelected: (_) => setState(() => _audience = _audience == a ? null : a),
-              ),
+            MenuButton(
+              key: const ValueKey('docs-aud'),
+              label: _audience == null ? l.mnAudience : pcAudienceLabel(l, _audience!),
+              icon: Icons.filter_alt_outlined,
+              filled: _audience != null,
+              actions: [
+                MenuAction(l.pcFilterAll, () => setState(() => _audience = null), key: const ValueKey('docs-aud-all')),
+                for (final a in PcAudience.values)
+                  MenuAction(pcAudienceLabel(l, a), () => setState(() => _audience = a), key: ValueKey('docs-aud-${a.name}')),
+              ],
+            ),
             if (_deal != null)
               InputChip(
                 key: const ValueKey('docs-deal-clear'),

@@ -63,6 +63,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.officeAsked, [3]);
     expect(find.text('ONLYOFFICEがまだ設定されていません（サーバーの場所と合言葉）'), findsOneWidget);
+    // Download and a new version are behind ⋮.
+    await tester.tap(find.byKey(const ValueKey('doc-more-3')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('doc-download-3')), findsOneWidget);
     expect(find.byKey(const ValueKey('doc-upload-3')), findsOneWidget);
   });
 

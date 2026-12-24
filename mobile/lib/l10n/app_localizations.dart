@@ -14335,6 +14335,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'請求書を選ぶ'**
   String get mfChoose;
+
+  /// No description provided for @mnRegister.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録する'**
+  String get mnRegister;
+
+  /// No description provided for @mnSelect.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめて選ぶ'**
+  String get mnSelect;
+
+  /// No description provided for @mnUseFor.
+  ///
+  /// In ja, this message translates to:
+  /// **'使い道を変える'**
+  String get mnUseFor;
+
+  /// No description provided for @mnAudience.
+  ///
+  /// In ja, this message translates to:
+  /// **'社外用・社内用'**
+  String get mnAudience;
 }
 
 class _AppLocalizationsDelegate

@@ -8348,4 +8348,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mfChoose => '請求書を選ぶ';
+
+  @override
+  String get mnRegister => '登録する';
+
+  @override
+  String get mnSelect => 'まとめて選ぶ';
+
+  @override
+  String get mnUseFor => '使い道を変える';
+
+  @override
+  String get mnAudience => '社外用・社内用';
 }

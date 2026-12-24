@@ -714,22 +714,15 @@ class _Examples extends ConsumerWidget {
                         if (e.note != null) e.note!,
                         if (e.at != null) fmtDay(e.at),
                       ].join(' · ')),
-                      trailing: Wrap(children: [
+                      trailing: MenuButton(key: ValueKey('iva-example-more-${e.id}'), tooltip: l.mnMore, actions: [
                         if (e.packingPath != null)
-                          IconButton(tooltip: e.packingFileName, icon: const Icon(Icons.pallet), onPressed: () => open(e.packingPath, e.packingFileName)),
+                          MenuAction(e.packingFileName ?? e.packingPath!.split('/').last, () => open(e.packingPath, e.packingFileName), icon: Icons.pallet),
                         if (e.invoicePath != null)
-                          IconButton(
-                              tooltip: e.invoiceFileName,
-                              icon: const Icon(Icons.request_page_outlined),
-                              onPressed: () => open(e.invoicePath, e.invoiceFileName)),
+                          MenuAction(e.invoiceFileName ?? e.invoicePath!.split('/').last, () => open(e.invoicePath, e.invoiceFileName), icon: Icons.request_page_outlined),
                         if (rights.edit || rights.ship)
-                          IconButton(
-                            tooltip: l.pkaArchiveExample,
-                            icon: const Icon(Icons.archive_outlined),
-                            onPressed: () async {
-                              if (await pcRun(context, repo.archiveExample(e.id)) != null) ref.invalidate(ivExamplesProvider);
-                            },
-                          ),
+                          MenuAction(l.pkaArchiveExample, () async {
+                            if (await pcRun(context, repo.archiveExample(e.id)) != null) ref.invalidate(ivExamplesProvider);
+                          }, icon: Icons.archive_outlined),
                       ]),
                     ),
                   ),

@@ -2395,5 +2395,9 @@
   "ibxRemove": "从列表移除",
   "ibxClearDone": "移除已完成的",
   "ibxLeft": "剩余 {n} 件",
-  "mfChoose": "选择请款单"
+  "mfChoose": "选择请款单",
+  "mnRegister": "登记",
+  "mnSelect": "批量选择",
+  "mnUseFor": "更改用途",
+  "mnAudience": "对外・对内"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/router/app_router.dart';
 import '../../../l10n/app_localizations.dart';
@@ -131,37 +132,16 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
             icon: const Icon(Icons.travel_explore),
             label: Text(l.knLookup),
           ),
-          if (rights.edit) ...[
-            OutlinedButton.icon(
-              key: const ValueKey('kn-teach'),
-              onPressed: _teach,
-              icon: const Icon(Icons.add_link),
-              label: Text(l.knTeach),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('kn-add'),
-              onPressed: () => _edit(),
-              icon: const Icon(Icons.add),
-              label: Text(l.knAdd),
-            ),
-          ],
-          TextButton.icon(
-            onPressed: () => context.go(AppRoutes.catalogs),
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: Text(l.knPdfShelf),
-          ),
-          TextButton.icon(
-            key: const ValueKey('kn-packing-ai'),
-            onPressed: () => context.go(AppRoutes.packingAi),
-            icon: const Icon(Icons.auto_awesome),
-            label: Text(l.pkaNavLink),
-          ),
-          TextButton.icon(
-            key: const ValueKey('kn-invoice-ai'),
-            onPressed: () => context.go(AppRoutes.invoiceAi),
-            icon: const Icon(Icons.request_page_outlined),
-            label: Text(l.ivaNav),
-          ),
+          if (rights.edit)
+            MenuButton(key: const ValueKey('kn-register'), label: l.mnRegister, icon: Icons.add, actions: [
+              MenuAction(l.knTeach, _teach, icon: Icons.add_link, key: const ValueKey('kn-teach')),
+              MenuAction(l.knAdd, () => _edit(), icon: Icons.edit_outlined, key: const ValueKey('kn-add')),
+            ]),
+          MenuButton(key: const ValueKey('kn-more'), tooltip: l.mnMore, actions: [
+            MenuAction(l.knPdfShelf, () => context.go(AppRoutes.catalogs), icon: Icons.picture_as_pdf_outlined),
+            MenuAction(l.pkaNavLink, () => context.go(AppRoutes.packingAi), icon: Icons.auto_awesome, key: const ValueKey('kn-packing-ai')),
+            MenuAction(l.ivaNav, () => context.go(AppRoutes.invoiceAi), icon: Icons.request_page_outlined, key: const ValueKey('kn-invoice-ai')),
+          ]),
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [

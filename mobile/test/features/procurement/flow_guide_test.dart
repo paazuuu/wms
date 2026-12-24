@@ -60,7 +60,7 @@ void main() {
     expect(find.descendant(of: flow, matching: find.text('済')), findsNWidgets(2));
 
     // 最終案: no file — skipped, the counts carried on.
-    await tester.tap(find.byKey(const ValueKey('skip-step-reply')));
+    await tapMenu(tester, 'step-more-menu', 'skip-step-reply');
     await tester.pumpAndSettle();
     expect(find.text('「最終案（数量の調整）」を飛ばしますか？'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('skip-confirm')));

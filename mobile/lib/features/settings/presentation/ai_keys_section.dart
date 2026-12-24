@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../core/api/api_result.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../procurement/presentation/pc_ui.dart';
@@ -283,43 +284,20 @@ class _AiKeysSectionState extends ConsumerState<AiKeysSection> {
                 : const Icon(Icons.wifi_tethering, size: 18),
             label: Text(l.aikPing),
           ),
-          if (!k.reading)
-            OutlinedButton(
-              key: ValueKey('aik-read-${k.id}'),
-              onPressed: _busy ? null : () => _run(() => _repo.use('general', k.id), l.aikSwitched),
-              child: Text(l.aikUseReading),
-            ),
-          if (!k.lookup)
-            OutlinedButton(
-              key: ValueKey('aik-lookup-${k.id}'),
-              onPressed: _busy ? null : () => _run(() => _repo.use('spec_lookup', k.id), l.aikSwitched),
-              child: Text(l.aikUseLookup),
-            ),
-          if (k.spare)
-            TextButton(
-              key: ValueKey('aik-unspare-${k.id}'),
-              onPressed: _busy ? null : () => _run(() => _repo.spare(null), l.aikSpareSet),
-              child: Text(l.aikUnspare),
-            )
-          else
-            OutlinedButton(
-              key: ValueKey('aik-spare-${k.id}'),
-              onPressed: _busy ? null : () => _run(() => _repo.spare(k.id), l.aikSpareSet),
-              child: Text(l.aikMakeSpare),
-            ),
-          TextButton.icon(
-            key: ValueKey('aik-edit-${k.id}'),
-            onPressed: _busy ? null : () => _edit(k),
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            label: Text(l.aikEdit),
-          ),
-          TextButton.icon(
-            key: ValueKey('aik-retire-${k.id}'),
-            style: TextButton.styleFrom(foregroundColor: red),
-            onPressed: _busy ? null : () => _retire(k),
-            icon: const Icon(Icons.delete_outline, size: 18),
-            label: Text(l.aikRetire),
-          ),
+          MenuButton(key: ValueKey('aik-use-${k.id}'), label: l.mnUseFor, icon: Icons.swap_horiz, enabled: !_busy, actions: [
+            if (!k.reading)
+              MenuAction(l.aikUseReading, () => _run(() => _repo.use('general', k.id), l.aikSwitched), key: ValueKey('aik-read-${k.id}')),
+            if (!k.lookup)
+              MenuAction(l.aikUseLookup, () => _run(() => _repo.use('spec_lookup', k.id), l.aikSwitched), key: ValueKey('aik-lookup-${k.id}')),
+            if (k.spare)
+              MenuAction(l.aikUnspare, () => _run(() => _repo.spare(null), l.aikSpareSet), key: ValueKey('aik-unspare-${k.id}'))
+            else
+              MenuAction(l.aikMakeSpare, () => _run(() => _repo.spare(k.id), l.aikSpareSet), key: ValueKey('aik-spare-${k.id}')),
+          ]),
+          MenuButton(key: ValueKey('aik-more-${k.id}'), tooltip: l.mnMore, enabled: !_busy, actions: [
+            MenuAction(l.aikEdit, () => _edit(k), icon: Icons.edit_outlined, key: ValueKey('aik-edit-${k.id}')),
+            MenuAction(l.aikRetire, () => _retire(k), icon: Icons.delete_outline, color: red, key: ValueKey('aik-retire-${k.id}')),
+          ]),
         ]),
       ]),
     );

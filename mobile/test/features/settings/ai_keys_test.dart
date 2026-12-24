@@ -130,8 +130,13 @@ void main() {
     expect(find.text('最後の呼び出し 2026/12/19 23:03: 上限・回数切れ'), findsOneWidget);
     expect(find.text('24時間: 8 回（失敗 4 回）'), findsOneWidget);
     // The key in reading has no "use for reading" button; the other has.
+    await tester.tap(find.byKey(const ValueKey('aik-use-5')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('aik-spare-5')), findsOneWidget);
     expect(find.byKey(const ValueKey('aik-read-5')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('aik-read-6')));
+    await tester.tap(find.byKey(const ValueKey('aik-use-5')));
+    await tester.pumpAndSettle();
+    await tapMenu(tester, 'aik-use-6', 'aik-read-6');
     await tester.pumpAndSettle();
     expect(repo.calls, ['use general 6']);
     expect(find.text('読み取りに使うキー: テスト予備キー'), findsOneWidget);
@@ -172,14 +177,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('接続できません: キーが無効（認証エラー）'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('aik-edit-6')));
+    await tapMenu(tester, 'aik-more-6', 'aik-edit-6');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('aik-f-label')), 'テスト予備キー2');
     await tester.tap(find.byKey(const ValueKey('aik-f-save')));
     await tester.pumpAndSettle();
     expect(repo.calls.last, 'update 6 テスト予備キー2 free same key');
 
-    await tester.tap(find.byKey(const ValueKey('aik-retire-6')));
+    await tapMenu(tester, 'aik-more-6', 'aik-retire-6');
     await tester.pumpAndSettle();
     expect(find.textContaining('元に戻せません'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('aik-retire-ok')));
@@ -201,13 +206,15 @@ void main() {
     expect(find.byKey(const ValueKey('aik-tripped-7')), findsOneWidget);
     expect(find.text('テスト新キー がエラー・上限のため、いまは予備の テスト元キー を使っています'), findsOneWidget);
     // The spare has no "make spare" button; the other key has.
+    await tester.tap(find.byKey(const ValueKey('aik-use-5')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('aik-spare-5')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('aik-unspare-5')));
     await tester.pumpAndSettle();
     expect(keys.calls, ['spare null']);
     expect(find.text('予備のキー：なし'), findsOneWidget);
     expect(find.textContaining('いまは予備の'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('aik-spare-5')));
+    await tapMenu(tester, 'aik-use-5', 'aik-spare-5');
     await tester.pumpAndSettle();
     expect(keys.calls.last, 'spare 5');
     expect(find.byKey(const ValueKey('aik-is-spare-5')), findsOneWidget);

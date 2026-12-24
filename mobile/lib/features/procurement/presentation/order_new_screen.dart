@@ -1099,12 +1099,6 @@ class _AutoSupplier extends StatelessWidget {
               label: Text(l.suaLike(x.name, '${x.same}', '${x.total}')),
               onPressed: () => onLink(suppliers.where((s) => s.id == x.id).firstOrNull ?? Named(x.id, x.name)),
             ),
-          OutlinedButton.icon(
-            key: const ValueKey('supplier-auto-rename'),
-            onPressed: onRename,
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            label: Text(l.suaRename),
-          ),
           if (suppliers.isNotEmpty)
             PopupMenuButton<Named>(
               key: const ValueKey('supplier-link'),
@@ -1113,7 +1107,10 @@ class _AutoSupplier extends StatelessWidget {
               onSelected: onLink,
               child: Chip(avatar: const Icon(Icons.link, size: 18), label: Text(l.supLink)),
             ),
-          TextButton(key: const ValueKey('supplier-no-auto'), onPressed: onNoAuto, child: Text(l.suaNoAuto)),
+          MenuButton(key: const ValueKey('supplier-auto-more'), tooltip: l.mnMore, actions: [
+            MenuAction(l.suaRename, onRename, icon: Icons.edit_outlined, key: const ValueKey('supplier-auto-rename')),
+            MenuAction(l.suaNoAuto, onNoAuto, icon: Icons.block, key: const ValueKey('supplier-no-auto')),
+          ]),
         ]),
       ]),
     );
@@ -1294,11 +1291,9 @@ class _OrderSheetCard extends StatelessWidget {
                 label: Text(l.ordReadSheet)),
           ],
           if (orderNo != null)
-            TextButton.icon(
-                key: const ValueKey('order-draft-close'),
-                onPressed: busy ? null : onClose,
-                icon: const Icon(Icons.close),
-                label: Text(l.ordDraftClose)),
+            MenuButton(key: const ValueKey('order-draft-more'), tooltip: l.mnMore, actions: [
+              MenuAction(l.ordDraftClose, busy ? null : onClose, icon: Icons.close, key: const ValueKey('order-draft-close')),
+            ]),
         ]),
       ]),
     );

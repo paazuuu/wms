@@ -149,7 +149,7 @@ void main() {
     await pumpPc(tester, Scaffold(body: SingleChildScrollView(child: PcLedgerCard(ledgerOrder))), repo, size: const Size(1400, 1000));
     expect(find.text('商品 7 件のうち完了 2 件・要修正 2 行・確認 3 行'), findsOneWidget);
     expect(find.textContaining('どの仕入先にも出していません'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('ledger-xlsx')));
+    await tapMenu(tester, 'ledger-more', 'ledger-xlsx');
     await tester.pumpAndSettle();
     expect(repo.docs.single.$2, 'comparison');
     expect(repo.docs.single.$3, matches(RegExp(r'^【社内確認】\d{8}_OD-000031_商品台帳\.xlsx$')));

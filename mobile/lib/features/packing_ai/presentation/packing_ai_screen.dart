@@ -596,19 +596,15 @@ class _Examples extends ConsumerWidget {
                         if (e.note != null) e.note!,
                         if (e.at != null) fmtDay(e.at),
                       ].join(' · ')),
-                      trailing: Wrap(children: [
+                      trailing: MenuButton(key: ValueKey('pka-example-more-${e.id}'), tooltip: l.mnMore, actions: [
                         if (e.orderPath != null)
-                          IconButton(tooltip: e.orderFileName, icon: const Icon(Icons.description_outlined), onPressed: () => open(e.orderPath, e.orderFileName)),
+                          MenuAction(e.orderFileName ?? e.orderPath!.split('/').last, () => open(e.orderPath, e.orderFileName), icon: Icons.description_outlined),
                         if (e.packingPath != null)
-                          IconButton(tooltip: e.packingFileName, icon: const Icon(Icons.pallet), onPressed: () => open(e.packingPath, e.packingFileName)),
+                          MenuAction(e.packingFileName ?? e.packingPath!.split('/').last, () => open(e.packingPath, e.packingFileName), icon: Icons.pallet),
                         if (rights.edit || rights.ship)
-                          IconButton(
-                            tooltip: l.pkaArchiveExample,
-                            icon: const Icon(Icons.archive_outlined),
-                            onPressed: () async {
-                              if (await pcRun(context, repo.archiveExample(e.id)) != null) ref.invalidate(pkExamplesProvider);
-                            },
-                          ),
+                          MenuAction(l.pkaArchiveExample, () async {
+                            if (await pcRun(context, repo.archiveExample(e.id)) != null) ref.invalidate(pkExamplesProvider);
+                          }, icon: Icons.archive_outlined),
                       ]),
                     ),
                   ),

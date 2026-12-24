@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_ui.dart';
@@ -190,15 +191,6 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
                       box(_bulkRate, l.inpRate, const ValueKey('inp-bulk-rate'), onEnter: setRate),
                       FilledButton.tonal(key: const ValueKey('inp-set-rate'), onPressed: setRate, child: Text(l.inpSetRate)),
                       const SizedBox(width: 8),
-                      OutlinedButton(
-                          key: const ValueKey('inp-reset'),
-                          onPressed: targets.isEmpty ? null : () => _bulk({for (final r in targets) r.id: ''}),
-                          child: Text(l.inpReset)),
-                      OutlinedButton.icon(
-                          key: const ValueKey('inp-paste'),
-                          onPressed: _paste,
-                          icon: const Icon(Icons.content_paste, size: 18),
-                          label: Text(l.inpPaste)),
                       TextButton.icon(
                           key: const ValueKey('inp-undo'),
                           onPressed: _before.isEmpty
@@ -211,6 +203,11 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
                                   }),
                           icon: const Icon(Icons.undo, size: 18),
                           label: Text(l.inpUndo)),
+                      MenuButton(key: const ValueKey('inp-more'), tooltip: l.mnMore, actions: [
+                        MenuAction(l.inpPaste, _paste, icon: Icons.content_paste, key: const ValueKey('inp-paste')),
+                        MenuAction(l.inpReset, targets.isEmpty ? null : () => _bulk({for (final r in targets) r.id: ''}),
+                            icon: Icons.restart_alt, key: const ValueKey('inp-reset')),
+                      ]),
                     ]),
                     if (_said != null)
                       Padding(

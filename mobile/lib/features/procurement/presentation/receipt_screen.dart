@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
@@ -516,16 +517,14 @@ class ReceiptScreen extends ConsumerWidget {
                             ),
                           ],
                           if (may)
-                            TextButton(
-                              key: ValueKey('rv-move-${a.id}'),
-                              onPressed: () async {
+                            MenuButton(key: ValueKey('rv-more-${a.id}'), tooltip: l.mnMore, actions: [
+                              MenuAction(l.rvMove, () async {
                                 final to = await _pickOrderLine(context, ref, x, r.supplierName, a.qty, except: a.lineId);
                                 if (to == null || !context.mounted) return;
                                 after(await pcRun(context,
                                     ref.read(procurementRepositoryProvider).receiptMove({'alloc_id': a.id, 'to_line_id': to.$1, 'qty': to.$2})));
-                              },
-                              child: Text(l.rvMove),
-                            ),
+                              }, icon: Icons.swap_horiz, key: ValueKey('rv-move-${a.id}')),
+                            ]),
                         ]),
                       ),
                     if (x.over > 0)

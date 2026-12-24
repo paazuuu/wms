@@ -8501,4 +8501,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mfChoose => 'Choose the bills';
+
+  @override
+  String get mnRegister => 'Register';
+
+  @override
+  String get mnSelect => 'Select many';
+
+  @override
+  String get mnUseFor => 'Change its use';
+
+  @override
+  String get mnAudience => 'For whom';
 }

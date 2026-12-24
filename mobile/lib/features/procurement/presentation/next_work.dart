@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/router/app_router.dart';
 import '../../../l10n/app_localizations.dart';
@@ -285,12 +286,9 @@ class _StepDoneDialog extends StatelessWidget {
             label: Text(l.foButton),
           ),
         if (next != null && _may(rights, next!)) ...[
-          OutlinedButton.icon(
-            key: const ValueKey('guide-skip'),
-            onPressed: () => Navigator.of(context).pop('skip'),
-            icon: const Icon(Icons.fast_forward, size: 18),
-            label: Text(l.skipShort),
-          ),
+          MenuButton(key: const ValueKey('guide-more'), tooltip: l.mnMore, actions: [
+            MenuAction(l.skipNoFile, () => Navigator.of(context).pop('skip'), icon: Icons.fast_forward, key: const ValueKey('guide-skip')),
+          ]),
           FilledButton.icon(
             key: const ValueKey('guide-next'),
             onPressed: () => Navigator.of(context).pop('next'),
@@ -327,6 +325,7 @@ class PcCaseNextWork extends ConsumerWidget {
     if (c.status == PcStatus.closed) return Text(l.pcClosedHint);
     final next = pcNextStep(c);
     final doc = pcSendDoc(c);
+    final finalOne = pcCanOrderFinal(c) && rights.edit;
     final others = [
       for (final k in const [PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm, PcStepKind.invoice, PcStepKind.delivery,
         PcStepKind.note])
@@ -358,7 +357,7 @@ class PcCaseNextWork extends ConsumerWidget {
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
             // 最終案のまま正式発注: the 最終案 recorded becomes the order in one go.
-            if (pcCanOrderFinal(c) && rights.edit)
+            if (finalOne)
               FilledButton.icon(
                 key: const ValueKey('final-order'),
                 onPressed: () async {
@@ -379,16 +378,6 @@ class PcCaseNextWork extends ConsumerWidget {
                 icon: const Icon(Icons.playlist_add_check),
                 label: Text(l.ppButton),
               ),
-            // 正式発注を直す (0280): add, raise, cancel a part or a product.
-            if (pcCanChangeOrder(c) && rights.edit)
-              OutlinedButton.icon(
-                key: const ValueKey('order-change'),
-                onPressed: () async {
-                  if (await pcOpenOrderChange(context, c, orderNo: c.orderNo)) onChanged();
-                },
-                icon: const Icon(Icons.edit_note),
-                label: Text(l.chButton),
-              ),
             if (doc != null)
               FilledButton.tonalIcon(
                 key: ValueKey('send-${doc.name}'),
@@ -399,35 +388,35 @@ class PcCaseNextWork extends ConsumerWidget {
                 icon: const Icon(Icons.file_download_outlined),
                 label: Text(pcSendDocLabel(l, doc)),
               ),
-            if (next != null && _may(rights, next)) ...[
+            // One main button: 最終案のまま when it can be, else the step itself.
+            if (next != null && _may(rights, next) && finalOne)
+              OutlinedButton.icon(
+                key: ValueKey('step-${next.name}'),
+                onPressed: () => open(next),
+                icon: Icon(pcStepIcon(next)),
+                label: Text(l.pcRecordStep(pcStepLabel(l, next))),
+              )
+            else if (next != null && _may(rights, next))
               FilledButton.icon(
                 key: ValueKey('step-${next.name}'),
                 onPressed: () => open(next),
                 icon: Icon(pcStepIcon(next)),
                 label: Text(l.pcRecordStep(pcStepLabel(l, next))),
               ),
-              TextButton.icon(
-                key: ValueKey('skip-step-${next.name}'),
-                onPressed: () => skip(next),
-                icon: const Icon(Icons.fast_forward, size: 18),
-                label: Text(l.skipNoFile),
-              ),
-            ],
-          ]),
-          if (others.isNotEmpty) ...[
-            const Divider(height: 24),
-            Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text(l.otherRecords, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            MenuButton(key: const ValueKey('step-others'), label: l.nwMore, icon: Icons.edit_note, actions: [
               for (final k in others)
-                OutlinedButton.icon(
-                  key: ValueKey('step-${k.name}'),
-                  style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
-                  onPressed: () => open(k),
-                  icon: Icon(pcStepIcon(k), size: 18),
-                  label: Text(pcStepLabel(l, k)),
-                ),
+                MenuAction(l.pcRecordStep(pcStepLabel(l, k)), () => open(k), icon: pcStepIcon(k), key: ValueKey('step-${k.name}')),
             ]),
-          ],
+            MenuButton(key: const ValueKey('step-more-menu'), tooltip: l.mnMore, actions: [
+              // 正式発注を直す (0280): add, raise, cancel a part or a product.
+              if (pcCanChangeOrder(c) && rights.edit)
+                MenuAction(l.chButton, () async {
+                  if (await pcOpenOrderChange(context, c, orderNo: c.orderNo)) onChanged();
+                }, icon: Icons.edit_note, key: const ValueKey('order-change')),
+              if (next != null && _may(rights, next))
+                MenuAction(l.skipNoFile, () => skip(next), icon: Icons.fast_forward, key: ValueKey('skip-step-${next.name}')),
+            ]),
+          ]),
         ]),
       ),
     );
@@ -488,15 +477,6 @@ class PcOrderNextWork extends ConsumerWidget {
                 icon: const Icon(Icons.playlist_add_check, size: 18),
                 label: Text(l.ppButton),
               ),
-            if (pcCanChangeOrder(c) && rights.edit)
-              OutlinedButton.icon(
-                key: ValueKey('next-change-${c.id}'),
-                onPressed: () async {
-                  if (await pcOpenOrderChange(context, c, orderNo: o.orderNo)) onChanged();
-                },
-                icon: const Icon(Icons.edit_note, size: 18),
-                label: Text(l.chButton),
-              ),
             if (pcSendDoc(c) case final d?)
               FilledButton.tonal(
                 key: ValueKey('next-send-${c.id}'),
@@ -506,17 +486,7 @@ class PcOrderNextWork extends ConsumerWidget {
                 },
                 child: Text(pcSendDocLabel(l, d)),
               ),
-            if (pcNextStep(c) case final k? when _may(rights, k)) ...[
-              TextButton.icon(
-                key: ValueKey('next-skip-${c.id}'),
-                onPressed: () async {
-                  if (!await pcSkipStep(context, ProviderScope.containerOf(context), c, k)) return;
-                  onChanged();
-                  if (context.mounted) await pcGuideAfter(context, c.id, k, skipped: true, onChanged: onChanged);
-                },
-                icon: const Icon(Icons.fast_forward, size: 18),
-                label: Text(l.skipShort),
-              ),
+            if (pcNextStep(c) case final k? when _may(rights, k) && !(pcCanOrderFinal(c) && rights.edit))
               FilledButton.icon(
                 key: ValueKey('next-step-${c.id}'),
                 onPressed: () async {
@@ -527,32 +497,31 @@ class PcOrderNextWork extends ConsumerWidget {
                 icon: Icon(pcStepIcon(k), size: 18),
                 label: Text(l.pcRecordStep(pcStepLabel(l, k))),
               ),
-            ],
-            if ([for (final k in _again) if (k != pcNextStep(c) && _may(rights, k)) k] case final more when more.isNotEmpty)
-              PopupMenuButton<PcStepKind>(
-                key: ValueKey('next-more-${c.id}'),
-                tooltip: l.nwMore,
-                itemBuilder: (_) => [
-                  for (final k in more)
-                    PopupMenuItem(
-                      key: ValueKey('next-more-${c.id}-${k.name}'),
-                      value: k,
-                      child: ListTile(dense: true, leading: Icon(pcStepIcon(k), size: 18), title: Text(l.pcRecordStep(pcStepLabel(l, k)))),
-                    ),
-                ],
-                onSelected: (k) async {
-                  if (!await pcOpenStep(context, c, k)) return;
+            MenuButton(key: ValueKey('next-more-${c.id}'), tooltip: l.nwMore, actions: [
+              if (pcCanChangeOrder(c) && rights.edit)
+                MenuAction(l.chButton, () async {
+                  if (await pcOpenOrderChange(context, c, orderNo: o.orderNo)) onChanged();
+                }, icon: Icons.edit_note, key: ValueKey('next-change-${c.id}')),
+              if (pcNextStep(c) case final k? when _may(rights, k)) ...[
+                if (pcCanOrderFinal(c) && rights.edit)
+                  MenuAction(l.pcRecordStep(pcStepLabel(l, k)), () async {
+                    if (!await pcOpenStep(context, c, k)) return;
+                    onChanged();
+                    if (context.mounted) await pcGuideAfter(context, c.id, k, onChanged: onChanged);
+                  }, icon: pcStepIcon(k), key: ValueKey('next-step-${c.id}')),
+                MenuAction(l.skipNoFile, () async {
+                  if (!await pcSkipStep(context, ProviderScope.containerOf(context), c, k)) return;
                   onChanged();
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.more_horiz, size: 18, color: t.colorScheme.primary),
-                    const SizedBox(width: 4),
-                    Text(l.nwMore, style: TextStyle(color: t.colorScheme.primary)),
-                  ]),
-                ),
-              ),
+                  if (context.mounted) await pcGuideAfter(context, c.id, k, skipped: true, onChanged: onChanged);
+                }, icon: Icons.fast_forward, key: ValueKey('next-skip-${c.id}')),
+              ],
+              for (final k in _again)
+                if (k != pcNextStep(c) && _may(rights, k))
+                  MenuAction(l.pcRecordStep(pcStepLabel(l, k)), () async {
+                    if (!await pcOpenStep(context, c, k)) return;
+                    onChanged();
+                  }, icon: pcStepIcon(k), key: ValueKey('next-more-${c.id}-${k.name}')),
+            ]),
           ],
         ),
       if (stock > 0)

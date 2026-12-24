@@ -137,7 +137,7 @@ void main() {
     await pumpPc(tester, const KnowledgeScreen(), FakeProcurementRepository(), overrides: [
       knowledgeRepositoryProvider.overrideWithValue(kn),
     ]);
-    await tester.tap(find.byKey(const ValueKey('kn-teach')));
+    await tapMenu(tester, 'kn-register', 'kn-teach');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('kn-teach-url')), 'https://ecole-rg.meclib.jp/zebra2026/book/');
     await tester.pumpAndSettle();
@@ -147,7 +147,7 @@ void main() {
     expect(kn.synced.single, 'https://ecole-rg.meclib.jp/zebra2026/book/');
     expect(kn.sources.single.$2, 'viewer');
 
-    await tester.tap(find.byKey(const ValueKey('kn-teach')));
+    await tapMenu(tester, 'kn-register', 'kn-teach');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('kn-teach-url')), 'https://maker.example/products');
     await tester.pumpAndSettle();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
@@ -194,17 +195,12 @@ class _CancelDialogState extends ConsumerState<_CancelDialog> {
             const SizedBox(height: 6),
             Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(l.crPicked(_on.length, widget.lines.length), key: const ValueKey('cancel-count')),
-              TextButton(
-                key: const ValueKey('cancel-all'),
-                onPressed: () => setState(() => _on.addAll(shown.map((x) => x.id!))),
-                child: Text(l.crPickAll),
-              ),
-              TextButton(
-                key: const ValueKey('cancel-whole'),
-                onPressed: () => setState(() => _on.addAll([for (final x in shown) if ((x.delivered ?? 0) == 0) x.id!])),
-                child: Text(l.crPickWhole),
-              ),
-              TextButton(key: const ValueKey('cancel-none'), onPressed: () => setState(_on.clear), child: Text(l.crPickNone)),
+              MenuButton(key: const ValueKey('cancel-select'), label: l.mnSelect, icon: Icons.checklist, actions: [
+                MenuAction(l.crPickAll, () => setState(() => _on.addAll(shown.map((x) => x.id!))), key: const ValueKey('cancel-all')),
+                MenuAction(l.crPickWhole, () => setState(() => _on.addAll([for (final x in shown) if ((x.delivered ?? 0) == 0) x.id!])),
+                    key: const ValueKey('cancel-whole')),
+                MenuAction(l.crPickNone, () => setState(_on.clear), key: const ValueKey('cancel-none')),
+              ]),
               if (widget.lines.length > 8)
                 SizedBox(
                   width: 200,

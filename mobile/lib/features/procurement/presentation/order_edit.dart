@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
@@ -170,21 +171,14 @@ class _PcOrderLinesEditScreenState extends ConsumerState<PcOrderLinesEditScreen>
             icon: const Icon(Icons.add),
             label: Text(l.pcAddRow),
           ),
-          OutlinedButton.icon(
-            key: const ValueKey('oe-verify'),
-            onPressed: () async {
+          MenuButton(key: const ValueKey('oe-more'), tooltip: l.mnMore, actions: [
+            MenuAction(l.oeVerify, () async {
               await pcVerifyWithProgress(context, repo, _rows);
               if (mounted) setState(() {});
-            },
-            icon: const Icon(Icons.fact_check_outlined),
-            label: Text(l.oeVerify),
-          ),
-          OutlinedButton.icon(
-            key: const ValueKey('oe-save-check'),
-            onPressed: () => pcSaveCheckReport(l, _rows, fileName: widget.o.orderNo),
-            icon: const Icon(Icons.file_download_outlined),
-            label: Text(l.ckrButton),
-          ),
+            }, icon: Icons.fact_check_outlined, key: const ValueKey('oe-verify')),
+            MenuAction(l.ckrButton, () => pcSaveCheckReport(l, _rows, fileName: widget.o.orderNo),
+                icon: Icons.file_download_outlined, key: const ValueKey('oe-save-check')),
+          ]),
         ]),
         const SizedBox(height: 12),
         Expanded(

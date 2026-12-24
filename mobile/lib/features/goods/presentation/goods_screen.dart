@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/export/xlsx.dart';
 import '../../../core/router/app_router.dart';
@@ -99,17 +100,6 @@ class _GoodsScreenState extends ConsumerState<GoodsScreen> {
                           isDense: true, prefixIcon: const Icon(Icons.search), hintText: l.gdsSearch, border: const OutlineInputBorder()),
                     ),
                   ),
-                  OutlinedButton.icon(
-                    key: const ValueKey('goods-open-all'),
-                    onPressed: () => ref.read(_openProvider.notifier).state = _ids(top),
-                    icon: const Icon(Icons.unfold_more, size: 18),
-                    label: Text(l.gdsOpenAll),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => ref.read(_openProvider.notifier).state = const {},
-                    icon: const Icon(Icons.unfold_less, size: 18),
-                    label: Text(l.gdsCloseAll),
-                  ),
                   FilterChip(
                     key: const ValueKey('goods-past'),
                     label: Text(l.gdsPast),
@@ -122,6 +112,11 @@ class _GoodsScreenState extends ConsumerState<GoodsScreen> {
                     icon: const Icon(Icons.grid_on, size: 18),
                     label: Text(l.gdsExcel),
                   ),
+                  MenuButton(key: const ValueKey('goods-more'), tooltip: l.mnMore, actions: [
+                    MenuAction(l.gdsOpenAll, () => ref.read(_openProvider.notifier).state = _ids(top),
+                        icon: Icons.unfold_more, key: const ValueKey('goods-open-all')),
+                    MenuAction(l.gdsCloseAll, () => ref.read(_openProvider.notifier).state = const {}, icon: Icons.unfold_less),
+                  ]),
                   Text(l.gdsCount('${top.fold<int>(0, (a, n) => a + n.total)}'), style: t.textTheme.bodySmall),
                 ]),
               ]),

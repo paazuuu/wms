@@ -108,11 +108,11 @@ void main() {
 
     await tap(tester, 'inp-pick-2');
     expect(find.text('一括の対象: 選んだ 1 品'), findsOneWidget);
-    await tap(tester, 'inp-reset');
+    await tapMenu(tester, 'inp-more', 'inp-reset');
     expect([for (final id in [1, 2, 3]) field(tester, id)], ['90.65', '', '300']);
     await tap(tester, 'inp-undo');
     expect(field(tester, 2), '154.105');
-    await tap(tester, 'inp-reset');
+    await tapMenu(tester, 'inp-more', 'inp-reset');
 
     await tester.enterText(find.byKey(const ValueKey('inp-price-1')), 'abc');
     await tester.pump();
@@ -129,8 +129,8 @@ void main() {
   testWidgets('pasted from Excel, on a phone', (tester) async {
     final repo = FakeProcurementRepository(shipmentList: [_shipment()]);
     await open(tester, repo, size: const Size(400, 800));
-    await tester.ensureVisible(find.byKey(const ValueKey('inp-paste')));
-    await tap(tester, 'inp-paste');
+    await tapMenu(tester, 'inp-more', 'inp-paste');
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(find.byKey(const ValueKey('inp-paste-text')), 'AB-01\t99\nNO-1\t5');
     await tester.pump();
     await tap(tester, 'inp-paste-ok');

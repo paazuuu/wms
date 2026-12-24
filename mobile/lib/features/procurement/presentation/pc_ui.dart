@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/ui/ai_work_log.dart';
@@ -1017,17 +1018,20 @@ class PcDocTile extends ConsumerWidget {
             icon: const Icon(Icons.edit_document),
             onPressed: () => pcOpenInOffice(context, repo, doc),
           ),
-        IconButton(
-          tooltip: l.pcDownload,
-          icon: const Icon(Icons.download),
-          onPressed: () => pcSaveStored(context, repo, doc.path, doc.fileName),
-        ),
-        if (!readOnly && (rights.edit || rights.ship || rights.receive))
+        // Opened in ONLYOFFICE: the download goes behind ⋮ too.
+        if (!office)
           IconButton(
-            key: ValueKey('doc-upload-${doc.id}'),
-            tooltip: l.pcUploadVersion,
-            icon: const Icon(Icons.upload_file),
-            onPressed: () async {
+            tooltip: l.pcDownload,
+            icon: const Icon(Icons.download),
+            onPressed: () => pcSaveStored(context, repo, doc.path, doc.fileName),
+          ),
+        if (office || (!readOnly && (rights.edit || rights.ship || rights.receive)))
+          MenuButton(key: ValueKey('doc-more-${doc.id}'), tooltip: l.mnMore, actions: [
+          if (office)
+            MenuAction(l.pcDownload, () => pcSaveStored(context, repo, doc.path, doc.fileName),
+                icon: Icons.download, key: ValueKey('doc-download-${doc.id}')),
+          if (!readOnly && (rights.edit || rights.ship || rights.receive))
+            MenuAction(l.pcUploadVersion, () async {
               final f = await pcPickFile();
               if (f == null || !context.mounted) return;
               final v = await pcUploadVersion(context, repo, doc, f.$1, f.$2);
@@ -1035,8 +1039,8 @@ class PcDocTile extends ConsumerWidget {
                 pcToast(context, l.pcDocKept(pcDocLabel(l, doc.kind), v));
                 onChanged?.call();
               }
-            },
-          ),
+            }, icon: Icons.upload_file, key: ValueKey('doc-upload-${doc.id}')),
+        ]),
       ]),
     );
   }

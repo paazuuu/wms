@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
@@ -910,15 +911,13 @@ class BillScreen extends ConsumerWidget {
                               child: Text(l.rvConfirmGuess),
                             ),
                           if (may)
-                            TextButton(
-                              key: ValueKey('bl-move-${a.id}'),
-                              onPressed: () async {
+                            MenuButton(key: ValueKey('bl-more-${a.id}'), tooltip: l.mnMore, actions: [
+                              MenuAction(l.rvMove, () async {
                                 final to = await _pickBillLine(context, ref, r.supplierId, x, a.qty, except: a.lineId);
                                 if (to == null || !context.mounted) return;
                                 after(await pcRun(context, repo.billMove({'alloc_id': a.id, 'to_line_id': to.$1, 'qty': to.$2})));
-                              },
-                              child: Text(l.rvMove),
-                            ),
+                              }, icon: Icons.swap_horiz, key: ValueKey('bl-move-${a.id}')),
+                            ]),
                         ]),
                       ),
                     if (x.over > 0)
@@ -1023,11 +1022,10 @@ class BillScreen extends ConsumerWidget {
               label: Text(l.blPay),
             ),
           if (may && r.paidOn != null)
-            TextButton(
-              key: const ValueKey('bl-pay-off'),
-              onPressed: () async => after(await pcRun(context, repo.billUpdate({'id': r.id, 'paid_on': ''}))),
-              child: Text(l.blPayOff),
-            ),
+            MenuButton(key: const ValueKey('bl-pay-more'), tooltip: l.mnMore, actions: [
+              MenuAction(l.blPayOff, () async => after(await pcRun(context, repo.billUpdate({'id': r.id, 'paid_on': ''}))),
+                  icon: Icons.undo, key: const ValueKey('bl-pay-off')),
+            ]),
           Text(l.blPayRule, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
         ]),
       ),

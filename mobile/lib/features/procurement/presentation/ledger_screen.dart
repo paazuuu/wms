@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../core/export/xlsx.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/ledger.dart';
@@ -238,12 +239,9 @@ class PcLedgerCard extends ConsumerWidget {
           icon: const Icon(Icons.table_view_outlined),
           label: Text(l.lgOpen),
         ),
-        TextButton.icon(
-          key: const ValueKey('ledger-xlsx'),
-          onPressed: () => pcSaveLedger(context, ref, o),
-          icon: const Icon(Icons.grid_on_outlined),
-          label: Text(l.lgSaveXlsx),
-        ),
+        MenuButton(key: const ValueKey('ledger-more'), tooltip: l.mnMore, actions: [
+          MenuAction(l.lgSaveXlsx, () => pcSaveLedger(context, ref, o), icon: Icons.grid_on_outlined, key: const ValueKey('ledger-xlsx')),
+        ]),
       ]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(l.lgSummary(g.products, g.closedProducts, g.red, g.yellow),

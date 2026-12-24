@@ -273,7 +273,7 @@ void main() {
     await pumpPc(tester, const DocumentsScreen(), repo);
     expect(find.textContaining('wish.xlsx'), findsOneWidget);
     expect(find.textContaining('全2版'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('docs-kind-invoice')));
+    await tapMenu(tester, 'docs-kind', 'docs-kind-invoice');
     await tester.pumpAndSettle();
     expect(find.textContaining('wish.xlsx'), findsNothing);
     expect(repo.docsAsked.last, ('invoice', null, true));

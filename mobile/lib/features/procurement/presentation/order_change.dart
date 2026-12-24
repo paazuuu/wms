@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/cancel_notice.dart';
 import '../data/procurement_repository.dart';
@@ -216,20 +217,16 @@ class _PcOrderChangeScreenState extends ConsumerState<PcOrderChangeScreen> {
       appBar: AppBar(
         title: Text(l.chTitle(widget.c.caseNo)),
         actions: [
-          OutlinedButton.icon(
-            key: const ValueKey('ch-download'),
-            onPressed: _download,
-            icon: const Icon(Icons.file_download_outlined),
-            label: Text(l.ppSave),
-          ),
-          const SizedBox(width: 8),
           FilledButton.icon(
             key: const ValueKey('ch-save'),
             onPressed: _busy ? null : _save,
             icon: const Icon(Icons.check),
             label: Text(l.chSave),
           ),
-          const SizedBox(width: 12),
+          MenuButton(key: const ValueKey('ch-more'), tooltip: l.mnMore, actions: [
+            MenuAction(l.ppSave, _download, icon: Icons.file_download_outlined, key: const ValueKey('ch-download')),
+          ]),
+          const SizedBox(width: 4),
         ],
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [

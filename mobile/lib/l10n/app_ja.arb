@@ -7020,5 +7020,9 @@
       }
     }
   },
-  "mfChoose": "請求書を選ぶ"
+  "mfChoose": "請求書を選ぶ",
+  "mnRegister": "登録する",
+  "mnSelect": "まとめて選ぶ",
+  "mnUseFor": "使い道を変える",
+  "mnAudience": "社外用・社内用"
 }

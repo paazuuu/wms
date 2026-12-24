@@ -38,7 +38,7 @@ void main() {
     expect(find.textContaining('発注表 v2'), findsOneWidget);
     expect(find.byKey(const ValueKey('order-read-sheet')), findsOneWidget);
     expect(tester.widget<TextField>(find.widgetWithText(TextField, '12月の発注')).controller!.text, '12月の発注');
-    await tester.tap(find.byKey(const ValueKey('order-draft-close')));
+    await tapMenu(tester, 'order-draft-more', 'order-draft-close');
     await tester.pumpAndSettle();
     expect(repo.closedDrafts, [88]);
   });

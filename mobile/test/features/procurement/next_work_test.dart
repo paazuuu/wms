@@ -144,8 +144,14 @@ void main() {
     // ③ is the order (0293): a case left at 返答 goes on to the bill.
     expect(find.descendant(of: card, matching: find.text('今: 請求書・支払')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.byKey(const ValueKey('send-finalOffer'))), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.byKey(const ValueKey('step-confirm'))), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.byKey(const ValueKey('step-delivery'))), findsOneWidget);
+    // 最終案のまま is the main one; the step in the heading is beside it, the others in the pull-down.
+    expect(tester.widget(find.byKey(const ValueKey('step-invoice'))), isA<OutlinedButton>());
+    expect(find.descendant(of: card, matching: find.byKey(const ValueKey('step-invoice'))), findsOneWidget);
+    expect(find.byKey(const ValueKey('step-delivery')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('step-others')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('step-confirm')), findsOneWidget);
+    expect(find.byKey(const ValueKey('step-delivery')), findsOneWidget);
   });
 
   testWidgets('書類 lists what came from the suppliers too, only to download', (tester) async {
@@ -162,8 +168,9 @@ void main() {
     expect(find.text('仕入先の返信'), findsOneWidget);
     expect(find.text('振込控え'), findsOneWidget);
     expect(find.byKey(const ValueKey('doc-office-0')), findsNothing);
-    expect(find.byKey(const ValueKey('doc-upload-0')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('docs-kind-received')));
+    expect(find.byKey(const ValueKey('doc-more-0')), findsNothing);
+    expect(find.byTooltip('ダウンロード'), findsNWidgets(2));
+    await tapMenu(tester, 'docs-kind', 'docs-kind-received');
     await tester.pumpAndSettle();
     expect(repo.docsAsked.last.$1, 'received');
   });

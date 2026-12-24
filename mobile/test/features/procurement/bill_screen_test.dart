@@ -230,7 +230,7 @@ void main() {
     expect(repo.billMoves.last, {'alloc_id': 31});
 
     // Moved: only other orders of the product still to be billed.
-    await tester.tap(find.byKey(const ValueKey('bl-move-31')));
+    await tapMenu(tester, 'bl-more-31', 'bl-move-31');
     await tester.pumpAndSettle();
     expect(repo.plannedKinds.last, 'invoice');
     expect(find.byKey(const ValueKey('bl-pick-11')), findsNothing);

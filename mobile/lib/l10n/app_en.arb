@@ -2395,5 +2395,9 @@
   "ibxRemove": "Take off this list",
   "ibxClearDone": "Take off the done ones",
   "ibxLeft": "{n} left",
-  "mfChoose": "Choose the bills"
+  "mfChoose": "Choose the bills",
+  "mnRegister": "Register",
+  "mnSelect": "Select many",
+  "mnUseFor": "Change its use",
+  "mnAudience": "For whom"
 }

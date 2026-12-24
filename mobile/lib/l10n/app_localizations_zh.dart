@@ -8288,4 +8288,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mfChoose => '选择请款单';
+
+  @override
+  String get mnRegister => '登记';
+
+  @override
+  String get mnSelect => '批量选择';
+
+  @override
+  String get mnUseFor => '更改用途';
+
+  @override
+  String get mnAudience => '对外・对内';
 }

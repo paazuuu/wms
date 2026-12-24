@@ -64,7 +64,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('cancel-check-102')));
     await tester.pump();
     expect(find.text('選んだ商品 1 / 2'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('cancel-all')));
+    await tapMenu(tester, 'cancel-select', 'cancel-all');
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('cancel-go')));
     await tester.pumpAndSettle();

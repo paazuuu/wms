@@ -125,7 +125,7 @@ void main() {
     expect(repo.receiptMoves.last, {'alloc_id': 31});
 
     // Moved: only the orders waiting for the same product are offered.
-    await tester.tap(find.byKey(const ValueKey('rv-move-31')));
+    await tapMenu(tester, 'rv-more-31', 'rv-move-31');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('rv-pick-15')), findsOneWidget);
     expect(find.byKey(const ValueKey('rv-pick-16')), findsNothing);

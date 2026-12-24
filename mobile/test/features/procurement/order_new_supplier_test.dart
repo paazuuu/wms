@@ -96,7 +96,7 @@ void main() {
     await _readFile(tester, picker);
     // Registered by itself on saving (0306) unless a person says not to.
     expect(find.byKey(const ValueKey('order-supplier-auto-card')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('supplier-no-auto')));
+    await tapMenu(tester, 'supplier-auto-more', 'supplier-no-auto');
     await tester.pumpAndSettle();
     expect(find.text('ファイル名に「新東光」とありますが、仕入先にまだ登録されていません。'), findsOneWidget);
     expect(find.text('次は：仕入先「新東光」を登録するか、登録済みの仕入先に結びつけてください'), findsOneWidget);
