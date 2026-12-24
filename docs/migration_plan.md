@@ -11223,6 +11223,17 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 ### Claude だけを選んでキーが無いとき
 - 以前は AI に何も聞かず計算の下書きのままでした。今は Gemini で手直しし、そのことを画面に出します。
 
+## 段階ごとの参考ファイルと試験用の案件
+
+- `参考ファィル/試験用（TEST）/` に、架空の案件を2つ、①発注から⑨インボイスまで段階ごとに置いた。
+  - TEST-001: 増減・欠品・廃番のある返信、2回に分かれた納品、請求と振込が一致。
+  - TEST-002: 未納36個、未納分まで入った請求、同じ納品分をもう一度請求（二重請求の疑い）。
+  - 2つの案件を1つの出庫にまとめた PL（「パレット」の列あり）と INV。
+  - 正しい結果は `TEST_答え.xlsx`。
+- 各段階の `あればいい_…xlsx` は、今の実物には無いが、あると計算や照合が良くなるファイルの見本。
+- 作り直しは `tools/reference_files/test_cases.py`。
+- 実際の取引のファイルを入れた参考フォルダは、リポジトリには置かない。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).
