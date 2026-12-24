@@ -75,7 +75,9 @@ void main() {
     await pumpPc(tester, const OrderNewScreen(draftId: 88), again, size: const Size(1800, 1400));
     await _settle(tester);
     expect(find.byKey(const ValueKey('pc-code-1')), findsOneWidget);
+    await openPanel(tester, 'check');
     expect(find.byKey(const ValueKey('unconfirmed-count')), findsOneWidget);
+    await openPanel(tester, 'file');
     expect(find.text('20261127注文_テスト.xlsx'), findsNothing);
     expect(find.textContaining('20261127注文_テスト.xlsx'), findsWidgets);
   });
@@ -130,6 +132,7 @@ void main() {
     await pumpPc(tester, const OrderNewScreen(draftId: 88), repo, size: const Size(1800, 1400));
     await _settle(tester);
     expect(find.textContaining('一時保存した表を開きました（1 行）'), findsOneWidget);
+    await openPanel(tester, 'check');
     expect(find.byKey(const ValueKey('unconfirmed-count')), findsOneWidget);
   });
 }

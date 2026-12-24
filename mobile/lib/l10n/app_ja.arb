@@ -7187,5 +7187,92 @@
       }
     }
   },
-  "unFPart": "一部だけ届いた"
+  "unFPart": "一部だけ届いた",
+  "fdWhen": "日時・メモ {at}",
+  "@fdWhen": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "fdHelp": "使い方",
+  "fdFile": "読んだファイル",
+  "fdMail": "メールの内容",
+  "fdDays": "入っている注文",
+  "fdCheck": "要確認 {n}",
+  "@fdCheck": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fdOrderOk": "発注と同じ",
+  "fdOrderOff": "発注と違う {n}",
+  "@fdOrderOff": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fdWrongFile": "別の注文のファイルかもしれません",
+  "fdProposal": "最終案のまとめ",
+  "fdPlan": "まだ届いていない {n}",
+  "@fdPlan": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fdPlanAll": "全部届いた",
+  "fdNoSupplier": "仕入先を選ぶ",
+  "fdNoWarehouse": "倉庫を選ぶ",
+  "fdSheet": "発注書",
+  "fdNoName": "商品名なし {n}",
+  "@fdNoName": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fdAi": "AI の設定",
+  "fdFlow": "進み方",
+  "fdBill": "請求書の情報",
+  "fdReadBill": "請求書を選んで読む",
+  "fdPayNot": "支払（まだ）",
+  "fdPaid": "支払 {date}",
+  "@fdPaid": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fdResult": "照合の結果",
+  "fdMany": "複数の注文の請求書なら",
+  "fdItems": "{n} 品目・残り {qty}",
+  "@fdItems": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "fdItemsOnly": "{n} 品目",
+  "@fdItemsOnly": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "unColCame": "届いた日と数",
+  "unColLeft": "残り"
 }

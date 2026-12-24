@@ -129,6 +129,7 @@ void main() {
     await tester.pumpAndSettle();
     String qty(int i) => tester.widget<TextField>(find.byKey(ValueKey('pc-qty-$i'))).controller!.text;
     expect([qty(0), qty(1), qty(2), qty(3), qty(4)], ['100', '30', '0', '0', '5']);
+    await openPanel(tester, 'proposal');
     expect(find.byKey(const ValueKey('reply-proposal')), findsOneWidget);
     expect(find.text('読み取り・照合の食い違い 1 件'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('reply-proposal-xlsx')));
@@ -225,6 +226,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     picker.next = ('請求書.pdf', Uint8List.fromList([1, 2, 3]));
+    await openPanel(tester, 'bill');
     await tester.tap(find.byKey(const ValueKey('invoice-file')));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byKey(const ValueKey('invoice-no'))).controller!.text, 'INV-9');
@@ -237,6 +239,7 @@ void main() {
     // The slip: the amount and day paid.
     repo.readResult = PcRead(amount: 33000, docDate: DateTime(2026, 11, 25));
     picker.next = ('振込受付書.pdf', Uint8List.fromList([4, 5]));
+    await openPanel(tester, 'pay');
     await tester.tap(find.byKey(const ValueKey('payment-file')));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byKey(const ValueKey('paid-amount'))).controller!.text, '33000');
@@ -263,6 +266,7 @@ void main() {
     expect(FileDropTarget.drop(bill, [(name: 'memo.docx', bytes: Uint8List(1))]), isFalse);
     expect(FileDropTarget.drop(bill, [(name: '請求書.pdf', bytes: Uint8List.fromList([1]))]), isTrue);
     await tester.pumpAndSettle();
+    await openPanel(tester, 'bill');
     expect(tester.widget<TextField>(find.byKey(const ValueKey('invoice-no'))).controller!.text, 'INV-5');
     expect(find.text('請求書.pdf'), findsOneWidget);
   });
@@ -298,6 +302,7 @@ void main() {
         ]);
     final repo = FakeProcurementRepository();
     await pumpPc(tester, StepScreen(pcCase: c, kind: PcStepKind.delivery), repo, size: const Size(1800, 1400));
+    await openPanel(tester, 'plan');
     expect(find.text('まだ届いていない 2 品目・15 点（正式発注 − これまでの納品）'), findsOneWidget);
     expect(find.byKey(const ValueKey('delivery-plan-counts')), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('pc-qty-0')), '10');

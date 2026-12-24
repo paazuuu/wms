@@ -82,12 +82,14 @@ void main() {
     picker.toPick.add(PlatformFile(name: '20261127注文_テスト.xlsx', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
     await tester.tap(find.byKey(const ValueKey('start-read')));
     await _settle(tester);
+    await openPanel(tester, 'ai');
     expect(find.byKey(const ValueKey('ai-harness-bar')), findsOneWidget);
     expect(find.textContaining('手順（INV）を採用・問題点 20 → 1'), findsOneWidget);
     expect(find.text('・JAN のチェック桁が合わない行が 1 行あります'), findsOneWidget);
     // A person corrects one count the reading got wrong, picks the supplier, and saves.
     await tester.enterText(find.byKey(const ValueKey('pc-qty-1')), '4');
     await tester.pump();
+    await openPanel(tester, 'head');
     await tester.tap(find.byKey(const ValueKey('order-supplier-add')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('テスト商事').last);

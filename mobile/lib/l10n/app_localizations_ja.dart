@@ -8555,4 +8555,104 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unFPart => '一部だけ届いた';
+
+  @override
+  String fdWhen(String at) {
+    return '日時・メモ $at';
+  }
+
+  @override
+  String get fdHelp => '使い方';
+
+  @override
+  String get fdFile => '読んだファイル';
+
+  @override
+  String get fdMail => 'メールの内容';
+
+  @override
+  String get fdDays => '入っている注文';
+
+  @override
+  String fdCheck(String n) {
+    return '要確認 $n';
+  }
+
+  @override
+  String get fdOrderOk => '発注と同じ';
+
+  @override
+  String fdOrderOff(String n) {
+    return '発注と違う $n';
+  }
+
+  @override
+  String get fdWrongFile => '別の注文のファイルかもしれません';
+
+  @override
+  String get fdProposal => '最終案のまとめ';
+
+  @override
+  String fdPlan(String n) {
+    return 'まだ届いていない $n';
+  }
+
+  @override
+  String get fdPlanAll => '全部届いた';
+
+  @override
+  String get fdNoSupplier => '仕入先を選ぶ';
+
+  @override
+  String get fdNoWarehouse => '倉庫を選ぶ';
+
+  @override
+  String get fdSheet => '発注書';
+
+  @override
+  String fdNoName(String n) {
+    return '商品名なし $n';
+  }
+
+  @override
+  String get fdAi => 'AI の設定';
+
+  @override
+  String get fdFlow => '進み方';
+
+  @override
+  String get fdBill => '請求書の情報';
+
+  @override
+  String get fdReadBill => '請求書を選んで読む';
+
+  @override
+  String get fdPayNot => '支払（まだ）';
+
+  @override
+  String fdPaid(String date) {
+    return '支払 $date';
+  }
+
+  @override
+  String get fdResult => '照合の結果';
+
+  @override
+  String get fdMany => '複数の注文の請求書なら';
+
+  @override
+  String fdItems(String n, String qty) {
+    return '$n 品目・残り $qty';
+  }
+
+  @override
+  String fdItemsOnly(String n) {
+    return '$n 品目';
+  }
+
+  @override
+  String get unColCame => '届いた日と数';
+
+  @override
+  String get unColLeft => '残り';
 }

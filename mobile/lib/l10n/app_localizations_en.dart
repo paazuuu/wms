@@ -8717,4 +8717,104 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unFPart => 'Only a part came';
+
+  @override
+  String fdWhen(String at) {
+    return 'Day, note: $at';
+  }
+
+  @override
+  String get fdHelp => 'How to';
+
+  @override
+  String get fdFile => 'The file read';
+
+  @override
+  String get fdMail => 'The mail';
+
+  @override
+  String get fdDays => 'Orders in it';
+
+  @override
+  String fdCheck(String n) {
+    return 'To check $n';
+  }
+
+  @override
+  String get fdOrderOk => 'As ordered';
+
+  @override
+  String fdOrderOff(String n) {
+    return 'Not as ordered $n';
+  }
+
+  @override
+  String get fdWrongFile => 'Maybe another order\'s file';
+
+  @override
+  String get fdProposal => 'The final\'s summary';
+
+  @override
+  String fdPlan(String n) {
+    return 'Not here yet $n';
+  }
+
+  @override
+  String get fdPlanAll => 'All came';
+
+  @override
+  String get fdNoSupplier => 'Choose the supplier';
+
+  @override
+  String get fdNoWarehouse => 'Choose the warehouse';
+
+  @override
+  String get fdSheet => 'Order sheet';
+
+  @override
+  String fdNoName(String n) {
+    return 'No name $n';
+  }
+
+  @override
+  String get fdAi => 'AI settings';
+
+  @override
+  String get fdFlow => 'The steps';
+
+  @override
+  String get fdBill => 'The bill';
+
+  @override
+  String get fdReadBill => 'Choose and read the bill';
+
+  @override
+  String get fdPayNot => 'Payment (not yet)';
+
+  @override
+  String fdPaid(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get fdResult => 'The result';
+
+  @override
+  String get fdMany => 'A bill for several orders';
+
+  @override
+  String fdItems(String n, String qty) {
+    return '$n products, $qty left';
+  }
+
+  @override
+  String fdItemsOnly(String n) {
+    return '$n products';
+  }
+
+  @override
+  String get unColCame => 'Came';
+
+  @override
+  String get unColLeft => 'Left';
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/export/xlsx.dart';
+import '../../../core/ui/table_first.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
@@ -78,6 +79,21 @@ Uint8List pcDeliveryPlanXlsx(AppLocalizations l, PcCase c, List<PcPlanLine> plan
   ]);
 }
 
+/// The same, folded: how many products are not here yet once this delivery
+/// is in (yellow; red past our day to ask), or that all came.
+FoldItem? pcDeliveryFold(BuildContext context, WidgetRef ref, PcCase c, List<PcEditRow> rows) {
+  final l = AppLocalizations.of(context);
+  final t = Theme.of(context);
+  final now = {for (final r in rows) if (r.fixed && r.base.id != null) r.base.id!: r.count};
+  final plan = pcDeliveryPlan(c.lines, now);
+  if (plan.isEmpty) return null;
+  final entered = now.values.any((v) => v != null);
+  final rest = plan.where((p) => p.state == PcPlanState.part || p.state == PcPlanState.none).length;
+  final past = pcPastDue(null, c, ref.watch(pcSettingsProvider).valueOrNull?.$1 ?? 35) ?? false;
+  return FoldItem('plan', rest == 0 ? l.fdPlanAll : l.fdPlan('$rest'), Icons.fact_check_outlined, PcDeliveryPlanCard(c: c, rows: rows),
+      color: rest == 0 ? pcFixColor : (past ? t.colorScheme.error : (entered ? Colors.amber.shade800 : null)));
+}
+
 /// On the delivery step: what this delivery should bring, and — once the
 /// note is read or the counts typed — what came of it.
 class PcDeliveryPlanCard extends ConsumerWidget {
@@ -106,19 +122,14 @@ class PcDeliveryPlanCard extends ConsumerWidget {
       key: const ValueKey('delivery-plan'),
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         border: Border.all(color: entered && rest.isNotEmpty ? ink : t.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.fact_check_outlined, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(l.dpHead(plan.length, fmtQty(plan.fold<int>(0, (a, p) => a + p.left))),
-                style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-          ),
+        Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(l.dpHead(plan.length, fmtQty(plan.fold<int>(0, (a, p) => a + p.left))),
+              style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
           OutlinedButton.icon(
             key: const ValueKey('delivery-plan-xlsx'),
             onPressed: () => pcKeepDoc(

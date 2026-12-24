@@ -53,7 +53,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('仕入先A'), findsOneWidget);
     expect(find.textContaining('3 日超過'), findsOneWidget);
-    expect(find.textContaining('[全数未納]'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('delivery-line-101')), matching: find.text('まだ届いていない')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('delivery-line-102')), matching: find.text('一部だけ届いた')), findsOneWidget);
     await tapMenu(tester, 'undelivered-more-11', 'undelivered-ask-11');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('ask-note')), '廃番で入荷なし');
@@ -114,7 +115,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('delivery-show-all')));
     await tester.pumpAndSettle();
     expect(repo.deliverySearches.last, ('TEST-B', PcDeliveryFilter.all));
-    expect(find.textContaining('確定 20・納品 20・残り 0'), findsOneWidget);
+    Finder inLine(String t) => find.descendant(of: find.byKey(const ValueKey('delivery-line-102')), matching: find.text(t));
+    expect(inLine('20'), findsNWidgets(2));
+    expect(inLine('0'), findsOneWidget);
     expect(find.text('2026/12/05 に 5、2026/12/15 に 15'), findsOneWidget);
     // All here: nothing to remind of or cancel, and no day to ask by.
     expect(find.byKey(const ValueKey('undelivered-more-11')), findsNothing);
@@ -124,6 +127,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('キャンセル 30'), findsOneWidget);
     expect(find.byKey(const ValueKey('delivery-line-102')), findsNothing);
+  });
+
+  testWidgets('many orders: their headings only, each opened by a tap', (tester) async {
+    final repo = FakeProcurementRepository()
+      ..undeliveredLines = [
+        for (var i = 1; i <= 5; i++)
+          PcUndeliveredLine(
+              line: PcLine(id: 100 + i, productCode: 'TEST-$i', confirmed: 5, delivered: 0),
+              caseId: i, caseNo: 'PC-$i', supplierName: 'テスト商事$i', orderId: i, orderNo: 'OD-$i'),
+      ];
+    await pumpPc(tester, const UndeliveredScreen(), repo, size: const Size(1280, 680));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 品目・残り 5'), findsNWidgets(5));
+    expect(find.byKey(const ValueKey('delivery-line-103')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('case-fold-3')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('delivery-line-103')), findsOneWidget);
+    expect(find.byKey(const ValueKey('delivery-line-104')), findsNothing);
   });
 
   test('what the database gives: the state, the days of delivery and the counts', () {

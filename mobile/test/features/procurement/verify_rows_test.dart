@@ -80,11 +80,13 @@ void main() {
     expect(repo.strongCodeRounds.single, ['4909999000045']);
     // The row shown right by its JAN shows its 品番 from the JAN; the last is listed and framed.
     expect(find.byKey(const ValueKey('code-found-1')), findsOneWidget);
+    await openPanel(tester, 'check');
     expect(find.text('確認が必要な行：計 1 行'), findsOneWidget);
     expect(find.textContaining('Excel 9 行目 · TN-400B · 4909999000045'), findsOneWidget);
     expect(find.text('読み取れなかった Excel の行：計 1 行'), findsOneWidget);
     expect(find.textContaining('11 行目'), findsWidgets);
     // Saved, the 品番 found from the JAN goes with the line.
+    await openPanel(tester, 'head');
     await tester.tap(find.byKey(const ValueKey('order-supplier-add')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('テスト商事').last);

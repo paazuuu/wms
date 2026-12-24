@@ -95,6 +95,7 @@ class _UndeliveredScreenState extends ConsumerState<UndeliveredScreen> {
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search),
             hintText: l.unSearchHint,
+            isDense: true,
             border: const OutlineInputBorder(),
             suffixIcon: _q.isEmpty
                 ? null
@@ -111,8 +112,8 @@ class _UndeliveredScreenState extends ConsumerState<UndeliveredScreen> {
           onChanged: _typed,
           onSubmitted: _look,
         ),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 6, children: [
           for (final f in PcDeliveryFilter.values)
             ChoiceChip(
               key: ValueKey('delivery-filter-${f.name}'),
@@ -128,10 +129,10 @@ class _UndeliveredScreenState extends ConsumerState<UndeliveredScreen> {
           Expanded(
             child: Text(_rule(l, _filter, days),
                 key: const ValueKey('delivery-rule'),
-                style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+                style: muted),
           ),
         ]),
-        SizedBox(height: 12, child: found.isLoading ? const Center(child: LinearProgressIndicator(minHeight: 2)) : null),
+        SizedBox(height: 10, child: found.isLoading ? const Center(child: LinearProgressIndicator(minHeight: 2)) : null),
         if (found.hasError && !found.isLoading)
           ErrorStateView(message: '${found.error}', onRetry: reload)
         else if (d != null && d.rows.isEmpty && !found.isLoading)
@@ -154,8 +155,10 @@ class _UndeliveredScreenState extends ConsumerState<UndeliveredScreen> {
         if (d != null && total > d.rows.length && d.rows.isNotEmpty)
           Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(l.unFirst('${d.rows.length}'), style: muted)),
         for (final g in groups.values) ...[
-          _CaseCard(g, warn: warn, onChanged: reload),
-          const SizedBox(height: 8),
+          // Few: all open. Many: their headings, each opened by itself.
+          _CaseCard(g,
+              key: ValueKey('case-${g.first.caseId}-${groups.length <= 3}'), open: groups.length <= 3, warn: warn, onChanged: reload),
+          const SizedBox(height: 6),
         ],
       ]),
     );
@@ -178,15 +181,27 @@ String _rule(AppLocalizations l, PcDeliveryFilter f, int days) => switch (f) {
       PcDeliveryFilter.all => l.unRAll,
     };
 
-class _CaseCard extends ConsumerWidget {
-  const _CaseCard(this.g, {required this.warn, required this.onChanged});
+class _CaseCard extends ConsumerStatefulWidget {
+  const _CaseCard(this.g, {super.key, required this.open, required this.warn, required this.onChanged});
 
   final List<PcUndeliveredLine> g;
+  final bool open;
   final int warn;
   final VoidCallback onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CaseCard> createState() => _CaseCardState();
+}
+
+class _CaseCardState extends ConsumerState<_CaseCard> {
+  late bool _open = widget.open;
+
+  List<PcUndeliveredLine> get g => widget.g;
+  VoidCallback get onChanged => widget.onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final warn = widget.warn;
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final x = g.first;
@@ -197,18 +212,31 @@ class _CaseCard extends ConsumerWidget {
     return Card(
       key: ValueKey('undelivered-case-${x.caseId}'),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(4, 4, 8, 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
             Expanded(
-              child: Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(x.supplierName ?? x.caseNo, style: t.textTheme.titleMedium),
-                if (x.orderNo != null) Text(x.orderNo!, style: t.textTheme.bodyMedium),
-                if (x.classCode != null) Chip(label: Text(x.classCode!), visualDensity: VisualDensity.compact),
-                if (x.madeOn != null) Text(l.unMadeOn(fmtDay(x.madeOn)), style: t.textTheme.bodySmall),
-                if (x.orderedOn != null) Text(l.unOrderedOn(fmtDay(x.orderedOn)), style: t.textTheme.bodySmall),
-                if (open.isNotEmpty && x.due != null) Text.rich(pcDueSpan(context, x.due!, warn: warn)),
-              ]),
+              child: InkWell(
+                key: ValueKey('case-fold-${x.caseId}'),
+                borderRadius: BorderRadius.circular(6),
+                onTap: () => setState(() => _open = !_open),
+                child: Row(children: [
+                  Icon(_open ? Icons.expand_more : Icons.chevron_right, size: 22, color: t.colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Wrap(spacing: 12, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      Text(x.supplierName ?? x.caseNo, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      Text([if (x.orderNo != null) x.orderNo!, if (x.classCode != null) x.classCode!].join(' · '), style: t.textTheme.bodySmall),
+                      Text(open.isEmpty ? l.fdItemsOnly('${g.length}') : l.fdItems('${open.length}', fmtQty(open.fold<int>(0, (a, e) => a + e.rest))),
+                          style: t.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+                      if (open.isNotEmpty && x.due != null)
+                        Text.rich(pcDueSpan(context, x.due!, warn: warn))
+                      else if (x.madeOn != null)
+                        Text(l.unMadeOn(fmtDay(x.madeOn)), style: t.textTheme.bodySmall),
+                    ]),
+                  ),
+                ]),
+              ),
             ),
             const SizedBox(width: 8),
             if (x.orderId != null)
@@ -227,15 +255,22 @@ class _CaseCard extends ConsumerWidget {
                       icon: Icons.remove_shopping_cart_outlined, key: ValueKey('undelivered-cancel-${x.caseId}')),
               ]),
           ]),
-          const Divider(height: 16),
-          for (final e in g) _LineRow(e, past: past),
-          if (open.isNotEmpty && x.asked?.note != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              l.unAsked(fmtDay(x.asked!.at), x.asked!.by ?? '', x.asked!.note!),
-              style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+          if (_open)
+            Padding(
+              padding: const EdgeInsets.only(left: 26, right: 4),
+              child: LayoutBuilder(builder: (context, box) {
+                final wide = box.maxWidth >= 760;
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (wide) const _LineHead(),
+                  for (final e in g) _LineRow(e, past: past, wide: wide),
+                  if (open.isNotEmpty && x.asked?.note != null)
+                    Text(
+                      l.unAsked(fmtDay(x.asked!.at), x.asked!.by ?? '', x.asked!.note!),
+                      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                    ),
+                ]);
+              }),
             ),
-          ],
         ]),
       ),
     );
@@ -268,18 +303,49 @@ class _CaseCard extends ConsumerWidget {
   }
 }
 
-/// One product: its state, the counts, and each delivery that brought some.
+const _wState = 136.0, _wCode = 150.0, _wNum = 64.0, _wCame = 230.0;
+
+Widget _cells(List<Widget> c) => Row(children: [
+      SizedBox(width: _wState, child: c[0]),
+      SizedBox(width: _wCode, child: c[1]),
+      Expanded(child: c[2]),
+      for (final x in c.sublist(3, 6)) SizedBox(width: _wNum, child: x),
+      const SizedBox(width: 16),
+      SizedBox(width: _wCame, child: c[6]),
+    ]);
+
+class _LineHead extends StatelessWidget {
+  const _LineHead();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final s = t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    return _cells([
+      Text(l.dpColState, style: s),
+      Text(l.pcColProductCode, style: s),
+      Text(l.pcColName, style: s),
+      for (final x in [l.pcColConfirmed, l.pcColDelivered, l.unColLeft]) Text(x, style: s, textAlign: TextAlign.end),
+      Text(l.unColCame, style: s),
+    ]);
+  }
+}
+
+/// One product on one line: its state, the counts, and each delivery that
+/// brought some. On a narrow screen the counts go below its name.
 class _LineRow extends StatelessWidget {
-  const _LineRow(this.x, {required this.past});
+  const _LineRow(this.x, {required this.past, required this.wide});
 
   final PcUndeliveredLine x;
-  final bool past;
+  final bool past, wide;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final confirmed = x.line.confirmed ?? 0, delivered = x.line.delivered ?? 0, cancelled = x.line.cancelled ?? 0;
+    final rest = x.rest > 0 ? x.rest : 0;
     final late = past ? t.colorScheme.error : Colors.amber.shade800;
     final (IconData icon, Color color, String label) = switch (x.state) {
       PcCameState.open => (Icons.hourglass_bottom, late, delivered > 0 ? l.unFPart : l.unFOpen),
@@ -288,36 +354,41 @@ class _LineRow extends StatelessWidget {
       PcCameState.cancelled => (Icons.remove_circle_outline, t.colorScheme.onSurfaceVariant, l.unFCancelled),
       PcCameState.stopped => (Icons.block, t.colorScheme.onSurfaceVariant, l.unFStopped),
     };
-    final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
-    final came = x.deliveries.isEmpty
-        ? (delivered > 0 ? null : l.unLineNever)
-        : x.deliveries.map((e) => l.unLineCame(fmtDay(e.at), fmtQty(e.qty))).join('、');
-    return Padding(
+    final small = t.textTheme.bodySmall;
+    final muted = small?.copyWith(color: t.colorScheme.onSurfaceVariant);
+    final came = [
+      if (x.deliveries.isNotEmpty)
+        x.deliveries.map((e) => l.unLineCame(fmtDay(e.at), fmtQty(e.qty))).join('、')
+      else if (delivered == 0)
+        l.unLineNever,
+      if (cancelled > 0) l.crCancelled(cancelled),
+    ].join(' · ');
+    final state = Row(children: [
+      Icon(icon, size: 16, color: color),
+      const SizedBox(width: 6),
+      Expanded(child: Text(label, style: small?.copyWith(color: color, fontWeight: FontWeight.w700))),
+    ]);
+    final code = x.line.productCode ?? x.line.janCode ?? '—';
+    return Container(
       key: ValueKey('delivery-line-${x.line.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(
-          width: 150,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(width: 6),
-            Expanded(child: Text(label, style: t.textTheme.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w700))),
-          ]),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${x.line.productCode ?? x.line.janCode ?? '—'}  ${x.line.name ?? ''}', style: t.textTheme.bodyMedium),
-            Text(
-              '${l.crLine(confirmed, delivered, x.rest > 0 ? x.rest : 0)}'
-              '${x.state == PcCameState.open && delivered == 0 ? '  [${l.cnWhole}]' : ''}'
-              '${cancelled > 0 ? '  (${l.crCancelled(cancelled)})' : ''}',
-              style: t.textTheme.bodySmall,
-            ),
-            if (came != null) Text(came, style: muted),
-          ]),
-        ),
-      ]),
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: t.colorScheme.outlineVariant, width: 0.5))),
+      child: wide
+          ? _cells([
+              state,
+              Text(code, style: small),
+              Text(x.line.name ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodyMedium),
+              Text(fmtQty(confirmed), textAlign: TextAlign.end),
+              Text(fmtQty(delivered), textAlign: TextAlign.end),
+              Text(fmtQty(rest), textAlign: TextAlign.end, style: TextStyle(color: rest > 0 ? color : null, fontWeight: rest > 0 ? FontWeight.w700 : null)),
+              Text(came, style: muted),
+            ])
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              state,
+              Text('$code  ${x.line.name ?? ''}', style: t.textTheme.bodyMedium),
+              Text(l.crLine(confirmed, delivered, rest), style: small),
+              Text(came, style: muted),
+            ]),
     );
   }
 }

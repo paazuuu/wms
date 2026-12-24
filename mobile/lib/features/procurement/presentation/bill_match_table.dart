@@ -54,7 +54,11 @@ class PcBillMatchTable extends StatelessWidget {
     required this.onChanged,
     required this.onCountAs,
     required this.onTakeOff,
+    this.fills = false,
   });
+
+  /// Fills the height it is given: the headings stay, the rows scroll.
+  final bool fills;
 
   final List<PcBillRow> rows;
 
@@ -106,7 +110,11 @@ class PcBillMatchTable extends StatelessWidget {
           onChanged: (_) => onChanged(id, price: isPrice),
           keyboardType: TextInputType.numberWithOptions(decimal: isPrice),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(isPrice ? r'[0-9,.]' : r'[0-9,]'))],
-          decoration: InputDecoration(isDense: true, hintText: label, border: const OutlineInputBorder()),
+          decoration: InputDecoration(
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              hintText: label,
+              border: const OutlineInputBorder()),
         );
 
     double? amount(PcBillRow r) => r.billed?.price == null || r.billed?.qty == null ? null : r.billed!.price! * r.billed!.qty!;
@@ -165,6 +173,17 @@ class PcBillMatchTable extends StatelessWidget {
         ]);
       }
 
+      final lines = [
+        for (final (i, r) in rows.indexed)
+          Container(
+            decoration: BoxDecoration(
+              color: r.isRed ? t.colorScheme.error.withValues(alpha: 0.08) : null,
+              border: i == 0 && !wide ? null : Border(top: BorderSide(color: t.colorScheme.outlineVariant, width: 0.5)),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: line(r),
+          ),
+      ];
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (wide)
           Padding(
@@ -183,15 +202,10 @@ class PcBillMatchTable extends StatelessWidget {
               Expanded(flex: 2, child: Text(l.bmColResult, style: head)),
             ]),
           ),
-        for (final (i, r) in rows.indexed)
-          Container(
-            decoration: BoxDecoration(
-              color: r.isRed ? t.colorScheme.error.withValues(alpha: 0.08) : null,
-              border: i == 0 && !wide ? null : Border(top: BorderSide(color: t.colorScheme.outlineVariant, width: 0.5)),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: line(r),
-          ),
+        if (fills)
+          Expanded(child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: lines)))
+        else
+          ...lines,
       ]);
     });
   }

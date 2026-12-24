@@ -108,10 +108,13 @@ void main() {
           PcLine(productCode: 'TST-CAR-003', name: 'テストミニカー 003', confirmed: 60, unitPrice: 945),
         ]));
     String text(String k) => tester.widget<TextField>(find.byKey(ValueKey(k))).controller!.text;
+    await openPanel(tester, 'bill');
     // The amount is the bill's, not the file name's; two rows of one product add up.
     expect((text('invoice-amount'), text('billed-1'), text('billed-2'), text('billed-3')), ('143154', '144', '', '60'));
     expect(find.text('請求書の照合 · 合計 130,140'), findsOneWidget);
+    await openPanel(tester, 'result');
     expect(find.text('請求額＝明細の合計＋消費税10%'), findsOneWidget);
+    await openPanel(tester, 'bill');
     Finder inRow(String k, String t) => find.descendant(of: find.byKey(ValueKey('bm-$k')), matching: find.textContaining(t));
     expect(inRow('1', '一致'), findsOneWidget);
     expect(inRow('3', '届いていない 24 個も請求'), findsOneWidget);

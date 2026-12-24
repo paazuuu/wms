@@ -89,6 +89,7 @@ void main() {
     await tapMenu(tester, 'step-read-menu', 'step-read');
     await tester.pumpAndSettle();
     expect(picker.asked, contains('eml'));
+    await openPanel(tester, 'mail');
     expect(find.byKey(const ValueKey('step-mail')), findsOneWidget);
     expect(find.text('ABC100はキャンセルです'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('step-save')));

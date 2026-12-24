@@ -245,9 +245,11 @@ void main() {
     final repo = FakeProcurementRepository(cases: [c]);
     await pumpPc(tester, _over(const InvoiceScreen(pcCase: c)), repo);
     await _open(tester);
+    await openPanel(tester, 'bill');
     await tester.enterText(find.byKey(const ValueKey('invoice-no')), 'INV-7');
     await tester.enterText(find.byKey(const ValueKey('invoice-amount')), '13,500');
     await tester.pump();
+    await openPanel(tester, 'pay');
     await tester.tap(find.text('請求金額どおり支払'));
     await tester.enterText(find.byKey(const ValueKey('price-11')), '1200');
     await tester.pump();

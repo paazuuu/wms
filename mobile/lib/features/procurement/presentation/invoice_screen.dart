@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/ui/table_first.dart';
 import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/doc_name.dart';
@@ -241,6 +242,9 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
     if (id != null) Navigator.of(context).pop(true);
   }
 
+  /// What is open of the parts folded above the table.
+  String? _panel;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -319,26 +323,12 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
               label: Text(l.ivReadAgain),
             ),
         ]);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('${widget.pcCase.caseNo} · ${l.pcStepInvoice}'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.icon(
-              key: const ValueKey('invoice-save'),
-              onPressed: _saving ? null : _save,
-              icon: _saving
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.check),
-              label: Text(l.pcRecord),
-            ),
-          ),
-        ],
-      ),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        // Bills for several orders: on the supplier's bill (0294).
-        Card(
+    Future<void> takeBill() async {
+      final f = await _pick();
+      if (f != null) await _takeBill(f);
+    }
+    // Bills for several orders: on the supplier's bill (0294).
+    final many = Card(
           key: const ValueKey('invoice-many'),
           child: ListTile(
             dense: true,
@@ -350,16 +340,8 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
               child: Text(l.blNew),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        FileDropTarget(
-          key: const ValueKey('invoice-drop'),
-          label: l.dropBill,
-          extensions: pcFileExtensions,
-          onFile: (name, bytes) => _takeBill((name, bytes)),
-          child: PcSection(
-          title: l.pcInvoiceSection,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        );
+    final billForm = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 12, runSpacing: 12, children: [
               when(l.pcInvoicedAt, _invoicedAt, (d) => setState(() {
                     _invoicedAt = d;
@@ -393,14 +375,8 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
             }, onRead: _invoiceFile == null ? null : () => _takeBill(_invoiceFile!), key: const ValueKey('invoice-file')),
             Text(l.ivAutoRead, style: t.textTheme.bodySmall),
             if ((_invoiceFile?.$1 ?? widget.invoice?.invoiceFileName) case final name?) PcNameNotes(parseDocName(name), const []),
-          ]),
-        ),
-        ),
-        const SizedBox(height: 16),
-        PcSection(
-          key: const ValueKey('bill-match'),
-          title: '${l.bmTitle} · ${l.pcLinesTotal(fmtMoney(total))}',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ]);
+    final result = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final (text, color, icon) in sums)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -413,8 +389,9 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
             if (total > 0 && asked != null) pcTaxFitText(context, goods, total, key: const ValueKey('bill-fit'), unpriced: unpriced),
             if (except != 0) Text(l.bmExcept(fmtMoney(except)), style: t.textTheme.bodySmall),
             if (_hasBill) Text(l.bmHelp, style: t.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            PcBillMatchTable(
+    ]);
+    final table = PcBillMatchTable(
+              fills: true,
               rows: rows,
               qty: _billed,
               price: _prices,
@@ -428,18 +405,13 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
                 if (b.price != null) _prices[x.id!]!.text = _num(b.price);
               }),
               onTakeOff: (b) => setState(() => _stray = [for (final s in _stray) if (!identical(s, b)) s]),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 16),
-        FileDropTarget(
-          key: const ValueKey('payment-drop'),
-          label: l.dropSlip,
-          extensions: pcFileExtensions,
-          onFile: (name, bytes) => _takePayment((name, bytes)),
-          child: PcSection(
-          title: l.pcPaymentSection,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            );
+    final pay = FileDropTarget(
+      key: const ValueKey('payment-drop'),
+      label: l.dropSlip,
+      extensions: pcFileExtensions,
+      onFile: (name, bytes) => _takePayment((name, bytes)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 12, runSpacing: 12, children: [
               when(l.pcPaidAt, _paidAt, (d) => setState(() {
                     _paidAt = d;
@@ -489,9 +461,69 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
               child: TextField(controller: _note, decoration: InputDecoration(labelText: l.pcNote, border: const OutlineInputBorder())),
             ),
           ]),
+    );
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${widget.pcCase.caseNo} · ${l.pcStepInvoice}'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.icon(
+              key: const ValueKey('invoice-save'),
+              onPressed: _saving ? null : _save,
+              icon: _saving
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.check),
+              label: Text(l.pcRecord),
+            ),
+          ),
+        ],
+      ),
+      body: FileDropTarget(
+        key: const ValueKey('invoice-drop'),
+        label: l.dropBill,
+        extensions: pcFileExtensions,
+        onFile: (name, bytes) => _takeBill((name, bytes)),
+        child: TableFirst(
+          key: const ValueKey('bill-match'),
+          title: '${l.bmTitle} · ${l.pcLinesTotal(fmtMoney(total))}',
+          trailing: FilledButton.tonalIcon(
+            key: const ValueKey('invoice-read-first'),
+            onPressed: takeBill,
+            icon: const Icon(Icons.document_scanner_outlined, size: 18),
+            label: Text(l.fdReadBill),
+          ),
+          // What the match says, in one line; the rest in its part below.
+          note: Row(children: [
+            Icon(sums.first.$3, size: 20, color: sums.first.$2),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(sums.first.$1,
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: sums.first.$2, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+          open: _panel,
+          onOpen: (v) => setState(() => _panel = v),
+          items: [
+            if (_hasBill || except != 0 || (total > 0 && asked != null))
+              FoldItem('result', l.fdResult, sums.first.$3, result, color: sums.first.$2),
+            FoldItem(
+                'bill',
+                [
+                  l.fdBill,
+                  if (_no.text.trim().isNotEmpty) _no.text.trim(),
+                  if (asked != null) '¥${fmtMoney(asked)}',
+                ].join('  '),
+                Icons.receipt_long_outlined,
+                billForm,
+                color: const {'at', 'no', 'amount'}.any(_byAi.contains) ? amber : null),
+            FoldItem('pay', _paidAt == null ? l.fdPayNot : l.fdPaid(fmtDay(_paidAt)), Icons.payments_outlined, pay,
+                color: const {'paidAt', 'paid'}.any(_byAi.contains) ? amber : null),
+            FoldItem('many', l.fdMany, Icons.info_outline, many),
+          ],
+          table: table,
         ),
-        ),
-      ]),
+      ),
     );
   }
 }

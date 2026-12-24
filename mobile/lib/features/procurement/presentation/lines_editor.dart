@@ -533,7 +533,9 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
       ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _table(context, box.maxWidth));
+
+  Widget _table(BuildContext context, double room) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final before = _before(l);
@@ -615,11 +617,30 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
         ],
       );
     }
-    const wFound = 190.0, wCodeFound = 170.0, wFix = 116.0;
-    const wNo = 56.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wName = 240.0, wCls = 90.0, wRef = 76.0,
+    // No wider than what the rows hold: 見つからず needs little, a JAN that
+    // is not the row's needs its button too.
+    final wFound = widget.rows.any((r) => r.found?.jan != null && (r.janMismatch || r.janNow == null))
+        ? 190.0
+        : (widget.rows.any((r) => r.found?.jan != null) ? 152.0 : 100.0);
+    final wCodeFound = widget.rows.any((r) => r.foundCode?.code != null) ? 160.0 : 100.0;
+    final wFix = widget.rows.any((r) => r.fix != null) ? 116.0 : 60.0;
+    const wNo = 56.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wCls = 90.0, wRef = 76.0,
         wAvail = 110.0, wQty = 96.0, wGap = 112.0, wDel = 44.0;
-    final width = wFix + wFound + wCodeFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) + wQty +
-        (widget.kind == PcStepKind.inquiry ? 0 : wGap) + wDel;
+    // Columns with nothing in any row take no room (all the rows are the
+    // order's, and nothing was looked up): the count typed stays in sight.
+    final added = widget.rows.any((r) => !r.fixed);
+    final showFound = widget.rows.any((r) => r.found != null);
+    final showCodeFound = widget.rows.any((r) => r.foundCode != null);
+    final showMaker = added || widget.rows.any((r) => r.maker.text.trim().isNotEmpty);
+    final showCls = added || widget.rows.any((r) => r.cls.text.trim().isNotEmpty);
+    final others = wNo + (added ? wFix : 0) + wJan + (showFound ? wFound : 0) + (showMaker ? wMaker : 0) + wCode +
+        (showCodeFound ? wCodeFound : 0) + (showCls ? wCls : 0) + before.length * wRef + (answer ? wAvail : 0);
+    // The counts' own columns, and the room of the scroll bar at the right.
+    final right = wQty + (widget.kind == PcStepKind.inquiry ? 0 : wGap) + (added ? wDel : 0) + 14;
+    // A narrow window: the name gives way first, so the counts stay in sight.
+    final wName = (room - others - right).clamp(150.0, 240.0);
+    final left = others + wName;
+    final width = left + right;
     final gapRef = switch (widget.kind) {
       PcStepKind.answer || PcStepKind.reply || PcStepKind.confirm => (PcLine x) => x.wished,
       PcStepKind.delivery => (PcLine x) => x.confirmed ?? x.reply ?? x.availableQty ?? x.wished,
@@ -694,7 +715,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
             ]),
           ),
         ),
-        cell(
+        if (added) cell(
           wFix,
           r.fixed
               ? const SizedBox()
@@ -718,16 +739,16 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                 ]),
         ),
         // «: 品番を優先 at once (the JAN found for the 品番 taken, 0272).
-        cell(wFound, PcFoundJanCell(r, onTake: r.fixed ? null : () {
+        if (showFound) cell(wFound, PcFoundJanCell(r, onTake: r.fixed ? null : () {
           setState(r.preferCode);
           widget.onChanged();
         }, key: ValueKey('found-$i'))),
-        cell(wMaker, field(r.maker, enabled: !r.fixed, filledBy: r.filled['maker'], key: 'pc-maker-$i')),
+        if (showMaker) cell(wMaker, field(r.maker, enabled: !r.fixed, filledBy: r.filled['maker'], key: 'pc-maker-$i')),
         cell(wCode, field(r.code, enabled: !r.fixed, filledBy: r.filled['code'], key: 'pc-code-$i', fix: r.fix)),
-        cell(wCodeFound, PcFoundCodeCell(r, key: ValueKey('code-found-$i'))),
+        if (showCodeFound) cell(wCodeFound, PcFoundCodeCell(r, key: ValueKey('code-found-$i'))),
         cell(wName,
             r.fixed ? Text(r.base.label, maxLines: 2, overflow: TextOverflow.ellipsis) : field(r.name, filledBy: r.filled['name'], key: 'pc-name-$i', fix: r.fix)),
-        cell(wCls, field(r.cls, enabled: !r.fixed)),
+        if (showCls) cell(wCls, field(r.cls, enabled: !r.fixed)),
         for (final (h, f) in before)
           cell(
               wRef,
@@ -789,7 +810,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
               ]),
             ),
           ),
-        cell(
+        if (added) cell(
           wDel,
           r.fixed
               ? const SizedBox()
@@ -821,7 +842,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
           Positioned.fill(
               child: IgnorePointer(child: CustomPaint(painter: _StrikePainter(t.colorScheme.error.withValues(alpha: 0.7))))),
           Positioned(
-            left: wFix + wFound + wCodeFound + wNo + wJan + wMaker + wCode + wName + wCls + before.length * wRef + (answer ? wAvail : 0) - 6,
+            left: left - 6,
             top: 0,
             bottom: 0,
             child: IgnorePointer(
@@ -869,20 +890,20 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [
           cell(wNo, Text(l.pcColNo, style: head)),
-          cell(wFix, const SizedBox()),
+          if (added) cell(wFix, const SizedBox()),
           cell(wJan, Text(l.pcColJan, style: head)),
-          cell(wFound, Text(l.pcColJanFound, style: head)),
-          cell(wMaker, Text(l.pcColMaker, style: head)),
+          if (showFound) cell(wFound, Text(l.pcColJanFound, style: head)),
+          if (showMaker) cell(wMaker, Text(l.pcColMaker, style: head)),
           cell(wCode, Text(l.pcColProductCode, style: head)),
-          cell(wCodeFound, Text(l.pcColCodeFound, style: head)),
+          if (showCodeFound) cell(wCodeFound, Text(l.pcColCodeFound, style: head)),
           cell(wName, Text(l.pcColName, style: head)),
-          cell(wCls, Text(l.pcClassCode, style: head)),
+          if (showCls) cell(wCls, Text(l.pcClassCode, style: head)),
           for (final (h, _) in before) cell(wRef, Text(h, style: head, textAlign: TextAlign.end)),
           if (answer) cell(wAvail, Text(l.pcColAvailable, style: head)),
           cell(wQty, Text(widget.kind == PcStepKind.delivery ? l.pcColDeliveredNow : pcCountLabel(l, widget.kind),
               style: head?.copyWith(color: t.colorScheme.primary), textAlign: TextAlign.end)),
           if (widget.kind != PcStepKind.inquiry) cell(wGap, Text(l.pcColGap, style: head, textAlign: TextAlign.end)),
-          cell(wDel, const SizedBox()),
+          if (added) cell(wDel, const SizedBox()),
         ]),
       ),
       const Divider(height: 1),
@@ -1084,6 +1105,17 @@ class PcNoNameCard extends StatelessWidget {
   }
 }
 
+/// How a file read stands against the order: its rows off from it, and
+/// whether it may be another order's file.
+({int off, bool wrongFile}) pcOrderCheckOf(List<PcEditRow> rows) {
+  final extra = rows.where((r) => !r.fixed && r.fromFile && !r.isBlank).length;
+  final matched = rows.where((r) => r.fixed && r.read != null).length;
+  return (
+    off: extra + rows.where((r) => r.differsFromOrder).length,
+    wrongFile: extra > 0 && matched < (matched + extra) * 0.3,
+  );
+}
+
 /// 発注との見比べ (a supplier's answer and the steps after, 0279): the file
 /// set against the products ordered, by 品番 and JAN only — nothing looked
 /// up on the web. Rows whose 品番 or JAN is not the order's, rows only in
@@ -1106,7 +1138,7 @@ class PcOrderCheckCard extends StatelessWidget {
     final same = rows.where((r) => r.fixed && r.read != null && !r.differsFromOrder).length;
     // Few of the file's lines are this order's: maybe another order's file.
     final matched = rows.where((r) => r.fixed && r.read != null).length;
-    final wrongFile = extra.isNotEmpty && matched < (matched + extra.length) * 0.3;
+    final wrongFile = pcOrderCheckOf(rows).wrongFile;
     final bad = code.isNotEmpty || jan.isNotEmpty || extra.isNotEmpty;
     final ink = bad ? red : pcFixColor;
     String label(int i, PcEditRow r) => [

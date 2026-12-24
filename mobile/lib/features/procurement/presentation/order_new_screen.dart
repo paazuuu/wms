@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/ui/table_first.dart';
 import '../../../core/ui/file_drop.dart';
 import '../../../core/ui/menu_button.dart';
 import '../../../core/ui/status_pill.dart';
@@ -326,6 +327,8 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     final repo = ref.read(procurementRepositoryProvider);
     await _guessSupplier(repo, got.name, head.supplier ?? got.read.supplier, suppliers, got.read.lines);
     if (!mounted) return;
+    // The supplier is left to a person: its part opened.
+    if (!_hasSupplier) setState(() => _panel = 'head');
     // Each row checked: by its JAN (the 品番 it belongs to), else by its 品番.
     final warned = await pcVerifyWithProgress(context, repo, _rows);
     if (!mounted) return;
@@ -491,7 +494,10 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     final repo = ref.read(procurementRepositoryProvider);
     final row = PcEditRow(PcLine(productCode: h.code))..read = PcLine(productCode: h.code, maker: h.maker, name: h.name, janCode: h.jan);
     pcFillRow(row, jan: h.jan, maker: h.maker, name: h.name, from: pcHitSource(l, h));
-    setState(() => _rows.add(row));
+    setState(() {
+      _rows.add(row);
+      _panel = 'search';
+    });
     if (row.name.text.trim().isNotEmpty && row.maker.text.trim().isNotEmpty) return;
     await pcFillMissing(repo, [row], l);
     if (row.name.text.trim().isEmpty && (h.code ?? '').isNotEmpty) {
@@ -628,6 +634,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
 
   bool get _ready => _rows.any((r) => !r.isBlank) && _hasSupplier && _warehouseId != null;
 
+  /// What is open of the parts folded above the table.
+  String? _panel;
+
   /// What to do next, said in one line.
   String _nextText(AppLocalizations l) {
     final noJan = _rows.where((r) => !r.isBlank && r.jan.text.trim().isEmpty).length;
@@ -644,47 +653,15 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     final suppliers = ref.watch(suppliersProvider).valueOrNull ?? const <Named>[];
     final warehouses = ref.watch(warehousesProvider).valueOrNull ?? const <Named>[];
     final total = _rows.fold<int>(0, (a, r) => a + (r.count ?? 0));
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.pcNewInquiry),
-        leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => widget.start != null ? Navigator.of(context).pop() : context.go(AppRoutes.orders)),
-        actions: [
-          // 一時保存: to come back and finish (rows not yet shown right too).
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: OutlinedButton.icon(
-              key: const ValueKey('order-wip'),
-              onPressed: _saving || _rows.isEmpty ? null : _saveWip,
-              icon: const Icon(Icons.save_outlined),
-              label: Text(l.wipSave),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.icon(
-              key: const ValueKey('order-save'),
-              onPressed: _saving ? null : _save,
-              icon: _saving
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.send_outlined),
-              label: Text(l.pcSaveInquiry),
-            ),
-          ),
-        ],
-      ),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        const PcFlowGuide(expanded: false, current: 1),
-        const SizedBox(height: 12),
-        PcStepChips(key: const ValueKey('order-new-steps'), steps: [
+    final red = Theme.of(context).colorScheme.error, amber = Colors.amber.shade800;
+    final small = Theme.of(context).textTheme.bodySmall;
+    final steps = PcStepChips(key: const ValueKey('order-new-steps'), steps: [
           (l.orderStepFile, _file != null || _rows.isNotEmpty),
           (l.orderStepCheck, _rows.isNotEmpty),
           (l.orderStepSuppliers, _hasSupplier && _warehouseId != null),
           (l.orderStepSave, false),
-        ]),
-        const SizedBox(height: 12),
-        _OrderSheetCard(
+        ]);
+    final sheet = _OrderSheetCard(
           orderNo: _orderNo,
           sheet: _sheet,
           busy: _saving,
@@ -692,28 +669,8 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
           onOpen: _orderId == null ? null : _openSheet,
           onRead: _orderId == null ? null : _readSheet,
           onClose: _orderId == null ? null : _closeDraft,
-        ),
-        const SizedBox(height: 12),
-        if (_file == null && _rows.isEmpty)
-          _StartCard(
-            onRead: _read,
-            onReadDoc: () => _read(fromDocs: true),
-            onSearch: () {
-              final c = _searchKey.currentContext;
-              if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
-            },
-            onRow: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
-          )
-        else
-          _NextHint(text: _nextText(l), ready: _ready, onSave: _saving ? null : _save),
-        if (_harness != null) ...[
-          const SizedBox(height: 12),
-          AiHarnessBar(info: _harness!),
-        ],
-        const SizedBox(height: 12),
-        PcSection(
-          title: l.pcCaseHeader,
-          child: Wrap(spacing: 12, runSpacing: 12, children: [
+        );
+    final head = Wrap(spacing: 12, runSpacing: 12, children: [
             SizedBox(
               width: 560,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -869,23 +826,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
               width: 420,
               child: TextField(controller: _note, decoration: InputDecoration(labelText: l.pcNote, border: const OutlineInputBorder())),
             ),
-          ]),
-        ),
-        const SizedBox(height: 16),
-        PcSection(
-            key: const ValueKey('code-search-section'),
-            title: l.codeSearchTitle,
-            child: PcCodeSearchPanel(key: _searchKey, onPick: _addHit)),
-        const SizedBox(height: 16),
-        FileDropTarget(
-          key: const ValueKey('order-drop'),
-          onFile: (name, bytes) async {
-            final got = await pcReadBytes(context, ref, PcStepKind.inquiry, name, bytes);
-            if (got != null && mounted) await _apply(got);
-          },
-          child: PcSection(
-          title: '${l.pcLines} (${_rows.length}) · ${l.pcColWished} ${fmtQty(total)}',
-          trailing: Wrap(spacing: 8, runSpacing: 8, children: [
+          ]);
+    final search = PcCodeSearchPanel(key: _searchKey, onPick: _addHit);
+    final actions = Wrap(spacing: 8, runSpacing: 8, children: [
             OutlinedButton.icon(
               key: const ValueKey('order-fill'),
               onPressed: _rows.isEmpty ? null : _fill,
@@ -903,34 +846,138 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
               MenuAction(l.ckrButton, _rows.isEmpty ? null : () => pcSaveCheckReport(l, _rows, fileName: _file?.name ?? _keptFileName),
                   icon: Icons.fact_check_outlined, key: const ValueKey('order-save-check')),
             ]),
-          ]),
+          ]);
+    Future<void> dropped(String name, Uint8List bytes) async {
+      final got = await pcReadBytes(context, ref, PcStepKind.inquiry, name, bytes);
+      if (got != null && mounted) await _apply(got);
+    }
+
+    final unread = _file?.read.unreadRows ?? _keptUnread;
+    final toCheck = _rows.where((r) => r.needsCheck).length + unread.length;
+    final noName = _rows.where(pcNoName).length;
+    final fileName = _file?.name ?? _keptFileName;
+    final warehouse = warehouses.where((w) => w.id == _warehouseId).firstOrNull;
+    void show(int i) => pcShowRow(_rowsCtl, i, _rows.length);
+    final withRows = FileDropTarget(
+      key: const ValueKey('order-drop'),
+      onFile: dropped,
+      child: TableFirst(
+        title: '${l.pcLines} (${_rows.length}) · ${l.pcColWished} ${fmtQty(total)}',
+        trailing: actions,
+        note: _NextHint(text: _nextText(l), ready: _ready, onSave: _saving ? null : _save),
+        open: _panel,
+        onOpen: (v) => setState(() => _panel = v),
+        items: [
+          FoldItem(
+              'head',
+              [
+                _suppliers.isNotEmpty ? _suppliers.map((x) => x.name).join('、') : (_autoNew?.$1 ?? l.fdNoSupplier),
+                warehouse?.name ?? l.fdNoWarehouse,
+                if (_wish != null) fmtDay(_wish),
+              ].join(' · '),
+              Icons.assignment_outlined,
+              head,
+              color: !_hasSupplier || _warehouseId == null ? red : (_suppliers.isEmpty || _unknown.isNotEmpty ? amber : null)),
+          if (toCheck > 0)
+            FoldItem('check', l.fdCheck('$toCheck'), Icons.error_outline, PcUnfinishedCard(rows: _rows, unread: unread, onShow: show),
+                color: red),
+          // 商品名が見つからなかった行: shown for reference, not as an error.
+          if (noName > 0)
+            FoldItem('no-name', l.fdNoName('$noName'), Icons.info_outline, PcNoNameCard(rows: _rows, onShow: show), color: pcFixColor),
+          FoldItem('search', l.codeSearchTitle, Icons.manage_search, search),
+          FoldItem('sheet', l.fdSheet, Icons.edit_document, sheet),
+          if (_harness != null) FoldItem('ai', l.fdAi, Icons.auto_fix_high, AiHarnessBar(info: _harness!)),
+          if (fileName != null) FoldItem('file', l.fdFile, Icons.description_outlined, Text(l.pcFromFile(fileName), style: small)),
+          FoldItem('flow', l.fdFlow, Icons.route_outlined,
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [steps, const SizedBox(height: 8), const PcFlowGuide(expanded: false, current: 1)])),
+        ],
+        table: PcLinesEditor(
+            rows: _rows,
+            kind: PcStepKind.inquiry,
+            lazy: true,
+            rowsController: _rowsCtl,
+            onChanged: () => setState(() {}),
+            onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
+      ),
+    );
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.pcNewInquiry),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => widget.start != null ? Navigator.of(context).pop() : context.go(AppRoutes.orders)),
+        actions: [
+          // 一時保存: to come back and finish (rows not yet shown right too).
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: OutlinedButton.icon(
+              key: const ValueKey('order-wip'),
+              onPressed: _saving || _rows.isEmpty ? null : _saveWip,
+              icon: const Icon(Icons.save_outlined),
+              label: Text(l.wipSave),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.icon(
+              key: const ValueKey('order-save'),
+              onPressed: _saving ? null : _save,
+              icon: _saving
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.send_outlined),
+              label: Text(l.pcSaveInquiry),
+            ),
+          ),
+        ],
+      ),
+      // Nothing to show yet: how to begin. From the first row on, the table.
+      body: _rows.isNotEmpty ? withRows : ListView(padding: const EdgeInsets.all(16), children: [
+        const PcFlowGuide(expanded: false, current: 1),
+        const SizedBox(height: 12),
+        steps,
+        const SizedBox(height: 12),
+        sheet,
+        const SizedBox(height: 12),
+        if (_file == null && _rows.isEmpty)
+          _StartCard(
+            onRead: _read,
+            onReadDoc: () => _read(fromDocs: true),
+            onSearch: () {
+              final c = _searchKey.currentContext;
+              if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
+            },
+            onRow: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
+          )
+        else
+          _NextHint(text: _nextText(l), ready: _ready, onSave: _saving ? null : _save),
+        if (_harness != null) ...[
+          const SizedBox(height: 12),
+          AiHarnessBar(info: _harness!),
+        ],
+        const SizedBox(height: 12),
+        PcSection(
+          title: l.pcCaseHeader,
+          child: head,
+        ),
+        const SizedBox(height: 16),
+        PcSection(
+            key: const ValueKey('code-search-section'),
+            title: l.codeSearchTitle,
+            child: search),
+        const SizedBox(height: 16),
+        FileDropTarget(
+          key: const ValueKey('order-drop'),
+          onFile: dropped,
+          child: PcSection(
+          title: '${l.pcLines} (${_rows.length}) · ${l.pcColWished} ${fmtQty(total)}',
+          trailing: actions,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (_file != null || _keptFileName != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(l.pcFromFile(_file?.name ?? _keptFileName!), style: Theme.of(context).textTheme.bodySmall),
               ),
-            if (_rows.isNotEmpty) ...[
-              PcUnfinishedCard(
-                  rows: _rows,
-                  unread: _file?.read.unreadRows ?? _keptUnread,
-                  onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
-              const SizedBox(height: 8),
-              // 商品名が見つからなかった行: shown for reference, not as an error.
-              if (_rows.any(pcNoName)) ...[
-                PcNoNameCard(rows: _rows, onShow: pcLinesLong(_rows.length) ? (i) => pcShowRow(_rowsCtl, i, _rows.length) : null),
-                const SizedBox(height: 8),
-              ],
-            ],
-            if (_rows.isEmpty)
-              Padding(padding: const EdgeInsets.all(12), child: Text(l.pcLinesEmptyHint))
-            else
-              PcLinesEditor(
-                  rows: _rows,
-                  kind: PcStepKind.inquiry,
-                  rowsController: _rowsCtl,
-                  onChanged: () => setState(() {}),
-                  onRecheck: (r) => pcRecheckRow(context, ref.read(procurementRepositoryProvider), _rows, r)),
+            Padding(padding: const EdgeInsets.all(12), child: Text(l.pcLinesEmptyHint)),
           ]),
         ),
         )
@@ -1029,7 +1076,7 @@ class _NextHint extends StatelessWidget {
     return Container(
       key: const ValueKey('order-next-hint'),
       margin: const EdgeInsets.only(left: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
         border: const Border(left: BorderSide(color: pcNowColor, width: 4)),

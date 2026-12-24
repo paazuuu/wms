@@ -14689,6 +14689,174 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'一部だけ届いた'**
   String get unFPart;
+
+  /// No description provided for @fdWhen.
+  ///
+  /// In ja, this message translates to:
+  /// **'日時・メモ {at}'**
+  String fdWhen(String at);
+
+  /// No description provided for @fdHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'使い方'**
+  String get fdHelp;
+
+  /// No description provided for @fdFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'読んだファイル'**
+  String get fdFile;
+
+  /// No description provided for @fdMail.
+  ///
+  /// In ja, this message translates to:
+  /// **'メールの内容'**
+  String get fdMail;
+
+  /// No description provided for @fdDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'入っている注文'**
+  String get fdDays;
+
+  /// No description provided for @fdCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認 {n}'**
+  String fdCheck(String n);
+
+  /// No description provided for @fdOrderOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注と同じ'**
+  String get fdOrderOk;
+
+  /// No description provided for @fdOrderOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注と違う {n}'**
+  String fdOrderOff(String n);
+
+  /// No description provided for @fdWrongFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'別の注文のファイルかもしれません'**
+  String get fdWrongFile;
+
+  /// No description provided for @fdProposal.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案のまとめ'**
+  String get fdProposal;
+
+  /// No description provided for @fdPlan.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ届いていない {n}'**
+  String fdPlan(String n);
+
+  /// No description provided for @fdPlanAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'全部届いた'**
+  String get fdPlanAll;
+
+  /// No description provided for @fdNoSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先を選ぶ'**
+  String get fdNoSupplier;
+
+  /// No description provided for @fdNoWarehouse.
+  ///
+  /// In ja, this message translates to:
+  /// **'倉庫を選ぶ'**
+  String get fdNoWarehouse;
+
+  /// No description provided for @fdSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'発注書'**
+  String get fdSheet;
+
+  /// No description provided for @fdNoName.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品名なし {n}'**
+  String fdNoName(String n);
+
+  /// No description provided for @fdAi.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI の設定'**
+  String get fdAi;
+
+  /// No description provided for @fdFlow.
+  ///
+  /// In ja, this message translates to:
+  /// **'進み方'**
+  String get fdFlow;
+
+  /// No description provided for @fdBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書の情報'**
+  String get fdBill;
+
+  /// No description provided for @fdReadBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書を選んで読む'**
+  String get fdReadBill;
+
+  /// No description provided for @fdPayNot.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払（まだ）'**
+  String get fdPayNot;
+
+  /// No description provided for @fdPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払 {date}'**
+  String fdPaid(String date);
+
+  /// No description provided for @fdResult.
+  ///
+  /// In ja, this message translates to:
+  /// **'照合の結果'**
+  String get fdResult;
+
+  /// No description provided for @fdMany.
+  ///
+  /// In ja, this message translates to:
+  /// **'複数の注文の請求書なら'**
+  String get fdMany;
+
+  /// No description provided for @fdItems.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品目・残り {qty}'**
+  String fdItems(String n, String qty);
+
+  /// No description provided for @fdItemsOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品目'**
+  String fdItemsOnly(String n);
+
+  /// No description provided for @unColCame.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いた日と数'**
+  String get unColCame;
+
+  /// No description provided for @unColLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'残り'**
+  String get unColLeft;
 }
 
 class _AppLocalizationsDelegate

@@ -77,6 +77,7 @@ void main() {
     // up on the web (0279): the file is set against the order instead.
     expect(tester.widget<TextField>(find.byKey(const ValueKey('pc-qty-1'))).controller!.text, '4');
     expect(repo.findRounds, isEmpty);
+    await openPanel(tester, 'order');
     expect(find.byKey(const ValueKey('order-check-card')), findsOneWidget);
     // The supplier's T200 is not the order's TN-200B; ZZ-9 was not ordered;
     // line 1 is not in the file.

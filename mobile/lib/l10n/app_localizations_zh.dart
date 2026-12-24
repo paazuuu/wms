@@ -8495,4 +8495,104 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unFPart => '只到了一部分';
+
+  @override
+  String fdWhen(String at) {
+    return '日期・备注 $at';
+  }
+
+  @override
+  String get fdHelp => '使用方法';
+
+  @override
+  String get fdFile => '已读取的文件';
+
+  @override
+  String get fdMail => '邮件内容';
+
+  @override
+  String get fdDays => '包含的订单';
+
+  @override
+  String fdCheck(String n) {
+    return '需确认 $n';
+  }
+
+  @override
+  String get fdOrderOk => '与订货一致';
+
+  @override
+  String fdOrderOff(String n) {
+    return '与订货不同 $n';
+  }
+
+  @override
+  String get fdWrongFile => '可能是其他订单的文件';
+
+  @override
+  String get fdProposal => '最终方案汇总';
+
+  @override
+  String fdPlan(String n) {
+    return '尚未到货 $n';
+  }
+
+  @override
+  String get fdPlanAll => '全部到货';
+
+  @override
+  String get fdNoSupplier => '选择供应商';
+
+  @override
+  String get fdNoWarehouse => '选择仓库';
+
+  @override
+  String get fdSheet => '订货单';
+
+  @override
+  String fdNoName(String n) {
+    return '无商品名 $n';
+  }
+
+  @override
+  String get fdAi => 'AI 设置';
+
+  @override
+  String get fdFlow => '流程';
+
+  @override
+  String get fdBill => '账单信息';
+
+  @override
+  String get fdReadBill => '选择并读取账单';
+
+  @override
+  String get fdPayNot => '付款（尚未）';
+
+  @override
+  String fdPaid(String date) {
+    return '付款 $date';
+  }
+
+  @override
+  String get fdResult => '核对结果';
+
+  @override
+  String get fdMany => '多个订单的账单';
+
+  @override
+  String fdItems(String n, String qty) {
+    return '$n 项・剩余 $qty';
+  }
+
+  @override
+  String fdItemsOnly(String n) {
+    return '$n 项';
+  }
+
+  @override
+  String get unColCame => '到货日与数量';
+
+  @override
+  String get unColLeft => '剩余';
 }

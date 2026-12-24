@@ -47,6 +47,8 @@ Future<void> _readFile(WidgetTester tester, _Picker picker) async {
   picker.toPick.add(PlatformFile(name: _name, size: 3, bytes: Uint8List.fromList([1, 2, 3])));
   await tester.tap(find.byKey(const ValueKey('start-read')));
   await _settle(tester);
+  // The supplier, the warehouse and the days: a part folded above the table.
+  await openPanel(tester, 'head');
 }
 
 void main() {
@@ -197,6 +199,7 @@ void main() {
     picker.toPick.add(PlatformFile(name: '注文_新東光.xlsx', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
     await tester.tap(find.byKey(const ValueKey('start-read')));
     await _settle(tester);
+    await openPanel(tester, 'head');
     expect(tester.widget<Text>(find.byKey(const ValueKey('order-wish'))).data, '2026/11/30');
     expect(find.text('ファイルの中の日付から（ファイル名に日付なし）'), findsOneWidget);
   });

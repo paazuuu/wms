@@ -21,6 +21,13 @@ Future<void> tapMenu(WidgetTester tester, String menu, String item) async {
   await tester.pump();
 }
 
+/// Opens the part [id] folded above a table (TableFirst), if it is not open.
+Future<void> openPanel(WidgetTester tester, String id) async {
+  if (find.byKey(ValueKey('panel-body-$id')).evaluate().isNotEmpty) return;
+  await tester.tap(find.byKey(ValueKey('panel-$id')));
+  await tester.pump();
+}
+
 /// On an order's screen, its tab [name] (todo, products, suppliers, ship, log).
 Future<void> orderTab(WidgetTester tester, String name) async {
   await tester.tap(find.byKey(ValueKey('order-tab-$name')));
