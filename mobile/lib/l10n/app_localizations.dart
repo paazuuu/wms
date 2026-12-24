@@ -15397,6 +15397,120 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'進み方 {a}/{b}'**
   String sfSteps(String a, String b);
+
+  /// No description provided for @cpGoods.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品で見る'**
+  String get cpGoods;
+
+  /// No description provided for @cpBoxes.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱で見る（{n}箱）'**
+  String cpBoxes(String n);
+
+  /// No description provided for @cpNosHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱番号（例 1-9, 12）'**
+  String get cpNosHint;
+
+  /// No description provided for @cpPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'選ぶ'**
+  String get cpPick;
+
+  /// No description provided for @cpNosWrong.
+  ///
+  /// In ja, this message translates to:
+  /// **'その箱番号はありません'**
+  String get cpNosWrong;
+
+  /// No description provided for @cpPicked.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 箱を選択中'**
+  String cpPicked(String n);
+
+  /// No description provided for @cpMove.
+  ///
+  /// In ja, this message translates to:
+  /// **'置くパレットを選ぶ'**
+  String get cpMove;
+
+  /// No description provided for @cpMoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 箱をパレット {p} に置きました'**
+  String cpMoved(String n, String p);
+
+  /// No description provided for @cpSplit.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}箱が2つ以上のパレットに分かれています（箱 {nos}）'**
+  String cpSplit(String n, String nos);
+
+  /// No description provided for @cpAlign.
+  ///
+  /// In ja, this message translates to:
+  /// **'多いほうのパレットにまとめる'**
+  String get cpAlign;
+
+  /// No description provided for @cpSplitOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'{p} に分かれています'**
+  String cpSplitOn(String p);
+
+  /// No description provided for @cpNoCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'入数が不明（約{n}箱）'**
+  String cpNoCount(String n);
+
+  /// No description provided for @cpNos.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱 {nos}（{n}箱）'**
+  String cpNos(String nos, String n);
+
+  /// No description provided for @cpEach.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}箱 × {q}'**
+  String cpEach(String n, String q);
+
+  /// No description provided for @cpSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'社内用の表（Excel）'**
+  String get cpSheet;
+
+  /// No description provided for @cpSheetName.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットごとの箱（社内用）'**
+  String get cpSheetName;
+
+  /// No description provided for @cpOnlyUs.
+  ///
+  /// In ja, this message translates to:
+  /// **'社内用です。PL・INVには入りません。'**
+  String get cpOnlyUs;
+
+  /// No description provided for @cpEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'このパレットに箱はありません。箱を選んで、下の「置くパレットを選ぶ」で移します。'**
+  String get cpEmpty;
+
+  /// No description provided for @cpKgEach.
+  ///
+  /// In ja, this message translates to:
+  /// **'{kg} kg/箱'**
+  String cpKgEach(String kg);
 }
 
 class _AppLocalizationsDelegate

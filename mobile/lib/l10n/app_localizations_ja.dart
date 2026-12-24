@@ -8990,4 +8990,79 @@ class AppLocalizationsJa extends AppLocalizations {
   String sfSteps(String a, String b) {
     return '進み方 $a/$b';
   }
+
+  @override
+  String get cpGoods => '商品で見る';
+
+  @override
+  String cpBoxes(String n) {
+    return '箱で見る（$n箱）';
+  }
+
+  @override
+  String get cpNosHint => '箱番号（例 1-9, 12）';
+
+  @override
+  String get cpPick => '選ぶ';
+
+  @override
+  String get cpNosWrong => 'その箱番号はありません';
+
+  @override
+  String cpPicked(String n) {
+    return '$n 箱を選択中';
+  }
+
+  @override
+  String get cpMove => '置くパレットを選ぶ';
+
+  @override
+  String cpMoved(String n, String p) {
+    return '$n 箱をパレット $p に置きました';
+  }
+
+  @override
+  String cpSplit(String n, String nos) {
+    return '$n箱が2つ以上のパレットに分かれています（箱 $nos）';
+  }
+
+  @override
+  String get cpAlign => '多いほうのパレットにまとめる';
+
+  @override
+  String cpSplitOn(String p) {
+    return '$p に分かれています';
+  }
+
+  @override
+  String cpNoCount(String n) {
+    return '入数が不明（約$n箱）';
+  }
+
+  @override
+  String cpNos(String nos, String n) {
+    return '箱 $nos（$n箱）';
+  }
+
+  @override
+  String cpEach(String n, String q) {
+    return '$n箱 × $q';
+  }
+
+  @override
+  String get cpSheet => '社内用の表（Excel）';
+
+  @override
+  String get cpSheetName => 'パレットごとの箱（社内用）';
+
+  @override
+  String get cpOnlyUs => '社内用です。PL・INVには入りません。';
+
+  @override
+  String get cpEmpty => 'このパレットに箱はありません。箱を選んで、下の「置くパレットを選ぶ」で移します。';
+
+  @override
+  String cpKgEach(String kg) {
+    return '$kg kg/箱';
+  }
 }

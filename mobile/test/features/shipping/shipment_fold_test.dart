@@ -52,7 +52,8 @@ void main() {
   testWidgets('one made before: the pallets first, the rest folded; the weight to pay for in sight', (tester) async {
     await pumpPc(tester, const ShipmentScreen(id: 5), FakeProcurementRepository(stockLines: _stock, shipmentList: [_ship('planned')]), size: small);
     expect(find.byWidgetPredicate((w) => w.key.toString().contains('panel-body-')), findsNothing);
-    expect(top(tester, 'pallet-1'), lessThan(260));
+    // Under the one line that says by product or by carton.
+    expect(top(tester, 'pallet-1'), lessThan(300));
     expect(top(tester, 'pick-5-1'), lessThan(small.height));
     expect(top(tester, 'freight-kg'), lessThan(200));
     // One part at a time.

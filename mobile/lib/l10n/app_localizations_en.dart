@@ -9153,4 +9153,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String sfSteps(String a, String b) {
     return 'Steps $a/$b';
   }
+
+  @override
+  String get cpGoods => 'By product';
+
+  @override
+  String cpBoxes(String n) {
+    return 'By carton ($n)';
+  }
+
+  @override
+  String get cpNosHint => 'Carton nos. (e.g. 1-9, 12)';
+
+  @override
+  String get cpPick => 'Select';
+
+  @override
+  String get cpNosWrong => 'No such carton number';
+
+  @override
+  String cpPicked(String n) {
+    return '$n cartons selected';
+  }
+
+  @override
+  String get cpMove => 'Choose the pallet';
+
+  @override
+  String cpMoved(String n, String p) {
+    return '$n cartons put on pallet $p';
+  }
+
+  @override
+  String cpSplit(String n, String nos) {
+    return '$n cartons are spread over pallets (nos. $nos)';
+  }
+
+  @override
+  String get cpAlign => 'Put each on the pallet with most of it';
+
+  @override
+  String cpSplitOn(String p) {
+    return 'Spread over $p';
+  }
+
+  @override
+  String cpNoCount(String n) {
+    return 'Pieces per carton not known (about $n)';
+  }
+
+  @override
+  String cpNos(String nos, String n) {
+    return 'Cartons $nos ($n)';
+  }
+
+  @override
+  String cpEach(String n, String q) {
+    return '$n ctn × $q';
+  }
+
+  @override
+  String get cpSheet => 'Internal sheet (Excel)';
+
+  @override
+  String get cpSheetName => 'Cartons by pallet (internal)';
+
+  @override
+  String get cpOnlyUs => 'For our own use: not on the PL or INV.';
+
+  @override
+  String get cpEmpty =>
+      'No cartons here. Select cartons, then choose the pallet below.';
+
+  @override
+  String cpKgEach(String kg) {
+    return '$kg kg each';
+  }
 }

@@ -7605,5 +7605,99 @@
         "type": "String"
       }
     }
+  },
+  "cpGoods": "商品で見る",
+  "cpBoxes": "箱で見る（{n}箱）",
+  "@cpBoxes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "cpNosHint": "箱番号（例 1-9, 12）",
+  "cpPick": "選ぶ",
+  "cpNosWrong": "その箱番号はありません",
+  "cpPicked": "{n} 箱を選択中",
+  "@cpPicked": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "cpMove": "置くパレットを選ぶ",
+  "cpMoved": "{n} 箱をパレット {p} に置きました",
+  "@cpMoved": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "cpSplit": "{n}箱が2つ以上のパレットに分かれています（箱 {nos}）",
+  "@cpSplit": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "nos": {
+        "type": "String"
+      }
+    }
+  },
+  "cpAlign": "多いほうのパレットにまとめる",
+  "cpSplitOn": "{p} に分かれています",
+  "@cpSplitOn": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "cpNoCount": "入数が不明（約{n}箱）",
+  "@cpNoCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "cpNos": "箱 {nos}（{n}箱）",
+  "@cpNos": {
+    "placeholders": {
+      "nos": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "cpEach": "{n}箱 × {q}",
+  "@cpEach": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "cpSheet": "社内用の表（Excel）",
+  "cpSheetName": "パレットごとの箱（社内用）",
+  "cpOnlyUs": "社内用です。PL・INVには入りません。",
+  "cpEmpty": "このパレットに箱はありません。箱を選んで、下の「置くパレットを選ぶ」で移します。",
+  "cpKgEach": "{kg} kg/箱",
+  "@cpKgEach": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
   }
 }

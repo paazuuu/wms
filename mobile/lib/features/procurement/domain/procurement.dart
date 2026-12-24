@@ -1076,7 +1076,11 @@ class PcShipment extends Equatable {
     this.shippedAt,
     this.invoice = const PcInvoiceTerms(),
     this.invoicePrices = const {},
+    this.cartonPallets = const {},
   });
+
+  /// Which carton stands on which pallet (0321): the carton's key → pallet.
+  final Map<String, int> cartonPallets;
 
   /// The INV's unit prices set by hand, by line id (0313).
   final Map<int, double> invoicePrices;
@@ -1148,6 +1152,10 @@ class PcShipment extends Equatable {
         note: _s(j['note']),
         pallets: [for (final e in (j['pallets'] is List ? j['pallets'] as List : const []).whereType<Map>()) PcPallet.fromJson(e.cast())],
         lines: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) PcPackLine.fromJson(e.cast())],
+        cartonPallets: {
+          for (final e in (j['carton_pallets'] is Map ? j['carton_pallets'] as Map : const {}).entries)
+            if (_i(e.value) != null) '${e.key}': _i(e.value)!,
+        },
         totalQty: _i(j['total_qty']) ?? 0,
         orders: [
           for (final e in (j['orders'] is List ? j['orders'] as List : const []).whereType<Map>())
@@ -1167,7 +1175,7 @@ class PcShipment extends Equatable {
 
   @override
   List<Object?> get props => [id, shipNo, status, warehouseId, warehouseName, shippedOn, destination, classCode, note,
-        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt, invoice, invoicePrices];
+        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt, invoice, invoicePrices, cartonPallets];
 }
 
 /// An invoice's terms (0263): who sends and who receives, how it goes, on

@@ -32,7 +32,12 @@ enum HousePlFlag {
 }
 
 class HousePlItem {
-  const HousePlItem({required this.line, required this.qty, this.nw});
+  const HousePlItem({required this.line, required this.qty, this.nw, this.key = '', this.of = const []});
+
+  /// The product as the cartons are counted, and all the lines packed of it
+  /// (of any order, on any pallet).
+  final String key;
+  final List<PcPackLine> of;
 
   final PcPackLine line;
   final int qty;
@@ -92,7 +97,7 @@ class HousePl {
   bool get sized => boxes.every((b) => b.size != null);
 }
 
-typedef _Rest = ({PcPackLine line, int qty, PcCarton c, Set<HousePlFlag> flags});
+typedef _Rest = ({String key, PcPackLine line, int qty, PcCarton c, Set<HousePlFlag> flags});
 
 /// The cartons of [lines]: each product's full cartons first, then what is
 /// left over put together in as few cartons as hold it (by volume; heavier
@@ -119,20 +124,25 @@ HousePl housePl(List<PcPackLine> lines, Map<String, PcCarton> facts, {double boa
 
   double r2(double v) => (v * 100).roundToDouble() / 100;
   double r3(double v) => (v * 1000).roundToDouble() / 1000;
-  HousePlItem item(PcPackLine x, PcCarton? c, int qty) =>
-      HousePlItem(line: x, qty: qty, nw: switch (goods(x, c, qty)) { final g? => r3(g), _ => null });
   (double, double, double)? sizeOf(PcCarton c) => c.sized ? (c.l!, c.w!, c.h!) : null;
 
+  // The numbers are the same whichever pallet the goods are on, and once
+  // saved and opened again: by case and line, not as they were packed.
+  final sorted = [...lines]..sort((a, b) => switch (a.caseNo.compareTo(b.caseNo)) { 0 => a.lineId.compareTo(b.lineId), final d => d });
   var no = 0;
-  for (final cls in {for (final x in lines) (x.classCode ?? '').toUpperCase()}) {
+  for (final cls in {for (final x in sorted) (x.classCode ?? '').toUpperCase()}) {
     // One product to a group: the same one of two orders is packed together,
     // unless its suppliers send it in different cartons.
     final groups = <String, (PcPackLine, int)>{};
-    for (final x in lines.where((e) => (e.classCode ?? '').toUpperCase() == cls && e.qty > 0)) {
+    final of = <String, List<PcPackLine>>{};
+    HousePlItem item(PcPackLine x, PcCarton? c, int qty, String k) => HousePlItem(
+        line: x, qty: qty, nw: switch (goods(x, c, qty)) { final g? => r3(g), _ => null }, key: '$cls|$k', of: of[k]!);
+    for (final x in sorted.where((e) => (e.classCode ?? '').toUpperCase() == cls && e.qty > 0)) {
       final c = cartonOf(x);
       final k = c?.of == null ? keyOf(x) : '${keyOf(x)}|${c!.pcs}|${c.l}|${c.w}|${c.h}';
       final had = groups[k];
       groups[k] = (had?.$1 ?? x, (had?.$2 ?? 0) + x.qty);
+      (of[k] ??= []).add(x);
     }
     final rest = <_Rest>[];
     for (final e in groups.entries) {
@@ -144,7 +154,7 @@ HousePl housePl(List<PcPackLine> lines, Map<String, PcCarton> facts, {double boa
         noPcs.putIfAbsent(e.key, () => x);
         final est = pcLineLoad(qty, weightG: x.unitWeightG, carton: c, set: set);
         boxes.add(HousePlBox(
-            no: null, count: est.cartons, items: [item(x, c, qty)], m3: est.m3, estKg: est.kg, flags: const {HousePlFlag.noPcs}));
+            no: null, count: est.cartons, items: [item(x, c, qty, e.key)], m3: est.m3, estKg: est.kg, flags: const {HousePlFlag.noPcs}));
         continue;
       }
       if (!c.sized) noSize.putIfAbsent(e.key, () => x);
@@ -156,8 +166,10 @@ HousePl housePl(List<PcPackLine> lines, Map<String, PcCarton> facts, {double boa
       // A full carton weighed before is as it was weighed; its goods are
       // then no more than that without the carton.
       final full = c.kg ?? switch (goods(x, c, c.pcs!)) { final g? => r2(g + tare(c)), _ => null };
-      var one = item(x, c, c.pcs!);
-      if (full != null && one.nw != null && one.nw! >= full) one = HousePlItem(line: x, qty: c.pcs!, nw: r3(max(0, full - tare(c))));
+      var one = item(x, c, c.pcs!, e.key);
+      if (full != null && one.nw != null && one.nw! >= full) {
+        one = HousePlItem(line: x, qty: c.pcs!, nw: r3(max(0, full - tare(c))), key: one.key, of: one.of);
+      }
       for (var i = 0; i < qty ~/ c.pcs!; i++) {
         boxes.add(HousePlBox(
             no: ++no,
@@ -168,10 +180,10 @@ HousePl housePl(List<PcPackLine> lines, Map<String, PcCarton> facts, {double boa
             estKg: full ?? pcLineLoad(c.pcs!, carton: c, set: set).kg,
             flags: flags));
       }
-      if (qty % c.pcs! > 0) rest.add((line: x, qty: qty % c.pcs!, c: c, flags: flags));
+      if (qty % c.pcs! > 0) rest.add((key: e.key, line: x, qty: qty % c.pcs!, c: c, flags: flags));
     }
     double takes(_Rest r) => pcCartonM3(r.c) * r.qty / r.c.pcs!;
-    rest.sort((a, b) => takes(b).compareTo(takes(a)));
+    rest.sort((a, b) => switch (takes(b).compareTo(takes(a))) { 0 => a.key.compareTo(b.key), final d => d });
     final bins = <List<_Rest>>[];
     double room(List<_Rest> b) => b.map((r) => pcCartonM3(r.c)).reduce(max);
     double weight(List<_Rest> b) => b.fold(0.0, (a, r) => a + (goods(r.line, r.c, r.qty) ?? 0));
@@ -188,7 +200,7 @@ HousePl housePl(List<PcPackLine> lines, Map<String, PcCarton> facts, {double boa
       final kg = r2(weight(b) + tare(big));
       boxes.add(HousePlBox(
         no: ++no,
-        items: [for (final r in b) item(r.line, r.c, r.qty)],
+        items: [for (final r in b) item(r.line, r.c, r.qty, r.key)],
         size: sizeOf(big),
         m3: pcCartonM3(big),
         kg: known ? kg : null,

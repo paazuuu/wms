@@ -8927,4 +8927,79 @@ class AppLocalizationsZh extends AppLocalizations {
   String sfSteps(String a, String b) {
     return '进度 $a/$b';
   }
+
+  @override
+  String get cpGoods => '按商品';
+
+  @override
+  String cpBoxes(String n) {
+    return '按箱（$n箱）';
+  }
+
+  @override
+  String get cpNosHint => '箱号（例 1-9, 12）';
+
+  @override
+  String get cpPick => '选择';
+
+  @override
+  String get cpNosWrong => '没有该箱号';
+
+  @override
+  String cpPicked(String n) {
+    return '已选 $n 箱';
+  }
+
+  @override
+  String get cpMove => '选择托盘';
+
+  @override
+  String cpMoved(String n, String p) {
+    return '已将 $n 箱放到托盘 $p';
+  }
+
+  @override
+  String cpSplit(String n, String nos) {
+    return '有$n箱分在多个托盘（箱 $nos）';
+  }
+
+  @override
+  String get cpAlign => '归到数量多的托盘';
+
+  @override
+  String cpSplitOn(String p) {
+    return '分在 $p';
+  }
+
+  @override
+  String cpNoCount(String n) {
+    return '每箱数量不明（约$n箱）';
+  }
+
+  @override
+  String cpNos(String nos, String n) {
+    return '箱 $nos（$n箱）';
+  }
+
+  @override
+  String cpEach(String n, String q) {
+    return '$n箱 × $q';
+  }
+
+  @override
+  String get cpSheet => '内部用表（Excel）';
+
+  @override
+  String get cpSheetName => '各托盘的箱（内部用）';
+
+  @override
+  String get cpOnlyUs => '仅供内部使用，不会出现在PL、INV中。';
+
+  @override
+  String get cpEmpty => '此托盘没有箱。选择箱后，在下方选择托盘。';
+
+  @override
+  String cpKgEach(String kg) {
+    return '$kg kg/箱';
+  }
 }

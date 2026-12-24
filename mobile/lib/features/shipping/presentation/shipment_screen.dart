@@ -31,12 +31,15 @@ import '../../procurement/data/file_rows.dart' show readSheetRows;
 import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions, pcPickFiles;
 import '../../procurement/presentation/pc_ui.dart';
 import '../../goods/data/goods_repository.dart';
+import '../data/carton_place_xlsx.dart';
 import '../data/house_pl_xlsx.dart';
 import '../data/packing_pdf.dart';
+import '../domain/carton_place.dart';
 import '../domain/house_pl.dart';
 import '../domain/own_pl.dart';
 import '../domain/pallet_load.dart';
 import 'carton_dialogs.dart';
+import 'carton_place_view.dart';
 import 'ink_dialog.dart';
 import 'invoice_prices_dialog.dart';
 import 'packing_ai_step.dart';
@@ -189,6 +192,34 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   /// PL and the INV say.
   HousePl _house() => housePl(_lines, _facts, boardKgM2: _palletSet.boardKgM2);
 
+  /// 箱で見る (0321): the pallets by carton; where each carton was put; the
+  /// cartons chosen to be put on another.
+  bool _byBox = false;
+  Map<String, int> _cartonAt = const {};
+  final _pickedBoxes = <String>{};
+
+  List<CartonPlace> _places() => placeCartons(_house(), _cartonAt);
+
+  /// The cartons of [to] put on their pallets: their pieces go there, and
+  /// every other carton stays where it was.
+  void _putBoxes(List<CartonPlace> all, Map<CartonPlace, int> to) => setState(() {
+        _lines = moveCartons(_lines, to);
+        _cartonAt = {...cartonPalletsOf(all), for (final e in to.entries) e.key.key: e.value};
+        _pickedBoxes.clear();
+        _picked.clear();
+      });
+
+  /// The chosen cartons onto pallet [to] (null: a new one).
+  void _moveBoxes(int? to) {
+    final all = _places();
+    final chosen = [for (final c in all) if (_pickedBoxes.contains(c.key)) c];
+    if (chosen.isEmpty) return;
+    final no = to ?? _pallets.map((p) => p.no).fold(0, (a, b) => a > b ? a : b) + 1;
+    if (to == null) _pallets = [..._pallets, _newPallet(no)];
+    _putBoxes(all, {for (final c in chosen) c: no});
+    pcToast(context, AppLocalizations.of(context).cpMoved('${chosen.fold(0, (a, c) => a + c.box.count)}', '$no'));
+  }
+
   /// The lines chosen to be moved together: (line, pallet).
   final _picked = <(int, int)>{};
 
@@ -278,6 +309,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _lines = [...s.lines];
           _pallet = _pallets.first.no;
           _terms = s.invoice;
+          _cartonAt = s.cartonPallets;
         },
         failure: (f) => _error = f.message,
       );
@@ -561,7 +593,11 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         supplierName: s.supplierName,
       );
 
-  Map<String, dynamic> _payload() => {
+  Map<String, dynamic> _payload() {
+    // Which carton is where; not counted yet: what was kept stays.
+    final places = _places();
+    return {
+        if (places.any((c) => c.box.no != null)) 'carton_pallets': cartonPalletsOf(places),
         if (widget.id != null) 'id': widget.id,
         'warehouse_id': _warehouseId,
         'shipped_on': '${_day.year}-${_day.month.toString().padLeft(2, '0')}-${_day.day.toString().padLeft(2, '0')}',
@@ -575,6 +611,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         'lines': [for (final e in _lines) e.toJson()],
         if (!_terms.isEmpty) 'invoice': _terms.toJson(),
       };
+  }
 
   void _refreshLists() {
     ref.invalidate(pcShipmentsProvider);
@@ -1205,6 +1242,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final total = _lines.fold<int>(0, (a, e) => a + e.qty);
     final now = _current();
     final house = can ? _house() : null;
+    final places = _lines.isEmpty ? const <CartonPlace>[] : _places();
+    final byBox = _byBox && places.isNotEmpty;
+    final boxesChosen = byBox && can ? places.where((c) => _pickedBoxes.contains(c.key)).fold(0, (a, c) => a + c.box.count) : 0;
     final loads = can ? [for (final p in _pallets) if (_lines.any((e) => e.pallet == p.no)) _loadOf(p)] : const <PcPalletLoad>[];
     final left = can ? pcPackingLeft(_shownStock, _packed) : const <(PcStockLine, int)>[];
     final red = Theme.of(context).colorScheme.error, amber = Colors.amber.shade800;
@@ -1392,7 +1432,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         ],
       ),
       // Where the chosen products go: at the foot, seen wherever the list is.
-      bottomNavigationBar: !can || _pickedLines.isEmpty
+      bottomNavigationBar: !can || (byBox ? boxesChosen == 0 : _pickedLines.isEmpty)
           ? null
           : Material(
               key: const ValueKey('move-bar'),
@@ -1401,13 +1441,16 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text(l.mvPicked('${_pickedLines.length}'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  MenuButton(key: const ValueKey('move-to'), label: l.mvMove, icon: Icons.move_down, filled: true, actions: [
+                  Text(byBox ? l.cpPicked('$boxesChosen') : l.mvPicked('${_pickedLines.length}'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  MenuButton(key: const ValueKey('move-to'), label: byBox ? l.cpMove : l.mvMove, icon: Icons.move_down, filled: true, actions: [
                     for (final p in _pallets)
-                      MenuAction(l.pcPalletNo(p.no), () => _movePicked(p.no), icon: Icons.view_module_outlined, key: ValueKey('move-to-${p.no}')),
-                    MenuAction(l.mvNew, () => _movePicked(null), icon: Icons.add, key: const ValueKey('move-to-new')),
+                      MenuAction(l.pcPalletNo(p.no), () => byBox ? _moveBoxes(p.no) : _movePicked(p.no), icon: Icons.view_module_outlined, key: ValueKey('move-to-${p.no}')),
+                    MenuAction(l.mvNew, () => byBox ? _moveBoxes(null) : _movePicked(null), icon: Icons.add, key: const ValueKey('move-to-new')),
                   ]),
-                  TextButton(key: const ValueKey('move-clear'), onPressed: () => setState(_picked.clear), child: Text(l.mvClear)),
+                  TextButton(key: const ValueKey('move-clear'), onPressed: () => setState(() {
+                            _picked.clear();
+                            _pickedBoxes.clear();
+                          }), child: Text(l.mvClear)),
                 ]),
               ),
             ),
@@ -1526,9 +1569,25 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         ],
         table: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (_lines.isNotEmpty)
+              CartonBar(
+                byBox: byBox,
+                places: places,
+                onView: (v) => setState(() {
+                  _byBox = v;
+                  _picked.clear();
+                  _pickedBoxes.clear();
+                }),
+                onNos: can ? (nos) => setState(() => _pickedBoxes.addAll([for (final c in places) if (nos.contains(c.box.no)) c.key])) : null,
+                onAlign: can ? () => _putBoxes(places, {for (final c in places) if (c.split) c: c.pallet}) : null,
+                onSheet: () => saveBytes('${now.shipNo == '—' ? l.pcNewShipment : now.shipNo}_${l.cpSheetName}.xlsx', buildCartonPalletXlsx(l, now, places)),
+              ),
             for (final p in _weighed)
               _PalletCard(
                 key: ValueKey('pallet-${p.no}'),
+                boxes: byBox ? [for (final c in places) if (c.pallet == p.no) c] : null,
+                pickedBoxes: _pickedBoxes,
+                onPickBoxes: (keys, on) => setState(() => on ? _pickedBoxes.addAll(keys) : _pickedBoxes.removeAll(keys)),
                 pallet: p,
                 lines: _lines.where((e) => e.pallet == p.no).toList(),
                 current: can && p.no == _pallet,
@@ -1851,7 +1910,15 @@ class _PalletCard extends StatelessWidget {
     required this.onLine,
     required this.picked,
     required this.onPick,
+    this.boxes,
+    this.pickedBoxes = const {},
+    this.onPickBoxes,
   });
+
+  /// By carton: those standing on it (null: by product), and choosing them.
+  final List<CartonPlace>? boxes;
+  final Set<String> pickedBoxes;
+  final void Function(Iterable<String> keys, bool on)? onPickBoxes;
 
   /// The lines (ids) chosen to be moved, and choosing some in or out.
   final Set<int> picked;
@@ -1890,7 +1957,7 @@ class _PalletCard extends StatelessWidget {
         ? l.pkGoodsCalc(_kg(lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0))))
         : pallet.typed
             ? null
-            : l.pzLoad('${x.cartons}', _g(x.loadKg), _g(x.baseKg));
+            : l.pzLoad('${boxes?.fold<int>(0, (a, c) => a + c.box.count) ?? x.cartons}', _g(x.loadKg), _g(x.baseKg));
     final off = x != null && pallet.typed && (x.kg - (pallet.weightKg ?? 0)).abs() > 0.05;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -1904,7 +1971,16 @@ class _PalletCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
             child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              if (editable && lines.isNotEmpty)
+              if (editable && boxes != null && boxes!.isNotEmpty)
+                Checkbox(
+                  key: ValueKey('carton-all-${pallet.no}'),
+                  tristate: true,
+                  value: boxes!.every((c) => pickedBoxes.contains(c.key))
+                      ? true
+                      : (boxes!.any((c) => pickedBoxes.contains(c.key)) ? null : false),
+                  onChanged: (_) => onPickBoxes!(boxes!.map((c) => c.key), !boxes!.every((c) => pickedBoxes.contains(c.key))),
+                ),
+              if (editable && boxes == null && lines.isNotEmpty)
                 Tooltip(
                   message: l.mvAll,
                   child: Checkbox(
@@ -1946,12 +2022,14 @@ class _PalletCard extends StatelessWidget {
             ]),
           ),
         ),
-        if (lines.isEmpty)
+        if (boxes != null)
+          CartonRows(places: boxes!, picked: pickedBoxes, onPick: editable ? onPickBoxes : null)
+        else if (lines.isEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: Text(editable ? l.pcPalletEmptyHint : '—', style: t.textTheme.bodySmall),
           ),
-        for (final e in lines)
+        if (boxes == null) for (final e in lines)
           ListTile(
             dense: true,
             selected: picked.contains(e.lineId),
