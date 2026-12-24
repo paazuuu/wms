@@ -240,6 +240,8 @@ class PcPackingAiPanel extends StatefulWidget {
     required this.onUndo,
     required this.onAgain,
     required this.onShowList,
+    this.onExcel,
+    this.onOffice,
     this.disabled = false,
     this.onSettings,
     this.onCartons,
@@ -275,6 +277,9 @@ class PcPackingAiPanel extends StatefulWidget {
   final VoidCallback onUndo;
   final VoidCallback onAgain;
   final VoidCallback onShowList;
+
+  /// The proposal checked in Excel, or in ONLYOFFICE, before it is saved.
+  final VoidCallback? onExcel, onOffice;
   final bool disabled;
 
   @override
@@ -375,15 +380,32 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
             ),
         ],
         const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          FilledButton.icon(
             key: const ValueKey('pai-show-list'),
             onPressed: widget.onShowList,
             icon: const Icon(Icons.south, size: 18),
             label: Text(l.paiShowList),
           ),
-        ),
+          if (widget.onExcel != null)
+            OutlinedButton.icon(
+              key: const ValueKey('pai-excel'),
+              onPressed: widget.disabled ? null : widget.onExcel,
+              icon: const Icon(Icons.grid_on, size: 18),
+              label: Text(l.paiExcel),
+            ),
+          if (widget.onOffice != null)
+            OutlinedButton.icon(
+              key: const ValueKey('pai-office'),
+              onPressed: widget.disabled ? null : widget.onOffice,
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text(l.paiOffice),
+            ),
+        ]),
+        if (widget.onExcel != null) ...[
+          const SizedBox(height: 4),
+          Text(l.paiCheckNote, style: small),
+        ],
       ]);
     } else {
       final last = widget.run;

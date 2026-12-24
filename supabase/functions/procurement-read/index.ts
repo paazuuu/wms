@@ -248,7 +248,11 @@ Deno.serve(async (req) => {
     if (body.mode === "english") {
       const names = (Array.isArray(body.names) ? body.names : []).map((v) => String(v ?? "")).slice(0, 300);
       if (names.length === 0) return json({ data: { names: [] } });
-      const raw = await geminiLight([{ text: englishPrompt(names) }], ENGLISH_SCHEMA, "pc_english", false);
+      // The names ours are called by already (0309), so one kind of goods has
+      // one Description.
+      const tree = await callerRpc(req, "goods_tree", {}).catch(() => null) as { kinds?: { name_en?: string }[] } | null;
+      const known = (tree?.kinds ?? []).map((k) => String(k.name_en ?? "")).filter(Boolean);
+      const raw = await geminiLight([{ text: englishPrompt(names, known) }], ENGLISH_SCHEMA, "pc_english", false);
       return json({ data: { names: tidyEnglish(raw, names.length), ai_failure: lightFailure() } });
     }
     const kind = String(body.kind ?? "") as PcKind;

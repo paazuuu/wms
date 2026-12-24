@@ -7591,4 +7591,270 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get picSrcProduct => 'From the product';
+
+  @override
+  String get gdsNav => 'Product tree';
+
+  @override
+  String get gdsNavHelp => 'Category → kind (Description) → product';
+
+  @override
+  String get gdsHelp =>
+      'Tap a product to open its page (picture, carton, orders, catalogs). A kind\'s English name is the Description of Goods on the PL and the invoice.';
+
+  @override
+  String get gdsSearch => 'Filter by code, JAN, name or Description';
+
+  @override
+  String get gdsOpenAll => 'Open all';
+
+  @override
+  String get gdsCloseAll => 'Close all';
+
+  @override
+  String get gdsPast => 'Also products only on past packing lists';
+
+  @override
+  String get gdsExcel => 'Export to Excel';
+
+  @override
+  String get gdsUnknown => 'Kind not known (no Description)';
+
+  @override
+  String gdsCount(String n) {
+    return '$n products';
+  }
+
+  @override
+  String get gdsNone => 'No product matches.';
+
+  @override
+  String get gdsBack => 'Back to the tree';
+
+  @override
+  String get gdsNotFound => 'This product was not found.';
+
+  @override
+  String get gdsDescription => 'Description (general name)';
+
+  @override
+  String get gdsNoDescription => 'None yet';
+
+  @override
+  String get gdsHowHand => 'Set by a person';
+
+  @override
+  String get gdsHowPl => 'From past packing lists';
+
+  @override
+  String get gdsHowAi => 'Given by the AI';
+
+  @override
+  String get gdsHowName => 'From the words of its name';
+
+  @override
+  String get gdsHowFamily => 'From its series';
+
+  @override
+  String get gdsFix => 'Change its kind';
+
+  @override
+  String get gdsFixTitle => 'This product\'s kind (Description)';
+
+  @override
+  String get gdsFixHelp =>
+      'Kept for the next orders. The Description on this code\'s order lines is changed too.';
+
+  @override
+  String get gdsPick => 'Choose a kind';
+
+  @override
+  String get gdsNew => 'Make a new kind';
+
+  @override
+  String get gdsNameEn => 'English name (Description)';
+
+  @override
+  String get gdsNameJa => 'Japanese name';
+
+  @override
+  String get gdsPath => 'Categories above it (from the top, separated by >)';
+
+  @override
+  String get gdsPathHint => 'Stationery > Writing';
+
+  @override
+  String get gdsKindTitle => 'Change this kind (all its products)';
+
+  @override
+  String get gdsKindHelp =>
+      'Changing the English name changes the Description of every order line of this kind.';
+
+  @override
+  String get gdsSaved => 'Changed';
+
+  @override
+  String get gdsCarton => 'Outer carton';
+
+  @override
+  String gdsCartonPcs(String n) {
+    return '$n per carton';
+  }
+
+  @override
+  String get gdsWeight => 'Weight and size (one piece)';
+
+  @override
+  String get gdsUnknownValue => 'Not known';
+
+  @override
+  String get gdsOrders => 'Orders with this product';
+
+  @override
+  String get gdsNoOrders =>
+      'In no order of the system yet (found on a past packing list).';
+
+  @override
+  String get gdsCatalogs => 'Catalogs that have it';
+
+  @override
+  String gdsPlSeen(String n) {
+    return '$n times on past packing lists';
+  }
+
+  @override
+  String get gdsSame => 'See the products of this kind in the tree';
+
+  @override
+  String get gdsCategory => 'Category';
+
+  @override
+  String dscMissing(String n) {
+    return '$n lines have no Description (English general name)';
+  }
+
+  @override
+  String dscFilling(String n) {
+    return 'Giving $n lines without a Description an English name (AI)…';
+  }
+
+  @override
+  String get paiExcel => 'Check in Excel';
+
+  @override
+  String get paiOffice => 'Check in ONLYOFFICE';
+
+  @override
+  String get paiCheckNote =>
+      'A file to check with: opening it does not save the shipment. The house-format sheet lists carton by carton, as the past packing lists do.';
+
+  @override
+  String get paiCheckFile => 'PL-check';
+
+  @override
+  String get hplSheet => 'By carton (house format)';
+
+  @override
+  String get hplTodoSheet => 'To check';
+
+  @override
+  String get hplMixed => 'Mixed carton of remainders';
+
+  @override
+  String get hplPart => 'Remainder';
+
+  @override
+  String get hplNoPcs => 'Pieces per carton not known (cartons not counted)';
+
+  @override
+  String get hplFamily => 'Carton taken from its series';
+
+  @override
+  String get hplEstimate => 'Carton estimated by the AI';
+
+  @override
+  String get hplBox => 'Carton No.';
+
+  @override
+  String get hplBoxes => 'Cartons';
+
+  @override
+  String get hplName => 'Description';
+
+  @override
+  String get hplVolume => 'Volume (m³)';
+
+  @override
+  String get hplWeight => 'Weight (kg)';
+
+  @override
+  String get hplNameJa => 'Product name';
+
+  @override
+  String get hplNote => 'Note';
+
+  @override
+  String get hplTodoWhat => 'What';
+
+  @override
+  String get hplTodoWhere => 'Which product';
+
+  @override
+  String get hplTodoFix => 'How to put it right';
+
+  @override
+  String get hplTodoDesc => 'No Description';
+
+  @override
+  String get hplTodoDescFix =>
+      'Set its kind in the product tree, or press the English names button';
+
+  @override
+  String get hplTodoPcs => 'Carton not known';
+
+  @override
+  String get hplTodoPcsFix =>
+      'Enter the pieces, size and weight of a carton under Outer cartons';
+
+  @override
+  String get hplTodoWeight => 'Weight not known';
+
+  @override
+  String get hplTodoWeightFix =>
+      'Look the weights up, or enter the carton\'s weight under Outer cartons';
+
+  @override
+  String get hplTodoOk => 'Nothing to check';
+
+  @override
+  String get plkLearn => 'Learn from finished packing lists';
+
+  @override
+  String get plkLearnHelp =>
+      'Choose any number of finished packing lists (Excel). The pieces, size and weight of a carton, the Descriptions and how the cartons were made up are learnt for the next proposals.';
+
+  @override
+  String plkBusy(String n, String total) {
+    return 'Reading… $n / $total';
+  }
+
+  @override
+  String plkDone(String files) {
+    return 'Learnt from $files packing lists';
+  }
+
+  @override
+  String plkDoneBody(String cartons, String names) {
+    return 'Cartons of $cartons codes, Descriptions of $names codes';
+  }
+
+  @override
+  String plkBad(String files) {
+    return 'Not read (no code and quantity headings found): $files';
+  }
+
+  @override
+  String plkNoPallet(String n) {
+    return 'No pallets given, $n cartons';
+  }
 }

@@ -208,11 +208,14 @@ Deno.serve(async (req) => {
       let source = "draft";
       let skippedMoves: string[] = [];
       if (engine !== "draft") {
-        await run.step("ai", `${input.length} 品目・下書き ${draft.pallets.length} 枚を ${engine === "claude" ? "Claude" : "Gemini"} で手直し`);
-        let got = engine === "claude" ? null : await attempt("gemini", started + (claude ? 80_000 : PACKING_DEADLINE_MS), rules.body_md ?? "");
+        // Claude chosen with no key for it: Gemini instead, and said so —
+        // before, no AI was asked at all.
+        const claudeOnly = engine === "claude" && !!claude;
+        await run.step("ai", `${input.length} 品目・下書き ${draft.pallets.length} 枚を ${claudeOnly ? "Claude" : "Gemini"} で手直し`);
+        let got = claudeOnly ? null : await attempt("gemini", started + (claude ? 80_000 : PACKING_DEADLINE_MS), rules.body_md ?? "");
         let by = "gemini";
         if (!got && claude) {
-          if (engine !== "claude") await run.step("ai", "Gemini で手直しできなかったため Claude で手直し");
+          if (!claudeOnly) await run.step("ai", "Gemini で手直しできなかったため Claude で手直し");
           got = await attempt("claude", started + PACKING_DEADLINE_MS, rules.body_md ?? "");
           by = "claude";
         }
@@ -284,6 +287,8 @@ Deno.serve(async (req) => {
         const why = tried.filter((t) => !t.ok).map((t) => `${t.ai === "claude" ? "Claude" : "Gemini"}: ${t.error ?? ""}`).join(" / ");
         proposal.warnings.push(`AIで手直しできなかったため、計算での振り分け（下書き）を出しました${why ? `（${why.slice(0, 200)}）` : ""}`);
         if (!claude && engine !== "gemini") proposal.warnings.push("Claude のキーが AI設定 にないため、Claude では試していません");
+      } else if (engine === "claude" && !claude) {
+        proposal.warnings.push("Claude のキーが AI設定 にないため、Gemini で手直ししました（システム管理者が AI設定 で登録できます）");
       }
       if (skippedMoves.length) proposal.warnings.push(`AIの移動のうち ${skippedMoves.length} 件は守れないため行いませんでした: ${skippedMoves.slice(0, 3).join(" / ")}`);
       if (!proposal.pallets.length) {

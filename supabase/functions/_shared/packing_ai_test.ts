@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { applyMoves, diffPacking, diffText, nextRules, proposalLines, proposePrompt, tidyPacking, tidyProposal } from "./packing_ai.ts";
+import { applyMoves, diffPacking, diffText, exampleText, nextRules, proposalLines, proposePrompt, tidyPacking, tidyProposal } from "./packing_ai.ts";
 
 Deno.test("a packing list read: lines with their pallet, totals left out, pallets found", () => {
   const p = tidyPacking({
@@ -93,4 +93,14 @@ Deno.test("the AI's moves on the draft: good ones done, wrong ones left with a r
   assertEquals(draft[0].lines[1].qty, 40);
   // Nothing (or not a list) leaves the draft as it was.
   assertEquals(applyMoves(draft, null).pallets.length, 3);
+});
+
+Deno.test("a finished PL by the carton, no pallets: told as what went together in a carton, not as pallets", () => {
+  const t = exampleText({
+    id: 1, title: "テスト_PL", note: "パレットの記載なし・2 箱", order_lines: [], pallets: [],
+    packing_lines: [{ line_no: 1, product_code: "TN-1", qty: 30, note: "箱1" }, { line_no: 2, product_code: "TN-2", qty: 5, note: "箱1" }],
+    // deno-lint-ignore no-explicit-any
+  } as any);
+  assertEquals(t.includes("同じ箱に入れた商品の組み合わせ"), true);
+  assertEquals(t.includes("TN-2 / 数量5 / 箱1"), true);
 });

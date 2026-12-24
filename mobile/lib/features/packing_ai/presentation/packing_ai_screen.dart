@@ -17,6 +17,7 @@ import '../data/packing_ai_export.dart';
 import '../data/packing_ai_repository.dart';
 import '../domain/packing_ai.dart';
 import 'ai_common.dart';
+import 'learn_pls.dart';
 import 'pk_runs.dart';
 
 /// パッキングAI: the AI proposes a packing list for an order from the past
@@ -560,10 +561,15 @@ class _Examples extends ConsumerWidget {
     return ListView(padding: const EdgeInsets.all(16), children: [
       Text(l.pkaExamplesHelp, style: t.textTheme.bodySmall),
       const SizedBox(height: 8),
-      if (rights.edit || rights.ship)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
+      if (rights.edit || rights.ship) ...[
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          FilledButton.icon(
+            key: const ValueKey('pka-learn-pls'),
+            onPressed: () => learnPackingLists(context, ref),
+            icon: const Icon(Icons.school_outlined),
+            label: Text(l.plkLearn),
+          ),
+          OutlinedButton.icon(
             key: const ValueKey('pka-add-example'),
             onPressed: () async {
               final ok = await showDialog<bool>(context: context, builder: (_) => const _ExampleDialog());
@@ -572,7 +578,10 @@ class _Examples extends ConsumerWidget {
             icon: const Icon(Icons.library_add_outlined),
             label: Text(l.pkaAddExample),
           ),
-        ),
+        ]),
+        const SizedBox(height: 4),
+        Text(l.plkLearnHelp, style: t.textTheme.bodySmall),
+      ],
       const SizedBox(height: 12),
       list.when(
         loading: () => const Center(child: CircularProgressIndicator()),

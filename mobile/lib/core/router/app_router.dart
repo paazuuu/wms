@@ -8,6 +8,8 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/catalog/presentation/catalog_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/home/presentation/dashboard_screen.dart';
+import '../../features/goods/presentation/good_screen.dart';
+import '../../features/goods/presentation/goods_screen.dart';
 import '../../features/knowledge/presentation/knowledge_screen.dart';
 import '../../features/invoice_ai/presentation/invoice_ai_screen.dart';
 import '../../features/packing_ai/presentation/packing_ai_screen.dart';
@@ -71,6 +73,9 @@ class AppRoutes {
   static const catalogs = '/catalogs';
   static const documents = '/documents';
   static const knowledge = '/knowledge';
+  static const goods = '/goods';
+  static String good(String key) => '/goods/${Uri.encodeComponent(key)}';
+  static String goodsFor(String q) => '$goods?q=${Uri.encodeComponent(q)}';
   static const packingAi = '/packing-ai';
   static const invoiceAi = '/invoice-ai';
   static String invoiceAiFor(int shipmentId) => '$invoiceAi?shipment=$shipmentId';
@@ -143,6 +148,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.catalogs, builder: (_, __) => const CatalogScreen()),
           GoRoute(path: AppRoutes.documents, builder: (_, __) => const DocumentsScreen()),
           GoRoute(path: AppRoutes.knowledge, builder: (_, __) => const KnowledgeScreen()),
+          GoRoute(
+              path: AppRoutes.goods,
+              builder: (_, s) => GoodsScreen(key: ValueKey('goods-${s.uri.queryParameters['q'] ?? ''}'), q: s.uri.queryParameters['q'])),
+          GoRoute(
+            path: '/goods/:key',
+            builder: (_, s) => GoodScreen(key: ValueKey('good-${s.pathParameters['key']}'), goodKey: s.pathParameters['key'] ?? ''),
+          ),
           GoRoute(path: AppRoutes.packingAi, builder: (_, s) => PackingAiScreen(tab: s.uri.queryParameters['tab'])),
           GoRoute(path: AppRoutes.aiHarness, builder: (_, __) => const AiHarnessScreen()),
           GoRoute(

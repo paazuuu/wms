@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_result.dart';
+import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/local_prefs.dart';
 import '../../../core/ui/open_window.dart';
@@ -25,7 +26,10 @@ import '../../procurement/domain/procurement.dart';
 import '../../procurement/data/file_rows.dart' show readSheetRows;
 import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions, pcPickFiles;
 import '../../procurement/presentation/pc_ui.dart';
+import '../../goods/data/goods_repository.dart';
+import '../data/house_pl_xlsx.dart';
 import '../data/packing_pdf.dart';
+import '../domain/house_pl.dart';
 import '../domain/own_pl.dart';
 import 'carton_dialogs.dart';
 import 'packing_ai_step.dart';
@@ -468,11 +472,24 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
 
   Future<void> _ship() async {
     final l = AppLocalizations.of(context);
+    await _ensureEnglish();
+    if (!mounted) return;
+    final none = _noEnglish;
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         title: Text(l.pcShipConfirmTitle),
-        content: Text(l.pcShipConfirmBody(fmtDay(_day), fmtQty(_lines.fold<int>(0, (a, e) => a + e.qty)))),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.pcShipConfirmBody(fmtDay(_day), fmtQty(_lines.fold<int>(0, (a, e) => a + e.qty)))),
+          if (none > 0) ...[
+            const SizedBox(height: 12),
+            Row(key: const ValueKey('ship-no-english'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.warning_amber_rounded, size: 18, color: Colors.amber.shade800),
+              const SizedBox(width: 6),
+              Flexible(child: Text(l.dscMissing('$none'), style: TextStyle(color: Colors.amber.shade800))),
+            ]),
+          ],
+        ]),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.pcCancel)),
           FilledButton(key: const ValueKey('ship-confirm'), onPressed: () => Navigator.of(context).pop(true), child: Text(l.pcShipNow)),
@@ -518,6 +535,11 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final l = AppLocalizations.of(context);
     final tab = openHtmlTab();
     final repo = ref.read(procurementRepositoryProvider);
+    await _ensureEnglish();
+    if (!mounted) {
+      tab?.close();
+      return;
+    }
     final id = _editable ? await _save() : (widget.id ?? _loaded?.id);
     if (id == null || !mounted) {
       tab?.close();
@@ -538,6 +560,49 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     s.when(success: (x) => setState(() => _loaded = x), failure: (_) {});
     _refreshLists();
     if (widget.id == null) context.go(AppRoutes.shipment(id));
+  }
+
+  /// The proposal as it is on the screen, made into a workbook to check
+  /// with — by pallet, carton by carton in our own format, and what to put
+  /// right — without saving the shipment. In Excel (a download), or in
+  /// ONLYOFFICE ([office]: kept as a 作業用の書類, opened in a tab).
+  Future<void> _checkPacking({bool office = false}) async {
+    final l = AppLocalizations.of(context);
+    final tab = office ? openHtmlTab() : null;
+    final repo = ref.read(procurementRepositoryProvider);
+    await _ensureEnglish();
+    if (!mounted) {
+      tab?.close();
+      return;
+    }
+    setState(() => _busy = true);
+    final codes = {
+      for (final e in _lines)
+        if ((e.productCode ?? '').trim().isNotEmpty) e.productCode!.trim(),
+    }.toList();
+    final facts = await repo.cartonFacts(codes);
+    final set = await repo.palletSettings();
+    if (!mounted) {
+      tab?.close();
+      return;
+    }
+    final pl = housePl(_lines, facts is ApiSuccess<Map<String, PcCarton>> ? facts.data : const {},
+        boardKgM2: (set is ApiSuccess<PcPalletSettings> ? set.data : const PcPalletSettings()).boardKgM2);
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final name = '${now.year}${two(now.month)}${two(now.day)}_${two(now.hour)}${two(now.minute)}_${l.paiCheckFile}.xlsx';
+    final bytes = buildPackingCheckXlsx(l, _current(), pl, terms: _terms.over(_defaults));
+    if (office) {
+      final doc = await pcRun(context, repo.addWorkDoc(name, bytes, kind: 'packing_list', title: l.paiCheckFile));
+      if (doc == null || !mounted) {
+        tab?.close();
+      } else {
+        await pcOpenInOffice(context, repo, doc, tab: tab);
+      }
+    } else {
+      await saveBytes(name, bytes);
+    }
+    if (mounted) setState(() => _busy = false);
   }
 
   /// 外箱 (0292): the products to ship whose outer carton nothing is known
@@ -620,6 +685,19 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       ];
     });
     pcToast(context, l.pkWeightsFound(found.values.where((f) => f.weightG != null).length, want.length));
+  }
+
+  /// The products (not lines) without a Description.
+  int get _noEnglish => {for (final e in _lines) if ((e.nameEn ?? '').trim().isEmpty) e.lineId}.length;
+
+  /// Before a paper is made or the goods go: a Description for every line
+  /// that has none, asked of the AI — so none goes out without it unseen.
+  Future<void> _ensureEnglish() async {
+    final n = _noEnglish;
+    final rights = ref.read(pcRightsProvider);
+    if (n == 0 || !(rights.edit || rights.ship)) return;
+    pcToast(context, AppLocalizations.of(context).dscFilling('$n'));
+    await _fillEnglish();
   }
 
   /// English general names for the lines without one (the AI), kept on
@@ -827,6 +905,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       }
     }
     if (learn.isNotEmpty) await repo.cartonLearn(learn.values.toList());
+    // What the files call their goods, for the Descriptions after (0309).
+    final names = pcOwnPlLearn([for (final d in [...done, ...others]) d.pl]).names;
+    if (names.isNotEmpty) await ref.read(goodsRepositoryProvider).learn(names);
     if (!split && id != null && _editable) await _keepOwnPl(id);
     if (!mounted) return;
     if (read.length == 1 && unread.isEmpty) {
@@ -901,6 +982,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final l = AppLocalizations.of(context);
     final t = await _editTerms();
     if (t == null || !mounted) return;
+    await _ensureEnglish();
+    if (!mounted) return;
     final terms = t.over(_defaults);
     await _keep('invoice', shipDocName(l, _current(), terms, 'INV'), buildShipmentInvoiceXlsx(l, _current(), terms: terms));
   }
@@ -988,11 +1071,19 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           busy: _busy,
           canEdit: rights.edit,
           onEnglish: _fillEnglish,
-          onPackingXlsx: () => _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL'),
-              buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults))),
+          onPackingXlsx: () async {
+            await _ensureEnglish();
+            if (!mounted) return;
+            await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL'),
+                buildPackingListXlsx(l, _current(), terms: _terms.over(_defaults)));
+          },
           onPackingOffice: can || rights.edit ? _openPackingInOffice : null,
-          onPackingPdf: () async => _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'),
-              await buildPackingListPdf(l, _current())),
+          onPackingPdf: () async {
+            await _ensureEnglish();
+            if (!mounted) return;
+            final pdf = await buildPackingListPdf(l, _current());
+            if (mounted) await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'), pdf);
+          },
           onInvoice: _makeInvoice,
           onCheck: _makeCheck,
           onUpload: _uploadPaper,
@@ -1114,6 +1205,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 final c = _listKey.currentContext;
                 if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
               },
+              onExcel: () => _checkPacking(),
+              onOffice: rights.edit ? () => _checkPacking(office: true) : null,
             );
           }(),
         ],

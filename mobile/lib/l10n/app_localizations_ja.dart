@@ -7458,4 +7458,264 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get picSrcProduct => '商品マスタの写真';
+
+  @override
+  String get gdsNav => '商品の樹形図';
+
+  @override
+  String get gdsNavHelp => '上位カテゴリー → 種類（Description） → 商品';
+
+  @override
+  String get gdsHelp =>
+      '商品を押すと、その商品のページ（写真・箱・注文・カタログ）へ行きます。種類の英語名は、PL とインボイスの Description of Goods に入ります。';
+
+  @override
+  String get gdsSearch => '品番・JAN・商品名・Description で絞り込む';
+
+  @override
+  String get gdsOpenAll => 'すべて開く';
+
+  @override
+  String get gdsCloseAll => 'すべて閉じる';
+
+  @override
+  String get gdsPast => '過去の PL だけの商品も出す';
+
+  @override
+  String get gdsExcel => 'Excel に出す';
+
+  @override
+  String get gdsUnknown => '種類が分からない商品（Description なし）';
+
+  @override
+  String gdsCount(String n) {
+    return '$n 品';
+  }
+
+  @override
+  String get gdsNone => '当てはまる商品がありません。';
+
+  @override
+  String get gdsBack => '樹形図へ戻る';
+
+  @override
+  String get gdsNotFound => 'この商品は見つかりません。';
+
+  @override
+  String get gdsDescription => 'Description（英語の一般名称）';
+
+  @override
+  String get gdsNoDescription => 'まだありません';
+
+  @override
+  String get gdsHowHand => '人が決めた';
+
+  @override
+  String get gdsHowPl => '過去の PL から';
+
+  @override
+  String get gdsHowAi => 'AI が付けた';
+
+  @override
+  String get gdsHowName => '商品名の言葉から';
+
+  @override
+  String get gdsHowFamily => '同じシリーズから';
+
+  @override
+  String get gdsFix => '種類を直す';
+
+  @override
+  String get gdsFixTitle => 'この商品の種類（Description）';
+
+  @override
+  String get gdsFixHelp => '決めた内容は次の注文にも使います。この品番の注文明細の Description も直します。';
+
+  @override
+  String get gdsPick => '種類を選ぶ';
+
+  @override
+  String get gdsNew => '新しい種類を作る';
+
+  @override
+  String get gdsNameEn => '英語名（Description）';
+
+  @override
+  String get gdsNameJa => '日本語名';
+
+  @override
+  String get gdsPath => '上位カテゴリー（上から順に > で区切る）';
+
+  @override
+  String get gdsPathHint => '文房具 > 筆記具';
+
+  @override
+  String get gdsKindTitle => '種類を直す（まとめて）';
+
+  @override
+  String get gdsKindHelp => '英語名を変えると、この種類の注文明細の Description もまとめて変わります。';
+
+  @override
+  String get gdsSaved => '直しました';
+
+  @override
+  String get gdsCarton => '外箱';
+
+  @override
+  String gdsCartonPcs(String n) {
+    return '1箱 $n 個';
+  }
+
+  @override
+  String get gdsWeight => '重さ・大きさ（1個）';
+
+  @override
+  String get gdsUnknownValue => '分かっていません';
+
+  @override
+  String get gdsOrders => 'この商品の注文';
+
+  @override
+  String get gdsNoOrders => 'システムの注文にはまだありません（過去の PL で見つけた商品です）。';
+
+  @override
+  String get gdsCatalogs => '載っているカタログ';
+
+  @override
+  String gdsPlSeen(String n) {
+    return '過去の PL で $n 回';
+  }
+
+  @override
+  String get gdsSame => '同じ種類の商品を樹形図で見る';
+
+  @override
+  String get gdsCategory => '上位カテゴリー';
+
+  @override
+  String dscMissing(String n) {
+    return 'Description（英語の一般名称）が無い商品が $n 行あります';
+  }
+
+  @override
+  String dscFilling(String n) {
+    return 'Description の無い $n 行に、AI で英語名を付けています…';
+  }
+
+  @override
+  String get paiExcel => 'Excel で確認';
+
+  @override
+  String get paiOffice => 'ONLYOFFICE で確認';
+
+  @override
+  String get paiCheckNote =>
+      '確認用のファイルです。開いても出庫の予定は保存されません。「自社書式」のシートは、過去の PL と同じ箱番号ごとの並びです。';
+
+  @override
+  String get paiCheckFile => 'PL確認用';
+
+  @override
+  String get hplSheet => '箱ごと（自社書式）';
+
+  @override
+  String get hplTodoSheet => '確認すること';
+
+  @override
+  String get hplMixed => '端数の詰め合わせ';
+
+  @override
+  String get hplPart => '端数';
+
+  @override
+  String get hplNoPcs => '入数が不明（箱数は未計算）';
+
+  @override
+  String get hplFamily => '箱は同じシリーズから';
+
+  @override
+  String get hplEstimate => '箱は AI の見積もり';
+
+  @override
+  String get hplBox => '箱番号';
+
+  @override
+  String get hplBoxes => '箱量';
+
+  @override
+  String get hplName => '品名';
+
+  @override
+  String get hplVolume => '容積（m³）';
+
+  @override
+  String get hplWeight => '重量（kg）';
+
+  @override
+  String get hplNameJa => '商品名';
+
+  @override
+  String get hplNote => '備考';
+
+  @override
+  String get hplTodoWhat => '何を';
+
+  @override
+  String get hplTodoWhere => 'どの商品';
+
+  @override
+  String get hplTodoFix => 'どう直すか';
+
+  @override
+  String get hplTodoDesc => 'Description が無い';
+
+  @override
+  String get hplTodoDescFix => '「商品の樹形図」で種類を決める、または「英語名を付ける」を押す';
+
+  @override
+  String get hplTodoPcs => '入数・箱サイズが不明';
+
+  @override
+  String get hplTodoPcsFix => '「外箱」で 1箱の個数・サイズ・重さを入れる';
+
+  @override
+  String get hplTodoWeight => '重さが不明';
+
+  @override
+  String get hplTodoWeightFix => '「重さを探す」を押す、または 1箱の重さを「外箱」に入れる';
+
+  @override
+  String get hplTodoOk => '確認することはありません';
+
+  @override
+  String get plkLearn => '完了した PL をまとめて学習';
+
+  @override
+  String get plkLearnHelp =>
+      '出荷が終わった PL（Excel）を何枚でも選べます。1箱の入数・サイズ・重さ、Description、箱の並べ方を覚えて、次の提案に使います。';
+
+  @override
+  String plkBusy(String n, String total) {
+    return '読み取り中… $n / $total';
+  }
+
+  @override
+  String plkDone(String files) {
+    return '$files 枚の PL を学習しました';
+  }
+
+  @override
+  String plkDoneBody(String cartons, String names) {
+    return '外箱 $cartons 品番・Description $names 品番';
+  }
+
+  @override
+  String plkBad(String files) {
+    return '読めなかったファイル（品番と数量の見出しが見つからない）: $files';
+  }
+
+  @override
+  String plkNoPallet(String n) {
+    return 'パレットの記載なし・$n 箱';
+  }
 }

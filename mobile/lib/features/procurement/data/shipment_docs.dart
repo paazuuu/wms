@@ -318,7 +318,11 @@ XStyledSheet _invoiceDetail(AppLocalizations l, PcShipment s) {
 /// measurement (CBM), volume weight (L×W×H/5000; by sea 1 CBM = 1,000 kg)
 /// and the weight charged (the larger); the totals; the goods summed by
 /// description; the signature.
-Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
+Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) =>
+    buildStyledXlsx([packingListSheet(l, s, terms: terms)]);
+
+/// The packing list's sheet, for a workbook with others beside it.
+XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
   final t = terms ?? s.invoice;
   final sea = RegExp(r'sea|ocean|vessel|船|海', caseSensitive: false).hasMatch(t.mode ?? '');
   final div = sea ? 1000 : 5000;
@@ -452,10 +456,8 @@ Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms
     ..add([]);
   rows.addAll(_signature(t, 9, 3, heights, rows.length));
 
-  return buildStyledXlsx([
-    XStyledSheet(
-        name: 'Packing List', widths: const [7, 34, 18, 9, 10, 10, 7, 7, 7, 9, 12, 12], rows: rows, heights: heights, landscape: true),
-  ]);
+  return XStyledSheet(
+      name: 'Packing List', widths: const [7, 34, 18, 9, 10, 10, 7, 7, 7, 9, 12, 12], rows: rows, heights: heights, landscape: true);
 }
 
 /// Ours: every line on every pallet with its Japanese name, maker, JAN,

@@ -6458,5 +6458,160 @@
   "picSrcWeb": "Webの写真",
   "picSrcFile": "Excelの写真",
   "picSrcHand": "手で登録",
-  "picSrcProduct": "商品マスタの写真"
+  "picSrcProduct": "商品マスタの写真",
+  "gdsNav": "商品の樹形図",
+  "gdsNavHelp": "上位カテゴリー → 種類（Description） → 商品",
+  "gdsHelp": "商品を押すと、その商品のページ（写真・箱・注文・カタログ）へ行きます。種類の英語名は、PL とインボイスの Description of Goods に入ります。",
+  "gdsSearch": "品番・JAN・商品名・Description で絞り込む",
+  "gdsOpenAll": "すべて開く",
+  "gdsCloseAll": "すべて閉じる",
+  "gdsPast": "過去の PL だけの商品も出す",
+  "gdsExcel": "Excel に出す",
+  "gdsUnknown": "種類が分からない商品（Description なし）",
+  "gdsCount": "{n} 品",
+  "@gdsCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "gdsNone": "当てはまる商品がありません。",
+  "gdsBack": "樹形図へ戻る",
+  "gdsNotFound": "この商品は見つかりません。",
+  "gdsDescription": "Description（英語の一般名称）",
+  "gdsNoDescription": "まだありません",
+  "gdsHowHand": "人が決めた",
+  "gdsHowPl": "過去の PL から",
+  "gdsHowAi": "AI が付けた",
+  "gdsHowName": "商品名の言葉から",
+  "gdsHowFamily": "同じシリーズから",
+  "gdsFix": "種類を直す",
+  "gdsFixTitle": "この商品の種類（Description）",
+  "gdsFixHelp": "決めた内容は次の注文にも使います。この品番の注文明細の Description も直します。",
+  "gdsPick": "種類を選ぶ",
+  "gdsNew": "新しい種類を作る",
+  "gdsNameEn": "英語名（Description）",
+  "gdsNameJa": "日本語名",
+  "gdsPath": "上位カテゴリー（上から順に > で区切る）",
+  "gdsPathHint": "文房具 > 筆記具",
+  "gdsKindTitle": "種類を直す（まとめて）",
+  "gdsKindHelp": "英語名を変えると、この種類の注文明細の Description もまとめて変わります。",
+  "gdsSaved": "直しました",
+  "gdsCarton": "外箱",
+  "gdsCartonPcs": "1箱 {n} 個",
+  "@gdsCartonPcs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "gdsWeight": "重さ・大きさ（1個）",
+  "gdsUnknownValue": "分かっていません",
+  "gdsOrders": "この商品の注文",
+  "gdsNoOrders": "システムの注文にはまだありません（過去の PL で見つけた商品です）。",
+  "gdsCatalogs": "載っているカタログ",
+  "gdsPlSeen": "過去の PL で {n} 回",
+  "@gdsPlSeen": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "gdsSame": "同じ種類の商品を樹形図で見る",
+  "gdsCategory": "上位カテゴリー",
+  "dscMissing": "Description（英語の一般名称）が無い商品が {n} 行あります",
+  "@dscMissing": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "dscFilling": "Description の無い {n} 行に、AI で英語名を付けています…",
+  "@dscFilling": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "paiExcel": "Excel で確認",
+  "paiOffice": "ONLYOFFICE で確認",
+  "paiCheckNote": "確認用のファイルです。開いても出庫の予定は保存されません。「自社書式」のシートは、過去の PL と同じ箱番号ごとの並びです。",
+  "paiCheckFile": "PL確認用",
+  "hplSheet": "箱ごと（自社書式）",
+  "hplTodoSheet": "確認すること",
+  "hplMixed": "端数の詰め合わせ",
+  "hplPart": "端数",
+  "hplNoPcs": "入数が不明（箱数は未計算）",
+  "hplFamily": "箱は同じシリーズから",
+  "hplEstimate": "箱は AI の見積もり",
+  "hplBox": "箱番号",
+  "hplBoxes": "箱量",
+  "hplName": "品名",
+  "hplVolume": "容積（m³）",
+  "hplWeight": "重量（kg）",
+  "hplNameJa": "商品名",
+  "hplNote": "備考",
+  "hplTodoWhat": "何を",
+  "hplTodoWhere": "どの商品",
+  "hplTodoFix": "どう直すか",
+  "hplTodoDesc": "Description が無い",
+  "hplTodoDescFix": "「商品の樹形図」で種類を決める、または「英語名を付ける」を押す",
+  "hplTodoPcs": "入数・箱サイズが不明",
+  "hplTodoPcsFix": "「外箱」で 1箱の個数・サイズ・重さを入れる",
+  "hplTodoWeight": "重さが不明",
+  "hplTodoWeightFix": "「重さを探す」を押す、または 1箱の重さを「外箱」に入れる",
+  "hplTodoOk": "確認することはありません",
+  "plkLearn": "完了した PL をまとめて学習",
+  "plkLearnHelp": "出荷が終わった PL（Excel）を何枚でも選べます。1箱の入数・サイズ・重さ、Description、箱の並べ方を覚えて、次の提案に使います。",
+  "plkBusy": "読み取り中… {n} / {total}",
+  "@plkBusy": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "plkDone": "{files} 枚の PL を学習しました",
+  "@plkDone": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "plkDoneBody": "外箱 {cartons} 品番・Description {names} 品番",
+  "@plkDoneBody": {
+    "placeholders": {
+      "cartons": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "plkBad": "読めなかったファイル（品番と数量の見出しが見つからない）: {files}",
+  "@plkBad": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "plkNoPallet": "パレットの記載なし・{n} 箱",
+  "@plkNoPallet": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

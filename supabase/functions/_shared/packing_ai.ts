@@ -181,6 +181,11 @@ export function exampleText(e: Example, max = 60): string {
   const order = e.order_lines.slice(0, max).map(lineText).join("\n");
   const pallets = e.pallets.map((p) => `P${p.no}${p.size ? ` ${p.size}` : ""}${p.weight_kg ? ` ${p.weight_kg}kg` : ""}`).join(", ");
   const packing = e.packing_lines.slice(0, max).map(lineText).join("\n");
+  // A finished packing list by the carton (ours have no pallets): only what
+  // went together in a carton is to be learnt from it.
+  if (!e.pallets.length && !order) {
+    return `### 事例（箱ごとのPL・パレットの分け方は書かれていない。同じ箱に入れた商品の組み合わせと並び順だけを参考にする）: ${e.title}\n${packing}`;
+  }
   return `### 事例: ${e.title}${e.note ? `（${e.note}）` : ""}\n発注:\n${order || "（なし）"}\nパレット: ${pallets || "（記載なし）"}\n` +
     `パッキング:\n${packing}`;
 }

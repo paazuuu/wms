@@ -923,10 +923,14 @@ export const ENGLISH_SCHEMA = {
 
 /** What the AI is told to give each product an English general name (for
  * the invoice that goes with a shipment). */
-export function englishPrompt(names: string[]): string {
+export function englishPrompt(names: string[], known: string[] = []): string {
   return "次の商品それぞれに、インボイス（送り状）に書く英語の一般名称を付けてください。" +
     "ブランド名や品番は入れず、税関や運送会社が何の品物か分かるおおまかな一般名（2〜5語、例: Hair dryer, Rice cooker, " +
     "Face cream, Kitchen knife）。入力と同じ順番・同じ数で names に返すこと。\n" +
+    (known.length
+      ? "当社がこれまで使ってきた名称は次のとおりです。当てはまるものがあれば、必ずその綴りのまま使ってください" +
+        `（当てはまらないときだけ新しい名称を付ける）: ${known.slice(0, 150).join(", ")}\n`
+      : "") +
     names.map((v, i) => `${i + 1}. ${v.replace(/[\r\n]+/g, " ").slice(0, 200)}`).join("\n");
 }
 

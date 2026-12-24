@@ -61,6 +61,7 @@ final List<NavGroup> navGroups = [
   NavGroup('library', (l) => l.navGroupLibrary, [
     NavEntry('documents', '/documents', Icons.folder_copy_outlined, (l) => l.navDocuments, help: (l) => l.navDocumentsHelp),
     NavEntry('knowledge', '/knowledge', Icons.lightbulb_outline, (l) => l.knNav, help: (l) => l.knNavHelp),
+    NavEntry('goods', '/goods', Icons.account_tree_outlined, (l) => l.gdsNav, help: (l) => l.gdsNavHelp),
     NavEntry('suppliers', '/suppliers', Icons.storefront_outlined, (l) => l.suaNav, help: (l) => l.suaNavHelp),
     NavEntry('catalogs', '/catalogs', Icons.menu_book_outlined, (l) => l.catNav, help: (l) => l.navCatalogsHelp),
     NavEntry('ai_harness', '/ai-harness', Icons.auto_fix_high, (l) => l.hxNav, help: (l) => l.hxNavHelp, right: NavRight.edit),
@@ -104,6 +105,8 @@ final List<NavGroup> navGroups = [
     id = 'documents';
   } else if (p.startsWith('/catalogs')) {
     id = 'catalogs';
+  } else if (p.startsWith('/goods')) {
+    id = 'goods';
   } else if (p.startsWith('/knowledge')) {
     id = 'knowledge';
   } else if (p.startsWith('/packing-ai')) {
@@ -128,4 +131,4 @@ final List<NavGroup> navGroups = [
 /// Whether [location] is a detail screen (one order, one case, one
 /// shipment), shown under its list in the trail.
 bool isDetailLocation(String location) =>
-    RegExp(r'^/(orders|cases|shipments)/\d+').hasMatch(Uri.parse(location).path);
+    RegExp(r'^/((orders|cases|shipments)/\d+|goods/.)').hasMatch(Uri.parse(location).path);

@@ -12733,6 +12733,480 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'商品マスタの写真'**
   String get picSrcProduct;
+
+  /// No description provided for @gdsNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品の樹形図'**
+  String get gdsNav;
+
+  /// No description provided for @gdsNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'上位カテゴリー → 種類（Description） → 商品'**
+  String get gdsNavHelp;
+
+  /// No description provided for @gdsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品を押すと、その商品のページ（写真・箱・注文・カタログ）へ行きます。種類の英語名は、PL とインボイスの Description of Goods に入ります。'**
+  String get gdsHelp;
+
+  /// No description provided for @gdsSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番・JAN・商品名・Description で絞り込む'**
+  String get gdsSearch;
+
+  /// No description provided for @gdsOpenAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて開く'**
+  String get gdsOpenAll;
+
+  /// No description provided for @gdsCloseAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて閉じる'**
+  String get gdsCloseAll;
+
+  /// No description provided for @gdsPast.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の PL だけの商品も出す'**
+  String get gdsPast;
+
+  /// No description provided for @gdsExcel.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel に出す'**
+  String get gdsExcel;
+
+  /// No description provided for @gdsUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'種類が分からない商品（Description なし）'**
+  String get gdsUnknown;
+
+  /// No description provided for @gdsCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品'**
+  String gdsCount(String n);
+
+  /// No description provided for @gdsNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'当てはまる商品がありません。'**
+  String get gdsNone;
+
+  /// No description provided for @gdsBack.
+  ///
+  /// In ja, this message translates to:
+  /// **'樹形図へ戻る'**
+  String get gdsBack;
+
+  /// No description provided for @gdsNotFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'この商品は見つかりません。'**
+  String get gdsNotFound;
+
+  /// No description provided for @gdsDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'Description（英語の一般名称）'**
+  String get gdsDescription;
+
+  /// No description provided for @gdsNoDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだありません'**
+  String get gdsNoDescription;
+
+  /// No description provided for @gdsHowHand.
+  ///
+  /// In ja, this message translates to:
+  /// **'人が決めた'**
+  String get gdsHowHand;
+
+  /// No description provided for @gdsHowPl.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の PL から'**
+  String get gdsHowPl;
+
+  /// No description provided for @gdsHowAi.
+  ///
+  /// In ja, this message translates to:
+  /// **'AI が付けた'**
+  String get gdsHowAi;
+
+  /// No description provided for @gdsHowName.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品名の言葉から'**
+  String get gdsHowName;
+
+  /// No description provided for @gdsHowFamily.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じシリーズから'**
+  String get gdsHowFamily;
+
+  /// No description provided for @gdsFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'種類を直す'**
+  String get gdsFix;
+
+  /// No description provided for @gdsFixTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'この商品の種類（Description）'**
+  String get gdsFixTitle;
+
+  /// No description provided for @gdsFixHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'決めた内容は次の注文にも使います。この品番の注文明細の Description も直します。'**
+  String get gdsFixHelp;
+
+  /// No description provided for @gdsPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'種類を選ぶ'**
+  String get gdsPick;
+
+  /// No description provided for @gdsNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい種類を作る'**
+  String get gdsNew;
+
+  /// No description provided for @gdsNameEn.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語名（Description）'**
+  String get gdsNameEn;
+
+  /// No description provided for @gdsNameJa.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語名'**
+  String get gdsNameJa;
+
+  /// No description provided for @gdsPath.
+  ///
+  /// In ja, this message translates to:
+  /// **'上位カテゴリー（上から順に > で区切る）'**
+  String get gdsPath;
+
+  /// No description provided for @gdsPathHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'文房具 > 筆記具'**
+  String get gdsPathHint;
+
+  /// No description provided for @gdsKindTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'種類を直す（まとめて）'**
+  String get gdsKindTitle;
+
+  /// No description provided for @gdsKindHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語名を変えると、この種類の注文明細の Description もまとめて変わります。'**
+  String get gdsKindHelp;
+
+  /// No description provided for @gdsSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'直しました'**
+  String get gdsSaved;
+
+  /// No description provided for @gdsCarton.
+  ///
+  /// In ja, this message translates to:
+  /// **'外箱'**
+  String get gdsCarton;
+
+  /// No description provided for @gdsCartonPcs.
+  ///
+  /// In ja, this message translates to:
+  /// **'1箱 {n} 個'**
+  String gdsCartonPcs(String n);
+
+  /// No description provided for @gdsWeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さ・大きさ（1個）'**
+  String get gdsWeight;
+
+  /// No description provided for @gdsUnknownValue.
+  ///
+  /// In ja, this message translates to:
+  /// **'分かっていません'**
+  String get gdsUnknownValue;
+
+  /// No description provided for @gdsOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'この商品の注文'**
+  String get gdsOrders;
+
+  /// No description provided for @gdsNoOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'システムの注文にはまだありません（過去の PL で見つけた商品です）。'**
+  String get gdsNoOrders;
+
+  /// No description provided for @gdsCatalogs.
+  ///
+  /// In ja, this message translates to:
+  /// **'載っているカタログ'**
+  String get gdsCatalogs;
+
+  /// No description provided for @gdsPlSeen.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の PL で {n} 回'**
+  String gdsPlSeen(String n);
+
+  /// No description provided for @gdsSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ種類の商品を樹形図で見る'**
+  String get gdsSame;
+
+  /// No description provided for @gdsCategory.
+  ///
+  /// In ja, this message translates to:
+  /// **'上位カテゴリー'**
+  String get gdsCategory;
+
+  /// No description provided for @dscMissing.
+  ///
+  /// In ja, this message translates to:
+  /// **'Description（英語の一般名称）が無い商品が {n} 行あります'**
+  String dscMissing(String n);
+
+  /// No description provided for @dscFilling.
+  ///
+  /// In ja, this message translates to:
+  /// **'Description の無い {n} 行に、AI で英語名を付けています…'**
+  String dscFilling(String n);
+
+  /// No description provided for @paiExcel.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel で確認'**
+  String get paiExcel;
+
+  /// No description provided for @paiOffice.
+  ///
+  /// In ja, this message translates to:
+  /// **'ONLYOFFICE で確認'**
+  String get paiOffice;
+
+  /// No description provided for @paiCheckNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認用のファイルです。開いても出庫の予定は保存されません。「自社書式」のシートは、過去の PL と同じ箱番号ごとの並びです。'**
+  String get paiCheckNote;
+
+  /// No description provided for @paiCheckFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'PL確認用'**
+  String get paiCheckFile;
+
+  /// No description provided for @hplSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱ごと（自社書式）'**
+  String get hplSheet;
+
+  /// No description provided for @hplTodoSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認すること'**
+  String get hplTodoSheet;
+
+  /// No description provided for @hplMixed.
+  ///
+  /// In ja, this message translates to:
+  /// **'端数の詰め合わせ'**
+  String get hplMixed;
+
+  /// No description provided for @hplPart.
+  ///
+  /// In ja, this message translates to:
+  /// **'端数'**
+  String get hplPart;
+
+  /// No description provided for @hplNoPcs.
+  ///
+  /// In ja, this message translates to:
+  /// **'入数が不明（箱数は未計算）'**
+  String get hplNoPcs;
+
+  /// No description provided for @hplFamily.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱は同じシリーズから'**
+  String get hplFamily;
+
+  /// No description provided for @hplEstimate.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱は AI の見積もり'**
+  String get hplEstimate;
+
+  /// No description provided for @hplBox.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱番号'**
+  String get hplBox;
+
+  /// No description provided for @hplBoxes.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱量'**
+  String get hplBoxes;
+
+  /// No description provided for @hplName.
+  ///
+  /// In ja, this message translates to:
+  /// **'品名'**
+  String get hplName;
+
+  /// No description provided for @hplVolume.
+  ///
+  /// In ja, this message translates to:
+  /// **'容積（m³）'**
+  String get hplVolume;
+
+  /// No description provided for @hplWeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'重量（kg）'**
+  String get hplWeight;
+
+  /// No description provided for @hplNameJa.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品名'**
+  String get hplNameJa;
+
+  /// No description provided for @hplNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'備考'**
+  String get hplNote;
+
+  /// No description provided for @hplTodoWhat.
+  ///
+  /// In ja, this message translates to:
+  /// **'何を'**
+  String get hplTodoWhat;
+
+  /// No description provided for @hplTodoWhere.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの商品'**
+  String get hplTodoWhere;
+
+  /// No description provided for @hplTodoFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'どう直すか'**
+  String get hplTodoFix;
+
+  /// No description provided for @hplTodoDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'Description が無い'**
+  String get hplTodoDesc;
+
+  /// No description provided for @hplTodoDescFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'「商品の樹形図」で種類を決める、または「英語名を付ける」を押す'**
+  String get hplTodoDescFix;
+
+  /// No description provided for @hplTodoPcs.
+  ///
+  /// In ja, this message translates to:
+  /// **'入数・箱サイズが不明'**
+  String get hplTodoPcs;
+
+  /// No description provided for @hplTodoPcsFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'「外箱」で 1箱の個数・サイズ・重さを入れる'**
+  String get hplTodoPcsFix;
+
+  /// No description provided for @hplTodoWeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さが不明'**
+  String get hplTodoWeight;
+
+  /// No description provided for @hplTodoWeightFix.
+  ///
+  /// In ja, this message translates to:
+  /// **'「重さを探す」を押す、または 1箱の重さを「外箱」に入れる'**
+  String get hplTodoWeightFix;
+
+  /// No description provided for @hplTodoOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認することはありません'**
+  String get hplTodoOk;
+
+  /// No description provided for @plkLearn.
+  ///
+  /// In ja, this message translates to:
+  /// **'完了した PL をまとめて学習'**
+  String get plkLearn;
+
+  /// No description provided for @plkLearnHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷が終わった PL（Excel）を何枚でも選べます。1箱の入数・サイズ・重さ、Description、箱の並べ方を覚えて、次の提案に使います。'**
+  String get plkLearnHelp;
+
+  /// No description provided for @plkBusy.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取り中… {n} / {total}'**
+  String plkBusy(String n, String total);
+
+  /// No description provided for @plkDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{files} 枚の PL を学習しました'**
+  String plkDone(String files);
+
+  /// No description provided for @plkDoneBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'外箱 {cartons} 品番・Description {names} 品番'**
+  String plkDoneBody(String cartons, String names);
+
+  /// No description provided for @plkBad.
+  ///
+  /// In ja, this message translates to:
+  /// **'読めなかったファイル（品番と数量の見出しが見つからない）: {files}'**
+  String plkBad(String files);
+
+  /// No description provided for @plkNoPallet.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットの記載なし・{n} 箱'**
+  String plkNoPallet(String n);
 }
 
 class _AppLocalizationsDelegate

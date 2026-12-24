@@ -7405,4 +7405,263 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get picSrcProduct => '来自商品资料';
+
+  @override
+  String get gdsNav => '商品树形图';
+
+  @override
+  String get gdsNavHelp => '上级分类 → 种类（Description）→ 商品';
+
+  @override
+  String get gdsHelp =>
+      '点击商品可打开其页面（图片、箱规、订单、目录）。种类的英文名会用作PL和发票的 Description of Goods。';
+
+  @override
+  String get gdsSearch => '按型号、JAN、品名或Description筛选';
+
+  @override
+  String get gdsOpenAll => '全部展开';
+
+  @override
+  String get gdsCloseAll => '全部收起';
+
+  @override
+  String get gdsPast => '同时显示仅在过去PL中的商品';
+
+  @override
+  String get gdsExcel => '导出Excel';
+
+  @override
+  String get gdsUnknown => '种类不明的商品（无Description）';
+
+  @override
+  String gdsCount(String n) {
+    return '$n 个商品';
+  }
+
+  @override
+  String get gdsNone => '没有符合的商品。';
+
+  @override
+  String get gdsBack => '返回树形图';
+
+  @override
+  String get gdsNotFound => '未找到该商品。';
+
+  @override
+  String get gdsDescription => 'Description（英文通称）';
+
+  @override
+  String get gdsNoDescription => '尚无';
+
+  @override
+  String get gdsHowHand => '人工设定';
+
+  @override
+  String get gdsHowPl => '来自过去的PL';
+
+  @override
+  String get gdsHowAi => '由AI命名';
+
+  @override
+  String get gdsHowName => '根据品名用词';
+
+  @override
+  String get gdsHowFamily => '根据同系列';
+
+  @override
+  String get gdsFix => '修改种类';
+
+  @override
+  String get gdsFixTitle => '该商品的种类（Description）';
+
+  @override
+  String get gdsFixHelp => '设定会用于今后的订单，并同时更新该型号订单明细的Description。';
+
+  @override
+  String get gdsPick => '选择种类';
+
+  @override
+  String get gdsNew => '新建种类';
+
+  @override
+  String get gdsNameEn => '英文名（Description）';
+
+  @override
+  String get gdsNameJa => '日文名';
+
+  @override
+  String get gdsPath => '上级分类（从上到下，用 > 分隔）';
+
+  @override
+  String get gdsPathHint => '文具 > 书写工具';
+
+  @override
+  String get gdsKindTitle => '修改种类（批量）';
+
+  @override
+  String get gdsKindHelp => '修改英文名会同时更新该种类所有订单明细的Description。';
+
+  @override
+  String get gdsSaved => '已修改';
+
+  @override
+  String get gdsCarton => '外箱';
+
+  @override
+  String gdsCartonPcs(String n) {
+    return '每箱 $n 个';
+  }
+
+  @override
+  String get gdsWeight => '重量与尺寸（单个）';
+
+  @override
+  String get gdsUnknownValue => '未知';
+
+  @override
+  String get gdsOrders => '含该商品的订单';
+
+  @override
+  String get gdsNoOrders => '系统订单中尚无（来自过去的PL）。';
+
+  @override
+  String get gdsCatalogs => '收录该商品的目录';
+
+  @override
+  String gdsPlSeen(String n) {
+    return '过去的PL中出现 $n 次';
+  }
+
+  @override
+  String get gdsSame => '在树形图中查看同类商品';
+
+  @override
+  String get gdsCategory => '上级分类';
+
+  @override
+  String dscMissing(String n) {
+    return '有 $n 行没有Description（英文通称）';
+  }
+
+  @override
+  String dscFilling(String n) {
+    return '正在用AI为 $n 行补充英文名…';
+  }
+
+  @override
+  String get paiExcel => '用Excel确认';
+
+  @override
+  String get paiOffice => '用ONLYOFFICE确认';
+
+  @override
+  String get paiCheckNote => '仅供确认的文件，打开不会保存出库计划。“自社格式”工作表与过去的PL一样按箱号排列。';
+
+  @override
+  String get paiCheckFile => 'PL确认用';
+
+  @override
+  String get hplSheet => '按箱（自社格式）';
+
+  @override
+  String get hplTodoSheet => '需确认事项';
+
+  @override
+  String get hplMixed => '零头混装';
+
+  @override
+  String get hplPart => '零头';
+
+  @override
+  String get hplNoPcs => '装箱数未知（未计算箱数）';
+
+  @override
+  String get hplFamily => '箱规取自同系列';
+
+  @override
+  String get hplEstimate => '箱规为AI估算';
+
+  @override
+  String get hplBox => '箱番号';
+
+  @override
+  String get hplBoxes => '箱量';
+
+  @override
+  String get hplName => '品名';
+
+  @override
+  String get hplVolume => '容积（m³）';
+
+  @override
+  String get hplWeight => '重量（kg）';
+
+  @override
+  String get hplNameJa => '商品名';
+
+  @override
+  String get hplNote => '备注';
+
+  @override
+  String get hplTodoWhat => '事项';
+
+  @override
+  String get hplTodoWhere => '哪个商品';
+
+  @override
+  String get hplTodoFix => '如何修正';
+
+  @override
+  String get hplTodoDesc => '无Description';
+
+  @override
+  String get hplTodoDescFix => '在“商品树形图”中设定种类，或点击补充英文名';
+
+  @override
+  String get hplTodoPcs => '装箱数、箱尺寸未知';
+
+  @override
+  String get hplTodoPcsFix => '在“外箱”中输入每箱数量、尺寸和重量';
+
+  @override
+  String get hplTodoWeight => '重量未知';
+
+  @override
+  String get hplTodoWeightFix => '点击查找重量，或在“外箱”中输入每箱重量';
+
+  @override
+  String get hplTodoOk => '没有需要确认的事项';
+
+  @override
+  String get plkLearn => '批量学习已完成的PL';
+
+  @override
+  String get plkLearnHelp =>
+      '可一次选择多个已完成的PL（Excel）。系统会学习装箱数、尺寸、重量、Description和装箱方式，用于今后的建议。';
+
+  @override
+  String plkBusy(String n, String total) {
+    return '读取中… $n / $total';
+  }
+
+  @override
+  String plkDone(String files) {
+    return '已学习 $files 份PL';
+  }
+
+  @override
+  String plkDoneBody(String cartons, String names) {
+    return '外箱 $cartons 个型号、Description $names 个型号';
+  }
+
+  @override
+  String plkBad(String files) {
+    return '无法读取的文件（未找到型号和数量标题）：$files';
+  }
+
+  @override
+  String plkNoPallet(String n) {
+    return '未注明托盘，$n 箱';
+  }
 }

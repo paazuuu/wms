@@ -14,6 +14,7 @@ import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
+import '../../support/fake_goods_repository.dart';
 import '../../support/fake_procurement_repository.dart';
 import '../../support/pump.dart';
 
@@ -50,7 +51,9 @@ class _Picker extends FilePicker {
     bool lockParentWindow = false,
     bool readSequential = false,
   }) async =>
-      toPick.isEmpty ? null : FilePickerResult([toPick.removeAt(0)]);
+      toPick.isEmpty
+          ? null
+          : FilePickerResult(allowMultiple ? [for (; toPick.isNotEmpty;) toPick.removeAt(0)] : [toPick.removeAt(0)]);
 }
 
 PlatformFile _file(String name) => PlatformFile(name: name, size: 3, bytes: Uint8List.fromList([1, 2, 3]));
@@ -353,6 +356,35 @@ void main() {
     expect([for (final x in orderLines) (x.code, x.qty)], [('TN-100B', 6.0), ('TN-200', 40.0)]);
     expect(packing.lines.single.palletNo, 1);
     expect(find.text('事例を登録しました（発注2行・パッキング1行・1パレット）'), findsOneWidget);
+  });
+
+  testWidgets('finished PLs learnt from together: cartons, Descriptions, each an example once; what cannot be read said', (tester) async {
+    final pk = _FakePacking()..exampleList = const [PkExample(id: 1, title: '前のPL', packingFileName: '前_PL.xlsx')];
+    final repo = FakeProcurementRepository();
+    final goods = FakeGoodsRepository();
+    PlatformFile pl(String name) {
+      final b = buildXlsx(sheetName: 'PL', headers: const ['箱番号', '品名', '品番', '数量', 'サイズ', '重量（kg）'], rows: const [
+        ['1', 'Ballpoint Pen', 'TN-100B', 100, '40*30*20', 5.4],
+        ['2', 'Notebook', 'TN-200', 10, '40*30*20', 2.1],
+        [null, 'Ballpoint Pen', 'TN-100B', 20, null, null],
+      ]);
+      return PlatformFile(name: name, size: b.length, bytes: b);
+    }
+
+    await pumpPc(tester, const PackingAiScreen(), repo, goods: goods, overrides: [packingAiRepositoryProvider.overrideWithValue(pk)]);
+    await tester.tap(find.byKey(const ValueKey('pka-tab-examples')));
+    await tester.pumpAndSettle();
+    picker.toPick.addAll([pl('テスト_PL.xlsx'), pl('前_PL.xlsx'), _file('読めない.xlsx')]);
+    await tester.tap(find.byKey(const ValueKey('pka-learn-pls')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('learn-pls-done')), findsOneWidget);
+    expect(find.text('2 枚の PL を学習しました'), findsOneWidget);
+    expect(find.textContaining('読めない.xlsx'), findsOneWidget);
+    expect(repo.cartonsLearnt.single, {'code': 'TN-100B', 'pcs': 100, 'l': 40.0, 'w': 30.0, 'h': 20.0, 'kg': 5.4});
+    expect([for (final n in goods.learnt) (n.code, n.nameEn)], [('TN-100B', 'Ballpoint Pen'), ('TN-200', 'Notebook')]);
+    final (title, _, packing, _, name) = pk.savedExamples.single;
+    expect((title, name, packing.pallets.length), ('テスト_PL', 'テスト_PL.xlsx', 0));
+    expect([for (final x in packing.lines) (x.code, x.note)], [('TN-100B', '箱1'), ('TN-200', '箱2'), ('TN-100B', '箱2')]);
   });
 
   testWidgets('the rules (MD) are read, edited by hand into a new version and saved as a file', (tester) async {

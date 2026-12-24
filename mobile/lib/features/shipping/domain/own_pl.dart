@@ -16,6 +16,8 @@ class PcOwnPlRow {
     this.pallet,
     this.size,
     this.weightKg,
+    this.count,
+    this.more = false,
   });
 
   /// The row's number in the file (1-based).
@@ -26,8 +28,15 @@ class PcOwnPlRow {
   /// One carton's weight (单箱重量), in kilograms.
   final double? weightKg;
 
-  /// The cartons the row is: 1 for "27", 3 for "1-3"; null when not said.
-  int? get boxes => pcOwnPlBoxes(box);
+  /// 箱量, when the file has the column.
+  final int? count;
+
+  /// In the carton of the row above (its 箱番号 left empty): a mixed carton.
+  final bool more;
+
+  /// The cartons the row is: its 箱量, else 1 for "27", 3 for "1-3"; none
+  /// of its own when it is in the carton above; null when not said.
+  int? get boxes => more ? 0 : (count != null && count! > 0 ? count : pcOwnPlBoxes(box));
 
   /// The pallet's number when the file says one ("P2", "2", "パレット2").
   int? get palletNo => int.tryParse(RegExp(r'\d+').firstMatch(pallet ?? '')?.group(0) ?? '');
@@ -52,10 +61,10 @@ class PcOwnPl {
 
   /// The cartons' weight together, when every row says its carton's.
   double? get weightKg =>
-      rows.isEmpty || rows.any((r) => r.weightKg == null) ? null : rows.fold<double>(0, (a, r) => a + r.weightKg! * (r.boxes ?? 1));
+      rows.isEmpty || rows.any((r) => r.weightKg == null && !r.more) ? null : rows.fold<double>(0, (a, r) => a + (r.weightKg ?? 0) * (r.boxes ?? 1));
 }
 
-enum _Col { box, pallet, jan, code, name, qty, size, weight }
+enum _Col { box, boxes, pallet, jan, code, name, qty, size, weight }
 
 String _norm(String s) => s.replaceAll(RegExp(r'[\s　]'), '').toLowerCase();
 
@@ -64,6 +73,7 @@ _Col? _colOf(String header) {
   if (h.isEmpty) return null;
   bool any(List<String> xs) => xs.any(h.contains);
   if (any(['箱番号', '箱号', '箱號', 'carton', 'ctnno', 'c/no', 'boxno', 'ケース番号', 'ｃ／ｎｏ'])) return _Col.box;
+  if (['箱量', '箱数', 'ctns', 'ctn'].contains(h)) return _Col.boxes;
   if (any(['パレット', '托盘', '栈板', 'pallet', 'plt'])) return _Col.pallet;
   if (any(['jan', 'ean', 'barcode', '条码', 'バーコード'])) return _Col.jan;
   if (any(['品番', '货号', '貨號', '型番', '商品コード', '品目コード', 'itemno', 'item#', 'code', 'model', 'sku', 'partno'])) return _Col.code;
@@ -98,6 +108,7 @@ PcOwnPl? pcReadOwnPl(List<List<String>> rows) {
       if (c != null) cols.putIfAbsent(c, () => i);
     }
     if (!cols.containsKey(_Col.qty) || !(cols.containsKey(_Col.code) || cols.containsKey(_Col.jan))) continue;
+    final hasBox = cols.containsKey(_Col.box);
     final out = <PcOwnPlRow>[];
     int? total;
     for (var r = h + 1; r < rows.length; r++) {
@@ -122,9 +133,11 @@ PcOwnPl? pcReadOwnPl(List<List<String>> rows) {
         pallet: _cell(row, cols[_Col.pallet]),
         size: _cell(row, cols[_Col.size]),
         weightKg: _num(_cell(row, cols[_Col.weight])),
+        count: _int(_cell(row, cols[_Col.boxes])),
+        more: hasBox && out.isNotEmpty && _cell(row, cols[_Col.box]) == null && _cell(row, cols[_Col.size]) == null,
       ));
     }
-    return PcOwnPl(rows: out, total: total, hasPallet: cols.containsKey(_Col.pallet), hasBox: cols.containsKey(_Col.box));
+    return PcOwnPl(rows: out, total: total, hasPallet: cols.containsKey(_Col.pallet), hasBox: hasBox);
   }
   return null;
 }
@@ -174,6 +187,62 @@ int pcOwnPlMatch(PcOwnPlRow row, List<({String? code, String? jan})> products) {
   return ends.isEmpty ? -1 : -2;
 }
 
+/// The rows that are cartons of one product alone, full as they are: the
+/// next row is another carton, and the cartons share the pieces evenly.
+List<PcOwnPlRow> pcOwnPlAlone(PcOwnPl pl) => [
+      for (final (i, r) in pl.rows.indexed)
+        if (!r.more &&
+            !(i + 1 < pl.rows.length && pl.rows[i + 1].more) &&
+            (r.boxes ?? 0) > 0 &&
+            r.qty % r.boxes! == 0 &&
+            (r.dims != null || r.weightKg != null))
+          r
+    ];
+
+Map<String, dynamic> _cartonOf(PcOwnPlRow r, String code) => {
+      'code': code,
+      'pcs': r.qty ~/ r.boxes!,
+      if (r.dims case final d?) ...{'l': d.$1, 'w': d.$2, 'h': d.$3},
+      if (r.weightKg != null) 'kg': r.weightKg,
+    };
+
+/// What finished packing lists teach, by themselves (no stock needed): each
+/// 品番's carton as most often packed, and what its 品名 calls it.
+({List<Map<String, dynamic>> cartons, List<({String code, String nameEn, String? maker})> names}) pcOwnPlLearn(
+    Iterable<PcOwnPl> pls) {
+  final seen = <String, List<Map<String, dynamic>>>{};
+  final names = <String, Map<String, int>>{};
+  final code = <String, String>{};
+  for (final pl in pls) {
+    final alone = {for (final r in pcOwnPlAlone(pl)) r.row};
+    for (final r in pl.rows) {
+      final k = pcCodeKey(r.code);
+      if (k == null) continue;
+      code.putIfAbsent(k, () => r.code!);
+      if (alone.contains(r.row) && r.dims != null) (seen[k] ??= []).add(_cartonOf(r, code[k]!));
+      final n = (r.name ?? '').trim();
+      // A Description, not the product's Japanese name.
+      if (RegExp(r"^[A-Za-z][A-Za-z0-9 &'/().-]{1,58}$").hasMatch(n)) {
+        final by = names[k] ??= {};
+        by[n] = (by[n] ?? 0) + 1;
+      }
+    }
+  }
+  T most<T>(Map<T, int> m) => m.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+  final cartons = <Map<String, dynamic>>[];
+  for (final xs in seen.values) {
+    final by = <String, int>{};
+    for (final x in xs) {
+      final id = '${x['pcs']}|${x['l']}|${x['w']}|${x['h']}';
+      by[id] = (by[id] ?? 0) + 1;
+    }
+    final id = most(by);
+    final same = [for (final x in xs) if ('${x['pcs']}|${x['l']}|${x['w']}|${x['h']}' == id) x];
+    cartons.add(same.firstWhere((x) => x['kg'] != null, orElse: () => same.first));
+  }
+  return (cartons: cartons, names: [for (final e in names.entries) (code: code[e.key]!, nameEn: most(e.value), maker: null)]);
+}
+
 /// One 自作のPL put on the stock: what each stock line gives to which
 /// pallet, and what could not be put.
 class PcOwnPlPlan {
@@ -217,6 +286,7 @@ PcOwnPlPlan pcOwnPlPlan(
   final missing = <PcOwnPlRow>[], many = <PcOwnPlRow>[];
   final short = <(PcOwnPlRow, int)>[];
   final learn = <String, Map<String, dynamic>>{};
+  final alone = {for (final r in pcOwnPlAlone(pl)) r.row};
   for (final r in pl.rows) {
     final i = pcOwnPlMatch(r, products);
     if (i < 0) {
@@ -235,17 +305,9 @@ PcOwnPlPlan pcOwnPlPlan(
       rest -= t;
     }
     if (rest > 0) short.add((r, rest));
-    // One carton to the row: its 入数, size and weight are the carton's.
+    // A carton of this product alone: its 入数, size and weight.
     final code = products[i].code;
-    final d = r.dims;
-    if (code != null && r.boxes == 1 && !learn.containsKey(code) && (d != null || r.weightKg != null)) {
-      learn[code] = {
-        'code': code,
-        'pcs': r.qty,
-        if (d != null) ...{'l': d.$1, 'w': d.$2, 'h': d.$3},
-        if (r.weightKg != null) 'kg': r.weightKg,
-      };
-    }
+    if (code != null && alone.contains(r.row) && !learn.containsKey(code)) learn[code] = _cartonOf(r, code);
   }
   return PcOwnPlPlan(takes: takes, missing: missing, many: many, short: short, learn: learn);
 }

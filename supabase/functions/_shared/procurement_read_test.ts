@@ -54,6 +54,7 @@ Deno.test("an invoice: its number, its amount, the unit prices", () => {
 Deno.test("English names: as many as asked", () => {
   assertEquals(tidyEnglish({ names: [" Hair dryer ", ""] }, 3), ["Hair dryer", null, null]);
   assertEquals(englishPrompt(["ドライヤー", "炊飯器"]).includes("2. 炊飯器"), true);
+  assertEquals(englishPrompt(["青いペン"], ["Ballpoint Pen", "Eraser"]).includes("Ballpoint Pen, Eraser"), true);
 });
 
 Deno.test("the case's products: listed for the AI, and a matched line given what the case knows", () => {

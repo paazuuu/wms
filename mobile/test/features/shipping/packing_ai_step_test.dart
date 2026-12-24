@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/api/api_result.dart';
@@ -113,7 +115,28 @@ const _stock = [
   ),
 ];
 
+class _Picker extends FilePicker {
+  final saved = <String>[];
+
+  @override
+  Future<String?> saveFile({
+    String? dialogTitle,
+    String? fileName,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Uint8List? bytes,
+    bool lockParentWindow = false,
+  }) async {
+    saved.add(fileName ?? '');
+    return fileName;
+  }
+}
+
 void main() {
+  final picker = _Picker();
+  setUpAll(() => FilePicker.platform = picker);
+
   testWidgets('from step ⑦ the AI waits for its button (a PL may be made by hand); asked, saved, it is taken and learnt from', (tester) async {
     final repo = FakeProcurementRepository(stockLines: _stock);
     final packing = _Packing();
@@ -146,6 +169,19 @@ void main() {
     expect(find.text('P2'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('pai-show-list')));
     await tester.pumpAndSettle();
+
+    // Checked before it is saved, in Excel or ONLYOFFICE: the Descriptions
+    // missing are asked for first; the shipment is not saved by it.
+    await tester.tap(find.byKey(const ValueKey('pai-excel')));
+    await tester.pumpAndSettle();
+    expect(picker.saved.single, endsWith('_PL確認用.xlsx'));
+    expect(repo.namesEn.keys, unorderedEquals([11, 12]));
+    await tester.tap(find.byKey(const ValueKey('pai-office')));
+    await tester.pumpAndSettle();
+    expect(repo.workDocs.single.$2, 'packing_list');
+    expect(repo.officeAsked, hasLength(1));
+    expect(repo.savedShipments, isEmpty);
+    expect(packing.decided, isEmpty);
 
     // Saved: the proposal is taken as the person left it, and the
     // shipment remembers it.
