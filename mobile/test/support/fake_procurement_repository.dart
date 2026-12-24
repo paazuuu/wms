@@ -385,6 +385,14 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess((shipment['id'] as int?) ?? 6 + savedShipments.where((x) => x['id'] == null).length);
   }
 
+  final invoicePricesSet = <(int, Map<int, double?>)>[];
+
+  @override
+  Future<ApiResult<bool>> setInvoicePrices(int shipmentId, Map<int, double?> prices) async {
+    invoicePricesSet.add((shipmentId, prices));
+    return const ApiSuccess(true);
+  }
+
   @override
   Future<ApiResult<bool>> ship(int id, {DateTime? day}) async {
     shipped.add((id, day));

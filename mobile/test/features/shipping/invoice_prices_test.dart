@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wms_mobile/core/export/xlsx.dart';
+import 'package:wms_mobile/features/procurement/data/shipment_docs.dart';
+import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/shipping/domain/invoice_prices.dart';
+import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
+import 'package:wms_mobile/l10n/app_localizations_ja.dart';
+
+import '../../support/fake_procurement_repository.dart';
+import '../../support/pump.dart';
+
+// インボイス単価: what it was bought at, unless set by hand (0313).
+PcShipment _shipment({Map<int, double> prices = const {}, List<PcDoc> docs = const []}) => PcShipment(
+      id: 7,
+      shipNo: 'SH-000007',
+      status: 'shipped',
+      shippedOn: DateTime(2026, 12, 10),
+      invoicePrices: prices,
+      docs: docs,
+      lines: const [
+        PcPackLine(lineId: 1, pallet: 1, qty: 10, label: '商品A', productCode: 'AB-01', janCode: '4900000000001', nameEn: 'Pen', unitPrice: 49),
+        PcPackLine(lineId: 1, pallet: 2, qty: 5, label: '商品A', productCode: 'AB-01', janCode: '4900000000001', nameEn: 'Pen', unitPrice: 49),
+        PcPackLine(lineId: 2, pallet: 1, qty: 4, label: '商品B', productCode: 'AB-02', nameEn: 'Pen', unitPrice: 83.3),
+        PcPackLine(lineId: 3, pallet: 1, qty: 2, label: '商品C', productCode: 'C 3', nameEn: 'Metal Toy', unitPrice: 340),
+      ],
+    );
+
+List<List<String>> _inv(PcShipment s) {
+  final rows = readXlsxSheets(buildShipmentInvoiceXlsx(AppLocalizationsJa(), s), keepRowNumbers: false).first.rows;
+  final at = rows.indexWhere((r) => r.isNotEmpty && r.first == 'No.');
+  return [for (final r in rows.skip(at + 1).takeWhile((r) => r.first != 'TOTAL')) [r[1], r[3], r[5]]];
+}
+
+void main() {
+  test('numbers: read as typed, multiplied as by hand, no digit left off', () {
+    expect([for (final s in ['1,234.5', '￥99', '９９円', '.5', '', '0', '-3', 'x', '1.2.3']) parsePrice(s)],
+        [1234.5, 99, 99, 0.5, null, null, null, null, null]);
+    expect(exactTimes(49, 1.1), 53.9);
+    expect(exactTimes(99.715, 3), 299.145);
+    expect(exactTimes(83.3, 1.85), 154.105);
+    expect(exactTimes(100, 0.05), 5);
+    expect([priceText(99), priceText(99.715), priceText(154.105)], ['99', '99.715', '154.105']);
+  });
+
+  test('pasted from Excel: by 品番 or JAN, the heading passed over, what is not here said', () {
+    final got = readPastedPrices('品番\t品名\t単価\r\nab01\t商品A\t1,200.5\r\nC 3\t\t340\nZZ-9\t\t5\nAB-02\t商品B\t\n', invoicePriceRows(_shipment()));
+    expect(got.prices, {1: 1200.5, 3: 340});
+    expect(got.unread.map((u) => u.split(' ').first), ['ZZ-9', 'AB-02']);
+    expect(readPastedPrices('4900000000001 77\nC 3 8', invoicePriceRows(_shipment())).prices, {1: 77, 3: 8});
+    // A code alone is no price, though it is a number.
+    expect(readPastedPrices('4900000000001', invoicePriceRows(_shipment())).prices, isEmpty);
+  });
+
+  test('the INV: the purchase price as it was; a price set by hand printed as set, in a row of its own', () {
+    expect(_inv(_shipment()).last, ['Metal Toy', '2', '340']);
+    expect(shipmentAmount(_shipment()), 49 * 15 + 83.3 * 4 + 680);
+    final s = _shipment(prices: const {1: 99.715, 3: 160});
+    expect(_inv(s), [['Pen', '15', '99.715'], ['Pen', '4', '83.3'], ['Metal Toy', '2', '160']]);
+    // The total in 銭 (2148.925): the prices themselves as they are.
+    expect(shipmentAmount(s), 2148.93);
+    // Two at one price: one row.
+    expect(_inv(_shipment(prices: const {1: 60, 2: 60})).first, ['Pen', '19', '60']);
+    // Below what it was bought at: said, never in the way.
+    final l = AppLocalizationsJa();
+    expect(shipmentChecks(l, s), contains((false, l.inpBelow('1'))));
+    expect(shipmentChecks(l, _shipment()).where((c) => c.$2 == l.inpBelow('1')), isEmpty);
+  });
+
+  test('kept with the shipment', () {
+    final s = PcShipment.fromJson(const {'id': 1, 'invoice_prices': {'5': 99.715, '6': '12'}, 'lines': [
+      {'line_id': 5, 'qty': 1, 'unit_price': 49}, {'line_id': 8, 'qty': 1, 'unit_price': 3},
+    ]});
+    expect([for (final x in s.lines) s.invoicePriceOf(x)], [99.715, 3]);
+  });
+
+  Future<void> open(WidgetTester tester, FakeProcurementRepository repo, {Size size = const Size(1300, 1400)}) async {
+    await pumpPc(tester, const ShipmentScreen(id: 7), repo, size: size);
+    await tester.pump(const Duration(milliseconds: 100));
+    final b = find.byKey(const ValueKey('shipment-prices'));
+    await tester.ensureVisible(b);
+    await tester.tap(b);
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  String field(WidgetTester tester, int id) => tester.widget<TextField>(find.byKey(ValueKey('inp-price-$id'))).controller!.text;
+
+  Future<void> tap(WidgetTester tester, String key) async {
+    await tester.tap(find.byKey(ValueKey(key)));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('in bulk: a rate on all, one price on a Description, back to the purchase price on the picked; undone; kept', (tester) async {
+    final repo = FakeProcurementRepository(shipmentList: [_shipment(prices: const {3: 160})]);
+    await open(tester, repo);
+    expect([for (final id in [1, 2, 3]) field(tester, id)], ['', '', '160']);
+    await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '1.85');
+    await tester.pump();
+    await tap(tester, 'inp-set-rate');
+    expect([for (final id in [1, 2, 3]) field(tester, id)], ['90.65', '154.105', '629']);
+
+    await tap(tester, 'inp-name-metal toy');
+    expect(find.text('一括の対象: 表示中の 1 品'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('inp-bulk-price')), '300');
+    await tester.pump();
+    await tap(tester, 'inp-set-price');
+    await tap(tester, 'inp-name-metal toy');
+    expect([for (final id in [1, 2, 3]) field(tester, id)], ['90.65', '154.105', '300']);
+    expect(find.byKey(const ValueKey('inp-below')), findsOneWidget);
+
+    await tap(tester, 'inp-pick-2');
+    expect(find.text('一括の対象: 選んだ 1 品'), findsOneWidget);
+    await tap(tester, 'inp-reset');
+    expect([for (final id in [1, 2, 3]) field(tester, id)], ['90.65', '', '300']);
+    await tap(tester, 'inp-undo');
+    expect(field(tester, 2), '154.105');
+    await tap(tester, 'inp-reset');
+
+    await tester.enterText(find.byKey(const ValueKey('inp-price-1')), 'abc');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('inp-save'))).onPressed, isNull);
+    await tester.enterText(find.byKey(const ValueKey('inp-price-1')), '95.5');
+    await tester.pump();
+    await tap(tester, 'inp-save');
+    // The 2nd was and is at the purchase price: nothing to keep.
+    expect(repo.invoicePricesSet.single.$1, 7);
+    expect(repo.invoicePricesSet.single.$2, {1: 95.5, 3: 300});
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('pasted from Excel, on a phone', (tester) async {
+    final repo = FakeProcurementRepository(shipmentList: [_shipment()]);
+    await open(tester, repo, size: const Size(400, 800));
+    await tester.ensureVisible(find.byKey(const ValueKey('inp-paste')));
+    await tap(tester, 'inp-paste');
+    await tester.enterText(find.byKey(const ValueKey('inp-paste-text')), 'AB-01\t99\nNO-1\t5');
+    await tester.pump();
+    await tap(tester, 'inp-paste-ok');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('見つからない・読めない行: NO-1 5'), findsOneWidget);
+    await tap(tester, 'inp-save');
+    expect(repo.invoicePricesSet.single.$2, {1: 99});
+    await tester.pump(const Duration(seconds: 5));
+  });
+}

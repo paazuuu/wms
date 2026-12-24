@@ -7904,4 +7904,111 @@ class AppLocalizationsJa extends AppLocalizations {
   String suaRegNoShow(String no) {
     return '登録番号 $no';
   }
+
+  @override
+  String get inpButton => 'インボイス単価を直す';
+
+  @override
+  String inpButtonN(String n) {
+    return 'インボイス単価を直す（$n 品 変更済み）';
+  }
+
+  @override
+  String get inpTitle => 'インボイス単価';
+
+  @override
+  String get inpAbout => '空欄は仕入原価と同じ単価です。ここで直しても仕入の単価は変わりません。';
+
+  @override
+  String get inpSearch => '品名・品番・JAN・仕入の案件で絞り込む';
+
+  @override
+  String get inpAll => 'すべて';
+
+  @override
+  String get inpNoName => '英語名なし';
+
+  @override
+  String inpTargetShown(String n) {
+    return '一括の対象: 表示中の $n 品';
+  }
+
+  @override
+  String inpTargetPicked(String n) {
+    return '一括の対象: 選んだ $n 品';
+  }
+
+  @override
+  String get inpPrice => '単価';
+
+  @override
+  String get inpSetPrice => 'この単価にする';
+
+  @override
+  String get inpRate => '倍率';
+
+  @override
+  String get inpSetRate => '仕入原価 × 倍率';
+
+  @override
+  String get inpReset => '仕入原価に戻す';
+
+  @override
+  String get inpPaste => 'Excel から貼り付け';
+
+  @override
+  String get inpPasteAbout => 'Excel の「品番（または JAN）」と「単価」の列をコピーして貼り付けてください。';
+
+  @override
+  String get inpPasteOk => '単価を入れる';
+
+  @override
+  String inpPasted(String n) {
+    return '$n 品に単価を入れました';
+  }
+
+  @override
+  String inpNotFound(String t) {
+    return '見つからない・読めない行: $t';
+  }
+
+  @override
+  String inpNoCost(String n) {
+    return '$n 品は仕入原価がわからないので、そのままです';
+  }
+
+  @override
+  String get inpUndo => '1つ前に戻す';
+
+  @override
+  String inpCost(String p) {
+    return '仕入原価 $p';
+  }
+
+  @override
+  String inpAmount(String p) {
+    return '金額 $p';
+  }
+
+  @override
+  String get inpWrong => '数字を確認';
+
+  @override
+  String inpTotals(String inv, String cost) {
+    return 'インボイス合計 $inv 円 ／ 仕入原価の合計 $cost 円';
+  }
+
+  @override
+  String inpBelow(String n) {
+    return '仕入原価より安い商品が $n 品あります。理由を説明できる資料を残してください';
+  }
+
+  @override
+  String get inpRemake => 'インボイス単価を保存しました。インボイスはもう一度作ってください';
+
+  @override
+  String get etColInvPrice => 'インボイス単価';
+
+  @override
+  String get etColInvAmount => 'インボイス金額';
 }

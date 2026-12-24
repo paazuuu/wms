@@ -125,7 +125,8 @@ PcBundlePlan pcBundlePlan(AppLocalizations l, PcOrder o) {
     final latest = _latest(s.docs);
     double? total;
     for (final x in s.lines) {
-      if (x.unitPrice != null) total = (total ?? 0) + x.unitPrice! * x.qty;
+      final price = s.invoicePriceOf(x);
+      if (price != null) total = (total ?? 0) + price * x.qty;
     }
     for (final d in latest) {
       final isInvoice = d.kind == 'invoice';

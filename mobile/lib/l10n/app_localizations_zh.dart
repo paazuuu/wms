@@ -7845,4 +7845,111 @@ class AppLocalizationsZh extends AppLocalizations {
   String suaRegNoShow(String no) {
     return '登记号 $no';
   }
+
+  @override
+  String get inpButton => '修改发票单价';
+
+  @override
+  String inpButtonN(String n) {
+    return '修改发票单价（已改 $n 件）';
+  }
+
+  @override
+  String get inpTitle => '发票单价';
+
+  @override
+  String get inpAbout => '留空即与采购原价相同。在此修改不会改变采购单价。';
+
+  @override
+  String get inpSearch => '按品名、货号、JAN、案件筛选';
+
+  @override
+  String get inpAll => '全部';
+
+  @override
+  String get inpNoName => '无英文名';
+
+  @override
+  String inpTargetShown(String n) {
+    return '批量对象：当前显示的 $n 件';
+  }
+
+  @override
+  String inpTargetPicked(String n) {
+    return '批量对象：已选 $n 件';
+  }
+
+  @override
+  String get inpPrice => '单价';
+
+  @override
+  String get inpSetPrice => '设为此单价';
+
+  @override
+  String get inpRate => '倍率';
+
+  @override
+  String get inpSetRate => '采购原价 × 倍率';
+
+  @override
+  String get inpReset => '恢复为采购原价';
+
+  @override
+  String get inpPaste => '从 Excel 粘贴';
+
+  @override
+  String get inpPasteAbout => '请复制 Excel 中的“货号（或 JAN）”与“单价”两列并粘贴。';
+
+  @override
+  String get inpPasteOk => '填入单价';
+
+  @override
+  String inpPasted(String n) {
+    return '已为 $n 件填入单价';
+  }
+
+  @override
+  String inpNotFound(String t) {
+    return '未找到或无法读取的行：$t';
+  }
+
+  @override
+  String inpNoCost(String n) {
+    return '$n 件无采购原价，保持不变';
+  }
+
+  @override
+  String get inpUndo => '撤销';
+
+  @override
+  String inpCost(String p) {
+    return '采购原价 $p';
+  }
+
+  @override
+  String inpAmount(String p) {
+    return '金额 $p';
+  }
+
+  @override
+  String get inpWrong => '请检查数字';
+
+  @override
+  String inpTotals(String inv, String cost) {
+    return '发票合计 $inv 日元 ／ 采购原价合计 $cost 日元';
+  }
+
+  @override
+  String inpBelow(String n) {
+    return '有 $n 件低于采购原价。请保留能说明原因的资料';
+  }
+
+  @override
+  String get inpRemake => '发票单价已保存。请重新生成发票';
+
+  @override
+  String get etColInvPrice => '发票单价';
+
+  @override
+  String get etColInvAmount => '发票金额';
 }

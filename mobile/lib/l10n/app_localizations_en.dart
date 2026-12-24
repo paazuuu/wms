@@ -8048,4 +8048,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String suaRegNoShow(String no) {
     return 'Registration No. $no';
   }
+
+  @override
+  String get inpButton => 'Edit invoice prices';
+
+  @override
+  String inpButtonN(String n) {
+    return 'Edit invoice prices ($n changed)';
+  }
+
+  @override
+  String get inpTitle => 'Invoice prices';
+
+  @override
+  String get inpAbout =>
+      'Empty: the same as the purchase price. The purchase price itself is not changed here.';
+
+  @override
+  String get inpSearch => 'Filter by name, code, JAN or case';
+
+  @override
+  String get inpAll => 'All';
+
+  @override
+  String get inpNoName => 'No English name';
+
+  @override
+  String inpTargetShown(String n) {
+    return 'Applies to: the $n shown';
+  }
+
+  @override
+  String inpTargetPicked(String n) {
+    return 'Applies to: the $n picked';
+  }
+
+  @override
+  String get inpPrice => 'Price';
+
+  @override
+  String get inpSetPrice => 'Set this price';
+
+  @override
+  String get inpRate => 'Rate';
+
+  @override
+  String get inpSetRate => 'Purchase price × rate';
+
+  @override
+  String get inpReset => 'Back to purchase price';
+
+  @override
+  String get inpPaste => 'Paste from Excel';
+
+  @override
+  String get inpPasteAbout =>
+      'Copy the columns of the product code (or JAN) and the price in Excel, and paste them here.';
+
+  @override
+  String get inpPasteOk => 'Fill in prices';
+
+  @override
+  String inpPasted(String n) {
+    return 'Prices filled in for $n';
+  }
+
+  @override
+  String inpNotFound(String t) {
+    return 'Lines not found or not read: $t';
+  }
+
+  @override
+  String inpNoCost(String n) {
+    return '$n have no purchase price and were left as they are';
+  }
+
+  @override
+  String get inpUndo => 'Undo';
+
+  @override
+  String inpCost(String p) {
+    return 'Purchase price $p';
+  }
+
+  @override
+  String inpAmount(String p) {
+    return 'Amount $p';
+  }
+
+  @override
+  String get inpWrong => 'Check the number';
+
+  @override
+  String inpTotals(String inv, String cost) {
+    return 'Invoice total JPY $inv / purchase total JPY $cost';
+  }
+
+  @override
+  String inpBelow(String n) {
+    return '$n products are below the purchase price. Keep papers that explain why';
+  }
+
+  @override
+  String get inpRemake => 'Invoice prices saved. Make the invoice again';
+
+  @override
+  String get etColInvPrice => 'Invoice price';
+
+  @override
+  String get etColInvAmount => 'Invoice amount';
 }

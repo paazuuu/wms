@@ -34,6 +34,7 @@ import '../data/packing_pdf.dart';
 import '../domain/house_pl.dart';
 import '../domain/own_pl.dart';
 import 'carton_dialogs.dart';
+import 'invoice_prices_dialog.dart';
 import 'packing_ai_step.dart';
 import 'shipments_screen.dart';
 
@@ -751,6 +752,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         lines: [..._lines]..sort((a, b) => a.pallet.compareTo(b.pallet)),
         totalQty: _lines.fold(0, (a, e) => a + e.qty),
         invoice: _terms,
+        invoicePrices: _loaded?.invoicePrices ?? const {},
       );
 
   /// The invoice's details asked for (filled from this shipment's own, then
@@ -1010,6 +1012,27 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     }
   }
 
+  /// インボイス単価 set by hand, one by one or in bulk (0313): what is not
+  /// set stays what it was bought at.
+  Future<void> _editPrices() async {
+    final l = AppLocalizations.of(context);
+    final id = widget.id ?? _loaded?.id;
+    if (id == null) return;
+    // The products as they are packed now, kept first: prices are kept with
+    // the shipment's own products.
+    if (_editable && ref.read(pcRightsProvider).ship && await _save() == null) return;
+    if (!mounted) return;
+    final prices = await showDialog<Map<int, double?>>(context: context, builder: (_) => InvoicePricesDialog(shipment: _current()));
+    if (prices == null || prices.isEmpty || !mounted) return;
+    final repo = ref.read(procurementRepositoryProvider);
+    if (await pcRun(context, repo.setInvoicePrices(id, prices)) == null || !mounted) return;
+    final s = await pcRun(context, repo.shipment(id));
+    if (!mounted) return;
+    if (s != null) setState(() => _loaded = s);
+    _refreshLists();
+    pcToast(context, (_loaded?.docs ?? const <PcDoc>[]).any((d) => d.kind == 'invoice') ? l.inpRemake : l.pcSavedToast);
+  }
+
   Future<void> _makeInvoice() async {
     final l = AppLocalizations.of(context);
     final t = await _editTerms();
@@ -1117,6 +1140,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             if (mounted) await _keep('packing_list', shipDocName(l, _current(), _terms.over(_defaults), 'PL', ext: 'pdf'), pdf);
           },
           onInvoice: _makeInvoice,
+          onPrices: _editPrices,
           onCheck: _makeCheck,
           onUpload: _uploadPaper,
           onExportSet: _exportSet,
@@ -1760,6 +1784,7 @@ class _ShipSteps extends StatelessWidget {
     this.onPackingOffice,
     required this.onPackingPdf,
     required this.onInvoice,
+    required this.onPrices,
     required this.onCheck,
     required this.onUpload,
     required this.onExportSet,
@@ -1792,6 +1817,9 @@ class _ShipSteps extends StatelessWidget {
   final VoidCallback onPackingPdf;
   final VoidCallback onInvoice;
 
+  /// The INV's unit prices, by hand and in bulk (0313).
+  final VoidCallback onPrices;
+
   /// The 社内確認 of the PL and the INV.
   final VoidCallback onCheck;
 
@@ -1801,6 +1829,7 @@ class _ShipSteps extends StatelessWidget {
     final docs = shipment?.docs ?? const <PcDoc>[];
     final english = lines.isNotEmpty && lines.every((e) => (e.nameEn ?? '').isNotEmpty);
     final none = lines.isEmpty;
+    final priced = {for (final x in lines) if (current.invoicePrices.containsKey(x.lineId)) x.lineId}.length;
     return Card(
       key: const ValueKey('ship-steps'),
       margin: EdgeInsets.zero,
@@ -1849,6 +1878,13 @@ class _ShipSteps extends StatelessWidget {
               icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
               label: Text(l.pcExportPackingPdf),
             ),
+            if (canEdit && shipment != null)
+              OutlinedButton.icon(
+                key: const ValueKey('shipment-prices'),
+                onPressed: none || busy ? null : onPrices,
+                icon: const Icon(Icons.price_change_outlined, size: 18),
+                label: Text(priced == 0 ? l.inpButton : l.inpButtonN('$priced')),
+              ),
             if (canEdit)
               FilledButton.tonalIcon(
                 key: const ValueKey('shipment-invoice'),

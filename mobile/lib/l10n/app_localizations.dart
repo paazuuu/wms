@@ -13561,6 +13561,180 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'登録番号 {no}'**
   String suaRegNoShow(String no);
+
+  /// No description provided for @inpButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス単価を直す'**
+  String get inpButton;
+
+  /// No description provided for @inpButtonN.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス単価を直す（{n} 品 変更済み）'**
+  String inpButtonN(String n);
+
+  /// No description provided for @inpTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス単価'**
+  String get inpTitle;
+
+  /// No description provided for @inpAbout.
+  ///
+  /// In ja, this message translates to:
+  /// **'空欄は仕入原価と同じ単価です。ここで直しても仕入の単価は変わりません。'**
+  String get inpAbout;
+
+  /// No description provided for @inpSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'品名・品番・JAN・仕入の案件で絞り込む'**
+  String get inpSearch;
+
+  /// No description provided for @inpAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get inpAll;
+
+  /// No description provided for @inpNoName.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語名なし'**
+  String get inpNoName;
+
+  /// No description provided for @inpTargetShown.
+  ///
+  /// In ja, this message translates to:
+  /// **'一括の対象: 表示中の {n} 品'**
+  String inpTargetShown(String n);
+
+  /// No description provided for @inpTargetPicked.
+  ///
+  /// In ja, this message translates to:
+  /// **'一括の対象: 選んだ {n} 品'**
+  String inpTargetPicked(String n);
+
+  /// No description provided for @inpPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価'**
+  String get inpPrice;
+
+  /// No description provided for @inpSetPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'この単価にする'**
+  String get inpSetPrice;
+
+  /// No description provided for @inpRate.
+  ///
+  /// In ja, this message translates to:
+  /// **'倍率'**
+  String get inpRate;
+
+  /// No description provided for @inpSetRate.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入原価 × 倍率'**
+  String get inpSetRate;
+
+  /// No description provided for @inpReset.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入原価に戻す'**
+  String get inpReset;
+
+  /// No description provided for @inpPaste.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel から貼り付け'**
+  String get inpPaste;
+
+  /// No description provided for @inpPasteAbout.
+  ///
+  /// In ja, this message translates to:
+  /// **'Excel の「品番（または JAN）」と「単価」の列をコピーして貼り付けてください。'**
+  String get inpPasteAbout;
+
+  /// No description provided for @inpPasteOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価を入れる'**
+  String get inpPasteOk;
+
+  /// No description provided for @inpPasted.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品に単価を入れました'**
+  String inpPasted(String n);
+
+  /// No description provided for @inpNotFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'見つからない・読めない行: {t}'**
+  String inpNotFound(String t);
+
+  /// No description provided for @inpNoCost.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品は仕入原価がわからないので、そのままです'**
+  String inpNoCost(String n);
+
+  /// No description provided for @inpUndo.
+  ///
+  /// In ja, this message translates to:
+  /// **'1つ前に戻す'**
+  String get inpUndo;
+
+  /// No description provided for @inpCost.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入原価 {p}'**
+  String inpCost(String p);
+
+  /// No description provided for @inpAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額 {p}'**
+  String inpAmount(String p);
+
+  /// No description provided for @inpWrong.
+  ///
+  /// In ja, this message translates to:
+  /// **'数字を確認'**
+  String get inpWrong;
+
+  /// No description provided for @inpTotals.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス合計 {inv} 円 ／ 仕入原価の合計 {cost} 円'**
+  String inpTotals(String inv, String cost);
+
+  /// No description provided for @inpBelow.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入原価より安い商品が {n} 品あります。理由を説明できる資料を残してください'**
+  String inpBelow(String n);
+
+  /// No description provided for @inpRemake.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス単価を保存しました。インボイスはもう一度作ってください'**
+  String get inpRemake;
+
+  /// No description provided for @etColInvPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス単価'**
+  String get etColInvPrice;
+
+  /// No description provided for @etColInvAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス金額'**
+  String get etColInvAmount;
 }
 
 class _AppLocalizationsDelegate

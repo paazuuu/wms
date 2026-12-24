@@ -1,0 +1,99 @@
+import '../../procurement/domain/procurement.dart';
+
+// The INV's unit prices, set by hand and in bulk (0313).
+
+/// One product of the shipment, over all its pallets.
+class InvoicePriceRow {
+  const InvoicePriceRow({required this.line, required this.qty});
+
+  final PcPackLine line;
+  final int qty;
+
+  int get id => line.lineId;
+  double? get cost => line.unitPrice;
+  String get description => (line.nameEn ?? '').trim();
+}
+
+List<InvoicePriceRow> invoicePriceRows(PcShipment s) {
+  final by = <int, (PcPackLine, int)>{};
+  for (final x in s.lines) {
+    by[x.lineId] = (by[x.lineId]?.$1 ?? x, (by[x.lineId]?.$2 ?? 0) + x.qty);
+  }
+  return [for (final (x, q) in by.values) InvoicePriceRow(line: x, qty: q)]
+    ..sort((a, b) {
+      final d = a.description.toLowerCase().compareTo(b.description.toLowerCase());
+      return d != 0 ? d : (a.line.productCode ?? a.line.label).compareTo(b.line.productCode ?? b.line.label);
+    });
+}
+
+/// Full-width letters, digits and signs as the plain ones.
+String _plain(String s) =>
+    String.fromCharCodes([for (final c in s.runes) if (c >= 0xFF01 && c <= 0xFF5E) c - 0xFEE0 else if (c == 0x3000) 0x20 else c]);
+
+/// A price or a rate as typed or pasted (1,234.5, ￥99, ９９円): above
+/// nothing; null when it is no such number.
+double? parsePrice(String s) {
+  final t = _plain(s).replaceAll(RegExp(r'[\s,¥￥\\円]'), '');
+  if (!RegExp(r'^\d*\.?\d+$|^\d+\.$').hasMatch(t)) return null;
+  final v = double.tryParse(t);
+  return v == null || v <= 0 || !v.isFinite ? null : v;
+}
+
+/// A price as it is, no digit left off: 99, 99.715.
+String priceText(double v) => v == v.truncateToDouble() && v.abs() < 1e15 ? v.toStringAsFixed(0) : '$v';
+
+/// [a] × [b] as worked out by hand: 49 × 1.1 is 53.9, not
+/// 53.900000000000006. Nothing is rounded.
+double exactTimes(double a, double b) {
+  (BigInt, int)? parts(double v) {
+    final m = RegExp(r'^(\d+)(?:\.(\d+))?$').firstMatch('$v');
+    if (m == null) return null;
+    final f = m[2] ?? '';
+    return (BigInt.parse('${m[1]}$f'), f.length);
+  }
+
+  final x = parts(a), y = parts(b);
+  if (x == null || y == null) return a * b;
+  final places = x.$2 + y.$2, digits = (x.$1 * y.$1).toString().padLeft(places + 1, '0');
+  final at = digits.length - places;
+  return double.parse('${digits.substring(0, at)}.${digits.substring(at)}0');
+}
+
+String _key(String? s) => _plain(s ?? '').toUpperCase().replaceAll(RegExp(r'[\s\-_]'), '');
+
+/// Columns copied from Excel — a product's 品番 or JAN and its price (the
+/// last number of the row) — as prices by line id; and the rows whose
+/// product is not here, or whose price cannot be read. A heading is passed
+/// over.
+({Map<int, double> prices, List<String> unread}) readPastedPrices(String text, List<InvoicePriceRow> rows) {
+  final by = <String, List<int>>{};
+  for (final r in rows) {
+    for (final k in {_key(r.line.productCode), _key(r.line.janCode)}) {
+      if (k.isNotEmpty) (by[k] ??= []).add(r.id);
+    }
+  }
+  final prices = <int, double>{};
+  final unread = <String>[];
+  for (final (n, raw) in text.split(RegExp(r'\r\n|\r|\n')).indexed) {
+    if (raw.trim().isEmpty) continue;
+    final tabbed = raw.contains('\t');
+    final cells = [for (final c in raw.trim().split(tabbed ? '\t' : RegExp(r'[\s　]+'))) c.trim()];
+    var at = cells.indexWhere((c) => by.containsKey(_key(c)));
+    var ids = at < 0 ? null : by[_key(cells[at])];
+    // Typed with spaces, a 品番 may hold one itself: all but the last.
+    if (ids == null && !tabbed && cells.length > 2) {
+      ids = by[_key(cells.sublist(0, cells.length - 1).join())];
+      if (ids != null) at = 0;
+    }
+    final price = cells.length < 2 || at == cells.length - 1 ? null : parsePrice(cells.lastWhere((c) => c.isNotEmpty));
+    if (ids == null || price == null) {
+      final heading = n == 0 && !cells.any((c) => parsePrice(c) != null);
+      if (!heading) unread.add(cells.join(' '));
+      continue;
+    }
+    for (final id in ids) {
+      prices[id] = price;
+    }
+  }
+  return (prices: prices, unread: unread);
+}

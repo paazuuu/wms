@@ -1039,7 +1039,15 @@ class PcShipment extends Equatable {
     this.createdAt,
     this.shippedAt,
     this.invoice = const PcInvoiceTerms(),
+    this.invoicePrices = const {},
   });
+
+  /// The INV's unit prices set by hand, by line id (0313).
+  final Map<int, double> invoicePrices;
+
+  /// The unit price of [x] on the INV: as set by hand, else what it was
+  /// bought at.
+  double? invoicePriceOf(PcPackLine x) => invoicePrices[x.lineId] ?? x.unitPrice;
 
   /// The invoice's terms kept with it (0263): shipper, consignee, ports …
   final PcInvoiceTerms invoice;
@@ -1107,11 +1115,16 @@ class PcShipment extends Equatable {
         createdAt: _at(j['created_at']),
         shippedAt: _at(j['shipped_at']),
         invoice: PcInvoiceTerms.fromJson(j['invoice']),
+        invoicePrices: {
+          if (j['invoice_prices'] is Map)
+            for (final e in (j['invoice_prices'] as Map).entries)
+              if (int.tryParse('${e.key}') != null && _d(e.value) != null) int.parse('${e.key}'): _d(e.value)!,
+        },
       );
 
   @override
   List<Object?> get props => [id, shipNo, status, warehouseId, warehouseName, shippedOn, destination, classCode, note,
-        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt, invoice];
+        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt, invoice, invoicePrices];
 }
 
 /// An invoice's terms (0263): who sends and who receives, how it goes, on

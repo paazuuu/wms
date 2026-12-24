@@ -6689,5 +6689,107 @@
         "type": "String"
       }
     }
-  }
+  },
+  "inpButton": "インボイス単価を直す",
+  "inpButtonN": "インボイス単価を直す（{n} 品 変更済み）",
+  "@inpButtonN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inpTitle": "インボイス単価",
+  "inpAbout": "空欄は仕入原価と同じ単価です。ここで直しても仕入の単価は変わりません。",
+  "inpSearch": "品名・品番・JAN・仕入の案件で絞り込む",
+  "inpAll": "すべて",
+  "inpNoName": "英語名なし",
+  "inpTargetShown": "一括の対象: 表示中の {n} 品",
+  "@inpTargetShown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inpTargetPicked": "一括の対象: 選んだ {n} 品",
+  "@inpTargetPicked": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inpPrice": "単価",
+  "inpSetPrice": "この単価にする",
+  "inpRate": "倍率",
+  "inpSetRate": "仕入原価 × 倍率",
+  "inpReset": "仕入原価に戻す",
+  "inpPaste": "Excel から貼り付け",
+  "inpPasteAbout": "Excel の「品番（または JAN）」と「単価」の列をコピーして貼り付けてください。",
+  "inpPasteOk": "単価を入れる",
+  "inpPasted": "{n} 品に単価を入れました",
+  "@inpPasted": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inpNotFound": "見つからない・読めない行: {t}",
+  "@inpNotFound": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "inpNoCost": "{n} 品は仕入原価がわからないので、そのままです",
+  "@inpNoCost": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inpUndo": "1つ前に戻す",
+  "inpCost": "仕入原価 {p}",
+  "@inpCost": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "inpAmount": "金額 {p}",
+  "@inpAmount": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "inpWrong": "数字を確認",
+  "inpTotals": "インボイス合計 {inv} 円 ／ 仕入原価の合計 {cost} 円",
+  "@inpTotals": {
+    "placeholders": {
+      "inv": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "inpBelow": "仕入原価より安い商品が {n} 品あります。理由を説明できる資料を残してください",
+  "@inpBelow": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inpRemake": "インボイス単価を保存しました。インボイスはもう一度作ってください",
+  "etColInvPrice": "インボイス単価",
+  "etColInvAmount": "インボイス金額"
 }

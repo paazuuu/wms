@@ -159,8 +159,8 @@ class _Group {
 }
 
 /// The invoice of a shipment: the goods by English description (lines of
-/// the same description, origin and unit together; the unit price the
-/// amount over the quantity), the total in figures and in words, packages
+/// the same description, origin and unit together, those priced by hand by
+/// their price too; the unit price the amount over the quantity), the total in figures and in words, packages
 /// and weights, and the signature. [terms] — the shipment's own over the
 /// defaults — say who sends, who receives and how.
 Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) {
@@ -198,14 +198,18 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, {PcInvoiceT
     final desc = (x.nameEn ?? '').trim();
     final origin = _pick(x.extra, _originKeys) ?? t.origin ?? 'JAPAN';
     final unit = _pick(x.extra, _unitKeys) ?? t.unit ?? 'PCS';
-    final key = desc.isEmpty ? 'ja:${x.lineId}' : '${desc.toLowerCase()}|${origin.toLowerCase()}|${unit.toLowerCase()}';
+    final price = s.invoicePriceOf(x);
+    // A price set by hand is printed as it was set: lines of the same
+    // description at another price are a row of their own.
+    final hand = s.invoicePrices.containsKey(x.lineId) ? '|$price' : '';
+    final key = desc.isEmpty ? 'ja:${x.lineId}' : '${desc.toLowerCase()}|${origin.toLowerCase()}|${unit.toLowerCase()}$hand';
     final g = groups.putIfAbsent(key, () => _Group(desc.isEmpty ? x.label : desc, desc.isEmpty, origin, unit));
     g.qty += x.qty;
-    if (x.unitPrice == null) {
+    if (price == null) {
       g.noPrice = true;
     } else {
-      g.amount += x.unitPrice! * x.qty;
-      g.prices.add(x.unitPrice!);
+      g.amount += price * x.qty;
+      g.prices.add(price);
     }
   }
 
@@ -288,28 +292,31 @@ XStyledSheet _invoiceDetail(AppLocalizations l, PcShipment s) {
   for (final (i, e) in byLine.entries.indexed) {
     final x = e.value.first;
     final qty = e.value.fold<int>(0, (a, p) => a + p.qty);
-    final amount = x.unitPrice == null ? null : x.unitPrice! * qty;
+    final price = s.invoicePriceOf(x);
+    final amount = price == null ? null : price * qty;
     if ((x.nameEn ?? '').isEmpty) flagged.add((i, 1));
-    if (x.unitPrice == null) flagged.add((i, 6));
+    if (price == null) flagged.add((i, 6));
     if (x.unitWeightG == null) flagged.add((i, 8));
+    if (_belowCost(s, x)) flagged.add((i, 14));
     total += amount ?? 0;
     count += qty;
     rows.add([
-      i + 1, x.nameEn ?? '', x.label, x.productCode ?? '', x.janCode ?? '', qty, x.unitPrice, amount, x.unitWeightG,
+      i + 1, x.nameEn ?? '', x.label, x.productCode ?? '', x.janCode ?? '', qty, price, amount, x.unitWeightG,
       x.unitWeightG == null ? null : _r(x.unitWeightG! * qty / 1000, 3),
       ({for (final p in e.value) p.pallet}.toList()..sort()).join(', '), x.classCode ?? '', x.caseNo, _extraText(x.extra),
+      x.unitPrice,
     ]);
   }
   return styledTable(
     name: l.shcInvDetail,
     headers: [
-      l.pcColNo, l.pcColDescriptionEn, l.pcColName, l.pcColProductCode, l.pcColJan, l.pcColQty, l.pcColUnitPrice,
-      l.pcColAmount, l.pkUnitG, l.pkNetKg, l.pcColPallet, l.pcClassCode, l.pcCaseNo, l.ivColExtra,
+      l.pcColNo, l.pcColDescriptionEn, l.pcColName, l.pcColProductCode, l.pcColJan, l.pcColQty, l.etColInvPrice,
+      l.pcColAmount, l.pkUnitG, l.pkNetKg, l.pcColPallet, l.pcClassCode, l.pcCaseNo, l.ivColExtra, l.etColPrice,
     ],
     rows: rows,
     flagged: flagged,
-    total: ['', l.pcTotal, '', '', '', count, null, total, null, _r(s.goodsKg, 3), '', '', '', ''],
-    widths: const [6, 30, 32, 16, 16, 9, 11, 13, 11, 11, 10, 10, 12, 30],
+    total: ['', l.pcTotal, '', '', '', count, null, total, null, _r(s.goodsKg, 3), '', '', '', '', null],
+    widths: const [6, 30, 32, 16, 16, 9, 11, 13, 11, 11, 10, 10, 12, 30, 14],
   );
 }
 
@@ -491,7 +498,10 @@ XStyledSheet _packingDetail(AppLocalizations l, PcShipment s) {
 
 /// The INV's total: each line's quantity by its unit price (a line with no
 /// price counts nothing).
-double shipmentAmount(PcShipment s) => _r(s.lines.fold<double>(0, (a, x) => a + (x.unitPrice ?? 0) * x.qty), 2);
+double shipmentAmount(PcShipment s) => _r(s.lines.fold<double>(0, (a, x) => a + (s.invoicePriceOf(x) ?? 0) * x.qty), 2);
+
+/// Whether [x] goes on the INV for less than it was bought at.
+bool _belowCost(PcShipment s, PcPackLine x) => x.unitPrice != null && s.invoicePriceOf(x)! < x.unitPrice!;
 
 /// 1,234,567.
 String _groups(num v) {
@@ -527,10 +537,12 @@ List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, {PcInvoice
   final t = terms ?? s.invoice;
   final out = <(bool, String)>[];
   final noEnglish = s.lines.where((x) => (x.nameEn ?? '').trim().isEmpty).length;
-  final noPrice = s.lines.where((x) => x.unitPrice == null).length;
+  final noPrice = s.lines.where((x) => s.invoicePriceOf(x) == null).length;
+  final below = {for (final x in s.lines) if (_belowCost(s, x)) x.lineId}.length;
   if ((t.consigneeName ?? '').trim().isEmpty) out.add((true, l.shcNoConsignee));
   if (noEnglish > 0) out.add((true, l.shcNoEnglish(noEnglish)));
   if (noPrice > 0) out.add((true, l.shcNoPrice(noPrice)));
+  if (below > 0) out.add((false, l.inpBelow('$below')));
   if (s.unweighed > 0) out.add((false, l.shcNoWeight(s.unweighed)));
   final pallets = {for (final p in s.pallets) p.no: p};
   final nos = {...s.lines.map((e) => e.pallet)}.toList()..sort();

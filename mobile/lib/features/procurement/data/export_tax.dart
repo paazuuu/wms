@@ -109,7 +109,7 @@ Uint8List pcExportTraceXlsx(AppLocalizations l, PcShipment s, List<PcOrder> orde
   final rows = <List<Object?>>[];
   final flagged = <(int, int)>{};
   for (final (i, t) in trace.indexed) {
-    final x = t.line, bills = _bills(t.from), r = i + 2;
+    final x = t.line, bills = _bills(t.from), r = i + 2, price = s.invoicePriceOf(x);
     if ((x.nameEn ?? '').isEmpty) flagged.add((i, 0));
     if (t.order == null) flagged.add((i, 5));
     if (bills.isEmpty) flagged.add((i, 8));
@@ -121,13 +121,14 @@ Uint8List pcExportTraceXlsx(AppLocalizations l, PcShipment s, List<PcOrder> orde
       bills.map((b) => _day(b.invoicedAt?.toLocal())).toSet().join('・'),
       bills.map((b) => _day(b.paidAt?.toLocal())).where((d) => d.isNotEmpty).toSet().join('・'),
       x.unitPrice, x.unitPrice == null ? null : XlsxFormula('E$r*L$r', cached: x.unitPrice! * x.qty),
+      price, price == null ? null : XlsxFormula('E$r*N$r', cached: price * x.qty),
     ]);
   }
   final n = rows.length;
   final cost = _sum([for (final t in trace) t.line.unitPrice == null ? null : t.line.unitPrice! * t.line.qty]);
   if (n > 0) {
     rows.add([l.etTotal, '', '', '', XlsxFormula('SUM(E2:E${n + 1})', cached: trace.fold<int>(0, (a, t) => a + t.line.qty)), '', '', '', '', '',
-      '', '', XlsxFormula('SUM(M2:M${n + 1})', cached: cost)]);
+      '', '', XlsxFormula('SUM(M2:M${n + 1})', cached: cost), '', XlsxFormula('SUM(O2:O${n + 1})', cached: shipmentAmount(s))]);
   }
 
   final byOrder = <String, List<PcTraceRow>>{}, bySupplier = <String, List<PcTraceRow>>{};
@@ -161,11 +162,11 @@ Uint8List pcExportTraceXlsx(AppLocalizations l, PcShipment s, List<PcOrder> orde
     XlsxSheet(
       name: l.etSheetTrace,
       headers: [l.etColDescription, l.etColCode, 'JAN', l.etColName, l.etColQty, l.etColOrder, l.etColCase, l.etColSupplier, l.etColBill,
-        l.etColBillDay, l.etColPaidDay, l.etColPrice, l.etColAmount],
+        l.etColBillDay, l.etColPaidDay, l.etColPrice, l.etColAmount, l.etColInvPrice, l.etColInvAmount],
       rows: rows,
       flagged: flagged,
       boldRows: {if (n > 0) n},
-      widths: const [22, 18, 16, 32, 10, 14, 14, 16, 20, 14, 14, 12, 14],
+      widths: const [22, 18, 16, 32, 10, 14, 14, 16, 20, 14, 14, 12, 14, 14, 14],
       landscape: true,
     ),
     XlsxSheet(

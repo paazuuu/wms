@@ -138,7 +138,7 @@ void main() {
     // Ours (社内確認): per product, the Japanese name and what was kept behind.
     expect(readXlsxSheets(bytes, keepRowNumbers: false).length, 1);
     final detail = readXlsxSheets(buildShipmentCheckXlsx(l, s, terms: terms), keepRowNumbers: false)[1];
-    expect(detail.rows.firstWhere((r) => r.contains('商品C')).last, '原産国: CHINA / 単位: PCS');
+    expect(detail.rows.firstWhere((r) => r.contains('商品C')).sublist(detail.rows.firstWhere((r) => r.contains('商品C')).length - 2), ['原産国: CHINA / 単位: PCS', '69']); // what was kept behind; what it was bought at (0313)
   });
 
   test('the invoice keeps a unit price as it is: 12.345 stays 12.345, shown with every decimal', () {

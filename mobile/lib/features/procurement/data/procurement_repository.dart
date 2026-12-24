@@ -540,6 +540,10 @@ abstract class ProcurementRepository {
   /// Every bill of the period, once each (0311): for the tax refund.
   Future<ApiResult<List<PcTaxPurchase>>> taxPurchases(DateTime from, DateTime to);
   Future<ApiResult<int>> saveShipment(Map<String, dynamic> shipment);
+
+  /// The INV's unit prices set by hand (0313): line id → price, null for
+  /// what it was bought at.
+  Future<ApiResult<bool>> setInvoicePrices(int shipmentId, Map<int, double?> prices);
   Future<ApiResult<bool>> ship(int id, {DateTime? day});
   Future<ApiResult<bool>> cancelShipment(int id);
 
@@ -1353,6 +1357,10 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<int>> saveShipment(Map<String, dynamic> shipment) =>
       _rpc('pc_shipment_save', {'p': shipment}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> setInvoicePrices(int shipmentId, Map<int, double?> prices) =>
+      _rpc('pc_shipment_prices', {'p_id': shipmentId, 'p': {for (final e in prices.entries) '${e.key}': e.value}}, (_) => true);
 
   @override
   Future<ApiResult<bool>> ship(int id, {DateTime? day}) =>

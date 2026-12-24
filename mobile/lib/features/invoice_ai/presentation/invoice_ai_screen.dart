@@ -123,7 +123,7 @@ List<IvLine> ivLinesFromShipment(PcShipment s) {
         maker: e.value.first.maker,
         nameEn: e.value.first.nameEn,
         qty: e.value.fold<int>(0, (a, p) => a + p.qty).toDouble(),
-        unitPrice: e.value.first.unitPrice,
+        unitPrice: s.invoicePriceOf(e.value.first),
         weightG: e.value.first.unitWeightG,
         pallets: ({for (final p in e.value) p.pallet}.toList()..sort()).join(', '),
         classCode: e.value.first.classCode,
