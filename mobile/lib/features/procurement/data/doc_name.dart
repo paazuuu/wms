@@ -95,7 +95,10 @@ const _words = <(String, PcNameKind)>[
 ];
 
 final _division = RegExp(r'^(仕入|売上|売上高|仕入れ|仕入の残金|仕入れの残金)$');
-final _amountRe = RegExp(r'^[-−]?\d{1,3}(,\d{3})+$|^[-−]?\d+$');
+/// An amount: with its commas, or plain — 002 and 12 are numbers of
+/// something else.
+final _amountRe = RegExp(r'^[-−]?\d{1,3}(,\d{3})+$|^[-−]?[1-9]\d{2,}$');
+final _idRe = RegExp(r'^[A-Za-z]{1,12}(-[A-Za-z]{1,4})?(-\d+)+$');
 /// The legal form only (新東光通商株式会社 → 新東光通商): kept apart from
 /// the rest of a name, so テスト通商 and テスト玩具 stay two parties.
 final _legal = RegExp(r'株式会社|有限会社|合同会社|\(株\)|（株）|有限公司');
@@ -145,8 +148,11 @@ PcDocName parseDocName(String fileName) {
   if (version == null && kinds.contains(PcNameKind.answerFix)) version = 1;
 
   // The words between the separators.
+  // A number of ours or theirs (TEST-002, OD-000060-012) is no amount, and
+  // no one's name.
   final tokens = [
     for (final t in base.split(RegExp(r'[_₋＿]+')))
+      if (!_idRe.hasMatch(t.trim()))
       for (final u in (_amountRe.hasMatch(t.trim()) ? [t] : t.split(RegExp(r'(?<=[^\d,])-|-(?=[^\d])'))))
         if (u.trim().isNotEmpty) u.trim(),
   ];
@@ -169,7 +175,8 @@ PcDocName parseDocName(String fileName) {
     }
     w = w
         .replaceAll(RegExp(r'(?:修正|明細)\d{0,2}'), ' ')
-        .replaceAll(RegExp(r'[（(]合計[)）]'), ' ')
+        // A note in brackets (（合計）, （再発行）), but not the （株） of a name.
+        .replaceAll(RegExp(r'[（(](?![株有])[^）)]*[)）]'), ' ')
         .replaceAll(RegExp(r'^(?:pl|inv|iv)(?:\s*[+＋]\s*(?:pl|inv|iv))*$', caseSensitive: false), ' ')
         .replaceAll(RegExp(r'(?<=[^\x00-\x7F])(?:xlsx|xls|pdf)$', caseSensitive: false), ' ')
         .replaceAll(RegExp(r'[、と\s]+'), ' ')

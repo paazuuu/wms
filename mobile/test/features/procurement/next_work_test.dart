@@ -71,8 +71,9 @@ void main() {
     expect(pcNextStep(_c(1, PcStatus.inquiry)), PcStepKind.answer);
     expect(pcNextStep(_c(1, PcStatus.answered)), PcStepKind.reply);
     // ③ is the order (0293): one left at 返答 goes on as ordered.
-    expect(pcNextStep(_c(1, PcStatus.replied)), PcStepKind.invoice);
-    expect(pcNextStep(_c(1, PcStatus.confirmed)), PcStepKind.invoice);
+    expect(pcNextStep(_c(1, PcStatus.replied)), PcStepKind.delivery);
+    // The bill comes with the goods or after them (0315).
+    expect(pcNextStep(_c(1, PcStatus.confirmed)), PcStepKind.delivery);
     expect(pcNextStep(_c(1, PcStatus.confirmed, invoices: _paid)), PcStepKind.delivery);
     expect(pcNextStep(_c(1, PcStatus.delivered)), PcStepKind.invoice);
     expect(pcNextStep(_c(1, PcStatus.delivered, invoices: _paid)), isNull);
@@ -141,17 +142,17 @@ void main() {
     final c = _c(2, PcStatus.replied);
     await pumpPc(tester, CaseDetailScreen(id: c.id), FakeProcurementRepository(cases: [c]));
     final card = find.byKey(const ValueKey('case-next-work'));
-    // ③ is the order (0293): a case left at 返答 goes on to the bill.
-    expect(find.descendant(of: card, matching: find.text('今: 請求書・支払')), findsOneWidget);
+    // ③ is the order (0293): a case left at 返答 goes on to the delivery (0315).
+    expect(find.descendant(of: card, matching: find.text('今: 納品')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.byKey(const ValueKey('send-finalOffer'))), findsOneWidget);
     // 最終案のまま is the main one; the step in the heading is beside it, the others in the pull-down.
-    expect(tester.widget(find.byKey(const ValueKey('step-invoice'))), isA<OutlinedButton>());
-    expect(find.descendant(of: card, matching: find.byKey(const ValueKey('step-invoice'))), findsOneWidget);
-    expect(find.byKey(const ValueKey('step-delivery')), findsNothing);
+    expect(tester.widget(find.byKey(const ValueKey('step-delivery'))), isA<OutlinedButton>());
+    expect(find.descendant(of: card, matching: find.byKey(const ValueKey('step-delivery'))), findsOneWidget);
+    expect(find.byKey(const ValueKey('step-invoice')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('step-others')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('step-confirm')), findsOneWidget);
-    expect(find.byKey(const ValueKey('step-delivery')), findsOneWidget);
+    expect(find.byKey(const ValueKey('step-invoice')), findsOneWidget);
   });
 
   testWidgets('書類 lists what came from the suppliers too, only to download', (tester) async {

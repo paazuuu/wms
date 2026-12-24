@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
+import 'package:wms_mobile/core/ui/local_prefs.dart';
 import 'package:wms_mobile/features/procurement/data/cancel_notice.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 import 'package:wms_mobile/features/procurement/domain/order.dart';
@@ -45,6 +46,8 @@ class _Picker extends FilePicker {
 
 void main() {
   setUpAll(() => FilePicker.platform = _Picker());
+  // What one test opened is folded again for the next.
+  setUp(() => writeLocalPref('fold.order-undelivered-waiting', '0'));
 
   test('the lines still waited for, and when the order can be completed', () {
     final waiting = _order(confirmed: 10, delivered: 6, shipped: 6);

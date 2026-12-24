@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
-  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyMarks, pcPrompt as pcPromptOf, tidyEnglish, wishDateFromName, pcPrompt, priceOf, priceRead, exactShare,
+  columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetBillHeader, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyMarks, pcPrompt as pcPromptOf, tidyEnglish, wishDateFromName, pcPrompt, priceOf, priceRead, exactShare,
 } from "./procurement_read.ts";
 
 Deno.test("the first wish's day from the file name", () => {
@@ -439,4 +439,40 @@ Deno.test("tidyMarks keeps what a row's 備考 and a handwritten note say (0302)
       { field: "memo", page: 1, box: [850, 368, 945, 400], value: null },
     ],
   );
+});
+
+Deno.test("a bill as a sheet: its number, day and the amount asked, by its labels (0315)", () => {
+  const head = ["納品日", "納品書番号", "品番", "商品名", "数量", "単価", "金額"];
+  const rows: unknown[][] = [
+    [null, null, null, "請求書"],
+    ["請求書番号", "TEST-R-201"],
+    ["請求日", "2026-12-10"],
+    ["支払期限", "2026-12-31"],
+    ["請求元", "テスト玩具"],
+    ["注文NO", "TEST-002"],
+    head,
+    ["2026-12-09", "TN-201", "TST-CAR-001", "テストミニカー 001", 144, 340, 48960],
+    ["2026-12-09", "TN-201", "TST-CAR-003", "テストミニカー 003", 60, 945, 56700],
+    [null, null, null, "小計（税抜）", null, null, 105660],
+    [null, null, null, "消費税（10%）", null, null, 10566],
+    [null, null, null, "ご請求額（税込）", null, null, 116226],
+  ];
+  const h = sheetBillHeader(rows, 6, [2]);
+  assertEquals([h.invoice_no, h.doc_date, h.supplier, h.amount], ["TEST-R-201", "2026-12-10", "テスト玩具", 116226]);
+
+  // Labels over their values, what was owed before apart from what is asked;
+  // the count beside a total is not the amount.
+  const box: unknown[][] = [
+    ["請求書番号：R-9", null, null, null],
+    ["前月御請求額", "御入金額", "繰越金額", "今回御請求額"],
+    ["10,000", "8,000", "2,000", "¥5,300"],
+    ["品番", "数量", "単価", "合計"],
+    ["AB-1", 3, 1000, 3000],
+    ["合計", 3, null, 3000],
+  ];
+  const b = sheetBillHeader(box, 3, [0]);
+  assertEquals([b.invoice_no, b.amount, b.prev_amount, b.received, b.carry_over], ["R-9", 5300, 10000, 8000, 2000]);
+  // Only a 合計: that one; no label: nothing.
+  assertEquals(sheetBillHeader(box.slice(3), 0, [0]).amount, 3000);
+  assertEquals(sheetBillHeader(box.slice(3, 5), 0, [0]).amount, null);
 });

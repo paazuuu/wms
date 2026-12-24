@@ -796,13 +796,16 @@ Future<void> pcKeepDoc(BuildContext context, ProcurementRepository repo, PcDocOw
   // Kept first, so it is downloaded under its number in the order (0284).
   final v = await pcRun(context, repo.addDoc(owner, kind, fileName, bytes, title: title, slot: slot));
   await saveBytes(pcNumbered(v?.label, fileName), bytes);
-  if (v != null && context.mounted) {
+  // Only on the screen it was made from: a slow save may end on the next.
+  if (v != null && context.mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
     final l = AppLocalizations.of(context);
     final doc = PcDoc(id: v.id, kind: kind, version: v.version, fileName: fileName, path: '', at: DateTime.now(), title: title);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(
           pcOfficeKind(fileName) == null ? l.pcDocKept(pcDocLabel(l, kind), v.version) : l.ofcKeptEdit(pcDocLabel(l, kind), v.version)),
-      duration: const Duration(seconds: 8),
+      duration: const Duration(seconds: 6),
+      // With a button, a notice stays for good unless told not to.
+      persist: false,
       action: pcOfficeKind(fileName) == null ? null : SnackBarAction(label: l.ofcEdit, onPressed: () => pcOpenInOffice(context, repo, doc)),
     ));
   }

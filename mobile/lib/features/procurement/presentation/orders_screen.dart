@@ -68,8 +68,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   int? get _step => switch (widget.waiting) {
         'answer' => 2,
         'confirm' => 3,
-        'pay' => 4,
-        'delivery' => 5,
+        'delivery' => 4,
+        'pay' => 5,
         _ => null,
       };
 

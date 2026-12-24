@@ -42,13 +42,13 @@ void main() {
     ]);
     final st = pcCaseStages(c);
     // ④ is merged into ③ (0293): 最終案 = 正式発注.
-    expect([for (final s in st) s.stage], [PcStage.order, PcStage.answer, PcStage.reply, PcStage.invoice, PcStage.delivery]);
+    expect([for (final s in st) s.stage], [PcStage.order, PcStage.answer, PcStage.reply, PcStage.delivery, PcStage.invoice]);
     expect([for (final s in st) s.state], [
       PcStageState.done, PcStageState.done, PcStageState.done, PcStageState.none, PcStageState.none,
     ]);
     expect([for (final s in st) s.skipped], [false, false, true, false, false]);
     final paid = pcCaseStages(_afterSkip(c, PcStepKind.invoice));
-    expect((paid[3].state, paid[3].skipped), (PcStageState.done, true));
+    expect((paid[4].state, paid[4].skipped), (PcStageState.done, true));
   });
 
   testWidgets('the large flow shows where the supplier is; a step skipped is guided on to the next', (tester) async {
@@ -71,8 +71,8 @@ void main() {
     // The window: done, where it stands, what is next.
     final guide = find.byKey(const ValueKey('step-done-dialog'));
     expect(find.descendant(of: guide, matching: find.text('「最終案（数量の調整）」を飛ばしました')), findsOneWidget);
-    // ③ is the order (0293): on to the bill, with the 正式発注書 to send.
-    expect(find.descendant(of: guide, matching: find.text('次は「請求書・支払」です')), findsOneWidget);
+    // ③ is the order (0293): on to the delivery, with the 正式発注書 to send.
+    expect(find.descendant(of: guide, matching: find.text('次は「納品」です')), findsOneWidget);
     expect(find.descendant(of: guide, matching: find.text('スキップ')), findsOneWidget);
     expect(find.byKey(const ValueKey('guide-doc')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('guide-later')));

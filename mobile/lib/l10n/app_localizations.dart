@@ -2707,7 +2707,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintPay.
   ///
   /// In ja, this message translates to:
-  /// **'正式発注書を出力し、請求書と振込控えが揃ったら請求・支払を記録します'**
+  /// **'請求書が届いたら請求・支払を記録し、納品と合っているか確かめます。支払いは後からでも記録できます'**
   String get hintPay;
 
   /// No description provided for @hintWaitDelivery.
@@ -14389,6 +14389,168 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'直す行を選ぶ'**
   String get odtFixRow;
+
+  /// No description provided for @bmTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書の照合'**
+  String get bmTitle;
+
+  /// No description provided for @bmHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注・納品と並べています。読み間違いは、請求数と単価をここで直せます。'**
+  String get bmHelp;
+
+  /// No description provided for @bmWait.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書のファイルを選ぶと、ここで正式発注・納品と比べます。'**
+  String get bmWait;
+
+  /// No description provided for @bmColOrdered.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注'**
+  String get bmColOrdered;
+
+  /// No description provided for @bmColCame.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品'**
+  String get bmColCame;
+
+  /// No description provided for @bmColBilled.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求数'**
+  String get bmColBilled;
+
+  /// No description provided for @bmColAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額'**
+  String get bmColAmount;
+
+  /// No description provided for @bmColResult.
+  ///
+  /// In ja, this message translates to:
+  /// **'結果'**
+  String get bmColResult;
+
+  /// No description provided for @bmMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'一致'**
+  String get bmMatch;
+
+  /// No description provided for @bmNotCome.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いていない {n} 個も請求'**
+  String bmNotCome(String n);
+
+  /// No description provided for @bmEarly.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品前の請求'**
+  String get bmEarly;
+
+  /// No description provided for @bmOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注より {n} 個多い'**
+  String bmOver(String n);
+
+  /// No description provided for @bmPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文の単価は {p}'**
+  String bmPrice(String p);
+
+  /// No description provided for @bmLess.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いた数より {n} 個少ない'**
+  String bmLess(String n);
+
+  /// No description provided for @bmStray.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文にない商品'**
+  String get bmStray;
+
+  /// No description provided for @bmMixed.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ商品に単価が2つ'**
+  String get bmMixed;
+
+  /// No description provided for @bmOthers.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの請求書で {n}'**
+  String bmOthers(String n);
+
+  /// No description provided for @bmSumRed.
+  ///
+  /// In ja, this message translates to:
+  /// **'確かめるところが {n} 件あります。支払う前に仕入先に確認してください。'**
+  String bmSumRed(String n);
+
+  /// No description provided for @bmSumEarly.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ納品の記録がありません。納品を記録すると、届いた数とも比べます。'**
+  String get bmSumEarly;
+
+  /// No description provided for @bmSumLess.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いたのに請求されていない分があります（別の請求書で来ることがあります）。'**
+  String get bmSumLess;
+
+  /// No description provided for @bmSumOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書は正式発注・納品と合っています。'**
+  String get bmSumOk;
+
+  /// No description provided for @bmSumAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求金額と明細の合計が合いません。どちらかの読み間違いか、請求の間違いです。'**
+  String get bmSumAmount;
+
+  /// No description provided for @bmCountAs.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{x}」として数える'**
+  String bmCountAs(String x);
+
+  /// No description provided for @bmTakeOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み間違い：この行を外す'**
+  String get bmTakeOff;
+
+  /// No description provided for @bmExcept.
+  ///
+  /// In ja, this message translates to:
+  /// **'運賃・繰越 {v} を除いて比べています'**
+  String bmExcept(String v);
+
+  /// No description provided for @bmCaseRed.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書と納品が合わないところが {n} 件あります（請求書・支払で確認）'**
+  String bmCaseRed(String n);
+
+  /// No description provided for @hintOrdered.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注書を仕入先へ送り、納品書（パッキングリスト）が来たら納品を記録します。請求書が先に届いたら「ほかの段階を記録・直す」から記録できます'**
+  String get hintOrdered;
 }
 
 class _AppLocalizationsDelegate

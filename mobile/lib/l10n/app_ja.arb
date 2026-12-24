@@ -913,7 +913,7 @@
   "hintInquiry": "発注書（Excel①）を出力して仕入先へ送り、返信（Excel②）が来たら記録します",
   "hintAnswered": "返信と比較表を確かめ、数量を直して最終案を記録します",
   "hintReplied": "最終案を出力して仕入先へ送り、了承されたら「最終案のまま正式発注に登録」で正式発注にします",
-  "hintPay": "正式発注書を出力し、請求書と振込控えが揃ったら請求・支払を記録します",
+  "hintPay": "請求書が届いたら請求・支払を記録し、納品と合っているか確かめます。支払いは後からでも記録できます",
   "hintWaitDelivery": "納品書（パッキングリスト）が来たら納品を記録します",
   "hintDelivered": "納品済み。倉庫作業でパッキングして出庫します",
   "docSendOrderSheet": "発注書（Excel①）を出力",
@@ -7036,5 +7036,95 @@
   },
   "odtSuppliers": "仕入先・注文の内容",
   "odtShip": "出庫・書類",
-  "odtFixRow": "直す行を選ぶ"
+  "odtFixRow": "直す行を選ぶ",
+  "bmTitle": "請求書の照合",
+  "bmHelp": "正式発注・納品と並べています。読み間違いは、請求数と単価をここで直せます。",
+  "bmWait": "請求書のファイルを選ぶと、ここで正式発注・納品と比べます。",
+  "bmColOrdered": "正式発注",
+  "bmColCame": "納品",
+  "bmColBilled": "請求数",
+  "bmColAmount": "金額",
+  "bmColResult": "結果",
+  "bmMatch": "一致",
+  "bmNotCome": "届いていない {n} 個も請求",
+  "@bmNotCome": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bmEarly": "納品前の請求",
+  "bmOver": "正式発注より {n} 個多い",
+  "@bmOver": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bmPrice": "注文の単価は {p}",
+  "@bmPrice": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "bmLess": "届いた数より {n} 個少ない",
+  "@bmLess": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bmStray": "注文にない商品",
+  "bmMixed": "同じ商品に単価が2つ",
+  "bmOthers": "ほかの請求書で {n}",
+  "@bmOthers": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bmSumRed": "確かめるところが {n} 件あります。支払う前に仕入先に確認してください。",
+  "@bmSumRed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "bmSumEarly": "まだ納品の記録がありません。納品を記録すると、届いた数とも比べます。",
+  "bmSumLess": "届いたのに請求されていない分があります（別の請求書で来ることがあります）。",
+  "bmSumOk": "請求書は正式発注・納品と合っています。",
+  "bmSumAmount": "請求金額と明細の合計が合いません。どちらかの読み間違いか、請求の間違いです。",
+  "bmCountAs": "「{x}」として数える",
+  "@bmCountAs": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "bmTakeOff": "読み間違い：この行を外す",
+  "bmExcept": "運賃・繰越 {v} を除いて比べています",
+  "@bmExcept": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "bmCaseRed": "請求書と納品が合わないところが {n} 件あります（請求書・支払で確認）",
+  "@bmCaseRed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "hintOrdered": "正式発注書を仕入先へ送り、納品書（パッキングリスト）が来たら納品を記録します。請求書が先に届いたら「ほかの段階を記録・直す」から記録できます"
 }

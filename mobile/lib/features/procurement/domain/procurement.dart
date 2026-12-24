@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'bill_match.dart';
+
 import '../../ai_harness/domain/ai_harness.dart';
 import 'double_pay.dart';
 
@@ -1460,6 +1462,7 @@ class PcInvoice extends Equatable {
     this.by,
     this.skipped = false,
     this.billId,
+    this.reading,
   });
 
   final int id;
@@ -1493,14 +1496,18 @@ class PcInvoice extends Equatable {
         by: _s(j['by']),
         skipped: j['skipped'] == true,
         billId: (j['bill_id'] as num?)?.toInt(),
+        reading: PcBillReading.fromJson(j['reading']),
       );
+
+  /// What the bill said line by line (0315), to compare it at any time.
+  final PcBillReading? reading;
 
   /// Set from a supplier's bill (0294): its share of that bill.
   final int? billId;
 
   @override
   List<Object?> get props => [id, invoiceNo, invoicedAt, amount, invoiceFileName, invoicePath, paidAt, paidAmount,
-        paymentFileName, paymentPath, note, by, skipped, billId];
+        paymentFileName, paymentPath, note, by, skipped, billId, reading];
 }
 
 /// A line corrected by hand: what changed (field: before → after).

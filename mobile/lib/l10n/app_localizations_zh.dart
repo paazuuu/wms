@@ -1436,7 +1436,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hintReplied => '导出最终方案发给供应商，确认后点击“按最终方案登记为正式订单”即可正式下单';
 
   @override
-  String get hintPay => '导出正式订单，收到账单与转账凭证后，登记请款与付款';
+  String get hintPay => '收到请款单后记录请款・付款，并确认与到货一致。付款可稍后记录';
 
   @override
   String get hintWaitDelivery => '收到供应商装箱单后登记到货';
@@ -8317,4 +8317,104 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get odtFixRow => '选择要修正的行';
+
+  @override
+  String get bmTitle => '核对请款单';
+
+  @override
+  String get bmHelp => '与正式订购、到货并列显示。读取有误时，可在此直接修改请款数和单价。';
+
+  @override
+  String get bmWait => '选择请款单文件后，会在此与正式订购、到货进行比较。';
+
+  @override
+  String get bmColOrdered => '正式订购';
+
+  @override
+  String get bmColCame => '到货';
+
+  @override
+  String get bmColBilled => '请款数';
+
+  @override
+  String get bmColAmount => '金额';
+
+  @override
+  String get bmColResult => '结果';
+
+  @override
+  String get bmMatch => '一致';
+
+  @override
+  String bmNotCome(String n) {
+    return '未到货的 $n 个也被请款';
+  }
+
+  @override
+  String get bmEarly => '到货前的请款';
+
+  @override
+  String bmOver(String n) {
+    return '比正式订购多 $n 个';
+  }
+
+  @override
+  String bmPrice(String p) {
+    return '订购单价为 $p';
+  }
+
+  @override
+  String bmLess(String n) {
+    return '比到货数少 $n 个';
+  }
+
+  @override
+  String get bmStray => '订单中没有的商品';
+
+  @override
+  String get bmMixed => '同一商品有两个单价';
+
+  @override
+  String bmOthers(String n) {
+    return '其他请款单 $n';
+  }
+
+  @override
+  String bmSumRed(String n) {
+    return '有 $n 处需要确认。付款前请向供应商核实。';
+  }
+
+  @override
+  String get bmSumEarly => '尚无到货记录。记录到货后，也会与到货数量进行比较。';
+
+  @override
+  String get bmSumLess => '有已到货但未请款的部分（可能会另开请款单）。';
+
+  @override
+  String get bmSumOk => '请款单与正式订购、到货一致。';
+
+  @override
+  String get bmSumAmount => '请款金额与明细合计不一致：可能是读取错误或请款错误。';
+
+  @override
+  String bmCountAs(String x) {
+    return '计为“$x”';
+  }
+
+  @override
+  String get bmTakeOff => '读取错误：移除此行';
+
+  @override
+  String bmExcept(String v) {
+    return '比较时已扣除运费和上期结转 $v';
+  }
+
+  @override
+  String bmCaseRed(String n) {
+    return '请款单与到货有 $n 处不一致（请在请款单・付款中确认）';
+  }
+
+  @override
+  String get hintOrdered =>
+      '将正式订购单发给供应商，收到交货单（装箱单）后记录到货。如果请款单先到，可从“记录或修改其他阶段”中记录';
 }

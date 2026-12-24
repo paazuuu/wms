@@ -1483,7 +1483,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hintPay =>
-      'Send the purchase order, then record the invoice and payment';
+      'When the bill comes, record it and see that it agrees with the delivery. The payment can be recorded later';
 
   @override
   String get hintWaitDelivery =>
@@ -8530,4 +8530,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odtFixRow => 'Choose a row to fix';
+
+  @override
+  String get bmTitle => 'Checking the bill';
+
+  @override
+  String get bmHelp =>
+      'Beside the order and the delivery. Where the reading is wrong, put the count and the price right here.';
+
+  @override
+  String get bmWait =>
+      'Choose the bill\'s file and it is set against the order and the delivery here.';
+
+  @override
+  String get bmColOrdered => 'Ordered';
+
+  @override
+  String get bmColCame => 'Delivered';
+
+  @override
+  String get bmColBilled => 'Billed';
+
+  @override
+  String get bmColAmount => 'Amount';
+
+  @override
+  String get bmColResult => 'Result';
+
+  @override
+  String get bmMatch => 'Agrees';
+
+  @override
+  String bmNotCome(String n) {
+    return '$n billed that have not come';
+  }
+
+  @override
+  String get bmEarly => 'Billed before delivery';
+
+  @override
+  String bmOver(String n) {
+    return '$n more than ordered';
+  }
+
+  @override
+  String bmPrice(String p) {
+    return 'The order\'s price is $p';
+  }
+
+  @override
+  String bmLess(String n) {
+    return '$n fewer than came';
+  }
+
+  @override
+  String get bmStray => 'Not on the order';
+
+  @override
+  String get bmMixed => 'Two prices for one product';
+
+  @override
+  String bmOthers(String n) {
+    return '$n on other bills';
+  }
+
+  @override
+  String bmSumRed(String n) {
+    return '$n to look into. Ask the supplier before paying.';
+  }
+
+  @override
+  String get bmSumEarly =>
+      'No delivery recorded yet. Once it is, the bill is set against what came too.';
+
+  @override
+  String get bmSumLess =>
+      'Some of what came is not billed (another bill may follow).';
+
+  @override
+  String get bmSumOk => 'The bill agrees with the order and the delivery.';
+
+  @override
+  String get bmSumAmount =>
+      'The amount billed and the lines do not agree: a wrong reading, or a wrong bill.';
+
+  @override
+  String bmCountAs(String x) {
+    return 'Count as \"$x\"';
+  }
+
+  @override
+  String get bmTakeOff => 'Misread: take this row off';
+
+  @override
+  String bmExcept(String v) {
+    return 'Compared without carriage and what was owed before ($v)';
+  }
+
+  @override
+  String bmCaseRed(String n) {
+    return '$n where the bill and the delivery do not agree (see the bill)';
+  }
+
+  @override
+  String get hintOrdered =>
+      'Send the purchase order, and record the delivery when the delivery note comes. A bill that comes first can be recorded from \"Record or fix another step\"';
 }

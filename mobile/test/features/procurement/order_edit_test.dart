@@ -161,7 +161,7 @@ void main() {
     expect(find.byKey(const ValueKey('next-more-12')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('next-more-11')));
     await tester.pumpAndSettle();
-    for (final k in ['answer', 'reply', 'confirm', 'delivery', 'note']) {
+    for (final k in ['answer', 'reply', 'confirm', 'invoice', 'note']) {
       expect(find.byKey(ValueKey('next-more-11-$k')), findsOneWidget, reason: k);
     }
   });

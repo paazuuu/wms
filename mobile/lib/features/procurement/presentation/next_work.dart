@@ -10,6 +10,7 @@ import '../data/pc_export.dart';
 import '../data/procurement_repository.dart';
 import '../domain/order.dart';
 import '../domain/procurement.dart';
+import 'bill_match_table.dart';
 import 'flow_stepper.dart';
 import 'invoice_screen.dart';
 import 'order_change.dart';
@@ -23,14 +24,15 @@ import 'step_screen.dart';
 enum PcSendDoc { orderSheet, comparison, finalOffer, purchaseOrder }
 
 /// The step a supplier's case waits for, in the order of the work: its
-/// answer, our reply (最終案), the formal order, the invoice and payment, the
-/// delivery. Null when closed, or when all came and it is paid.
+/// answer, our reply (最終案), the formal order, the delivery, the invoice and
+/// payment (they come with the goods or after them; a bill that comes first
+/// can be recorded any time from the others). Null when closed, or when all came and it is paid.
 PcStepKind? pcNextStep(PcCase c) => switch (c.status) {
       PcStatus.closed => null,
       PcStatus.inquiry => PcStepKind.answer,
       PcStatus.answered => PcStepKind.reply,
       // ③ is the order (0293): a case left at 返答 from before goes on as ordered.
-      PcStatus.replied || PcStatus.confirmed => c.isPaid ? PcStepKind.delivery : PcStepKind.invoice,
+      PcStatus.replied || PcStatus.confirmed => PcStepKind.delivery,
       PcStatus.delivered => c.isPaid ? null : PcStepKind.invoice,
     };
 
@@ -53,7 +55,7 @@ String pcNextHint(AppLocalizations l, PcCase c) => switch (c.status) {
       PcStatus.inquiry => l.hintInquiry,
       PcStatus.answered => l.hintAnswered,
       PcStatus.replied => l.hintReplied,
-      PcStatus.confirmed => c.isPaid ? l.hintWaitDelivery : l.hintPay,
+      PcStatus.confirmed => c.isPaid ? l.hintWaitDelivery : l.hintOrdered,
       PcStatus.delivered => c.isPaid ? l.hintDelivered : l.hintPay,
     };
 
@@ -84,6 +86,8 @@ Future<void> _sendOut(BuildContext context, ProviderContainer box, PcCase c, PcS
 
 /// Opens the screen that records [k] for [c]; true when it was recorded.
 Future<bool> pcOpenStep(BuildContext context, PcCase c, PcStepKind k) async {
+  // What was said of the step before is not of this one.
+  ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
   // A share of a supplier's bill (0294) is set on that bill.
   final billId = k == PcStepKind.invoice ? c.invoices.lastOrNull?.billId : null;
   if (billId != null) {
@@ -99,7 +103,7 @@ Future<bool> pcOpenStep(BuildContext context, PcCase c, PcStepKind k) async {
 }
 
 /// The steps a supplier's case can be given again, in the order of the work.
-const _again = [PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm, PcStepKind.invoice, PcStepKind.delivery, PcStepKind.note];
+const _again = [PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm, PcStepKind.delivery, PcStepKind.invoice, PcStepKind.note];
 
 bool _may(PcRights r, PcStepKind k) => k == PcStepKind.delivery ? r.receive : r.edit;
 
@@ -327,7 +331,7 @@ class PcCaseNextWork extends ConsumerWidget {
     final doc = pcSendDoc(c);
     final finalOne = pcCanOrderFinal(c) && rights.edit;
     final others = [
-      for (final k in const [PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm, PcStepKind.invoice, PcStepKind.delivery,
+      for (final k in const [PcStepKind.answer, PcStepKind.reply, PcStepKind.confirm, PcStepKind.delivery, PcStepKind.invoice,
         PcStepKind.note])
         if (k != next && _may(rights, k)) k,
     ];
@@ -354,6 +358,7 @@ class PcCaseNextWork extends ConsumerWidget {
               style: t.textTheme.titleMedium?.copyWith(color: t.colorScheme.primary, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(pcNextHint(l, c), style: t.textTheme.bodyMedium),
+          PcBillIssueLine(c),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
             // 最終案のまま正式発注: the 最終案 recorded becomes the order in one go.
@@ -453,6 +458,7 @@ class PcOrderNextWork extends ConsumerWidget {
               child: Text(c.supplierName ?? c.caseNo, style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
             PcStatusPill(c.status),
+            PcBillIssueLine(c),
           ]),
           hint: pcNextStep(c) == null ? l.nwAllDone : pcNextHint(l, c),
           actions: [

@@ -1447,7 +1447,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hintReplied => '最終案を出力して仕入先へ送り、了承されたら「最終案のまま正式発注に登録」で正式発注にします';
 
   @override
-  String get hintPay => '正式発注書を出力し、請求書と振込控えが揃ったら請求・支払を記録します';
+  String get hintPay => '請求書が届いたら請求・支払を記録し、納品と合っているか確かめます。支払いは後からでも記録できます';
 
   @override
   String get hintWaitDelivery => '納品書（パッキングリスト）が来たら納品を記録します';
@@ -8377,4 +8377,104 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get odtFixRow => '直す行を選ぶ';
+
+  @override
+  String get bmTitle => '請求書の照合';
+
+  @override
+  String get bmHelp => '正式発注・納品と並べています。読み間違いは、請求数と単価をここで直せます。';
+
+  @override
+  String get bmWait => '請求書のファイルを選ぶと、ここで正式発注・納品と比べます。';
+
+  @override
+  String get bmColOrdered => '正式発注';
+
+  @override
+  String get bmColCame => '納品';
+
+  @override
+  String get bmColBilled => '請求数';
+
+  @override
+  String get bmColAmount => '金額';
+
+  @override
+  String get bmColResult => '結果';
+
+  @override
+  String get bmMatch => '一致';
+
+  @override
+  String bmNotCome(String n) {
+    return '届いていない $n 個も請求';
+  }
+
+  @override
+  String get bmEarly => '納品前の請求';
+
+  @override
+  String bmOver(String n) {
+    return '正式発注より $n 個多い';
+  }
+
+  @override
+  String bmPrice(String p) {
+    return '注文の単価は $p';
+  }
+
+  @override
+  String bmLess(String n) {
+    return '届いた数より $n 個少ない';
+  }
+
+  @override
+  String get bmStray => '注文にない商品';
+
+  @override
+  String get bmMixed => '同じ商品に単価が2つ';
+
+  @override
+  String bmOthers(String n) {
+    return 'ほかの請求書で $n';
+  }
+
+  @override
+  String bmSumRed(String n) {
+    return '確かめるところが $n 件あります。支払う前に仕入先に確認してください。';
+  }
+
+  @override
+  String get bmSumEarly => 'まだ納品の記録がありません。納品を記録すると、届いた数とも比べます。';
+
+  @override
+  String get bmSumLess => '届いたのに請求されていない分があります（別の請求書で来ることがあります）。';
+
+  @override
+  String get bmSumOk => '請求書は正式発注・納品と合っています。';
+
+  @override
+  String get bmSumAmount => '請求金額と明細の合計が合いません。どちらかの読み間違いか、請求の間違いです。';
+
+  @override
+  String bmCountAs(String x) {
+    return '「$x」として数える';
+  }
+
+  @override
+  String get bmTakeOff => '読み間違い：この行を外す';
+
+  @override
+  String bmExcept(String v) {
+    return '運賃・繰越 $v を除いて比べています';
+  }
+
+  @override
+  String bmCaseRed(String n) {
+    return '請求書と納品が合わないところが $n 件あります（請求書・支払で確認）';
+  }
+
+  @override
+  String get hintOrdered =>
+      '正式発注書を仕入先へ送り、納品書（パッキングリスト）が来たら納品を記録します。請求書が先に届いたら「ほかの段階を記録・直す」から記録できます';
 }

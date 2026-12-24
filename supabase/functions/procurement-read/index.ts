@@ -70,7 +70,7 @@ import {
 } from "../_shared/harness.ts";
 import {
   COLUMN_PLAN_SCHEMA, columnPlanPrompt, columnProfiles, contentChecks, ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, guardColumns,
-  headerByContent, jansFromRows, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, sheetRowsOf, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish,
+  headerByContent, jansFromRows, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, sheetBillHeader, sheetRowsOf, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish,
   wishDateFromName,
 } from "../_shared/procurement_read.ts";
 import { parseEml } from "../_shared/eml.ts";
@@ -343,7 +343,10 @@ Deno.serve(async (req) => {
       await say("done", "読み取りが終わりました");
       return json({
         data: {
-          header: { supplier: null, doc_date: null, class_code: null, title: null, invoice_no: null, amount: null },
+          // A bill's number, day and amount asked, by the sheet's labels (0315).
+          header: kind === "invoice"
+            ? sheetBillHeader(rows, table.header_row - 1, [table.columns.code, table.columns.jan].filter((c) => c !== undefined))
+            : { supplier: null, doc_date: null, class_code: null, title: null, invoice_no: null, amount: null },
           lines, wish_date: wishDateFromName(fileName), ai_failure: lightFailure(), source: "table", unread_rows: unread, matched: 0,
           harness: {
             version: harness?.version ?? null, run_id: null, chosen: "base", tried: 0, base_score: hScore(tChecks), score: hScore(tChecks),

@@ -141,7 +141,7 @@ void main() {
     ]);
     await pumpPc(tester, const OrdersScreen(), repo);
     expect(find.text('OD-000001'), findsOneWidget);
-    expect(find.text('納品'), findsOneWidget); // the furthest step reached
+    expect(find.text('請求・支払'), findsOneWidget); // the furthest step reached
     expect(find.text('テスト商事'), findsOneWidget);
     expect(find.byKey(const ValueKey('orders-reorder')), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('orders-class')), 'ab12');
@@ -251,7 +251,7 @@ void main() {
     await tester.tap(find.text('請求金額どおり支払'));
     await tester.enterText(find.byKey(const ValueKey('price-11')), '1200');
     await tester.pump();
-    expect(find.text('単価 · 合計 13,500'), findsOneWidget);
+    expect(find.text('請求書の照合 · 合計 13,500'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('invoice-save')));
     await tester.pumpAndSettle();
     final p = repo.invoices.single;

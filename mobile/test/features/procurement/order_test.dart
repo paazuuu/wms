@@ -60,8 +60,8 @@ void main() {
       PcStageState.done, // 発注
       PcStageState.done, // 返信 (B, let go, no longer counts)
       PcStageState.done, // 最終案＝正式発注: A went past it
-      PcStageState.done, // 請求・支払: A paid
       PcStageState.done, // 納品: all A was ordered came
+      PcStageState.done, // 請求・支払: A paid
       PcStageState.none, // 在庫整理
       PcStageState.none, // 出庫
       PcStageState.none, // インボイス

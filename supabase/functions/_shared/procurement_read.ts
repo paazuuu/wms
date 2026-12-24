@@ -652,6 +652,77 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
   return null;
 }
 
+/** The labels a bill's sheet writes beside (or over) what it says as a
+ * whole. The amount asked: the surest words first. */
+const BILL_NO_LABEL = /^(ご?請求書?(番号|no\.?|№|#)|invoice(no\.?|number|#))$/i;
+const BILL_DAY_LABEL = /^(ご?請求(年月)?日|請求書(発行)?日|発行(年月)?日|invoicedate)$/i;
+const BILL_FROM_LABEL = /^(請求元|発行元|発行者)$/;
+const BILL_AMOUNT_LABELS = [
+  /^((今回|当月|今月)の?[ごご御]?請求(金)?額|[ご御]請求(金)?額|請求(金)?額)(税込(み)?|円)?$/,
+  /^([ご御]?お?支払(い)?(金)?額|総合計|総計|税込(み)?合計(金額)?|合計(金)?額?税込(み)?|grandtotal|totaldue|amountdue)$/i,
+  /^(合計金?額?|total(amount)?)$/i,
+];
+const BILL_PREV_LABEL = /^前(月|回)の?[ご御]?請求(金)?額$/;
+const BILL_RECEIVED_LABEL = /^([ご御]?入金(金)?額)$/;
+const BILL_CARRY_LABEL = /^(前(月|回)からの)?繰越(金)?額?$/;
+const BILL_FREIGHT_LABEL = /^(運賃|送料|配送料|運賃送料)$/;
+
+/** What a bill given as a sheet says outside its lines (headings at [h]):
+ * its number, day, who from, and the amount asked — read by the labels, no
+ * AI. 小計 and 消費税 are never the amount asked. */
+export function sheetBillHeader(rows: unknown[][], h: number, codeCols: number[] = []): PcHeader {
+  const out: PcHeader = { supplier: null, doc_date: null, class_code: null, title: null, invoice_no: null, amount: null };
+  const at = (r: number, c: number) => (Array.isArray(rows[r]) ? cellText(rows[r][c]) : "");
+  // A cell's own number, without a unit or a currency mark; a day is none.
+  const num = (t: string) => (/^[-−－‐▲△]?[¥￥]?[-−－‐▲△]?[\d,，]+(\.\d+)?円?$/.test(t.normalize("NFKC")) ? n(t.normalize("NFKC")) : null);
+  const key = (t: string) => headKey(t).replace(/[／\/]/g, "");
+  let rank = BILL_AMOUNT_LABELS.length;
+  for (let r = 0; r < rows.length; r++) {
+    if (r === h || !Array.isArray(rows[r])) continue;
+    // A row of the table (a 品番 in its column) says nothing of the whole.
+    const inTable = r > h && codeCols.some((c) => at(r, c) && /\d/.test(at(r, c)));
+    if (inTable) continue;
+    for (let c = 0; c < rows[r].length; c++) {
+      const cell = at(r, c);
+      if (!cell || num(cell) !== null) continue;
+      // 「請求書番号：R-201」 in one cell, else what stands to its right, up
+      // to the next words.
+      const [, own, rest] = /^([^:：]{2,20})[:：]\s*(.+)$/.exec(cell) ?? [];
+      const label = key(own ?? cell);
+      const right: string[] = rest ? [rest.trim()] : [];
+      for (let k = c + 1; !rest && k < rows[r].length; k++) {
+        const v = at(r, k);
+        if (!v) continue;
+        if (right.length && num(v) === null) break;
+        right.push(v);
+        if (num(v) === null) break;
+      }
+      // Under it, when nothing stands to its right (a box of totals).
+      const under = r + 1 !== h && r + 1 < rows.length ? at(r + 1, c) : "";
+      const nums = right.map(num).filter((x): x is number => x !== null);
+      const value = nums.length ? nums[nums.length - 1] : num(under);
+      const words = right[0] ?? under;
+      if (BILL_NO_LABEL.test(label)) {
+        if (!out.invoice_no && words && words.length <= 40) out.invoice_no = words;
+      } else if (BILL_DAY_LABEL.test(label)) {
+        out.doc_date ??= dateOf(words, true);
+      } else if (BILL_FROM_LABEL.test(label)) {
+        if (!out.supplier && words && num(words) === null) out.supplier = words.slice(0, 100);
+      } else if (value !== null) {
+        const i = BILL_AMOUNT_LABELS.findIndex((re) => re.test(label));
+        if (i >= 0 && i <= rank) {
+          rank = i;
+          out.amount = value;
+        } else if (BILL_PREV_LABEL.test(label)) out.prev_amount ??= value;
+        else if (BILL_RECEIVED_LABEL.test(label)) out.received ??= value;
+        else if (BILL_CARRY_LABEL.test(label)) out.carry_over ??= value;
+        else if (r > h && BILL_FREIGHT_LABEL.test(label)) out.freight ??= value;
+      }
+    }
+  }
+  return out;
+}
+
 /** What a supplier writes on a row it cannot fill. */
 const CANCEL_WORD = /キャンセル|欠品|在庫なし|在庫切れ|品切れ|廃番|廃盤|終売|生産終了|販売終了|取扱(い)?(不可|中止|なし)|入荷未定/;
 

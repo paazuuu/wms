@@ -61,6 +61,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final l = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(l.pcrMade(d.supplierName ?? '')),
+      // With a button, a notice stays for good unless told not to.
+      persist: false,
+      duration: const Duration(seconds: 10),
       action: SnackBarAction(label: l.pcrSee, onPressed: () => _go(AppRoutes.dashboard)),
     ));
   }

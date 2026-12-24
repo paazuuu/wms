@@ -10,7 +10,11 @@ import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/doc_name.dart';
 import '../data/procurement_repository.dart';
+import '../domain/bill_match.dart';
 import '../domain/procurement.dart';
+import 'bill_match_table.dart';
+import 'bill_screen.dart' show pcTaxFitText;
+import '../domain/receipt.dart' show PcTaxFit, pcTaxFit;
 import 'name_checks.dart';
 import 'pc_file_read.dart';
 import 'pc_ui.dart';
@@ -44,6 +48,33 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
     for (final x in widget.pcCase.lines)
       if (x.id != null) x.id!: TextEditingController(text: _num(x.unitPrice)),
   };
+
+  /// What the bill said (0315): the count of each line, what the order's
+  /// price was before it, and the products on no line of the order.
+  late final PcBillReading? _kept = widget.invoice?.reading;
+  late final Map<int, TextEditingController> _billed = {
+    for (final x in widget.pcCase.lines)
+      if (x.id != null)
+        x.id!: TextEditingController(text: '${_kept?.lines.where((b) => b.lineId == x.id).firstOrNull?.qty ?? ''}'),
+  };
+  late final Map<int, double?> _orderPrice = {
+    for (final x in widget.pcCase.lines)
+      if (x.id != null) x.id!: _kept?.lines.where((b) => b.lineId == x.id).firstOrNull?.orderPrice ?? x.unitPrice,
+  };
+  late List<PcBilled> _stray = [for (final b in _kept?.lines ?? const <PcBilled>[]) if (b.lineId == null) b];
+  final _mixed = <int>{};
+  late double? _freight = _kept?.freight, _carryOver = _kept?.carryOver;
+
+  int? _qty(int id) => _parse(_billed[id]!.text)?.toInt();
+  bool get _hasBill => _stray.isNotEmpty || _billed.keys.any((id) => _qty(id) != null);
+
+  List<PcBilled> get _bill => [
+        for (final x in widget.pcCase.lines)
+          if (x.id != null && _qty(x.id!) != null)
+            PcBilled(lineId: x.id, qty: _qty(x.id!), price: _parse(_prices[x.id]!.text), orderPrice: _orderPrice[x.id]),
+        ..._stray,
+      ];
+
   (String, Uint8List)? _invoiceFile;
   (String, Uint8List)? _paymentFile;
   bool _saving = false;
@@ -53,7 +84,7 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
 
   @override
   void dispose() {
-    for (final c in [_no, _amount, _paidAmount, _note, ..._prices.values]) {
+    for (final c in [_no, _amount, _paidAmount, _note, ..._prices.values, ..._billed.values]) {
       c.dispose();
     }
     super.dispose();
@@ -83,10 +114,32 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
         _invoicedAt = got.read.docDate;
         _byAi.add('at');
       }
+      if (got.read.lines.isNotEmpty) {
+        // This paper's counts, in place of an earlier reading's.
+        for (final c in _billed.values) {
+          c.clear();
+        }
+        _mixed.clear();
+        _stray = [];
+        _freight = got.read.freight;
+        _carryOver = got.read.carryOver;
+      }
+      final priced = <int>{};
       for (final x in got.read.lines) {
-        final m = pcMatch(widget.pcCase.lines, x);
-        if (m == null || x.unitPrice == null) continue;
-        _prices[m.line.id!]?.text = _num(x.unitPrice);
+        final id = pcMatch(widget.pcCase.lines, x)?.line.id;
+        final q = x.confirmed ?? x.delivered ?? x.wished;
+        if (id == null) {
+          _stray.add(PcBilled(qty: q, price: x.unitPrice, code: x.productCode, jan: x.janCode, name: x.name));
+          continue;
+        }
+        // One product on several rows (a delivery note each): added up.
+        if (q != null) _billed[id]!.text = '${(_qty(id) ?? 0) + q}';
+        if (x.unitPrice == null) continue;
+        if (!priced.add(id)) {
+          if (_parse(_prices[id]!.text) != x.unitPrice) _mixed.add(id);
+          continue;
+        }
+        _prices[id]!.text = _num(x.unitPrice);
         n++;
       }
     });
@@ -171,6 +224,8 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
           'paid_at': _paidAt?.toUtc().toIso8601String(),
           'paid_amount': _parse(_paidAmount.text),
           'note': _note.text.trim(),
+          if (_hasBill || _kept != null)
+            'reading': _hasBill ? PcBillReading(lines: _bill, freight: _freight, carryOver: _carryOver).toJson() : null,
           'lines': [
             for (final x in widget.pcCase.lines)
               if (x.id != null && _parse(_prices[x.id]!.text) != x.unitPrice && _parse(_prices[x.id]!.text) != null)
@@ -190,11 +245,38 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
-    final total = widget.pcCase.lines.fold<double>(0, (a, x) {
-      final p = x.id == null ? null : _parse(_prices[x.id]!.text);
-      final q = x.confirmed ?? x.reply ?? x.availableQty ?? x.wished;
-      return a + (p == null || q == null ? 0 : p * q);
-    });
+    // By what the bill counts; with no bill read, by what was ordered.
+    final bill = _bill;
+    var total = 0.0, unpriced = 0;
+    if (_hasBill) {
+      for (final x in bill) {
+        if (x.price == null && (x.qty ?? 0) > 0) unpriced++;
+        total += (x.price ?? 0) * (x.qty ?? 0);
+      }
+    } else {
+      for (final x in widget.pcCase.lines) {
+        final p = x.id == null ? null : _parse(_prices[x.id]!.text);
+        final q = x.confirmed ?? x.reply ?? x.availableQty ?? x.wished;
+        total += p == null || q == null ? 0 : p * q;
+      }
+    }
+    final except = (_freight ?? 0) + (_carryOver ?? 0);
+    final asked = _parse(_amount.text);
+    final goods = asked == null ? null : asked - except;
+    final rows = pcBillRows(widget.pcCase, bill, invoiceId: widget.invoice?.id);
+    final fitOff = pcTaxFit(goods, total) == PcTaxFit.off;
+    final reds = rows.where((r) => r.isRed).length + _mixed.length;
+    bool any(PcBillFlag f) => rows.any((r) => r.flags.contains(f));
+    final amber = Colors.amber.shade800;
+    final sums = [
+      if (!_hasBill) (l.bmWait, t.colorScheme.onSurfaceVariant, Icons.info_outline),
+      if (reds > 0) (l.bmSumRed('$reds'), t.colorScheme.error, Icons.error_outline),
+      if (fitOff) (l.bmSumAmount, t.colorScheme.error, Icons.error_outline),
+      if (_hasBill && any(PcBillFlag.early)) (l.bmSumEarly, amber, Icons.schedule),
+      if (_hasBill && any(PcBillFlag.less)) (l.bmSumLess, amber, Icons.schedule),
+      if (_hasBill && reds == 0 && !fitOff && !any(PcBillFlag.early) && !any(PcBillFlag.less))
+        (l.bmSumOk, t.colorScheme.primary, Icons.check_circle_outline),
+    ];
     InputDecoration aiDeco(String label, String k) => InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),
@@ -315,6 +397,41 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
         ),
         ),
         const SizedBox(height: 16),
+        PcSection(
+          key: const ValueKey('bill-match'),
+          title: '${l.bmTitle} · ${l.pcLinesTotal(fmtMoney(total))}',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (text, color, icon) in sums)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(icon, size: 20, color: color),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w700))),
+                ]),
+              ),
+            if (total > 0 && asked != null) pcTaxFitText(context, goods, total, key: const ValueKey('bill-fit'), unpriced: unpriced),
+            if (except != 0) Text(l.bmExcept(fmtMoney(except)), style: t.textTheme.bodySmall),
+            if (_hasBill) Text(l.bmHelp, style: t.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            PcBillMatchTable(
+              rows: rows,
+              qty: _billed,
+              price: _prices,
+              mixed: _mixed,
+              onChanged: (id, {required price}) => setState(() {
+                if (price) _mixed.remove(id);
+              }),
+              onCountAs: (b, x) => setState(() {
+                _stray = [for (final s in _stray) if (!identical(s, b)) s];
+                if (b.qty != null) _billed[x.id!]!.text = '${b.qty}';
+                if (b.price != null) _prices[x.id!]!.text = _num(b.price);
+              }),
+              onTakeOff: (b) => setState(() => _stray = [for (final s in _stray) if (!identical(s, b)) s]),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 16),
         FileDropTarget(
           key: const ValueKey('payment-drop'),
           label: l.dropSlip,
@@ -373,41 +490,6 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
             ),
           ]),
         ),
-        ),
-        const SizedBox(height: 16),
-        PcSection(
-          title: '${l.pcUnitPrices} · ${l.pcLinesTotal(fmtMoney(total))}',
-          child: Column(children: [
-            for (final x in widget.pcCase.lines)
-              if (x.id != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(children: [
-                    SizedBox(width: 32, child: Text('${x.lineNo}', style: t.textTheme.bodySmall)),
-                    Expanded(
-                      child: Text([x.label, if (x.productCode != null) x.productCode!].join(' · '),
-                          maxLines: 2, overflow: TextOverflow.ellipsis),
-                    ),
-                    SizedBox(
-                      width: 90,
-                      child: Text('× ${fmtQty(x.confirmed ?? x.reply ?? x.availableQty ?? x.wished)}', textAlign: TextAlign.end),
-                    ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 120,
-                      child: TextField(
-                        key: ValueKey('price-${x.id}'),
-                        controller: _prices[x.id],
-                        textAlign: TextAlign.end,
-                        onChanged: (_) => setState(() {}),
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))],
-                        decoration: InputDecoration(isDense: true, hintText: l.pcColUnitPrice, border: const OutlineInputBorder()),
-                      ),
-                    ),
-                  ]),
-                ),
-          ]),
         ),
       ]),
     );

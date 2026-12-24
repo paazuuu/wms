@@ -10,7 +10,8 @@ List<Map<String, dynamic>> _list(Object? v) =>
     [for (final e in (v is List ? v : const []).whereType<Map>()) e.cast<String, dynamic>()];
 
 /// The steps of an order, from 発注 to the invoice that goes with the goods.
-enum PcStage { order, answer, reply, confirm, invoice, delivery, packing, shipment, shipmentInvoice }
+/// The bill and its payment come with the goods or after them (0315).
+enum PcStage { order, answer, reply, confirm, delivery, invoice, packing, shipment, shipmentInvoice }
 
 enum PcStageState { none, partial, done }
 
@@ -409,7 +410,7 @@ DateTime? _max(Iterable<DateTime> xs) => xs.isEmpty ? null : xs.reduce((a, b) =>
 /// * 返信 / 最終案（＝正式発注: ④ is merged into ③, 0293）: per supplier still in play (not closed, or
 ///   closed after it was ordered from); a supplier further on counts as past
 ///   the earlier steps.
-/// * 請求・支払, 納品: over the suppliers ordered from — paid; all that was
+/// * 納品, 請求・支払: over the suppliers ordered from — paid; all that was
 ///   ordered come in.
 /// * 在庫整理 (packing lists), 出庫, インボイス: over the goods that came in —
 ///   all of them on a packing list, all shipped, and an invoice made for
@@ -496,8 +497,8 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
     PcStageInfo(PcStage.order, PcStageState.done, first: _min(sent) ?? o.createdAt, last: _max(sent) ?? o.createdAt),
     upTo(PcStage.answer, PcStepKind.answer, 1),
     upTo(PcStage.reply, PcStepKind.reply, 3),
-    invoice,
     delivery,
+    invoice,
     packing,
     shipment,
     shipmentInvoice,
@@ -505,7 +506,7 @@ List<PcStageInfo> pcOrderStages(PcOrder o) {
 }
 
 /// One supplier's way, as stages: 発注 → 返信 → 最終案（＝正式発注） →
-/// 請求・支払 → 納品 — each done, under way, skipped or not begun, and when.
+/// 納品 → 請求・支払 — each done, under way, skipped or not begun, and when.
 List<PcStageInfo> pcCaseStages(PcCase c) {
   List<PcStep> of(PcStepKind k) => [for (final s in c.steps) if (s.kind == k) s];
   final rank = c.steps.fold<int>(0, (a, s) => switch (s.kind) {
@@ -530,12 +531,12 @@ List<PcStageInfo> pcCaseStages(PcCase c) {
     PcStageInfo(PcStage.order, PcStageState.done, first: _min(sent), last: _max(sent)),
     upTo(PcStage.answer, PcStepKind.answer, 1),
     upTo(PcStage.reply, PcStepKind.reply, 3),
+    PcStageInfo(PcStage.delivery, allCame ? PcStageState.done : (del.isNotEmpty ? PcStageState.partial : PcStageState.none),
+        first: _min(delTimes), last: _max(delTimes), skipped: del.isNotEmpty && del.every((s) => s.skipped)),
     PcStageInfo(PcStage.invoice,
         c.isPaid ? PcStageState.done : (invTimes.isNotEmpty ? PcStageState.partial : PcStageState.none),
         first: _min(invTimes), last: _max(invTimes),
         skipped: c.invoices.isNotEmpty && c.invoices.every((i) => i.skipped)),
-    PcStageInfo(PcStage.delivery, allCame ? PcStageState.done : (del.isNotEmpty ? PcStageState.partial : PcStageState.none),
-        first: _min(delTimes), last: _max(delTimes), skipped: del.isNotEmpty && del.every((s) => s.skipped)),
   ];
 }
 
