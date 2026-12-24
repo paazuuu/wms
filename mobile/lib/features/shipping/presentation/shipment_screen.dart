@@ -248,11 +248,15 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   /// The carton of a line, as its supplier sends it (0319).
   PcCarton? _cartonOf(PcPackLine e) => pcCartonOf(_facts, e.productCode, supplierId: e.supplierId, supplier: e.supplierName);
 
-  PcPalletLoad _loadOf(PcPallet p) => pcPalletLoad(_lines.where((e) => e.pallet == p.no), p.size, _facts, _palletSet);
+  /// By the cartons of the PL ([places]), so that the pallets come to what
+  /// the PL says.
+  PcPalletLoad _loadOf(PcPallet p, List<CartonPlace> places) => palletLoadOf(
+      places, p.no, p.size, _palletSet, pcPalletLoad(_lines.where((e) => e.pallet == p.no), p.size, _facts, _palletSet));
 
   /// The pallets with their weights as of now (0318): reckoned from what is
   /// on them, unless put in by hand; once shipped, as they were.
-  List<PcPallet> get _weighed => !_editable
+  List<PcPallet> get _weighed => _weighedBy(_editable ? _places() : const []);
+  List<PcPallet> _weighedBy(List<CartonPlace> places) => !_editable
       ? _pallets
       : [
           for (final p in _pallets)
@@ -261,7 +265,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             else
               p.typed
                   ? p.withKg(p.weightKg, tare: pcPalletBaseKg(p.size, _palletSet), typed: true)
-                  : switch (_loadOf(p)) { final x => p.withKg(x.kg, tare: x.baseKg, typed: false) }
+                  : switch (_loadOf(p, places)) { final x => p.withKg(x.kg, tare: x.baseKg, typed: false) }
         ];
 
   /// The cartons not known, looked up by themselves on opening (0292).
@@ -305,7 +309,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _dest.text = s.destination ?? '';
           _cls.text = s.classCode ?? '';
           _note.text = s.note ?? '';
-          _pallets = s.pallets.isEmpty ? [_newPallet(1)] : [...s.pallets];
+          // Without a size, and still planned: the usual one.
+          _pallets = s.pallets.isEmpty
+              ? [_newPallet(1)]
+              : [for (final p in s.pallets) s.planned && p.size == null ? p.withSize(_palletSet.standard.label) : p];
           _lines = [...s.lines];
           _pallet = _pallets.first.no;
           _terms = s.invoice;
@@ -1245,7 +1252,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final places = _lines.isEmpty ? const <CartonPlace>[] : _places();
     final byBox = _byBox && places.isNotEmpty;
     final boxesChosen = byBox && can ? places.where((c) => _pickedBoxes.contains(c.key)).fold(0, (a, c) => a + c.box.count) : 0;
-    final loads = can ? [for (final p in _pallets) if (_lines.any((e) => e.pallet == p.no)) _loadOf(p)] : const <PcPalletLoad>[];
+    final loads = can ? [for (final p in _pallets) if (_lines.any((e) => e.pallet == p.no)) _loadOf(p, places)] : const <PcPalletLoad>[];
     final left = can ? pcPackingLeft(_shownStock, _packed) : const <(PcStockLine, int)>[];
     final red = Theme.of(context).colorScheme.error, amber = Colors.amber.shade800;
     final shipHeader = Wrap(spacing: 12, runSpacing: 12, children: [
@@ -1321,7 +1328,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         busy: _aiBusy,
         proposal: _ai,
         pallets: [
-          for (final p in _weighed)
+          for (final p in now.pallets)
             if (sums[p.no] != null)
               (
                 no: p.no,
@@ -1329,8 +1336,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 qty: sums[p.no]!.qty,
                 size: p.size,
                 kg: p.weightKg,
-                cartons: _editable ? _loadOf(p).cartons : null,
-                heightCm: _editable ? _loadOf(p).heightCm : null,
+                cartons: _editable ? _loadOf(p, places).cartons : null,
+                heightCm: _editable ? _loadOf(p, places).heightCm : null,
               ),
         ],
         disabled: _busy,
@@ -1582,7 +1589,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 onAlign: can ? () => _putBoxes(places, {for (final c in places) if (c.split) c: c.pallet}) : null,
                 onSheet: () => saveBytes('${now.shipNo == '—' ? l.pcNewShipment : now.shipNo}_${l.cpSheetName}.xlsx', buildCartonPalletXlsx(l, now, places)),
               ),
-            for (final p in _weighed)
+            for (final p in now.pallets)
               _PalletCard(
                 key: ValueKey('pallet-${p.no}'),
                 boxes: byBox ? [for (final c in places) if (c.pallet == p.no) c] : null,
@@ -1594,7 +1601,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 editable: can,
                 pallets: _pallets.map((e) => e.no).toList(),
                 sizes: _palletSet.choices,
-                load: can ? _loadOf(p) : null,
+                load: can ? _loadOf(p, places) : null,
                 lineLoad: (e) => pcLineLoad(e.qty, weightG: e.unitWeightG, carton: _cartonOf(e), set: _palletSet),
                 cartonBy: (e) => _facts[(e.productCode ?? '').trim()]?.by ?? const [],
                 onRegister: ref.watch(pcRightsProvider).edit ? _palletSettings : null,
@@ -1957,7 +1964,7 @@ class _PalletCard extends StatelessWidget {
         ? l.pkGoodsCalc(_kg(lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0))))
         : pallet.typed
             ? null
-            : l.pzLoad('${boxes?.fold<int>(0, (a, c) => a + c.box.count) ?? x.cartons}', _g(x.loadKg), _g(x.baseKg));
+            : l.pzLoad('${x.cartons}', _g(x.loadKg), _g(x.baseKg));
     final off = x != null && pallet.typed && (x.kg - (pallet.weightKg ?? 0)).abs() > 0.05;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),

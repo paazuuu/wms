@@ -11420,6 +11420,9 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
 - データ: 数量は今までどおり `pc_shipment_lines`（パレット・商品・数量）。どの箱かは `pc_shipments.carton_pallets`（0321: 箱の中身による鍵 → パレット番号）。
   数量と合わなくなった分は使わず、数量から並べ直す（`carton_place.dart`）。`pc_shipment_save` は送られたときだけ書き換える。
 - PL・INV・確認用のExcelにはパレットを入れない。「社内用の表（Excel）」は別のファイル。
+- パレットの箱数・重さ・高さは、PLと同じ箱から計算する（`palletLoadOf`）。前は商品ごとの端数を1箱ずつと数え、1個の重さで計算していたので、
+  箱数と高さが多く、重さがPLの合計と合わなかった。今はパレットの合計＝PLの総重量＝運賃の重さ。分かれている箱は、重さの割合で両方に入れる。
+- 0318 より前にAIが作った出庫（予定のまま）の重さは手入力ではないので、計算し直す（前は固定され、箱を移しても変わらなかった）。サイズが空なら標準のサイズ。
 - 試験: `carton_place_test.dart`。
 
 ## Rollout discipline

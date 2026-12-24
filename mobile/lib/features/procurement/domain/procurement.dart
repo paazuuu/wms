@@ -1120,8 +1120,9 @@ class PcShipment extends Equatable {
   /// The goods' weight of the whole shipment in kilograms.
   double get goodsKg => lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0));
 
-  /// The lines whose weight is not known.
-  int get unweighed => lines.where((e) => e.unitWeightG == null).length;
+  /// The lines whose weight is not known (once each, on however many
+  /// pallets).
+  int get unweighed => {for (final e in lines) if (e.unitWeightG == null) e.lineId}.length;
 
   /// The pallets' weights as entered (or, where none is, their goods'), in
   /// kilograms.
@@ -1140,6 +1141,15 @@ class PcShipment extends Equatable {
 
   bool get planned => status == 'planned';
 
+  /// A pallet of a packing the AI made before 0318: its weight was the AI's
+  /// own, never put in by hand, so while planned it is reckoned.
+  static PcPallet _palletOf(Map<String, dynamic> j, Map<String, dynamic> e) {
+    final p = PcPallet.fromJson(e);
+    return e['kg_set'] == null && j['status'] == 'planned' && _i(j['packing_proposal_id']) != null
+        ? p.withKg(p.weightKg, tare: p.tareKg, typed: false)
+        : p;
+  }
+
   factory PcShipment.fromJson(Map<String, dynamic> j) => PcShipment(
         id: _i(j['id']) ?? 0,
         shipNo: _s(j['ship_no']) ?? '',
@@ -1150,7 +1160,7 @@ class PcShipment extends Equatable {
         destination: _s(j['destination']),
         classCode: _s(j['class_code']),
         note: _s(j['note']),
-        pallets: [for (final e in (j['pallets'] is List ? j['pallets'] as List : const []).whereType<Map>()) PcPallet.fromJson(e.cast())],
+        pallets: [for (final e in (j['pallets'] is List ? j['pallets'] as List : const []).whereType<Map>()) _palletOf(j, e.cast())],
         lines: [for (final e in (j['lines'] is List ? j['lines'] as List : const []).whereType<Map>()) PcPackLine.fromJson(e.cast())],
         cartonPallets: {
           for (final e in (j['carton_pallets'] is Map ? j['carton_pallets'] as Map : const {}).entries)

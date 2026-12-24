@@ -49,8 +49,8 @@ void main() {
     }
     await tester.tap(find.byKey(const ValueKey('pallet-add')));
     await tester.pumpAndSettle();
-    expect((_kg(tester, 1), _kg(tester, 2)), ('25.5', ''));
-    expect(find.text('荷物 約3箱 23 kg ＋ パレット・ラップ 2.5 kg'), findsOneWidget);
+    expect((_kg(tester, 1), _kg(tester, 2)), ('25.1', ''));
+    expect(find.text('荷物 約2箱 22.6 kg ＋ パレット・ラップ 2.5 kg'), findsOneWidget);
     // Two cartons, what is left of the two in one: as the PL has them.
     expect(_freight(tester), '22.6 kg');
     await openPanel(tester, 'weight');
@@ -65,24 +65,24 @@ void main() {
     }
 
     await move(2);
-    expect((_kg(tester, 1), _kg(tester, 2)), ('15.8', '12.2'));
+    expect((_kg(tester, 1), _kg(tester, 2)), ('15.5', '12.1'));
     expect(_freight(tester), '22.6 kg');
     expect(find.text('パレット込み 27.6 kg'), findsOneWidget);
 
     // Put in by hand: kept, the reckoned one said, and gone back to.
     await tester.enterText(find.byKey(const ValueKey('pallet-kg-2')), '20');
     await tester.pumpAndSettle();
-    expect(find.text('手で入れた重さ（計算では 12.2 kg）'), findsOneWidget);
-    expect(_freight(tester), '30.8 kg');
+    expect(find.text('手で入れた重さ（計算では 12.1 kg）'), findsOneWidget);
+    expect(_freight(tester), '30.5 kg');
     await tester.tap(find.byKey(const ValueKey('pallet-reckon-2')));
     await tester.pumpAndSettle();
-    expect((_kg(tester, 2), _freight(tester)), ('12.2', '22.6 kg'));
+    expect((_kg(tester, 2), _freight(tester)), ('12.1', '22.6 kg'));
 
     await tester.tap(find.byKey(const ValueKey('shipment-save')));
     await tester.pumpAndSettle();
     expect(repo.savedShipments.single['pallets'], [
-      {'pallet_no': 1, 'size': '1100×1100mm', 'weight_kg': 15.8, 'note': null, 'tare_kg': 2.5, 'kg_set': false},
-      {'pallet_no': 2, 'size': '1100×1100mm', 'weight_kg': 12.2, 'note': null, 'tare_kg': 2.5, 'kg_set': false},
+      {'pallet_no': 1, 'size': '1100×1100mm', 'weight_kg': 15.5, 'note': null, 'tare_kg': 2.5, 'kg_set': false},
+      {'pallet_no': 2, 'size': '1100×1100mm', 'weight_kg': 12.1, 'note': null, 'tare_kg': 2.5, 'kg_set': false},
     ]);
   });
 

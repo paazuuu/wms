@@ -80,6 +80,13 @@ double pcPalletBaseKg(String? size, PcPalletSettings set) {
   return _r1(set.palletKg + set.wrapKg);
 }
 
+/// How high [m3] of cartons stands on the pallet, with the pallet (cm).
+int pcPalletHeight(double m3, String? size, PcPalletSettings set) {
+  final (l, w, _) = cartonCm(size);
+  final area = (l ?? set.baseLCm) * (w ?? set.baseWCm) / 1e4;
+  return (set.deckCm + (area <= 0 ? 0 : m3 / (area * 0.85) * 100)).round();
+}
+
 PcPalletLoad pcPalletLoad(Iterable<PcPackLine> lines, String? size, Map<String, PcCarton> cartons, PcPalletSettings set) {
   var n = 0, byCarton = 0, typical = 0;
   var kg = 0.0, m3 = 0.0;
@@ -91,14 +98,12 @@ PcPalletLoad pcPalletLoad(Iterable<PcPackLine> lines, String? size, Map<String, 
     if (x.from == PcLoadFrom.carton) byCarton++;
     if (x.from == PcLoadFrom.typical) typical++;
   }
-  final (l, w, _) = cartonCm(size);
-  final area = (l ?? set.baseLCm) * (w ?? set.baseWCm) / 1e4;
   return PcPalletLoad(
     cartons: n,
     loadKg: _r1(kg),
     baseKg: pcPalletBaseKg(size, set),
     m3: m3,
-    heightCm: (set.deckCm + (area <= 0 ? 0 : m3 / (area * 0.85) * 100)).round(),
+    heightCm: pcPalletHeight(m3, size, set),
     byCarton: byCarton,
     typical: typical,
   );

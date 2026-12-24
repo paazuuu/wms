@@ -7,6 +7,7 @@ import 'package:wms_mobile/features/procurement/presentation/pc_ui.dart';
 import 'package:wms_mobile/features/shipping/data/carton_place_xlsx.dart';
 import 'package:wms_mobile/features/shipping/domain/carton_place.dart';
 import 'package:wms_mobile/features/shipping/domain/house_pl.dart';
+import 'package:wms_mobile/features/shipping/domain/pallet_load.dart';
 import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 
@@ -68,6 +69,31 @@ void main() {
     expect(_sum(lines), {1: 100, 2: 100});
     places = placeCartons(housePl(lines, _facts), const {});
     expect(places.any((c) => c.split), isFalse);
+  });
+
+  test('what a pallet holds is by the cartons of the PL: what is left of several products is one carton', () {
+    const set = PcPalletSettings(palletKg: 2);
+    final facts = {for (var i = 1; i <= 6; i++) 'T-$i': const PcCarton(pcs: 100, l: 40, w: 30, h: 20, kg: 5.4, tare: 0.4)};
+    // Six products, 10 pieces of each, and one full carton (weighed 5.4 kg).
+    final lines = [for (var i = 1; i <= 6; i++) _l(i, 'T-$i', i == 1 ? 110 : 10, pallet: i == 6 ? 2 : 1)];
+    final pl = housePl(lines, facts);
+    final places = placeCartons(pl, const {});
+    PcPalletLoad on(int no) => palletLoadOf(
+        places, no, '1100×1100mm', set, pcPalletLoad(lines.where((e) => e.pallet == no), '1100×1100mm', facts, set));
+    // By the lines it would be seven cartons.
+    expect(pcPalletLoad(lines, null, facts, set).cartons, 7);
+    expect((on(1).cartons, on(2).cartons), (2, 0));
+    expect(on(1).loadKg + on(2).loadKg, closeTo(pl.kg, 0.11));
+    expect(on(1).m3 + on(2).m3, closeTo(pl.m3, 0.0001));
+  });
+
+  test('the weights of a packing the AI made before are reckoned while it is planned; those put in by hand stay', () {
+    PcPallet of(String status, Object? proposal, Object? set) => PcShipment.fromJson({
+          'id': 1, 'ship_no': 'SH-1', 'status': status, 'packing_proposal_id': proposal,
+          'pallets': [{'pallet_no': 1, 'weight_kg': 296, 'kg_set': set}],
+        }).pallets.single;
+    expect(of('planned', 3, null).typed, isFalse);
+    expect([of('planned', null, null), of('planned', 3, true), of('shipped', 3, null)].map((p) => p.typed), everyElement(isTrue));
   });
 
   test('the numbers, written and read', () {
@@ -132,6 +158,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     final p = repo.savedShipments.single;
     expect((p['carton_pallets'] as Map).values, [1, 2, 1, 2, 2]);
+    expect([for (final x in p['pallets'] as List) x['size']], ['1100×1100mm', '1100×1100mm']);
     expect({for (final x in p['lines'] as List) '${x['line_id']}@${x['pallet_no']}': x['qty']}, {'1@1': 200, '1@2': 200, '2@2': 50});
     await tester.pump(const Duration(seconds: 5));
   });
