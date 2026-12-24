@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/application/shell_state.dart';
+import '../../procurement/data/export_tax.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
+import '../../procurement/presentation/order_proposal.dart' show pcDayStamp;
 import '../../procurement/presentation/pc_ui.dart';
 
 String shipmentStatusLabel(AppLocalizations l, String s) => switch (s) {
@@ -46,7 +49,16 @@ class ShipmentsScreen extends ConsumerWidget {
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(l.pcNavShipments, style: Theme.of(context).textTheme.headlineSmall),
+          child: Wrap(spacing: 12, runSpacing: 8, alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(l.pcNavShipments, style: Theme.of(context).textTheme.headlineSmall),
+            if (rights.edit)
+              OutlinedButton.icon(
+                key: const ValueKey('tax-period'),
+                onPressed: () => _taxPeriod(context, ref),
+                icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                label: Text(l.etPeriodButton),
+              ),
+          ]),
         ),
         Expanded(
           child: list.when(
@@ -68,6 +80,29 @@ class ShipmentsScreen extends ConsumerWidget {
       ]),
     );
   }
+}
+
+/// 還付用の一覧: the exports and the purchases of a taxable period (the last
+/// three months at first), as Excel.
+Future<void> _taxPeriod(BuildContext context, WidgetRef ref) async {
+  final l = AppLocalizations.of(context);
+  final repo = ref.read(procurementRepositoryProvider);
+  final now = DateTime.now();
+  final range = await showDateRangePicker(
+    context: context,
+    helpText: l.etPeriodPick,
+    firstDate: DateTime(now.year - 7),
+    lastDate: DateTime(now.year + 1, 12, 31),
+    initialDateRange: DateTimeRange(start: DateTime(now.year, now.month - 2), end: DateTime(now.year, now.month + 1, 0)),
+  );
+  if (range == null || !context.mounted) return;
+  final bought = await pcRun(context, repo.taxPurchases(range.start, range.end));
+  if (bought == null || !context.mounted) return;
+  final out = await pcRun(context, repo.shipments());
+  if (out == null || !context.mounted) return;
+  await saveBytes('${pcDayStamp(range.start)}-${pcDayStamp(range.end)}_${l.etPeriodButton}.xlsx',
+      pcTaxPeriodXlsx(l, range.start, range.end, out, bought));
+  if (context.mounted) pcToast(context, l.etPeriodDone);
 }
 
 class _Tile extends StatelessWidget {

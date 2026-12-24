@@ -13207,6 +13207,360 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'パレットの記載なし・{n} 箱'**
   String plkNoPallet(String n);
+
+  /// No description provided for @etButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出の書類一式（注文・請求書との対応表）'**
+  String get etButton;
+
+  /// No description provided for @etPeriodButton.
+  ///
+  /// In ja, this message translates to:
+  /// **'還付用の一覧（期間）'**
+  String get etPeriodButton;
+
+  /// No description provided for @etPeriodPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'課税期間を選ぶ'**
+  String get etPeriodPick;
+
+  /// No description provided for @etPeriodDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'還付用の一覧を作りました'**
+  String get etPeriodDone;
+
+  /// No description provided for @etPeriod.
+  ///
+  /// In ja, this message translates to:
+  /// **'期間 {from} 〜 {to}'**
+  String etPeriod(String from, String to);
+
+  /// No description provided for @etSheetExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出の概要'**
+  String get etSheetExport;
+
+  /// No description provided for @etSheetTrace.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応表'**
+  String get etSheetTrace;
+
+  /// No description provided for @etSheetByOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文ごと'**
+  String get etSheetByOrder;
+
+  /// No description provided for @etSheetBySupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先ごと'**
+  String get etSheetBySupplier;
+
+  /// No description provided for @etSheetExports.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出の一覧'**
+  String get etSheetExports;
+
+  /// No description provided for @etSheetByCustomer.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出先ごとの合計'**
+  String get etSheetByCustomer;
+
+  /// No description provided for @etSheetPurchases.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入の一覧'**
+  String get etSheetPurchases;
+
+  /// No description provided for @etSheetPurchasesBy.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先ごとの合計'**
+  String get etSheetPurchasesBy;
+
+  /// No description provided for @etColValue.
+  ///
+  /// In ja, this message translates to:
+  /// **'内容'**
+  String get etColValue;
+
+  /// No description provided for @etShipNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫番号'**
+  String get etShipNo;
+
+  /// No description provided for @etInvNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス番号'**
+  String get etInvNo;
+
+  /// No description provided for @etShippedOn.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷日'**
+  String get etShippedOn;
+
+  /// No description provided for @etConsignee.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出先'**
+  String get etConsignee;
+
+  /// No description provided for @etOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'入っている注文'**
+  String get etOrders;
+
+  /// No description provided for @etInvTotal.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスの合計（円）'**
+  String get etInvTotal;
+
+  /// No description provided for @etPermitTotal.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書の金額（円）'**
+  String get etPermitTotal;
+
+  /// No description provided for @etCost.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入の合計（税抜・円）'**
+  String get etCost;
+
+  /// No description provided for @etNotKnown.
+  ///
+  /// In ja, this message translates to:
+  /// **'不明（ファイル名に金額がない、またはファイルがない）'**
+  String get etNotKnown;
+
+  /// No description provided for @etPermitLow.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書の金額が仕入の合計より低いです。理由を説明できる資料を残してください'**
+  String get etPermitLow;
+
+  /// No description provided for @etPermitDiffers.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書の金額がインボイスの合計と違う'**
+  String get etPermitDiffers;
+
+  /// No description provided for @etTotal.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計'**
+  String get etTotal;
+
+  /// No description provided for @etNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get etNone;
+
+  /// No description provided for @etColDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'Description'**
+  String get etColDescription;
+
+  /// No description provided for @etColCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番'**
+  String get etColCode;
+
+  /// No description provided for @etColName.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品名'**
+  String get etColName;
+
+  /// No description provided for @etColQty.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷数'**
+  String get etColQty;
+
+  /// No description provided for @etColOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文番号'**
+  String get etColOrder;
+
+  /// No description provided for @etColCase.
+  ///
+  /// In ja, this message translates to:
+  /// **'案件番号'**
+  String get etColCase;
+
+  /// No description provided for @etColSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get etColSupplier;
+
+  /// No description provided for @etColBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の請求書番号'**
+  String get etColBill;
+
+  /// No description provided for @etColBillDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求日'**
+  String get etColBillDay;
+
+  /// No description provided for @etColPaidDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払日'**
+  String get etColPaidDay;
+
+  /// No description provided for @etColPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入単価（税抜）'**
+  String get etColPrice;
+
+  /// No description provided for @etColAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入金額（税抜）'**
+  String get etColAmount;
+
+  /// No description provided for @etColAmountTax.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求額（税込）'**
+  String get etColAmountTax;
+
+  /// No description provided for @etColLines.
+  ///
+  /// In ja, this message translates to:
+  /// **'行数'**
+  String get etColLines;
+
+  /// No description provided for @etColCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'件数'**
+  String get etColCount;
+
+  /// No description provided for @etColRegNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録番号（T＋13桁）'**
+  String get etColRegNo;
+
+  /// No description provided for @etColFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書のファイル'**
+  String get etColFile;
+
+  /// No description provided for @etNoOrigin.
+  ///
+  /// In ja, this message translates to:
+  /// **'元の注文が見つからない商品'**
+  String get etNoOrigin;
+
+  /// No description provided for @etNoRegNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の登録番号（請求書で確かめる）'**
+  String get etNoRegNo;
+
+  /// No description provided for @etNoDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求日が入っていない（期間に入るか確かめる）'**
+  String get etNoDay;
+
+  /// No description provided for @etNoAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求額が入っていない'**
+  String get etNoAmount;
+
+  /// No description provided for @etAbout1.
+  ///
+  /// In ja, this message translates to:
+  /// **'1回の輸出の書類（インボイス・PL・輸出許可通知書・B/L）と、その中に入っている全部の注文の仕入の書類をまとめたものです。'**
+  String get etAbout1;
+
+  /// No description provided for @etAbout2.
+  ///
+  /// In ja, this message translates to:
+  /// **'「対応表」の請求書番号は、その案件に登録された請求書です。案件に請求書が2枚以上あるときは並べて書いています。'**
+  String get etAbout2;
+
+  /// No description provided for @etAbout3.
+  ///
+  /// In ja, this message translates to:
+  /// **'消費税の還付は、注文ごとではなく課税期間ごとに申告します。仕入の一覧は、まだ輸出していない商品の分も含みます。'**
+  String get etAbout3;
+
+  /// No description provided for @etAbout4.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入の一覧は請求日で期間を分けています。控除の時期は原則として商品を受け取った日なので、期間の境目の請求書は納品日を確かめてください。'**
+  String get etAbout4;
+
+  /// No description provided for @etAbout5.
+  ///
+  /// In ja, this message translates to:
+  /// **'このシステムに登録した請求書と出庫だけが入ります。運賃・家賃・通関手数料などの経費は入っていません。'**
+  String get etAbout5;
+
+  /// No description provided for @etAlsoOrders.
+  ///
+  /// In ja, this message translates to:
+  /// **'この輸出にはほかの注文の商品も入っています（インボイスの金額は全体の合計）。注文ごとの内訳は出庫の「輸出の書類一式」で確認できます'**
+  String get etAlsoOrders;
+
+  /// No description provided for @suaRegNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録番号を入れる'**
+  String get suaRegNo;
+
+  /// No description provided for @suaRegNoLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録番号（T＋13桁）'**
+  String get suaRegNoLabel;
+
+  /// No description provided for @suaRegNoHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の請求書に書いてあります。空にすると消えます'**
+  String get suaRegNoHelp;
+
+  /// No description provided for @suaRegNoWrong.
+  ///
+  /// In ja, this message translates to:
+  /// **'数字が13桁ではありません'**
+  String get suaRegNoWrong;
+
+  /// No description provided for @suaRegNoShow.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録番号 {no}'**
+  String suaRegNoShow(String no);
 }
 
 class _AppLocalizationsDelegate

@@ -7664,4 +7664,185 @@ class AppLocalizationsZh extends AppLocalizations {
   String plkNoPallet(String n) {
     return '未注明托盘，$n 箱';
   }
+
+  @override
+  String get etButton => '出口资料一套（含订单与请求书对应表）';
+
+  @override
+  String get etPeriodButton => '退税用一览（期间）';
+
+  @override
+  String get etPeriodPick => '选择课税期间';
+
+  @override
+  String get etPeriodDone => '已生成退税用一览';
+
+  @override
+  String etPeriod(String from, String to) {
+    return '期间 $from 〜 $to';
+  }
+
+  @override
+  String get etSheetExport => '出口概要';
+
+  @override
+  String get etSheetTrace => '对应表';
+
+  @override
+  String get etSheetByOrder => '按订单';
+
+  @override
+  String get etSheetBySupplier => '按供应商';
+
+  @override
+  String get etSheetExports => '出口一览';
+
+  @override
+  String get etSheetByCustomer => '按出口对象合计';
+
+  @override
+  String get etSheetPurchases => '采购一览';
+
+  @override
+  String get etSheetPurchasesBy => '按供应商合计';
+
+  @override
+  String get etColValue => '内容';
+
+  @override
+  String get etShipNo => '出库编号';
+
+  @override
+  String get etInvNo => '发票编号';
+
+  @override
+  String get etShippedOn => '出货日';
+
+  @override
+  String get etConsignee => '出口对象';
+
+  @override
+  String get etOrders => '包含的订单';
+
+  @override
+  String get etInvTotal => '发票合计（日元）';
+
+  @override
+  String get etPermitTotal => '出口许可通知书金额（日元）';
+
+  @override
+  String get etCost => '采购合计（不含税・日元）';
+
+  @override
+  String get etNotKnown => '不明（文件名无金额或无文件）';
+
+  @override
+  String get etPermitLow => '出口许可通知书金额低于采购合计。请保留能说明原因的资料';
+
+  @override
+  String get etPermitDiffers => '出口许可通知书金额与发票合计不符';
+
+  @override
+  String get etTotal => '合计';
+
+  @override
+  String get etNone => '无';
+
+  @override
+  String get etColDescription => 'Description';
+
+  @override
+  String get etColCode => '货号';
+
+  @override
+  String get etColName => '商品名';
+
+  @override
+  String get etColQty => '出货数';
+
+  @override
+  String get etColOrder => '订单编号';
+
+  @override
+  String get etColCase => '案件编号';
+
+  @override
+  String get etColSupplier => '供应商';
+
+  @override
+  String get etColBill => '供应商请求书编号';
+
+  @override
+  String get etColBillDay => '请求日';
+
+  @override
+  String get etColPaidDay => '付款日';
+
+  @override
+  String get etColPrice => '采购单价（不含税）';
+
+  @override
+  String get etColAmount => '采购金额（不含税）';
+
+  @override
+  String get etColAmountTax => '请求额（含税）';
+
+  @override
+  String get etColLines => '行数';
+
+  @override
+  String get etColCount => '件数';
+
+  @override
+  String get etColRegNo => '登记号（T＋13位）';
+
+  @override
+  String get etColFile => '请求书文件';
+
+  @override
+  String get etNoOrigin => '找不到原订单的商品';
+
+  @override
+  String get etNoRegNo => '供应商登记号（请在请求书上确认）';
+
+  @override
+  String get etNoDay => '未填请求日（请确认是否属于该期间）';
+
+  @override
+  String get etNoAmount => '未填请求额';
+
+  @override
+  String get etAbout1 => '汇总了一次出口的资料（发票、装箱单、出口许可、提单）及其中所有订单的采购资料。';
+
+  @override
+  String get etAbout2 => '对应表中的请求书编号为该案件已登记的请求书；有多张时一并列出。';
+
+  @override
+  String get etAbout3 => '消费税退税按课税期间申报，而非按订单。采购一览包含尚未出口的商品。';
+
+  @override
+  String get etAbout4 => '采购一览按请求日划分期间。原则上以收货日为准，期间边界处的请求书请确认交货日。';
+
+  @override
+  String get etAbout5 => '仅包含已登记在本系统的请求书和出库。不含运费、租金、报关手续费等费用。';
+
+  @override
+  String get etAlsoOrders => '本次出口还包含其他订单的商品（发票金额为整体合计）。各订单明细请见出库页面的出口资料一套';
+
+  @override
+  String get suaRegNo => '填写登记号';
+
+  @override
+  String get suaRegNoLabel => '登记号（T＋13位）';
+
+  @override
+  String get suaRegNoHelp => '写在供应商的请求书上。留空则清除';
+
+  @override
+  String get suaRegNoWrong => '数字不是13位';
+
+  @override
+  String suaRegNoShow(String no) {
+    return '登记号 $no';
+  }
 }

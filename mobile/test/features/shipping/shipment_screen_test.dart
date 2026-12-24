@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
 
@@ -51,6 +52,25 @@ class _Picker extends FilePicker {
 void main() {
   final picker = _Picker();
   setUpAll(() => FilePicker.platform = picker);
+
+  testWidgets("the export's documents: every order in it asked for, one ZIP; an order not read, none made", (tester) async {
+    PcPackLine line(int id) => PcPackLine(lineId: id, pallet: 1, qty: 1, label: '商品$id', unitPrice: 1.5);
+    final repo = FakeProcurementRepository(orderList: const [PcOrder(id: 1, orderNo: 'OD-000001')], shipmentList: [
+      PcShipment(id: 7, shipNo: 'SH-000007', status: 'shipped', lines: [line(1), line(2)], orders: const [(1, 'OD-000001'), (2, 'OD-000002')]),
+      PcShipment(id: 8, shipNo: 'SH-000008', status: 'shipped', lines: [line(1)], orders: const [(1, 'OD-000001')]),
+    ]);
+    for (final (id, made) in [(7, false), (8, true)]) {
+      picker.saved.clear();
+      await pumpPc(tester, ShipmentScreen(key: ValueKey(id), id: id), repo);
+      await tester.pump(const Duration(milliseconds: 100));
+      final b = find.byKey(const ValueKey('shipment-export-set'));
+      await tester.ensureVisible(b);
+      await tester.tap(b);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 5));
+      expect(picker.saved.where((f) => f.startsWith('SH-00000${id}_')).length, made ? 1 : 0);
+    }
+  });
 
   testWidgets('a PL made by hand read in: its rows put on the stock, what is not there or short said, kept on saving', (tester) async {
     final repo = FakeProcurementRepository(stockLines: const [

@@ -78,6 +78,15 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     pcToast(context, l.suaSplitDone('${got.orders.length}', got.into?.name ?? got.name));
   }
 
+  Future<void> _regNo(PcSupplierRow r) async {
+    final no = await showDialog<String>(context: context, builder: (_) => _RegNoDialog(row: r));
+    if (no == null || !mounted) return;
+    final ok = await pcRun(context, ref.read(procurementRepositoryProvider).supplierRegNo(r.id, no.isEmpty ? null : no));
+    if (ok == null || !mounted) return;
+    _reload();
+    pcToast(context, AppLocalizations.of(context).pcSavedToast);
+  }
+
   Future<void> _undo(PcSupplierChange c) async {
     final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
@@ -162,6 +171,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
                 canEdit: rights.edit && r.active,
                 onMerge: ({int? into}) => _merge(r, all, into: into),
                 onSplit: () => _split(r, all),
+                onRegNo: () => _regNo(r),
               ),
             const SizedBox(height: 20),
             Text(l.suaHistory, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -201,12 +211,13 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
 }
 
 class _SupplierCard extends StatelessWidget {
-  const _SupplierCard({super.key, required this.row, required this.canEdit, required this.onMerge, required this.onSplit});
+  const _SupplierCard({super.key, required this.row, required this.canEdit, required this.onMerge, required this.onSplit, required this.onRegNo});
 
   final PcSupplierRow row;
   final bool canEdit;
   final void Function({int? into}) onMerge;
   final VoidCallback onSplit;
+  final VoidCallback onRegNo;
 
   @override
   Widget build(BuildContext context) {
@@ -252,7 +263,11 @@ class _SupplierCard extends StatelessWidget {
               PopupMenuButton<String>(
                 key: ValueKey('sua-menu-${r.id}'),
                 tooltip: l.suaActions,
-                onSelected: (v) => v == 'merge' ? onMerge() : onSplit(),
+                onSelected: (v) => switch (v) {
+                  'merge' => onMerge(),
+                  'reg' => onRegNo(),
+                  _ => onSplit(),
+                },
                 itemBuilder: (_) => [
                   PopupMenuItem(
                       key: ValueKey('sua-merge-${r.id}'),
@@ -263,11 +278,16 @@ class _SupplierCard extends StatelessWidget {
                       value: 'split',
                       enabled: r.cases > 0 || r.aliases.isNotEmpty,
                       child: ListTile(leading: const Icon(Icons.call_split), title: Text(l.suaSplit))),
+                  PopupMenuItem(
+                      key: ValueKey('sua-reg-${r.id}'),
+                      value: 'reg',
+                      child: ListTile(leading: const Icon(Icons.badge_outlined), title: Text(l.suaRegNo))),
                 ],
               ),
           ]),
           const SizedBox(height: 4),
           Text(l.suaCounts('${r.orders}', '${r.cases}', '${r.bills}'), style: t.textTheme.bodySmall),
+          if ((r.regNo ?? '').isNotEmpty) Text(l.suaRegNoShow(r.regNo!), style: t.textTheme.bodySmall),
           if (r.aliases.isNotEmpty) ...[
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -301,6 +321,62 @@ class _SupplierCard extends StatelessWidget {
 }
 
 /// 統合: which supplier [from] is made part of.
+/// The 登録番号 as it is on the supplier's bill: T and 13 digits, or none.
+class _RegNoDialog extends StatefulWidget {
+  const _RegNoDialog({required this.row});
+
+  final PcSupplierRow row;
+
+  @override
+  State<_RegNoDialog> createState() => _RegNoDialogState();
+}
+
+class _RegNoDialogState extends State<_RegNoDialog> {
+  late final _no = TextEditingController(text: widget.row.regNo);
+
+  @override
+  void dispose() {
+    _no.dispose();
+    super.dispose();
+  }
+
+  /// Digits typed in full width count too.
+  static String _digits(String s) => String.fromCharCodes([
+        for (final c in s.runes)
+          if (c >= 0x30 && c <= 0x39) c else if (c >= 0xFF10 && c <= 0xFF19) c - 0xFEE0,
+      ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = _no.text.trim(), digits = _digits(text);
+    final ok = text.isEmpty || digits.length == 13;
+    return AlertDialog(
+      title: Text(widget.row.name),
+      content: TextField(
+        key: const ValueKey('sua-reg-no'),
+        controller: _no,
+        autofocus: true,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          labelText: l.suaRegNoLabel,
+          helperText: l.suaRegNoHelp,
+          errorText: ok ? null : l.suaRegNoWrong,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
+        FilledButton(
+          key: const ValueKey('sua-reg-ok'),
+          onPressed: ok ? () => Navigator.of(context).pop(text.isEmpty ? '' : 'T$digits') : null,
+          child: Text(l.pcSave),
+        ),
+      ],
+    );
+  }
+}
+
 class _MergeDialog extends StatefulWidget {
   const _MergeDialog({required this.from, required this.choices, this.into});
 

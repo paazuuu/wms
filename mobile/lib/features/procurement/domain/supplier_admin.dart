@@ -28,6 +28,7 @@ class PcSupplierRow {
     this.lastAt,
     this.files = const [],
     this.alike = const [],
+    this.regNo,
   });
 
   final int id;
@@ -48,6 +49,9 @@ class PcSupplierRow {
   final List<String> files;
   final List<PcSupplierAlike> alike;
 
+  /// 適格請求書の登録番号 (T + 13 digits, 0312).
+  final String? regNo;
+
   bool get auto => autoFound != null || autoFile != null;
 
   factory PcSupplierRow.fromJson(Map<String, dynamic> j) {
@@ -66,6 +70,7 @@ class PcSupplierRow {
       orders: _int(j['orders']),
       bills: _int(j['bills']),
       lastAt: _day(j['last_at']),
+      regNo: j['registration_number']?.toString(),
       files: _strings(j['files']),
       alike: [
         for (final x in (j['alike'] is List ? j['alike'] as List : const []))

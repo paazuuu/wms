@@ -7718,4 +7718,190 @@ class AppLocalizationsJa extends AppLocalizations {
   String plkNoPallet(String n) {
     return 'パレットの記載なし・$n 箱';
   }
+
+  @override
+  String get etButton => '輸出の書類一式（注文・請求書との対応表）';
+
+  @override
+  String get etPeriodButton => '還付用の一覧（期間）';
+
+  @override
+  String get etPeriodPick => '課税期間を選ぶ';
+
+  @override
+  String get etPeriodDone => '還付用の一覧を作りました';
+
+  @override
+  String etPeriod(String from, String to) {
+    return '期間 $from 〜 $to';
+  }
+
+  @override
+  String get etSheetExport => '輸出の概要';
+
+  @override
+  String get etSheetTrace => '対応表';
+
+  @override
+  String get etSheetByOrder => '注文ごと';
+
+  @override
+  String get etSheetBySupplier => '仕入先ごと';
+
+  @override
+  String get etSheetExports => '輸出の一覧';
+
+  @override
+  String get etSheetByCustomer => '輸出先ごとの合計';
+
+  @override
+  String get etSheetPurchases => '仕入の一覧';
+
+  @override
+  String get etSheetPurchasesBy => '仕入先ごとの合計';
+
+  @override
+  String get etColValue => '内容';
+
+  @override
+  String get etShipNo => '出庫番号';
+
+  @override
+  String get etInvNo => 'インボイス番号';
+
+  @override
+  String get etShippedOn => '出荷日';
+
+  @override
+  String get etConsignee => '輸出先';
+
+  @override
+  String get etOrders => '入っている注文';
+
+  @override
+  String get etInvTotal => 'インボイスの合計（円）';
+
+  @override
+  String get etPermitTotal => '輸出許可通知書の金額（円）';
+
+  @override
+  String get etCost => '仕入の合計（税抜・円）';
+
+  @override
+  String get etNotKnown => '不明（ファイル名に金額がない、またはファイルがない）';
+
+  @override
+  String get etPermitLow => '輸出許可通知書の金額が仕入の合計より低いです。理由を説明できる資料を残してください';
+
+  @override
+  String get etPermitDiffers => '輸出許可通知書の金額がインボイスの合計と違う';
+
+  @override
+  String get etTotal => '合計';
+
+  @override
+  String get etNone => 'なし';
+
+  @override
+  String get etColDescription => 'Description';
+
+  @override
+  String get etColCode => '品番';
+
+  @override
+  String get etColName => '商品名';
+
+  @override
+  String get etColQty => '出荷数';
+
+  @override
+  String get etColOrder => '注文番号';
+
+  @override
+  String get etColCase => '案件番号';
+
+  @override
+  String get etColSupplier => '仕入先';
+
+  @override
+  String get etColBill => '仕入先の請求書番号';
+
+  @override
+  String get etColBillDay => '請求日';
+
+  @override
+  String get etColPaidDay => '支払日';
+
+  @override
+  String get etColPrice => '仕入単価（税抜）';
+
+  @override
+  String get etColAmount => '仕入金額（税抜）';
+
+  @override
+  String get etColAmountTax => '請求額（税込）';
+
+  @override
+  String get etColLines => '行数';
+
+  @override
+  String get etColCount => '件数';
+
+  @override
+  String get etColRegNo => '登録番号（T＋13桁）';
+
+  @override
+  String get etColFile => '請求書のファイル';
+
+  @override
+  String get etNoOrigin => '元の注文が見つからない商品';
+
+  @override
+  String get etNoRegNo => '仕入先の登録番号（請求書で確かめる）';
+
+  @override
+  String get etNoDay => '請求日が入っていない（期間に入るか確かめる）';
+
+  @override
+  String get etNoAmount => '請求額が入っていない';
+
+  @override
+  String get etAbout1 =>
+      '1回の輸出の書類（インボイス・PL・輸出許可通知書・B/L）と、その中に入っている全部の注文の仕入の書類をまとめたものです。';
+
+  @override
+  String get etAbout2 =>
+      '「対応表」の請求書番号は、その案件に登録された請求書です。案件に請求書が2枚以上あるときは並べて書いています。';
+
+  @override
+  String get etAbout3 =>
+      '消費税の還付は、注文ごとではなく課税期間ごとに申告します。仕入の一覧は、まだ輸出していない商品の分も含みます。';
+
+  @override
+  String get etAbout4 =>
+      '仕入の一覧は請求日で期間を分けています。控除の時期は原則として商品を受け取った日なので、期間の境目の請求書は納品日を確かめてください。';
+
+  @override
+  String get etAbout5 => 'このシステムに登録した請求書と出庫だけが入ります。運賃・家賃・通関手数料などの経費は入っていません。';
+
+  @override
+  String get etAlsoOrders =>
+      'この輸出にはほかの注文の商品も入っています（インボイスの金額は全体の合計）。注文ごとの内訳は出庫の「輸出の書類一式」で確認できます';
+
+  @override
+  String get suaRegNo => '登録番号を入れる';
+
+  @override
+  String get suaRegNoLabel => '登録番号（T＋13桁）';
+
+  @override
+  String get suaRegNoHelp => '仕入先の請求書に書いてあります。空にすると消えます';
+
+  @override
+  String get suaRegNoWrong => '数字が13桁ではありません';
+
+  @override
+  String suaRegNoShow(String no) {
+    return '登録番号 $no';
+  }
 }

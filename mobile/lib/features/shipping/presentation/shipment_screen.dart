@@ -19,9 +19,11 @@ import '../../masters/data/masters_repository.dart';
 import '../../packing_ai/data/packing_ai_repository.dart';
 import '../../packing_ai/domain/packing_ai.dart';
 import '../../packing_ai/presentation/pk_runs.dart';
+import '../../procurement/data/export_tax.dart';
 import '../../procurement/data/pc_export.dart';
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/carton.dart';
+import '../../procurement/domain/order.dart' show PcOrder;
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/data/file_rows.dart' show readSheetRows;
 import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions, pcPickFiles;
@@ -978,6 +980,36 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     _refreshLists();
   }
 
+  /// The export's papers in one ZIP, with each line traced to its order and
+  /// its supplier's bill: one export holds the goods of several orders.
+  Future<void> _exportSet() async {
+    final id = _loaded?.id;
+    if (id == null) return;
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(procurementRepositoryProvider);
+    setState(() => _busy = true);
+    pcToast(context, l.tbMaking);
+    try {
+      final s = await pcRun(context, repo.shipment(id));
+      if (s == null || !mounted) return;
+      final orders = <PcOrder>[];
+      for (final (oid, _) in s.orders) {
+        final o = await pcRun(context, repo.order(oid));
+        // Half a trace would look like a whole one: none is made.
+        if (o == null || !mounted) return;
+        orders.add(o);
+      }
+      final (zip, files, missing) = await pcExportZip(l, s, orders, (path) async => switch (await repo.fileBytes(path)) {
+            ApiSuccess(:final data) => data,
+            _ => null,
+          });
+      await saveBytes('${s.shipNo}_${l.etButton}.zip', zip);
+      if (mounted) pcToast(context, missing == 0 ? l.tbDone(files) : l.tbDoneMissing(files, missing));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _makeInvoice() async {
     final l = AppLocalizations.of(context);
     final t = await _editTerms();
@@ -1087,6 +1119,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           onInvoice: _makeInvoice,
           onCheck: _makeCheck,
           onUpload: _uploadPaper,
+          onExportSet: _exportSet,
           onOwnPl: can && !_busy && !_aiBusy ? _importOwnPl : null,
         ),
         const SizedBox(height: 16),
@@ -1729,6 +1762,7 @@ class _ShipSteps extends StatelessWidget {
     required this.onInvoice,
     required this.onCheck,
     required this.onUpload,
+    required this.onExportSet,
     this.onOwnPl,
   });
 
@@ -1738,6 +1772,9 @@ class _ShipSteps extends StatelessWidget {
   /// A paper from customs or the forwarder kept with the shipment (0267):
   /// other:export_permit (輸出許可通知書), other:bl_awb (B/L・AWB).
   final void Function(String kind) onUpload;
+
+  /// The export's papers with the trace to its orders and bills.
+  final VoidCallback onExportSet;
 
   final List<PcPackLine> lines;
 
@@ -1845,6 +1882,12 @@ class _ShipSteps extends StatelessWidget {
                 onPressed: busy ? null : () => onUpload('other:bl_awb'),
                 icon: Icon(docs.any((d) => d.kind == 'other:bl_awb') ? Icons.task_alt : Icons.upload_file, size: 18),
                 label: Text(l.tbUploadBl),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('shipment-export-set'),
+                onPressed: busy || none ? null : onExportSet,
+                icon: const Icon(Icons.folder_zip_outlined, size: 18),
+                label: Text(l.etButton),
               ),
             ],
           ]),

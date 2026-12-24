@@ -43,6 +43,26 @@ void main() {
     expect(find.text('「テスト玩具」を「テスト商事」に統合'), findsOneWidget);
   });
 
+  testWidgets('登録番号: 13 digits, full width too; fewer cannot be kept', (tester) async {
+    final repo = _repo();
+    await pumpPc(tester, const SuppliersScreen(), repo, size: const Size(1300, 1400));
+    await tester.tap(find.byKey(const ValueKey('sua-menu-5')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sua-reg-5')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('sua-reg-no')), 'T123');
+    await tester.pump();
+    expect(find.text('数字が13桁ではありません'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sua-reg-ok')));
+    await tester.pumpAndSettle();
+    expect(repo.regNos, isEmpty);
+    await tester.enterText(find.byKey(const ValueKey('sua-reg-no')), 'Ｔ１２３４-567890123');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('sua-reg-ok')));
+    await tester.pumpAndSettle();
+    expect(repo.regNos.single, (5, 'T1234567890123'));
+  });
+
   testWidgets('統合: a name like another merged into it from its chip; 元に戻す from the history', (tester) async {
     final repo = _repo();
     await pumpPc(tester, const SuppliersScreen(), repo, size: const Size(1300, 1400));

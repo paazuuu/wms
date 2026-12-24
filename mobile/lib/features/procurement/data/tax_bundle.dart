@@ -162,8 +162,12 @@ Uint8List pcBundleIndexXlsx(AppLocalizations l, PcOrder o, PcBundlePlan plan, Li
     for (final c in o.cases)
       for (final i in c.invoices)
         [l.tbSupplierInvoice, c.supplierName ?? c.caseNo, i.invoiceNo ?? '', _day(i.invoicedAt), i.amount, _day(i.paidAt)],
-    for (final s in o.shipments)
+    for (final s in o.shipments) ...[
       [l.pcDocInvoice, s.invoice.consigneeName ?? s.destination ?? '', s.invoice.invoiceNo ?? s.shipNo, _day(s.shippedOn), s.status, ''],
+      // One export of several orders: its amount is not this order's alone.
+      if (s.orders.any((x) => x.$1 != o.id))
+        ['', l.etAlsoOrders, [for (final x in s.orders) if (x.$1 != o.id) x.$2].join('・'), '', '', ''],
+    ],
   ];
   final changeRows = <List<Object?>>[];
   for (final ch in changes) {

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_error_mapper.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/api/clients.dart';
+import 'export_tax.dart' show PcTaxPurchase;
 import '../domain/carton.dart';
 import '../domain/receipt.dart';
 import '../domain/order.dart';
@@ -393,6 +394,9 @@ abstract class ProcurementRepository {
   /// name said so).
   Future<ApiResult<bool>> supplierLearn(int supplierId, String alias);
 
+  /// The supplier's 登録番号 set, or cleared with none (0312).
+  Future<ApiResult<bool>> supplierRegNo(int supplierId, String? no);
+
   /// The documents: of one kind or all, narrowed by a word, only the newest
   /// version of each or every one.
   Future<ApiResult<List<PcDocRow>>> docsList({String? kind, String? q, bool latest = true});
@@ -532,6 +536,9 @@ abstract class ProcurementRepository {
   Future<ApiResult<int>> setNamesEn(Map<int, String?> names);
   Future<ApiResult<List<PcShipment>>> shipments();
   Future<ApiResult<PcShipment>> shipment(int id);
+
+  /// Every bill of the period, once each (0311): for the tax refund.
+  Future<ApiResult<List<PcTaxPurchase>>> taxPurchases(DateTime from, DateTime to);
   Future<ApiResult<int>> saveShipment(Map<String, dynamic> shipment);
   Future<ApiResult<bool>> ship(int id, {DateTime? day});
   Future<ApiResult<bool>> cancelShipment(int id);
@@ -820,6 +827,10 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   Future<ApiResult<bool>> supplierLearn(int supplierId, String alias) => _rpc('pc_supplier_learn', {
         'p': {'supplier_id': supplierId, 'alias': alias},
       }, (d) => d == true);
+
+  @override
+  Future<ApiResult<bool>> supplierRegNo(int supplierId, String? no) =>
+      _rpc('pc_supplier_reg_no', {'p_id': supplierId, 'p_no': no}, (_) => true);
 
   @override
   Future<ApiResult<bool>> linkShipmentPacking(int shipmentId, int proposalId) =>
@@ -1328,6 +1339,12 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<List<PcShipment>>> shipments() =>
       _rpc('pc_shipments_list', {'p_with_cancelled': false}, (d) => [for (final e in _list(d)) PcShipment.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcTaxPurchase>>> taxPurchases(DateTime from, DateTime to) => _rpc(
+      'pc_tax_purchases',
+      {'p_from': from.toIso8601String().substring(0, 10), 'p_to': to.toIso8601String().substring(0, 10)},
+      (d) => [for (final e in _list(d)) PcTaxPurchase.fromJson(e)]);
 
   @override
   Future<ApiResult<PcShipment>> shipment(int id) =>

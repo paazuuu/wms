@@ -6613,5 +6613,81 @@
         "type": "String"
       }
     }
+  },
+  "etButton": "輸出の書類一式（注文・請求書との対応表）",
+  "etPeriodButton": "還付用の一覧（期間）",
+  "etPeriodPick": "課税期間を選ぶ",
+  "etPeriodDone": "還付用の一覧を作りました",
+  "etPeriod": "期間 {from} 〜 {to}",
+  "@etPeriod": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "etSheetExport": "輸出の概要",
+  "etSheetTrace": "対応表",
+  "etSheetByOrder": "注文ごと",
+  "etSheetBySupplier": "仕入先ごと",
+  "etSheetExports": "輸出の一覧",
+  "etSheetByCustomer": "輸出先ごとの合計",
+  "etSheetPurchases": "仕入の一覧",
+  "etSheetPurchasesBy": "仕入先ごとの合計",
+  "etColValue": "内容",
+  "etShipNo": "出庫番号",
+  "etInvNo": "インボイス番号",
+  "etShippedOn": "出荷日",
+  "etConsignee": "輸出先",
+  "etOrders": "入っている注文",
+  "etInvTotal": "インボイスの合計（円）",
+  "etPermitTotal": "輸出許可通知書の金額（円）",
+  "etCost": "仕入の合計（税抜・円）",
+  "etNotKnown": "不明（ファイル名に金額がない、またはファイルがない）",
+  "etPermitLow": "輸出許可通知書の金額が仕入の合計より低いです。理由を説明できる資料を残してください",
+  "etPermitDiffers": "輸出許可通知書の金額がインボイスの合計と違う",
+  "etTotal": "合計",
+  "etNone": "なし",
+  "etColDescription": "Description",
+  "etColCode": "品番",
+  "etColName": "商品名",
+  "etColQty": "出荷数",
+  "etColOrder": "注文番号",
+  "etColCase": "案件番号",
+  "etColSupplier": "仕入先",
+  "etColBill": "仕入先の請求書番号",
+  "etColBillDay": "請求日",
+  "etColPaidDay": "支払日",
+  "etColPrice": "仕入単価（税抜）",
+  "etColAmount": "仕入金額（税抜）",
+  "etColAmountTax": "請求額（税込）",
+  "etColLines": "行数",
+  "etColCount": "件数",
+  "etColRegNo": "登録番号（T＋13桁）",
+  "etColFile": "請求書のファイル",
+  "etNoOrigin": "元の注文が見つからない商品",
+  "etNoRegNo": "仕入先の登録番号（請求書で確かめる）",
+  "etNoDay": "請求日が入っていない（期間に入るか確かめる）",
+  "etNoAmount": "請求額が入っていない",
+  "etAbout1": "1回の輸出の書類（インボイス・PL・輸出許可通知書・B/L）と、その中に入っている全部の注文の仕入の書類をまとめたものです。",
+  "etAbout2": "「対応表」の請求書番号は、その案件に登録された請求書です。案件に請求書が2枚以上あるときは並べて書いています。",
+  "etAbout3": "消費税の還付は、注文ごとではなく課税期間ごとに申告します。仕入の一覧は、まだ輸出していない商品の分も含みます。",
+  "etAbout4": "仕入の一覧は請求日で期間を分けています。控除の時期は原則として商品を受け取った日なので、期間の境目の請求書は納品日を確かめてください。",
+  "etAbout5": "このシステムに登録した請求書と出庫だけが入ります。運賃・家賃・通関手数料などの経費は入っていません。",
+  "etAlsoOrders": "この輸出にはほかの注文の商品も入っています（インボイスの金額は全体の合計）。注文ごとの内訳は出庫の「輸出の書類一式」で確認できます",
+  "suaRegNo": "登録番号を入れる",
+  "suaRegNoLabel": "登録番号（T＋13桁）",
+  "suaRegNoHelp": "仕入先の請求書に書いてあります。空にすると消えます",
+  "suaRegNoWrong": "数字が13桁ではありません",
+  "suaRegNoShow": "登録番号 {no}",
+  "@suaRegNoShow": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
   }
 }

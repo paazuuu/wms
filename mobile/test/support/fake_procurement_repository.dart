@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:wms_mobile/core/api/api_result.dart';
+import 'package:wms_mobile/features/procurement/data/export_tax.dart' show PcTaxPurchase;
 import 'package:wms_mobile/features/procurement/data/procurement_repository.dart';
 import 'package:wms_mobile/features/procurement/domain/carton.dart';
 import 'package:wms_mobile/features/procurement/domain/double_pay.dart';
@@ -360,6 +361,16 @@ class FakeProcurementRepository implements ProcurementRepository {
 
   @override
   Future<ApiResult<List<PcShipment>>> shipments() async => ApiSuccess(shipmentList);
+
+  List<PcTaxPurchase> taxRows = const [];
+  (DateTime, DateTime)? taxAsked;
+
+  @override
+  Future<ApiResult<List<PcTaxPurchase>>> taxPurchases(DateTime from, DateTime to) async {
+    taxAsked = (from, to);
+    return ApiSuccess(taxRows);
+  }
+
 
   @override
   Future<ApiResult<PcShipment>> shipment(int id) async {
@@ -788,6 +799,14 @@ class FakeProcurementRepository implements ProcurementRepository {
   Future<ApiResult<int>> supplierUndo(int changeId) async {
     undone.add(changeId);
     return const ApiSuccess(3);
+  }
+
+  final regNos = <(int, String?)>[];
+
+  @override
+  Future<ApiResult<bool>> supplierRegNo(int supplierId, String? no) async {
+    regNos.add((supplierId, no));
+    return const ApiSuccess(true);
   }
 
   @override

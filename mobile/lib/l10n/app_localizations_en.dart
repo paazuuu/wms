@@ -7857,4 +7857,195 @@ class AppLocalizationsEn extends AppLocalizations {
   String plkNoPallet(String n) {
     return 'No pallets given, $n cartons';
   }
+
+  @override
+  String get etButton => 'Export documents (with orders and bills)';
+
+  @override
+  String get etPeriodButton => 'Tax refund list (period)';
+
+  @override
+  String get etPeriodPick => 'Choose the taxable period';
+
+  @override
+  String get etPeriodDone => 'The refund list was made';
+
+  @override
+  String etPeriod(String from, String to) {
+    return 'Period $from – $to';
+  }
+
+  @override
+  String get etSheetExport => 'Export';
+
+  @override
+  String get etSheetTrace => 'Trace';
+
+  @override
+  String get etSheetByOrder => 'By order';
+
+  @override
+  String get etSheetBySupplier => 'By supplier';
+
+  @override
+  String get etSheetExports => 'Exports';
+
+  @override
+  String get etSheetByCustomer => 'By customer';
+
+  @override
+  String get etSheetPurchases => 'Purchases';
+
+  @override
+  String get etSheetPurchasesBy => 'Purchases by supplier';
+
+  @override
+  String get etColValue => 'Value';
+
+  @override
+  String get etShipNo => 'Shipment No.';
+
+  @override
+  String get etInvNo => 'Invoice No.';
+
+  @override
+  String get etShippedOn => 'Shipped on';
+
+  @override
+  String get etConsignee => 'Consignee';
+
+  @override
+  String get etOrders => 'Orders in it';
+
+  @override
+  String get etInvTotal => 'Invoice total (JPY)';
+
+  @override
+  String get etPermitTotal => 'Export permit amount (JPY)';
+
+  @override
+  String get etCost => 'Purchase total (excl. tax, JPY)';
+
+  @override
+  String get etNotKnown => 'Not known (no amount in the file name, or no file)';
+
+  @override
+  String get etPermitLow =>
+      'The export permit\'s amount is below the purchase total. Keep papers that explain why';
+
+  @override
+  String get etPermitDiffers =>
+      'The export permit\'s amount differs from the invoice total';
+
+  @override
+  String get etTotal => 'Total';
+
+  @override
+  String get etNone => 'None';
+
+  @override
+  String get etColDescription => 'Description';
+
+  @override
+  String get etColCode => 'Product code';
+
+  @override
+  String get etColName => 'Name';
+
+  @override
+  String get etColQty => 'Shipped';
+
+  @override
+  String get etColOrder => 'Order No.';
+
+  @override
+  String get etColCase => 'Case No.';
+
+  @override
+  String get etColSupplier => 'Supplier';
+
+  @override
+  String get etColBill => 'Supplier\'s bill No.';
+
+  @override
+  String get etColBillDay => 'Billed on';
+
+  @override
+  String get etColPaidDay => 'Paid on';
+
+  @override
+  String get etColPrice => 'Purchase price (excl. tax)';
+
+  @override
+  String get etColAmount => 'Purchase amount (excl. tax)';
+
+  @override
+  String get etColAmountTax => 'Billed (incl. tax)';
+
+  @override
+  String get etColLines => 'Lines';
+
+  @override
+  String get etColCount => 'Count';
+
+  @override
+  String get etColRegNo => 'Registration No. (T + 13 digits)';
+
+  @override
+  String get etColFile => 'Bill\'s file';
+
+  @override
+  String get etNoOrigin => 'Goods whose order was not found';
+
+  @override
+  String get etNoRegNo =>
+      'The supplier\'s registration No. (check on the bill)';
+
+  @override
+  String get etNoDay => 'No bill date (check whether it is of the period)';
+
+  @override
+  String get etNoAmount => 'No billed amount';
+
+  @override
+  String get etAbout1 =>
+      'The papers of one export (invoice, packing list, export permit, B/L) and the purchase papers of every order in it.';
+
+  @override
+  String get etAbout2 =>
+      'The bill numbers in the trace are those entered on the case; where a case has several, all are given.';
+
+  @override
+  String get etAbout3 =>
+      'The refund is claimed by taxable period, not by order. The purchases include goods not exported yet.';
+
+  @override
+  String get etAbout4 =>
+      'The purchases are put in the period by the bill\'s date. The deduction goes by the day the goods were received as a rule: check the delivery day of bills near the ends of the period.';
+
+  @override
+  String get etAbout5 =>
+      'Only bills and shipments entered in this system. Freight, rent, customs brokers\' fees and other expenses are not in it.';
+
+  @override
+  String get etAlsoOrders =>
+      'This export also holds goods of other orders (the invoice amount is for all of them). See the shipment\'s export documents for each order\'s part';
+
+  @override
+  String get suaRegNo => 'Set registration No.';
+
+  @override
+  String get suaRegNoLabel => 'Registration No. (T + 13 digits)';
+
+  @override
+  String get suaRegNoHelp =>
+      'It is on the supplier\'s bill. Leave empty to clear it';
+
+  @override
+  String get suaRegNoWrong => 'It does not have 13 digits';
+
+  @override
+  String suaRegNoShow(String no) {
+    return 'Registration No. $no';
+  }
 }
