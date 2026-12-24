@@ -4447,7 +4447,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String shcBoxNoSize(int n) {
-    return 'サイズか重さのない箱が $n 個あります';
+    return 'サイズ（縦×横×高さ）か重さのない箱が $n 個あります';
   }
 
   @override
@@ -8684,4 +8684,144 @@ class AppLocalizationsJa extends AppLocalizations {
   String hoOwedCases(String n) {
     return 'ほか $n 件を見る';
   }
+
+  @override
+  String get pzSizes => 'パレットのサイズ';
+
+  @override
+  String get pzSizesHelp =>
+      '左の丸を付けたサイズが、いつも使うサイズです。新しいパレットとAIの振り分けに使います。ほかのサイズは、出庫の画面のサイズ欄で選べます。';
+
+  @override
+  String get pzDefault => 'いつも使うサイズにする';
+
+  @override
+  String get pzName => '名前（任意）';
+
+  @override
+  String get pzLength => '縦 mm';
+
+  @override
+  String get pzWidth => '横 mm';
+
+  @override
+  String get pzKg => '重さ kg';
+
+  @override
+  String get pzAdd => 'サイズを追加';
+
+  @override
+  String get pzRemove => '外す';
+
+  @override
+  String get pzBad => '縦と横は 300〜3000 mm で入れてください';
+
+  @override
+  String get pzPick => '登録したサイズから選ぶ';
+
+  @override
+  String pzWithHeight(String s) {
+    return '$s（高さは計算の見積もり）';
+  }
+
+  @override
+  String get pzNone => 'サイズなし';
+
+  @override
+  String get pzRegister => 'サイズを登録・変更';
+
+  @override
+  String pzLoad(String n, String kg, String base) {
+    return '荷物 約$n箱 $kg kg ＋ パレット・ラップ $base kg';
+  }
+
+  @override
+  String pzLineEst(String n, String kg) {
+    return '1個の重さは未登録 · 約$n箱 $kg kg（箱からの見積もり）';
+  }
+
+  @override
+  String get ctTitle => '段ボールの種類';
+
+  @override
+  String get ctHelp =>
+      'よく使う段ボールを登録すると、「箱の情報」で選ぶだけでサイズと重さが入ります。登録しなくても使えます。重さが空欄なら、サイズから見積もります。';
+
+  @override
+  String get ctName => '名前';
+
+  @override
+  String get ctSize => '縦×横×高さ（cm）';
+
+  @override
+  String get ctTare => '重さ kg';
+
+  @override
+  String get ctAdd => '種類を追加';
+
+  @override
+  String get ctNeedName => '名前と縦・横・高さを入れてください';
+
+  @override
+  String get ctPick => '登録した段ボールから選ぶ';
+
+  @override
+  String get ctSaved => '段ボールの種類を保存しました';
+
+  @override
+  String get psTitle => 'パレット・段ボール';
+
+  @override
+  String psNow(String s) {
+    return 'いつも使うパレット: $s';
+  }
+
+  @override
+  String psOthers(String s) {
+    return 'ほかに登録したサイズ: $s';
+  }
+
+  @override
+  String psCartons(String n) {
+    return '登録した段ボール: $n 種類';
+  }
+
+  @override
+  String get psPallet => 'パレットの設定';
+
+  @override
+  String get frTitle => '運賃の対象になる重さ（パレットを除く）';
+
+  @override
+  String frGross(String kg) {
+    return 'パレット込み $kg kg';
+  }
+
+  @override
+  String frVol(String m, String air, String sea) {
+    return '容積 $m m³（容積重量の目安: 航空便 $air kg・船便 $sea kg）';
+  }
+
+  @override
+  String frGuess(String n) {
+    return '1個の重さが未登録の商品 $n 件は、箱の情報からの見積もりです';
+  }
+
+  @override
+  String frUnknown(String n) {
+    return '重さも箱も分からない商品 $n 件は、1箱5kgの仮の値です';
+  }
+
+  @override
+  String frList(String kg) {
+    return '運賃の重さ $kg kg';
+  }
+
+  @override
+  String pzTyped(String kg) {
+    return '手で入れた重さ（計算では $kg kg）';
+  }
+
+  @override
+  String get pzRecalc => '計算の重さに戻す';
 }

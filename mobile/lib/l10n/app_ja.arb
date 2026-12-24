@@ -3189,7 +3189,7 @@
       }
     }
   },
-  "shcBoxNoSize": "サイズか重さのない箱が {n} 個あります",
+  "shcBoxNoSize": "サイズ（縦×横×高さ）か重さのない箱が {n} 個あります",
   "@shcBoxNoSize": {
     "placeholders": {
       "n": {
@@ -7309,5 +7309,142 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pzSizes": "パレットのサイズ",
+  "pzSizesHelp": "左の丸を付けたサイズが、いつも使うサイズです。新しいパレットとAIの振り分けに使います。ほかのサイズは、出庫の画面のサイズ欄で選べます。",
+  "pzDefault": "いつも使うサイズにする",
+  "pzName": "名前（任意）",
+  "pzLength": "縦 mm",
+  "pzWidth": "横 mm",
+  "pzKg": "重さ kg",
+  "pzAdd": "サイズを追加",
+  "pzRemove": "外す",
+  "pzBad": "縦と横は 300〜3000 mm で入れてください",
+  "pzPick": "登録したサイズから選ぶ",
+  "pzWithHeight": "{s}（高さは計算の見積もり）",
+  "@pzWithHeight": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "pzNone": "サイズなし",
+  "pzRegister": "サイズを登録・変更",
+  "pzLoad": "荷物 約{n}箱 {kg} kg ＋ パレット・ラップ {base} kg",
+  "@pzLoad": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "pzLineEst": "1個の重さは未登録 · 約{n}箱 {kg} kg（箱からの見積もり）",
+  "@pzLineEst": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "ctTitle": "段ボールの種類",
+  "ctHelp": "よく使う段ボールを登録すると、「箱の情報」で選ぶだけでサイズと重さが入ります。登録しなくても使えます。重さが空欄なら、サイズから見積もります。",
+  "ctName": "名前",
+  "ctSize": "縦×横×高さ（cm）",
+  "ctTare": "重さ kg",
+  "ctAdd": "種類を追加",
+  "ctNeedName": "名前と縦・横・高さを入れてください",
+  "ctPick": "登録した段ボールから選ぶ",
+  "ctSaved": "段ボールの種類を保存しました",
+  "psTitle": "パレット・段ボール",
+  "psNow": "いつも使うパレット: {s}",
+  "@psNow": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "psOthers": "ほかに登録したサイズ: {s}",
+  "@psOthers": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "psCartons": "登録した段ボール: {n} 種類",
+  "@psCartons": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "psPallet": "パレットの設定",
+  "frTitle": "運賃の対象になる重さ（パレットを除く）",
+  "frGross": "パレット込み {kg} kg",
+  "@frGross": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "frVol": "容積 {m} m³（容積重量の目安: 航空便 {air} kg・船便 {sea} kg）",
+  "@frVol": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      },
+      "air": {
+        "type": "String"
+      },
+      "sea": {
+        "type": "String"
+      }
+    }
+  },
+  "frGuess": "1個の重さが未登録の商品 {n} 件は、箱の情報からの見積もりです",
+  "@frGuess": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "frUnknown": "重さも箱も分からない商品 {n} 件は、1箱5kgの仮の値です",
+  "@frUnknown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "frList": "運賃の重さ {kg} kg",
+  "@frList": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "pzTyped": "手で入れた重さ（計算では {kg} kg）",
+  "@pzTyped": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "pzRecalc": "計算の重さに戻す"
 }

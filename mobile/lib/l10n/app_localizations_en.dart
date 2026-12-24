@@ -4534,7 +4534,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shcBoxNoSize(int n) {
-    return '$n boxes have no size or weight';
+    return '$n boxes have no full size (L×W×H) or weight';
   }
 
   @override
@@ -8846,4 +8846,144 @@ class AppLocalizationsEn extends AppLocalizations {
   String hoOwedCases(String n) {
     return 'See $n more';
   }
+
+  @override
+  String get pzSizes => 'Pallet sizes';
+
+  @override
+  String get pzSizesHelp =>
+      'The size marked on the left is the usual one: new pallets and the AI use it. The others can be chosen in the size field of a shipment.';
+
+  @override
+  String get pzDefault => 'Make it the usual size';
+
+  @override
+  String get pzName => 'Name (optional)';
+
+  @override
+  String get pzLength => 'Length mm';
+
+  @override
+  String get pzWidth => 'Width mm';
+
+  @override
+  String get pzKg => 'Weight kg';
+
+  @override
+  String get pzAdd => 'Add a size';
+
+  @override
+  String get pzRemove => 'Remove';
+
+  @override
+  String get pzBad => 'Length and width must be 300–3000 mm';
+
+  @override
+  String get pzPick => 'Choose a registered size';
+
+  @override
+  String pzWithHeight(String s) {
+    return '$s (height estimated)';
+  }
+
+  @override
+  String get pzNone => 'No size';
+
+  @override
+  String get pzRegister => 'Register or change sizes';
+
+  @override
+  String pzLoad(String n, String kg, String base) {
+    return 'Load about $n cartons $kg kg + pallet and wrap $base kg';
+  }
+
+  @override
+  String pzLineEst(String n, String kg) {
+    return 'No piece weight · about $n cartons $kg kg (estimated from the carton)';
+  }
+
+  @override
+  String get ctTitle => 'Kinds of carton';
+
+  @override
+  String get ctHelp =>
+      'Register the cartons you often use: choosing one in the carton details fills in its size and weight. This is optional. A blank weight is estimated from the size.';
+
+  @override
+  String get ctName => 'Name';
+
+  @override
+  String get ctSize => 'L × W × H (cm)';
+
+  @override
+  String get ctTare => 'Weight kg';
+
+  @override
+  String get ctAdd => 'Add a kind';
+
+  @override
+  String get ctNeedName => 'Enter a name and the length, width and height';
+
+  @override
+  String get ctPick => 'Choose a registered carton';
+
+  @override
+  String get ctSaved => 'Kinds of carton saved';
+
+  @override
+  String get psTitle => 'Pallets and cartons';
+
+  @override
+  String psNow(String s) {
+    return 'Usual pallet: $s';
+  }
+
+  @override
+  String psOthers(String s) {
+    return 'Other sizes: $s';
+  }
+
+  @override
+  String psCartons(String n) {
+    return 'Kinds of carton: $n';
+  }
+
+  @override
+  String get psPallet => 'Pallet settings';
+
+  @override
+  String get frTitle => 'Weight freight is paid for (without pallets)';
+
+  @override
+  String frGross(String kg) {
+    return 'With pallets $kg kg';
+  }
+
+  @override
+  String frVol(String m, String air, String sea) {
+    return 'Volume $m m³ (volume weight: by air $air kg, by sea $sea kg)';
+  }
+
+  @override
+  String frGuess(String n) {
+    return '$n products without a piece weight are estimated from their cartons';
+  }
+
+  @override
+  String frUnknown(String n) {
+    return '$n products with neither weight nor carton known are counted at 5 kg a carton';
+  }
+
+  @override
+  String frList(String kg) {
+    return 'freight weight $kg kg';
+  }
+
+  @override
+  String pzTyped(String kg) {
+    return 'Put in by hand (reckoned: $kg kg)';
+  }
+
+  @override
+  String get pzRecalc => 'Back to the reckoned weight';
 }

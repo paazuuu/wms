@@ -366,6 +366,11 @@ abstract class ProcurementRepository {
   Future<ApiResult<PcPalletSettings>> palletSettings();
   Future<ApiResult<PcPalletSettings>> savePalletSettings(PcPalletSettings s);
 
+  /// The kinds of carton registered (0317), and keeping one ([active]
+  /// false: no longer offered).
+  Future<ApiResult<List<PcCartonType>>> cartonTypes();
+  Future<ApiResult<bool>> saveCartonType(PcCartonType t, {bool active = true});
+
   /// [state] (0287/0288): asking 手配中, owed 未納, delivered 納品済み, stock
   /// 在庫（未出庫）, shipped 出庫済み; null for any.
   Future<ApiResult<PcAsk>> askOrders(String question,
@@ -919,6 +924,14 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
   @override
   Future<ApiResult<PcPalletSettings>> savePalletSettings(PcPalletSettings s) =>
       _rpc('packing_settings_save', {'p': s.toJson()}, PcPalletSettings.fromJson);
+
+  @override
+  Future<ApiResult<List<PcCartonType>>> cartonTypes() => _rpc('list_carton_types', {},
+      (d) => [for (final e in d is List ? d : const []) if (e is Map) PcCartonType.fromJson(e.cast<String, dynamic>())]);
+
+  @override
+  Future<ApiResult<bool>> saveCartonType(PcCartonType t, {bool active = true}) =>
+      _rpc('save_carton_type', {'p': t.toJson(active: active)}, (_) => true);
 
   @override
   Future<ApiResult<PcAsk>> askOrders(String question,

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../../core/export/xlsx.dart';
@@ -39,6 +40,8 @@ String? _pick(Map<String, String> extra, List<String> keys) {
 
 const _originKeys = ['原産国', '原産地', 'CO', 'C/O', 'Origin', 'Country of Origin', 'Made in'];
 const _unitKeys = ['単位', 'Unit', 'UOM'];
+
+String _plain(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 
 /// A carton's or pallet's size in cm (length, width, height) from how it was
 /// written: 56*38*33.5, 1100x1100x1500 (mm), 56×38×33.5cm. Figures over 300
@@ -323,7 +326,7 @@ XStyledSheet _invoiceDetail(AppLocalizations l, PcShipment s) {
 /// The packing list: per carton (pallet) what is in it, the net weight of
 /// each line, the carton's gross weight and size (L × W × H cm), its
 /// measurement (CBM), volume weight (L×W×H/5000; by sea 1 CBM = 1,000 kg)
-/// and the weight charged (the larger); the totals; the goods summed by
+/// and the weight charged (the larger, the pallet and its wrap left out); the totals; the goods summed by
 /// description; the signature.
 Uint8List buildPackingListXlsx(AppLocalizations l, PcShipment s, {PcInvoiceTerms? terms}) =>
     buildStyledXlsx([packingListSheet(l, s, terms: terms)]);
@@ -363,7 +366,7 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, {PcInvoiceTerms?
   heights[rows.length] = 30;
   rows.add([
     for (final h in ['C/No.', 'Description of Goods', 'Item No.', "Q'TY", 'N.W.\n(kg)', 'G.W.\n(kg)', 'L\n(cm)', 'W\n(cm)', 'H\n(cm)',
-      'CBM', 'Vol. Wt (kg)\nL×W×H/$div', 'Chargeable\n(kg)'])
+      'CBM', 'Vol. Wt (kg)\nL×W×H/$div', s.pallets.any((p) => (p.tareKg ?? 0) > 0) ? 'Chargeable\n(kg, ex. pallet)' : 'Chargeable\n(kg)'])
       XC(h, XStyle.head),
   ]);
   final first = rows.length + 1;
@@ -379,7 +382,10 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, {PcInvoiceTerms?
     final r0 = rows.length + 1;
     final m3 = dims ? _r(a * b * c / 1000000, 3) : null;
     final v = dims ? _r(a * b * c / div, 2) : null;
-    final ch = v == null ? g : (v > g ? v : g);
+    // Freight is paid for without the pallet and its wrap (0318).
+    final tare = p?.weightKg == null ? 0.0 : _r(p?.tareKg ?? 0, 2);
+    final paid = _r(math.max(0.0, g - tare), 2);
+    final ch = v == null ? paid : (v > paid ? v : paid);
     gw += g;
     cbm += m3 ?? 0;
     vol += v ?? 0;
@@ -404,7 +410,18 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, {PcInvoiceTerms?
           XC(c, XStyle.center, 1, n, c == null),
           XC(dims ? XlsxFormula('ROUND(G$r0*H$r0*I$r0/1000000,3)', cached: m3) : null, XStyle.num3, 1, n),
           XC(dims ? XlsxFormula('ROUND(G$r0*H$r0*I$r0/$div,2)', cached: v) : null, XStyle.num2, 1, n),
-          XC(XlsxFormula(dims ? 'MAX(F$r0,K$r0)' : 'F$r0', cached: ch), XStyle.num2, 1, n),
+          XC(
+              XlsxFormula(
+                  switch ((dims, tare > 0)) {
+                    (true, true) => 'MAX(F$r0-${_plain(tare)},K$r0)',
+                    (true, false) => 'MAX(F$r0,K$r0)',
+                    (false, true) => 'F$r0-${_plain(tare)}',
+                    (false, false) => 'F$r0',
+                  },
+                  cached: ch),
+              XStyle.num2,
+              1,
+              n),
         ],
       ]);
     }
@@ -546,7 +563,7 @@ List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, {PcInvoice
   if (s.unweighed > 0) out.add((false, l.shcNoWeight(s.unweighed)));
   final pallets = {for (final p in s.pallets) p.no: p};
   final nos = {...s.lines.map((e) => e.pallet)}.toList()..sort();
-  final bare = nos.where((n) => (pallets[n]?.size ?? '').trim().isEmpty || pallets[n]?.weightKg == null).length;
+  final bare = nos.where((n) => cartonCm(pallets[n]?.size).$3 == null || pallets[n]?.weightKg == null).length;
   if (bare > 0) out.add((false, l.shcBoxNoSize(bare)));
   if (nos.isNotEmpty) {
     final missing = [for (var n = 1; n < nos.last; n++) if (!nos.contains(n)) n];

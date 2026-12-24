@@ -346,10 +346,32 @@ void main() {
     await tapMenu(tester, 'pai-more', 'pai-settings');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('cb-height')), '120');
-    await tester.enterText(find.byKey(const ValueKey('cb-pallet-kg')), '15');
+    // 1100×1100 mm unless another is made the usual one.
+    expect(find.widgetWithText(TextField, '1100'), findsNWidgets(2));
+    await tester.enterText(find.byKey(const ValueKey('cb-size-kg-0')), '15');
+    await tester.tap(find.byKey(const ValueKey('cb-size-add')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('cb-size-l-1')), '120');
+    await tester.enterText(find.byKey(const ValueKey('cb-size-w-1')), '1000');
+    await tester.enterText(find.byKey(const ValueKey('cb-size-name-1')), '輸出用');
+    // 120 mm is no pallet: said, and nothing is saved.
+    await tester.tap(find.byKey(const ValueKey('cb-settings-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('縦と横は 300〜3000 mm で入れてください'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('cb-size-l-1')), '1200');
     await tester.tap(find.byKey(const ValueKey('cb-settings-save')));
     await tester.pumpAndSettle();
     expect((repo.pallet.maxHeightCm, repo.pallet.palletKg, repo.pallet.wrapKg), (120.0, 15.0, 0.5));
+    expect(repo.pallet.standard.label, '1100×1100mm');
+    expect([for (final s in repo.pallet.choices) s.toJson()], [
+      {'l_cm': 110.0, 'w_cm': 110.0, 'kg': 15.0},
+      {'l_cm': 120.0, 'w_cm': 100.0, 'name': '輸出用'},
+    ]);
+    // In the pallet's size at once, to choose; a new pallet has the usual.
+    expect(find.widgetWithText(TextFormField, '1100×1100mm'), findsOneWidget);
+    await tapMenu(tester, 'pallet-size-menu-1', 'pallet-size-1-1');
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '1200×1000mm'), findsOneWidget);
   });
 
   testWidgets('the AI looks for the missing cartons on the web, and the list comes back with them', (tester) async {

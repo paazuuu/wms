@@ -104,7 +104,9 @@ export function estimateLine(l: PlanLine, spec: PalletSpec): LineEst {
     const packing = c?.packing ?? 0;
     let kg: number | null = null;
     if (l.weight_g != null) kg = (qty * l.weight_g) / 1000 + cartons * (tare + packing);
-    else if (c?.kg != null) kg = cartons * c.kg; // a whole carton's weight (an old PL's: for reference)
+    // A whole carton's weight (an old PL's, or estimated: for reference):
+    // the last carton, part full, weighs only what is in it.
+    else if (c?.kg != null) kg = (qty / pcs) * Math.max(0, c.kg - tare - packing) + cartons * Math.min(c.kg, tare + packing);
     return {
       cartons,
       vol_m3: (cartons * dims[0] * dims[1] * dims[2]) / 1e6,

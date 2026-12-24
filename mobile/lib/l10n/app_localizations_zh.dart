@@ -4411,7 +4411,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shcBoxNoSize(int n) {
-    return '有 $n 个箱子没有尺寸或重量';
+    return '有 $n 个箱子没有完整尺寸（长×宽×高）或重量';
   }
 
   @override
@@ -8624,4 +8624,142 @@ class AppLocalizationsZh extends AppLocalizations {
   String hoOwedCases(String n) {
     return '查看另外 $n 件';
   }
+
+  @override
+  String get pzSizes => '托盘尺寸';
+
+  @override
+  String get pzSizesHelp => '左侧选中的尺寸为常用尺寸，用于新托盘和AI分配。其他尺寸可在出库画面的尺寸栏选择。';
+
+  @override
+  String get pzDefault => '设为常用尺寸';
+
+  @override
+  String get pzName => '名称（可选）';
+
+  @override
+  String get pzLength => '长 mm';
+
+  @override
+  String get pzWidth => '宽 mm';
+
+  @override
+  String get pzKg => '重量 kg';
+
+  @override
+  String get pzAdd => '添加尺寸';
+
+  @override
+  String get pzRemove => '移除';
+
+  @override
+  String get pzBad => '长和宽请输入 300～3000 mm';
+
+  @override
+  String get pzPick => '从已登记的尺寸中选择';
+
+  @override
+  String pzWithHeight(String s) {
+    return '$s（高度为估算值）';
+  }
+
+  @override
+  String get pzNone => '无尺寸';
+
+  @override
+  String get pzRegister => '登记或更改尺寸';
+
+  @override
+  String pzLoad(String n, String kg, String base) {
+    return '货物约$n箱 $kg kg ＋ 托盘与缠绕膜 $base kg';
+  }
+
+  @override
+  String pzLineEst(String n, String kg) {
+    return '未登记单件重量 · 约$n箱 $kg kg（按箱估算）';
+  }
+
+  @override
+  String get ctTitle => '纸箱种类';
+
+  @override
+  String get ctHelp => '登记常用纸箱后，在“箱信息”中选择即可填入尺寸和重量。不登记也可以使用。重量留空时按尺寸估算。';
+
+  @override
+  String get ctName => '名称';
+
+  @override
+  String get ctSize => '长×宽×高（cm）';
+
+  @override
+  String get ctTare => '重量 kg';
+
+  @override
+  String get ctAdd => '添加种类';
+
+  @override
+  String get ctNeedName => '请输入名称和长、宽、高';
+
+  @override
+  String get ctPick => '从已登记的纸箱中选择';
+
+  @override
+  String get ctSaved => '已保存纸箱种类';
+
+  @override
+  String get psTitle => '托盘与纸箱';
+
+  @override
+  String psNow(String s) {
+    return '常用托盘：$s';
+  }
+
+  @override
+  String psOthers(String s) {
+    return '其他已登记尺寸：$s';
+  }
+
+  @override
+  String psCartons(String n) {
+    return '已登记纸箱：$n 种';
+  }
+
+  @override
+  String get psPallet => '托盘设置';
+
+  @override
+  String get frTitle => '计费重量（不含托盘）';
+
+  @override
+  String frGross(String kg) {
+    return '含托盘 $kg kg';
+  }
+
+  @override
+  String frVol(String m, String air, String sea) {
+    return '体积 $m m³（体积重量参考：空运 $air kg・海运 $sea kg）';
+  }
+
+  @override
+  String frGuess(String n) {
+    return '$n 件未登记单件重量的商品按箱信息估算';
+  }
+
+  @override
+  String frUnknown(String n) {
+    return '$n 件重量和箱都不明的商品按每箱5kg暂计';
+  }
+
+  @override
+  String frList(String kg) {
+    return '计费重量 $kg kg';
+  }
+
+  @override
+  String pzTyped(String kg) {
+    return '手动输入（计算值 $kg kg）';
+  }
+
+  @override
+  String get pzRecalc => '恢复为计算重量';
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 import 'bill_match.dart';
@@ -940,23 +942,47 @@ class PcStockLine extends Equatable {
 
 /// A pallet of a packing list.
 class PcPallet extends Equatable {
-  const PcPallet({required this.no, this.size, this.weightKg, this.note});
+  const PcPallet({required this.no, this.size, this.weightKg, this.note, this.tareKg, this.typed = false});
 
   final int no;
   final String? size;
+
+  /// All of it, with the pallet and its wrap.
   final double? weightKg;
   final String? note;
 
-  factory PcPallet.fromJson(Map<String, dynamic> j) =>
-      PcPallet(no: _i(j['pallet_no']) ?? 1, size: _s(j['size']), weightKg: _d(j['weight_kg']), note: _s(j['note']));
+  /// Of that, the pallet and its wrap (0318): not paid for as freight.
+  final double? tareKg;
 
-  Map<String, dynamic> toJson() => {'pallet_no': no, 'size': size, 'weight_kg': weightKg, 'note': note};
+  /// The weight put in by hand: not reckoned again as goods are moved.
+  final bool typed;
+
+  /// Without the pallet and its wrap.
+  double? get loadKg => weightKg == null ? null : math.max(0, weightKg! - (tareKg ?? 0));
+
+  factory PcPallet.fromJson(Map<String, dynamic> j) => PcPallet(
+      no: _i(j['pallet_no']) ?? 1,
+      size: _s(j['size']),
+      weightKg: _d(j['weight_kg']),
+      note: _s(j['note']),
+      tareKg: _d(j['tare_kg']),
+      // Kept before 0318: a weight there was put in, or taken over.
+      typed: j['kg_set'] is bool ? j['kg_set'] as bool : j['weight_kg'] != null);
+
+  Map<String, dynamic> toJson() =>
+      {'pallet_no': no, 'size': size, 'weight_kg': weightKg, 'note': note, 'tare_kg': tareKg, 'kg_set': typed};
+
+  PcPallet withSize(String? v) => PcPallet(no: no, size: v, weightKg: weightKg, note: note, tareKg: tareKg, typed: typed);
+
+  /// A weight by hand (null: left blank), or [typed] false: reckoned.
+  PcPallet withKg(double? kg, {double? tare, required bool typed}) =>
+      PcPallet(no: no, size: size, weightKg: kg, note: note, tareKg: tare, typed: typed);
 
   PcPallet copyWith({String? size, double? weightKg, String? note}) =>
-      PcPallet(no: no, size: size ?? this.size, weightKg: weightKg ?? this.weightKg, note: note ?? this.note);
+      PcPallet(no: no, size: size ?? this.size, weightKg: weightKg ?? this.weightKg, note: note ?? this.note, tareKg: tareKg, typed: typed);
 
   @override
-  List<Object?> get props => [no, size, weightKg, note];
+  List<Object?> get props => [no, size, weightKg, note, tareKg, typed];
 }
 
 /// What goes on one pallet from one line.
@@ -1090,6 +1116,13 @@ class PcShipment extends Equatable {
   double get palletsKg {
     final nos = {...pallets.map((p) => p.no), ...lines.map((e) => e.pallet)};
     return nos.fold(0.0, (a, no) => a + (pallets.where((p) => p.no == no).firstOrNull?.weightKg ?? palletGoodsKg(no)));
+  }
+
+  /// The weight freight is paid for: the pallets' without the pallets and
+  /// their wrap (0318).
+  double get freightKg {
+    final nos = {...pallets.map((p) => p.no), ...lines.map((e) => e.pallet)};
+    return nos.fold(0.0, (a, no) => a + (pallets.where((p) => p.no == no).firstOrNull?.loadKg ?? palletGoodsKg(no)));
   }
   final int totalQty;
 

@@ -81,3 +81,10 @@ Deno.test("the draft: every piece put, one 識別コード to a pallet, under th
   }
   assertEquals(d.map((p) => p.no), d.map((_, i) => i + 1));
 });
+
+Deno.test("the last carton, part full, weighs only what is in it", () => {
+  const pen = { qty: 400, carton: { pcs: 500, l: 35, w: 25, h: 20, kg: 12, tare: 0.5 } };
+  const refill = { qty: 2500, carton: { pcs: 2000, l: 30, w: 20, h: 15, kg: 10, tare: 0.4 } };
+  assertEquals([estimateLine(pen, spec).cartons, estimateLine(pen, spec).kg], [1, 9.7]);
+  assertEquals([estimateLine(refill, spec).cartons, estimateLine(refill, spec).kg], [2, 12.8]);
+});

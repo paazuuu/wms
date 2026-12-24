@@ -84,6 +84,75 @@ class PcCarton {
 double pcTareEstimate(double l, double w, double h, double boardKgM2) =>
     (((2 * l + 2 * w + 3) * (h + w)) / 10000 * boardKgM2 * 100).roundToDouble() / 100;
 
+String _mm(double cm) {
+  final v = (cm * 10).round();
+  return '$v';
+}
+
+/// A pallet's size registered (0317): its length and width (cm), its own
+/// weight, and a name when given one.
+class PcPalletSize {
+  const PcPalletSize({required this.lCm, required this.wCm, this.kg, this.name});
+
+  final double lCm, wCm;
+  final double? kg;
+  final String? name;
+
+  /// As written on a pallet: 1100×1100mm; with a height, 1100×1100×1400mm.
+  String get label => '${_mm(lCm)}×${_mm(wCm)}mm';
+  String withHeight(num hCm) => '${_mm(lCm)}×${_mm(wCm)}×${_mm(hCm.toDouble())}mm';
+
+  bool same(double l, double w) => l == lCm && w == wCm;
+
+  static PcPalletSize? read(Object? v) {
+    if (v is! Map) return null;
+    final (l, w) = (_d(v['l_cm']), _d(v['w_cm']));
+    return l == null || w == null ? null : PcPalletSize(lCm: l, wCm: w, kg: _d(v['kg']), name: _s(v['name']));
+  }
+
+  Map<String, dynamic> toJson() => {'l_cm': lCm, 'w_cm': wCm, if (kg != null) 'kg': kg, if (name != null) 'name': name};
+}
+
+/// A kind of carton registered (carton_types, 0115): its size (cm) and the
+/// empty carton's weight (kg; null: estimated from the size).
+class PcCartonType {
+  const PcCartonType({this.id, required this.name, this.l, this.w, this.h, this.tare, this.packing, this.raw = const {}});
+
+  factory PcCartonType.fromJson(Map<String, dynamic> j) {
+    double? kg(Object? g) => (_d(g) ?? 0) <= 0 ? null : _d(g)! / 1000;
+    return PcCartonType(
+      id: _i(j['id']),
+      name: _s(j['name']) ?? '',
+      l: _d(j['length_cm']),
+      w: _d(j['width_cm']),
+      h: _d(j['height_cm']),
+      tare: kg(j['empty_weight_g']),
+      packing: kg(j['packing_material_g']),
+      raw: j,
+    );
+  }
+
+  final int? id;
+  final String name;
+  final double? l, w, h, tare, packing;
+
+  /// As read: what is not shown here (the load, the order) is kept.
+  final Map<String, dynamic> raw;
+
+  /// What save_carton_type takes; [active] false: no longer offered.
+  Map<String, dynamic> toJson({bool active = true}) => {
+        ...raw,
+        'id': id,
+        'name': name,
+        'length_cm': l,
+        'width_cm': w,
+        'height_cm': h,
+        'empty_weight_g': tare == null ? 0 : (tare! * 1000).round(),
+        'packing_material_g': packing == null ? 0 : (packing! * 1000).round(),
+        'status': active ? 'active' : 'inactive',
+      };
+}
+
 /// The pallet and packing settings (pc_settings 'pallet').
 class PcPalletSettings {
   const PcPalletSettings({
@@ -96,6 +165,7 @@ class PcPalletSettings {
     this.wrapKg = 0.5,
     this.packingKg = 0.1,
     this.boardKgM2 = 0.65,
+    this.sizes = const [],
   });
 
   factory PcPalletSettings.fromJson(Object? v) {
@@ -111,8 +181,19 @@ class PcPalletSettings {
       wrapKg: _d(j['wrap_kg']) ?? d.wrapKg,
       packingKg: _d(j['packing_kg']) ?? d.packingKg,
       boardKgM2: _d(j['board_kg_m2']) ?? d.boardKgM2,
+      sizes: [for (final e in j['sizes'] is List ? j['sizes'] as List : const []) PcPalletSize.read(e)].whereType<PcPalletSize>().toList(),
     );
   }
+
+  /// The sizes registered (0317), as kept.
+  final List<PcPalletSize> sizes;
+
+  /// The pallet used unless another is chosen: 1100×1100 mm at first.
+  PcPalletSize get standard => PcPalletSize(
+      lCm: baseLCm, wCm: baseWCm, kg: palletKg, name: sizes.where((s) => s.same(baseLCm, baseWCm)).firstOrNull?.name);
+
+  /// All to choose from: the usual one first.
+  List<PcPalletSize> get choices => [standard, for (final s in sizes) if (!s.same(baseLCm, baseWCm)) s];
 
   /// The height not to pass, with the pallet (cm).
   final double maxHeightCm;
@@ -140,5 +221,6 @@ class PcPalletSettings {
         'wrap_kg': wrapKg,
         'packing_kg': packingKg,
         'board_kg_m2': boardKgM2,
+        'sizes': [for (final s in choices) s.toJson()],
       };
 }

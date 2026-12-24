@@ -34,6 +34,7 @@ import '../data/house_pl_xlsx.dart';
 import '../data/packing_pdf.dart';
 import '../domain/house_pl.dart';
 import '../domain/own_pl.dart';
+import '../domain/pallet_load.dart';
 import 'carton_dialogs.dart';
 import 'invoice_prices_dialog.dart';
 import 'packing_ai_step.dart';
@@ -106,7 +107,6 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
 
   /// The AI's pallets as it figured them (0289), by the pallet's number
   /// here: cartons and height.
-  Map<int, PkPallet> _aiFig = const {};
   String? _aiConditions;
 
   /// How the pallets are made (0307): auto, gemini, claude or draft; the
@@ -116,6 +116,56 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   /// 自作のPL read in and not yet kept with the shipment (it is new): kept
   /// as its packing lists once saved (several PLs may make one shipment).
   List<(String, Uint8List)> _ownPls = const [];
+
+  /// The pallets registered (0317), and a new pallet: of the usual size
+  /// (1100×1100 mm at first). One with nothing but that is empty still.
+  PcPalletSettings _palletSet = const PcPalletSettings();
+  PcPallet _newPallet(int no) => PcPallet(no: no, size: _palletSet.standard.label);
+  bool _filled(PcPallet p) => (p.typed && p.weightKg != null) || (p.size != null && p.size != _palletSet.standard.label);
+
+  Future<void> _palletSettings() async {
+    final s = await pcPalletSettingsDialog(context, ref.read(procurementRepositoryProvider));
+    if (s == null || !mounted) return;
+    // The pallets still at the old usual size, with nothing on them yet.
+    setState(() {
+      final was = _palletSet.standard.label;
+      final empty = {for (final p in _pallets) if (!_filled(p)) p.no};
+      _palletSet = s;
+      _pallets = [
+        for (final p in _pallets)
+          p.size == was && empty.contains(p.no) && !_lines.any((e) => e.pallet == p.no) ? _newPallet(p.no) : p
+      ];
+    });
+  }
+
+  /// What is known of the cartons of the goods here, for the weights.
+  Map<String, PcCarton> _facts = const {};
+
+  Future<void> _readFacts() async {
+    final codes = {
+      for (final x in _stock) (x.line.productCode ?? '').trim(),
+      for (final e in _lines) (e.productCode ?? '').trim(),
+    }.where((c) => c.isNotEmpty).toList();
+    if (codes.isEmpty) return;
+    final r = await ref.read(procurementRepositoryProvider).cartonFacts(codes);
+    if (mounted && r is ApiSuccess<Map<String, PcCarton>>) setState(() => _facts = {..._facts, ...r.data});
+  }
+
+  PcPalletLoad _loadOf(PcPallet p) => pcPalletLoad(_lines.where((e) => e.pallet == p.no), p.size, _facts, _palletSet);
+
+  /// The pallets with their weights as of now (0318): reckoned from what is
+  /// on them, unless put in by hand; once shipped, as they were.
+  List<PcPallet> get _weighed => !_editable
+      ? _pallets
+      : [
+          for (final p in _pallets)
+            if (!_lines.any((e) => e.pallet == p.no))
+              p.typed ? p : p.withKg(null, typed: false)
+            else
+              p.typed
+                  ? p.withKg(p.weightKg, tare: pcPalletBaseKg(p.size, _palletSet), typed: true)
+                  : switch (_loadOf(p)) { final x => p.withKg(x.kg, tare: x.baseKg, typed: false) }
+        ];
 
   /// The cartons not known, looked up by themselves on opening (0292).
   String? _cartonNote;
@@ -142,6 +192,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
 
   Future<void> _load() async {
     final repo = ref.read(procurementRepositoryProvider);
+    final set = await repo.palletSettings();
+    if (!mounted) return;
+    if (set is ApiSuccess<PcPalletSettings>) _palletSet = set.data;
+    if (widget.id == null) _pallets = [for (final p in _pallets) p.size == null ? _newPallet(p.no) : p];
     if (widget.id != null) {
       final r = await repo.shipment(widget.id!);
       if (!mounted) return;
@@ -154,7 +208,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _dest.text = s.destination ?? '';
           _cls.text = s.classCode ?? '';
           _note.text = s.note ?? '';
-          _pallets = s.pallets.isEmpty ? [const PcPallet(no: 1)] : [...s.pallets];
+          _pallets = s.pallets.isEmpty ? [_newPallet(1)] : [...s.pallets];
           _lines = [...s.lines];
           _pallet = _pallets.first.no;
           _terms = s.invoice;
@@ -165,6 +219,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final d = await repo.invoiceDefaults();
     if (d is ApiSuccess<PcInvoiceTerms>) _defaults = d.data;
     await _loadStock();
+    await _readFacts();
     if (mounted) setState(() => _loading = false);
     if (mounted && _editable) _autoCartons();
     // From step ⑦ (?ai=1) nothing starts by itself: the packing list may
@@ -254,20 +309,18 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     });
     final p = got;
     setState(() {
-      _aiFig = const {};
       _beforeAi = ([..._pallets], [..._lines], _pallet);
       final used = {for (final e in _lines) e.pallet};
       final keep = [
         for (final x in _pallets)
-          if (used.contains(x.no) || x.size != null || x.weightKg != null) x
+          if (used.contains(x.no) || _filled(x)) x
       ];
       final base = keep.map((x) => x.no).fold(0, (a, b) => a > b ? a : b);
       _pallets = keep;
       for (var i = 0; i < p.pallets.length; i++) {
         final no = base + i + 1;
         final pl = p.pallets[i];
-        _pallets = [..._pallets, PcPallet(no: no, size: pl.size, weightKg: pl.weightKg)];
-        _aiFig = {..._aiFig, no: pl};
+        _pallets = [..._pallets, PcPallet(no: no, size: pl.size ?? _palletSet.standard.label)];
         for (final x in pl.lines) {
           final at = (x.lineNo ?? 0) - 1;
           final qty = (x.qty ?? 0).round();
@@ -275,7 +328,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _add(again[at].$1, qty, pallet: no);
         }
       }
-      if (_pallets.isEmpty) _pallets = [const PcPallet(no: 1)];
+      if (_pallets.isEmpty) _pallets = [_newPallet(1)];
       _pallet = base + 1 <= _pallets.last.no ? base + 1 : _pallets.first.no;
       _ai = p;
       _aiLineNo = {for (var i = 0; i < again.length; i++) again[i].$1.line.id!: i + 1};
@@ -327,7 +380,6 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       _ai = null;
       _beforeAi = null;
       _aiLineNo = const {};
-      _aiFig = const {};
     });
     ref.read(packingAiRepositoryProvider).decide(p.id, adopt: false);
   }
@@ -339,7 +391,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final p = _ai;
     if (p == null) return;
     final l = AppLocalizations.of(context);
-    final taken = pcPackingTaken(_pallets, _lines, _aiLineNo);
+    final taken = pcPackingTaken(_weighed, _lines, _aiLineNo);
     setState(() {
       _ai = null;
       _beforeAi = null;
@@ -442,8 +494,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         'class_code': _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
         'note': _note.text.trim().isEmpty ? null : _note.text.trim(),
         'pallets': [
-          for (final p in _pallets)
-            if (_lines.any((e) => e.pallet == p.no) || p.size != null || p.weightKg != null) p.toJson(),
+          for (final p in _weighed)
+            if (_lines.any((e) => e.pallet == p.no) || _filled(p)) p.toJson(),
         ],
         'lines': [for (final e in _lines) e.toJson()],
         if (!_terms.isEmpty) 'invoice': _terms.toJson(),
@@ -485,6 +537,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         title: Text(l.pcShipConfirmTitle),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(l.pcShipConfirmBody(fmtDay(_day), fmtQty(_lines.fold<int>(0, (a, e) => a + e.qty)))),
+          const SizedBox(height: 12),
+          Text('${l.frTitle}: ${_current().freightKg.toStringAsFixed(1)} kg',
+              key: const ValueKey('ship-freight'), style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(l.frGross(_current().palletsKg.toStringAsFixed(1))),
           if (none > 0) ...[
             const SizedBox(height: 12),
             Row(key: const ValueKey('ship-no-english'), crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -652,6 +708,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       _cartonBusy = false;
       _cartonNote = r is ApiSuccess<PcCartonLookup> ? l.paiCartonAutoDone(r.data.found, r.data.estimated) : null;
     });
+    await _readFacts();
   }
 
   /// The weights not known looked up (the knowledge, the catalogs, the
@@ -749,7 +806,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         shippedOn: _day,
         destination: _dest.text.trim().isEmpty ? null : _dest.text.trim(),
         classCode: _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
-        pallets: _pallets,
+        pallets: _weighed,
         lines: [..._lines]..sort((a, b) => a.pallet.compareTo(b.pallet)),
         totalQty: _lines.fold(0, (a, e) => a + e.qty),
         invoice: _terms,
@@ -847,9 +904,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final done = <PcOwnPlDone>[];
     setState(() {
       _lines = [];
-      _pallets = [const PcPallet(no: 1)];
+      _pallets = [_newPallet(1)];
       _pallet = 1;
-      _aiFig = const {};
     });
     // This shipment: every file (one after another), or the first.
     var base = 0;
@@ -858,7 +914,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       final nos = {...p.pallets, if (p.pallets.isEmpty) base + 1};
       setState(() {
         for (final no in nos) {
-          if (!_pallets.any((x) => x.no == no)) _pallets = [..._pallets, PcPallet(no: no)];
+          if (!_pallets.any((x) => x.no == no)) _pallets = [..._pallets, _newPallet(no)];
         }
         _pallets.sort((a, b) => a.no.compareTo(b.no));
       });
@@ -891,7 +947,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             'class_code': _cls.text.trim().isEmpty ? null : _cls.text.trim().toUpperCase(),
             'note': l.oplNoteFile(f.$1),
             'pallets': [
-              for (final no in p.pallets.toList()..sort()) PcPallet(no: no).toJson()
+              for (final no in p.pallets.toList()..sort()) _newPallet(no).toJson()
             ],
             'lines': [for (final t in p.takes) _packLineOf(byId[t.id]!, t.qty, t.pallet).toJson()],
           });
@@ -909,7 +965,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         learn.putIfAbsent(e.key, () => e.value);
       }
     }
-    if (learn.isNotEmpty) await repo.cartonLearn(learn.values.toList());
+    if (learn.isNotEmpty) {
+      await repo.cartonLearn(learn.values.toList());
+      if (mounted) await _readFacts();
+    }
     // What the files call their goods, for the Descriptions after (0309).
     final names = pcOwnPlLearn([for (final d in [...done, ...others]) d.pl]).names;
     if (names.isNotEmpty) await ref.read(goodsRepositoryProvider).learn(names);
@@ -1225,7 +1284,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               busy: _aiBusy,
               proposal: _ai,
               pallets: [
-                for (final p in _pallets)
+                for (final p in _weighed)
                   if (sums[p.no] != null)
                     (
                       no: p.no,
@@ -1233,8 +1292,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                       qty: sums[p.no]!.qty,
                       size: p.size,
                       kg: p.weightKg,
-                      cartons: _aiFig[p.no]?.cartons,
-                      heightCm: _aiFig[p.no]?.heightCm,
+                      cartons: _editable ? _loadOf(p).cartons : null,
+                      heightCm: _editable ? _loadOf(p).heightCm : null,
                     ),
               ],
               disabled: _busy,
@@ -1244,10 +1303,11 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               onPropose: () => _propose(),
               onUndo: _undoAi,
               onAgain: () => _propose(),
-              onSettings: rights.edit ? () => pcPalletSettingsDialog(context, ref.read(procurementRepositoryProvider)) : null,
+              onSettings: rights.edit ? _palletSettings : null,
               cartonNote: _cartonNote,
               cartonBusy: _cartonBusy,
-              onCartons: () => pcCartonDialog(context, ref.read(procurementRepositoryProvider), [
+              onCartons: () async {
+                await pcCartonDialog(context, ref.read(procurementRepositoryProvider), [
                 for (final g in pcStockGroups(_shownStock))
                   if ((g.first.line.productCode ?? '').trim().isNotEmpty)
                     (
@@ -1256,7 +1316,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                       weightG: g.first.line.unitWeightG,
                       maker: g.first.line.maker,
                     ),
-              ]),
+                ]);
+                await _readFacts();
+              },
               onShowList: () {
                 final c = _listKey.currentContext;
                 if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
@@ -1331,7 +1393,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                     key: const ValueKey('pallet-add'),
                     onPressed: () => setState(() {
                       final no = (_pallets.map((p) => p.no).fold(0, (a, b) => a > b ? a : b)) + 1;
-                      _pallets = [..._pallets, PcPallet(no: no)];
+                      _pallets = [..._pallets, _newPallet(no)];
                       _pallet = no;
                     }),
                     icon: const Icon(Icons.add),
@@ -1344,7 +1406,14 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 ])
               : null,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final p in _pallets)
+            if (_lines.isNotEmpty) ...[
+              _FreightTotal(
+                shipment: _current(),
+                loads: can ? [for (final p in _pallets) if (_lines.any((e) => e.pallet == p.no)) _loadOf(p)] : const [],
+              ),
+              const SizedBox(height: 12),
+            ],
+            for (final p in _weighed)
               _PalletCard(
                 key: ValueKey('pallet-${p.no}'),
                 pallet: p,
@@ -1352,8 +1421,12 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 current: can && p.no == _pallet,
                 editable: can,
                 pallets: _pallets.map((e) => e.no).toList(),
+                sizes: _palletSet.choices,
+                load: can ? _loadOf(p) : null,
+                lineLoad: (e) => pcLineLoad(e.qty, weightG: e.unitWeightG, carton: _facts[(e.productCode ?? '').trim()], set: _palletSet),
+                onRegister: ref.watch(pcRightsProvider).edit ? _palletSettings : null,
                 onSelect: () => setState(() => _pallet = p.no),
-                onPallet: (np) => setState(() => _pallets = [for (final x in _pallets) x.no == p.no ? np : x]),
+                onPallet: (f) => setState(() => _pallets = [for (final x in _pallets) x.no == p.no ? f(x) : x]),
                 onRemovePallet: _pallets.length > 1 && !_lines.any((e) => e.pallet == p.no)
                     ? () => setState(() {
                           _pallets = _pallets.where((x) => x.no != p.no).toList();
@@ -1646,6 +1719,10 @@ class _PalletCard extends StatelessWidget {
     required this.current,
     required this.editable,
     required this.pallets,
+    required this.sizes,
+    required this.load,
+    required this.lineLoad,
+    this.onRegister,
     required this.onSelect,
     required this.onPallet,
     required this.onRemovePallet,
@@ -1657,8 +1734,18 @@ class _PalletCard extends StatelessWidget {
   final bool current;
   final bool editable;
   final List<int> pallets;
+
+  /// The sizes to choose from (0317), and registering another.
+  final List<PcPalletSize> sizes;
+  final VoidCallback? onRegister;
+
+  /// What is on it, reckoned as it stands (null: shipped), and each line's.
+  final PcPalletLoad? load;
+  final PcLineLoad Function(PcPackLine e) lineLoad;
   final VoidCallback onSelect;
-  final ValueChanged<PcPallet> onPallet;
+
+  /// A change to the pallet, made to it as it is.
+  final ValueChanged<PcPallet Function(PcPallet p)> onPallet;
   final VoidCallback? onRemovePallet;
   final void Function(PcPackLine old, PcPackLine? nw) onLine;
 
@@ -1667,6 +1754,13 @@ class _PalletCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final total = lines.fold<int>(0, (a, e) => a + e.qty);
+    final x = load;
+    final split = x == null
+        ? l.pkGoodsCalc(_kg(lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0))))
+        : pallet.typed
+            ? null
+            : l.pzLoad('${x.cartons}', _g(x.loadKg), _g(x.baseKg));
+    final off = x != null && pallet.typed && (x.kg - (pallet.weightKg ?? 0)).abs() > 0.05;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -1683,35 +1777,31 @@ class _PalletCard extends StatelessWidget {
               if (current) StatusPill(tone: StatusTone.info, label: l.pcPalletCurrent, dense: true),
               Text('${l.pcColQty} ${fmtQty(total)}'),
               if (editable) ...[
-                SizedBox(
-                  width: 140,
-                  child: TextFormField(
-                    initialValue: pallet.size ?? '',
-                    decoration: InputDecoration(isDense: true, labelText: l.pcColPalletSize),
-                    onChanged: (v) => onPallet(
-                        PcPallet(no: pallet.no, size: v.trim().isEmpty ? null : v.trim(), weightKg: pallet.weightKg, note: pallet.note)),
-                  ),
+                _PalletSizeField(
+                  no: pallet.no,
+                  size: pallet.size,
+                  sizes: sizes,
+                  heightCm: lines.isEmpty ? null : x?.heightCm,
+                  onRegister: onRegister,
+                  onSize: (v) => onPallet((p) => p.withSize(v)),
                 ),
-                SizedBox(
-                  width: 100,
-                  child: TextFormField(
-                    initialValue: pallet.weightKg?.toString() ?? '',
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                        isDense: true,
-                        labelText: l.pcColWeight,
-                        helperText: l.pkGoodsCalc(_kg(lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0))))),
-                    onChanged: (v) =>
-                        onPallet(PcPallet(no: pallet.no, size: pallet.size, weightKg: double.tryParse(v.trim()), note: pallet.note)),
-                  ),
+                _PalletKgField(
+                  no: pallet.no,
+                  kg: pallet.weightKg,
+                  typed: pallet.typed,
+                  onKg: (v) => onPallet((p) => p.withKg(v, typed: true)),
+                  onReckon: lines.isEmpty ? null : () => onPallet((p) => p.withKg(null, typed: false)),
                 ),
                 if (onRemovePallet != null)
                   IconButton(tooltip: l.pcRemovePallet, onPressed: onRemovePallet, icon: const Icon(Icons.delete_outline)),
               ] else ...[
                 if (pallet.size != null) Text(pallet.size!),
                 if (pallet.weightKg != null) Text('${pallet.weightKg} kg'),
-                Text(l.pkGoodsCalc(_kg(lines.fold(0.0, (a, e) => a + (e.weightKg ?? 0))))),
               ],
+              if (lines.isNotEmpty && (split != null || off))
+                Text(off ? l.pzTyped(_g(x.kg)) : split!,
+                    key: ValueKey('pallet-parts-${pallet.no}'),
+                    style: t.textTheme.bodySmall?.copyWith(color: off ? Colors.amber.shade800 : null)),
             ]),
           ),
         ),
@@ -1729,7 +1819,12 @@ class _PalletCard extends StatelessWidget {
               if (e.classCode != null) e.classCode!,
               if (e.productCode != null) e.productCode!,
               if (e.janCode != null) e.janCode!,
-              e.unitWeightG == null ? l.pkNoWeight : '${_g(e.unitWeightG!)}g × ${e.qty} = ${_kg(e.weightKg!)} kg',
+              if (e.unitWeightG != null)
+                '${_g(e.unitWeightG!)}g × ${e.qty} = ${_kg(e.weightKg!)} kg'
+              else if (lineLoad(e) case (:final cartons, :final kg, m3: _, from: PcLoadFrom.carton))
+                l.pzLineEst('$cartons', _kg1(kg))
+              else
+                l.pkNoWeight,
             ].join(' · ')),
             trailing: editable
                 ? Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1761,6 +1856,176 @@ class _PalletCard extends StatelessWidget {
                 : Text(fmtQty(e.qty), style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
       ]),
+    );
+  }
+}
+
+/// The shipment's weight for freight (0318): without the pallets and their
+/// wrap; with them, and the volume, beside it; what of it is estimated.
+class _FreightTotal extends StatelessWidget {
+  const _FreightTotal({required this.shipment, required this.loads});
+
+  final PcShipment shipment;
+
+  /// Of the pallets with goods, as reckoned (none: shipped).
+  final List<PcPalletLoad> loads;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    final m3 = loads.fold<double>(0, (a, x) => a + x.m3);
+    final byCarton = loads.fold<int>(0, (a, x) => a + x.byCarton), typical = loads.fold<int>(0, (a, x) => a + x.typical);
+    final amber = t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800);
+    return Container(
+      key: const ValueKey('freight-total'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: t.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(spacing: 16, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(l.frTitle),
+          Text('${shipment.freightKg.toStringAsFixed(1)} kg',
+              key: const ValueKey('freight-kg'), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(l.frGross(shipment.palletsKg.toStringAsFixed(1)), style: t.textTheme.bodySmall),
+          if (m3 > 0)
+            Text(l.frVol(m3.toStringAsFixed(2), (m3 * 200).toStringAsFixed(0), (m3 * 1000).toStringAsFixed(0)), style: t.textTheme.bodySmall),
+        ]),
+        if (byCarton > 0) Text(l.frGuess('$byCarton'), style: amber),
+        if (typical > 0) Text(l.frUnknown('$typical'), style: amber),
+      ]),
+    );
+  }
+}
+
+String _kg1(double v) => _g((v * 10).roundToDouble() / 10);
+
+/// A pallet's weight: reckoned as goods are put on it, or put in by hand
+/// (then left as it is, with a way back to the reckoned one).
+class _PalletKgField extends StatefulWidget {
+  const _PalletKgField({required this.no, required this.kg, required this.typed, required this.onKg, this.onReckon});
+
+  final int no;
+  final double? kg;
+  final bool typed;
+  final ValueChanged<double?> onKg;
+  final VoidCallback? onReckon;
+
+  @override
+  State<_PalletKgField> createState() => _PalletKgFieldState();
+}
+
+class _PalletKgFieldState extends State<_PalletKgField> {
+  String get _shown => widget.kg == null ? '' : _g(widget.kg!);
+  late final _c = TextEditingController(text: _shown);
+
+  @override
+  void didUpdateWidget(_PalletKgField old) {
+    super.didUpdateWidget(old);
+    if (!widget.typed && _c.text != _shown) _c.text = _shown;
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SizedBox(
+      width: widget.typed && widget.onReckon != null ? 150 : 110,
+      child: TextFormField(
+        key: ValueKey('pallet-kg-${widget.no}'),
+        controller: _c,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+        decoration: InputDecoration(
+          isDense: true,
+          labelText: l.pcColWeight,
+          suffixIcon: widget.typed && widget.onReckon != null
+              ? IconButton(
+                  key: ValueKey('pallet-reckon-${widget.no}'),
+                  tooltip: l.pzRecalc,
+                  onPressed: widget.onReckon,
+                  icon: const Icon(Icons.calculate_outlined, size: 20))
+              : null,
+        ),
+        onChanged: (v) => widget.onKg(double.tryParse(v.trim())),
+      ),
+    );
+  }
+}
+
+/// A pallet's size: the registered ones in a pull-down, or written in.
+class _PalletSizeField extends StatefulWidget {
+  const _PalletSizeField(
+      {required this.no, required this.size, required this.sizes, required this.onSize, this.heightCm, this.onRegister});
+
+  final int no;
+  final String? size;
+  final List<PcPalletSize> sizes;
+
+  /// The height the AI reckoned, offered with the usual size.
+  final int? heightCm;
+  final ValueChanged<String?> onSize;
+  final VoidCallback? onRegister;
+
+  @override
+  State<_PalletSizeField> createState() => _PalletSizeFieldState();
+}
+
+class _PalletSizeFieldState extends State<_PalletSizeField> {
+  late final _c = TextEditingController(text: widget.size ?? '');
+
+  @override
+  void didUpdateWidget(_PalletSizeField old) {
+    super.didUpdateWidget(old);
+    // Set from outside (another usual size): shown; not while typing.
+    if ((widget.size ?? '') != _c.text.trim()) _c.text = widget.size ?? '';
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _pick(String? v) {
+    _c.text = v ?? '';
+    widget.onSize(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final h = widget.heightCm;
+    return SizedBox(
+      width: 230,
+      child: TextFormField(
+        key: ValueKey('pallet-size-${widget.no}'),
+        controller: _c,
+        decoration: InputDecoration(
+          isDense: true,
+          labelText: l.pcColPalletSize,
+          suffixIcon: MenuButton(
+            key: ValueKey('pallet-size-menu-${widget.no}'),
+            icon: Icons.arrow_drop_down,
+            tooltip: l.pzPick,
+            actions: [
+              for (final (i, s) in widget.sizes.indexed)
+                MenuAction([s.label, if (s.name != null) s.name!].join('  '), () => _pick(s.label), key: ValueKey('pallet-size-${widget.no}-$i')),
+              if (h != null && widget.sizes.isNotEmpty)
+                MenuAction(l.pzWithHeight(widget.sizes.first.withHeight(h)), () => _pick(widget.sizes.first.withHeight(h)),
+                    icon: Icons.height, key: ValueKey('pallet-size-${widget.no}-h')),
+              MenuAction(l.pzNone, () => _pick(null), key: ValueKey('pallet-size-${widget.no}-none')),
+              if (widget.onRegister != null)
+                MenuAction(l.pzRegister, widget.onRegister, icon: Icons.tune, key: ValueKey('pallet-size-${widget.no}-set')),
+            ],
+          ),
+        ),
+        onChanged: (v) => widget.onSize(v.trim().isEmpty ? null : v.trim()),
+      ),
     );
   }
 }

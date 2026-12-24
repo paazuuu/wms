@@ -7,6 +7,7 @@ import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/presentation/order_complete.dart';
 import '../../procurement/presentation/pc_ui.dart';
 import 'ai_keys_section.dart';
+import 'packing_section.dart';
 
 /// システム設定 (0271): what a system administrator sets — the due date's
 /// days after the order date, and how many days before it the date turns
@@ -87,6 +88,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ]),
       ),
+      const SizedBox(height: 16),
+      const PackingSection(),
       // The Gemini keys: the system administrator only (0300), not whoever
       // holds system.settings.
       if (ref.watch(pcRightsProvider).systemAdmin) ...[

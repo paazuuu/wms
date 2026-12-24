@@ -782,6 +782,19 @@ class FakeProcurementRepository implements ProcurementRepository {
     return ApiSuccess(s);
   }
 
+  /// 0317: the kinds of carton registered; those saved (and if still used).
+  List<PcCartonType> cartonKinds = [];
+  final cartonKindsSaved = <(PcCartonType, bool)>[];
+
+  @override
+  Future<ApiResult<List<PcCartonType>>> cartonTypes() async => ApiSuccess(cartonKinds);
+
+  @override
+  Future<ApiResult<bool>> saveCartonType(PcCartonType t, {bool active = true}) async {
+    cartonKindsSaved.add((t, active));
+    return const ApiSuccess(true);
+  }
+
   /// The 品番・注文日 set by hand with each question (0286).
   final askFilters = <(List<String>, DateTime?, DateTime?)>[];
   final askStates = <String?>[];

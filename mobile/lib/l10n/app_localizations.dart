@@ -7898,7 +7898,7 @@ abstract class AppLocalizations {
   /// No description provided for @shcBoxNoSize.
   ///
   /// In ja, this message translates to:
-  /// **'サイズか重さのない箱が {n} 個あります'**
+  /// **'サイズ（縦×横×高さ）か重さのない箱が {n} 個あります'**
   String shcBoxNoSize(int n);
 
   /// No description provided for @shcBoxGap.
@@ -14899,6 +14899,234 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ほか {n} 件を見る'**
   String hoOwedCases(String n);
+
+  /// No description provided for @pzSizes.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットのサイズ'**
+  String get pzSizes;
+
+  /// No description provided for @pzSizesHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'左の丸を付けたサイズが、いつも使うサイズです。新しいパレットとAIの振り分けに使います。ほかのサイズは、出庫の画面のサイズ欄で選べます。'**
+  String get pzSizesHelp;
+
+  /// No description provided for @pzDefault.
+  ///
+  /// In ja, this message translates to:
+  /// **'いつも使うサイズにする'**
+  String get pzDefault;
+
+  /// No description provided for @pzName.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前（任意）'**
+  String get pzName;
+
+  /// No description provided for @pzLength.
+  ///
+  /// In ja, this message translates to:
+  /// **'縦 mm'**
+  String get pzLength;
+
+  /// No description provided for @pzWidth.
+  ///
+  /// In ja, this message translates to:
+  /// **'横 mm'**
+  String get pzWidth;
+
+  /// No description provided for @pzKg.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さ kg'**
+  String get pzKg;
+
+  /// No description provided for @pzAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズを追加'**
+  String get pzAdd;
+
+  /// No description provided for @pzRemove.
+  ///
+  /// In ja, this message translates to:
+  /// **'外す'**
+  String get pzRemove;
+
+  /// No description provided for @pzBad.
+  ///
+  /// In ja, this message translates to:
+  /// **'縦と横は 300〜3000 mm で入れてください'**
+  String get pzBad;
+
+  /// No description provided for @pzPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録したサイズから選ぶ'**
+  String get pzPick;
+
+  /// No description provided for @pzWithHeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'{s}（高さは計算の見積もり）'**
+  String pzWithHeight(String s);
+
+  /// No description provided for @pzNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズなし'**
+  String get pzNone;
+
+  /// No description provided for @pzRegister.
+  ///
+  /// In ja, this message translates to:
+  /// **'サイズを登録・変更'**
+  String get pzRegister;
+
+  /// No description provided for @pzLoad.
+  ///
+  /// In ja, this message translates to:
+  /// **'荷物 約{n}箱 {kg} kg ＋ パレット・ラップ {base} kg'**
+  String pzLoad(String n, String kg, String base);
+
+  /// No description provided for @pzLineEst.
+  ///
+  /// In ja, this message translates to:
+  /// **'1個の重さは未登録 · 約{n}箱 {kg} kg（箱からの見積もり）'**
+  String pzLineEst(String n, String kg);
+
+  /// No description provided for @ctTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'段ボールの種類'**
+  String get ctTitle;
+
+  /// No description provided for @ctHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'よく使う段ボールを登録すると、「箱の情報」で選ぶだけでサイズと重さが入ります。登録しなくても使えます。重さが空欄なら、サイズから見積もります。'**
+  String get ctHelp;
+
+  /// No description provided for @ctName.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前'**
+  String get ctName;
+
+  /// No description provided for @ctSize.
+  ///
+  /// In ja, this message translates to:
+  /// **'縦×横×高さ（cm）'**
+  String get ctSize;
+
+  /// No description provided for @ctTare.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さ kg'**
+  String get ctTare;
+
+  /// No description provided for @ctAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'種類を追加'**
+  String get ctAdd;
+
+  /// No description provided for @ctNeedName.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前と縦・横・高さを入れてください'**
+  String get ctNeedName;
+
+  /// No description provided for @ctPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録した段ボールから選ぶ'**
+  String get ctPick;
+
+  /// No description provided for @ctSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'段ボールの種類を保存しました'**
+  String get ctSaved;
+
+  /// No description provided for @psTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット・段ボール'**
+  String get psTitle;
+
+  /// No description provided for @psNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'いつも使うパレット: {s}'**
+  String psNow(String s);
+
+  /// No description provided for @psOthers.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかに登録したサイズ: {s}'**
+  String psOthers(String s);
+
+  /// No description provided for @psCartons.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録した段ボール: {n} 種類'**
+  String psCartons(String n);
+
+  /// No description provided for @psPallet.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットの設定'**
+  String get psPallet;
+
+  /// No description provided for @frTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'運賃の対象になる重さ（パレットを除く）'**
+  String get frTitle;
+
+  /// No description provided for @frGross.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット込み {kg} kg'**
+  String frGross(String kg);
+
+  /// No description provided for @frVol.
+  ///
+  /// In ja, this message translates to:
+  /// **'容積 {m} m³（容積重量の目安: 航空便 {air} kg・船便 {sea} kg）'**
+  String frVol(String m, String air, String sea);
+
+  /// No description provided for @frGuess.
+  ///
+  /// In ja, this message translates to:
+  /// **'1個の重さが未登録の商品 {n} 件は、箱の情報からの見積もりです'**
+  String frGuess(String n);
+
+  /// No description provided for @frUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さも箱も分からない商品 {n} 件は、1箱5kgの仮の値です'**
+  String frUnknown(String n);
+
+  /// No description provided for @frList.
+  ///
+  /// In ja, this message translates to:
+  /// **'運賃の重さ {kg} kg'**
+  String frList(String kg);
+
+  /// No description provided for @pzTyped.
+  ///
+  /// In ja, this message translates to:
+  /// **'手で入れた重さ（計算では {kg} kg）'**
+  String pzTyped(String kg);
+
+  /// No description provided for @pzRecalc.
+  ///
+  /// In ja, this message translates to:
+  /// **'計算の重さに戻す'**
+  String get pzRecalc;
 }
 
 class _AppLocalizationsDelegate
