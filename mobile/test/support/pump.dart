@@ -11,6 +11,16 @@ import 'package:wms_mobile/l10n/app_localizations.dart';
 import 'fake_goods_repository.dart';
 import 'fake_procurement_repository.dart';
 
+/// The pull-down (or ⋮) [menu] opened, and [item] in it tapped.
+Future<void> tapMenu(WidgetTester tester, String menu, String item) async {
+  final m = find.byKey(ValueKey(menu));
+  await tester.ensureVisible(m);
+  await tester.tap(m);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.tap(find.byKey(ValueKey(item)));
+  await tester.pump();
+}
+
 /// [child] on a screen of its own, in Japanese, with every right, against
 /// [repo]; any route it goes to shows the location (so a test can see where).
 Future<void> pumpPc(WidgetTester tester, Widget child, FakeProcurementRepository repo,

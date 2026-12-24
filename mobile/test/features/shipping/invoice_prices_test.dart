@@ -77,9 +77,7 @@ void main() {
   Future<void> open(WidgetTester tester, FakeProcurementRepository repo, {Size size = const Size(1300, 1400)}) async {
     await pumpPc(tester, const ShipmentScreen(id: 7), repo, size: size);
     await tester.pump(const Duration(milliseconds: 100));
-    final b = find.byKey(const ValueKey('shipment-prices'));
-    await tester.ensureVisible(b);
-    await tester.tap(b);
+    await tapMenu(tester, 'invoice-menu', 'shipment-prices');
     await tester.pump(const Duration(milliseconds: 500));
   }
 

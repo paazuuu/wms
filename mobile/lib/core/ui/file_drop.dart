@@ -15,10 +15,13 @@ typedef DroppedFile = ({String name, Uint8List bytes});
 /// Let go elsewhere, the file goes to the only place on the screen, if
 /// there is one. Browsers only; elsewhere it is [child] as it is.
 class FileDropTarget extends StatefulWidget {
-  const FileDropTarget({super.key, required this.onFile, required this.child, this.extensions, this.label});
+  const FileDropTarget({super.key, required this.onFile, required this.child, this.extensions, this.label, this.onFiles});
 
   final void Function(String name, Uint8List bytes) onFile;
   final Widget child;
+
+  /// Takes all the files of a drop at once (else [onFile] the first).
+  final void Function(List<DroppedFile> files)? onFiles;
 
   /// The kinds of file taken (by extension, lower case); null: any.
   final List<String>? extensions;
@@ -47,9 +50,13 @@ class FileDropTarget extends StatefulWidget {
     best ??= _targets.length == 1 ? _targets.single : null;
     if (best == null) return false;
     final ext = best.widget.extensions;
-    final f = files.where((f) => ext == null || ext.contains(f.name.split('.').last.toLowerCase())).firstOrNull;
-    if (f == null) return false;
-    best.widget.onFile(f.name, f.bytes);
+    final taken = [for (final f in files) if (ext == null || ext.contains(f.name.split('.').last.toLowerCase())) f];
+    if (taken.isEmpty) return false;
+    if (best.widget.onFiles case final all?) {
+      all(taken);
+    } else {
+      best.widget.onFile(taken.first.name, taken.first.bytes);
+    }
     return true;
   }
 }

@@ -63,9 +63,7 @@ void main() {
       picker.saved.clear();
       await pumpPc(tester, ShipmentScreen(key: ValueKey(id), id: id), repo);
       await tester.pump(const Duration(milliseconds: 100));
-      final b = find.byKey(const ValueKey('shipment-export-set'));
-      await tester.ensureVisible(b);
-      await tester.tap(b);
+      await tapMenu(tester, 'shipment-more', 'shipment-export-set');
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(seconds: 5));
       expect(picker.saved.where((f) => f.startsWith('SH-00000${id}_')).length, made ? 1 : 0);
@@ -96,7 +94,7 @@ void main() {
         '3,玩具,QQQ9,6,,\n'
         ',,,54,,\n';
     picker.toPick.add(PlatformFile(name: 'my_pl.csv', size: csv.length, bytes: Uint8List.fromList(utf8.encode(csv))));
-    await tester.tap(find.byKey(const ValueKey('shipment-own-pl')));
+    await tapMenu(tester, 'packing-menu', 'shipment-own-pl');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('own-pl-result')), findsOneWidget);
     // 24 of ABC01 and the 10 left of ABC-02 packed; QQQ9 not in the stock.
@@ -163,7 +161,7 @@ void main() {
       ..add(csvFile('pl_1.csv', 'パレット,品番,数量\n1,BIG-1,40\n2,SML-2,100\n'))
       ..add(csvFile('pl_2.csv', 'パレット,品番,数量\n1,BIG-1,20\n'))
       ..add(csvFile('memo.csv', 'メモ\nこんにちは\n'));
-    await tester.tap(find.byKey(const ValueKey('shipment-own-pl')));
+    await tapMenu(tester, 'packing-menu', 'shipment-own-pl');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('own-pl-how')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('own-pl-split')));
@@ -197,7 +195,7 @@ void main() {
     picker.toPick
       ..add(csvFile('pl_a.csv', 'パレット,品番,数量\n1,BIG-1,30\n'))
       ..add(csvFile('pl_b.csv', 'パレット,品番,数量\n1,BIG-1,20\n2,SML-2,50\n'));
-    await tester.tap(find.byKey(const ValueKey('shipment-own-pl')));
+    await tapMenu(tester, 'packing-menu', 'shipment-own-pl');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('own-pl-merge')));
     await tester.pumpAndSettle();
@@ -265,12 +263,15 @@ void main() {
     await pumpPc(tester, const ShipmentScreen(), repo);
     // Nothing on a pallet yet: it says how to get there.
     expect(find.byKey(const ValueKey('ship-steps-empty')), findsOneWidget);
-    expect(tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('packing-office'))).onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('packing-menu')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.widget<MenuItemButton>(find.byKey(const ValueKey('packing-office'))).onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('packing-menu')));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const ValueKey('stock-add-11')));
     await tester.pump();
     expect(find.byKey(const ValueKey('ship-steps-empty')), findsNothing);
-    expect(find.text('パッキングリストをダウンロード（Excel）'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('packing-office')));
+    await tapMenu(tester, 'packing-menu', 'packing-office');
     await tester.pumpAndSettle();
     expect(repo.savedShipments, hasLength(1));
     final (owner, kind, name) = repo.docs.single;
@@ -306,7 +307,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('stock-search')), '');
     await tester.pump();
     expect(find.text('残 5'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('shipment-english')));
+    await tapMenu(tester, 'shipment-more', 'shipment-english');
     await tester.pumpAndSettle();
     expect(repo.askedEnglish, ['M 商品A']);
     expect(repo.namesEn, {11: 'EN M 商品A'});
@@ -360,7 +361,7 @@ void main() {
     ])
       ..invoiceDefaultsStored = const PcInvoiceTerms(shipperName: 'Our Co.', currency: 'JPY');
     await pumpPc(tester, const ShipmentScreen(id: 5), repo, size: const Size(1400, 1600));
-    await tester.tap(find.byKey(const ValueKey('shipment-invoice')));
+    await tapMenu(tester, 'invoice-menu', 'shipment-invoice');
     await tester.pumpAndSettle();
     String text(String k) => tester.widget<TextField>(find.byKey(ValueKey('invoice-$k'))).controller!.text;
     expect(text('shipper_name'), 'Our Co.');

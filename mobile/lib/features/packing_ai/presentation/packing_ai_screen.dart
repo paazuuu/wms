@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
+import '../../../core/ui/menu_button.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ai_harness/data/ai_harness_repository.dart';
@@ -399,18 +400,11 @@ class PkProposalScreen extends ConsumerWidget {
                 icon: const Icon(Icons.check),
                 label: Text(l.pkaAdopt),
               ),
-              FilledButton.tonalIcon(
-                key: const ValueKey('pka-adopt-changed'),
-                onPressed: () => _decide(context, ref, p, 'changed'),
-                icon: const Icon(Icons.upload_file),
-                label: Text(l.pkaAdoptChanged),
-              ),
-              TextButton.icon(
-                key: const ValueKey('pka-reject'),
-                onPressed: () => _decide(context, ref, p, 'reject'),
-                icon: const Icon(Icons.close),
-                label: Text(l.pkaReject),
-              ),
+              MenuButton(key: const ValueKey('pka-more'), tooltip: l.mnMore, actions: [
+                MenuAction(l.pkaAdoptChanged, () => _decide(context, ref, p, 'changed'),
+                    icon: Icons.upload_file, key: const ValueKey('pka-adopt-changed')),
+                MenuAction(l.pkaReject, () => _decide(context, ref, p, 'reject'), icon: Icons.close, key: const ValueKey('pka-reject')),
+              ]),
             ],
           ]),
           if (p.status == 'proposed')

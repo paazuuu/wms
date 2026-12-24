@@ -35,6 +35,11 @@ class NavGroup {
 /// The menu: 注文（発注 → 返信 → 正式発注 → 請求・支払）, 倉庫作業（納品 →
 /// 在庫整理・パッキング → 出庫・インボイス）, 資料（書類・商品ナレッジ・カタログ）.
 final List<NavGroup> navGroups = [
+  // 試験版 (0314): beside the screens there are, to be set against them.
+  NavGroup('trial', (l) => l.mfTrialGroup, [
+    NavEntry('inbox', '/inbox', Icons.drive_folder_upload_outlined, (l) => l.ibxNav, help: (l) => l.ibxNavHelp, right: NavRight.edit),
+    NavEntry('money', '/money', Icons.account_balance_outlined, (l) => l.mfNav, help: (l) => l.mfNavHelp, right: NavRight.edit),
+  ]),
   NavGroup('orders', (l) => l.navGroupOrders, [
     NavEntry('orders', '/orders', Icons.request_quote_outlined, (l) => l.navOrders, help: (l) => l.navOrdersHelp),
     NavEntry('order_new', '/orders/new', Icons.note_add_outlined, (l) => l.pcNewInquiry,
@@ -89,6 +94,10 @@ final List<NavGroup> navGroups = [
     id = 'undelivered';
   } else if (p.startsWith('/receipts')) {
     id = 'receipts';
+  } else if (p.startsWith('/inbox')) {
+    id = 'inbox';
+  } else if (p.startsWith('/money')) {
+    id = 'money';
   } else if (p.startsWith('/bills')) {
     id = 'bills';
   } else if (p.startsWith('/suppliers')) {

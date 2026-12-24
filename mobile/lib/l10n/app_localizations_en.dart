@@ -8157,4 +8157,348 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get etColInvAmount => 'Invoice amount';
+
+  @override
+  String get mnMakePl => 'Packing list';
+
+  @override
+  String get mnMakeInv => 'Invoice';
+
+  @override
+  String get mnAddPapers => 'Add papers received';
+
+  @override
+  String get mnReadFile => 'Read a file';
+
+  @override
+  String get mnFromPc => 'From this computer';
+
+  @override
+  String get mnMore => 'More';
+
+  @override
+  String get mfTrialGroup => 'Trial';
+
+  @override
+  String get mfNav => 'Money flow';
+
+  @override
+  String get mfNavHelp =>
+      'Each transfer, the bills it paid and their orders in one table (trial)';
+
+  @override
+  String get mfTrial =>
+      'Trial. The current bill screens still work; both keep the same records.';
+
+  @override
+  String get mfAdd => 'Add a transfer';
+
+  @override
+  String get mfAddDrop => 'Drop the transfer slip here';
+
+  @override
+  String get mfAll => 'All';
+
+  @override
+  String mfLook(String n) {
+    return 'To check $n';
+  }
+
+  @override
+  String mfUnpaid(String n) {
+    return 'Unpaid $n';
+  }
+
+  @override
+  String mfUnpaidTotal(String amount) {
+    return 'Unpaid total ¥$amount';
+  }
+
+  @override
+  String get mfAnySupplier => 'All suppliers';
+
+  @override
+  String get mfSearch => 'Amount, number, supplier, file name';
+
+  @override
+  String get mfColTransfer => 'Transfer';
+
+  @override
+  String get mfColBill => 'Bill';
+
+  @override
+  String get mfColOrder => 'Orders';
+
+  @override
+  String get mfColState => 'State';
+
+  @override
+  String get mfNotPaid => 'Not paid yet';
+
+  @override
+  String get mfNoSlip => 'Paid (no transfer kept)';
+
+  @override
+  String mfLeft(String amount) {
+    return '¥$amount on no bill yet';
+  }
+
+  @override
+  String get mfNoBill => 'Not put on any bill yet';
+
+  @override
+  String mfPart(String part) {
+    return 'of which ¥$part';
+  }
+
+  @override
+  String mfTogether(String n) {
+    return '$n bills paid together';
+  }
+
+  @override
+  String get mfOverPaid => 'Paid too much';
+
+  @override
+  String get mfLate => 'Overdue';
+
+  @override
+  String get mfTaxOff => 'Lines and amount differ';
+
+  @override
+  String mfStray(String n) {
+    return '$n pcs on no order';
+  }
+
+  @override
+  String get mfNoAmount => 'No amount';
+
+  @override
+  String mfRest(String amount) {
+    return 'Unpaid ¥$amount';
+  }
+
+  @override
+  String mfShort(String n) {
+    return '$n pcs billed, not delivered';
+  }
+
+  @override
+  String mfUnsure(String n) {
+    return '$n pcs guessed';
+  }
+
+  @override
+  String get mfNoOrder => 'On no order';
+
+  @override
+  String get mfFine => 'Matches';
+
+  @override
+  String get mfNothing => 'Nothing here';
+
+  @override
+  String get mfRechoose => 'Choose the bills again';
+
+  @override
+  String get mfSlip => 'Save the slip';
+
+  @override
+  String get mfVoid => 'Undo this transfer';
+
+  @override
+  String mfVoidAsk(String amount) {
+    return 'Undo the ¥$amount transfer and mark its bills unpaid?';
+  }
+
+  @override
+  String get mfVoided => 'Transfer undone';
+
+  @override
+  String get mfPick => 'Choose the slip (optional)';
+
+  @override
+  String get mfAmount => 'Amount sent';
+
+  @override
+  String get mfDay => 'Sent on';
+
+  @override
+  String get mfWhich => 'Which bills does it pay?';
+
+  @override
+  String get mfOneFit => 'Bills that match the amount exactly';
+
+  @override
+  String mfManyFits(String n) {
+    return 'Several candidates ($n). Choose the right one';
+  }
+
+  @override
+  String mfFitsShown(String n) {
+    return 'Only the nearest $n are shown';
+  }
+
+  @override
+  String get mfNoFit =>
+      'No exact match. Choose below, or keep it without a bill';
+
+  @override
+  String mfByHand(String n) {
+    return 'Choose by hand ($n unpaid)';
+  }
+
+  @override
+  String mfOrdersOf(String orders) {
+    return 'Orders $orders';
+  }
+
+  @override
+  String mfSpread(String bill, String amount) {
+    return '¥$amount on $bill';
+  }
+
+  @override
+  String get mfRecord => 'Record';
+
+  @override
+  String get mfKeepNoBill => 'Keep without a bill';
+
+  @override
+  String mfRecorded(String amount) {
+    return 'Transfer of ¥$amount recorded';
+  }
+
+  @override
+  String get mfTwiceAsk =>
+      'A transfer of the same day and amount is recorded already. Record it as another one?';
+
+  @override
+  String get mfTwiceYes => 'Record as another';
+
+  @override
+  String get mfTwiceNote => 'The same day and amount is recorded already';
+
+  @override
+  String get mfRefund =>
+      'The file name says a refund. Do not record a refund here';
+
+  @override
+  String get mfErrTooMuch => 'The bills come to more than was sent';
+
+  @override
+  String get mfErrGone => 'This transfer was undone';
+
+  @override
+  String get mfErrAmountDay => 'Enter the amount and the day';
+
+  @override
+  String get ibxNav => 'Add papers';
+
+  @override
+  String get ibxNavHelp =>
+      'Put in any papers at once; each goes to its place (trial)';
+
+  @override
+  String get ibxTrial =>
+      'Trial. The current ways still work. Here each file is only given a likely place; it is saved after you check it on the next screen.';
+
+  @override
+  String get ibxDrop => 'Drop files here (any number)';
+
+  @override
+  String get ibxPick => 'Choose files';
+
+  @override
+  String get ibxKinds =>
+      'Orders, answers, deliveries, bills, slips, PL, INV, permits, B/L';
+
+  @override
+  String get ibxKind => 'Kind';
+
+  @override
+  String get ibxOrder => 'Order';
+
+  @override
+  String get ibxAnswer => 'Supplier\'s answer';
+
+  @override
+  String get ibxReply => 'Our reply';
+
+  @override
+  String get ibxConfirm => 'Final order';
+
+  @override
+  String get ibxDelivery => 'Delivery note';
+
+  @override
+  String get ibxBill => 'Bill';
+
+  @override
+  String get ibxTransfer => 'Transfer slip';
+
+  @override
+  String get ibxPl => 'Packing list';
+
+  @override
+  String get ibxInv => 'Invoice';
+
+  @override
+  String get ibxPermit => 'Export permit';
+
+  @override
+  String get ibxBl => 'B/L, AWB';
+
+  @override
+  String get ibxSupplier => 'Supplier';
+
+  @override
+  String get ibxCase => 'Which order';
+
+  @override
+  String get ibxShipment => 'Which shipment';
+
+  @override
+  String get ibxGuess => 'A guess. Please check';
+
+  @override
+  String get ibxNoKind => 'Kind unknown. Please choose';
+
+  @override
+  String get ibxNoCase => 'No order found';
+
+  @override
+  String get ibxNoShipment => 'No shipment yet';
+
+  @override
+  String get ibxGoRead => 'Read and check';
+
+  @override
+  String get ibxGoPay => 'Match with bills';
+
+  @override
+  String get ibxGoKeep => 'Keep with the shipment';
+
+  @override
+  String get ibxSorting => 'Finding the kind';
+
+  @override
+  String get ibxDone => 'Recorded';
+
+  @override
+  String get ibxOpen => 'Open';
+
+  @override
+  String get ibxRemove => 'Take off this list';
+
+  @override
+  String get ibxClearDone => 'Take off the done ones';
+
+  @override
+  String ibxLeft(String n) {
+    return '$n left';
+  }
+
+  @override
+  String get mfChoose => 'Choose the bills';
 }

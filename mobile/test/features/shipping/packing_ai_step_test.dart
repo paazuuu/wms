@@ -172,11 +172,11 @@ void main() {
 
     // Checked before it is saved, in Excel or ONLYOFFICE: the Descriptions
     // missing are asked for first; the shipment is not saved by it.
-    await tester.tap(find.byKey(const ValueKey('pai-excel')));
+    await tapMenu(tester, 'pai-look', 'pai-excel');
     await tester.pumpAndSettle();
     expect(picker.saved.single, endsWith('_PL確認用.xlsx'));
     expect(repo.namesEn.keys, unorderedEquals([11, 12]));
-    await tester.tap(find.byKey(const ValueKey('pai-office')));
+    await tapMenu(tester, 'pai-look', 'pai-office');
     await tester.pumpAndSettle();
     expect(repo.workDocs.single.$2, 'packing_list');
     expect(repo.officeAsked, hasLength(1));
@@ -210,7 +210,7 @@ void main() {
     // 商品B by hand first: only 商品A is left for the AI.
     await tester.tap(find.byKey(const ValueKey('stock-add-12')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('pai-propose')));
+    await tapMenu(tester, 'pack-more', 'pai-propose');
     await tester.pumpAndSettle();
     expect(find.textContaining('1 品目・55 点'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('pai-conditions')), '高さ150cmまで');
@@ -310,7 +310,7 @@ void main() {
     await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
         size: const Size(1500, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(_Packing())]);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('pai-cartons')));
+    await tapMenu(tester, 'pai-more', 'pai-cartons');
     await tester.pumpAndSettle();
     // ABC-2 has no carton: shown first, only what is missing.
     expect(find.text('箱の分かっている商品 1 / 2'), findsOneWidget);
@@ -343,7 +343,7 @@ void main() {
     await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
         size: const Size(1500, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(_Packing())]);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('pai-settings')));
+    await tapMenu(tester, 'pai-more', 'pai-settings');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('cb-height')), '120');
     await tester.enterText(find.byKey(const ValueKey('cb-pallet-kg')), '15');
@@ -361,7 +361,7 @@ void main() {
     await pumpPc(tester, const ShipmentScreen(classCode: 'AB12'), repo,
         size: const Size(1500, 2600), overrides: [packingAiRepositoryProvider.overrideWithValue(_Packing())]);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('pai-cartons')));
+    await tapMenu(tester, 'pai-more', 'pai-cartons');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('cb-ai')));
     await tester.pumpAndSettle();
@@ -388,7 +388,7 @@ void main() {
     expect(repo.cartonsAsked, ['ABC-2']);
     expect(find.text('外箱: Webで 0 件・AIの見積もり 1 件を入れました（「外箱」で確かめて直せます）'), findsOneWidget);
     // Shown as the AI's estimate, its reason on hover.
-    await tester.tap(find.byKey(const ValueKey('pai-cartons')));
+    await tapMenu(tester, 'pai-more', 'pai-cartons');
     await tester.pumpAndSettle();
     expect(find.text('箱の分かっている商品 2 / 2'), findsOneWidget);
     expect(find.text('AIの見積もり'), findsOneWidget);

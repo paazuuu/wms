@@ -6791,5 +6791,234 @@
   },
   "inpRemake": "インボイス単価を保存しました。インボイスはもう一度作ってください",
   "etColInvPrice": "インボイス単価",
-  "etColInvAmount": "インボイス金額"
+  "etColInvAmount": "インボイス金額",
+  "mnMakePl": "PLを作る・確認",
+  "mnMakeInv": "INVを作る・確認",
+  "mnAddPapers": "届いた書類を入れる",
+  "mnReadFile": "ファイルを読む",
+  "mnFromPc": "このパソコンのファイルから",
+  "mnMore": "ほかの操作",
+  "mfTrialGroup": "試験版",
+  "mfNav": "お金の流れ",
+  "mfNavHelp": "振込がどの請求書・どの注文の分かを1つの表で見る（試験版）",
+  "mfTrial": "試験版です。今までの「請求書（仕入先）」「支払待ち」もそのまま使えます。どちらで記録しても同じデータです。",
+  "mfAdd": "振込を入れる",
+  "mfAddDrop": "ここに振込控えを置く",
+  "mfAll": "すべて",
+  "mfLook": "要確認 {n}",
+  "@mfLook": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfUnpaid": "未払い {n}",
+  "@mfUnpaid": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfUnpaidTotal": "未払い合計 ¥{amount}",
+  "@mfUnpaidTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mfAnySupplier": "仕入先すべて",
+  "mfSearch": "金額・番号・仕入先・ファイル名",
+  "mfColTransfer": "振込",
+  "mfColBill": "請求書",
+  "mfColOrder": "注文",
+  "mfColState": "状態",
+  "mfNotPaid": "まだ払っていない",
+  "mfNoSlip": "支払済み（振込の記録なし）",
+  "mfLeft": "請求書が決まっていない残り ¥{amount}",
+  "@mfLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mfNoBill": "どの請求書の分かまだ決まっていません",
+  "mfPart": "このうち ¥{part}",
+  "@mfPart": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "mfTogether": "{n}件の請求書をまとめて支払い",
+  "@mfTogether": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfOverPaid": "払いすぎ",
+  "mfLate": "期日を過ぎた",
+  "mfTaxOff": "明細と金額が合わない",
+  "mfStray": "注文にない商品 {n}点",
+  "@mfStray": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfNoAmount": "金額が未入力",
+  "mfRest": "未払い ¥{amount}",
+  "@mfRest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mfShort": "請求済みで未納 {n}点",
+  "@mfShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfUnsure": "注文は目星 {n}点",
+  "@mfUnsure": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfNoOrder": "注文につながっていない",
+  "mfFine": "一致",
+  "mfNothing": "当てはまるものはありません",
+  "mfRechoose": "請求書を選び直す",
+  "mfSlip": "振込控えを保存",
+  "mfVoid": "この振込の記録を取り消す",
+  "mfVoidAsk": "¥{amount} の振込の記録を取り消し、請求書を未払いに戻しますか？",
+  "@mfVoidAsk": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mfVoided": "振込の記録を取り消しました",
+  "mfPick": "振込控えを選ぶ（任意）",
+  "mfAmount": "振り込んだ金額",
+  "mfDay": "振込日",
+  "mfWhich": "どの請求書の支払いですか？",
+  "mfOneFit": "金額がぴったり合う請求書が見つかりました",
+  "mfManyFits": "候補が複数あります（{n}通り）。合っているものを選んでください",
+  "@mfManyFits": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfFitsShown": "近い順に{n}通りだけ表示しています",
+  "@mfFitsShown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfNoFit": "ぴったり合う組み合わせはありません。下から選ぶか、請求書なしで残せます",
+  "mfByHand": "自分で選ぶ（未払い {n}件）",
+  "@mfByHand": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfOrdersOf": "注文 {orders}",
+  "@mfOrdersOf": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "mfSpread": "{bill} に ¥{amount}",
+  "@mfSpread": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mfRecord": "この内容で記録",
+  "mfKeepNoBill": "請求書なしで残す",
+  "mfRecorded": "振込 ¥{amount} を記録しました",
+  "@mfRecorded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mfTwiceAsk": "同じ日・同じ金額の振込がもう記録されています。別の振込として記録しますか？",
+  "mfTwiceYes": "別の振込として記録",
+  "mfTwiceNote": "同じ日・同じ金額の振込が記録済みです",
+  "mfRefund": "ファイル名では返金のようです。振込ではなく返金なら、ここでは記録しないでください",
+  "mfErrTooMuch": "請求書に入れた合計が、振り込んだ金額を超えています",
+  "mfErrGone": "この振込の記録は取り消されています",
+  "mfErrAmountDay": "金額と振込日を入れてください",
+  "ibxNav": "書類を入れる",
+  "ibxNavHelp": "注文・回答・納品・請求・振込・輸出の書類を、種類を気にせずまとめて入れる（試験版）",
+  "ibxTrial": "試験版です。今までの入れ方もそのまま使えます。ここではファイル名と中の文字から行き先の候補を出すだけで、保存は次の画面で確認してからです。",
+  "ibxDrop": "ここにファイルを置く（いくつでも）",
+  "ibxPick": "ファイルを選ぶ",
+  "ibxKinds": "注文・回答・納品書・請求書・振込控え・PL・INV・輸出許可・B/L",
+  "ibxKind": "書類の種類",
+  "ibxOrder": "注文",
+  "ibxAnswer": "仕入先の回答",
+  "ibxReply": "最終案（こちらの返信）",
+  "ibxConfirm": "正式発注",
+  "ibxDelivery": "納品書・納品明細",
+  "ibxBill": "請求書",
+  "ibxTransfer": "振込控え",
+  "ibxPl": "パッキングリスト",
+  "ibxInv": "インボイス",
+  "ibxPermit": "輸出許可通知書",
+  "ibxBl": "B/L・AWB",
+  "ibxSupplier": "仕入先",
+  "ibxCase": "どの注文の分か",
+  "ibxShipment": "どの出庫の分か",
+  "ibxGuess": "目星です。合っているか確かめてください",
+  "ibxNoKind": "種類が分かりません。選んでください",
+  "ibxNoCase": "当てはまる注文が見つかりません",
+  "ibxNoShipment": "出庫がまだありません",
+  "ibxGoRead": "読み取って確認",
+  "ibxGoPay": "請求書と合わせる",
+  "ibxGoKeep": "出庫に入れる",
+  "ibxSorting": "種類を調べています",
+  "ibxDone": "記録しました",
+  "ibxOpen": "開く",
+  "ibxRemove": "この一覧から外す",
+  "ibxClearDone": "済んだものを外す",
+  "ibxLeft": "残り {n}件",
+  "@ibxLeft": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mfChoose": "請求書を選ぶ"
 }

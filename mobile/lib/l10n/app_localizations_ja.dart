@@ -8011,4 +8011,341 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get etColInvAmount => 'インボイス金額';
+
+  @override
+  String get mnMakePl => 'PLを作る・確認';
+
+  @override
+  String get mnMakeInv => 'INVを作る・確認';
+
+  @override
+  String get mnAddPapers => '届いた書類を入れる';
+
+  @override
+  String get mnReadFile => 'ファイルを読む';
+
+  @override
+  String get mnFromPc => 'このパソコンのファイルから';
+
+  @override
+  String get mnMore => 'ほかの操作';
+
+  @override
+  String get mfTrialGroup => '試験版';
+
+  @override
+  String get mfNav => 'お金の流れ';
+
+  @override
+  String get mfNavHelp => '振込がどの請求書・どの注文の分かを1つの表で見る（試験版）';
+
+  @override
+  String get mfTrial => '試験版です。今までの「請求書（仕入先）」「支払待ち」もそのまま使えます。どちらで記録しても同じデータです。';
+
+  @override
+  String get mfAdd => '振込を入れる';
+
+  @override
+  String get mfAddDrop => 'ここに振込控えを置く';
+
+  @override
+  String get mfAll => 'すべて';
+
+  @override
+  String mfLook(String n) {
+    return '要確認 $n';
+  }
+
+  @override
+  String mfUnpaid(String n) {
+    return '未払い $n';
+  }
+
+  @override
+  String mfUnpaidTotal(String amount) {
+    return '未払い合計 ¥$amount';
+  }
+
+  @override
+  String get mfAnySupplier => '仕入先すべて';
+
+  @override
+  String get mfSearch => '金額・番号・仕入先・ファイル名';
+
+  @override
+  String get mfColTransfer => '振込';
+
+  @override
+  String get mfColBill => '請求書';
+
+  @override
+  String get mfColOrder => '注文';
+
+  @override
+  String get mfColState => '状態';
+
+  @override
+  String get mfNotPaid => 'まだ払っていない';
+
+  @override
+  String get mfNoSlip => '支払済み（振込の記録なし）';
+
+  @override
+  String mfLeft(String amount) {
+    return '請求書が決まっていない残り ¥$amount';
+  }
+
+  @override
+  String get mfNoBill => 'どの請求書の分かまだ決まっていません';
+
+  @override
+  String mfPart(String part) {
+    return 'このうち ¥$part';
+  }
+
+  @override
+  String mfTogether(String n) {
+    return '$n件の請求書をまとめて支払い';
+  }
+
+  @override
+  String get mfOverPaid => '払いすぎ';
+
+  @override
+  String get mfLate => '期日を過ぎた';
+
+  @override
+  String get mfTaxOff => '明細と金額が合わない';
+
+  @override
+  String mfStray(String n) {
+    return '注文にない商品 $n点';
+  }
+
+  @override
+  String get mfNoAmount => '金額が未入力';
+
+  @override
+  String mfRest(String amount) {
+    return '未払い ¥$amount';
+  }
+
+  @override
+  String mfShort(String n) {
+    return '請求済みで未納 $n点';
+  }
+
+  @override
+  String mfUnsure(String n) {
+    return '注文は目星 $n点';
+  }
+
+  @override
+  String get mfNoOrder => '注文につながっていない';
+
+  @override
+  String get mfFine => '一致';
+
+  @override
+  String get mfNothing => '当てはまるものはありません';
+
+  @override
+  String get mfRechoose => '請求書を選び直す';
+
+  @override
+  String get mfSlip => '振込控えを保存';
+
+  @override
+  String get mfVoid => 'この振込の記録を取り消す';
+
+  @override
+  String mfVoidAsk(String amount) {
+    return '¥$amount の振込の記録を取り消し、請求書を未払いに戻しますか？';
+  }
+
+  @override
+  String get mfVoided => '振込の記録を取り消しました';
+
+  @override
+  String get mfPick => '振込控えを選ぶ（任意）';
+
+  @override
+  String get mfAmount => '振り込んだ金額';
+
+  @override
+  String get mfDay => '振込日';
+
+  @override
+  String get mfWhich => 'どの請求書の支払いですか？';
+
+  @override
+  String get mfOneFit => '金額がぴったり合う請求書が見つかりました';
+
+  @override
+  String mfManyFits(String n) {
+    return '候補が複数あります（$n通り）。合っているものを選んでください';
+  }
+
+  @override
+  String mfFitsShown(String n) {
+    return '近い順に$n通りだけ表示しています';
+  }
+
+  @override
+  String get mfNoFit => 'ぴったり合う組み合わせはありません。下から選ぶか、請求書なしで残せます';
+
+  @override
+  String mfByHand(String n) {
+    return '自分で選ぶ（未払い $n件）';
+  }
+
+  @override
+  String mfOrdersOf(String orders) {
+    return '注文 $orders';
+  }
+
+  @override
+  String mfSpread(String bill, String amount) {
+    return '$bill に ¥$amount';
+  }
+
+  @override
+  String get mfRecord => 'この内容で記録';
+
+  @override
+  String get mfKeepNoBill => '請求書なしで残す';
+
+  @override
+  String mfRecorded(String amount) {
+    return '振込 ¥$amount を記録しました';
+  }
+
+  @override
+  String get mfTwiceAsk => '同じ日・同じ金額の振込がもう記録されています。別の振込として記録しますか？';
+
+  @override
+  String get mfTwiceYes => '別の振込として記録';
+
+  @override
+  String get mfTwiceNote => '同じ日・同じ金額の振込が記録済みです';
+
+  @override
+  String get mfRefund => 'ファイル名では返金のようです。振込ではなく返金なら、ここでは記録しないでください';
+
+  @override
+  String get mfErrTooMuch => '請求書に入れた合計が、振り込んだ金額を超えています';
+
+  @override
+  String get mfErrGone => 'この振込の記録は取り消されています';
+
+  @override
+  String get mfErrAmountDay => '金額と振込日を入れてください';
+
+  @override
+  String get ibxNav => '書類を入れる';
+
+  @override
+  String get ibxNavHelp => '注文・回答・納品・請求・振込・輸出の書類を、種類を気にせずまとめて入れる（試験版）';
+
+  @override
+  String get ibxTrial =>
+      '試験版です。今までの入れ方もそのまま使えます。ここではファイル名と中の文字から行き先の候補を出すだけで、保存は次の画面で確認してからです。';
+
+  @override
+  String get ibxDrop => 'ここにファイルを置く（いくつでも）';
+
+  @override
+  String get ibxPick => 'ファイルを選ぶ';
+
+  @override
+  String get ibxKinds => '注文・回答・納品書・請求書・振込控え・PL・INV・輸出許可・B/L';
+
+  @override
+  String get ibxKind => '書類の種類';
+
+  @override
+  String get ibxOrder => '注文';
+
+  @override
+  String get ibxAnswer => '仕入先の回答';
+
+  @override
+  String get ibxReply => '最終案（こちらの返信）';
+
+  @override
+  String get ibxConfirm => '正式発注';
+
+  @override
+  String get ibxDelivery => '納品書・納品明細';
+
+  @override
+  String get ibxBill => '請求書';
+
+  @override
+  String get ibxTransfer => '振込控え';
+
+  @override
+  String get ibxPl => 'パッキングリスト';
+
+  @override
+  String get ibxInv => 'インボイス';
+
+  @override
+  String get ibxPermit => '輸出許可通知書';
+
+  @override
+  String get ibxBl => 'B/L・AWB';
+
+  @override
+  String get ibxSupplier => '仕入先';
+
+  @override
+  String get ibxCase => 'どの注文の分か';
+
+  @override
+  String get ibxShipment => 'どの出庫の分か';
+
+  @override
+  String get ibxGuess => '目星です。合っているか確かめてください';
+
+  @override
+  String get ibxNoKind => '種類が分かりません。選んでください';
+
+  @override
+  String get ibxNoCase => '当てはまる注文が見つかりません';
+
+  @override
+  String get ibxNoShipment => '出庫がまだありません';
+
+  @override
+  String get ibxGoRead => '読み取って確認';
+
+  @override
+  String get ibxGoPay => '請求書と合わせる';
+
+  @override
+  String get ibxGoKeep => '出庫に入れる';
+
+  @override
+  String get ibxSorting => '種類を調べています';
+
+  @override
+  String get ibxDone => '記録しました';
+
+  @override
+  String get ibxOpen => '開く';
+
+  @override
+  String get ibxRemove => 'この一覧から外す';
+
+  @override
+  String get ibxClearDone => '済んだものを外す';
+
+  @override
+  String ibxLeft(String n) {
+    return '残り $n件';
+  }
+
+  @override
+  String get mfChoose => '請求書を選ぶ';
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/file_drop.dart';
+import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
@@ -21,7 +22,10 @@ import 'reply_proposal.dart';
 /// read from the document that came (Excel, PDF) or typed. Lines the file
 /// names that the case lacks are added to it (marked).
 class StepScreen extends ConsumerStatefulWidget {
-  const StepScreen({super.key, required this.pcCase, required this.kind});
+  const StepScreen({super.key, required this.pcCase, required this.kind, this.start});
+
+  /// A file handed over (書類を入れる), read as the screen opens.
+  final (String, Uint8List)? start;
 
   final PcCase pcCase;
   final PcStepKind kind;
@@ -42,6 +46,16 @@ class _StepScreenState extends ConsumerState<StepScreen> {
 
   /// Scrolls the rows of a long table (the card's chips go to a row).
   final _rowsCtl = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.start != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _read(dropped: widget.start);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -246,29 +260,19 @@ class _StepScreenState extends ConsumerState<StepScreen> {
                     icon: const Icon(Icons.auto_awesome, size: 18),
                     label: Text(l.rpAccept),
                   ),
-                OutlinedButton.icon(
-                  key: const ValueKey('step-read'),
-                  onPressed: _read,
-                  icon: const Icon(Icons.upload_file),
-                  label: Text(l.pcReadFile),
-                ),
-                OutlinedButton.icon(
-                  key: const ValueKey('step-read-doc'),
-                  onPressed: () => _read(fromDocs: true),
-                  icon: const Icon(Icons.folder_open_outlined),
-                  label: Text(l.pcReadFromDocs),
-                ),
+                MenuButton(key: const ValueKey('step-read-menu'), label: l.mnReadFile, icon: Icons.upload_file, actions: [
+                  MenuAction(l.mnFromPc, _read, icon: Icons.upload_file, key: const ValueKey('step-read')),
+                  MenuAction(l.pcReadFromDocs, () => _read(fromDocs: true), icon: Icons.folder_open_outlined, key: const ValueKey('step-read-doc')),
+                ]),
                 OutlinedButton.icon(
                   key: const ValueKey('step-fill'),
                   onPressed: _fillFromPrevious,
                   icon: const Icon(Icons.content_copy_outlined),
                   label: Text(widget.kind == PcStepKind.delivery ? l.pcFillRemaining : l.pcFillPrevious),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
-                  icon: const Icon(Icons.add),
-                  label: Text(l.pcAddRow),
-                ),
+                MenuButton(key: const ValueKey('step-more'), tooltip: l.mnMore, actions: [
+                  MenuAction(l.pcAddRow, () => setState(() => _rows.add(PcEditRow(const PcLine()))), icon: Icons.add, key: const ValueKey('step-add-row')),
+                ]),
               ]),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(widget.kind == PcStepKind.delivery ? l.pcDeliveryHint : l.pcStepHint, style: Theme.of(context).textTheme.bodySmall),

@@ -304,7 +304,7 @@ void main() {
         overrides: [packingAiRepositoryProvider.overrideWithValue(pk)]);
     expect(find.text('提案中'), findsOneWidget);
     picker.toPick.add(_file('直したパッキング.xlsx'));
-    await tester.tap(find.byKey(const ValueKey('pka-adopt-changed')));
+    await tapMenu(tester, 'pka-more', 'pka-adopt-changed');
     await tester.pumpAndSettle();
 
     final (id, adopt, taken, name) = pk.decided.single;
@@ -323,7 +323,7 @@ void main() {
     final pk = _FakePacking();
     await pumpPc(tester, const PkProposalScreen(id: 5), FakeProcurementRepository(),
         overrides: [packingAiRepositoryProvider.overrideWithValue(pk)]);
-    await tester.tap(find.byKey(const ValueKey('pka-reject')));
+    await tapMenu(tester, 'pka-more', 'pka-reject');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('pka-confirm')));
     await tester.pumpAndSettle();

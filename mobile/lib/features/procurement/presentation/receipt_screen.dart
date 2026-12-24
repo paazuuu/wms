@@ -203,19 +203,34 @@ class _Row {
 /// A delivery note put in: the supplier, the file read, each line's
 /// allotment shown, and recorded.
 class ReceiptNewScreen extends ConsumerStatefulWidget {
-  const ReceiptNewScreen({super.key});
+  const ReceiptNewScreen({super.key, this.start});
+
+  /// A file handed over (書類を入れる) with its supplier: read as the screen
+  /// opens; the screen then gives back where the record is.
+  final PcHandOver? start;
 
   @override
   ConsumerState<ReceiptNewScreen> createState() => _ReceiptNewScreenState();
 }
 
 class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
-  Named? _supplier;
+  late Named? _supplier = widget.start?.supplier;
   DateTime _on = DateTime.now();
   final _docNo = TextEditingController();
   PcPicked? _file;
   List<_Row> _rows = [];
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.start case final f?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final got = await pcReadBytes(context, ref, PcStepKind.delivery, f.name, f.bytes);
+        if (got != null && mounted) await _take(got);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -232,6 +247,10 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
     if (_supplier == null) return pcToast(context, l.rvPickFirst);
     final got = await pcPickAndRead(context, ref, PcStepKind.delivery);
     if (got == null || !mounted) return;
+    await _take(got);
+  }
+
+  Future<void> _take(PcPicked got) async {
     setState(() {
       _file = got;
       _rows = [
@@ -278,6 +297,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
     ref.invalidate(pcUndeliveredProvider);
     ref.invalidate(pcOrdersProvider);
     pcToast(context, l.rvSaved('RC-${id.toString().padLeft(6, '0')}'));
+    if (widget.start != null) return Navigator.of(context).pop(AppRoutes.receipt(id));
     context.go(AppRoutes.receipt(id));
   }
 
@@ -289,7 +309,9 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
     final planned = _rows.isNotEmpty && _rows.every((r) => r.plan != null);
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.receipts)),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => widget.start != null ? Navigator.of(context).pop() : context.go(AppRoutes.receipts)),
         title: Text(l.rvNew),
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [

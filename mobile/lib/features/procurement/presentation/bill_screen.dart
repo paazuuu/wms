@@ -13,12 +13,14 @@ import '../data/doc_name.dart';
 import '../data/double_pay_pdf.dart';
 import '../data/procurement_repository.dart';
 import '../domain/double_pay.dart';
+import '../domain/money_flow.dart';
 import '../domain/procurement.dart';
 import '../domain/receipt.dart';
 import 'pc_file_read.dart';
 import 'pay_reports.dart';
 import 'pc_ui.dart';
 import 'receipt_screen.dart';
+import 'transfer_dialog.dart';
 import 'transfer_read.dart';
 import 'undelivered_screen.dart';
 
@@ -289,14 +291,18 @@ class PcUnbilledPanel extends ConsumerWidget {
 /// A supplier's bill put in: the supplier, the file read (its number,
 /// day, amount, lines), each line's allotment and checks shown, kept.
 class BillNewScreen extends ConsumerStatefulWidget {
-  const BillNewScreen({super.key});
+  const BillNewScreen({super.key, this.start});
+
+  /// A file handed over (書類を入れる) with its supplier: read as the screen
+  /// opens; the screen then gives back where the record is.
+  final PcHandOver? start;
 
   @override
   ConsumerState<BillNewScreen> createState() => _BillNewScreenState();
 }
 
 class _BillNewScreenState extends ConsumerState<BillNewScreen> {
-  Named? _supplier;
+  late Named? _supplier = widget.start?.supplier;
   DateTime _docDate = DateTime.now();
   DateTime? _dueOn;
   final _docNo = TextEditingController();
@@ -315,6 +321,17 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
   bool _alsoReceipt = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.start case final f?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final got = await pcReadBytes(context, ref, PcStepKind.invoice, f.name, f.bytes);
+        if (got != null && mounted) await _fill(got);
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _docNo.dispose();
     _amount.dispose();
@@ -331,6 +348,10 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
     if (_supplier == null) return pcToast(context, l.rvPickFirst);
     final got = await pcPickAndRead(context, ref, PcStepKind.invoice);
     if (got == null || !mounted) return;
+    await _fill(got);
+  }
+
+  Future<void> _fill(PcPicked got) async {
     final byName = parseDocName(got.name);
     setState(() {
       _file = got;
@@ -463,6 +484,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
     // its 資料 to make there.
     await pcCheckBill(context, ref, id);
     if (!mounted) return;
+    if (widget.start != null) return Navigator.of(context).pop(AppRoutes.bill(id));
     context.go(AppRoutes.bill(id));
   }
 
@@ -481,7 +503,9 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
     final planned = _rows.every((r) => r.plan != null);
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.bills)),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => widget.start != null ? Navigator.of(context).pop() : context.go(AppRoutes.bills)),
         title: Text(l.blNew),
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
@@ -956,19 +980,40 @@ class BillScreen extends ConsumerWidget {
               onPressed: () async {
                 final pay = await showDialog<_Pay>(context: context, builder: (_) => _PayDialog(bill: r));
                 if (pay == null || !context.mounted) return;
-                final ok = await pcRun(
-                    context,
-                    repo.billUpdate({
-                      'id': r.id,
-                      'paid_on': _iso(pay.on),
-                      'paid_amount': pay.amount,
-                      if (pay.fileName != null) 'payment_marks': [for (final m in pay.marks) m.toJson()],
-                    }, paymentName: pay.fileName, paymentBytes: pay.bytes));
-                // One transfer for several bills: each recorded with its own amount.
-                for (final (id, amount) in pay.others) {
-                  if (ok != true || !context.mounted) break;
-                  await pcRun(context,
-                      repo.billUpdate({'id': id, 'paid_on': _iso(pay.on), 'paid_amount': amount}, paymentName: pay.fileName, paymentBytes: pay.bytes));
+                final before = r.paidOn == null ? 0.0 : (r.paidAmount ?? 0);
+                final now = (pay.amount ?? 0) - before;
+                bool? ok;
+                if (now > 0.5) {
+                  // Paid (more): kept as the one transfer it was, with every
+                  // bill it paid — each for what was left to pay on it (0314).
+                  final sum = now + pay.others.fold(0.0, (a, x) => a + x.$2);
+                  final id = await pcSaveTransfer(
+                      context,
+                      ref,
+                      {
+                        'supplier_id': r.supplierId,
+                        'supplier_name': r.supplierName,
+                        'paid_on': _iso(pay.on),
+                        'amount': (pay.sent ?? 0) > sum ? pay.sent : sum,
+                        if (pay.fileName != null) 'marks': [for (final m in pay.marks) m.toJson()],
+                        'items': [
+                          {'bill_id': r.id, 'amount': now},
+                          for (final (id, amount) in pay.others) {'bill_id': id, 'amount': amount},
+                        ],
+                      },
+                      fileName: pay.fileName,
+                      bytes: pay.bytes);
+                  ok = id == null ? null : true;
+                } else {
+                  // A correction of what was put in.
+                  ok = await pcRun(
+                      context,
+                      repo.billUpdate({
+                        'id': r.id,
+                        'paid_on': _iso(pay.on),
+                        'paid_amount': pay.amount,
+                        if (pay.fileName != null) 'payment_marks': [for (final m in pay.marks) m.toJson()],
+                      }, paymentName: pay.fileName, paymentBytes: pay.bytes));
                 }
                 await after(ok);
                 // The payment checked at once (0303).
@@ -990,7 +1035,8 @@ class BillScreen extends ConsumerWidget {
   }
 }
 
-typedef _Pay = ({DateTime on, double? amount, String? fileName, Uint8List? bytes, List<(int, double)> others, List<PcMark> marks});
+/// [sent]: what the transfer was for, when it was more than this bill.
+typedef _Pay = ({DateTime on, double? amount, double? sent, String? fileName, Uint8List? bytes, List<(int, double)> others, List<PcMark> marks});
 
 /// The payment of a bill: its day, the amount, the transfer slip (its own
 /// text read for the amount sent and the day, else the AI; its name too).
@@ -1018,6 +1064,7 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
 
   /// The transfer was for more than this bill: shared with others.
   bool _split = false;
+  double? _sent;
 
   /// The supplier's other unpaid bills, and those this transfer paid too.
   List<PcReceipt> _others = const [];
@@ -1057,19 +1104,26 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
     _with.clear();
     _note = null;
     _split = false;
+    _sent = null;
     if (paid > 0 && b.amount != null && sent <= due + 0.5) {
       _amount.text = _num(paid + sent);
       _note = l.blPayRest(fmtMoney(paid), fmtMoney(sent));
     } else if (b.amount != null && sent > due + 0.5) {
-      final pick = pcBillsAddingUp(sent - due, [for (final o in _others) (o.id, (o.due ?? o.amount!) - (o.paidOn != null ? (o.paidAmount ?? 0) : 0))]);
-      _with.addAll(pick);
+      final fits = pcSumsTo(sent - due, [for (final o in _others) _left(o)]);
+      // Several sets of bills come to it: which one is for a person to say.
+      if (fits.length == 1) _with.addAll([for (final i in fits.first) _others[i].id]);
       _split = true;
+      _sent = sent;
       _amount.text = _num(paid + due);
-      _note = l.blPaySplit(fmtMoney(sent));
+      _note = [l.blPaySplit(fmtMoney(sent)), if (fits.length > 1) l.mfManyFits('${fits.length}')].join('\n');
     } else {
       _amount.text = _num(sent);
     }
   }
+
+  /// What is left to pay on another bill (not its whole amount: a part may
+  /// be paid already, or carried over from a bill paid before).
+  double _left(PcReceipt o) => (o.due ?? o.amount!) - (o.paidOn != null ? (o.paidAmount ?? 0) : 0);
 
   Future<void> _file() async {
     final r = await FilePicker.platform.pickFiles(withData: true, type: FileType.custom, allowedExtensions: pcFileExtensions);
@@ -1142,7 +1196,7 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
                   controlAffinity: ListTileControlAffinity.leading,
                   value: _with.contains(o.id),
                   onChanged: (v) => setState(() => v == true ? _with.add(o.id) : _with.remove(o.id)),
-                  title: Text(l.blPayWith('${o.receiptNo} ${o.docNo ?? ''}'.trim(), fmtMoney(o.amount))),
+                  title: Text(l.blPayWith('${o.receiptNo} ${o.docNo ?? ''}'.trim(), fmtMoney(_left(o)))),
                 ),
             const SizedBox(height: 8),
             Text(l.blPayRule, style: t.textTheme.bodySmall),
@@ -1156,11 +1210,12 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
           onPressed: () => Navigator.of(context).pop((
             on: _on,
             amount: _money(_amount.text),
+            sent: _sent,
             fileName: _name,
             bytes: _bytes,
             others: [
               for (final o in _others)
-                if (_with.contains(o.id)) (o.id, o.amount!),
+                if (_with.contains(o.id) && _left(o) > 0) (o.id, _left(o)),
             ],
             marks: _marks,
           )),
@@ -1169,25 +1224,6 @@ class _PayDialogState extends ConsumerState<_PayDialog> {
       ],
     );
   }
-}
-
-/// The bills (id, what is left to pay) that add up to [rest] (within a yen),
-/// the fewest first; empty when none do. Few bills are ever unpaid at once.
-List<int> pcBillsAddingUp(double rest, List<(int, double)> bills) {
-  final bs = bills.take(14).toList();
-  List<int>? best;
-  for (var mask = 1; mask < (1 << bs.length); mask++) {
-    var sum = 0.0;
-    final ids = <int>[];
-    for (var i = 0; i < bs.length; i++) {
-      if (mask & (1 << i) != 0) {
-        sum += bs[i].$2;
-        ids.add(bs[i].$1);
-      }
-    }
-    if ((sum - rest).abs() <= 1 && (best == null || ids.length < best.length)) best = ids;
-  }
-  return best ?? const [];
 }
 
 /// The order line a bill's line is for, chosen among the supplier's

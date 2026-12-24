@@ -68,7 +68,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     picker.toPick.add(PlatformFile(name: '納品書.pdf', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
-    await tester.tap(find.byKey(const ValueKey('step-read')));
+    await tapMenu(tester, 'step-read-menu', 'step-read');
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }

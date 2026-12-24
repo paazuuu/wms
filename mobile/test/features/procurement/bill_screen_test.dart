@@ -220,7 +220,10 @@ void main() {
     expect(find.widgetWithText(TextField, '2420'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('bl-pay-ok')));
     await tester.pumpAndSettle();
-    expect(repo.billUpdates.last, {'id': 9, 'paid_on': _iso(DateTime.now()), 'paid_amount': 2420.0});
+    // Kept as a transfer with the bill it paid (0314).
+    expect(repo.billUpdates, isEmpty);
+    expect((repo.savedTransfers.last['amount'], repo.savedTransfers.last['paid_on']), (2420.0, _iso(DateTime.now())));
+    expect(repo.savedTransfers.last['items'], [{'bill_id': 9, 'amount': 2420.0}]);
 
     await tester.tap(find.byKey(const ValueKey('bl-sure-31')));
     await tester.pumpAndSettle();
@@ -331,7 +334,8 @@ void main() {
         paidAmount: paid);
     final repo = FakeProcurementRepository(readResult: PcRead.fromJson(const {'header': {'amount': 8557453, 'doc_date': '2026-11-25'}}))
       ..receiptDetail = bill(9, 5140380)
-      ..billRows = [bill(9, 5140380), bill(8, 3417073), bill(7, 1000)];
+      // The second bill was paid in part: only its rest (3,417,073) is due.
+      ..billRows = [bill(9, 5140380), bill(8, 4417073, paidOn: DateTime(2026, 11, 1), paid: 1000000), bill(7, 1000)];
     await pumpPc(tester, const BillScreen(id: 9), repo, size: const Size(1400, 1400));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('bl-pay')));
@@ -345,10 +349,9 @@ void main() {
     expect(find.widgetWithText(TextField, '5140380'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('bl-pay-ok')));
     await tester.pumpAndSettle();
-    expect([for (final u in repo.billUpdates) (u['id'], u['paid_amount'], u['paid_on'], u['payment_file_name'])], [
-      (9, 5140380.0, '2026-11-25', 'furikomi.pdf'),
-      (8, 3417073.0, '2026-11-25', 'furikomi.pdf'),
-    ]);
+    final sent = repo.savedTransfers.single;
+    expect((sent['amount'], sent['paid_on'], sent['file_name']), (8557453.0, '2026-11-25', 'furikomi.pdf'));
+    expect(sent['items'], [{'bill_id': 9, 'amount': 5140380.0}, {'bill_id': 8, 'amount': 3417073.0}]);
 
     // A bill paid in part: the rest added to it.
     final repo2 = FakeProcurementRepository(readResult: PcRead.fromJson(const {'header': {'amount': 1161954}}))
@@ -362,6 +365,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('前回の支払い 1,000,000 に今回の 1,161,954 を足しました（残金）'), findsOneWidget);
     expect(find.widgetWithText(TextField, '2161954'), findsOneWidget);
+    // Kept as what was sent this time, not the whole.
+    await tester.tap(find.byKey(const ValueKey('bl-pay-ok')));
+    await tester.pumpAndSettle();
+    expect(repo2.savedTransfers.single['amount'], 1161954.0);
+    expect(repo2.savedTransfers.single['items'], [{'bill_id': 5, 'amount': 1161954.0}]);
   });
 
   // 0298: 二重払い.
@@ -424,7 +432,7 @@ void main() {
       expect(find.text('繰越 2,200 は支払済みなので、1,100 にしました'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('bl-pay-ok')));
       await tester.pumpAndSettle();
-      expect(repo.billUpdates.last, {'id': 2, 'paid_on': _iso(DateTime.now()), 'paid_amount': 1100.0});
+      expect(repo.savedTransfers.last['items'], [{'bill_id': 2, 'amount': 1100.0}]);
       // Paid: checked again at once, and what is still found shown.
       expect(repo.checksAsked, contains(2));
       expect(find.byKey(const ValueKey('bl-check-dialog')), findsOneWidget);

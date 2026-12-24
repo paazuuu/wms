@@ -10,6 +10,7 @@ import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/local_prefs.dart';
+import '../../../core/ui/menu_button.dart';
 import '../../../core/ui/open_window.dart';
 import '../../../core/ui/state_views.dart';
 import '../../../core/ui/status_pill.dart';
@@ -1080,18 +1081,6 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               tone: shipmentTone(_loaded?.status ?? 'planned'), label: shipmentStatusLabel(l, _loaded?.status ?? 'planned'), dense: true),
         ]),
         actions: [
-          if (can && _loaded != null)
-            IconButton(
-              tooltip: l.pcCancelShipment,
-              icon: const Icon(Icons.block),
-              onPressed: () async {
-                final ok = await pcRun(context, ref.read(procurementRepositoryProvider).cancelShipment(_loaded!.id));
-                if (ok != null && context.mounted) {
-                  _refreshLists();
-                  context.go(AppRoutes.shipments);
-                }
-              },
-            ),
           if (can) ...[
             OutlinedButton(
               key: const ValueKey('shipment-save'),
@@ -1113,6 +1102,16 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               icon: const Icon(Icons.local_shipping),
               label: Text(l.pcShipNow),
             ),
+            if (_loaded != null)
+              MenuButton(key: const ValueKey('shipment-app-more'), tooltip: l.mnMore, actions: [
+                MenuAction(l.pcCancelShipment, () async {
+                  final ok = await pcRun(context, ref.read(procurementRepositoryProvider).cancelShipment(_loaded!.id));
+                  if (ok != null && context.mounted) {
+                    _refreshLists();
+                    context.go(AppRoutes.shipments);
+                  }
+                }, icon: Icons.block, key: const ValueKey('shipment-cancel'), color: Theme.of(context).colorScheme.error),
+              ]),
           ],
           const SizedBox(width: 12),
         ],
@@ -1328,12 +1327,6 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           title: '${l.pcPackingList} · ${l.pcPalletCountN(_pallets.length)} · ${l.pcColQty} ${fmtQty(total)}',
           trailing: can
               ? Wrap(spacing: 8, runSpacing: 8, children: [
-                  FilledButton.tonalIcon(
-                    key: const ValueKey('pai-propose'),
-                    onPressed: _aiBusy || _busy ? null : () => _propose(),
-                    icon: const Icon(Icons.auto_awesome, size: 18),
-                    label: Text(l.paiPropose),
-                  ),
                   OutlinedButton.icon(
                     key: const ValueKey('pallet-add'),
                     onPressed: () => setState(() {
@@ -1344,6 +1337,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                     icon: const Icon(Icons.add),
                     label: Text(l.pcAddPallet),
                   ),
+                  // The AI's button is above; here to do the whole again.
+                  MenuButton(key: const ValueKey('pack-more'), tooltip: l.mnMore, actions: [
+                    MenuAction(l.paiPropose, _aiBusy || _busy ? null : () => _propose(), icon: Icons.auto_awesome, key: const ValueKey('pai-propose')),
+                  ]),
                 ])
               : null,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1844,88 +1841,58 @@ class _ShipSteps extends StatelessWidget {
             (l.pcShipNow, shipment?.status == 'shipped'),
           ]),
           const SizedBox(height: 12),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            if (canEdit)
-              OutlinedButton.icon(
-                key: const ValueKey('shipment-english'),
-                onPressed: none || busy ? null : onEnglish,
-                icon: const Icon(Icons.translate, size: 18),
-                label: Text(l.pcFillEnglish),
-              ),
-            if (onOwnPl != null)
-              OutlinedButton.icon(
-                key: const ValueKey('shipment-own-pl'),
-                onPressed: onOwnPl,
-                icon: const Icon(Icons.upload_file, size: 18),
-                label: Text(l.oplButton),
-              ),
-            FilledButton.tonalIcon(
-              key: const ValueKey('packing-xlsx'),
-              onPressed: none ? null : onPackingXlsx,
-              icon: const Icon(Icons.grid_on, size: 18),
-              label: Text(l.pcExportPackingXlsx),
+          // One pull-down for each paper; what is seldom done behind ⋮.
+          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            MenuButton(
+              key: const ValueKey('packing-menu'),
+              label: l.mnMakePl,
+              icon: Icons.inventory_2_outlined,
+              filled: true,
+              actions: [
+                MenuAction(l.pcExportPackingXlsx, none ? null : onPackingXlsx, icon: Icons.grid_on, key: const ValueKey('packing-xlsx')),
+                if (onPackingOffice != null)
+                  MenuAction(l.plOffice, none || busy ? null : onPackingOffice, icon: Icons.edit_document, key: const ValueKey('packing-office')),
+                MenuAction(l.pcExportPackingPdf, none ? null : onPackingPdf, icon: Icons.picture_as_pdf_outlined, key: const ValueKey('packing-pdf')),
+                if (onOwnPl != null) MenuAction(l.oplButton, onOwnPl, icon: Icons.upload_file, key: const ValueKey('shipment-own-pl')),
+              ],
             ),
-            if (onPackingOffice != null)
-              FilledButton.tonalIcon(
-                key: const ValueKey('packing-office'),
-                onPressed: none || busy ? null : onPackingOffice,
-                icon: const Icon(Icons.edit_document, size: 18),
-                label: Text(l.plOffice),
-              ),
-            FilledButton.tonalIcon(
-              key: const ValueKey('packing-pdf'),
-              onPressed: none ? null : onPackingPdf,
-              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-              label: Text(l.pcExportPackingPdf),
-            ),
-            if (canEdit && shipment != null)
-              OutlinedButton.icon(
-                key: const ValueKey('shipment-prices'),
-                onPressed: none || busy ? null : onPrices,
-                icon: const Icon(Icons.price_change_outlined, size: 18),
-                label: Text(priced == 0 ? l.inpButton : l.inpButtonN('$priced')),
-              ),
             if (canEdit)
-              FilledButton.tonalIcon(
-                key: const ValueKey('shipment-invoice'),
-                onPressed: none ? null : onInvoice,
-                icon: const Icon(Icons.request_page_outlined, size: 18),
-                label: Text(l.pcExportShipmentInvoice),
-              ),
-            if (canEdit)
-              OutlinedButton.icon(
-                key: const ValueKey('shipment-check'),
-                onPressed: none ? null : onCheck,
-                icon: const Icon(Icons.fact_check_outlined, size: 18),
-                label: Text(l.shcButton),
+              MenuButton(
+                key: const ValueKey('invoice-menu'),
+                label: l.mnMakeInv,
+                icon: Icons.request_page_outlined,
+                filled: true,
+                actions: [
+                  MenuAction(l.pcExportShipmentInvoice, none ? null : onInvoice, icon: Icons.grid_on, key: const ValueKey('shipment-invoice')),
+                  if (shipment != null)
+                    MenuAction(priced == 0 ? l.inpButton : l.inpButtonN('$priced'), none || busy ? null : onPrices,
+                        icon: Icons.price_change_outlined, key: const ValueKey('shipment-prices')),
+                  if (shipment != null)
+                    MenuAction(l.ivaAiButton, none ? null : () => context.go(AppRoutes.invoiceAiFor(shipment!.id)),
+                        icon: Icons.auto_awesome, key: const ValueKey('shipment-invoice-ai')),
+                  MenuAction(l.shcButton, none ? null : onCheck, icon: Icons.fact_check_outlined, key: const ValueKey('shipment-check')),
+                ],
               ),
             if (shipment != null && canEdit)
-              OutlinedButton.icon(
-                key: const ValueKey('shipment-invoice-ai'),
-                onPressed: none ? null : () => context.go(AppRoutes.invoiceAiFor(shipment!.id)),
-                icon: const Icon(Icons.auto_awesome, size: 18),
-                label: Text(l.ivaAiButton),
+              MenuButton(
+                key: const ValueKey('papers-menu'),
+                label: l.mnAddPapers,
+                icon: Icons.upload_file,
+                actions: [
+                  MenuAction(l.tbUploadPermit, busy ? null : () => onUpload('other:export_permit'),
+                      icon: docs.any((d) => d.kind == 'other:export_permit') ? Icons.task_alt : Icons.upload_file,
+                      key: const ValueKey('shipment-upload-permit')),
+                  MenuAction(l.tbUploadBl, busy ? null : () => onUpload('other:bl_awb'),
+                      icon: docs.any((d) => d.kind == 'other:bl_awb') ? Icons.task_alt : Icons.upload_file,
+                      key: const ValueKey('shipment-upload-bl')),
+                ],
               ),
-            if (shipment != null && canEdit) ...[
-              OutlinedButton.icon(
-                key: const ValueKey('shipment-upload-permit'),
-                onPressed: busy ? null : () => onUpload('other:export_permit'),
-                icon: Icon(docs.any((d) => d.kind == 'other:export_permit') ? Icons.task_alt : Icons.upload_file, size: 18),
-                label: Text(l.tbUploadPermit),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('shipment-upload-bl'),
-                onPressed: busy ? null : () => onUpload('other:bl_awb'),
-                icon: Icon(docs.any((d) => d.kind == 'other:bl_awb') ? Icons.task_alt : Icons.upload_file, size: 18),
-                label: Text(l.tbUploadBl),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('shipment-export-set'),
-                onPressed: busy || none ? null : onExportSet,
-                icon: const Icon(Icons.folder_zip_outlined, size: 18),
-                label: Text(l.etButton),
-              ),
-            ],
+            if (canEdit)
+              MenuButton(key: const ValueKey('shipment-more'), tooltip: l.mnMore, actions: [
+                MenuAction(l.pcFillEnglish, none || busy ? null : onEnglish, icon: Icons.translate, key: const ValueKey('shipment-english')),
+                if (shipment != null)
+                  MenuAction(l.etButton, busy || none ? null : onExportSet, icon: Icons.folder_zip_outlined, key: const ValueKey('shipment-export-set')),
+              ]),
           ]),
           if (none)
             Padding(

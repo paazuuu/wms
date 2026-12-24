@@ -13735,6 +13735,606 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'インボイス金額'**
   String get etColInvAmount;
+
+  /// No description provided for @mnMakePl.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLを作る・確認'**
+  String get mnMakePl;
+
+  /// No description provided for @mnMakeInv.
+  ///
+  /// In ja, this message translates to:
+  /// **'INVを作る・確認'**
+  String get mnMakeInv;
+
+  /// No description provided for @mnAddPapers.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いた書類を入れる'**
+  String get mnAddPapers;
+
+  /// No description provided for @mnReadFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを読む'**
+  String get mnReadFile;
+
+  /// No description provided for @mnFromPc.
+  ///
+  /// In ja, this message translates to:
+  /// **'このパソコンのファイルから'**
+  String get mnFromPc;
+
+  /// No description provided for @mnMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの操作'**
+  String get mnMore;
+
+  /// No description provided for @mfTrialGroup.
+  ///
+  /// In ja, this message translates to:
+  /// **'試験版'**
+  String get mfTrialGroup;
+
+  /// No description provided for @mfNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'お金の流れ'**
+  String get mfNav;
+
+  /// No description provided for @mfNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込がどの請求書・どの注文の分かを1つの表で見る（試験版）'**
+  String get mfNavHelp;
+
+  /// No description provided for @mfTrial.
+  ///
+  /// In ja, this message translates to:
+  /// **'試験版です。今までの「請求書（仕入先）」「支払待ち」もそのまま使えます。どちらで記録しても同じデータです。'**
+  String get mfTrial;
+
+  /// No description provided for @mfAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込を入れる'**
+  String get mfAdd;
+
+  /// No description provided for @mfAddDrop.
+  ///
+  /// In ja, this message translates to:
+  /// **'ここに振込控えを置く'**
+  String get mfAddDrop;
+
+  /// No description provided for @mfAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get mfAll;
+
+  /// No description provided for @mfLook.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認 {n}'**
+  String mfLook(String n);
+
+  /// No description provided for @mfUnpaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'未払い {n}'**
+  String mfUnpaid(String n);
+
+  /// No description provided for @mfUnpaidTotal.
+  ///
+  /// In ja, this message translates to:
+  /// **'未払い合計 ¥{amount}'**
+  String mfUnpaidTotal(String amount);
+
+  /// No description provided for @mfAnySupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先すべて'**
+  String get mfAnySupplier;
+
+  /// No description provided for @mfSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額・番号・仕入先・ファイル名'**
+  String get mfSearch;
+
+  /// No description provided for @mfColTransfer.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込'**
+  String get mfColTransfer;
+
+  /// No description provided for @mfColBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書'**
+  String get mfColBill;
+
+  /// No description provided for @mfColOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get mfColOrder;
+
+  /// No description provided for @mfColState.
+  ///
+  /// In ja, this message translates to:
+  /// **'状態'**
+  String get mfColState;
+
+  /// No description provided for @mfNotPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ払っていない'**
+  String get mfNotPaid;
+
+  /// No description provided for @mfNoSlip.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払済み（振込の記録なし）'**
+  String get mfNoSlip;
+
+  /// No description provided for @mfLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書が決まっていない残り ¥{amount}'**
+  String mfLeft(String amount);
+
+  /// No description provided for @mfNoBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの請求書の分かまだ決まっていません'**
+  String get mfNoBill;
+
+  /// No description provided for @mfPart.
+  ///
+  /// In ja, this message translates to:
+  /// **'このうち ¥{part}'**
+  String mfPart(String part);
+
+  /// No description provided for @mfTogether.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}件の請求書をまとめて支払い'**
+  String mfTogether(String n);
+
+  /// No description provided for @mfOverPaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'払いすぎ'**
+  String get mfOverPaid;
+
+  /// No description provided for @mfLate.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日を過ぎた'**
+  String get mfLate;
+
+  /// No description provided for @mfTaxOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'明細と金額が合わない'**
+  String get mfTaxOff;
+
+  /// No description provided for @mfStray.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文にない商品 {n}点'**
+  String mfStray(String n);
+
+  /// No description provided for @mfNoAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額が未入力'**
+  String get mfNoAmount;
+
+  /// No description provided for @mfRest.
+  ///
+  /// In ja, this message translates to:
+  /// **'未払い ¥{amount}'**
+  String mfRest(String amount);
+
+  /// No description provided for @mfShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求済みで未納 {n}点'**
+  String mfShort(String n);
+
+  /// No description provided for @mfUnsure.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文は目星 {n}点'**
+  String mfUnsure(String n);
+
+  /// No description provided for @mfNoOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文につながっていない'**
+  String get mfNoOrder;
+
+  /// No description provided for @mfFine.
+  ///
+  /// In ja, this message translates to:
+  /// **'一致'**
+  String get mfFine;
+
+  /// No description provided for @mfNothing.
+  ///
+  /// In ja, this message translates to:
+  /// **'当てはまるものはありません'**
+  String get mfNothing;
+
+  /// No description provided for @mfRechoose.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書を選び直す'**
+  String get mfRechoose;
+
+  /// No description provided for @mfSlip.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込控えを保存'**
+  String get mfSlip;
+
+  /// No description provided for @mfVoid.
+  ///
+  /// In ja, this message translates to:
+  /// **'この振込の記録を取り消す'**
+  String get mfVoid;
+
+  /// No description provided for @mfVoidAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'¥{amount} の振込の記録を取り消し、請求書を未払いに戻しますか？'**
+  String mfVoidAsk(String amount);
+
+  /// No description provided for @mfVoided.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込の記録を取り消しました'**
+  String get mfVoided;
+
+  /// No description provided for @mfPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込控えを選ぶ（任意）'**
+  String get mfPick;
+
+  /// No description provided for @mfAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'振り込んだ金額'**
+  String get mfAmount;
+
+  /// No description provided for @mfDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込日'**
+  String get mfDay;
+
+  /// No description provided for @mfWhich.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの請求書の支払いですか？'**
+  String get mfWhich;
+
+  /// No description provided for @mfOneFit.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額がぴったり合う請求書が見つかりました'**
+  String get mfOneFit;
+
+  /// No description provided for @mfManyFits.
+  ///
+  /// In ja, this message translates to:
+  /// **'候補が複数あります（{n}通り）。合っているものを選んでください'**
+  String mfManyFits(String n);
+
+  /// No description provided for @mfFitsShown.
+  ///
+  /// In ja, this message translates to:
+  /// **'近い順に{n}通りだけ表示しています'**
+  String mfFitsShown(String n);
+
+  /// No description provided for @mfNoFit.
+  ///
+  /// In ja, this message translates to:
+  /// **'ぴったり合う組み合わせはありません。下から選ぶか、請求書なしで残せます'**
+  String get mfNoFit;
+
+  /// No description provided for @mfByHand.
+  ///
+  /// In ja, this message translates to:
+  /// **'自分で選ぶ（未払い {n}件）'**
+  String mfByHand(String n);
+
+  /// No description provided for @mfOrdersOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文 {orders}'**
+  String mfOrdersOf(String orders);
+
+  /// No description provided for @mfSpread.
+  ///
+  /// In ja, this message translates to:
+  /// **'{bill} に ¥{amount}'**
+  String mfSpread(String bill, String amount);
+
+  /// No description provided for @mfRecord.
+  ///
+  /// In ja, this message translates to:
+  /// **'この内容で記録'**
+  String get mfRecord;
+
+  /// No description provided for @mfKeepNoBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書なしで残す'**
+  String get mfKeepNoBill;
+
+  /// No description provided for @mfRecorded.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込 ¥{amount} を記録しました'**
+  String mfRecorded(String amount);
+
+  /// No description provided for @mfTwiceAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ日・同じ金額の振込がもう記録されています。別の振込として記録しますか？'**
+  String get mfTwiceAsk;
+
+  /// No description provided for @mfTwiceYes.
+  ///
+  /// In ja, this message translates to:
+  /// **'別の振込として記録'**
+  String get mfTwiceYes;
+
+  /// No description provided for @mfTwiceNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ日・同じ金額の振込が記録済みです'**
+  String get mfTwiceNote;
+
+  /// No description provided for @mfRefund.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル名では返金のようです。振込ではなく返金なら、ここでは記録しないでください'**
+  String get mfRefund;
+
+  /// No description provided for @mfErrTooMuch.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書に入れた合計が、振り込んだ金額を超えています'**
+  String get mfErrTooMuch;
+
+  /// No description provided for @mfErrGone.
+  ///
+  /// In ja, this message translates to:
+  /// **'この振込の記録は取り消されています'**
+  String get mfErrGone;
+
+  /// No description provided for @mfErrAmountDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額と振込日を入れてください'**
+  String get mfErrAmountDay;
+
+  /// No description provided for @ibxNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類を入れる'**
+  String get ibxNav;
+
+  /// No description provided for @ibxNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文・回答・納品・請求・振込・輸出の書類を、種類を気にせずまとめて入れる（試験版）'**
+  String get ibxNavHelp;
+
+  /// No description provided for @ibxTrial.
+  ///
+  /// In ja, this message translates to:
+  /// **'試験版です。今までの入れ方もそのまま使えます。ここではファイル名と中の文字から行き先の候補を出すだけで、保存は次の画面で確認してからです。'**
+  String get ibxTrial;
+
+  /// No description provided for @ibxDrop.
+  ///
+  /// In ja, this message translates to:
+  /// **'ここにファイルを置く（いくつでも）'**
+  String get ibxDrop;
+
+  /// No description provided for @ibxPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを選ぶ'**
+  String get ibxPick;
+
+  /// No description provided for @ibxKinds.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文・回答・納品書・請求書・振込控え・PL・INV・輸出許可・B/L'**
+  String get ibxKinds;
+
+  /// No description provided for @ibxKind.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類の種類'**
+  String get ibxKind;
+
+  /// No description provided for @ibxOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文'**
+  String get ibxOrder;
+
+  /// No description provided for @ibxAnswer.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先の回答'**
+  String get ibxAnswer;
+
+  /// No description provided for @ibxReply.
+  ///
+  /// In ja, this message translates to:
+  /// **'最終案（こちらの返信）'**
+  String get ibxReply;
+
+  /// No description provided for @ibxConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'正式発注'**
+  String get ibxConfirm;
+
+  /// No description provided for @ibxDelivery.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書・納品明細'**
+  String get ibxDelivery;
+
+  /// No description provided for @ibxBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書'**
+  String get ibxBill;
+
+  /// No description provided for @ibxTransfer.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込控え'**
+  String get ibxTransfer;
+
+  /// No description provided for @ibxPl.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキングリスト'**
+  String get ibxPl;
+
+  /// No description provided for @ibxInv.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイス'**
+  String get ibxInv;
+
+  /// No description provided for @ibxPermit.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可通知書'**
+  String get ibxPermit;
+
+  /// No description provided for @ibxBl.
+  ///
+  /// In ja, this message translates to:
+  /// **'B/L・AWB'**
+  String get ibxBl;
+
+  /// No description provided for @ibxSupplier.
+  ///
+  /// In ja, this message translates to:
+  /// **'仕入先'**
+  String get ibxSupplier;
+
+  /// No description provided for @ibxCase.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの注文の分か'**
+  String get ibxCase;
+
+  /// No description provided for @ibxShipment.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの出庫の分か'**
+  String get ibxShipment;
+
+  /// No description provided for @ibxGuess.
+  ///
+  /// In ja, this message translates to:
+  /// **'目星です。合っているか確かめてください'**
+  String get ibxGuess;
+
+  /// No description provided for @ibxNoKind.
+  ///
+  /// In ja, this message translates to:
+  /// **'種類が分かりません。選んでください'**
+  String get ibxNoKind;
+
+  /// No description provided for @ibxNoCase.
+  ///
+  /// In ja, this message translates to:
+  /// **'当てはまる注文が見つかりません'**
+  String get ibxNoCase;
+
+  /// No description provided for @ibxNoShipment.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫がまだありません'**
+  String get ibxNoShipment;
+
+  /// No description provided for @ibxGoRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取って確認'**
+  String get ibxGoRead;
+
+  /// No description provided for @ibxGoPay.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書と合わせる'**
+  String get ibxGoPay;
+
+  /// No description provided for @ibxGoKeep.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫に入れる'**
+  String get ibxGoKeep;
+
+  /// No description provided for @ibxSorting.
+  ///
+  /// In ja, this message translates to:
+  /// **'種類を調べています'**
+  String get ibxSorting;
+
+  /// No description provided for @ibxDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録しました'**
+  String get ibxDone;
+
+  /// No description provided for @ibxOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get ibxOpen;
+
+  /// No description provided for @ibxRemove.
+  ///
+  /// In ja, this message translates to:
+  /// **'この一覧から外す'**
+  String get ibxRemove;
+
+  /// No description provided for @ibxClearDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'済んだものを外す'**
+  String get ibxClearDone;
+
+  /// No description provided for @ibxLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'残り {n}件'**
+  String ibxLeft(String n);
+
+  /// No description provided for @mfChoose.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書を選ぶ'**
+  String get mfChoose;
 }
 
 class _AppLocalizationsDelegate

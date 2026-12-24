@@ -9,6 +9,7 @@ import '../../../core/api/api_result.dart';
 import '../../../core/api/clients.dart';
 import 'export_tax.dart' show PcTaxPurchase;
 import '../domain/carton.dart';
+import '../domain/money_flow.dart';
 import '../domain/receipt.dart';
 import '../domain/order.dart';
 import '../domain/order_ask.dart';
@@ -279,6 +280,18 @@ abstract class ProcurementRepository {
   /// A bill's head and its one payment set ({id, amount, due_on, paid_on,
   /// paid_amount, …}); the transfer slip kept with it.
   Future<ApiResult<bool>> billUpdate(Map<String, dynamic> p, {String? paymentName, Uint8List? paymentBytes});
+
+  /// お金の流れ (0314): the transfers, the bills and the orders they are of.
+  Future<ApiResult<PcMoneyFlow>> moneyFlow({int? supplierId});
+
+  /// A transfer kept ({supplier_id, paid_on, amount, items: [{bill_id |
+  /// invoice_id, amount}], again}), its slip with it; each bill is paid its
+  /// part. Its id.
+  Future<ApiResult<int>> transferSave(Map<String, dynamic> p, {String? fileName, Uint8List? bytes});
+
+  /// What a transfer paid, set again; and a transfer called off.
+  Future<ApiResult<bool>> transferItems(int id, List<Map<String, dynamic>> items);
+  Future<ApiResult<bool>> transferVoid(int id);
 
   /// A bill's line set right (as [receiptMove]); the shares follow.
   Future<ApiResult<bool>> billMove(Map<String, dynamic> p);
@@ -641,6 +654,23 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
     return _rpc('pc_bill_update',
         {'p': {...p, if (paymentName != null) 'payment_file_name': paymentName, if (path != null) 'payment_path': path}}, (d) => d == true);
   }
+
+  @override
+  Future<ApiResult<PcMoneyFlow>> moneyFlow({int? supplierId}) =>
+      _rpc('pc_money_flow', {'p': {'supplier_id': supplierId}}, (d) => PcMoneyFlow.fromJson((d as Map).cast<String, dynamic>()));
+
+  @override
+  Future<ApiResult<int>> transferSave(Map<String, dynamic> p, {String? fileName, Uint8List? bytes}) async {
+    final path = await _keepPaper('payment', fileName, bytes);
+    return _rpc('pc_transfer_save', {'p': {...p, 'file_name': fileName, 'path': path}}, (d) => (d as num).toInt());
+  }
+
+  @override
+  Future<ApiResult<bool>> transferItems(int id, List<Map<String, dynamic>> items) =>
+      _rpc('pc_transfer_items_set', {'p_id': id, 'p_items': items}, (_) => true);
+
+  @override
+  Future<ApiResult<bool>> transferVoid(int id) => _rpc('pc_transfer_void', {'p_id': id}, (_) => true);
 
   @override
   Future<ApiResult<bool>> billMove(Map<String, dynamic> p) => _rpc('pc_bill_move', {'p': p}, (d) => d == true);

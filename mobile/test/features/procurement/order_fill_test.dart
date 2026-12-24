@@ -125,7 +125,7 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const ValueKey('pc-name-0'))).controller!.text, 'テストペン 黒');
 
     // The completed list, as a sheet of our own (no Excel came).
-    await tester.tap(find.byKey(const ValueKey('order-save-completed')));
+    await tapMenu(tester, 'order-more', 'order-save-completed');
     await tester.pumpAndSettle();
     final saved = picker.saved.entries.last;
     expect(saved.key, endsWith('_補充済み.xlsx'));
@@ -138,7 +138,7 @@ void main() {
     final repo = FakeProcurementRepository()
       ..found = {'TN-300': const PcFoundJan(jan: '4909999000038', source: 'web', name: 'テスト消しゴム')};
     await pumpPc(tester, const OrderNewScreen(), repo, size: const Size(1500, 1400));
-    await tester.tap(find.byKey(const ValueKey('order-add-row')));
+    await tapMenu(tester, 'order-more', 'order-add-row');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('pc-code-0')), 'TN-300');
     await tester.tap(find.byKey(const ValueKey('order-fill')));

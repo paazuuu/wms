@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../packing_ai/domain/packing_ai.dart';
 import '../../packing_ai/presentation/pk_runs.dart';
@@ -387,20 +388,10 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
             icon: const Icon(Icons.south, size: 18),
             label: Text(l.paiShowList),
           ),
-          if (widget.onExcel != null)
-            OutlinedButton.icon(
-              key: const ValueKey('pai-excel'),
-              onPressed: widget.disabled ? null : widget.onExcel,
-              icon: const Icon(Icons.grid_on, size: 18),
-              label: Text(l.paiExcel),
-            ),
-          if (widget.onOffice != null)
-            OutlinedButton.icon(
-              key: const ValueKey('pai-office'),
-              onPressed: widget.disabled ? null : widget.onOffice,
-              icon: const Icon(Icons.open_in_new, size: 18),
-              label: Text(l.paiOffice),
-            ),
+          MenuButton(key: const ValueKey('pai-look'), label: l.mnMakePl, icon: Icons.grid_on, enabled: !widget.disabled, actions: [
+            if (widget.onExcel != null) MenuAction(l.paiExcel, widget.onExcel, icon: Icons.grid_on, key: const ValueKey('pai-excel')),
+            if (widget.onOffice != null) MenuAction(l.paiOffice, widget.onOffice, icon: Icons.open_in_new, key: const ValueKey('pai-office')),
+          ]),
         ]),
         if (widget.onExcel != null) ...[
           const SizedBox(height: 4),
@@ -427,21 +418,10 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
             ])
           : ask;
     }
-    final tools = Wrap(spacing: 4, children: [
+    final tools = MenuButton(key: const ValueKey('pai-more'), tooltip: l.mnMore, actions: [
       if (widget.onCartons != null)
-        TextButton.icon(
-          key: const ValueKey('pai-cartons'),
-          onPressed: widget.onCartons,
-          icon: const Icon(Icons.inventory_2_outlined, size: 18),
-          label: Text(l.paiCartons),
-        ),
-      if (widget.onSettings != null)
-        TextButton.icon(
-          key: const ValueKey('pai-settings'),
-          onPressed: widget.onSettings,
-          icon: const Icon(Icons.tune, size: 18),
-          label: Text(l.paiSettings),
-        ),
+        MenuAction(l.paiCartons, widget.onCartons, icon: Icons.inventory_2_outlined, key: const ValueKey('pai-cartons')),
+      if (widget.onSettings != null) MenuAction(l.paiSettings, widget.onSettings, icon: Icons.tune, key: const ValueKey('pai-settings')),
     ]);
     final note = widget.cartonNote;
     return PcSection(

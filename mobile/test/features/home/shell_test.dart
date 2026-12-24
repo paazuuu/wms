@@ -150,7 +150,8 @@ void main() {
   testWidgets('the sidebar is grouped by the work, counts what waits, and hides what one may not do', (tester) async {
     await _pumpShell(tester, FakeProcurementRepository(orderRows: _rows));
     expect(find.byKey(sidebarKey), findsOneWidget);
-    for (final h in ['注文', '倉庫作業', '資料']) {
+    // 試験版 (0314) first: 書類を入れる, お金の流れ.
+    for (final h in ['試験版', '注文', '倉庫作業']) {
       expect(find.text(h), findsWidgets);
     }
     expect(find.byKey(const ValueKey('nav-wait_answer')), findsOneWidget);
@@ -161,6 +162,9 @@ void main() {
       expect(find.descendant(of: find.byKey(ValueKey('nav-$id')), matching: find.text('1')), findsOneWidget, reason: id);
     }
     expect(find.text('倉庫 太郎'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('nav-documents')), 200,
+        scrollable: find.descendant(of: find.descendant(of: find.byKey(sidebarKey), matching: find.byType(ListView)), matching: find.byType(Scrollable)).first);
+    expect(find.text('資料'), findsWidgets);
   });
 
   testWidgets('a category of the menu folds and opens; a fold shows what waits in it, the filter still finds all', (tester) async {
@@ -245,7 +249,7 @@ void main() {
     expect(find.byKey(sidebarKey), findsOneWidget);
     // The menu is longer than a phone's screen: it scrolls.
     await tester.scrollUntilVisible(find.byKey(const ValueKey('nav-documents')), 200,
-        scrollable: find.ancestor(of: find.byKey(const ValueKey('nav-dashboard')), matching: find.byType(Scrollable)).first);
+        scrollable: find.descendant(of: find.descendant(of: find.byKey(sidebarKey), matching: find.byType(ListView)), matching: find.byType(Scrollable)).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('nav-documents')));
     await tester.pumpAndSettle();

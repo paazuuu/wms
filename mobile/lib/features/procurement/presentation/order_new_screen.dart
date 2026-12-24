@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import '../../../core/api/api_result.dart';
 import '../../../core/export/save_bytes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/file_drop.dart';
+import '../../../core/ui/menu_button.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ai_harness/data/ai_harness_repository.dart';
@@ -30,7 +33,11 @@ import 'pc_ui.dart';
 /// wish list (Excel, CSV, PDF) or typed — and the suppliers asked, each sent
 /// the whole list (one case each, under the one order).
 class OrderNewScreen extends ConsumerStatefulWidget {
-  const OrderNewScreen({super.key, this.draftId});
+  const OrderNewScreen({super.key, this.draftId, this.start});
+
+  /// A file handed over (書類を入れる): read as the screen opens; the screen
+  /// then gives back where the order is.
+  final (String, Uint8List)? start;
 
   /// An order 作成中 (0265) to go on with: its number, its 発注表.
   final int? draftId;
@@ -97,6 +104,12 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
   void initState() {
     super.initState();
     if (widget.draftId != null) _loadOrder(widget.draftId!, fill: true);
+    if (widget.start case final f?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final got = await pcReadBytes(context, ref, PcStepKind.inquiry, f.$1, f.$2);
+        if (got != null && mounted) await _apply(got);
+      });
+    }
   }
 
   /// The order's newest 発注表 (and, when [fill], its heading put here).
@@ -607,6 +620,7 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     pcToast(context, l.prepStarted);
     ref.invalidate(pcOrdersProvider);
     ref.invalidate(pcDashboardProvider);
+    if (widget.start != null) return Navigator.of(context).pop(AppRoutes.order(id));
     context.go(AppRoutes.order(id));
   }
 
@@ -633,7 +647,9 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.pcNewInquiry),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go(AppRoutes.orders)),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => widget.start != null ? Navigator.of(context).pop() : context.go(AppRoutes.orders)),
         actions: [
           // 一時保存: to come back and finish (rows not yet shown right too).
           Padding(
@@ -876,37 +892,17 @@ class _OrderNewScreenState extends ConsumerState<OrderNewScreen> {
               icon: const Icon(Icons.auto_fix_high),
               label: Text(l.fillMissing),
             ),
-            OutlinedButton.icon(
-              key: const ValueKey('order-save-completed'),
-              onPressed: _rows.isEmpty ? null : _saveCompleted,
-              icon: const Icon(Icons.file_download_outlined),
-              label: Text(l.saveCompleted),
-            ),
-            // 読み取りと確認の結果 (0279): what was read and found, to show someone.
-            OutlinedButton.icon(
-              key: const ValueKey('order-save-check'),
-              onPressed: _rows.isEmpty ? null : () => pcSaveCheckReport(l, _rows, fileName: _file?.name ?? _keptFileName),
-              icon: const Icon(Icons.fact_check_outlined),
-              label: Text(l.ckrButton),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('order-read'),
-              onPressed: _read,
-              icon: const Icon(Icons.upload_file),
-              label: Text(l.pcReadFile),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('order-read-doc'),
-              onPressed: () => _read(fromDocs: true),
-              icon: const Icon(Icons.folder_open_outlined),
-              label: Text(l.pcReadFromDocs),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('order-add-row'),
-              onPressed: () => setState(() => _rows.add(PcEditRow(const PcLine()))),
-              icon: const Icon(Icons.add),
-              label: Text(l.pcAddRow),
-            ),
+            MenuButton(key: const ValueKey('order-read-menu'), label: l.mnReadFile, icon: Icons.upload_file, actions: [
+              MenuAction(l.mnFromPc, _read, icon: Icons.upload_file, key: const ValueKey('order-read')),
+              MenuAction(l.pcReadFromDocs, () => _read(fromDocs: true), icon: Icons.folder_open_outlined, key: const ValueKey('order-read-doc')),
+            ]),
+            MenuButton(key: const ValueKey('order-more'), tooltip: l.mnMore, actions: [
+              MenuAction(l.pcAddRow, () => setState(() => _rows.add(PcEditRow(const PcLine()))), icon: Icons.add, key: const ValueKey('order-add-row')),
+              MenuAction(l.saveCompleted, _rows.isEmpty ? null : _saveCompleted, icon: Icons.file_download_outlined, key: const ValueKey('order-save-completed')),
+              // 読み取りと確認の結果 (0279): what was read and found, to show someone.
+              MenuAction(l.ckrButton, _rows.isEmpty ? null : () => pcSaveCheckReport(l, _rows, fileName: _file?.name ?? _keptFileName),
+                  icon: Icons.fact_check_outlined, key: const ValueKey('order-save-check')),
+            ]),
           ]),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (_file != null || _keptFileName != null)

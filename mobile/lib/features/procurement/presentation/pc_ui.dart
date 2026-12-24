@@ -182,6 +182,10 @@ String pcErrorText(AppLocalizations l, String message) {
   if (message.contains('pc_supplier_split_nothing')) return l.suaSplitNothing;
   if (message.contains('pc_supplier_split_same_name')) return l.suaErrSameName;
   if (message.contains('pc_supplier_merged_already')) return l.suaErrMerged;
+  if (message.contains('pc_transfer_twice')) return l.mfTwiceNote;
+  if (message.contains('pc_transfer_too_much')) return l.mfErrTooMuch;
+  if (message.contains('pc_transfer_not_found')) return l.mfErrGone;
+  if (message.contains('pc_transfer_amount_day_needed')) return l.mfErrAmountDay;
   if (message.contains('not permitted')) return l.pcErrNotPermitted;
   return message;
 }

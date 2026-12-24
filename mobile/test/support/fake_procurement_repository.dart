@@ -9,6 +9,7 @@ import 'package:wms_mobile/features/procurement/domain/order.dart';
 import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/domain/supplier_admin.dart';
+import 'package:wms_mobile/features/procurement/domain/money_flow.dart';
 import 'package:wms_mobile/features/procurement/domain/receipt.dart';
 
 /// 仕入れ案件 in memory: what is given back, and what was asked.
@@ -514,6 +515,33 @@ class FakeProcurementRepository implements ProcurementRepository {
   @override
   Future<ApiResult<bool>> billUpdate(Map<String, dynamic> p, {String? paymentName, Uint8List? paymentBytes}) async {
     billUpdates.add({...p, if (paymentName != null) 'payment_file_name': paymentName});
+    return const ApiSuccess(true);
+  }
+
+  /// お金の流れ (0314): what pc_money_flow gives; what was kept, set, called off.
+  PcMoneyFlow flow = const PcMoneyFlow();
+  final savedTransfers = <Map<String, dynamic>>[];
+  final transferItemsSet = <(int, List<Map<String, dynamic>>)>[];
+  final voidedTransfers = <int>[];
+
+  @override
+  Future<ApiResult<PcMoneyFlow>> moneyFlow({int? supplierId}) async => ApiSuccess(flow);
+
+  @override
+  Future<ApiResult<int>> transferSave(Map<String, dynamic> p, {String? fileName, Uint8List? bytes}) async {
+    savedTransfers.add({...p, if (fileName != null) 'file_name': fileName});
+    return ApiSuccess(savedTransfers.length);
+  }
+
+  @override
+  Future<ApiResult<bool>> transferItems(int id, List<Map<String, dynamic>> items) async {
+    transferItemsSet.add((id, items));
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<bool>> transferVoid(int id) async {
+    voidedTransfers.add(id);
     return const ApiSuccess(true);
   }
 

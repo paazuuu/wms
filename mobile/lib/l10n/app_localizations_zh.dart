@@ -7952,4 +7952,340 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get etColInvAmount => '发票金额';
+
+  @override
+  String get mnMakePl => '制作・确认PL';
+
+  @override
+  String get mnMakeInv => '制作・确认INV';
+
+  @override
+  String get mnAddPapers => '放入收到的文件';
+
+  @override
+  String get mnReadFile => '读取文件';
+
+  @override
+  String get mnFromPc => '从本机文件';
+
+  @override
+  String get mnMore => '其他操作';
+
+  @override
+  String get mfTrialGroup => '试用版';
+
+  @override
+  String get mfNav => '资金流向';
+
+  @override
+  String get mfNavHelp => '在一张表中查看每笔汇款对应的请款单和订单（试用版）';
+
+  @override
+  String get mfTrial => '这是试用版。原来的「请款单」画面照常可用，两边是同一份数据。';
+
+  @override
+  String get mfAdd => '录入汇款';
+
+  @override
+  String get mfAddDrop => '把汇款凭证放在这里';
+
+  @override
+  String get mfAll => '全部';
+
+  @override
+  String mfLook(String n) {
+    return '需确认 $n';
+  }
+
+  @override
+  String mfUnpaid(String n) {
+    return '未付 $n';
+  }
+
+  @override
+  String mfUnpaidTotal(String amount) {
+    return '未付合计 ¥$amount';
+  }
+
+  @override
+  String get mfAnySupplier => '全部供应商';
+
+  @override
+  String get mfSearch => '金额・编号・供应商・文件名';
+
+  @override
+  String get mfColTransfer => '汇款';
+
+  @override
+  String get mfColBill => '请款单';
+
+  @override
+  String get mfColOrder => '订单';
+
+  @override
+  String get mfColState => '状态';
+
+  @override
+  String get mfNotPaid => '尚未付款';
+
+  @override
+  String get mfNoSlip => '已付（无汇款记录）';
+
+  @override
+  String mfLeft(String amount) {
+    return '尚未对应请款单的余额 ¥$amount';
+  }
+
+  @override
+  String get mfNoBill => '尚未确定对应哪张请款单';
+
+  @override
+  String mfPart(String part) {
+    return '其中 ¥$part';
+  }
+
+  @override
+  String mfTogether(String n) {
+    return '合并支付 $n 张请款单';
+  }
+
+  @override
+  String get mfOverPaid => '多付';
+
+  @override
+  String get mfLate => '已逾期';
+
+  @override
+  String get mfTaxOff => '明细与金额不符';
+
+  @override
+  String mfStray(String n) {
+    return '无订单商品 $n 件';
+  }
+
+  @override
+  String get mfNoAmount => '未填金额';
+
+  @override
+  String mfRest(String amount) {
+    return '未付 ¥$amount';
+  }
+
+  @override
+  String mfShort(String n) {
+    return '已请款未到货 $n 件';
+  }
+
+  @override
+  String mfUnsure(String n) {
+    return '订单为推测 $n 件';
+  }
+
+  @override
+  String get mfNoOrder => '未关联订单';
+
+  @override
+  String get mfFine => '一致';
+
+  @override
+  String get mfNothing => '没有符合的记录';
+
+  @override
+  String get mfRechoose => '重新选择请款单';
+
+  @override
+  String get mfSlip => '保存汇款凭证';
+
+  @override
+  String get mfVoid => '撤销此汇款记录';
+
+  @override
+  String mfVoidAsk(String amount) {
+    return '要撤销 ¥$amount 的汇款记录，并把请款单恢复为未付吗？';
+  }
+
+  @override
+  String get mfVoided => '已撤销汇款记录';
+
+  @override
+  String get mfPick => '选择汇款凭证（可选）';
+
+  @override
+  String get mfAmount => '汇款金额';
+
+  @override
+  String get mfDay => '汇款日';
+
+  @override
+  String get mfWhich => '支付的是哪些请款单？';
+
+  @override
+  String get mfOneFit => '找到了金额完全一致的请款单';
+
+  @override
+  String mfManyFits(String n) {
+    return '有多个候选（$n 种），请选择正确的一个';
+  }
+
+  @override
+  String mfFitsShown(String n) {
+    return '仅显示最接近的 $n 种';
+  }
+
+  @override
+  String get mfNoFit => '没有完全一致的组合。可在下方选择，或先不对应请款单';
+
+  @override
+  String mfByHand(String n) {
+    return '自行选择（未付 $n 张）';
+  }
+
+  @override
+  String mfOrdersOf(String orders) {
+    return '订单 $orders';
+  }
+
+  @override
+  String mfSpread(String bill, String amount) {
+    return '$bill：¥$amount';
+  }
+
+  @override
+  String get mfRecord => '按此记录';
+
+  @override
+  String get mfKeepNoBill => '暂不对应请款单';
+
+  @override
+  String mfRecorded(String amount) {
+    return '已记录汇款 ¥$amount';
+  }
+
+  @override
+  String get mfTwiceAsk => '已有相同日期和金额的汇款记录。要作为另一笔汇款记录吗？';
+
+  @override
+  String get mfTwiceYes => '作为另一笔记录';
+
+  @override
+  String get mfTwiceNote => '相同日期和金额的汇款已记录';
+
+  @override
+  String get mfRefund => '文件名显示为退款。如果是退款，请不要在此记录';
+
+  @override
+  String get mfErrTooMuch => '请款单合计超过了汇款金额';
+
+  @override
+  String get mfErrGone => '此汇款记录已撤销';
+
+  @override
+  String get mfErrAmountDay => '请填写金额和汇款日';
+
+  @override
+  String get ibxNav => '放入文件';
+
+  @override
+  String get ibxNavHelp => '各类文件一起放入，自动分到对应位置（试用版）';
+
+  @override
+  String get ibxTrial => '这是试用版，原来的方式照常可用。这里只根据文件名和内容给出候选去处，在下一个画面确认后才保存。';
+
+  @override
+  String get ibxDrop => '把文件放在这里（可多个）';
+
+  @override
+  String get ibxPick => '选择文件';
+
+  @override
+  String get ibxKinds => '订单・答复・送货单・请款单・汇款凭证・PL・INV・出口许可・B/L';
+
+  @override
+  String get ibxKind => '文件种类';
+
+  @override
+  String get ibxOrder => '订单';
+
+  @override
+  String get ibxAnswer => '供应商答复';
+
+  @override
+  String get ibxReply => '最终方案（我方回复）';
+
+  @override
+  String get ibxConfirm => '正式订购';
+
+  @override
+  String get ibxDelivery => '送货单';
+
+  @override
+  String get ibxBill => '请款单';
+
+  @override
+  String get ibxTransfer => '汇款凭证';
+
+  @override
+  String get ibxPl => '装箱单';
+
+  @override
+  String get ibxInv => '发票';
+
+  @override
+  String get ibxPermit => '出口许可通知书';
+
+  @override
+  String get ibxBl => 'B/L・AWB';
+
+  @override
+  String get ibxSupplier => '供应商';
+
+  @override
+  String get ibxCase => '属于哪个订单';
+
+  @override
+  String get ibxShipment => '属于哪次出库';
+
+  @override
+  String get ibxGuess => '这是推测，请确认';
+
+  @override
+  String get ibxNoKind => '无法判断种类，请选择';
+
+  @override
+  String get ibxNoCase => '找不到对应的订单';
+
+  @override
+  String get ibxNoShipment => '还没有出库';
+
+  @override
+  String get ibxGoRead => '读取并确认';
+
+  @override
+  String get ibxGoPay => '与请款单核对';
+
+  @override
+  String get ibxGoKeep => '放入出库';
+
+  @override
+  String get ibxSorting => '正在判断种类';
+
+  @override
+  String get ibxDone => '已记录';
+
+  @override
+  String get ibxOpen => '打开';
+
+  @override
+  String get ibxRemove => '从列表移除';
+
+  @override
+  String get ibxClearDone => '移除已完成的';
+
+  @override
+  String ibxLeft(String n) {
+    return '剩余 $n 件';
+  }
+
+  @override
+  String get mfChoose => '选择请款单';
 }

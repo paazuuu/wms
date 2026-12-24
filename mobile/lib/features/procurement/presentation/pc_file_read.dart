@@ -12,6 +12,7 @@ import '../../../core/ui/reading_swarm.dart';
 import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/data/jan_photos.dart';
+import '../../masters/data/masters_repository.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'order_fill.dart';
@@ -25,6 +26,9 @@ class PcPicked {
   final Uint8List bytes;
   final PcRead read;
 }
+
+/// A file handed over to the screen that records it (書類を入れる).
+typedef PcHandOver = ({String name, Uint8List bytes, Named? supplier});
 
 const pcFileExtensions = ['xlsx', 'xlsm', 'csv', 'tsv', 'txt', 'pdf', 'png', 'jpg', 'jpeg', 'webp'];
 

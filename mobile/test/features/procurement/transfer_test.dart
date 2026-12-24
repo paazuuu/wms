@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/features/catalog/data/pdf_text.dart';
 import 'package:wms_mobile/features/procurement/domain/receipt.dart';
 import 'package:wms_mobile/features/procurement/domain/transfer.dart';
-import 'package:wms_mobile/features/procurement/presentation/bill_screen.dart';
+import 'package:wms_mobile/features/procurement/domain/money_flow.dart';
 import 'package:wms_mobile/features/procurement/presentation/transfer_read.dart';
 
 class _Reader implements PdfTextReader {
@@ -82,8 +82,8 @@ void main() {
   });
 
   test('the other bills one transfer paid: those adding up to the rest, the fewest', () {
-    expect(pcBillsAddingUp(3417073, const [(1, 1000), (2, 3417073), (3, 3416073)]), [2]);
-    expect(pcBillsAddingUp(3000, const [(1, 1000), (2, 2000), (3, 500)]), [1, 2]);
-    expect(pcBillsAddingUp(999999, const [(1, 1000)]), isEmpty);
+    expect(pcSumsTo(3417073, const [1000, 3417073, 3416073]), [[1], [0, 2]]);
+    expect(pcSumsTo(3000, const [1000, 2000, 500]), [[0, 1]]);
+    expect(pcSumsTo(999999, const [1000]), isEmpty);
   });
 }

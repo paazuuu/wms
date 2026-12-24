@@ -293,7 +293,7 @@ void main() {
     await pumpPc(tester, const IvProposalScreen(id: 8), FakeProcurementRepository(),
         overrides: [invoiceAiRepositoryProvider.overrideWithValue(iv)]);
     picker.toPick.add(_file('直したインボイス.xlsx'));
-    await tester.tap(find.byKey(const ValueKey('iva-adopt-changed')));
+    await tapMenu(tester, 'iva-more', 'iva-adopt-changed');
     await tester.pumpAndSettle();
     final (id, adopt, taken, name) = iv.decided.single;
     expect((id, adopt, taken!.header.currency, name), (8, true, 'USD', '直したインボイス.xlsx'));

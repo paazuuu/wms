@@ -86,7 +86,7 @@ void main() {
     );
     await pumpPc(tester, _over(const StepScreen(pcCase: c, kind: PcStepKind.confirm)), repo, size: const Size(1600, 1800));
     await _open(tester);
-    await tester.tap(find.byKey(const ValueKey('step-read')));
+    await tapMenu(tester, 'step-read-menu', 'step-read');
     await tester.pumpAndSettle();
     expect(picker.asked, contains('eml'));
     expect(find.byKey(const ValueKey('step-mail')), findsOneWidget);
