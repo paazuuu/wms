@@ -56,6 +56,9 @@ insert into public.goods_kinds (name_en, name_ja, path, aka) values
   ('Marker', 'マーカー・サインペン', '{文房具,筆記具,マーカー}', '{maker,marker pen}'),
   ('Brush Pen', '筆ペン', '{文房具,筆記具,筆ペン}', '{}'),
   ('Ink', 'インク', '{文房具,筆記具,インク}', '{}'),
+  ('Marker Refill', 'マーカーのカートリッジ', '{文房具,筆記具,替芯,マーカー用カートリッジ}', '{marker cartridge}'),
+  ('Drawing Compass', 'コンパス', '{文房具,定規・製図,コンパス}', '{compass}'),
+  ('Memo Pad', 'メモ帳', '{文房具,紙製品,メモ帳}', '{notepad,memo}'),
   ('Pencil Grip', '鉛筆グリップ', '{文房具,筆記補助具,鉛筆グリップ}', '{}'),
   ('Writing Aid', '筆記補助具', '{文房具,筆記補助具}', '{}'),
   ('Eraser', '消しゴム', '{文房具,消しゴム}', '{erasers}'),
@@ -65,7 +68,7 @@ insert into public.goods_kinds (name_en, name_ja, path, aka) values
   ('Cutter Knife', 'カッターナイフ', '{文房具,切る道具,カッター}', '{wallpaper knife,cutter}'),
   ('Pencil Sharpener', '鉛筆削り', '{文房具,鉛筆削り}', '{}'),
   ('Stapler', 'ホッチキス', '{文房具,とじる道具,ホッチキス}', '{}'),
-  ('Ruler', '定規', '{文房具,定規}', '{}'),
+  ('Ruler', '定規', '{文房具,定規・製図,定規}', '{}'),
   ('Notebook', 'ノート・ルーズリーフ', '{文房具,紙製品,ノート}', '{note book,notebooks}'),
   ('File Folder', 'ファイル・バインダー', '{文房具,ファイル・収納,ファイル}', '{file}'),
   ('Pencil Case', 'ペンケース', '{文房具,ファイル・収納,ペンケース}', '{pen case}'),
@@ -83,6 +86,7 @@ select v.rank, v.pattern, k.id
   from (values
     (10, '(シャープ(ペン|ペンシル)?用?替?芯(?!径)|シャー芯|鉛筆芯|PENCILLEAD)', 'Pencil Lead'),
     (12, '(替え?芯|リフィル|レフィル|REFILL)', 'Ballpoint Pen Refill'),
+    (13, '(ボードマスター.*カートリッジ|マーカー.*カートリッジ)', 'Marker Refill'),
     (14, '(ペンケース|筆箱|筆入|PENCILCASE|PENCASE)', 'Pencil Case'),
     (15, '(鉛筆削|シャープナー|SHARPENER)', 'Pencil Sharpener'),
     (16, '(鉛筆グリップ|ペングリップ|えんぴつグリップ|PENCILGRIP)', 'Pencil Grip'),
@@ -90,12 +94,13 @@ select v.rank, v.pattern, k.id
     (18, '(消しゴム(?!付|つき)|ケシゴム|イレーザー|ERASER)', 'Eraser'),
     (19, '(修正テープ|CORRECTIONTAPE)', 'Correction Tape'),
     (20, '(スティックのり|テープのり|GLUESTICK)', 'Glue Stick'),
-    (22, '(蛍光ペン|蛍光マーカー|マイルドライナー|MILDLINER|プロパス|PROPUS|HIGHLIGHTER)', 'Highlighter'),
+    (22, '(蛍光ペン|蛍光マーカー|マイルドライナー|MILDLINER|プロパス|PROPUS|ジャストフィット|HIGHLIGHTER)', 'Highlighter'),
     (24, '(筆ペン|BRUSHPEN)', 'Brush Pen'),
-    (26, '(マーカー|サインペン|プロッキー|PROCKEY|クリッカート|CLICKART|ポスカ|POSCA)', 'Marker'),
-    (28, '(多機能ペン|多色ボールペン)', 'Ballpoint Pen'),
-    (30, '(シャープペン|シャーペン|ノックペンシル|クルトガ|KURUTOGA|デルガード|DELGUARD|MECHANICALPENCIL)', 'Mechanical Pencil'),
-    (32, '(ボールペン|BALLPOINT|ゲルインキ|ゲルインク|ローラーゲル|ローラーボール|ジェットストリーム|JETSTREAM|サラサ|SARASA|エナージェル|ENERGEL|アクロボール|ユニボール|UNI-?BALL)', 'Ballpoint Pen'),
+    (26, '(マーカー|サインペン|プロッキー|PROCKEY|クリッカート|CLICKART|ポスカ|POSCA|マッキー|ボードマスター|マイクロパーム|MICROPERM)', 'Marker'),
+    (28, '(機能ペン|多色ボールペン|フォープラスワン|ジェットストリーム|JETSTREAM)', 'Ballpoint Pen'),
+    (30, '(シャープ(?!ナー)|シャーペン|ノックペンシル|オレンズ|クリフター|クルトガ|KURUTOGA|デルガード|DELGUARD|MECHANICALPENCIL)', 'Mechanical Pencil'),
+    (32, '(ボールペン|BALLPOINT|ゲルインキ|ゲルインク|ローラーゲル|ローラーボール|水性BP|油性BP|アクロ[0-9]|ジュースアップ|シグノ|サラサ|SARASA|エナージェル|ENERGEL|アクロボール|ユニボール|UNI-?BALL)', 'Ballpoint Pen'),
+    (33, '(モノグラフ|MONOGRAPH)', 'Mechanical Pencil'),
     (34, '(色鉛筆|色えんぴつ|COLOU?REDPENCIL)', 'Colored Pencil'),
     (36, '(えんぴつ|鉛筆)', 'Pencil'),
     (40, '(ボトルインク|インクボトル|インクカートリッジ|カートリッジインク)', 'Ink'),
@@ -103,9 +108,11 @@ select v.rank, v.pattern, k.id
     (43, '(カッターナイフ|カッター)', 'Cutter Knife'),
     (44, '(ホッチキス|ステープラー|STAPLER)', 'Stapler'),
     (45, '(定規|ものさし)', 'Ruler'),
+    (45, '(コンパス)', 'Drawing Compass'),
     (46, '(ルーズリーフ|ノートブック|ノート(?!パソコン|PC)|NOTEBOOK)', 'Notebook'),
-    (47, '(クリ[アヤ]ー?ファイル|クリ[アヤ]ー?ブック|クリ[アヤ]ー?ホルダー|リングファイル|フラットファイル|バインダー)', 'File Folder'),
-    (48, '(クレヨン|クレパス)', 'Crayon'),
+    (47, '(メモ帳|スクエアメモ|ブロックメモ)', 'Memo Pad'),
+    (48, '(プリントファイル|クリ[アヤ]ー?ファイル|クリ[アヤ]ー?ブック|クリ[アヤ]ー?ホルダー|リングファイル|フラットファイル|バインダー)', 'File Folder'),
+    (49, '(クレヨン|クレパス)', 'Crayon'),
     (50, '(トミカ|TOMICA|ミニカー)', 'Metal Toy'),
     (52, '(プラレール|おもちゃ|ぬいぐるみ|フィギュア|玩具)', 'Toy')
   ) v(rank, pattern, name_en)
@@ -128,7 +135,7 @@ language plpgsql stable security definer set search_path to '' as $$
 declare
   k text := public.pc_carton_key(p_code);
   f text := public.pc_carton_family(p_code);
-  n text := public.goods_name_key(p_name);
+  n text := public.goods_name_key(coalesce(nullif(btrim(p_name), ''), p_code));
 begin
   if length(k) >= 3 then
     return query select c.kind_id, c.source from public.goods_codes c where c.code_key = k;
@@ -307,7 +314,7 @@ begin
                (array_agg(r.maker order by r.pri, r.id desc) filter (where r.maker is not null))[1] as maker,
                (array_agg(r.name order by r.pri, r.id desc) filter (where r.name is not null))[1] as name,
                max(r.category_id) as category_id, count(distinct r.case_id) as cases, bool_and(r.pri = 3) as past
-          from raw r where r.key is not null group by r.key
+          from raw r where r.key is not null and r.key <> '' and coalesce(r.name, '') !~ '(内金|運賃|送料|値引)' group by r.key
       )
       select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
                'key', o.key, 'code', o.code, 'jan', o.jan, 'maker', o.maker, 'name', o.name, 'kind_id', k.kind_id, 'how', k.how,
