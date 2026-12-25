@@ -16039,6 +16039,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'定価が箱・ダース・パック単位の商品が {n} 品あります。1個あたりの単価になっているか確認してください: {t}'**
   String inpListPacks(String n, String t);
+
+  /// No description provided for @inpPack.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱・ダースのまま'**
+  String get inpPack;
+
+  /// No description provided for @inpPiece.
+  ///
+  /// In ja, this message translates to:
+  /// **'1本あたりに直す'**
+  String get inpPiece;
+
+  /// No description provided for @inpPackWhen.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱・ダースのまま（数量がダース数・箱数のとき）'**
+  String get inpPackWhen;
+
+  /// No description provided for @inpPieceWhen.
+  ///
+  /// In ja, this message translates to:
+  /// **'1本あたりに直す（数量が本数のとき）'**
+  String get inpPieceWhen;
+
+  /// No description provided for @inpPiecesDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品を1本あたりの単価にしました。書類の数量がダース数・箱数なら、金額が少なくなりすぎます。数量を確かめてください: {t}'**
+  String inpPiecesDone(String n, String t);
+
+  /// No description provided for @inpPiecesLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品は1本あたりに割り切れないか、入数がわからないので、そのままです（単価は丸めません）: {t}'**
+  String inpPiecesLeft(String n, String t);
 }
 
 class _AppLocalizationsDelegate

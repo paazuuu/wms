@@ -9348,4 +9348,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String inpListPacks(String n, String t) {
     return '$n 个商品的定价按箱、打或包计算，请确认是否为单个价格: $t';
   }
+
+  @override
+  String get inpPack => '按箱/打';
+
+  @override
+  String get inpPiece => '换算成单支';
+
+  @override
+  String get inpPackWhen => '按箱/打（数量是箱数或打数时）';
+
+  @override
+  String get inpPieceWhen => '换算成单支（数量是支数时）';
+
+  @override
+  String inpPiecesDone(String n, String t) {
+    return '$n 个商品已换算成单支单价。如果数量是打数或箱数，金额会过低，请确认数量: $t';
+  }
+
+  @override
+  String inpPiecesLeft(String n, String t) {
+    return '$n 个商品除不尽或入数不明，保持不变（单价不四舍五入）: $t';
+  }
 }

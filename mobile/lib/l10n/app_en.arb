@@ -2679,5 +2679,11 @@
   "inpOfList": "% of list price",
   "inpList": "List price {p}",
   "inpNoList": "{n} products have no known list price and stay as they are",
-  "inpListPacks": "{n} products have a list price per box, dozen or pack. Check that the price is for one piece: {t}"
+  "inpListPacks": "{n} products have a list price per box, dozen or pack. Check that the price is for one piece: {t}",
+  "inpPack": "Per box or dozen",
+  "inpPiece": "Per piece",
+  "inpPackWhen": "Per box or dozen (the quantity counts boxes or dozens)",
+  "inpPieceWhen": "Per piece (the quantity counts pieces)",
+  "inpPiecesDone": "{n} products were priced per piece. If the quantity counts dozens or boxes, the amount is far too low. Check the quantity: {t}",
+  "inpPiecesLeft": "{n} products were left as they were: the price does not divide evenly, or the count per pack is not known (prices are not rounded): {t}"
 }

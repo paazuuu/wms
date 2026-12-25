@@ -45,6 +45,24 @@ String? _pick(Map<String, String> extra, List<String> keys) {
 const _originKeys = ['原産国', '原産地', 'CO', 'C/O', 'Origin', 'Country of Origin', 'Made in'];
 const _unitKeys = ['単位', 'Unit', 'UOM'];
 
+/// A counting unit as an INV in English writes it: the suppliers' papers have
+/// ﾎﾝ, ｺ, ｻﾂ, P … for one piece and D for a dozen. One not known stays.
+String unitWord(String unit) {
+  final u = unit.trim().toUpperCase().replaceAll('.', '');
+  const words = {
+    'PCS': ['PCS', 'PC', 'PIECE', 'PIECES', 'P', 'EA', 'NO', '本', 'ﾎﾝ', 'ホン', '個', 'ｺ', 'コ', '冊', 'ｻﾂ', 'サツ', '枚', 'ﾏｲ', 'マイ', '台', 'ﾀﾞｲ', 'ダイ'],
+    'DOZ': ['D', 'DZ', 'DOZ', 'DOZEN', 'ダース', 'ﾀﾞｰｽ'],
+    'SET': ['SET', 'SETS', 'セット', 'ｾｯﾄ', '組', 'ｸﾐ', 'クミ'],
+    'BOX': ['BOX', 'BOXES', '箱', 'ﾊｺ', 'ハコ'],
+    'PACK': ['PACK', 'PACKS', 'PK', 'パック', 'ﾊﾟｯｸ'],
+    'GROSS': ['GS', 'GR', 'GROSS', 'グロス', 'ｸﾞﾛｽ'],
+  };
+  for (final e in words.entries) {
+    if (e.value.contains(u)) return e.key;
+  }
+  return unit.trim();
+}
+
 String _plain(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 
 /// A carton's or pallet's size in cm (length, width, height) from how it was
@@ -206,7 +224,7 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, HousePl pl,
     // Oil-based ballpoint pens apart: customs count them apart (0320).
     final desc = (x.nameEn ?? '').trim().isEmpty ? '' : _inkOf(inks, x).over(x.nameEn!.trim());
     final origin = _pick(x.extra, _originKeys) ?? t.origin ?? 'JAPAN';
-    final unit = _pick(x.extra, _unitKeys) ?? t.unit ?? 'PCS';
+    final unit = unitWord(_pick(x.extra, _unitKeys) ?? t.unit ?? 'PCS');
     final price = s.invoicePriceOf(x);
     // A price set by hand is printed as it was set: lines of the same
     // description at another price are a row of their own.

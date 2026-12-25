@@ -9412,4 +9412,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String inpListPacks(String n, String t) {
     return '定価が箱・ダース・パック単位の商品が $n 品あります。1個あたりの単価になっているか確認してください: $t';
   }
+
+  @override
+  String get inpPack => '箱・ダースのまま';
+
+  @override
+  String get inpPiece => '1本あたりに直す';
+
+  @override
+  String get inpPackWhen => '箱・ダースのまま（数量がダース数・箱数のとき）';
+
+  @override
+  String get inpPieceWhen => '1本あたりに直す（数量が本数のとき）';
+
+  @override
+  String inpPiecesDone(String n, String t) {
+    return '$n 品を1本あたりの単価にしました。書類の数量がダース数・箱数なら、金額が少なくなりすぎます。数量を確かめてください: $t';
+  }
+
+  @override
+  String inpPiecesLeft(String n, String t) {
+    return '$n 品は1本あたりに割り切れないか、入数がわからないので、そのままです（単価は丸めません）: $t';
+  }
 }

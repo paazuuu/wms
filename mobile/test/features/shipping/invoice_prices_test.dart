@@ -44,6 +44,12 @@ void main() {
     expect(exactTimes(100, 0.05), 5);
     expect([for (final x in ['50', '49.5%', '５０％', '120 %', '%', '0', 'x']) parsePercent(x)], [50, 49.5, 50, 120, null, null, null]);
     expect([percentOf(150, 49.5), percentOf(80, 49), percentOf(125, 33.33), percentOf(550, 100)], [74.25, 39.2, 41.6625, 550]);
+    expect([pieceOf(300, 12), pieceOf(270, 12), pieceOf(272.25, 12), pieceOf(400, 10), pieceOf(250, 12)], [25, 22.5, 22.6875, 40, null]);
+    InvoicePriceRow row(String unit, String name) => InvoicePriceRow(line: PcPackLine.fromJson({'line_id': 1, 'qty': 1, 'name': name}), qty: 1, listOf: (price: 600, unit: unit));
+    expect([
+      for (final (u, n) in const [('D', '鉛筆'), ('ﾀﾞｰｽ', '鉛筆'), ('箱', 'カートリッジ 10本入り'), ('箱', 'カートリッシ 10ﾎﾝｲﾘ'), ('箱', '鉛筆 0.5'), ('P', '替芯 3本入り'), ('ﾎﾝ', 'ペン')]) row(u, n).pieces,
+    ], [12, 12, 10, 10, null, null, null]);
+    expect([for (final u in ['ﾎﾝ', '本', 'P', 'ｺ', 'ｻﾂ', 'pcs', 'D', 'セット', 'ｸﾐ', '箱', 'KG']) unitWord(u)], ['PCS', 'PCS', 'PCS', 'PCS', 'PCS', 'PCS', 'DOZ', 'SET', 'SET', 'BOX', 'KG']);
     expect([priceText(99), priceText(99.715), priceText(154.105)], ['99', '99.715', '154.105']);
   });
 
@@ -153,14 +159,26 @@ void main() {
     await open(tester, repo);
     expect(find.text(l.inpOfList), findsOneWidget);
     expect(find.textContaining(l.inpList('150')), findsOneWidget);
-    expect(find.textContaining(l.inpList('1200 / D')), findsOneWidget);
+    expect(find.textContaining(l.inpList('1200 / D（12）')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '49.5％');
     await tester.pump();
     await tap(tester, 'inp-set-rate');
     expect([for (final id in [1, 2, 3, 4]) field(tester, id)], ['74.25', '39.6', '', '594']);
-    expect(find.text('${l.inpNoList('1')}\n${l.inpListPacks('1', 'D 4（D）')}'), findsOneWidget);
+    expect(find.text('${l.inpNoList('1')}\n${l.inpListPacks('1', 'D 4（D=12）')}'), findsOneWidget);
     await tap(tester, 'inp-undo');
     expect(field(tester, 1), '');
+
+    // The dozen's as one piece's, as chosen.
+    await tapMenu(tester, 'inp-packs', 'inp-per-piece');
+    await tap(tester, 'inp-set-rate');
+    expect([field(tester, 1), field(tester, 4)], ['74.25', '49.5']);
+    expect(find.textContaining(l.inpPiecesDone('1', 'D 4（D=12）')), findsOneWidget);
+    await tap(tester, 'inp-undo');
+    await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '33.33');
+    await tester.pump();
+    await tap(tester, 'inp-set-rate');
+    expect([field(tester, 1), field(tester, 4)], ['49.995', '33.33']);
+    await tap(tester, 'inp-undo');
 
     // By the purchase price instead: what was typed as a % goes.
     await tapMenu(tester, 'inp-basis', 'inp-of-cost');
@@ -181,6 +199,21 @@ void main() {
     await tap(tester, 'inp-save');
     expect(repo.invoicePricesSet.single.$2, {2: 80});
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a dozen that does not divide evenly keeps its price', (tester) async {
+    writeLocalPref('inp.basis', '');
+    final s = PcShipment.fromJson(const {'id': 7, 'ship_no': 'SH-000007', 'status': 'shipped', 'lines': [
+      {'line_id': 1, 'qty': 10, 'product_code': 'AB-01', 'name_en': 'Pencil', 'extra': {'定価': '500', '単位': 'D'}},
+      {'line_id': 2, 'qty': 10, 'product_code': 'AB-02', 'name_en': 'Pencil', 'extra': {'定価': '800', '単位': '箱'}},
+    ]});
+    await open(tester, FakeProcurementRepository(shipmentList: [s]));
+    await tapMenu(tester, 'inp-packs', 'inp-per-piece');
+    await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '50');
+    await tester.pump();
+    await tap(tester, 'inp-set-rate');
+    expect([field(tester, 1), field(tester, 2)], ['', '']);
+    expect(find.text(AppLocalizationsJa().inpPiecesLeft('2', 'AB-01（D=12）、AB-02（箱）')), findsOneWidget);
   });
 
   testWidgets('pasted from Excel, on a phone', (tester) async {

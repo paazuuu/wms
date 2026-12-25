@@ -39,6 +39,9 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
   /// What the bulk rate is of: a % of the 定価, else the purchase price ×.
   /// As chosen last; at first the 定価 where any is known.
   static const _basisPref = 'inp.basis';
+  /// The 定価 of a dozen or a box is made the price of one piece: only as
+  /// chosen here, for where the quantity counts pieces.
+  bool _perPiece = false;
   late bool _ofList = switch (readLocalPref(_basisPref)) { 'list' => true, 'cost' => false, _ => _rows.any((r) => r.list != null) };
 
   /// The fields before each bulk change, to go back to.
@@ -98,11 +101,28 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
   void _percent(List<InvoicePriceRow> targets, double percent) {
     final l = AppLocalizations.of(context);
     final known = [for (final r in targets) if (r.list != null) r];
-    final none = targets.length - known.length, packs = [for (final r in known) if (r.listByPack) '${r.line.productCode ?? r.line.label}（${r.listOf!.unit}）'];
-    _bulk({for (final r in known) r.id: priceText(percentOf(r.list!, percent))},
+    final none = targets.length - known.length;
+    final texts = <int, String>{};
+    final packs = <String>[], pieces = <String>[], left = <String>[];
+    for (final r in known) {
+      final v = percentOf(r.list!, percent), n = r.pieces;
+      final name = '${r.line.productCode ?? r.line.label}（${r.listOf!.unit}${n == null ? '' : '=$n'}）';
+      if (!r.listByPack || !_perPiece) {
+        texts[r.id] = priceText(v);
+        if (r.listByPack) packs.add(name);
+        continue;
+      }
+      final one = n == null ? null : pieceOf(v, n);
+      if (one != null) texts[r.id] = priceText(one);
+      (one == null ? left : pieces).add(name);
+    }
+    String names(List<String> x) => '${x.take(8).join('、')}${x.length > 8 ? ' …' : ''}';
+    _bulk(texts,
         said: [
           if (none > 0) l.inpNoList('$none'),
-          if (packs.isNotEmpty) l.inpListPacks('${packs.length}', '${packs.take(8).join('、')}${packs.length > 8 ? ' …' : ''}'),
+          if (packs.isNotEmpty) l.inpListPacks('${packs.length}', names(packs)),
+          if (pieces.isNotEmpty) l.inpPiecesDone('${pieces.length}', names(pieces)),
+          if (left.isNotEmpty) l.inpPiecesLeft('${left.length}', names(left)),
         ].join('\n'));
   }
 
@@ -218,6 +238,12 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
                           }, icon: list == _ofList ? Icons.check : null, key: ValueKey(list ? 'inp-of-list' : 'inp-of-cost')),
                       ]),
                       box(_bulkRate, _ofList ? '％' : l.inpRate, const ValueKey('inp-bulk-rate'), onEnter: setRate),
+                      if (_ofList && _rows.any((r) => r.listByPack))
+                        MenuButton(key: const ValueKey('inp-packs'), label: _perPiece ? l.inpPiece : l.inpPack, actions: [
+                          for (final one in const [false, true])
+                            MenuAction(one ? l.inpPieceWhen : l.inpPackWhen, () => setState(() => _perPiece = one),
+                                icon: one == _perPiece ? Icons.check : null, key: ValueKey(one ? 'inp-per-piece' : 'inp-per-pack')),
+                        ]),
                       FilledButton.tonal(key: const ValueKey('inp-set-rate'), onPressed: setRate, child: Text(l.inpPasteOk)),
                       const SizedBox(width: 8),
                       TextButton.icon(
@@ -282,7 +308,7 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
                               [
                                 '${l.pcColQty} ${fmtQty(r.qty)}',
                                 l.inpCost(r.cost == null ? '—' : priceText(r.cost!)),
-                                if (r.list != null) l.inpList([priceText(r.list!), if (r.listByPack) r.listOf!.unit!].join(' / ')),
+                                if (r.list != null) l.inpList([priceText(r.list!), if (r.listByPack) '${r.listOf!.unit!}${r.pieces == null ? '' : '（${r.pieces}）'}'].join(' / ')),
                                 l.inpAmount(p == null ? '—' : fmtMoney(p * r.qty)),
                               ].join(' ・ '),
                               style: t.textTheme.bodySmall?.copyWith(color: below(r) ? amber : null),

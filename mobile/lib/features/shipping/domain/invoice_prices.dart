@@ -17,8 +17,20 @@ class InvoicePriceRow {
   double? get list => listOf?.price;
 
   /// The 定価 is for a box or a dozen, not for one piece (P is one).
-  bool get listByPack => list != null && RegExp(r'^(D|DZ|DOZ|ダース|ﾀﾞｰｽ|箱|ハコ|ﾊｺ|BOX|CS|CT|ケース|ｹｰｽ|PK|パック|ﾊﾟｯｸ|セット|ｾｯﾄ|SET)$', caseSensitive: false).hasMatch(_plain(listOf?.unit ?? '').trim());
+  bool get listByPack => list != null && RegExp(r'^(D|DZ|DOZ|GS|GR|グロス|ｸﾞﾛｽ|ダース|ﾀﾞｰｽ|箱|ハコ|ﾊｺ|BOX|CS|CT|ケース|ｹｰｽ|PK|パック|ﾊﾟｯｸ|セット|ｾｯﾄ|SET)$', caseSensitive: false).hasMatch(_plain(listOf?.unit ?? '').trim());
   String get description => (line.nameEn ?? '').trim();
+
+  /// How many pieces the unit of the 定価 holds: 12 a dozen, 144 a gross;
+  /// else as its name says (10本入り, 5個セット). Null when not known.
+  int? get pieces {
+    if (!listByPack) return null;
+    final u = _plain(listOf!.unit!).trim().toUpperCase();
+    if (const ['D', 'DZ', 'DOZ', 'ダース', 'ﾀﾞｰｽ'].contains(u)) return 12;
+    if (const ['GS', 'GR', 'グロス', 'ｸﾞﾛｽ'].contains(u)) return 144;
+    final m = RegExp(r'(\d{1,4})\s*(?:本|個|枚|冊|ホン|ﾎﾝ|コ|ｺ|PCS|P)?\s*(?:入|イリ|ｲﾘ|セット|ｾｯﾄ|組)', caseSensitive: false).firstMatch(_plain(line.label));
+    final n = int.tryParse(m?[1] ?? '') ?? 0;
+    return n > 1 ? n : null;
+  }
 }
 
 typedef ListPrice = ({double price, String? unit});
@@ -78,6 +90,16 @@ double? parsePercent(String s) => parsePrice(_plain(s).trim().replaceFirst(RegEx
 
 /// [percent] % of [list]: 150 at 49.5 is 74.25. Nothing is rounded.
 double percentOf(double list, double percent) => exactTimes(exactTimes(list, percent), 0.01);
+
+/// [price] for [pieces], as the price of one: 300 for 12 is 25. Null when it
+/// never ends (250 for 12): a 単価 is not rounded.
+double? pieceOf(double price, int pieces) {
+  for (var k = 0; k <= 6; k++) {
+    final v = double.parse((price / pieces).toStringAsFixed(k));
+    if (exactTimes(v, pieces.toDouble()) == price) return v;
+  }
+  return null;
+}
 
 /// A price as it is, no digit left off: 99, 99.715.
 String priceText(double v) => v == v.truncateToDouble() && v.abs() < 1e15 ? v.toStringAsFixed(0) : '$v';

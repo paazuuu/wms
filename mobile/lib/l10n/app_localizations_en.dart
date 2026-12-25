@@ -9582,4 +9582,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String inpListPacks(String n, String t) {
     return '$n products have a list price per box, dozen or pack. Check that the price is for one piece: $t';
   }
+
+  @override
+  String get inpPack => 'Per box or dozen';
+
+  @override
+  String get inpPiece => 'Per piece';
+
+  @override
+  String get inpPackWhen =>
+      'Per box or dozen (the quantity counts boxes or dozens)';
+
+  @override
+  String get inpPieceWhen => 'Per piece (the quantity counts pieces)';
+
+  @override
+  String inpPiecesDone(String n, String t) {
+    return '$n products were priced per piece. If the quantity counts dozens or boxes, the amount is far too low. Check the quantity: $t';
+  }
+
+  @override
+  String inpPiecesLeft(String n, String t) {
+    return '$n products were left as they were: the price does not divide evenly, or the count per pack is not known (prices are not rounded): $t';
+  }
 }

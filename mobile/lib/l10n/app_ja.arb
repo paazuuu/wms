@@ -8139,5 +8139,31 @@
         "type": "String"
       }
     }
+  },
+  "inpPack": "箱・ダースのまま",
+  "inpPiece": "1本あたりに直す",
+  "inpPackWhen": "箱・ダースのまま（数量がダース数・箱数のとき）",
+  "inpPieceWhen": "1本あたりに直す（数量が本数のとき）",
+  "inpPiecesDone": "{n} 品を1本あたりの単価にしました。書類の数量がダース数・箱数なら、金額が少なくなりすぎます。数量を確かめてください: {t}",
+  "@inpPiecesDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "inpPiecesLeft": "{n} 品は1本あたりに割り切れないか、入数がわからないので、そのままです（単価は丸めません）: {t}",
+  "@inpPiecesLeft": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      }
+    }
   }
 }
