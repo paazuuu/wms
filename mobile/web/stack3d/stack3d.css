@@ -19,11 +19,15 @@ button[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0
 #pallets button { display: grid; text-align: left; line-height: 1.25; padding: 3px 10px; min-height: 40px; }
 #pallets small { color: var(--soft); font-variant-numeric: tabular-nums; }
 #pallets .bad small { color: var(--red); font-weight: 700; }
+#pallets .warn small, #state.warn { color: var(--amber); font-weight: 700; }
+#state { color: var(--soft); font-size: 13px; white-space: nowrap; }
 #stage { flex: 1; min-height: 0; position: relative; }
 #view { position: absolute; inset: 0; }
 #view canvas { display: block; touch-action: none; }
 #notes { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 6px; max-width: min(460px, calc(100vw - 24px)); pointer-events: none; }
-#notes div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+#notes div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+#notes button { pointer-events: auto; }
+#notes .warn { color: var(--amber); border-color: var(--amber); font-weight: 600; }
 #notes .bad { color: var(--red); border-color: var(--red); font-weight: 600; }
 #notes .ok { color: var(--blue); border-color: var(--blue); font-weight: 600; }
 #panel { position: absolute; right: 12px; bottom: 12px; width: min(340px, calc(100vw - 24px)); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
@@ -39,4 +43,4 @@ input[type=range] { flex: 1; min-width: 120px; accent-color: var(--blue); min-he
 #msg { position: fixed; inset: 40% 24px auto; text-align: center; margin: 0; }
 #msg:empty { display: none; }
 #toast { position: absolute; left: 50%; top: 12px; width: max-content; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; max-width: min(560px, calc(100vw - 24px)); }
-@media (max-width: 700px) { #help { display: none; } #notes { bottom: auto; top: 12px; } #toast { top: 60px; } }
+@media (max-width: 700px) { #help { display: none; } #notes { bottom: auto; top: 12px; } #toast { top: auto; bottom: 120px; } }

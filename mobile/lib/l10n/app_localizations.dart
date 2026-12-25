@@ -15899,8 +15899,74 @@ abstract class AppLocalizations {
   /// No description provided for @s3Back.
   ///
   /// In ja, this message translates to:
-  /// **'3Dの置き方を入れました。「予定を保存」で保存されます。'**
+  /// **'3Dで動かすと、この画面にもすぐ入ります。「予定を保存」（3Dの画面では「保存」）で残ります。'**
   String get s3Back;
+
+  /// No description provided for @pzHeight.
+  ///
+  /// In ja, this message translates to:
+  /// **'高さ 約{h}cm'**
+  String pzHeight(String h);
+
+  /// No description provided for @pzHigh.
+  ///
+  /// In ja, this message translates to:
+  /// **'高さ 約{h}cm（上限{max}cmを超えています）'**
+  String pzHigh(String h, String max);
+
+  /// No description provided for @pzHighOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'高さ 約{h}cm（上限{max}cm超え・許可ずみ）'**
+  String pzHighOk(String h, String max);
+
+  /// No description provided for @pzAllow.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認して許可'**
+  String get pzAllow;
+
+  /// No description provided for @pzAllowOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'許可を取り消す'**
+  String get pzAllowOff;
+
+  /// No description provided for @pzAllowTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'P{n}：高さ 約{h}cm（上限{max}cm）'**
+  String pzAllowTitle(String n, String h, String max);
+
+  /// No description provided for @pzAllowBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'トラック・コンテナ・置き場所に入る高さか、確かめましたか？\n許可すると、このパレットだけ上限を超えて積めます。3Dの上限の枠線はそのまま残ります。'**
+  String get pzAllowBody;
+
+  /// No description provided for @pzAllowYes.
+  ///
+  /// In ja, this message translates to:
+  /// **'確かめたので許可する'**
+  String get pzAllowYes;
+
+  /// No description provided for @pzOver.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットより大きくて、はみ出す箱: {n}'**
+  String pzOver(String n);
+
+  /// No description provided for @pzSizeFits.
+  ///
+  /// In ja, this message translates to:
+  /// **'{s}: 収まります（高さ 約{h}cm）'**
+  String pzSizeFits(String s, String h);
+
+  /// No description provided for @pzSizeHigh.
+  ///
+  /// In ja, this message translates to:
+  /// **'{s}: 高さ 約{h}cmになり、上限{max}cmを超えます'**
+  String pzSizeHigh(String s, String h, String max);
 }
 
 class _AppLocalizationsDelegate

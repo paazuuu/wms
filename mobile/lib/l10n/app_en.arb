@@ -2656,5 +2656,16 @@
   "frWhere": "{p} kg a pallet + {w} kg wrap (change it here, or in System settings → Pallets and cartons)",
   "s3Open": "Move in 3D",
   "s3NoTab": "The 3D page could not be opened. Use the browser version and allow pop-ups.",
-  "s3Back": "The 3D stacking is in. “Save plan” keeps it."
+  "s3Back": "What you move in 3D comes in here at once. “Save plan” here, or “Save” there, keeps it.",
+  "pzHeight": "About {h} cm high",
+  "pzHigh": "About {h} cm high (over the limit of {max} cm)",
+  "pzHighOk": "About {h} cm high (over the limit of {max} cm, allowed)",
+  "pzAllow": "Check and allow",
+  "pzAllowOff": "No longer allow",
+  "pzAllowTitle": "P{n}: about {h} cm high (limit {max} cm)",
+  "pzAllowBody": "Have you checked that it goes into the truck, the container and the place it stands in?\nOnce allowed, this pallet alone may be higher than the limit. The line of the limit stays in the 3D view.",
+  "pzAllowYes": "Checked: allow it",
+  "pzOver": "Cartons bigger than the pallet, sticking out: {n}",
+  "pzSizeFits": "{s}: they fit (about {h} cm high)",
+  "pzSizeHigh": "{s}: about {h} cm high, over the limit of {max} cm"
 }

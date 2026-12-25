@@ -4,10 +4,8 @@
 // like cartons is where is kept beside them, by what is in the carton: a
 // product packed later, or a number that changes, moves nothing.
 
-import '../../procurement/domain/carton.dart';
 import '../../procurement/domain/procurement.dart';
 import 'house_pl.dart';
-import 'pallet_load.dart';
 
 class CartonPlace {
   const CartonPlace({required this.box, required this.key, required this.parts});
@@ -111,30 +109,6 @@ List<CartonPlace> placeCartons(HousePl pl, Map<String, int> saved) {
     take(n, parts);
   }
   return [for (final g in got) g!];
-}
-
-/// What pallet [no] holds, by the cartons as the PL has them: what is left
-/// of several products is one carton together, not one each. [byLine]: the
-/// same by its lines, for how the weights were found.
-PcPalletLoad palletLoadOf(List<CartonPlace> places, int no, String? size, PcPalletSettings set, PcPalletLoad byLine) {
-  var n = 0;
-  var kg = 0.0, m3 = 0.0;
-  for (final c in places) {
-    final part = c.shareOn(no);
-    if (part == 0) continue;
-    if (c.pallet == no) n += c.box.count;
-    kg += c.box.estKg * part;
-    m3 += c.box.m3 * part;
-  }
-  return PcPalletLoad(
-    cartons: n,
-    loadKg: (kg * 10).roundToDouble() / 10,
-    baseKg: byLine.baseKg,
-    m3: m3,
-    heightCm: pcPalletHeight(m3, size, set),
-    byCarton: byLine.byCarton,
-    typical: byLine.typical,
-  );
 }
 
 /// The lines with the cartons of [to] (carton → pallet) put there.

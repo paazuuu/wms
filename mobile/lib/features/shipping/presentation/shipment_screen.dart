@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -40,6 +41,7 @@ import '../domain/house_pl.dart';
 import '../domain/own_pl.dart';
 import '../domain/pallet_load.dart';
 import '../domain/pallet_reason.dart';
+import '../domain/pallet_stack.dart';
 import '../domain/stack3d.dart';
 import 'carton_dialogs.dart';
 import 'carton_place_view.dart';
@@ -207,43 +209,156 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   Map<String, List<num>> _stackAt = const {};
   PageLink? _stackTab;
 
+  /// What the tab was last told (null: not asked yet); the pallets begun
+  /// there; whether it was said here that it puts things in.
+  String? _stackSent;
+  final _stackNew = <int>{};
+  bool _stackSaid = false;
+
   void _openStack(int? pallet) {
     final l = AppLocalizations.of(context);
     _stackTab?.close();
+    _stackSent = null;
+    _stackSaid = false;
     final link = _stackTab = ref.read(pageOpenerProvider)('stack3d/index.html', (m) => _fromStack(m, pallet));
     if (link == null) pcToast(context, l.s3NoTab);
   }
 
-  void _fromStack(Map<String, Object?> m, int? pallet) {
-    final link = _stackTab;
-    if (!mounted || link == null) return;
-    final places = _places();
-    if (m['type'] == 'stack3d-ready') {
-      link.send(stackPlan(
-        places: places,
+  /// What the 3D tab shows of the shipment as it is now.
+  Map<String, Object?> _stackNow([int? pallet]) => stackPlan(
+        places: _places(),
         pallets: _pallets,
         at: _stackAt,
         set: _palletSet,
         name: _loaded?.shipNo ?? AppLocalizations.of(context).pcNewShipment,
         lang: Localizations.localeOf(context).languageCode,
         dark: Theme.of(context).brightness == Brightness.dark,
-        edit: _editable,
+        edit: _editable && ref.read(pcRightsProvider).ship,
+        // A new one is first saved here, where it gets its number.
+        saves: widget.id != null,
         pallet: pallet,
-      ));
+      );
+
+  String _stackSig(Map<String, Object?> plan) => jsonEncode({...plan}..remove('pallet'));
+
+  /// The tab told of the shipment, when it is not what it shows.
+  void _tellStack({int? pallet}) {
+    final link = _stackTab;
+    if (!mounted || link == null || _busy) return;
+    final plan = _stackNow(pallet), sig = _stackSig(plan);
+    if (sig == _stackSent) return;
+    _stackSent = sig;
+    link.send({...plan, 'unsaved': _shape() != _shapeSaved});
+  }
+
+  /// What is on which pallet and how, and that as last saved.
+  String _shapeSaved = '';
+  String _shape() => jsonEncode([
+        [for (final p in _pallets) [p.no, p.size, p.tallOk]],
+        [for (final e in _lines) [e.lineId, e.pallet, e.qty]],
+        _stackAt,
+        _cartonAt,
+      ]);
+
+  Future<void> _fromStack(Map<String, Object?> m, int? pallet) async {
+    final link = _stackTab;
+    if (!mounted || link == null) return;
+    switch (m['type']) {
+      case 'stack3d-ready':
+        _stackSent = null;
+        _tellStack(pallet: pallet);
+      case 'stack3d-put':
+        if (_busy) return link.send({'type': 'stack3d-taken', 'ok': false, 'busy': true});
+        final places = _places();
+        final got = _editable ? stackBack(m, places) : null;
+        link.send({'type': 'stack3d-taken', 'ok': got != null});
+        if (got == null) {
+          if (!_editable) return;
+          // Not of the cartons there are now: those shown there again.
+          _stackSent = '';
+          return _tellStack();
+        }
+        _takeStack(places, got);
+      case 'stack3d-save':
+        final id = _busy || !_editable || widget.id == null ? null : await _save();
+        if (id == null && mounted) link.send({'type': 'stack3d-saved', 'ok': false});
     }
-    if (m['type'] == 'stack3d-put') {
-      final got = _editable && !_busy ? stackBack(m, places) : null;
-      link.send({'type': 'stack3d-taken', 'ok': got != null});
-      if (got == null) return;
+  }
+
+  void _takeStack(List<CartonPlace> places, StackBack got) {
+    final used = {for (final e in got.at.values) e.first.toInt()};
+    final begun = used.where((no) => !_pallets.any((p) => p.no == no)).toList();
+    _stackNew.addAll(begun);
+    _pallets = [
+      for (final p in [..._pallets, for (final no in begun) _newPallet(no)])
+        switch (got.pallets[p.no]) {
+          null => p,
+          final x => (x.size == null || x.size == p.size ? p : p.withSize(x.size)).withTall(x.tallOk),
+        }
+    ]..sort((a, b) => a.no.compareTo(b.no));
+    _putBoxes(places, got.to);
+    setState(() {
+      _stackAt = got.at;
+      // Begun there and emptied again (undone): gone.
+      _pallets = [for (final p in _pallets) if (!_stackNew.contains(p.no) || _lines.any((e) => e.pallet == p.no)) p];
+      if (!_pallets.any((p) => p.no == _pallet)) _pallet = _pallets.first.no;
+    });
+    _stackSent = _stackSig(_stackNow());
+    if (_stackSaid) return;
+    _stackSaid = true;
+    pcToast(context, AppLocalizations.of(context).s3Back);
+  }
+
+  /// The pallet changed; of another size, what stands on it is stacked anew
+  /// (and a height allowed before is to be looked at again). [say]: whether
+  /// the cartons go on it, said at once.
+  void _setPallet(int no, PcPallet Function(PcPallet p) f, {bool say = false}) {
+    setState(() {
       _pallets = [
-        ..._pallets,
-        for (final no in {for (final e in got.at.values) e.first.toInt()})
-          if (!_pallets.any((p) => p.no == no)) _newPallet(no),
-      ]..sort((a, b) => a.no.compareTo(b.no));
-      _putBoxes(places, got.to);
-      setState(() => _stackAt = got.at);
-      pcToast(context, AppLocalizations.of(context).s3Back);
-    }
+        for (final p in _pallets)
+          if (p.no != no)
+            p
+          else
+            switch (f(p)) {
+              final x when pcPalletDims(x.size, _palletSet) == pcPalletDims(p.size, _palletSet) => x,
+              final x => () {
+                  _stackAt = {for (final e in _stackAt.entries) if (e.value.first != no) e.key: e.value};
+                  return x.withTall(false);
+                }(),
+            }
+      ];
+    });
+    if (!say || !_lines.any((e) => e.pallet == no)) return;
+    final l = AppLocalizations.of(context);
+    final p = _pallets.firstWhere((p) => p.no == no), x = _loadOf(p, _places());
+    if (x.baseKg == 0) return;
+    final (len, wid) = pcPalletDims(p.size, _palletSet);
+    final s = PcPalletSize(lCm: len, wCm: wid).label, max = _palletSet.maxHeightCm;
+    pcToast(
+        context,
+        x.over.isNotEmpty
+            ? '$s: ${l.pzOver(pcBoxNos(x.over))}'
+            : x.heightCm > max + 0.5
+                ? l.pzSizeHigh(s, '${x.heightCm}', '${max.round()}')
+                : l.pzSizeFits(s, '${x.heightCm}'));
+  }
+
+  /// Higher than the limit: looked at by a person, and allowed.
+  Future<void> _allowTall(PcPallet p, int cm) async {
+    if (p.tallOk) return _setPallet(p.no, (p) => p.withTall(false));
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.pzAllowTitle('${p.no}', '$cm', '${_palletSet.maxHeightCm.round()}')),
+        content: SizedBox(width: 420, child: Text(l.pzAllowBody)),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.pcCancel)),
+          FilledButton(key: const ValueKey('tall-ok'), onPressed: () => Navigator.of(c).pop(true), child: Text(l.pzAllowYes)),
+        ],
+      ),
+    );
+    if (ok == true && mounted) _setPallet(p.no, (p) => p.withTall(true));
   }
 
   List<CartonPlace> _places() => placeCartons(_house(), _cartonAt);
@@ -334,6 +449,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
             },
         ],
         pallets: pallets,
+        tallOk: {for (final p in _pallets) if (p.tallOk) p.no},
         talk: before.length > 6 ? before.sublist(before.length - 6) : before,
         constraints: (_ai ?? _made)?.constraints ?? _aiConditions,
         made: (_ai ?? _made)?.rationale);
@@ -388,7 +504,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     return {
       for (final no in {for (final e in lines) e.pallet})
         no: switch (_pallets.where((p) => p.no == no).firstOrNull?.size ?? _palletSet.standard.label) {
-          final size => palletLoadOf(places, no, size, _palletSet, pcPalletLoad(lines.where((e) => e.pallet == no), size, _facts, _palletSet)),
+          final size => palletLoadOf(places, no, size, _palletSet, pcPalletLoad(lines.where((e) => e.pallet == no), size, _facts, _palletSet), at: _stackAt),
         }
     };
   }
@@ -462,7 +578,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   /// By the cartons of the PL ([places]), so that the pallets come to what
   /// the PL says.
   PcPalletLoad _loadOf(PcPallet p, List<CartonPlace> places) => palletLoadOf(
-      places, p.no, p.size, _palletSet, pcPalletLoad(_lines.where((e) => e.pallet == p.no), p.size, _facts, _palletSet));
+      places, p.no, p.size, _palletSet, pcPalletLoad(_lines.where((e) => e.pallet == p.no), p.size, _facts, _palletSet), at: _stackAt);
 
   /// The pallets with their weights as of now (0318): reckoned from what is
   /// on them, unless put in by hand; once shipped, as they were.
@@ -531,6 +647,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _cartonAt = s.cartonPallets;
           _stackAt = s.cartonStack;
           _withPallets = s.withPallets;
+          _shapeSaved = _shape();
           if (s.packingProposalId != null && s.planned) _readMade(s.packingProposalId!);
         },
         failure: (f) => _error = f.message,
@@ -856,9 +973,12 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       return null;
     }
     setState(() => _busy = true);
+    final shape = _shape();
     final id = await pcRun(context, ref.read(procurementRepositoryProvider).saveShipment(_payload()));
     if (mounted) setState(() => _busy = false);
     if (id != null) {
+      _shapeSaved = shape;
+      if (_stackSent != null) _stackTab?.send({'type': 'stack3d-saved', 'ok': true});
       if (_ownPls.isNotEmpty) await _keepOwnPl(id);
       _refreshLists();
       if (_ai != null && mounted) await _takeAi(id);
@@ -1472,6 +1592,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     }
     final rights = ref.watch(pcRightsProvider);
     final can = rights.ship && _editable;
+    if (_stackTab != null && _stackSent != null) WidgetsBinding.instance.addPostFrameCallback((_) => _tellStack());
     final warehouses = ref.watch(warehousesProvider).valueOrNull ?? const <Named>[];
     final total = _lines.fold<int>(0, (a, e) => a + e.qty);
     final now = _current();
@@ -1864,7 +1985,10 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 cartonBy: (e) => _facts[(e.productCode ?? '').trim()]?.by ?? const [],
                 onRegister: ref.watch(pcRightsProvider).edit ? _palletSettings : null,
                 onSelect: () => setState(() => _pallet = p.no),
-                onPallet: (f) => setState(() => _pallets = [for (final x in _pallets) x.no == p.no ? f(x) : x]),
+                onPallet: (f) => _setPallet(p.no, f),
+                onSize: (v, picked) => _setPallet(p.no, (x) => x.withSize(v), say: picked),
+                maxHeightCm: _palletSet.maxHeightCm,
+                onTall: (cm) => _allowTall(p, cm),
                 onRemovePallet: _pallets.length > 1 && !_lines.any((e) => e.pallet == p.no)
                     ? () => setState(() {
                           _pallets = _pallets.where((x) => x.no != p.no).toList();
@@ -2171,6 +2295,9 @@ class _PalletCard extends StatelessWidget {
     this.onRegister,
     required this.onSelect,
     required this.onPallet,
+    required this.onSize,
+    required this.maxHeightCm,
+    required this.onTall,
     required this.onRemovePallet,
     required this.onLine,
     required this.picked,
@@ -2215,6 +2342,13 @@ class _PalletCard extends StatelessWidget {
 
   /// A change to the pallet, made to it as it is.
   final ValueChanged<PcPallet Function(PcPallet p)> onPallet;
+
+  /// Another size, written in or picked from the list.
+  final void Function(String? size, bool picked) onSize;
+
+  /// How high it may be, and a height over that allowed (or no longer).
+  final double maxHeightCm;
+  final ValueChanged<int> onTall;
   final VoidCallback? onRemovePallet;
   final void Function(PcPackLine old, PcPackLine? nw) onLine;
 
@@ -2230,6 +2364,7 @@ class _PalletCard extends StatelessWidget {
             ? null
             : l.pzLoad('${x.cartons}', _g(x.loadKg), _g(x.baseKg));
     final off = x != null && pallet.typed && (x.kg - (pallet.weightKg ?? 0)).abs() > 0.05;
+    final high = x != null && lines.isNotEmpty && x.baseKg > 0 && x.heightCm > maxHeightCm + 0.5;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -2240,8 +2375,8 @@ class _PalletCard extends StatelessWidget {
         InkWell(
           onTap: editable ? onSelect : null,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-            child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            padding: const EdgeInsets.fromLTRB(12, 6, 8, 4),
+            child: Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
               if (editable && boxes != null && boxes!.isNotEmpty)
                 Checkbox(
                   key: ValueKey('carton-all-${pallet.no}'),
@@ -2263,7 +2398,10 @@ class _PalletCard extends StatelessWidget {
                 ),
               Text(l.pcPalletNo(pallet.no), style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               if (current) StatusPill(tone: StatusTone.info, label: l.pcPalletCurrent, dense: true),
-              Text('${l.pcColQty} ${fmtQty(total)}'),
+              Text([
+                '${l.pcColQty} ${fmtQty(total)}',
+                if (x != null && lines.isNotEmpty && x.baseKg > 0 && !high) l.pzHeight('${x.heightCm}'),
+              ].join('・'), key: ValueKey('pallet-qty-${pallet.no}')),
               if (editable) ...[
                 _PalletSizeField(
                   no: pallet.no,
@@ -2271,7 +2409,7 @@ class _PalletCard extends StatelessWidget {
                   sizes: sizes,
                   heightCm: lines.isEmpty ? null : x?.heightCm,
                   onRegister: onRegister,
-                  onSize: (v) => onPallet((p) => p.withSize(v)),
+                  onSize: onSize,
                 ),
                 _PalletKgField(
                   no: pallet.no,
@@ -2290,13 +2428,29 @@ class _PalletCard extends StatelessWidget {
                 Text(off ? l.pzTyped(_g(x.kg)) : split!,
                     key: ValueKey('pallet-parts-${pallet.no}'),
                     style: t.textTheme.bodySmall?.copyWith(color: off ? Colors.amber.shade800 : null)),
+              if (high)
+                Text(pallet.tallOk ? l.pzHighOk('${x.heightCm}', '${maxHeightCm.round()}') : l.pzHigh('${x.heightCm}', '${maxHeightCm.round()}'),
+                    key: ValueKey('pallet-height-${pallet.no}'),
+                    style: t.textTheme.bodySmall
+                        ?.copyWith(color: pallet.tallOk ? Colors.amber.shade800 : t.colorScheme.error, fontWeight: FontWeight.w700)),
+              if (high)
+                TextButton(
+                  key: ValueKey('pallet-tall-${pallet.no}'),
+                  onPressed: () => onTall(x.heightCm),
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  child: Text(pallet.tallOk ? l.pzAllowOff : l.pzAllow),
+                ),
+              if (x != null && x.over.isNotEmpty)
+                Text(l.pzOver(pcBoxNos(x.over)),
+                    key: ValueKey('pallet-over-${pallet.no}'),
+                    style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.error, fontWeight: FontWeight.w700)),
               if (lines.isNotEmpty && onWhy != null)
                 TextButton.icon(
                   key: ValueKey('pallet-why-${pallet.no}'),
                   onPressed: onWhy,
                   icon: Icon(why == null ? Icons.help_outline : Icons.expand_less, size: 16),
                   label: Text(l.agWhy),
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 ),
             ]),
           ),
@@ -2565,7 +2719,7 @@ class _PalletSizeField extends StatefulWidget {
 
   /// The height the AI reckoned, offered with the usual size.
   final int? heightCm;
-  final ValueChanged<String?> onSize;
+  final void Function(String? size, bool picked) onSize;
   final VoidCallback? onRegister;
 
   @override
@@ -2590,7 +2744,7 @@ class _PalletSizeFieldState extends State<_PalletSizeField> {
 
   void _pick(String? v) {
     _c.text = v ?? '';
-    widget.onSize(v);
+    widget.onSize(v, true);
   }
 
   @override
@@ -2621,7 +2775,7 @@ class _PalletSizeFieldState extends State<_PalletSizeField> {
             ],
           ),
         ),
-        onChanged: (v) => widget.onSize(v.trim().isEmpty ? null : v.trim()),
+        onChanged: (v) => widget.onSize(v.trim().isEmpty ? null : v.trim(), false),
       ),
     );
   }

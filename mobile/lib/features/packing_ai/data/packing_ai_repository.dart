@@ -71,7 +71,7 @@ abstract class PackingAiRepository {
   /// The agent asked something about the pallets as they stand ([pallets]:
   /// number → line_no → pieces), or to move goods; nothing is moved by it.
   Future<ApiResult<PkAnswer>> ask(String message,
-      {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, List<(bool, String)> talk = const [], String? constraints, String? made});
+      {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, Set<int> tallOk = const {}, List<(bool, String)> talk = const [], String? constraints, String? made});
 
   /// 覚えたこと, and a person's word on one: a new one ([id] null), reworded,
   /// or taken up / put aside ([status]).
@@ -283,7 +283,7 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
 
   @override
   Future<ApiResult<PkAnswer>> ask(String message,
-      {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, List<(bool, String)> talk = const [], String? constraints, String? made}) async {
+      {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, Set<int> tallOk = const {}, List<(bool, String)> talk = const [], String? constraints, String? made}) async {
     final r = await _fn({
       'mode': 'ask',
       'message': message,
@@ -292,6 +292,7 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
         for (final p in pallets.entries)
           {
             'no': p.key,
+            if (tallOk.contains(p.key)) 'tall_ok': true,
             'lines': [for (final e in p.value.entries) {'line_no': e.key, 'qty': e.value}],
           },
       ],

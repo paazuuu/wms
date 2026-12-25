@@ -117,85 +117,180 @@ export function snap(b, others, L, W, near = 3) {
   return keepOn(b, L, W);
 }
 
-/** The best place on the pallet for one more carton: as low as can be, with
- * something under all of it, against the others. */
-export function placeOne(b, others, L, W) {
-  const xs = new Set([0]), ys = new Set([0]);
-  for (const o of others) {
-    for (const v of [o.x, o.x + lenOf(o)]) xs.add(Math.round(v * 10) / 10);
-    for (const v of [o.y, o.y + widOf(o)]) ys.add(Math.round(v * 10) / 10);
+// What a place costs beside its height (cm): steady before low. Chosen by
+// shaking real loads (shake.js): nothing sticks out any more, half as many
+// cartons move, and the pallets come out a centimetre or so higher.
+const BARE = 400; // all of its bottom over nothing (the first 2% are let be)
+const CORNER = 25; // a corner with nothing under it
+const TIPS = 80; // it would not stand by itself
+const WEAK = 40; // all of it on cartons much lighter than itself
+const ALONE = 30; // nothing beside it to lean on
+
+/** A pallet being filled, kept as plain rows of numbers: what is tried
+ * thousands of times. */
+class Pile {
+  /** [lean] false: placed without seeking its neighbours' sides, which now
+   * and then leaves a layer one short; `risk` says it all the same. */
+  constructor(L, W, n, lean = true) {
+    [this.L, this.W, this.n, this.lean] = [L, W, 0, lean];
+    for (const k of ["x0", "x1", "y0", "y1", "top", "h", "kg"]) this[k] = new Float64Array(n);
+    this.high = []; // its cartons, the highest top first
+    this.xs = [0]; // where one may begin: at the pallet's edge, or another's end
+    this.ys = [0];
+    this.tried = 0;
   }
-  const at = { ...b };
-  let best = null;
-  for (const r of Math.abs(b.l - b.w) < EPS ? [0] : [0, 1]) {
-    at.r = r;
-    const l = lenOf(at), w = widOf(at);
-    const wide = l > L + EPS || w > W + EPS;
-    for (const x of wide ? [(L - l) / 2] : xs) {
-      if (!wide && x + l > L + EPS) continue;
-      for (const y of wide ? [(W - w) / 2] : ys) {
-        if (!wide && y + w > W + EPS) continue;
-        [at.x, at.y] = [x, y];
-        at.z = restZ(at, others);
-        // Half over nothing counts as much as standing 60 cm higher.
-        const s = support(at, others);
-        const cost = topOf(at) + (s < 0.95 ? (1 - s) * 120 : 0) + (steady(at, others) ? 0 : 40) + (x + y) * 0.01;
-        if (!best || cost < best.cost - 1e-9) best = { cost, x, y, z: at.z, r };
-      }
+
+  get height() {
+    return this.high.length ? this.top[this.high[0]] : 0;
+  }
+
+  add(x, y, z, l, w, h, kg) {
+    const i = this.n++, top = z + h;
+    [this.x0[i], this.x1[i], this.y0[i], this.y1[i], this.top[i]] = [x, x + l, y, y + w, top];
+    [this.h[i], this.kg[i]] = [h, kg];
+    let k = 0;
+    while (k < this.high.length && this.top[this.high[k]] > top) k++;
+    this.high.splice(k, 0, i);
+    for (const [at, v] of [[this.xs, x], [this.xs, x + l], [this.ys, y], [this.ys, y + w]]) {
+      const r = Math.round(v * 10) / 10;
+      let k = 0;
+      while (k < at.length && at[k] < r) k++;
+      if (at[k] !== r) at.splice(k, 0, r);
     }
   }
-  [b.x, b.y, b.z, b.r] = [best.x, best.y, best.z, best.r];
+
+  /** The best place for one of l × w × h and kg: low, with something as heavy
+   * under all of it, against the others. `risk`: what is not so there. */
+  place(l0, w0, h, kg) {
+    const { L, W, x0, x1, y0, y1, top, high } = this;
+    const best = { cost: Infinity, x: 0, y: 0, z: 0, r: 0, risk: 0 };
+    for (let r = 0; r < (Math.abs(l0 - w0) < EPS ? 1 : 2); r++) {
+      const l = r ? w0 : l0, w = r ? l0 : w0;
+      const wide = l > L + EPS || w > W + EPS;
+      for (const x of wide ? [(L - l) / 2] : this.xs) {
+        if (!wide && x + l > L + EPS) break;
+        for (const y of wide ? [(W - w) / 2] : this.ys) {
+          if (!wide && y + w > W + EPS) break;
+          this.tried++;
+          let z = 0;
+          for (const i of high) {
+            if (Math.min(x + l, x1[i]) - Math.max(x, x0[i]) > EPS && Math.min(y + w, y1[i]) - Math.max(y, y0[i]) > EPS) {
+              z = top[i];
+              break;
+            }
+          }
+          const low = z + h + (x + y) * 0.01;
+          let cost = low;
+          if (cost >= best.cost - 1e-9) continue;
+          if (z >= EPS) {
+            const ex = l * 0.08, ey = w * 0.08;
+            let light = 0, c00 = false, c10 = false, c01 = false, c11 = false;
+            let area = 0, a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+            for (const i of high) {
+              if (top[i] < z - EPS) break;
+              if (top[i] > z + EPS) continue;
+              const u0 = Math.max(x, x0[i]), u1 = Math.min(x + l, x1[i]), v0 = Math.max(y, y0[i]), v1 = Math.min(y + w, y1[i]);
+              if (u1 - u0 <= EPS || v1 - v0 <= EPS) continue;
+              const a = (u1 - u0) * (v1 - v0);
+              area += a;
+              if (this.kg[i] < kg * 0.8) light += a * (1 - this.kg[i] / kg);
+              const west = u0 <= x + ex, east = u1 >= x + l - ex, north = v0 <= y + ey, south = v1 >= y + w - ey;
+              c00 ||= west && north;
+              c10 ||= east && north;
+              c01 ||= west && south;
+              c11 ||= east && south;
+              [a0, a1, b0, b1] = [Math.min(a0, u0), Math.max(a1, u1), Math.min(b0, v0), Math.max(b1, v1)];
+            }
+            const s = Math.min(1, area / (l * w)), cx = x + l / 2, cy = y + w / 2;
+            if (s < 0.98) cost += (0.98 - s) * BARE;
+            cost += (light / (l * w)) * WEAK + (4 - c00 - c10 - c01 - c11) * CORNER;
+            if (!(s >= 0.6 && a0 < cx - l * 0.15 && a1 > cx + l * 0.15 && b0 < cy - w * 0.15 && b1 > cy + w * 0.15)) cost += TIPS;
+          }
+          if (cost >= best.cost - 1e-9) continue;
+          let beside = 0;
+          for (let i = 0; i < this.n; i++) {
+            const dz = Math.min(z + h, top[i]) - Math.max(z, top[i] - this.h[i]);
+            if (dz <= EPS) continue;
+            const dx = Math.min(x + l, x1[i]) - Math.max(x, x0[i]), dy = Math.min(y + w, y1[i]) - Math.max(y, y0[i]);
+            if (dy > EPS && (Math.abs(x1[i] - x) < 1 || Math.abs(x0[i] - x - l) < 1)) beside += dy * dz;
+            if (dx > EPS && (Math.abs(y1[i] - y) < 1 || Math.abs(y0[i] - y - w) < 1)) beside += dx * dz;
+          }
+          const alone = ALONE * (1 - beside / (2 * (l + w) * h));
+          const risk = cost - low + alone;
+          if (this.lean) cost += alone;
+          if (cost < best.cost - 1e-9) [best.cost, best.x, best.y, best.z, best.r, best.risk] = [cost, x, y, z, r, risk];
+        }
+      }
+    }
+    return best;
+  }
+}
+
+/** One more carton put in the best place among the others. */
+export function placeOne(b, others, L, W) {
+  const pile = new Pile(L, W, others.length);
+  for (const o of others) pile.add(o.x, o.y, o.z, lenOf(o), widOf(o), o.h, o.kg);
+  const at = pile.place(b.l, b.w, b.h, b.kg);
+  [b.x, b.y, b.z, b.r] = [at.x, at.y, at.z, at.r];
   return b;
 }
 
 export const heightOf = (boxes) => boxes.reduce((a, b) => Math.max(a, topOf(b)), 0);
 
+/** Bigger first, by the numbers alone: never by the order they came in. */
+const bigger = (a, b) => b.l - a.l || b.w - a.w || b.h - a.h || b.kg - a.kg;
+
 /** The whole pallet stacked anew: several orders tried, then the best of them
- * a little changed again and again while there is time ([ms], [tries]); the
- * lowest kept (of two alike, the one with the heavy ones lower). */
-export function arrange(boxes, L, W, { ms = 400, tries = 400 } = {}) {
-  const key = (b) => `${b.l}|${b.w}|${b.h}`;
-  const groups = new Map();
-  for (const b of boxes) {
-    const g = groups.get(key(b)) ?? { kg: 0, n: 0 };
-    g.kg += b.kg;
-    g.n++;
-    groups.set(key(b), g);
-  }
-  const each = (b) => groups.get(key(b)).kg / groups.get(key(b)).n;
-  const dense = (b) => each(b) / (b.l * b.w * b.h);
-  const same = (a, b) => key(a).localeCompare(key(b)) || b.kg - a.kg;
+ * a little changed again and again ([tries]; [work] places looked at; [ms]);
+ * the steadiest and lowest kept, with the heavy ones low.
+ *
+ * Without [ms] the same cartons are always stacked the same way: the app
+ * (carton_stack.dart, the same sums) and the AI's side (pallet_plan.ts)
+ * reckon a pallet's height by it, and it is what is seen here at first. */
+export function arrange(boxes, L, W, { ms = Infinity, tries = 400, work = 300000 } = {}) {
+  if (!boxes.length) return boxes;
+  const m3 = (b) => b.l * b.w * b.h;
   const orders = [
-    (a, b) => each(b) - each(a) || same(a, b),
-    (a, b) => dense(b) - dense(a) || same(a, b),
-    (a, b) => b.l * b.w - a.l * a.w || same(a, b),
-    (a, b) => b.h - a.h || each(b) - each(a) || same(a, b),
-    (a, b) => b.l * b.w * b.h - a.l * a.w * a.h || same(a, b),
+    (a, b) => b.h - a.h || b.l * b.w - a.l * a.w || bigger(a, b),
+    (a, b) => m3(b) - m3(a) || bigger(a, b),
+    (a, b) => b.l * b.w - a.l * a.w || b.h - a.h || bigger(a, b),
+    (a, b) => b.kg - a.kg || bigger(a, b),
+    (a, b) => b.kg / m3(b) - a.kg / m3(a) || bigger(a, b),
   ];
-  let best = null;
-  const attempt = (order) => {
-    const put = [];
-    for (const b of order) put.push(placeOne({ ...b, of: b }, put, L, W));
-    const kg = put.reduce((a, b) => a + b.kg, 0) || 1;
-    const middle = put.reduce((a, b) => a + b.kg * (b.z + b.h / 2), 0) / kg;
-    const loose = tipping(put).length;
-    const cost = heightOf(put) + middle * 0.3 + loose * 25;
-    if (!best || cost < best.cost - 1e-6) best = { cost, put, order };
+  const all = boxes.reduce((a, b) => a + b.kg, 0) || 1;
+  let best = null, looked = 0;
+  const attempt = (order, lean) => {
+    const pile = new Pile(L, W, order.length, lean);
+    const at = [];
+    let middle = 0, risk = 0;
+    for (const b of order) {
+      const p = pile.place(b.l, b.w, b.h, b.kg);
+      pile.add(p.x, p.y, p.z, p.r ? b.w : b.l, p.r ? b.l : b.w, b.h, b.kg);
+      at.push(p);
+      middle += (b.kg * (p.z + b.h / 2)) / all;
+      risk += p.risk * 0.1;
+      if (best && pile.height + middle + risk >= best.cost) break;
+    }
+    looked += pile.tried;
+    let cost = pile.height + middle + risk;
+    if (best && cost >= best.cost - 1e-6) return;
+    const put = order.map((b, i) => ({ ...b, of: b, x: at[i].x, y: at[i].y, z: at[i].z, r: at[i].r }));
+    cost += tipping(put).length * 25;
+    if (!best || cost < best.cost - 1e-6) best = { cost, put, order, lean };
   };
-  for (const by of orders) attempt([...boxes].sort(by));
-  // Always the same numbers: the same cartons are stacked the same way.
+  for (const by of orders) for (const lean of [true, false]) attempt([...boxes].sort(by), lean);
+  const kinds = new Set(boxes.map((b) => `${b.l}|${b.w}|${b.h}`)).size;
   let n = 11;
   const rnd = (to) => (n = (n * 48271) % 2147483647) % to;
   const until = Date.now() + ms;
-  for (let i = 0; groups.size > 1 && i < tries && Date.now() < until; i++) {
+  for (let i = 0; kinds > 1 && i < tries && looked < work && Date.now() < until; i++) {
     const order = [...best.order];
     for (let k = rnd(3) + 1; k > 0; k--) {
       const [b] = order.splice(rnd(order.length), 1);
       order.splice(rnd(order.length + 1), 0, b);
     }
-    attempt(order);
+    attempt(order, i % 4 ? best.lean : !best.lean);
   }
-  if (!best || !best.put.length) return boxes;
   // The stack in the middle of the pallet.
   const dx = (L - Math.max(...best.put.map((b) => b.x + lenOf(b))) - Math.min(...best.put.map((b) => b.x))) / 2;
   const dy = (W - Math.max(...best.put.map((b) => b.y + widOf(b))) - Math.min(...best.put.map((b) => b.y))) / 2;
@@ -214,13 +309,24 @@ export function restore(boxes, L, W) {
   }
   settle(kept);
   const on = [...kept];
-  for (const b of boxes.filter((b) => !b.at).sort((a, c) => c.l * c.w - a.l * a.w)) on.push(placeOne(b, on, L, W));
+  for (const b of boxes.filter((b) => !b.at).sort((a, c) => c.l * c.w - a.l * a.w || bigger(a, c))) on.push(placeOne(b, on, L, W));
   return boxes;
 }
 
+/** Longer or wider than the pallet, whichever way it is turned. */
+export const tooBig = (b, L, W) => !(b.l <= L + EPS && b.w <= W + EPS) && !(b.w <= L + EPS && b.l <= W + EPS);
+
+/** The cartons that would tip, and those that stick out over nothing by more
+ * than a little. */
+function loose(boxes) {
+  const tips = new Set(tipping(boxes));
+  return boxes.filter((b) => tips.has(b) || support(b, boxes) < 0.85);
+}
+
 /** What is to be looked at on a pallet: too high (with the pallet, cm), too
- * heavy, cartons that do not stand by themselves, and codes mixed. */
-export function check(boxes, { deck, maxH, maxKg }) {
+ * heavy, cartons bigger than the pallet ([L] × [W]), those that do not stand
+ * by themselves, and codes mixed. */
+export function check(boxes, { deck, maxH, maxKg, L = Infinity, W = Infinity }) {
   const height = boxes.length ? deck + heightOf(boxes) : 0;
   const kg = boxes.reduce((a, b) => a + b.kg, 0);
   return {
@@ -228,7 +334,8 @@ export function check(boxes, { deck, maxH, maxKg }) {
     kg,
     high: height > maxH + 0.5,
     heavy: kg > maxKg + 0.05,
-    loose: tipping(boxes),
+    wide: boxes.filter((b) => tooBig(b, L, W)),
+    loose: loose(boxes),
     codes: [...new Set(boxes.map((b) => b.cls ?? ""))].sort(),
   };
 }

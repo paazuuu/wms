@@ -3,7 +3,9 @@
 //
 // The shipment's screen opens this in a tab of its own and hands the cartons
 // over by postMessage: nothing is read from or sent to a server, and all the
-// reckoning is done here in the browser. Kept only by 「予定を保存」 there.
+// reckoning is done here in the browser. What is changed here goes into the
+// shipment at once, and what is changed there comes here; kept for good by
+// 「保存」 here or 「予定を保存」 there.
 
 import * as T from "./three.js";
 import { arrange, check, heightOf, keepOn, lenOf, loadingOrder, placeOne, restore, restZ, settle, snap, support, widOf } from "./stack.js";
@@ -45,12 +47,13 @@ let shown = 0; // in "order": how many cartons
 let pull = 0.3;
 let run = null; // in "test": the trial
 let result = null;
-let dirty = false;
+let dirty = false; // changed here and not yet in the shipment
+let kept = true; // the shipment is saved as it is shown
 const past = [];
 
 const on = (no) => boxes.filter((b) => b.pallet === no);
 const palletOf = (no) => plan.pallets.find((p) => p.no === no);
-const limits = () => ({ deck: plan.deck, maxH: plan.maxH, maxKg: plan.maxKg });
+const looked = (p) => check(on(p.no), { deck: plan.deck, maxH: plan.maxH, maxKg: plan.maxKg, L: p.l, W: p.w });
 
 // ── The picture ──────────────────────────────────────────────────────────
 
@@ -171,6 +174,11 @@ function cover(m, material) {
 function build() {
   for (const g of bases.values()) scene.remove(g);
   bases.clear();
+  for (const [id, m] of meshes) {
+    if (boxes.some((b) => b.id === id && b === m.userData.box)) continue;
+    m.removeFromParent();
+    meshes.delete(id);
+  }
   const cols = Math.ceil(Math.sqrt(plan.pallets.length * 1.6));
   const L = Math.max(...plan.pallets.map((p) => p.l)) + GAP, W = Math.max(...plan.pallets.map((p) => p.w)) + GAP;
   plan.pallets.forEach((p, i) => {
@@ -247,24 +255,38 @@ function look() {
 
 // ── What is changed ──────────────────────────────────────────────────────
 
-const places = () => boxes.map((b) => [b, b.pallet, b.x, b.y, b.z, b.r]);
-function back(kept) {
-  for (const [b, pallet, x, y, z, r] of kept) Object.assign(b, { pallet, x, y, z, r });
+const places = () => ({
+  boxes: boxes.map((b) => [b, b.pallet, b.x, b.y, b.z, b.r]),
+  pallets: plan.pallets.map(({ no, l, w, size, tallOk }) => ({ no, l, w, size, tallOk })),
+});
+function back(was) {
+  for (const [b, pallet, x, y, z, r] of was.boxes) Object.assign(b, { pallet, x, y, z, r });
+  let other = false;
+  for (const { no, ...q } of was.pallets) {
+    const p = palletOf(no);
+    other ||= p.l !== q.l || p.w !== q.w;
+    Object.assign(p, q);
+  }
+  if (other) build();
 }
-function remember(kept = places()) {
-  past.push(kept);
+function remember(was = places()) {
+  past.push(was);
   if (past.length > 60) past.shift();
 }
 
 function undo() {
-  const kept = past.pop();
-  if (!kept) return;
-  back(kept);
+  const was = past.pop();
+  if (!was) return;
+  back(was);
   changed();
 }
 
 function changed() {
-  dirty = true;
+  if (plan.edit) {
+    dirty = true;
+    kept = false;
+    later();
+  }
   if (mode) leave();
   for (const b of boxes) {
     dress(b);
@@ -302,7 +324,7 @@ function moveTo(b, no) {
 
 function addPallet() {
   const no = Math.max(...plan.pallets.map((p) => p.no)) + 1;
-  plan.pallets.push({ no, l: plan.usual.l, w: plan.usual.w, added: true });
+  plan.pallets.push({ no, l: plan.usual.l, w: plan.usual.w, size: plan.usual.size, tallOk: false });
   build();
   return no;
 }
@@ -325,11 +347,32 @@ function drop(b, p) {
   b.z = restZ(b, others);
 }
 
+/** The pallet of another size: its cartons stacked anew on it, and said at
+ * once whether they go on it. */
+function resizePallet(p, s) {
+  remember();
+  [p.l, p.w, p.size, p.tallOk] = [s.l, s.w, s.size, false];
+  arrange(on(p.no), p.l, p.w, { ms: 1000, tries: Infinity, work: Infinity });
+  build();
+  changed();
+  look();
+  if (!on(p.no).length) return;
+  const c = looked(p), h = Math.round(c.height);
+  toast(`${s.size}: ${c.wide.length ? t("wide", names(c.wide)) : c.high ? t("high", plan.maxH, h) : t("fits", h)}`);
+}
+
+/** Higher than the limit, and that looked at and allowed (or not any more). */
+function allow(p, yes) {
+  remember();
+  p.tallOk = yes;
+  changed();
+}
+
 function restack() {
   remember();
   for (const p of plan.pallets) {
     if (now && p.no !== now) continue;
-    arrange(on(p.no), p.l, p.w, now ? { ms: 1500, tries: 5000 } : {});
+    arrange(on(p.no), p.l, p.w, { ms: now ? 2000 : 500, tries: Infinity, work: Infinity });
   }
   changed();
 }
@@ -372,6 +415,7 @@ function listen(canvas) {
     const h = hold;
     hold = null;
     controls.enabled = true;
+    if (next) return void (h.moving && h.grab ? (back(h.kept), take()) : take());
     if (!h.moving) {
       if (mode !== "test") choose(h.b ?? null);
       return;
@@ -574,7 +618,7 @@ function show() {
 /** What is chosen, next to be put on, over nothing, or fallen. */
 function paint() {
   const seq = mode === "order" ? loadingOrder(on(now)) : [];
-  const red = new Set(mode === "test" ? (result?.moved ?? []) : mode ? [] : plan.pallets.flatMap((p) => check(on(p.no), limits()).loose));
+  const red = new Set(mode === "test" ? (result?.moved ?? []) : mode ? [] : plan.pallets.flatMap((p) => ((c) => [...c.loose, ...c.wide])(looked(p))));
   const blue = mode === "order" ? seq[shown - 1] : picked;
   for (const b of boxes) {
     const m = meshes.get(b.id);
@@ -584,8 +628,9 @@ function paint() {
   }
   if (mode === "order") seq.forEach((b, i) => (meshes.get(b.id).visible = i < shown));
   for (const p of plan.pallets) {
-    const high = check(on(p.no), limits()).high;
-    p.frame.material.color.set(css(high ? "--red" : "--soft"));
+    // The limit stays to be seen, passed with leave or without.
+    const high = looked(p).high;
+    p.frame.material.color.set(css(high ? (p.tallOk ? "--amber" : "--red") : "--soft"));
     p.frame.material.opacity = high ? 1 : 0.45;
   }
 }
@@ -595,9 +640,9 @@ function bar() {
   // One pallet looked at: only that one, so that none stands before it.
   for (const [no, g] of bases) g.visible = !now || no === now;
   const tabs = plan.pallets.map((p) => {
-    const c = check(on(p.no), limits());
+    const c = looked(p);
     const small = c.height ? `${t("boxes", on(p.no).length)}・${kgText(c.kg)}kg・${Math.round(c.height)}cm` : t("empty");
-    const b = el("button", { className: c.high || c.heavy ? "bad" : "" }, el("span", { textContent: t("pallet", p.no) }), el("small", { textContent: small }));
+    const b = el("button", { className: (c.high && !p.tallOk) || c.heavy || c.wide.length ? "bad" : c.high ? "warn" : "" }, el("span", { textContent: t("pallet", p.no) }), el("small", { textContent: small }));
     b.setAttribute("aria-pressed", String(now === p.no));
     b.dataset.pallet = p.no;
     return [b, p.no];
@@ -616,13 +661,21 @@ function bar() {
     return b;
   }));
   if (had) $("pallets").querySelector(`[data-pallet="${had}"]`)?.focus();
-  for (const [id, key] of [["undo", "undo"], ["restack", "restack"], ["order", "order"], ["send", "send"]]) $(id).textContent = t(key);
+  for (const [id, key] of [["undo", "undo"], ["restack", "restack"], ["order", "order"], ["save", "save"]]) $(id).textContent = t(key);
   $("test").textContent = t(mode === "test" ? "stop" : "test");
   $("order").setAttribute("aria-pressed", String(mode === "order"));
   $("undo").disabled = !past.length || !!mode;
   $("restack").disabled = !!mode;
-  $("send").hidden = !plan.edit;
-  $("send").disabled = !dirty || !!mode;
+  state();
+}
+
+/** How far what is seen here has got: into the shipment, and saved. */
+function state() {
+  $("state").hidden = !plan.edit;
+  $("state").textContent = t(dirty ? "syncing" : saving ? "saving" : kept ? "synced" : plan.saves ? "unsaved" : "saveThere");
+  $("state").className = kept || dirty || saving ? "" : "warn";
+  $("save").hidden = !plan.edit || !plan.saves;
+  $("save").disabled = kept || dirty || !!saving;
 }
 
 function notes() {
@@ -638,15 +691,19 @@ function notes() {
   } else {
     for (const p of plan.pallets) {
       if (now && p.no !== now) continue;
-      const c = check(on(p.no), limits());
+      const c = looked(p);
       const who = now ? "" : `${t("pallet", p.no)}: `;
-      if (c.high) out.push(["bad", who + t("high", plan.maxH)]);
+      const h = Math.round(c.height);
+      if (c.high && !p.tallOk) out.push(["bad", who + t("high", plan.maxH, h), plan.edit && [t("allow"), () => allow(p, true)]]);
+      if (c.high && p.tallOk) out.push(["warn", who + t("highOk", plan.maxH, h), plan.edit && [t("allowOff"), () => allow(p, false)]]);
+      if (c.wide.length) out.push(["bad", who + t("wide", names(c.wide))]);
       if (c.heavy) out.push(["bad", who + t("heavy", plan.maxKg)]);
       if (c.codes.length > 1) out.push(["bad", who + t("mixed", c.codes.map((x) => x || "—").join(", "))]);
       if (c.loose.length) out.push(["bad", who + t("loose", names(c.loose))]);
     }
   }
-  $("notes").replaceChildren(...out.map(([className, textContent]) => el("div", { className, textContent })));
+  $("notes").replaceChildren(...out.map(([className, text, act]) =>
+    el("div", { className }, el("span", { textContent: text }), ...(act ? [el("button", { textContent: act[0], onclick: act[1] })] : []))));
 }
 
 function about(b) {
@@ -659,10 +716,20 @@ function about(b) {
   ];
 }
 
+/** The pallet's size, one of those registered. */
+function sizes(p) {
+  const all = plan.sizes.some((s) => s.l === p.l && s.w === p.w) ? plan.sizes : [{ ...p, size: p.size ?? `${p.l * 10}×${p.w * 10}mm` }, ...plan.sizes];
+  const s = el("select", { id: "size" }, ...all.map((x, i) =>
+    el("option", { value: i, textContent: [x.size, x.name].filter(Boolean).join("  "), selected: x.l === p.l && x.w === p.w })));
+  s.onchange = () => resizePallet(p, all[Number(s.value)]);
+  return el("div", { className: "row" }, el("label", { htmlFor: "size", textContent: `P${p.no} ${t("size")}` }), s);
+}
+
 function panel() {
   const box = $("panel");
-  box.hidden = !mode && !picked;
+  box.hidden = !mode && !picked && !(now && plan.edit);
   if (box.hidden) return box.replaceChildren();
+  if (!mode && !picked) return box.replaceChildren(sizes(palletOf(now)));
   if (mode === "order") {
     const seq = loadingOrder(on(now));
     const range = el("input", { type: "range", min: 1, max: seq.length, value: shown });
@@ -715,33 +782,68 @@ function toast(text) {
 
 // ── With the shipment's screen ───────────────────────────────────────────
 
-let waiting = 0;
-function send() {
-  if (!window.opener || window.opener.closed) return toast(t("noAnswer"));
-  window.opener.postMessage({
+let due = 0; // to be put into the shipment
+let waiting = 0; // put, and not answered
+let saving = 0;
+let next = null; // changed in the shipment while a carton is held here
+
+const there = () => window.opener && !window.opener.closed;
+const say = (m) => window.opener.postMessage(m, location.origin);
+
+/** Into the shipment a moment after the last change. */
+function later(ms = 200) {
+  clearTimeout(due);
+  due = setTimeout(sync, ms);
+}
+
+function sync() {
+  // Not while a carton hangs in the air.
+  if (hold?.moving && hold.grab) return later(400);
+  clearTimeout(due);
+  due = 0;
+  if (!there()) return toast(t("noAnswer"));
+  say({
     type: "stack3d-put",
-    id: plan.id,
-    added: plan.pallets.filter((p) => p.added && on(p.no).length).map((p) => p.no),
+    pallets: plan.pallets.filter((p) => on(p.no).length).map(({ no, size, tallOk }) => ({ no, size: size ?? null, tallOk: !!tallOk })),
     at: Object.fromEntries(boxes.map((b) => [b.id, [b.pallet, ...[b.x, b.y, b.z].map((v) => Math.round(v * 10) / 10), b.r]])),
-  }, location.origin);
+  });
   clearTimeout(waiting);
-  waiting = setTimeout(() => toast(t("noAnswer")), 3000);
+  waiting = setTimeout(() => toast(t("noAnswer")), 4000);
+}
+
+function save() {
+  if (!there()) return toast(t("noAnswer"));
+  say({ type: "stack3d-save" });
+  saving = setTimeout(() => {
+    saving = 0;
+    toast(t("noAnswer"));
+    state();
+  }, 60000);
+  state();
+}
+
+/** The shipment's cartons as they are there now. */
+function fill(d) {
+  const at = plan?.pallets.map((p) => `${p.no}:${p.l}x${p.w}`).join();
+  plan = d;
+  boxes = d.cartons.map((c) => ({ x: 0, y: 0, z: 0, r: 0, ...c }));
+  plan.heaviest = Math.max(0, ...boxes.map((b) => b.kg));
+  for (const p of plan.pallets) restore(on(p.no), p.l, p.w);
+  return at !== plan.pallets.map((p) => `${p.no}:${p.l}x${p.w}`).join();
 }
 
 function open(d) {
-  plan = d;
   lang = texts[d.lang] ? d.lang : "ja";
   document.documentElement.lang = lang;
   document.documentElement.classList.toggle("dark", !!d.dark);
   document.title = `${d.name} · 3D`;
-  boxes = d.cartons.map((c) => ({ x: 0, y: 0, z: 0, r: 0, ...c }));
-  plan.heaviest = Math.max(0, ...boxes.map((b) => b.kg));
   try {
     start3d();
   } catch {
     return void ($("msg").textContent = t("noGl"));
   }
-  for (const p of plan.pallets) restore(on(p.no), p.l, p.w);
+  fill(d);
+  kept = !d.unsaved;
   now = d.pallet && palletOf(d.pallet) ? d.pallet : 0;
   $("msg").textContent = "";
   $("bar").hidden = $("help").hidden = false;
@@ -751,29 +853,58 @@ function open(d) {
   look();
 }
 
+/** Changed in the shipment: shown here too, looked at from where one is. */
+function take() {
+  const d = next, id = picked?.id;
+  next = null;
+  if (mode) leave();
+  const other = fill(d);
+  past.length = 0;
+  dirty = false;
+  kept = !d.unsaved;
+  picked = boxes.find((b) => b.id === id) ?? null;
+  const was = now;
+  if (now && !palletOf(now)) now = 0;
+  build();
+  show();
+  if (other || was !== now) look();
+  toast(t("came"));
+}
+
 addEventListener("message", (e) => {
   if (e.origin !== location.origin || e.source !== window.opener) return;
-  if (e.data?.type === "stack3d-plan" && !plan) open(e.data);
-  if (e.data?.type === "stack3d-taken" && waiting) {
+  const d = e.data;
+  if (d?.type === "stack3d-plan") {
+    if (!plan) return open(d);
+    // Changed here a moment ago: that goes there first.
+    if (due) return sync();
+    next = d;
+    if (!hold) take();
+  }
+  if (d?.type === "stack3d-taken" && waiting) {
     clearTimeout(waiting);
     waiting = 0;
-    if (e.data.ok) {
-      dirty = false;
-      for (const p of plan.pallets) p.added = false;
-      bar();
-    }
-    toast(t(e.data.ok ? "sent" : "changed"));
+    if (d.ok) dirty = !!due;
+    else if (d.busy) later(700);
+    bar();
+  }
+  if (d?.type === "stack3d-saved") {
+    clearTimeout(saving);
+    saving = 0;
+    if (d.ok) kept = !dirty;
+    toast(t(d.ok ? "saved" : "notSaved"));
+    state();
   }
 });
 addEventListener("beforeunload", (e) => {
-  if (dirty && plan?.edit) e.preventDefault();
+  if (dirty) e.preventDefault();
 });
 addEventListener("keydown", keys);
 $("undo").onclick = undo;
 $("restack").onclick = restack;
 $("order").onclick = order;
 $("test").onclick = test;
-$("send").onclick = send;
+$("save").onclick = save;
 
 $("msg").textContent = t("loading");
 if (window.opener) {
@@ -785,6 +916,7 @@ if (window.opener) {
 window.stack3d = {
   boxes: () => boxes,
   pallets: () => plan.pallets,
+  state: () => ({ dirty, kept, saving: !!saving, now, past: past.length }),
   screenOf(id, dx = 0, dy = 0) {
     const b = boxes.find((b) => b.id === id), p = palletOf(b.pallet);
     return this.screenAt(p.ox + b.x + lenOf(b) / 2 + dx, plan.deck + b.z + b.h, p.oy + b.y + widOf(b) / 2 + dy);

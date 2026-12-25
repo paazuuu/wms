@@ -9315,5 +9315,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get s3NoTab => '3Dの画面を開けませんでした。ブラウザ版で、ポップアップを許可してください。';
 
   @override
-  String get s3Back => '3Dの置き方を入れました。「予定を保存」で保存されます。';
+  String get s3Back => '3Dで動かすと、この画面にもすぐ入ります。「予定を保存」（3Dの画面では「保存」）で残ります。';
+
+  @override
+  String pzHeight(String h) {
+    return '高さ 約${h}cm';
+  }
+
+  @override
+  String pzHigh(String h, String max) {
+    return '高さ 約${h}cm（上限${max}cmを超えています）';
+  }
+
+  @override
+  String pzHighOk(String h, String max) {
+    return '高さ 約${h}cm（上限${max}cm超え・許可ずみ）';
+  }
+
+  @override
+  String get pzAllow => '確認して許可';
+
+  @override
+  String get pzAllowOff => '許可を取り消す';
+
+  @override
+  String pzAllowTitle(String n, String h, String max) {
+    return 'P$n：高さ 約${h}cm（上限${max}cm）';
+  }
+
+  @override
+  String get pzAllowBody =>
+      'トラック・コンテナ・置き場所に入る高さか、確かめましたか？\n許可すると、このパレットだけ上限を超えて積めます。3Dの上限の枠線はそのまま残ります。';
+
+  @override
+  String get pzAllowYes => '確かめたので許可する';
+
+  @override
+  String pzOver(String n) {
+    return 'パレットより大きくて、はみ出す箱: $n';
+  }
+
+  @override
+  String pzSizeFits(String s, String h) {
+    return '$s: 収まります（高さ 約${h}cm）';
+  }
+
+  @override
+  String pzSizeHigh(String s, String h, String max) {
+    return '$s: 高さ 約${h}cmになり、上限${max}cmを超えます';
+  }
 }

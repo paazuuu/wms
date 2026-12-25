@@ -9482,5 +9482,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'The 3D page could not be opened. Use the browser version and allow pop-ups.';
 
   @override
-  String get s3Back => 'The 3D stacking is in. “Save plan” keeps it.';
+  String get s3Back =>
+      'What you move in 3D comes in here at once. “Save plan” here, or “Save” there, keeps it.';
+
+  @override
+  String pzHeight(String h) {
+    return 'About $h cm high';
+  }
+
+  @override
+  String pzHigh(String h, String max) {
+    return 'About $h cm high (over the limit of $max cm)';
+  }
+
+  @override
+  String pzHighOk(String h, String max) {
+    return 'About $h cm high (over the limit of $max cm, allowed)';
+  }
+
+  @override
+  String get pzAllow => 'Check and allow';
+
+  @override
+  String get pzAllowOff => 'No longer allow';
+
+  @override
+  String pzAllowTitle(String n, String h, String max) {
+    return 'P$n: about $h cm high (limit $max cm)';
+  }
+
+  @override
+  String get pzAllowBody =>
+      'Have you checked that it goes into the truck, the container and the place it stands in?\nOnce allowed, this pallet alone may be higher than the limit. The line of the limit stays in the 3D view.';
+
+  @override
+  String get pzAllowYes => 'Checked: allow it';
+
+  @override
+  String pzOver(String n) {
+    return 'Cartons bigger than the pallet, sticking out: $n';
+  }
+
+  @override
+  String pzSizeFits(String s, String h) {
+    return '$s: they fit (about $h cm high)';
+  }
+
+  @override
+  String pzSizeHigh(String s, String h, String max) {
+    return '$s: about $h cm high, over the limit of $max cm';
+  }
 }

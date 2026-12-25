@@ -8,6 +8,7 @@ import 'package:wms_mobile/features/shipping/data/carton_place_xlsx.dart';
 import 'package:wms_mobile/features/shipping/domain/carton_place.dart';
 import 'package:wms_mobile/features/shipping/domain/house_pl.dart';
 import 'package:wms_mobile/features/shipping/domain/pallet_load.dart';
+import 'package:wms_mobile/features/shipping/domain/pallet_stack.dart';
 import 'package:wms_mobile/features/shipping/presentation/shipment_screen.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
 

@@ -21,3 +21,12 @@ echo 'export { default } from "@dimforge/rapier3d-compat";' > rapier.entry.mjs
 npx esbuild three.entry.mjs  --bundle --minify --format=esm --legal-comments=none --outfile=<repo>/mobile/web/stack3d/three.js
 npx esbuild rapier.entry.mjs --bundle --minify --format=esm --legal-comments=none --outfile=<repo>/mobile/web/stack3d/rapier.js
 ```
+
+## 高さの計算はほかでも使う
+
+`stack.js` の `arrange` / `restore` は、AI・計算での振り分け（`supabase/functions/_shared/pallet_plan.ts`、そのまま読み込む）と、アプリの出庫の画面
+（`mobile/lib/features/shipping/domain/carton_stack.dart`、同じ計算の Dart 版）でも使う。積み方を変えたら Dart も変えて、次を実行してから Flutter の試験をする。
+
+```bash
+node tools/stack3d/heights_make.mjs   # heights.json（合成の箱と、その高さ）を作り直す
+```

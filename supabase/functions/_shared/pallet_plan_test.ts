@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { cartonFor, estimateLine, packDraft, PALLET_DEFAULTS, palletFigures, palletSpec, planPallets, splitTall, tareEstimate } from "./pallet_plan.ts";
+import { cartonFor, cartonsOn, estimateLine, packDraft, PALLET_DEFAULTS, palletFigures, palletSpec, planPallets, splitTall, tareEstimate } from "./pallet_plan.ts";
 
 const spec = PALLET_DEFAULTS;
 
@@ -36,7 +36,7 @@ Deno.test("the fewest pallets under the height; a pallet too tall is split at wh
   ];
   const plan = planPallets(lines, spec);
   assertEquals(plan.known.carton, 2);
-  assert(plan.cap_m3 > 1.2 && plan.cap_m3 < 1.3, String(plan.cap_m3));
+  assert(plan.cap_m3 > 1.05 && plan.cap_m3 < 1.15, String(plan.cap_m3));
   assertEquals(plan.min_pallets, 2);
   const lineQty = new Map([[1, 20000], [2, 6000]]);
   // The AI put everything on one pallet: far too tall.
@@ -125,4 +125,27 @@ Deno.test("what is left of many products shares cartons: ten tenths are one cart
   const d = packDraft(lines, plan, spec);
   assertEquals([d.length, d[0].lines.length], [1, 40]);
   assertEquals(palletFigures(d[0], plan, new Map(lines.map((l) => [l.line_no, 10])), spec).cartons, 4);
+});
+
+Deno.test("a pallet is as high as its cartons stacked, not as their volume says", () => {
+  // 70×70: one to a layer on 110×110, however much room is beside it.
+  const lines = [{ line_no: 1, qty: 40, class_code: "BL", carton: { pcs: 10, l: 70, w: 70, h: 40, kg: 8 } }];
+  const plan = planPallets(lines, spec), qty = new Map([[1, 40]]);
+  assertEquals(palletFigures({ lines: [{ line_no: 1, qty: 40 }] }, plan, qty, spec).height_cm, 175);
+  // Three of them are 135 cm: the fourth on another.
+  const d = packDraft(lines, plan, spec);
+  assertEquals(d.map((p) => p.lines), [[{ line_no: 1, qty: 30 }], [{ line_no: 1, qty: 10 }]]);
+  const cut = splitTall([{ no: 1, lines: [{ line_no: 1, qty: 40 }] }], plan, qty, spec);
+  assertEquals([cut.split, cut.pallets.map((p) => p.lines[0].qty)], [[1], [30, 10]]);
+  // One higher than the limit by itself is on one, and does not go on for ever.
+  const tall = [{ line_no: 1, qty: 2, carton: { pcs: 1, l: 60, w: 60, h: 150, kg: 8 } }];
+  assertEquals(packDraft(tall, planPallets(tall, spec), spec).length, 2);
+});
+
+Deno.test("the cartons on a pallet: the full ones, and what is left over together", () => {
+  const carton = { pcs: 100, l: 40, w: 30, h: 20, kg: 5 };
+  const lines = [{ line_no: 1, qty: 250, carton }, { line_no: 2, qty: 30, carton }, { line_no: 3, qty: 200, carton: null }];
+  const plan = planPallets(lines, spec);
+  const on = cartonsOn({ lines: lines.map((l) => ({ line_no: l.line_no, qty: l.qty })) }, plan, new Map(lines.map((l) => [l.line_no, l.qty])));
+  assertEquals(on.map((b) => [b.l, b.w, b.h, Math.round(b.kg * 10) / 10]), [[40, 30, 20, 5], [40, 30, 20, 5], [40, 30, 25, 5], [40, 30, 20, 4]]);
 });

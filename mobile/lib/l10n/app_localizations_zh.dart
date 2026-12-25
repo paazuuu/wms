@@ -9251,5 +9251,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get s3NoTab => '无法打开3D画面。请使用浏览器版并允许弹出窗口。';
 
   @override
-  String get s3Back => '已填入3D的码放方式。点击“保存计划”后保存。';
+  String get s3Back => '在3D中移动后会立即同步到本画面。点击“保存计划”（3D画面为“保存”）即可保留。';
+
+  @override
+  String pzHeight(String h) {
+    return '高约${h}cm';
+  }
+
+  @override
+  String pzHigh(String h, String max) {
+    return '高约${h}cm（超过上限${max}cm）';
+  }
+
+  @override
+  String pzHighOk(String h, String max) {
+    return '高约${h}cm（超过上限${max}cm・已允许）';
+  }
+
+  @override
+  String get pzAllow => '确认并允许';
+
+  @override
+  String get pzAllowOff => '取消允许';
+
+  @override
+  String pzAllowTitle(String n, String h, String max) {
+    return 'P$n：高约${h}cm（上限${max}cm）';
+  }
+
+  @override
+  String get pzAllowBody =>
+      '是否已确认卡车、集装箱和存放处放得下这个高度？\n允许后，仅此托盘可以超过上限码放。3D中的上限框线会保留。';
+
+  @override
+  String get pzAllowYes => '已确认，允许';
+
+  @override
+  String pzOver(String n) {
+    return '比托盘大、会伸出的箱子: $n';
+  }
+
+  @override
+  String pzSizeFits(String s, String h) {
+    return '$s: 放得下（高约${h}cm）';
+  }
+
+  @override
+  String pzSizeHigh(String s, String h, String max) {
+    return '$s: 高约${h}cm，超过上限${max}cm';
+  }
 }

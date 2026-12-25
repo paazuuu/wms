@@ -9,7 +9,8 @@
 </head>
 <body>
   <!-- 箱を3Dで積む画面。出庫の画面から別のタブで開き、箱は postMessage で受け取る
-       （サーバーには何も送らない。計算も描画もこのブラウザの中だけ）。 -->
+       （サーバーには何も送らない。計算も描画もこのブラウザの中だけ）。
+       動かした結果はそのつど出庫の画面に入り、出庫の画面の変更もここに出る。 -->
   <header id="bar" hidden>
     <strong id="name"></strong>
     <nav id="pallets"></nav>
@@ -18,7 +19,8 @@
     <button id="restack" class="quiet"></button>
     <button id="order" class="quiet" aria-pressed="false"></button>
     <button id="test"></button>
-    <button id="send" class="main"></button>
+    <span id="state" role="status"></span>
+    <button id="save" class="main"></button>
   </header>
   <main id="stage">
     <div id="view" tabindex="0"></div>

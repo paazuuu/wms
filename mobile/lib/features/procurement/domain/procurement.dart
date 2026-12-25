@@ -944,7 +944,7 @@ class PcStockLine extends Equatable {
 
 /// A pallet of a packing list.
 class PcPallet extends Equatable {
-  const PcPallet({required this.no, this.size, this.weightKg, this.note, this.tareKg, this.typed = false});
+  const PcPallet({required this.no, this.size, this.weightKg, this.note, this.tareKg, this.typed = false, this.tallOk = false});
 
   final int no;
   final String? size;
@@ -959,6 +959,9 @@ class PcPallet extends Equatable {
   /// The weight put in by hand: not reckoned again as goods are moved.
   final bool typed;
 
+  /// Higher than the limit, and looked at and allowed by someone (0325).
+  final bool tallOk;
+
   /// Without the pallet and its wrap.
   double? get loadKg => weightKg == null ? null : math.max(0, weightKg! - (tareKg ?? 0));
 
@@ -969,22 +972,25 @@ class PcPallet extends Equatable {
       note: _s(j['note']),
       tareKg: _d(j['tare_kg']),
       // Kept before 0318: a weight there was put in, or taken over.
-      typed: j['kg_set'] is bool ? j['kg_set'] as bool : j['weight_kg'] != null);
+      typed: j['kg_set'] is bool ? j['kg_set'] as bool : j['weight_kg'] != null,
+      tallOk: j['tall_ok'] == true);
 
   Map<String, dynamic> toJson() =>
-      {'pallet_no': no, 'size': size, 'weight_kg': weightKg, 'note': note, 'tare_kg': tareKg, 'kg_set': typed};
+      {'pallet_no': no, 'size': size, 'weight_kg': weightKg, 'note': note, 'tare_kg': tareKg, 'kg_set': typed, if (tallOk) 'tall_ok': true};
 
-  PcPallet withSize(String? v) => PcPallet(no: no, size: v, weightKg: weightKg, note: note, tareKg: tareKg, typed: typed);
+  PcPallet withSize(String? v) => PcPallet(no: no, size: v, weightKg: weightKg, note: note, tareKg: tareKg, typed: typed, tallOk: tallOk);
+
+  PcPallet withTall(bool v) => PcPallet(no: no, size: size, weightKg: weightKg, note: note, tareKg: tareKg, typed: typed, tallOk: v);
 
   /// A weight by hand (null: left blank), or [typed] false: reckoned.
   PcPallet withKg(double? kg, {double? tare, required bool typed}) =>
-      PcPallet(no: no, size: size, weightKg: kg, note: note, tareKg: tare, typed: typed);
+      PcPallet(no: no, size: size, weightKg: kg, note: note, tareKg: tare, typed: typed, tallOk: tallOk);
 
   PcPallet copyWith({String? size, double? weightKg, String? note}) =>
-      PcPallet(no: no, size: size ?? this.size, weightKg: weightKg ?? this.weightKg, note: note ?? this.note, tareKg: tareKg, typed: typed);
+      PcPallet(no: no, size: size ?? this.size, weightKg: weightKg ?? this.weightKg, note: note ?? this.note, tareKg: tareKg, typed: typed, tallOk: tallOk);
 
   @override
-  List<Object?> get props => [no, size, weightKg, note, tareKg, typed];
+  List<Object?> get props => [no, size, weightKg, note, tareKg, typed, tallOk];
 }
 
 /// What goes on one pallet from one line.

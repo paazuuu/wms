@@ -89,3 +89,22 @@ test("too high, too heavy, over nothing, and codes mixed are told", () => {
   assert.deepEqual([check([], spec).height, check([a], spec).high], [0, false]);
   assert.deepEqual(loadingOrder([b, a]), [a, b]);
 });
+
+test("steady before low: nothing sticks out, and a heavy one is not put on a much lighter one", () => {
+  let n = 3;
+  const rnd = (a, b) => a + (n = (n * 16807) % 2147483647) % (b - a);
+  const kinds = [[55, 40, 30, 12], [40, 30, 25, 5], [48, 36, 28, 9], [39, 27, 23, 4]];
+  for (let k = 0; k < 4; k++) {
+    const bs = Array.from({ length: 30 }, () => box(...kinds[rnd(0, 4)]));
+    arrange(bs, 110, 110);
+    sound(bs);
+    assert.deepEqual(check(bs, { deck: 15, maxH: 999, maxKg: 999 }).loose, []);
+    assert.ok(bs.filter((b) => support(b, bs) < 0.9).length === 0, "all of its bottom on something");
+  }
+  // A light and a heavy one, one place only: the heavy one below.
+  const [light, heavy] = arrange([box(50, 50, 20, 3), box(50, 50, 20, 15)], 55, 55);
+  assert.deepEqual([heavy.z, light.z], [0, 20]);
+  // By hand, a third of it over nothing: said.
+  const by = [box(40, 40, 20, 5), box(40, 40, 20, 5, { x: 9, z: 20 })];
+  assert.deepEqual(check(by, { deck: 15, maxH: 999, maxKg: 999 }).loose, [by[1]]);
+});

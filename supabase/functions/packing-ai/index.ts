@@ -552,6 +552,8 @@ Deno.serve(async (req) => {
         const cs = new Set(p.lines.map((l) => (input.find((x) => x.line_no === l.line_no)?.class_code ?? "").toUpperCase()));
         p.class_code = [...cs].sort().join("+") || null;
       }
+      // Those a person let be higher than the limit (0325).
+      const tallOk = new Set((Array.isArray(body.pallets) ? body.pallets : []).filter((p: Record<string, unknown>) => p?.tall_ok === true).map((p: Record<string, unknown>) => Number(p.no)));
       const constraints = body.constraints ? String(body.constraints).slice(0, 1000) : null;
       const [known, , settings] = await Promise.all([
         readKnown(rpc, input), readFacts(rpc, input).then(() => readCartons(rpc, input)), rpc("packing_pallet_settings", {}),
@@ -562,7 +564,7 @@ Deno.serve(async (req) => {
       const max = Math.min(maxPalletKg(constraints) ?? Infinity, plan.cap_kg);
       const look = (ps: AgentPallet[]): Looked => {
         const fs = ps.map((p) => ({ ...p, f: palletFigures(p, plan, lineQty, spec) }));
-        const over = fs.filter((p) => p.f.height_cm > spec.max_height_cm + 2 || p.f.kg > max + spec.pallet_kg + spec.wrap_kg);
+        const over = fs.filter((p) => (p.f.height_cm > spec.max_height_cm + 2 && !tallOk.has(p.no)) || p.f.kg > max + spec.pallet_kg + spec.wrap_kg);
         return {
           text: draftText(fs.map((p) => ({ ...p, est_height_cm: p.f.height_cm, est_weight_kg: p.f.kg, est_volume_m3: p.f.m3 }))),
           score: over.reduce((a, p) => a + 10 + Math.max(0, p.f.height_cm - spec.max_height_cm), 0),

@@ -189,7 +189,7 @@ class _FakePacking implements PackingAiRepository {
 
   @override
   Future<ApiResult<PkAnswer>> ask(String message,
-          {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, List<(bool, String)> talk = const [], String? constraints, String? made}) async =>
+          {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, Set<int> tallOk = const {}, List<(bool, String)> talk = const [], String? constraints, String? made}) async =>
       const ApiSuccess(PkAnswer(reply: ''));
 
   @override

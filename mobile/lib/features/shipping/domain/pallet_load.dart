@@ -55,7 +55,7 @@ PcLineLoad pcLineLoad(int qty, {double? weightG, PcCarton? carton, required PcPa
 }
 
 class PcPalletLoad {
-  const PcPalletLoad({this.cartons = 0, this.loadKg = 0, this.baseKg = 0, this.m3 = 0, this.heightCm = 0, this.byCarton = 0, this.typical = 0});
+  const PcPalletLoad({this.cartons = 0, this.loadKg = 0, this.baseKg = 0, this.m3 = 0, this.heightCm = 0, this.byCarton = 0, this.typical = 0, this.over = const []});
 
   final int cartons;
 
@@ -69,6 +69,10 @@ class PcPalletLoad {
   /// Products weighed by the carton's estimate, and by a typical carton.
   final int byCarton, typical;
 
+  /// The cartons (their numbers; null: not numbered) longer or wider than
+  /// the pallet: they stick out of it.
+  final List<int?> over;
+
   double get kg => _r1(loadKg + baseKg);
 }
 
@@ -80,11 +84,24 @@ double pcPalletBaseKg(String? size, PcPalletSettings set) {
   return _r1(set.palletKg + set.wrapKg);
 }
 
-/// How high [m3] of cartons stands on the pallet, with the pallet (cm).
-int pcPalletHeight(double m3, String? size, PcPalletSettings set) {
+/// The pallet's length and width (cm): as written; not written, or not yet
+/// all of it (「1200×1」), the usual one.
+(double, double) pcPalletDims(String? size, PcPalletSettings set) {
   final (l, w, _) = cartonCm(size);
-  final area = (l ?? set.baseLCm) * (w ?? set.baseWCm) / 1e4;
-  return (set.deckCm + (area <= 0 ? 0 : m3 / (area * 0.85) * 100)).round();
+  if (l == null || w == null || (max(l, w) >= 80 && min(l, w) < 40)) return (set.baseLCm, set.baseWCm);
+  return (l, w);
+}
+
+/// How much of the space cartons usually fill: for what is not stacked one
+/// by one (pallet_stack.dart), as pallet_plan.ts does.
+const _fill = 0.72;
+
+/// How high [m3] of cartons stands on the pallet by their volume alone,
+/// with the pallet (cm).
+int pcPalletHeight(double m3, String? size, PcPalletSettings set) {
+  final (l, w) = pcPalletDims(size, set);
+  final area = l * w / 1e4;
+  return (set.deckCm + (area <= 0 ? 0 : m3 / (area * _fill) * 100)).round();
 }
 
 PcPalletLoad pcPalletLoad(Iterable<PcPackLine> lines, String? size, Map<String, PcCarton> cartons, PcPalletSettings set) {
