@@ -61,6 +61,9 @@ flutter:
     # assets/fonts/pdf/IPA_Font_License_Agreement_v1.0.txt): the Japanese
     # in report PDFs. Fetched only when a PDF is made.
     - assets/fonts/pdf/
+    # 輸出入のQ&A: the list the app shows; tools/trade_qa/sync.mjs copies it
+    # for the AI (supabase/functions/trade-ask).
+    - assets/data/
 
   # Bundled offline-first fonts: Figtree for UI/labels (Astryx Neutral),
   # Fira Code (monospace) for codes/barcodes/quantities.

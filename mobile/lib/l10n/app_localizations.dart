@@ -16087,6 +16087,210 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'英語に直せない単位があります: {t}'**
   String shcUnitUnknown(String t);
+
+  /// No description provided for @tqNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出入のQ&A'**
+  String get tqNav;
+
+  /// No description provided for @tqNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ジェトロと税関のページの要点。書類・箱・規制・中国の決まり・消費税など'**
+  String get tqNavHelp;
+
+  /// No description provided for @tqHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'ジェトロと税関のページに書いてあることだけを、短くまとめています。最後は、書いてある確認先に聞いてください。'**
+  String get tqHint;
+
+  /// No description provided for @tqAskHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'例：ペンは航空便で送れる？'**
+  String get tqAskHint;
+
+  /// No description provided for @tqAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIに聞く'**
+  String get tqAsk;
+
+  /// No description provided for @tqFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 件'**
+  String tqFound(String n);
+
+  /// No description provided for @tqNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'当てはまる質問がありません。ほかの言葉で探してください。'**
+  String get tqNone;
+
+  /// No description provided for @tqOurs.
+  ///
+  /// In ja, this message translates to:
+  /// **'このアプリでは：{t}'**
+  String tqOurs(String t);
+
+  /// No description provided for @tqLast.
+  ///
+  /// In ja, this message translates to:
+  /// **'最後の確認先：{t}'**
+  String tqLast(String t);
+
+  /// No description provided for @tqWho.
+  ///
+  /// In ja, this message translates to:
+  /// **'通関業者・税関'**
+  String get tqWho;
+
+  /// No description provided for @tqUpdated.
+  ///
+  /// In ja, this message translates to:
+  /// **'ページの更新 {t}'**
+  String tqUpdated(String t);
+
+  /// No description provided for @tqChecked.
+  ///
+  /// In ja, this message translates to:
+  /// **'読んだ日 {t}'**
+  String tqChecked(String t);
+
+  /// No description provided for @tqOld.
+  ///
+  /// In ja, this message translates to:
+  /// **'読んでから半年以上たっています。元のページで変わっていないか確かめてください。'**
+  String get tqOld;
+
+  /// No description provided for @tqOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'{t}のページを開く'**
+  String tqOpen(String t);
+
+  /// No description provided for @tqJetro.
+  ///
+  /// In ja, this message translates to:
+  /// **'ジェトロ'**
+  String get tqJetro;
+
+  /// No description provided for @tqCustoms.
+  ///
+  /// In ja, this message translates to:
+  /// **'税関'**
+  String get tqCustoms;
+
+  /// No description provided for @tqNoAi.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIが使えませんでした（{t}）。下の質問から探してください。'**
+  String tqNoAi(String t);
+
+  /// No description provided for @tqNotSaid.
+  ///
+  /// In ja, this message translates to:
+  /// **'用意してある資料に、答えはありませんでした。'**
+  String get tqNotSaid;
+
+  /// No description provided for @tqPapers.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類と申告'**
+  String get tqPapers;
+
+  /// No description provided for @tqPapersHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'INV・PL・申告・保存期間'**
+  String get tqPapersHelp;
+
+  /// No description provided for @tqPacking.
+  ///
+  /// In ja, this message translates to:
+  /// **'箱と輸送'**
+  String get tqPacking;
+
+  /// No description provided for @tqPackingHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'荷印・木のパレット・運賃・航空便・危険物'**
+  String get tqPackingHelp;
+
+  /// No description provided for @tqRules.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出の規制'**
+  String get tqRules;
+
+  /// No description provided for @tqRulesHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'禁止品・ブランド品・許可・安全保障'**
+  String get tqRulesHelp;
+
+  /// No description provided for @tqChina.
+  ///
+  /// In ja, this message translates to:
+  /// **'中国側の決まり'**
+  String get tqChina;
+
+  /// No description provided for @tqChinaHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'CCC・ラベル・増値税・化学物質'**
+  String get tqChinaHelp;
+
+  /// No description provided for @tqOrigin.
+  ///
+  /// In ja, this message translates to:
+  /// **'HSコードと原産地'**
+  String get tqOrigin;
+
+  /// No description provided for @tqOriginHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'分類・原産地証明・外国製の商品'**
+  String get tqOriginHelp;
+
+  /// No description provided for @tqTerms.
+  ///
+  /// In ja, this message translates to:
+  /// **'取引条件・保険・B/L'**
+  String get tqTerms;
+
+  /// No description provided for @tqTermsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'FOB・CIF・海上保険・サレンダードB/L'**
+  String get tqTermsHelp;
+
+  /// No description provided for @tqMoney.
+  ///
+  /// In ja, this message translates to:
+  /// **'代金と消費税'**
+  String get tqMoney;
+
+  /// No description provided for @tqMoneyHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'消費税の還付・送金・相殺・姉妹会社への価格'**
+  String get tqMoneyHelp;
+
+  /// No description provided for @tqImport.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸入と返品'**
+  String get tqImport;
+
+  /// No description provided for @tqImportHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'返品・不良品・輸入の書類・おもちゃ・見本'**
+  String get tqImportHelp;
 }
 
 class _AppLocalizationsDelegate

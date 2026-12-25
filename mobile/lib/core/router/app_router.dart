@@ -11,6 +11,7 @@ import '../../features/home/presentation/dashboard_screen.dart';
 import '../../features/goods/presentation/good_screen.dart';
 import '../../features/goods/presentation/goods_screen.dart';
 import '../../features/knowledge/presentation/knowledge_screen.dart';
+import '../../features/trade_qa/presentation/trade_qa_screen.dart';
 import '../../features/invoice_ai/presentation/invoice_ai_screen.dart';
 import '../../features/packing_ai/presentation/packing_ai_screen.dart';
 import '../../features/procurement/presentation/suppliers_screen.dart';
@@ -82,6 +83,7 @@ class AppRoutes {
   static const catalogs = '/catalogs';
   static const documents = '/documents';
   static const knowledge = '/knowledge';
+  static const tradeQa = '/trade-qa';
   static const goods = '/goods';
   static String good(String key) => '/goods/${Uri.encodeComponent(key)}';
   static String goodsFor(String q) => '$goods?q=${Uri.encodeComponent(q)}';
@@ -166,6 +168,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.catalogs, builder: (_, __) => const CatalogScreen()),
           GoRoute(path: AppRoutes.documents, builder: (_, __) => const DocumentsScreen()),
           GoRoute(path: AppRoutes.knowledge, builder: (_, __) => const KnowledgeScreen()),
+          GoRoute(path: AppRoutes.tradeQa, builder: (_, __) => const TradeQaScreen()),
           GoRoute(
               path: AppRoutes.goods,
               builder: (_, s) => GoodsScreen(key: ValueKey('goods-${s.uri.queryParameters['q'] ?? ''}'), q: s.uri.queryParameters['q'])),

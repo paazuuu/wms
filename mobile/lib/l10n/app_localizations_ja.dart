@@ -9444,4 +9444,120 @@ class AppLocalizationsJa extends AppLocalizations {
   String shcUnitUnknown(String t) {
     return '英語に直せない単位があります: $t';
   }
+
+  @override
+  String get tqNav => '輸出入のQ&A';
+
+  @override
+  String get tqNavHelp => 'ジェトロと税関のページの要点。書類・箱・規制・中国の決まり・消費税など';
+
+  @override
+  String get tqHint => 'ジェトロと税関のページに書いてあることだけを、短くまとめています。最後は、書いてある確認先に聞いてください。';
+
+  @override
+  String get tqAskHint => '例：ペンは航空便で送れる？';
+
+  @override
+  String get tqAsk => 'AIに聞く';
+
+  @override
+  String tqFound(String n) {
+    return '$n 件';
+  }
+
+  @override
+  String get tqNone => '当てはまる質問がありません。ほかの言葉で探してください。';
+
+  @override
+  String tqOurs(String t) {
+    return 'このアプリでは：$t';
+  }
+
+  @override
+  String tqLast(String t) {
+    return '最後の確認先：$t';
+  }
+
+  @override
+  String get tqWho => '通関業者・税関';
+
+  @override
+  String tqUpdated(String t) {
+    return 'ページの更新 $t';
+  }
+
+  @override
+  String tqChecked(String t) {
+    return '読んだ日 $t';
+  }
+
+  @override
+  String get tqOld => '読んでから半年以上たっています。元のページで変わっていないか確かめてください。';
+
+  @override
+  String tqOpen(String t) {
+    return '$tのページを開く';
+  }
+
+  @override
+  String get tqJetro => 'ジェトロ';
+
+  @override
+  String get tqCustoms => '税関';
+
+  @override
+  String tqNoAi(String t) {
+    return 'AIが使えませんでした（$t）。下の質問から探してください。';
+  }
+
+  @override
+  String get tqNotSaid => '用意してある資料に、答えはありませんでした。';
+
+  @override
+  String get tqPapers => '書類と申告';
+
+  @override
+  String get tqPapersHelp => 'INV・PL・申告・保存期間';
+
+  @override
+  String get tqPacking => '箱と輸送';
+
+  @override
+  String get tqPackingHelp => '荷印・木のパレット・運賃・航空便・危険物';
+
+  @override
+  String get tqRules => '輸出の規制';
+
+  @override
+  String get tqRulesHelp => '禁止品・ブランド品・許可・安全保障';
+
+  @override
+  String get tqChina => '中国側の決まり';
+
+  @override
+  String get tqChinaHelp => 'CCC・ラベル・増値税・化学物質';
+
+  @override
+  String get tqOrigin => 'HSコードと原産地';
+
+  @override
+  String get tqOriginHelp => '分類・原産地証明・外国製の商品';
+
+  @override
+  String get tqTerms => '取引条件・保険・B/L';
+
+  @override
+  String get tqTermsHelp => 'FOB・CIF・海上保険・サレンダードB/L';
+
+  @override
+  String get tqMoney => '代金と消費税';
+
+  @override
+  String get tqMoneyHelp => '消費税の還付・送金・相殺・姉妹会社への価格';
+
+  @override
+  String get tqImport => '輸入と返品';
+
+  @override
+  String get tqImportHelp => '返品・不良品・輸入の書類・おもちゃ・見本';
 }

@@ -51,6 +51,7 @@ import 'invoice_prices_dialog.dart';
 import 'packing_agent_view.dart';
 import 'packing_ai_step.dart';
 import 'shipments_screen.dart';
+import '../../trade_qa/presentation/trade_qa_screen.dart';
 
 /// A packing list: what this order's stock sends where, sorted onto
 /// pallets (each with its size and weight), then shipped — which takes it
@@ -2905,13 +2906,14 @@ class _ShipActions extends StatelessWidget {
           if (onOwnPl != null) MenuAction(l.oplButton, onOwnPl, icon: Icons.upload_file, key: const ValueKey('shipment-own-pl')),
         ],
       ),
-      if (canEdit || onPropose != null)
-        MenuButton(key: const ValueKey('shipment-more'), tooltip: l.mnMore, actions: [
+      MenuButton(key: const ValueKey('shipment-more'), tooltip: l.mnMore, actions: [
           if (onPropose != null) MenuAction(l.paiPropose, onPropose, icon: Icons.auto_awesome, key: const ValueKey('pai-propose')),
           if (canEdit)
             MenuAction(l.pcFillEnglish, none || busy ? null : onEnglish, icon: Icons.translate, key: const ValueKey('shipment-english')),
           if (canEdit && shipment != null)
             MenuAction(l.etButton, busy || none ? null : onExportSet, icon: Icons.folder_zip_outlined, key: const ValueKey('shipment-export-set')),
+          // Over the screen: what is not saved yet stays.
+          MenuAction(l.tqNav, () => showTradeQa(context), icon: Icons.help_outline, key: const ValueKey('shipment-trade-qa')),
         ]),
     ]);
   }

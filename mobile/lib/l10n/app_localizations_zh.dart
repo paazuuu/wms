@@ -9380,4 +9380,120 @@ class AppLocalizationsZh extends AppLocalizations {
   String shcUnitUnknown(String t) {
     return '有无法转换成英文的单位: $t';
   }
+
+  @override
+  String get tqNav => '进出口问答';
+
+  @override
+  String get tqNavHelp => '日本贸易振兴机构与海关网页要点：单证、包装、规定、中国规则、税务';
+
+  @override
+  String get tqHint => '仅整理日本贸易振兴机构与海关网页所写内容（日文）。最终请向所列部门确认。';
+
+  @override
+  String get tqAskHint => '例：笔可以空运吗？';
+
+  @override
+  String get tqAsk => '问AI';
+
+  @override
+  String tqFound(String n) {
+    return '$n 条';
+  }
+
+  @override
+  String get tqNone => '没有匹配的问题，请换个词。';
+
+  @override
+  String tqOurs(String t) {
+    return '在本系统中：$t';
+  }
+
+  @override
+  String tqLast(String t) {
+    return '最终确认：$t';
+  }
+
+  @override
+  String get tqWho => '报关行・海关';
+
+  @override
+  String tqUpdated(String t) {
+    return '网页更新 $t';
+  }
+
+  @override
+  String tqChecked(String t) {
+    return '阅读日 $t';
+  }
+
+  @override
+  String get tqOld => '阅读已超过半年，请到原网页确认是否有变更。';
+
+  @override
+  String tqOpen(String t) {
+    return '打开$t网页';
+  }
+
+  @override
+  String get tqJetro => '日本贸易振兴机构';
+
+  @override
+  String get tqCustoms => '日本海关';
+
+  @override
+  String tqNoAi(String t) {
+    return '无法使用AI（$t），请在下方问题中查找。';
+  }
+
+  @override
+  String get tqNotSaid => '现有资料中没有答案。';
+
+  @override
+  String get tqPapers => '单证与申报';
+
+  @override
+  String get tqPapersHelp => 'INV、PL、申报、保存期限';
+
+  @override
+  String get tqPacking => '包装与运输';
+
+  @override
+  String get tqPackingHelp => '唛头、木托盘、运费、空运、危险品';
+
+  @override
+  String get tqRules => '出口管制';
+
+  @override
+  String get tqRulesHelp => '禁止品、品牌、许可、安全管制';
+
+  @override
+  String get tqChina => '中国的规定';
+
+  @override
+  String get tqChinaHelp => 'CCC、标签、增值税、化学物质';
+
+  @override
+  String get tqOrigin => 'HS编码与原产地';
+
+  @override
+  String get tqOriginHelp => '归类、原产地证、外国制商品';
+
+  @override
+  String get tqTerms => '贸易条件、保险、提单';
+
+  @override
+  String get tqTermsHelp => 'FOB、CIF、海运保险、电放提单';
+
+  @override
+  String get tqMoney => '货款与消费税';
+
+  @override
+  String get tqMoneyHelp => '退税、汇款、抵销、对关联公司的价格';
+
+  @override
+  String get tqImport => '进口与退货';
+
+  @override
+  String get tqImportHelp => '退货、次品、进口单证、玩具、样品';
 }

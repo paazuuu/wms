@@ -8184,5 +8184,88 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tqNav": "輸出入のQ&A",
+  "tqNavHelp": "ジェトロと税関のページの要点。書類・箱・規制・中国の決まり・消費税など",
+  "tqHint": "ジェトロと税関のページに書いてあることだけを、短くまとめています。最後は、書いてある確認先に聞いてください。",
+  "tqAskHint": "例：ペンは航空便で送れる？",
+  "tqAsk": "AIに聞く",
+  "tqFound": "{n} 件",
+  "@tqFound": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "tqNone": "当てはまる質問がありません。ほかの言葉で探してください。",
+  "tqOurs": "このアプリでは：{t}",
+  "@tqOurs": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "tqLast": "最後の確認先：{t}",
+  "@tqLast": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "tqWho": "通関業者・税関",
+  "tqUpdated": "ページの更新 {t}",
+  "@tqUpdated": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "tqChecked": "読んだ日 {t}",
+  "@tqChecked": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "tqOld": "読んでから半年以上たっています。元のページで変わっていないか確かめてください。",
+  "tqOpen": "{t}のページを開く",
+  "@tqOpen": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "tqJetro": "ジェトロ",
+  "tqCustoms": "税関",
+  "tqNoAi": "AIが使えませんでした（{t}）。下の質問から探してください。",
+  "@tqNoAi": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "tqNotSaid": "用意してある資料に、答えはありませんでした。",
+  "tqPapers": "書類と申告",
+  "tqPapersHelp": "INV・PL・申告・保存期間",
+  "tqPacking": "箱と輸送",
+  "tqPackingHelp": "荷印・木のパレット・運賃・航空便・危険物",
+  "tqRules": "輸出の規制",
+  "tqRulesHelp": "禁止品・ブランド品・許可・安全保障",
+  "tqChina": "中国側の決まり",
+  "tqChinaHelp": "CCC・ラベル・増値税・化学物質",
+  "tqOrigin": "HSコードと原産地",
+  "tqOriginHelp": "分類・原産地証明・外国製の商品",
+  "tqTerms": "取引条件・保険・B/L",
+  "tqTermsHelp": "FOB・CIF・海上保険・サレンダードB/L",
+  "tqMoney": "代金と消費税",
+  "tqMoneyHelp": "消費税の還付・送金・相殺・姉妹会社への価格",
+  "tqImport": "輸入と返品",
+  "tqImportHelp": "返品・不良品・輸入の書類・おもちゃ・見本"
 }

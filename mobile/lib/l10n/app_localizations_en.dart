@@ -9615,4 +9615,123 @@ class AppLocalizationsEn extends AppLocalizations {
   String shcUnitUnknown(String t) {
     return 'Units not known in English: $t';
   }
+
+  @override
+  String get tqNav => 'Trade Q&A';
+
+  @override
+  String get tqNavHelp =>
+      'Points from JETRO and customs pages: papers, cartons, rules, China, tax';
+
+  @override
+  String get tqHint =>
+      'Only what JETRO and customs pages say, kept short (in Japanese). For the last word, ask who is named.';
+
+  @override
+  String get tqAskHint => 'e.g. Can pens go by air?';
+
+  @override
+  String get tqAsk => 'Ask the AI';
+
+  @override
+  String tqFound(String n) {
+    return '$n found';
+  }
+
+  @override
+  String get tqNone => 'No question matches. Try other words.';
+
+  @override
+  String tqOurs(String t) {
+    return 'In this app: $t';
+  }
+
+  @override
+  String tqLast(String t) {
+    return 'Last word: $t';
+  }
+
+  @override
+  String get tqWho => 'customs broker, customs';
+
+  @override
+  String tqUpdated(String t) {
+    return 'page updated $t';
+  }
+
+  @override
+  String tqChecked(String t) {
+    return 'read $t';
+  }
+
+  @override
+  String get tqOld => 'Read over half a year ago. Check the page for changes.';
+
+  @override
+  String tqOpen(String t) {
+    return 'Open the $t page';
+  }
+
+  @override
+  String get tqJetro => 'JETRO';
+
+  @override
+  String get tqCustoms => 'Customs';
+
+  @override
+  String tqNoAi(String t) {
+    return 'The AI could not be used ($t). Look in the questions below.';
+  }
+
+  @override
+  String get tqNotSaid => 'The pages we have do not answer this.';
+
+  @override
+  String get tqPapers => 'Papers and declaration';
+
+  @override
+  String get tqPapersHelp => 'INV, PL, declaration, keeping';
+
+  @override
+  String get tqPacking => 'Cartons and transport';
+
+  @override
+  String get tqPackingHelp => 'marks, wood, freight, air, dangerous goods';
+
+  @override
+  String get tqRules => 'Export rules';
+
+  @override
+  String get tqRulesHelp => 'banned goods, brands, permits, security';
+
+  @override
+  String get tqChina => 'Rules in China';
+
+  @override
+  String get tqChinaHelp => 'CCC, labels, VAT, chemicals';
+
+  @override
+  String get tqOrigin => 'HS code and origin';
+
+  @override
+  String get tqOriginHelp => 'classification, certificates, foreign-made goods';
+
+  @override
+  String get tqTerms => 'Terms, insurance, B/L';
+
+  @override
+  String get tqTermsHelp => 'FOB, CIF, insurance, surrendered B/L';
+
+  @override
+  String get tqMoney => 'Payment and tax';
+
+  @override
+  String get tqMoneyHelp =>
+      'refund, transfer, netting, prices to a sister company';
+
+  @override
+  String get tqImport => 'Imports and returns';
+
+  @override
+  String get tqImportHelp => 'returns, defects, papers, toys, samples';
 }

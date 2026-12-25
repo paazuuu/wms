@@ -33,7 +33,7 @@ class NavGroup {
 }
 
 /// The menu: 注文（発注 → 返信 → 正式発注 → 請求・支払）, 倉庫作業（納品 →
-/// 在庫整理・パッキング → 出庫・インボイス）, 資料（書類・商品ナレッジ・カタログ）.
+/// 在庫整理・パッキング → 出庫・インボイス）, 資料（書類・商品ナレッジ・輸出入のQ&A・カタログ）.
 final List<NavGroup> navGroups = [
   // 試験版 (0314): beside the screens there are, to be set against them.
   NavGroup('trial', (l) => l.mfTrialGroup, [
@@ -66,6 +66,7 @@ final List<NavGroup> navGroups = [
   NavGroup('library', (l) => l.navGroupLibrary, [
     NavEntry('documents', '/documents', Icons.folder_copy_outlined, (l) => l.navDocuments, help: (l) => l.navDocumentsHelp),
     NavEntry('knowledge', '/knowledge', Icons.lightbulb_outline, (l) => l.knNav, help: (l) => l.knNavHelp),
+    NavEntry('trade_qa', '/trade-qa', Icons.help_outline, (l) => l.tqNav, help: (l) => l.tqNavHelp),
     NavEntry('goods', '/goods', Icons.account_tree_outlined, (l) => l.gdsNav, help: (l) => l.gdsNavHelp),
     NavEntry('suppliers', '/suppliers', Icons.storefront_outlined, (l) => l.suaNav, help: (l) => l.suaNavHelp),
     NavEntry('catalogs', '/catalogs', Icons.menu_book_outlined, (l) => l.catNav, help: (l) => l.navCatalogsHelp),
@@ -118,6 +119,8 @@ final List<NavGroup> navGroups = [
     id = 'goods';
   } else if (p.startsWith('/knowledge')) {
     id = 'knowledge';
+  } else if (p.startsWith('/trade-qa')) {
+    id = 'trade_qa';
   } else if (p.startsWith('/packing-ai')) {
     id = 'packing_ai';
   } else if (p.startsWith('/invoice-ai')) {
