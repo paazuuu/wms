@@ -2729,5 +2729,14 @@
   "oplFromInvoice": "The PL names no items: taken from the invoice in the same file ({n} rows, matched by order and count)",
   "oplDiffer": "Rows whose count is not the invoice's: {n}",
   "oplDifferRow": "PL {pl} / invoice {inv}",
-  "oplUnnamed": "Rows with no item number: {n} (cartons and counts only)"
+  "oplUnnamed": "Rows with no item number: {n} (cartons and counts only)",
+  "rtnTag": "Returned {n}",
+  "rtnNone": "Returned {n} (no order it came for)",
+  "rtnBasisOnly": "only one order had it",
+  "rtnBasisExact": "same count as came",
+  "rtnBasisLatest": "latest delivery first",
+  "rtnHelp": "Returned goods (a count below zero) are taken off what came for the order. The order is then owed them again: if no replacement is to come, cancel them on the order.",
+  "rtnLeft": "can take off {n}",
+  "rtnPickNone": "No order has these goods (what was shipped cannot be taken off)",
+  "rtnTooMany": "More is returned than is here (without what was shipped). Allot it again."
 }

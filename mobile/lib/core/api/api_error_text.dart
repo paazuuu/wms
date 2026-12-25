@@ -67,6 +67,7 @@ String humanizeApiErrorMessage(AppLocalizations l10n, String rawMessage) {
   if (rawMessage.contains('uninspect_invoiced') || rawMessage.contains('undo_invoiced')) {
     return l10n.errUninspectInvoiced;
   }
+  if (rawMessage.contains('pc_return_too_many')) return l10n.rtnTooMany;
   if (rawMessage.contains('unplanned_no_known_products')) return l10n.errUnplannedNoProducts;
   if (rawMessage.contains('cover_line_unavailable')) return l10n.errCoverUnavailable;
   // 0183: one invoice per warehouse; その他 needs its memo.

@@ -60,9 +60,10 @@ class PcAlloc extends Equatable {
     this.billed,
     this.linePrice,
     this.detail,
+    this.back = false,
   });
 
-  factory PcAlloc.fromJson(Map<String, dynamic> j) => PcAlloc(
+  factory PcAlloc.fromJson(Map<String, dynamic> j, {bool back = false}) => PcAlloc(
         id: _i(j['id']),
         lineId: _i(j['line_id']) ?? 0,
         caseId: _i(j['case_id']) ?? 0,
@@ -84,6 +85,7 @@ class PcAlloc extends Equatable {
         billed: _i(j['billed']),
         linePrice: _d(j['line_price']),
         detail: _s(j['detail']),
+        back: back || j['back'] == true,
       );
 
   /// Kept (0293): null while only planned.
@@ -115,16 +117,22 @@ class PcAlloc extends Equatable {
   /// few days off).
   final String? detail;
 
+  /// 返品 (0328): [qty] pieces taken off what came (or was billed).
+  final bool back;
+
+  /// What it adds to the order line: below nothing for a return.
+  int get signed => back ? -qty : qty;
+
   PcAlloc withQty(int q) => PcAlloc(
       id: id, lineId: lineId, caseId: caseId, caseNo: caseNo, orderId: orderId, orderNo: orderNo, orderedOn: orderedOn,
       classCode: classCode, owed: owed, qty: q, basis: basis, sure: sure, wished: wished, available: available, reply: reply,
-      confirmed: confirmed, delivered: delivered, cancelled: cancelled, billed: billed, linePrice: linePrice, detail: detail);
+      confirmed: confirmed, delivered: delivered, cancelled: cancelled, billed: billed, linePrice: linePrice, detail: detail, back: back);
 
   Map<String, dynamic> toJson() =>
       {'line_id': lineId, 'qty': qty, 'basis': pcAllocBasisName(basis), 'sure': sure, if (detail != null) 'detail': detail};
 
   @override
-  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered, billed, linePrice, detail];
+  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered, billed, linePrice, detail, back];
 }
 
 /// ok: all of it went to orders; extra (過剰): more than was owed;
@@ -172,6 +180,7 @@ class PcReceiptLine extends Equatable {
     this.orderCode,
     this.allocs = const [],
     this.over = 0,
+    this.back = false,
   });
 
   factory PcReceiptLine.fromJson(Map<String, dynamic> j) => PcReceiptLine(
@@ -186,8 +195,9 @@ class PcReceiptLine extends Equatable {
         classCode: _s(j['class_code']),
         unitPrice: _d(j['unit_price']),
         orderCode: _s(j['order_code']),
-        allocs: [for (final a in _list(j['allocs'])) PcAlloc.fromJson(a)],
+        allocs: [for (final a in _list(j['allocs'])) PcAlloc.fromJson(a, back: j['back'] == true)],
         over: _i(j['over']) ?? 0,
+        back: j['back'] == true,
       );
 
   final int? id;
@@ -207,10 +217,14 @@ class PcReceiptLine extends Equatable {
   /// Not put on any order (過剰・注文外).
   final int over;
 
+  /// 返品 (0328): [qty] pieces sent back.
+  final bool back;
+  int get signed => back ? -qty : qty;
+
   String get label => [productCode ?? janCode ?? '—', if ((name ?? '').isNotEmpty) name!].join('  ');
 
   @override
-  List<Object?> get props => [id, rowNo, productCode, janCode, name, qty, orderDate, classCode, unitPrice, allocs, over];
+  List<Object?> get props => [id, rowNo, productCode, janCode, name, qty, orderDate, classCode, unitPrice, allocs, over, back];
 }
 
 /// A paper that came in: from whom, when, and how it was allotted.
@@ -225,6 +239,7 @@ class PcReceipt extends Equatable {
     this.fileName,
     this.lineCount = 0,
     this.qty = 0,
+    this.back = 0,
     this.unsure = 0,
     this.over = 0,
     this.cases = 0,
@@ -258,6 +273,7 @@ class PcReceipt extends Equatable {
         fileName: _s(j['file_name']),
         lineCount: j['lines'] is List ? (j['lines'] as List).length : _i(j['lines']) ?? 0,
         qty: _i(j['qty']) ?? 0,
+        back: _i(j['back']) ?? 0,
         unsure: _i(j['unsure']) ?? 0,
         over: _i(j['over']) ?? 0,
         cases: _i(j['cases']) ?? 0,
@@ -290,6 +306,9 @@ class PcReceipt extends Equatable {
   final String? fileName;
   final int lineCount;
   final int qty;
+
+  /// Of its lines, the pieces sent back (返品, 0328); [qty] is without them.
+  final int back;
 
   /// Pieces put on an order only as a guess (目星).
   final int unsure;
@@ -343,13 +362,13 @@ class PcReceipt extends Equatable {
   bool get unpaid => due != null && due! > 0.5 && (paidOn == null || (paidAmount ?? 0) < due! - 0.5);
 
   /// What the lines with a price come to (qty × unit price); null when none has one.
-  double? get linesValue => pcLinesValue([for (final x in lines) (x.qty, x.unitPrice)]).value;
+  double? get linesValue => pcLinesValue([for (final x in lines) (x.signed, x.unitPrice)]).value;
 
   /// Lines with no unit price (left out of [linesValue]).
-  int get unpricedLines => pcLinesValue([for (final x in lines) (x.qty, x.unitPrice)]).unpriced;
+  int get unpricedLines => pcLinesValue([for (final x in lines) (x.signed, x.unitPrice)]).unpriced;
 
   @override
-  List<Object?> get props => [id, receiptNo, supplierId, supplierName, receivedOn, docNo, lineCount, qty, unsure, over, cases, lines,
+  List<Object?> get props => [id, receiptNo, supplierId, supplierName, receivedOn, docNo, lineCount, qty, back, unsure, over, cases, lines,
         kind, docDate, amount, taxAmount, dueOn, paidOn, paidAmount, paymentFileName, shares, freight, carryOver, prevAmount, received,
         carryPaid, marks, paymentMarks, paymentPath];
 }
@@ -462,20 +481,32 @@ PcTaxFit? pcTaxFit(double? amount, double? value) {
 /// more than came so far (届いていない分の請求, amber — the bill may come
 /// first), billed more than ordered (red), another unit price than the
 /// order's (red). [billed] is all billed on the order line, this bill
-/// included (planned: what was billed before plus this; kept: the line's).
+/// included (planned: what was billed before plus this; kept: the line's);
+/// [less]: of what is only planned, billed back by the same bill (返品).
+/// A return bills nothing, so it is never too much.
 ({int ordered, int delivered, int billed, bool beforeGoods, bool overOrdered, bool priceDiffers}) pcBillAllocCheck(
-    PcAlloc a, double? billPrice) {
+    PcAlloc a, double? billPrice, {int less = 0}) {
   final ordered = a.confirmed ?? a.reply ?? 0;
   final delivered = a.delivered ?? 0;
-  final billed = a.id == null ? (a.billed ?? 0) + a.qty : (a.billed ?? a.qty);
+  final billed = a.id == null ? (a.billed ?? 0) + a.signed - (a.back ? 0 : less) : (a.billed ?? a.signed);
   return (
     ordered: ordered,
     delivered: delivered,
     billed: billed,
-    beforeGoods: billed > delivered,
-    overOrdered: billed > ordered,
+    beforeGoods: !a.back && billed > delivered,
+    overOrdered: !a.back && billed > ordered,
     priceDiffers: billPrice != null && a.linePrice != null && (billPrice - a.linePrice!).abs() >= 0.005,
   );
+}
+
+/// What the returns of a bill take off each order line (line id → pieces),
+/// while the bill is only planned.
+Map<int, int> pcBilledBack(Iterable<PcAlloc> allocs) {
+  final m = <int, int>{};
+  for (final a in allocs) {
+    if (a.back && a.id == null) m[a.lineId] = (m[a.lineId] ?? 0) + a.qty;
+  }
+  return m;
 }
 
 /// 納品と請求の照合: a bill's lines set against what came. Billed and not
@@ -507,16 +538,21 @@ class PcBillVsDelivery {
 PcBillVsDelivery pcBillVsDelivery(Iterable<({List<PcAlloc> allocs, double? price, int over})> lines) {
   var n = 0, uLines = 0, uQty = 0, oLines = 0, pLines = 0, sLines = 0, sQty = 0;
   double uValue = 0, dValue = 0;
-  for (final x in lines) {
+  final all = lines.toList(), back = pcBilledBack([for (final x in all) ...x.allocs]);
+  for (final x in all) {
     n++;
     var short = 0;
     var over = false, price = false;
     for (final a in x.allocs) {
-      final c = pcBillAllocCheck(a, x.price);
+      final c = pcBillAllocCheck(a, x.price, less: back[a.lineId] ?? 0);
+      price |= c.priceDiffers;
+      if (a.back) {
+        if (x.price != null) dValue -= a.qty * x.price!;
+        continue;
+      }
       final s = (c.billed - c.delivered).clamp(0, a.qty);
       short += s;
       over |= c.overOrdered;
-      price |= c.priceDiffers;
       if (x.price != null) dValue += (a.qty - s) * x.price!;
     }
     if (short > 0) {

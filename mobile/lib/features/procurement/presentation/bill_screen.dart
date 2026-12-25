@@ -81,21 +81,21 @@ Widget pcTaxFitText(BuildContext context, double? amount, double? value, {Key? k
 
 /// What was left of a bill's line on no order: a free extra (price 0, amber)
 /// is no mistake; anything else is red.
-Widget pcBillOverText(BuildContext context, int over, {required bool unknown, double? price, Key? key}) {
-  if (unknown && price == 0) {
+Widget pcBillOverText(BuildContext context, int over, {required bool unknown, double? price, bool back = false, Key? key}) {
+  if (unknown && price == 0 && !back) {
     return Text(AppLocalizations.of(context).blFreeItem,
         key: key, style: TextStyle(color: Colors.amber.shade800, fontWeight: FontWeight.w600, fontSize: 12));
   }
-  return pcOverText(context, over, unknown: unknown, key: key);
+  return pcOverText(context, over, unknown: unknown, back: back, key: key);
 }
 
 /// What one allotment says against its order: amber for billed before the
 /// goods came, red for more than ordered or another unit price.
-List<Widget> pcBillCheckTexts(BuildContext context, PcAlloc a, double? billPrice, {String? keyOf}) {
+List<Widget> pcBillCheckTexts(BuildContext context, PcAlloc a, double? billPrice, {String? keyOf, int less = 0}) {
   final l = AppLocalizations.of(context);
   final red = Theme.of(context).colorScheme.error;
   final amber = Colors.amber.shade800;
-  final c = pcBillAllocCheck(a, billPrice);
+  final c = pcBillAllocCheck(a, billPrice, less: less);
   TextStyle s(Color col) => TextStyle(color: col, fontWeight: FontWeight.w600, fontSize: 12);
   return [
     if (c.overOrdered)
@@ -206,7 +206,7 @@ class _BillRow {
   int get count => int.tryParse(qty.text.trim()) ?? 0;
   double? get unitPrice => _money(price.text);
 
-  bool get canCases => (pack ?? 0) > 1 && count > 0 && count % pack! == 0;
+  bool get canCases => (pack ?? 0) > 1 && count != 0 && count % pack! == 0;
 
   /// The count and price the order is set against: in cases when so chosen.
   int get planQty => cases && canCases ? count ~/ pack! : count;
@@ -447,7 +447,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
         'received': _received,
         'marks': [for (final m in _marks) m.toJson()],
         'due_on': _dueOn == null ? null : _iso(_dueOn!),
-        'lines': [for (final r in _rows) if (r.count > 0) r.toSave()],
+        'lines': [for (final r in _rows) if (r.count != 0) r.toSave()],
       }, fileName: _file?.name, bytes: _file?.bytes),
     );
     if (!mounted) return;
@@ -468,7 +468,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
           'doc_no': _docNo.text.trim(),
           'lines': [
             for (final (i, r) in _rows.indexed)
-              if (r.count > 0) r.toSave(allocs: byKey[i] ?? const []),
+              if (r.count != 0) r.toSave(allocs: byKey[i] ?? const []),
           ],
         }, fileName: _file?.name, bytes: _file?.bytes),
       );
@@ -638,6 +638,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
   }
 
   Widget _line(BuildContext context, int i, _BillRow r) {
+    final back = pcBilledBack([for (final x in _rows) ...?x.plan?.allocs]);
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final p = r.plan;
@@ -659,7 +660,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
                 key: ValueKey('bl-qty-$i'),
                 controller: r.qty,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [pcSignedDigits],
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(isDense: true, labelText: l.rvColQty, border: const OutlineInputBorder()),
               ),
@@ -683,6 +684,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
                     isDense: true, labelText: l.rvColOrderDate, hintText: '2026-10-01', border: const OutlineInputBorder()),
               ),
             ),
+            if (r.count < 0) PcReturnTag(key: ValueKey('bl-back-$i'), qty: -r.count),
             if (r.line.classCode != null) Chip(label: Text(r.line.classCode!), visualDensity: VisualDensity.compact),
             if (r.line.orderCode != null)
               Chip(label: Text(l.rvOrderCode(r.line.orderCode!)), visualDensity: VisualDensity.compact, key: ValueKey('bl-ocode-$i')),
@@ -723,11 +725,11 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
             Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               for (final (k, a) in p.allocs.indexed) ...[
                 PcAllocChip(key: ValueKey('bl-alloc-$i-$k'), a: a),
-                ...pcBillCheckTexts(context, a, r.planPrice, keyOf: 'bl-check-$i-$k'),
+                ...pcBillCheckTexts(context, a, r.planPrice, keyOf: 'bl-check-$i-$k', less: back[a.lineId] ?? 0),
               ],
               if (p.over > 0)
                 pcBillOverText(context, p.over,
-                    unknown: p.state == PcReceiptState.unknown, price: r.unitPrice, key: ValueKey('bl-over-$i')),
+                    unknown: p.state == PcReceiptState.unknown, price: r.unitPrice, back: r.count < 0, key: ValueKey('bl-over-$i')),
               for (final n in p.notes)
                 Text(pcPlanNote(l, n), style: t.textTheme.bodySmall?.copyWith(color: Colors.amber.shade800)),
             ]),
@@ -840,7 +842,7 @@ class BillScreen extends ConsumerWidget {
             const SizedBox(height: 6),
             Wrap(spacing: 16, runSpacing: 4, children: [
               pcTaxFitText(context, r.goodsAmount, r.linesValue, key: const ValueKey('bl-taxfit'), unpriced: r.unpricedLines),
-              Text(l.rvSummary(r.lines.length, r.lines.fold(0, (a, x) => a + x.qty), unsure, over)),
+              Text(l.rvSummary(r.lines.length, r.lines.fold(0, (a, x) => a + x.signed), unsure, over)),
             ]),
             const SizedBox(height: 12),
             if (r.lines.isNotEmpty)
@@ -887,7 +889,7 @@ class BillScreen extends ConsumerWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Wrap(spacing: 12, children: [
                       Text(x.label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text('${l.rvColQty} ${fmtQty(x.qty)}'),
+                      if (x.back) PcReturnTag(qty: x.qty) else Text('${l.rvColQty} ${fmtQty(x.qty)}'),
                       if (x.unitPrice != null) Text('${l.blColPrice} ${fmtPrice(x.unitPrice)}'),
                       if (x.orderDate != null) Text('${l.rvColOrderDate} ${fmtDay(x.orderDate)}'),
                       if (x.classCode != null) Text(x.classCode!),
@@ -924,7 +926,7 @@ class BillScreen extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                          pcBillOverText(context, x.over, unknown: x.allocs.isEmpty, price: x.unitPrice),
+                          pcBillOverText(context, x.over, unknown: x.allocs.isEmpty, price: x.unitPrice, back: x.back),
                           if (may)
                             TextButton(
                               key: ValueKey('bl-assign-${x.id}'),
@@ -1231,7 +1233,7 @@ Future<(int, int)?> _pickBillLine(BuildContext context, WidgetRef ref, int? supp
   final got = await ref.read(procurementRepositoryProvider).receiptPlan(
       supplierId,
       [
-        {'key': 0, 'product_code': x.productCode, 'jan_code': x.janCode, 'qty': 1 << 30},
+        {'key': 0, 'product_code': x.productCode, 'jan_code': x.janCode, 'qty': x.back ? -(1 << 30) : 1 << 30},
       ],
       kind: 'invoice');
   if (!context.mounted) return null;
@@ -1278,7 +1280,7 @@ class _PickBillLineState extends State<_PickBillLine> {
               title: Text(l.rvOrderChip(a.orderNo ?? a.caseNo ?? '#${a.caseId}', fmtDay(a.orderedOn))),
               subtitle: Text([
                 if (a.classCode != null) a.classCode!,
-                l.blOwed(fmtQty(a.owed ?? a.qty)),
+                a.back ? l.rtnLeft(fmtQty(a.owed ?? a.qty)) : l.blOwed(fmtQty(a.owed ?? a.qty)),
                 l.blCompare(fmtQty(a.confirmed ?? a.reply), fmtQty(a.delivered), fmtQty(a.billed)),
               ].join(' · ')),
               onTap: () => setState(() => _line = a.lineId),

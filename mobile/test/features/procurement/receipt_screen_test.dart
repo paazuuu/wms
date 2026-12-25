@@ -97,6 +97,102 @@ void main() {
     expect(find.text('at /receipts/7'), findsOneWidget);
   });
 
+  testWidgets('返品 (0328): a count below nothing is taken off the order it came for, and saved so', (tester) async {
+    final repo = FakeProcurementRepository(
+      readResult: PcRead.fromJson(const {
+        'lines': [
+          {'product_code': 'ABC-1', 'delivered_qty': -200},
+          {'product_code': 'ABC-2', 'delivered_qty': -5},
+          {'product_code': 'ABC-3', 'delivered_qty': 0},
+        ],
+      }),
+    )..receiptPlans = {
+        0: PcReceiptPlan.fromJson(const {
+          'key': 0, 'back': true, 'over': 0, 'state': 'ok',
+          'allocs': [
+            {'line_id': 11, 'case_id': 1, 'order_no': 'OD-000001', 'ordered_on': '2026-10-01', 'qty': 200, 'basis': 'fifo', 'sure': false, 'back': true},
+          ],
+        }),
+        1: const PcReceiptPlan(key: 1, over: 5, state: PcReceiptState.unknown),
+      };
+    await pumpPc(tester, const ReceiptNewScreen(), repo,
+        size: const Size(1400, 1400), overrides: [suppliersProvider.overrideWith((ref) async => const [Named(3, 'テスト通商')])]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('rv-supplier')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('テスト通商').last);
+    await tester.pumpAndSettle();
+    picker.toPick.add(PlatformFile(name: 'nohin.xlsx', size: 3, bytes: Uint8List.fromList([1, 2, 3])));
+    await tester.tap(find.byKey(const ValueKey('rv-file')));
+    await tester.pumpAndSettle();
+    expect([for (final x in repo.plannedReceipts.last.$2) x['qty']], [-200, -5, 0]);
+    expect(find.byKey(const ValueKey('rtn-help')), findsOneWidget);
+    expect(find.text('返品 200'), findsOneWidget);
+    expect(find.textContaining('×-200 · 目星（新しい納品から）'), findsOneWidget);
+    expect(find.text('返品 5（引く注文が見つかりません）'), findsOneWidget);
+
+    // Typed by hand as well.
+    await tester.enterText(find.byKey(const ValueKey('rv-qty-0')), '-150');
+    await tester.tap(find.byKey(const ValueKey('rv-replan')));
+    await tester.pumpAndSettle();
+    expect(repo.plannedReceipts.last.$2.first['qty'], -150);
+    await tester.tap(find.byKey(const ValueKey('rv-save')));
+    await tester.pumpAndSettle();
+    final lines = repo.savedReceipts.single['lines'] as List;
+    expect([for (final x in lines) (x as Map)['qty']], [-150, -5]); // nothing for the row of none
+    expect(((lines.first as Map)['allocs'] as List).single['qty'], 200);
+  });
+
+  testWidgets('a kept return: shown so, and moved only to an order the goods came for', (tester) async {
+    final repo = FakeProcurementRepository()
+      ..receiptDetail = PcReceipt.fromJson(const {
+        'id': 7, 'receipt_no': 'RC-000007', 'supplier_id': 3, 'supplier_name': 'テスト通商',
+        'lines': [
+          {
+            'id': 21, 'product_code': 'ABC-1', 'qty': 200, 'back': true, 'over': 0,
+            'allocs': [
+              {'id': 31, 'line_id': 11, 'case_id': 1, 'order_no': 'OD-000001', 'qty': 200, 'basis': 'fifo', 'sure': false, 'confirmed': 500, 'delivered': 300},
+            ],
+          },
+        ],
+      })
+      ..planBy = (x, kind) => const PcReceiptPlan(key: 0, allocs: [
+            PcAlloc(lineId: 11, caseId: 1, orderNo: 'OD-000001', owed: 300, qty: 300, back: true),
+            PcAlloc(lineId: 12, caseId: 2, orderNo: 'OD-000002', owed: 250, qty: 250, back: true),
+          ]);
+    await pumpPc(tester, const ReceiptScreen(id: 7), repo, size: const Size(1400, 1000));
+    await tester.pumpAndSettle();
+    expect(find.text('返品 200'), findsOneWidget);
+    expect(find.textContaining('×-200'), findsOneWidget);
+    await tapMenu(tester, 'rv-more-31', 'rv-move-31');
+    await tester.pumpAndSettle();
+    expect((repo.plannedReceipts.last.$2.single['qty'] as int) < 0, isTrue);
+    expect(find.byKey(const ValueKey('rv-pick-11')), findsNothing);
+    expect(find.text('引ける数 250'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('rv-pick-12')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('rv-pick-ok')));
+    await tester.pumpAndSettle();
+    expect(repo.receiptMoves.last, {'alloc_id': 31, 'to_line_id': 12, 'qty': 200});
+  });
+
+  test('a bill that takes back what was returned: worth less, and nothing billed that has not come', () {
+    PcAlloc a(int qty, {bool back = false}) =>
+        PcAlloc(lineId: 1, caseId: 1, qty: qty, back: back, confirmed: 500, delivered: 300, billed: 0, linePrice: 10);
+    final c = pcBillVsDelivery([
+      (allocs: [a(500)], price: 10.0, over: 0),
+      (allocs: [a(200, back: true)], price: 10.0, over: 0),
+    ]);
+    expect((c.clear, c.deliveredValue), (true, 3000));
+    // Without the return on it, 200 are billed that are not here.
+    expect(pcBillVsDelivery([(allocs: [a(500)], price: 10.0, over: 0)]).undeliveredQty, 200);
+    final bill = PcReceipt.fromJson(const {
+      'id': 1, 'receipt_no': 'RC-1', 'kind': 'invoice',
+      'lines': [{'qty': 500, 'unit_price': 10}, {'qty': 200, 'unit_price': 10, 'back': true}],
+    });
+    expect(bill.linesValue, 3000);
+  });
+
   testWidgets('a paper kept: the orders side by side; a guess kept or moved, what was over put on an order', (tester) async {
     final repo = FakeProcurementRepository()
       ..receiptDetail = PcReceipt(id: 7, receiptNo: 'RC-000007', supplierName: 'テスト通商', receivedOn: DateTime(2026, 11, 5), lines: [

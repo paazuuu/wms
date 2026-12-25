@@ -662,7 +662,7 @@ Deno.test("goods sent back on a delivery note (a count below nothing) are said, 
   assertEquals(t.lines.map((l) => l.delivered_qty), [-200, 500]);
   assertEquals(t.lines[0].content!.length, 1);
   assertEquals(t.lines[1].content, undefined);
-  assertEquals(t.notes, ["返品の行が 1 行、合計 -200 あります。入荷の画面では0個として扱うので、注文の納品から引いてください"]);
+  assertEquals(t.notes, ["返品の行が 1 行、合計 -200 あります。入荷に記録すると、納品の数から引かれます"]);
 });
 
 Deno.test("廃番 in a name with a 代替品 under it: the first is none, the second in its place; never both counted", () => {

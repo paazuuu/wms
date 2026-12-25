@@ -16339,6 +16339,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'品番のない行：{n} 行（箱と数だけ読みました）'**
   String oplUnnamed(String n);
+
+  /// No description provided for @rtnTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'返品 {n}'**
+  String rtnTag(String n);
+
+  /// No description provided for @rtnNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'返品 {n}（引く注文が見つかりません）'**
+  String rtnNone(String n);
+
+  /// No description provided for @rtnBasisOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品した注文は1つだけ'**
+  String get rtnBasisOnly;
+
+  /// No description provided for @rtnBasisExact.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品した数と一致'**
+  String get rtnBasisExact;
+
+  /// No description provided for @rtnBasisLatest.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい納品から'**
+  String get rtnBasisLatest;
+
+  /// No description provided for @rtnHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'返品（マイナスの数）は、届いた注文の納品数から引きます。引いた分は未納に戻るので、代わりが来ないときは注文の画面で取消にしてください。'**
+  String get rtnHelp;
+
+  /// No description provided for @rtnLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'引ける数 {n}'**
+  String rtnLeft(String n);
+
+  /// No description provided for @rtnPickNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'この商品を納品した注文はありません（出荷した分は引けません）'**
+  String get rtnPickNone;
+
+  /// No description provided for @rtnTooMany.
+  ///
+  /// In ja, this message translates to:
+  /// **'返品の数が、手元にある納品数（出荷した分を除く）より多くなっています。割り当て直してください'**
+  String get rtnTooMany;
 }
 
 class _AppLocalizationsDelegate

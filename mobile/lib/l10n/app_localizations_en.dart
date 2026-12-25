@@ -9766,4 +9766,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String oplUnnamed(String n) {
     return 'Rows with no item number: $n (cartons and counts only)';
   }
+
+  @override
+  String rtnTag(String n) {
+    return 'Returned $n';
+  }
+
+  @override
+  String rtnNone(String n) {
+    return 'Returned $n (no order it came for)';
+  }
+
+  @override
+  String get rtnBasisOnly => 'only one order had it';
+
+  @override
+  String get rtnBasisExact => 'same count as came';
+
+  @override
+  String get rtnBasisLatest => 'latest delivery first';
+
+  @override
+  String get rtnHelp =>
+      'Returned goods (a count below zero) are taken off what came for the order. The order is then owed them again: if no replacement is to come, cancel them on the order.';
+
+  @override
+  String rtnLeft(String n) {
+    return 'can take off $n';
+  }
+
+  @override
+  String get rtnPickNone =>
+      'No order has these goods (what was shipped cannot be taken off)';
+
+  @override
+  String get rtnTooMany =>
+      'More is returned than is here (without what was shipped). Allot it again.';
 }

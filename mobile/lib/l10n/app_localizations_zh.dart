@@ -9528,4 +9528,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String oplUnnamed(String n) {
     return '没有品号的行：$n 行（只读取了箱和数量）';
   }
+
+  @override
+  String rtnTag(String n) {
+    return '退货 $n';
+  }
+
+  @override
+  String rtnNone(String n) {
+    return '退货 $n（找不到对应的已到货订单）';
+  }
+
+  @override
+  String get rtnBasisOnly => '只有一个已到货订单';
+
+  @override
+  String get rtnBasisExact => '与到货数量一致';
+
+  @override
+  String get rtnBasisLatest => '从最近的到货开始';
+
+  @override
+  String get rtnHelp => '退货（负数）会从对应订单的到货数中扣除，并恢复为未交货。如果不再补货，请在订单页面取消。';
+
+  @override
+  String rtnLeft(String n) {
+    return '可扣除 $n';
+  }
+
+  @override
+  String get rtnPickNone => '没有该商品的已到货订单（已出货的部分不能扣除）';
+
+  @override
+  String get rtnTooMany => '退货数量多于现有到货数（不含已出货）。请重新分配';
 }

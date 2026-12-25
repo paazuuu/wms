@@ -8306,5 +8306,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "rtnTag": "返品 {n}",
+  "@rtnTag": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rtnNone": "返品 {n}（引く注文が見つかりません）",
+  "@rtnNone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rtnBasisOnly": "納品した注文は1つだけ",
+  "rtnBasisExact": "納品した数と一致",
+  "rtnBasisLatest": "新しい納品から",
+  "rtnHelp": "返品（マイナスの数）は、届いた注文の納品数から引きます。引いた分は未納に戻るので、代わりが来ないときは注文の画面で取消にしてください。",
+  "rtnLeft": "引ける数 {n}",
+  "@rtnLeft": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rtnPickNone": "この商品を納品した注文はありません（出荷した分は引けません）",
+  "rtnTooMany": "返品の数が、手元にある納品数（出荷した分を除く）より多くなっています。割り当て直してください"
 }

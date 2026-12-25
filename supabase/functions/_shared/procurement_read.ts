@@ -872,7 +872,7 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
       }
       // Goods sent back, on the delivery note as a count below nothing.
       if (kind === "delivery" && (line.delivered_qty ?? 0) < 0) {
-        line.content = [...(line.content ?? []), `返品の行です（${num(line.delivered_qty!)}）: 入荷の画面では0個として扱うので、注文の納品から引いてください`];
+        line.content = [...(line.content ?? []), `返品の行です（${num(line.delivered_qty!)}）: 入荷に記録すると、納品の数から引かれます`];
         back++;
         backQty += line.delivered_qty!;
       }
@@ -901,7 +901,7 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
     }
     if (open) notes.push(`確定数が空欄の行が ${open} 行あります（返事待ちか確かめてください）`);
     if (instead) notes.push(`代替品の行が ${instead} 行あります（もとの品番と替えてよいか確かめてください）`);
-    if (back) notes.push(`返品の行が ${back} 行、合計 ${num(backQty)} あります。入荷の画面では0個として扱うので、注文の納品から引いてください`);
+    if (back) notes.push(`返品の行が ${back} 行、合計 ${num(backQty)} あります。入荷に記録すると、納品の数から引かれます`);
     if (short) notes.push(`欠品・後送などと書かれた行が ${short} 行あります（届いた数か確かめてください）`);
     if (nameOnly) notes.push(`品番もJANもない行が ${nameOnly} 行あります（商品名だけ）`);
     if (feet.length) notes.push(`表の下の記載: ${feet.map((x) => x.normalize("NFKC").replace(/[\s　]+/g, " ").replace(/(\d)[、.](?=\d)/g, "$1,").replace(/[ー-]$/, "").trim()).join("・").slice(0, 300)}`);

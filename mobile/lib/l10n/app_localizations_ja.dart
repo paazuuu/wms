@@ -9592,4 +9592,38 @@ class AppLocalizationsJa extends AppLocalizations {
   String oplUnnamed(String n) {
     return '品番のない行：$n 行（箱と数だけ読みました）';
   }
+
+  @override
+  String rtnTag(String n) {
+    return '返品 $n';
+  }
+
+  @override
+  String rtnNone(String n) {
+    return '返品 $n（引く注文が見つかりません）';
+  }
+
+  @override
+  String get rtnBasisOnly => '納品した注文は1つだけ';
+
+  @override
+  String get rtnBasisExact => '納品した数と一致';
+
+  @override
+  String get rtnBasisLatest => '新しい納品から';
+
+  @override
+  String get rtnHelp =>
+      '返品（マイナスの数）は、届いた注文の納品数から引きます。引いた分は未納に戻るので、代わりが来ないときは注文の画面で取消にしてください。';
+
+  @override
+  String rtnLeft(String n) {
+    return '引ける数 $n';
+  }
+
+  @override
+  String get rtnPickNone => 'この商品を納品した注文はありません（出荷した分は引けません）';
+
+  @override
+  String get rtnTooMany => '返品の数が、手元にある納品数（出荷した分を除く）より多くなっています。割り当て直してください';
 }
