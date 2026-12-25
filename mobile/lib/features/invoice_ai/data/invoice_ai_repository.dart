@@ -137,7 +137,7 @@ class InvoiceAiRepositoryImpl implements InvoiceAiRepository {
 
   @override
   Future<ApiResult<IvInvoice>> readInvoice(String fileName, Uint8List bytes) async {
-    final rows = readSheetRows(fileName, bytes);
+    final rows = readSheetRows(fileName, bytes, want: SheetWant.invoice);
     final mime = documentMime(fileName);
     if (rows == null && mime == null) return const ApiFailure(message: 'unsupported file');
     final r = await _fn({

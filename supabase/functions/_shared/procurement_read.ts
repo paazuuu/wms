@@ -239,9 +239,9 @@ const HEAD: Record<string, RegExp> = {
   code: /^(品番|メーカー品番|メーカー型番|型番|型式|品番号|model|modelno|part\s*(no|number)|item\s*no)$/i,
   jan: /^(jan|janコード|ｊａｎ|jan\s*code|ジャパンコード|ジャンコード|バーコード|ean|ean\s*code|upc|gtin)$/i,
   maker: /^(メーカー|メーカー名|ブランド|ブランド名|製造元|製造者|maker|brand|brand\s*name|manufacturer)$/i,
-  name: /^(品名|商品名1?|製品名|名称|品目名|item\s*name|description|product\s*name|name)$/i,
+  name: /^(品名|商品名1?|商品名称|製品名|名称|品目名|item\s*name|description|product\s*name|name)$/i,
   cls: /^(注番|識別|識別コード|区分|class)$/i,
-  price: /^(単価|見積単価|仕入単価|卸単価|納入単価|売上単価|販売単価|unit\s*price|price)$/i,
+  price: /^(単価|下代|見積単価|仕入単価|卸単価|納入単価|売上単価|販売単価|unit\s*price|price)$/i,
   note: /^(備考|行備考|メモ|注記|note|remarks?)$/i,
   amount: /^(金額|税抜金額|金額税抜|明細金額|売上金額|amount|lineamount)$/i,
   pack: /^(入数|入り数|ケース入数|ct入数|casequantity|pcspercase)$/i,
@@ -251,7 +251,7 @@ const HEAD: Record<string, RegExp> = {
 const SUPPLIER_CODE_HEAD = /^(品目コード|品目番号|商品コード|製品コード|商品番号|社内コード|自社コード|仕入先コード|取引先コード|得意先コード|item\s*(code|number)|sku)$/i;
 /** Headings of what a supplier asks (0275): kept as the line's prices. */
 const PRICE_HEAD: Record<string, RegExp> = {
-  list_price: /^(定価|上代|上代単価|希望小売価格|メーカー希望小売価格|標準価格|参考上代|list\s*price|retail\s*price)$/i,
+  list_price: /^(定価|小売価格|上代|上代単価|希望小売価格|メーカー希望小売価格|標準価格|参考上代|list\s*price|retail\s*price)$/i,
   rate: /^(原価率|掛率|掛け率|掛|掛け|仕切率|仕切り率|rate)$/i,
   unit: /^(単位|unit)$/i,
 };
@@ -261,6 +261,32 @@ const NOT_CLS_HEAD = /単位|unit|入数|色|カラー|color|サイズ|size|国|
 /** The count each kind of sheet speaks of, by its heading — the most
  * particular first: a purchase order carries 発注数量 and 確定数, and the
  * 確定数 is its count (0263). */
+/** A count of cases (注文CT数, 希望数量（CT）, ケース数, 箱数): never taken for
+ * pieces — times the 入数 it is (0328). */
+const CASES_HEAD = /^(注文|発注|希望|納品|出荷|回答|合計)*(数量?|個数)?(ct|c\/t|ctn|cs|ケース|箱|カートン)(数量?)?$/i;
+/** Any heading of pieces, for a sheet whose words are its own. */
+const PIECES_HEAD = /^((注文|発注|納品|出荷)?数(量)?合計|合計(数量?|個数)|総(数|数量|個数)|個数(合計)?|バラ数|ピース数|pcs数?)$/i;
+/** What a supplier says it can give, beside what was asked (0328): the
+ * answer's count, when it is filled in. */
+const OFFER_HEAD = /^(確定数量?|回答数量?|出荷可能数|提供可能数|提供可能|可能数|在庫数)$/i;
+/** What was asked, on the answer that comes back. */
+const ASKED_HEAD = /^(発注数量?|注文数量?|注文数|希望数量?|数量|qty|quantity)$/i;
+/** What goes first of a delivery made in parts: said beside the count. */
+const PART_HEAD = /^(納品(予定)?数量?|今回(納品|出荷)数量?|見込数量?)$/i;
+/** A column of 〇 and × (在庫 …), by its heading. */
+const STOCK_HEAD = /^(在庫(有無|状況)?|(提供|出荷|納品)?可否|ご?回答|状況|進捗|ステータス|status)$/i;
+/** A row that stands in for the one above it. */
+const INSTEAD_WORD = /^(代替え?(品|商品)?|代品|後継(品|商品)?)$/;
+const NONE_MARK = /^([×✕✖╳]|x|無(し)?|なし|不可|否|ng|n\/a)$/i;
+/** Columns whose words a person needs to see on the line (0328): when it
+ * comes, what is short, what was changed. */
+const TELL_HEAD = /備考|摘要|納期|(入荷|出荷|納品)予定|進捗|状況|コメント|連絡|在庫|可否/;
+const DAY_HEAD = /納期|(入荷|出荷|納品)予定/;
+/** What stands under a table in words (内金, 運賃 …): not goods (0328). */
+const FOOT_WORD = /合計|小計|総計|内金|運賃|送料|差し?引|消費税|代金/;
+/** On a delivery note: named there, and maybe not in the box. */
+const SHORT_WORD = /欠品|後送|未納|分納|次回|残り/;
+const FREE_WORD = /サービス|無償|無料|サンプル/;
 const QTY_HEAD: Record<PcKind, RegExp[]> = {
   inquiry: [/^(発注数量|発注数|発注希望数|希望数|希望数量|希望)$/i, /^(数量|注文数|注文数量|個数|qty|quantity|order\s*qty)$/i],
   answer: [/^(回答数|在庫数|出荷可能数|提供可能数|提供可能|可能数)$/i, /^(数量|qty|quantity)$/i],
@@ -285,7 +311,22 @@ function janChecks(j: string): boolean {
   return (10 - (sum % 10)) % 10 === d[12];
 }
 
-export type TableRead = { lines: PcLine[]; header_row: number; columns: Record<string, number>; extra_columns: string[] };
+export type TableRead = {
+  lines: PcLine[];
+  header_row: number;
+  columns: Record<string, number>;
+  extra_columns: string[];
+  /** What a person should know of the sheet as a whole (0328): its own
+   * total that is not the sum of its lines, answers left open, goods named
+   * but short, the words under the table (内金 …). */
+  notes: string[];
+};
+
+/** A number under a table, in words: 「￥８１０、５７２」「10，000－」. */
+const footNumber = (v: string): number | null => {
+  const m = /[¥￥]\s*([\d,，、.]+)/.exec(v.normalize("NFKC"));
+  return m ? n(m[1].replace(/[、.]/g, ",")) : null;
+};
 
 /** The heading of a 注文日 column (0293). */
 const ORDER_DATE_HEAD = /^(注文日|発注日|受注日|ご注文日|注文年月日|発注年月日|受注年月日|orderdate)$/i;
@@ -324,11 +365,11 @@ export function dateOf(v: unknown, serial = false): string | null {
 /** A heading that only numbers the rows (No., 番号 …): not kept. */
 const ROW_NO_HEAD = /^(no\.?|№|番号|連番|行|行番号|#)$/i;
 
-/** The heading row of a sheet (the first, in its top 15 rows, with a 品番 or
+/** The heading row of a sheet (the first, in its top 40 rows, with a 品番 or
  * JAN heading and a count heading) and what its headings alone say each
  * column is. */
 export function tableHeads(rows: unknown[][], kind: PcKind): { h: number; col: Record<string, number> } | null {
-  for (let h = 0; h < Math.min(rows.length, 15); h++) {
+  for (let h = 0; h < Math.min(rows.length, 40); h++) {
     const heads = (Array.isArray(rows[h]) ? rows[h] : []).map(headKey);
     const col: Record<string, number> = {};
     heads.forEach((t, i) => {
@@ -341,7 +382,7 @@ export function tableHeads(rows: unknown[][], kind: PcKind): { h: number; col: R
     });
     // The count this kind speaks of; else any count (a 注文回答 read as an
     // order: the AI then says which count it is, 0274).
-    const qtyHeads = [...QTY_HEAD[kind], ...Object.values(QTY_HEAD).flat()];
+    const qtyHeads = [...QTY_HEAD[kind], ...Object.values(QTY_HEAD).flat(), PIECES_HEAD];
     for (const re of qtyHeads) {
       const i = heads.findIndex((t, at) => t && re.test(t) && !Object.values(col).includes(at));
       if (i >= 0) {
@@ -349,11 +390,40 @@ export function tableHeads(rows: unknown[][], kind: PcKind): { h: number; col: R
         break;
       }
     }
-    if ((col.code === undefined && col.jan === undefined) || col.qty === undefined) continue;
+    const cases = casesOf(heads);
+    if (col.qty === undefined && cases) Object.assign(col, cases);
+    if (col.qty === undefined && col.cases === undefined) continue;
+    if (col.code === undefined && col.jan === undefined) {
+      // 商品コード whose values are JANs, 項目 or 商品 whose values are 品番:
+      // told by what stands under them (0328).
+      const prof = columnProfiles(rows, h);
+      const j = prof.filter((p) => p.head && p.jan >= 0.6).sort((a, b) => b.jan - a.jan)[0];
+      const c = prof.find((p) => ITEM_HEAD.test(headKey(p.head)) && (p.model >= 0.5 || (p.prefixed ?? 0) >= 0.6));
+      if (j) col.jan = j.index;
+      if (c) col.code = c.index;
+      if (!j && !c) continue;
+      for (const [k, i] of Object.entries(col)) if (k !== "jan" && k !== "code" && (i === j?.index || i === c?.index)) delete col[k];
+      if (!hasCount(col)) continue;
+    }
     return { h, col };
   }
   return null;
 }
+
+/** A heading that says only "item" (項目, 商品): the 品番 when what stands
+ * under it looks like one. */
+const ITEM_HEAD = /^(項目|摘要|品目|商品)$/;
+
+/** The count of cases and the 入数 it is taken times, when a sheet gives both. */
+function casesOf(heads: string[]): { cases: number; pack: number } | null {
+  const pack = heads.findIndex((t) => HEAD.pack.test(t));
+  const cases = heads.findIndex((t, i) => i !== pack && !!t && CASES_HEAD.test(t));
+  return pack >= 0 && cases >= 0 ? { cases, pack } : null;
+}
+
+/** Whether the columns say how many: in pieces, or in cases with their 入数. */
+export const hasCount = (col: Record<string, number>): boolean =>
+  col.qty !== undefined || (col.cases !== undefined && col.pack !== undefined);
 
 /** The heading row found by what is under it, when no heading names a
  * 品番, JAN and count (0275): the first of the top rows with three or more
@@ -361,7 +431,7 @@ export function tableHeads(rows: unknown[][], kind: PcKind): { h: number; col: R
  * are left for the AI and the checks to say what each is (no column is
  * taken for granted by its place). */
 export function headerByContent(rows: unknown[][]): { h: number; col: Record<string, number> } | null {
-  for (let h = 0; h < Math.min(rows.length, 15); h++) {
+  for (let h = 0; h < Math.min(rows.length, 30); h++) {
     const head = (Array.isArray(rows[h]) ? rows[h] : []).map(cellText);
     const words = head.filter((t) => t && n(t) === null && !janChecks(t.replace(/[\s-]/g, "")));
     if (words.length < 3) continue;
@@ -387,9 +457,19 @@ export interface ColProfile {
   /** Two letters (HL, BL, and others to come): a 識別コード, whatever its
    * heading (行備考, 注番 …). */
   cls: number;
+  /** Of its digits-only values, how many stand in the JAN of their row (a
+   * maker's own number is part of it, a wholesaler's is not); and how many
+   * rows have a value here and no JAN at all (0328). */
+  in_jan?: number;
+  alone?: number;
+  /** Values with a wholesaler's maker number before the 品番 (003---LP2RF). */
+  prefixed?: number;
   /** How many of its values differ (a 品番 differs row by row; a 件名 does not). */
   distinct: number;
 }
+
+/** 「003---LP2RF-8EF」「306---101036」: a wholesaler's maker number, then the 品番. */
+const PREFIXED = /^\d{2,4}-{2,}(?=[A-Za-z0-9])/;
 
 const colLetter = (i: number): string => (i >= 26 ? colLetter(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));
 
@@ -403,6 +483,10 @@ export function columnProfiles(rows: unknown[][], h: number): ColProfile[] {
     if (!vals.length && !cellText(head[i])) continue;
     const share = (f: (v: string) => boolean) => (vals.length ? Math.round((vals.filter(f).length / vals.length) * 100) / 100 : 0);
     const nk = (v: string) => v.normalize("NFKC").replace(/[\s-]/g, "");
+    const own = body.filter((r) => cellText(r[i]));
+    const janOf = (r: unknown[]) => r.map((c, k) => (k === i ? "" : nk(cellText(c)))).find(janChecks) ?? "";
+    const part = (f: (r: unknown[]) => boolean, of: unknown[][]) => (of.length ? Math.round((of.filter(f).length / of.length) * 100) / 100 : 0);
+    const digitRows = own.filter((r) => /^\d{5,9}$/.test(nk(cellText(r[i]))));
     out.push({
       index: i,
       letter: colLetter(i),
@@ -414,6 +498,9 @@ export function columnProfiles(rows: unknown[][], h: number): ColProfile[] {
       model: share((v) => { const k = codeKeyOf(v); return k.length >= 3 && /[A-Z]/.test(k) && /[0-9]/.test(k) && v.length <= 30; }),
       num: share((v) => n(v) !== null),
       cls: share((v) => /^[A-Za-z]{2}$/.test(v.normalize("NFKC").trim())),
+      in_jan: part((r) => janOf(r).includes(nk(cellText(r[i])).slice(0, 5)), digitRows.filter((r) => janOf(r))),
+      alone: part((r) => !janOf(r), own),
+      prefixed: share((v) => PREFIXED.test(v)),
       distinct: vals.length ? Math.round((new Set(vals).size / vals.length) * 100) / 100 : 0,
     });
   }
@@ -521,7 +608,10 @@ export function guardColumns(plan: Record<string, number>, profiles: ColProfile[
   }
   const code = P(col.code);
   const hasJan = (P(col.jan)?.jan ?? 0) >= 0.5;
-  if (code && hasJan && code.digits >= 0.8 && code.model < 0.2) {
+  // A 品番 of digits that is the maker's own: it stands in the row's JAN
+  // (123450 in 4900000123457), or is all a row has to go by (0328).
+  const makers = !!code && HEAD.code.test(headKey(code.head)) && ((code.in_jan ?? 0) >= 0.5 || (code.alone ?? 0) >= 0.2);
+  if (code && hasJan && code.digits >= 0.8 && code.model < 0.2 && !makers) {
     delete col.code;
     dropped = true;
     notes.push(`${name(code)} は数字だけの仕入先の社内コードなので品番にしません（裏に保存し、品番は JAN から調べます）`);
@@ -533,7 +623,8 @@ export function guardColumns(plan: Record<string, number>, profiles: ColProfile[
     const named = (p: ColProfile) => HEAD.code.test(headKey(p.head));
     const ok = (p: ColProfile) => free(p.index) && p.model >= 0.6 && p.jan < 0.2 && p.distinct >= 0.5 &&
       !SUPPLIER_CODE_HEAD.test(headKey(p.head));
-    const alt = profiles.filter((p) => ok(p) && named(p)).sort((a, b) => b.model - a.model)[0] ??
+    const alt = profiles.filter((p) => free(p.index) && (p.prefixed ?? 0) >= 0.6)[0] ??
+      profiles.filter((p) => ok(p) && named(p)).sort((a, b) => b.model - a.model)[0] ??
       (dropped ? profiles.filter(ok).sort((a, b) => b.model - a.model)[0] : undefined) ??
       // Whatever its heading: nearly every value 品番-like and each different.
       profiles.filter((p) => ok(p) && p.model >= 0.8 && p.distinct >= 0.8 && p.head.length > 0).sort((a, b) => b.model - a.model)[0];
@@ -562,6 +653,23 @@ export function guardColumns(plan: Record<string, number>, profiles: ColProfile[
       notes.push(`見出しのない ${c.letter}列の書き込み（${c.samples.slice(0, 3).join("・")}）は備考として読みます`);
     }
   }
+  // A count of cases is not the count: the pieces' column, else cases × 入数.
+  if (P(col.qty) && CASES_HEAD.test(headKey(P(col.qty)!.head))) {
+    const was = P(col.qty)!;
+    const pieces = profiles.find((p) => free(p.index) && p.num >= 0.6 && (PIECES_HEAD.test(headKey(p.head)) || ASKED_HEAD.test(headKey(p.head))));
+    const pack = profiles.find((p) => HEAD.pack.test(headKey(p.head)));
+    if (pieces) {
+      col.qty = pieces.index;
+      notes.push(`${name(was)} は箱（CT）の数なので、数量は ${name(pieces)} にしました`);
+    } else if (pack) {
+      delete col.qty;
+      col.cases = was.index;
+      col.pack = pack.index;
+    }
+  }
+  if (col.qty === undefined && col.cases !== undefined && col.pack !== undefined) {
+    notes.push(`数量は ${name(P(col.cases)!)}（箱の数）× ${name(P(col.pack)!)} で計算します`);
+  }
   const qty = P(col.qty);
   if (qty && qty.num < 0.6) notes.push(`数量の ${name(qty)} に数でない値が多くあります`);
   return { col, notes };
@@ -577,10 +685,33 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
   const found = plan ?? tableHeads(rows, kind);
   if (!found) return null;
   {
-    const { h, col } = found;
-    if ((col.code === undefined && col.jan === undefined) || col.qty === undefined) return null;
+    const h = found.h, col = { ...found.col };
+    if ((col.code === undefined && col.jan === undefined) || !hasCount(col)) return null;
     const heads = (Array.isArray(rows[h]) ? rows[h] : []).map(headKey);
+    const at = (r: number, i: number) => (Array.isArray(rows[r]) ? cellText((rows[r] as unknown[])[i]) : "");
+    const anyIn = (i: number) => rows.some((_, r) => r > h && n(at(r, i)) !== null);
+    // An answer's count is what the supplier can give (確定数), when that
+    // column is filled in; where it is left empty, what was asked (0328).
+    let askedCol = -1;
+    if (kind === "answer" && col.qty !== undefined) {
+      const free = (i: number) => i === col.qty || !Object.values(col).includes(i);
+      const offer = heads.findIndex((t, i) => !!t && OFFER_HEAD.test(t) && free(i) && anyIn(i));
+      if (offer >= 0) {
+        askedCol = offer !== col.qty ? col.qty : heads.findIndex((t, i) => !!t && ASKED_HEAD.test(t) && free(i) && i !== offer && anyIn(i));
+        col.qty = offer;
+      }
+    }
+    const countCol = col.qty ?? col.cases;
+    // Cases beside the pieces: the count of a row whose pieces are left out.
+    const casesCol = heads.findIndex((t, i) => i !== countCol && i !== col.pack && !!t && CASES_HEAD.test(t));
+    const packCol = col.pack ?? heads.findIndex((t) => HEAD.pack.test(t));
     const used = new Set(Object.values(col));
+    const stockCol = kind === "answer" || kind === "reply" ? heads.findIndex((t, i) => !!t && STOCK_HEAD.test(t) && !used.has(i)) : -1;
+    const notes: string[] = [];
+    const totals: { qty: number | null; amount: number | null }[] = [];
+    const feet: string[] = [];
+    const num = (x: number) => x.toLocaleString("en-US");
+    let sumQty = 0, sumAmount = 0, open = 0, short = 0, nameOnly = 0, back = 0, backQty = 0, instead = 0;
     // The columns not taken, kept behind by their heading — one with no
     // heading but with something written in it by its letter (N列).
     const width = Math.max(heads.length, ...rows.slice(h + 1).map((r) => (Array.isArray(r) ? r.length : 0)));
@@ -610,9 +741,45 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
           continue;
         }
       }
-      if (!code && !janRaw) continue;
-      if (/合計|小計|総計|total/i.test(row.map(cellText).join(" "))) continue;
-      const qty = n(get("qty"));
+      const hasJan = /^\d{8,14}$/.test(janRaw);
+      const said = row.map(cellText).filter(Boolean).join(" ");
+      const atCount = n(cellText(row[countCol])), atAmount = n(get("amount"));
+      const words = row.map(cellText).filter((v) => v && n(v) === null);
+      // The sheet's own total: a row that says so, or numbers alone.
+      if (/合計|小計|総計|total/i.test(said) && !(hasJan && atCount !== null) || (!code && !janRaw && words.length === 0 && (atCount !== null || atAmount !== null))) {
+        const foot = footNumber(said);
+        if (foot !== null) feet.push(...words.filter((w) => footNumber(w) !== null));
+        else if (atCount !== null || atAmount !== null) totals.push({ qty: atCount, amount: atAmount });
+        continue;
+      }
+      // Words under the table (内金金額 ￥600,000), not goods.
+      if (!janRaw && atCount === null && FOOT_WORD.test(said)) {
+        feet.push(...words.filter((w) => footNumber(w) !== null));
+        continue;
+      }
+      // Neither a 品番 nor a JAN: a product named and counted all the same
+      // (a set with no JAN yet), else nothing to read.
+      const nameHere = get("name");
+      const boxes = casesCol >= 0 ? n(cellText(row[casesCol])) : null;
+      // The headings written again over a second table in the sheet.
+      if (n(cellText(row[countCol])) === null && headKey(row[countCol]) === heads[countCol] && heads[countCol]) continue;
+      if (!code && !janRaw) {
+        if (!nameHere || !((atCount ?? boxes ?? 0) > 0) || FOOT_WORD.test(nameHere) || n(nameHere) !== null) continue;
+        nameOnly++;
+      }
+      // Cases (CT) with their 入数 are pieces.
+      const inCase = packCol >= 0 ? n(cellText(row[packCol])) : null;
+      let qty = col.qty !== undefined ? n(get("qty")) : atCount !== null && inCase !== null ? atCount * inCase : null;
+      if (qty === null && boxes !== null && boxes > 0 && inCase !== null) qty = boxes * inCase;
+      const loose = qty === null && (boxes ?? (col.qty === undefined ? atCount : null) ?? 0) > 0;
+      let unsaid = false;
+      if (qty === null && askedCol >= 0) {
+        qty = n(cellText(row[askedCol]));
+        unsaid = qty !== null;
+        if (unsaid) open++;
+      }
+      sumQty += atCount ?? 0;
+      sumAmount += atAmount ?? 0;
       const orderNo = orderNoCol >= 0 ? cellText(row[orderNoCol]).normalize("NFKC") : "";
       const cls = get("cls").normalize("NFKC").trim() || (/^[A-Za-z]{2}$/.test(orderNo) ? orderNo : "");
       const line: PcLine = {
@@ -627,6 +794,8 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
         note: get("note") || null,
         row_no: r + 1,
       };
+      if (!code && !janRaw) line.content = ["品番もJANもなく、商品名だけの行です"];
+      if (loose) line.content = [...(line.content ?? []), `箱（CT）の数だけで入数がなく、個数が決まりません: ${boxes ?? atCount} CT`];
       // 単価, else the line's 金額 over its count (0295).
       const amount = n(get("amount"));
       const pack = n(get("pack"));
@@ -635,6 +804,8 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
         line.unit_price = p.price;
         if (p.read !== undefined) withPriceNote(line, p.read);
       } else line.unit_price = n(get("price"));
+      // 「サービス」 where the price goes: given free.
+      if (line.unit_price === null && FREE_WORD.test(get("price"))) line.unit_price = 0;
       if (amount !== null) line.amount = amount;
       if (pack !== null && pack > 1) line.pack_qty = pack;
       const orderDate = (dateCol >= 0 ? dateOf(row[dateCol], true) : null) ?? dayOfDigits(orderNo) ?? dateLabel;
@@ -643,6 +814,15 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
       for (const [head, i] of extraCols) {
         const v = cellText(row[i]);
         if (v) extra[head.slice(0, 40)] = v.slice(0, 200);
+        // What the row's other columns tell a person: on its 備考, unless
+        // it is a code (11E, BL 68) or there already.
+        const key = heads[i] ?? "";
+        if (!v || i === stockCol || (!PART_HEAD.test(key) && (line.note ?? "").includes(v))) continue;
+        const day = DAY_HEAD.test(key);
+        const tells = PART_HEAD.test(key)
+          ? n(v) !== null && n(v) !== qty
+          : TELL_HEAD.test(key) && !OFFER_HEAD.test(key) && (day || /[ぁ-んァ-ヶｦ-ﾟ一-龠]/.test(v));
+        if (tells) line.note = [line.note, `${head}: ${day ? dateOf(v, true) ?? v : v}`].filter(Boolean).join(" / ").slice(0, 300);
       }
       if (codeRest) extra["品番の後ろの語"] = codeRest;
       // What the supplier asks for it (0275): 定価, 掛率, 単位 — for the prices kept.
@@ -655,16 +835,78 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
       if (Object.keys(extra).length) line.extra = extra;
       (line as Record<string, unknown>)[QTY_FIELD[kind]] = qty;
       if (kind === "answer" && qty !== null) line.available = qty > 0 ? "yes" : "no";
+      if (unsaid) line.note = [line.note, "確定数は空欄（数量は注文の数）"].filter(Boolean).join(" / ");
+      // 在庫 ×, 不可, 終売: none; 〇 is as counted; other words are told (0328).
+      const stock = stockCol >= 0 ? cellText(row[stockCol]).normalize("NFKC") : "";
+      if (stock && (NONE_MARK.test(stock) || CANCEL_WORD.test(stock))) {
+        if (kind === "answer") {
+          line.available = "no";
+          line.available_qty = 0;
+        } else line.reply_qty = 0;
+      }
+      if (stock && !/^[〇○◯◎oO有可]$/.test(stock) && !(line.note ?? "").includes(stock)) {
+        line.note = [line.note, `${cellText((rows[h] as unknown[])[stockCol])}: ${stock}`].filter(Boolean).join(" / ").slice(0, 300);
+      }
       // A supplier's answer marking the row キャンセル・欠品・廃番・終売: none to be had.
       if (kind === "answer" && CANCEL_WORD.test(`${line.note ?? ""} ${Object.values(extra).join(" ")}`)) {
         line.available = "no";
         line.available_qty = 0;
       }
+      // A 代替品 under a 廃番: the goods above it are not to be had, this is.
+      if (kind === "answer" || kind === "reply") {
+        const gone = CANCEL_WORD.exec(line.name ?? "")?.[0];
+        const above = lines[lines.length - 1];
+        if (above && row.some((c) => INSTEAD_WORD.test(cellText(c).normalize("NFKC")))) {
+          const of = above.product_code ?? above.jan_code ?? above.name;
+          line.content = [...(line.content ?? []), `代替品です（${of} の代わり）: 注文にない品番なので確かめてください`];
+          line.note = [line.note, `代替品: ${of} の代わり`].filter(Boolean).join(" / ").slice(0, 300);
+          if (CANCEL_WORD.test(`${above.name ?? ""} ${above.note ?? ""}`)) {
+            if (kind === "answer") above.available = "no";
+            (above as Record<string, unknown>)[QTY_FIELD[kind]] = 0;
+            above.content = [`廃番などで代替品に替わっています: 数は 0 にしました`];
+          }
+          instead++;
+        } else if (gone) {
+          line.content = [...(line.content ?? []), `商品名に「${gone}」とあります: 手に入るか確かめてください`];
+        }
+      }
+      // Goods sent back, on the delivery note as a count below nothing.
+      if (kind === "delivery" && (line.delivered_qty ?? 0) < 0) {
+        line.content = [...(line.content ?? []), `返品の行です（${num(line.delivered_qty!)}）: 入荷の画面では0個として扱うので、注文の納品から引いてください`];
+        back++;
+        backQty += line.delivered_qty!;
+      }
+      // Named on the delivery note, and said to be short or to follow.
+      const shortSaid = kind === "delivery" ? SHORT_WORD.exec(line.note ?? "")?.[0] : undefined;
+      if (shortSaid) {
+        line.content = [...(line.content ?? []), `「${shortSaid}」と書かれています: 届いた数か確かめてください`];
+        short++;
+      }
       lines.push(line);
     }
-    if (lines.length) return { lines, header_row: h + 1, columns: col, extra_columns: extraCols.map(([t]) => t) };
+    if (!lines.length) return null;
+    const what = col.qty === undefined ? "箱（CT）" : "数量";
+    const qs = totals.map((x) => x.qty).filter((x): x is number => x !== null);
+    if (qs.length && !qs.includes(sumQty) && qs.reduce((a, b) => a + b, 0) !== sumQty) {
+      notes.push(`ファイルに書かれた${what}の合計は ${num(qs[qs.length - 1])}、読んだ ${lines.length} 行の合計は ${num(sumQty)} です`);
+    }
+    // Amounts are rounded line by line: a yen a line is no difference.
+    const as = totals.map((x) => x.amount).filter((x): x is number => x !== null);
+    const near = (a: number) => Math.abs(a - sumAmount) <= lines.length;
+    if (sumAmount && as.length && !as.some(near) && !near(as.reduce((a, b) => a + b, 0))) {
+      // Several totals: the last when it is the whole, else all of them (a
+      // table for each slip).
+      const last = as[as.length - 1], all = as.reduce((a, b) => a + b, 0);
+      notes.push(`ファイルに書かれた金額の合計は ${num(as.length > 1 && last < all - last ? all : last)}、読んだ行の合計は ${num(sumAmount)} です`);
+    }
+    if (open) notes.push(`確定数が空欄の行が ${open} 行あります（返事待ちか確かめてください）`);
+    if (instead) notes.push(`代替品の行が ${instead} 行あります（もとの品番と替えてよいか確かめてください）`);
+    if (back) notes.push(`返品の行が ${back} 行、合計 ${num(backQty)} あります。入荷の画面では0個として扱うので、注文の納品から引いてください`);
+    if (short) notes.push(`欠品・後送などと書かれた行が ${short} 行あります（届いた数か確かめてください）`);
+    if (nameOnly) notes.push(`品番もJANもない行が ${nameOnly} 行あります（商品名だけ）`);
+    if (feet.length) notes.push(`表の下の記載: ${feet.map((x) => x.normalize("NFKC").replace(/[\s　]+/g, " ").replace(/(\d)[、.](?=\d)/g, "$1,").replace(/[ー-]$/, "").trim()).join("・").slice(0, 300)}`);
+    return { lines, header_row: h + 1, columns: col, extra_columns: extraCols.map(([t]) => t), notes };
   }
-  return null;
 }
 
 /** The labels a bill's sheet writes beside (or over) what it says as a
@@ -677,6 +919,9 @@ const BILL_AMOUNT_LABELS = [
   /^([ご御]?お?支払(い)?(金)?額|総合計|総計|税込(み)?合計(金額)?|合計(金)?額?税込(み)?|grandtotal|totaldue|amountdue)$/i,
   /^(合計金?額?|total(amount)?)$/i,
 ];
+/** The total written in words under a table: 「総合計込み金額 ￥2,161,954」;
+ * 差引 is what is left to pay after the 内金, not the bill's amount. */
+const FOOT_TOTAL = [/総合計/, /税込(み)?合計/, /合計/];
 const BILL_PREV_LABEL = /^前(月|回)の?[ご御]?請求(金)?額$/;
 const BILL_RECEIVED_LABEL = /^([ご御]?入金(金)?額)$/;
 const BILL_CARRY_LABEL = /^(前(月|回)からの)?繰越(金)?額?$/;
@@ -691,7 +936,8 @@ export function sheetBillHeader(rows: unknown[][], h: number, codeCols: number[]
   // A cell's own number, without a unit or a currency mark; a day is none.
   const num = (t: string) => (/^[-−－‐▲△]?[¥￥]?[-−－‐▲△]?[\d,，]+(\.\d+)?円?$/.test(t.normalize("NFKC")) ? n(t.normalize("NFKC")) : null);
   const key = (t: string) => headKey(t).replace(/[／\/]/g, "");
-  let rank = BILL_AMOUNT_LABELS.length;
+  let rank = BILL_AMOUNT_LABELS.length, footRank = FOOT_TOTAL.length;
+  let foot: number | null = null;
   for (let r = 0; r < rows.length; r++) {
     if (r === h || !Array.isArray(rows[r])) continue;
     // A row of the table (a 品番 in its column) says nothing of the whole.
@@ -700,6 +946,20 @@ export function sheetBillHeader(rows: unknown[][], h: number, codeCols: number[]
     for (let c = 0; c < rows[r].length; c++) {
       const cell = at(r, c);
       if (!cell || num(cell) !== null) continue;
+      // 「総合計込み金額　￥2，161，954」: words and their number in one cell.
+      const inCell = r > h ? footNumber(cell) : null;
+      if (inCell !== null) {
+        if (/内金|差し?引/.test(cell)) continue;
+        if (/運賃|送料/.test(cell)) out.freight ??= inCell;
+        else {
+          const i = FOOT_TOTAL.findIndex((re) => re.test(cell));
+          if (i >= 0 && i < footRank) {
+            footRank = i;
+            foot = inCell;
+          }
+        }
+        continue;
+      }
       // 「請求書番号：R-201」 in one cell, else what stands to its right, up
       // to the next words.
       const [, own, rest] = /^([^:：]{2,20})[:：]\s*(.+)$/.exec(cell) ?? [];
@@ -735,17 +995,18 @@ export function sheetBillHeader(rows: unknown[][], h: number, codeCols: number[]
       }
     }
   }
+  out.amount ??= foot;
   return out;
 }
 
 /** What a supplier writes on a row it cannot fill. */
-const CANCEL_WORD = /キャンセル|欠品|在庫なし|在庫切れ|品切れ|廃番|廃盤|終売|生産終了|販売終了|取扱(い)?(不可|中止|なし)|入荷未定/;
+const CANCEL_WORD = /キャンセル|欠品|在庫なし|在庫切れ|品切れ|廃番|廃盤|終売|生産終了|販売終了|取扱(い)?(不可|中止|なし)|入荷未定|受注(停止|終了|中止)|(製造|生産)中止|未発売|(手配|出荷|供給)不可|入荷なし/;
 
 /** A 品番 cell split into the 品番 and the words after it that are not part
  * of it (「J3J2-BK ｸﾛ」 → J3J2-BK, ｸﾛ): kana or kanji after a space. */
 export function splitCode(v: string): [string, string | null] {
   // 「002---MA53-COP」: a wholesaler's maker number before the 品番, not part of it.
-  const t = v.trim().replace(/^\d{2,4}-{2,}(?=[A-Za-z0-9])/, "");
+  const t = v.trim().replace(PREFIXED, "");
   const m = /^([A-Za-z0-9][A-Za-z0-9\-._/]*)[\s　]+(.+)$/.exec(t);
   if (m && /[A-Za-z0-9]/.test(m[1]) && !/[A-Za-z0-9]/.test(m[2].normalize("NFKC"))) return [m[1], m[2].trim()];
   return [t, null];

@@ -503,3 +503,179 @@ Deno.test("an answer's 定価 and 原価率 kept as written, never taken for the
   assertEquals([l[0].price_info, l[0].unit_price], [{ list_price: "80", rate: "49%" }, null]);
   assertEquals([l[1].available, l[1].price_info], ["no", undefined]);
 });
+
+// ---- What past files hold under other names (0328) ----
+
+/** A 13-digit JAN of [n] with its check digit. */
+const janN = (n: number): string => {
+  const b = `4900000${String(n).padStart(5, "0")}`;
+  const sum = [...b].reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0);
+  return b + String((10 - (sum % 10)) % 10);
+};
+const readAs = (rows: unknown[][], kind: "inquiry" | "answer" | "reply" | "delivery" | "invoice") => {
+  const heads = tableHeads(rows, kind)!;
+  const g = guardColumns(heads.col, columnProfiles(rows, heads.h));
+  return tableRead(rows, kind, { h: heads.h, col: g.col })!;
+};
+
+Deno.test("an order in cases (希望数量（CT）) with 商品コード of JANs: read by its headings, the pieces CT × 入数", () => {
+  const rows = [
+    ["シリーズ", "商品コード", "商品名称", "入数", "上代", "希望数量（CT）"],
+    ["車", janN(1), "はたらく車１", "36", "540", "6"],
+    ["車", janN(2), "はたらく車２", "24", "1000", "1"],
+    ["", "", "", "", "", "7"],
+  ];
+  const t = readAs(rows, "inquiry");
+  assertEquals(t.lines.map((l) => [l.jan_code, l.wished_qty, l.product_code]), [[janN(1), 216, null], [janN(2), 24, null]]);
+  // The total under the CT column is of cases, and agrees.
+  assertEquals(t.notes, []);
+});
+
+Deno.test("a count of cases beside the pieces is never the count, though the AI said so; a row in cases alone is kept and said", () => {
+  const rows = [
+    ["商品コード", "商品名称", "入数", "注文CT数", "注文数合計"],
+    [janN(1), "ミニカーＡ", "36", "2", "72"],
+    [janN(2), "ミニカーＢ", "36", "3", "108"],
+    ["", "ミニカーのまち", "", "1", ""],
+  ];
+  const prof = columnProfiles(rows, 0);
+  const g = guardColumns({ jan: 0, name: 1, qty: 3 }, prof);
+  assertEquals(g.col.qty, 4);
+  const t = tableRead(rows, "inquiry", { h: 0, col: g.col })!;
+  assertEquals(t.lines.map((l) => l.wished_qty), [72, 108, null]);
+  assertEquals(t.lines[2].name, "ミニカーのまち");
+  assertEquals(t.lines[2].content!.some((c) => c.includes("1 CT")), true);
+});
+
+Deno.test("a 品番 of digits is kept when it is in the row's JAN, or is all the row has", () => {
+  const inJan = [["注番", "メーカー", "品番", "ジャパンコード", "発注数量"], ...[11111, 22222, 33333].map((n) => ["HL", "テスト工業", `${n}0`, janN(n), "5"])];
+  assertEquals(readAs(inJan, "inquiry").lines.map((l) => l.product_code), ["111110", "222220", "333330"]);
+  const alone = [
+    ["注番", "メーカー", "品番", "ジャパンコード", "発注数量"],
+    ["BL", "テスト工業", "946265", "", "20"], ["BL", "テスト工業", "946303", "", "20"],
+    ["BL", "テスト玩具", "", janN(4), "10"], ["BL", "テスト玩具", "", janN(5), "10"],
+  ];
+  assertEquals(readAs(alone, "inquiry").lines.length, 4);
+  assertEquals(readAs(alone, "inquiry").lines[0].product_code, "946265");
+});
+
+Deno.test("a wholesaler's 商品 column (003---品番) is the 品番, without the number before it", () => {
+  const rows = [
+    ["売上日", "売上NO", "商品", "商品名1", "JANコード", "売上数", "売上単価", "売上金額"],
+    ["2026/12/01", "1", "003---AB2C-8D", "替芯", janN(1), "100", "40", "4000"],
+    ["2026/12/01", "1", "306---101036", "ペン", janN(2), "10", "381.6", "3816"],
+    ["[合計]", "", "", "", "", "110", "", "7816"],
+  ];
+  const t = readAs(rows, "delivery");
+  assertEquals(t.lines.map((l) => [l.product_code, l.unit_price]), [["AB2C-8D", 40], ["101036", 381.6]]);
+  assertEquals(t.notes, []);
+});
+
+Deno.test("an answer's 在庫 × and 終売 are none, 〇 as counted; the words are on the line", () => {
+  const rows = [
+    ["メーカー", "品番", "JANコード", "注文数", "CT数", "在庫", "入数"],
+    ["テスト玩具", "TOY-01", janN(1), "36", "1", "〇"],
+    ["テスト玩具", "TOY-02", janN(2), "36", "1", "×"],
+    ["テスト玩具", "TOY-03", janN(3), "72", "2", "終売"],
+    ["", "合計", "", "144", "4"],
+  ];
+  const t = readAs(rows, "answer");
+  assertEquals(t.lines.map((l) => [l.available, l.available_qty]), [["yes", 36], ["no", 0], ["no", 0]]);
+  assertEquals(t.lines.map((l) => l.note), [null, "在庫: ×", "在庫: 終売"]);
+  assertEquals(t.notes, []); // the file's 144 is what was asked, all of it
+});
+
+Deno.test("an answer's 確定数 is its count beside 数量; left empty, what was asked and said so; 納品数量 of a part is told", () => {
+  const rows = [
+    ["見積NO", "品番", "商品名", "数量", "確定数", "納期", "見積単価", "JANコード"],
+    ["1", "AB-1", "ペン", "300", "300", "10/21入荷", "339.2", janN(1)],
+    ["1", "AB-2", "ペン", "500", "0", "入荷未定", "49", janN(2)],
+    ["1", "AB-3", "ペン", "1000", "", "納期回答待ち", "60", janN(3)],
+  ];
+  const t = readAs(rows, "answer");
+  assertEquals(t.lines.map((l) => [l.available, l.available_qty, l.unit_price]), [["yes", 300, 339.2], ["no", 0, 49], ["yes", 1000, 60]]);
+  assertEquals(t.lines[0].note, "納期: 10/21入荷");
+  assertEquals(t.lines[2].note!.includes("確定数は空欄"), true);
+  assertEquals(t.notes, ["確定数が空欄の行が 1 行あります（返事待ちか確かめてください）"]);
+  const part = [
+    ["注番", "品番", "ジャパンコード", "発注数量", "納品数量", "備考"],
+    ["HL", "BB-1", janN(1), "2000", "500", "10月末：1,500本"], ["HL", "BB-2", janN(2), "2000", "2000", "10/7納品"],
+  ];
+  const p = readAs(part, "answer");
+  assertEquals(p.lines.map((l) => [l.available_qty, l.note]), [[2000, "10月末：1,500本 / 納品数量: 500"], [2000, "10/7納品"]]);
+});
+
+Deno.test("a delivery note: 欠品 and 後送 on a row are said, the sheet's own total set against its lines, サービス free", () => {
+  const rows = [
+    ["売上日", "品番", "商品名1", "JANコード", "売上数", "売上単価", "売上金額", "明細備考2"],
+    ["2026/11/13", "CC-1", "ペン", janN(1), "500", "60", "30000", "後送"],
+    ["2026/11/13", "CC-2", "ペン", janN(2), "200", "50", "10000", ""],
+    ["2026/11/13", "CC-3", "箱", "", "15", "サービス", "", ""],
+    ["[合計]", "", "", "", "9999", "", "40000", ""],
+  ];
+  const t = readAs(rows, "delivery");
+  assertEquals(t.lines.map((l) => l.unit_price), [60, 50, 0]);
+  assertEquals(t.lines[0].content, ["「後送」と書かれています: 届いた数か確かめてください"]);
+  assertEquals(t.notes, [
+    "ファイルに書かれた数量の合計は 9,999、読んだ 3 行の合計は 715 です",
+    "欠品・後送などと書かれた行が 1 行あります（届いた数か確かめてください）",
+  ]);
+});
+
+Deno.test("words under a bill's table (内金, 運賃, full-width commas): not goods; the amount and the carriage read", () => {
+  const rows = [
+    ["商品コード", "商品名称", "入数", "個数", "単価", "金額"],
+    [janN(1), "ミニカーＡ", "36", "72", "324", "23328"],
+    [janN(2), "ミニカーＢ", "36", "36", "324", "11664"],
+    ["", "", "", "108", "", "34992"],
+    ["", "商品代金税込み合計金額￥３８，４９１"],
+    ["", "税込み運賃　　　￥1，000"],
+    ["", "総合計込み金額　￥39，491"],
+    ["", "内金金額（ご入金済み）￥10、000"],
+    ["", "税込み差し引き金額　￥29，491ー"],
+  ];
+  const t = readAs(rows, "invoice");
+  assertEquals(t.lines.length, 2);
+  assertEquals(t.notes.length, 1);
+  assertEquals(t.notes[0].includes("内金金額(ご入金済み)¥10,000"), true);
+  const h = sheetBillHeader(rows, 0, [0]);
+  assertEquals([h.amount, h.freight, h.received], [39491, 1000, undefined]);
+});
+
+Deno.test("a second table in the sheet, its headings written again, is read on; the totals of both are the total", () => {
+  const rows = [
+    ["品番", "JANコード", "数量", "金額"], ["DD-1", janN(1), "2", "200"], ["", "", "", "200"], [],
+    ["品番", "JANコード", "数量", "金額"], ["DD-2", janN(2), "3", "300"], ["", "", "", "300"],
+  ];
+  const t = readAs(rows, "delivery");
+  assertEquals(t.lines.map((l) => l.delivered_qty), [2, 3]);
+  assertEquals(t.notes, []);
+});
+
+Deno.test("goods sent back on a delivery note (a count below nothing) are said, and kept as written", () => {
+  const rows = [
+    ["売上日", "品番", "JANコード", "売上数", "売上単価", "売上金額", "明細備考"],
+    ["2026/12/07", "EE-1", janN(1), "-200", "220.5", "-44100", "12/4返品"],
+    ["2026/12/07", "EE-2", janN(2), "500", "60", "30000", ""],
+  ];
+  const t = readAs(rows, "delivery");
+  assertEquals(t.lines.map((l) => l.delivered_qty), [-200, 500]);
+  assertEquals(t.lines[0].content!.length, 1);
+  assertEquals(t.lines[1].content, undefined);
+  assertEquals(t.notes, ["返品の行が 1 行、合計 -200 あります。入荷の画面では0個として扱うので、注文の納品から引いてください"]);
+});
+
+Deno.test("廃番 in a name with a 代替品 under it: the first is none, the second in its place; never both counted", () => {
+  const rows = [
+    ["見積NO", "JANコード", "商品コード", "品番", "商品名", "数量", "見積単価"],
+    ["1", janN(1), "1001", "FF-1", "ペン 黒", "100", "50"],
+    ["1", janN(2), "1002", "FF-2", "シャープ 黒　廃番", "500", "245"],
+    ["", "", "代替品", "FF-2R", "シャープ 黒", "500", "294"],
+    ["1", janN(3), "1003", "FF-3", "消しゴム　廃番", "20", "30"],
+  ];
+  const t = readAs(rows, "reply");
+  assertEquals(t.lines.map((l) => [l.product_code, l.reply_qty]), [["FF-1", 100], ["FF-2", 0], ["FF-2R", 500], ["FF-3", 20]]);
+  assertEquals(t.lines[2].note, "代替品: FF-2 の代わり");
+  assertEquals(t.lines.map((l) => l.content?.length ?? 0), [0, 1, 1, 1]);
+  assertEquals(readAs(rows, "answer").lines[1].available, "no");
+});

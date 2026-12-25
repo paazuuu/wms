@@ -103,4 +103,68 @@ void main() {
     expect(p2.took, 10);
     expect(used, {21: 30, 31: 20});
   });
+  group('past PLs (0328)', () {
+    final inv = [
+      ['Brand', 'Description', 'Model No.', 'QTY', 'UNIT PRICE'],
+      ['ブランド名', '品名', '型番', '数量', '単価'],
+      ['aa', 'Pen', 'AB-1', '900', '70'],
+      ['aa', 'Pen', 'AB-2', '400', '70'],
+      ['aa', 'Pen', 'AB-3', '200', '70'],
+      for (final (i, q) in [300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 410, 420, 430, 440, 450, 460, 470, 480, 490, 510].indexed) ['aa', 'Pen', 'CD-$i', '$q', '70'],
+    ];
+    List<List<String>> pl(List<int> qty) => [
+          ['箱番号', '数量', '受取人', 'サイズ', '重量（kg）'],
+          for (final (i, q) in qty.indexed) ['S$i', '$q', 'x', '45*42*32', '9.5'],
+        ];
+    const rest = [300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 410, 420, 430, 440, 450, 460, 470, 480, 490, 510];
+
+    test('cartons that name no 品番: the invoice beside them says it, in the same order', () {
+      final got = pcReadOwnPlBook([inv, pl([900, 400, 200, ...rest])])!;
+      expect((got.rows.length, got.fromInvoice, got.unnamed), (rest.length + 3, rest.length + 3, 0));
+      expect(got.differ, isEmpty);
+      expect([for (final r in got.rows.take(3)) r.code], ['AB-1', 'AB-2', 'AB-3']);
+      expect(got.rows.first.name, 'Pen');
+    });
+
+    test('a count that is not the invoice\'s is said; a carton that could be any is left unnamed', () {
+      // AB-2 in two cartons of 200, one of them at the end.
+      final got = pcReadOwnPlBook([pl([900, 200, 200, ...rest, 200]), inv], pick: 0)!;
+      expect(got.rows.first.code, 'AB-1');
+      expect(got.unnamed, greaterThan(0));
+      expect(got.rows.where((r) => r.code == 'CD-0').single.qty, 300);
+      // Not alike at all: the cartons as they are.
+      final apart = pcReadOwnPlBook([pl([1, 2, 3]), inv])!;
+      expect((apart.fromInvoice, apart.unnamed), (0, 3));
+    });
+
+    test('合計数量 is the count beside 分数量; the weight of one carton as headed; a carton written again is the same one', () {
+      final got = pcReadOwnPl(const [
+        ['箱番号', '箱数', '品番', '分数量', '分数量', '合計数量', '長さ×幅×高さ', '重量（1箱）', '合計重量'],
+        ['1-60，217-226', '70', 'AB-1', '50000', '20000', '70000', '31*31*36.5', '12', '840'],
+        ['208', '1', 'AB-2', '200', '', '200', '31*31*36.5', '10', '10'],
+        ['208', '', 'AB-3', '100', '', '100', '', '', ''],
+      ])!;
+      expect((got.qty, got.boxes, got.weightKg), (70300, 71, 850));
+      expect(got.rows.last.more, isTrue);
+    });
+
+    test('长・宽・高 a column each, and the weight of all the cartons of a row shared out', () {
+      final got = pcReadOwnPl(const [
+        ['PACKING LIST'],
+        ['箱号', '箱数', '品番', 'PCS数', '长.cm', '宽.cm', '高.cm', '体积.m³', '重量.kg'],
+        ['N/A', '200', 'AB-1', '20000', '35', '48', '34', '11.424', '1600'],
+        ['2-Z5', '1', 'AB-2', '370', '35', '47', '33', '0.054', '11.2'],
+        ['', '', 'AB-3', '500', '0', '0', '0', '0', ''],
+        ['总计', '201', '', '20870', '', '', '', '11.478', '1611.2'],
+      ])!;
+      expect((got.qty, got.total, got.boxes), (20870, 20870, 201));
+      expect(got.rows.first.weightKg, 8);
+      expect(got.rows.first.dims, (35.0, 48.0, 34.0));
+      expect(got.weightKg, closeTo(1611.2, 0.001));
+    });
+
+    test('a carton\'s own name is no range', () {
+      expect([for (final s in ['2-Z5', 'W25-W26', '1-3', 'S1-3']) pcOwnPlBoxes(s)], [1, 2, 3, 3]);
+    });
+  });
 }

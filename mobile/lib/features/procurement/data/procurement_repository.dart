@@ -473,7 +473,7 @@ abstract class ProcurementRepository {
   /// [expect]: the case's lines, for the AI to match each line read to one
   /// of them (0253) — quicker, and nothing to look up for those.
   Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes,
-      {List<PcLine> expect = const [], String? job});
+      {List<PcLine> expect = const [], String? job, String? sheet});
 
   /// What reading [job] has done so far (0256): its steps, oldest first.
   Future<ApiResult<List<PcProgressLine>>> progress(String job);
@@ -1140,8 +1140,8 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<PcRead>> read(PcStepKind kind, String fileName, Uint8List bytes,
-      {List<PcLine> expect = const [], String? job}) async {
-    final rows = readSheetRows(fileName, bytes);
+      {List<PcLine> expect = const [], String? job, String? sheet}) async {
+    final rows = readSheetRows(fileName, bytes, sheet: sheet);
     final mime = documentMime(fileName);
     if (rows == null && mime == null) return const ApiFailure(message: 'pc_file_kind');
     try {
@@ -1151,7 +1151,7 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
             // put in (③ since 0293).
             'kind': mime == 'message/rfc822' ? 'confirm' : kind.name,
             'file_name': fileName,
-            if (rows != null) 'rows': rows.take(400).toList() else ...{'mime': mime, 'file_base64': base64Encode(bytes)},
+            if (rows != null) 'rows': rows.take(3000).toList() else ...{'mime': mime, 'file_base64': base64Encode(bytes)},
             if (job != null) 'job': job,
             if (expect.isNotEmpty)
               'expect': [

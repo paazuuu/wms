@@ -29,7 +29,6 @@ import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/carton.dart';
 import '../../procurement/domain/order.dart' show PcOrder;
 import '../../procurement/domain/procurement.dart';
-import '../../procurement/data/file_rows.dart' show readSheetRows;
 import '../../procurement/presentation/pc_file_read.dart' show pcFileExtensions, pcPickFiles;
 import '../../procurement/presentation/pc_ui.dart';
 import '../../goods/data/goods_repository.dart';
@@ -39,6 +38,7 @@ import '../data/packing_pdf.dart';
 import '../domain/carton_place.dart';
 import '../domain/house_pl.dart';
 import '../domain/invoice_prices.dart';
+import '../data/own_pl_file.dart';
 import '../domain/own_pl.dart';
 import '../domain/pallet_load.dart';
 import '../domain/pallet_reason.dart';
@@ -1310,8 +1310,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final read = <((String, Uint8List), PcOwnPl)>[];
     final unread = <String>[];
     for (final f in files) {
-      final sheet = readSheetRows(f.$1, f.$2);
-      final pl = sheet == null ? null : pcReadOwnPl(sheet);
+      final pl = pcOwnPlOfFile(f.$1, f.$2);
       if (pl == null || pl.rows.isEmpty) {
         unread.add(f.$1);
       } else {
@@ -3184,6 +3183,13 @@ class _OwnPlResult extends StatelessWidget {
             if (pl.hasBox || pl.weightKg != null)
               Text(l.oplBoxes('${pl.boxes}', pl.weightKg == null ? '-' : pl.weightKg!.toStringAsFixed(2))),
             if (!pl.hasPallet) Text(l.oplNoPallet, style: t.textTheme.bodySmall),
+            if (pl.fromInvoice > 0) Text(l.oplFromInvoice('${pl.fromInvoice}'), key: const ValueKey('own-pl-from-inv'), style: s(blue)),
+            if (pl.unnamed > 0) Text(l.oplUnnamed('${pl.unnamed}'), key: const ValueKey('own-pl-unnamed'), style: s(amber)),
+            if (pl.differ.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(l.oplDiffer('${pl.differ.length}'), key: const ValueKey('own-pl-differ'), style: s(red)),
+              for (final (r, n) in pl.differ.take(30)) Text('・${code(r)}  ${l.oplDifferRow(fmtQty(r.qty), fmtQty(n))}'),
+            ],
             if (missing.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(l.oplMissing('${missing.length}'), key: const ValueKey('own-pl-missing'), style: s(red)),

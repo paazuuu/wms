@@ -16291,6 +16291,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'返品・不良品・輸入の書類・おもちゃ・見本'**
   String get tqImportHelp;
+
+  /// No description provided for @rdnTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りの確認'**
+  String get rdnTitle;
+
+  /// No description provided for @rdnSheet.
+  ///
+  /// In ja, this message translates to:
+  /// **'読んだシート（変えると読み直します）'**
+  String get rdnSheet;
+
+  /// No description provided for @rdnLook.
+  ///
+  /// In ja, this message translates to:
+  /// **'確かめてほしいこと'**
+  String get rdnLook;
+
+  /// No description provided for @rdnOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認した'**
+  String get rdnOk;
+
+  /// No description provided for @oplFromInvoice.
+  ///
+  /// In ja, this message translates to:
+  /// **'PLに品番がないので、同じファイルのインボイスから補いました（{n} 行・並びと数で照合）'**
+  String oplFromInvoice(String n);
+
+  /// No description provided for @oplDiffer.
+  ///
+  /// In ja, this message translates to:
+  /// **'インボイスと数が違う行：{n} 行'**
+  String oplDiffer(String n);
+
+  /// No description provided for @oplDifferRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'PL {pl} ／ インボイス {inv}'**
+  String oplDifferRow(String pl, String inv);
+
+  /// No description provided for @oplUnnamed.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番のない行：{n} 行（箱と数だけ読みました）'**
+  String oplUnnamed(String n);
 }
 
 class _AppLocalizationsDelegate

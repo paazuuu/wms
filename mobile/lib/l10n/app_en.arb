@@ -2721,5 +2721,13 @@
   "tqMoney": "Payment and tax",
   "tqMoneyHelp": "refund, transfer, netting, prices to a sister company",
   "tqImport": "Imports and returns",
-  "tqImportHelp": "returns, defects, papers, toys, samples"
+  "tqImportHelp": "returns, defects, papers, toys, samples",
+  "rdnTitle": "Check what was read",
+  "rdnSheet": "Sheet read (choose another to read it instead)",
+  "rdnLook": "Please look at",
+  "rdnOk": "Checked",
+  "oplFromInvoice": "The PL names no items: taken from the invoice in the same file ({n} rows, matched by order and count)",
+  "oplDiffer": "Rows whose count is not the invoice's: {n}",
+  "oplDifferRow": "PL {pl} / invoice {inv}",
+  "oplUnnamed": "Rows with no item number: {n} (cartons and counts only)"
 }

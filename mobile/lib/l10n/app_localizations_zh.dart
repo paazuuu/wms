@@ -9496,4 +9496,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tqImportHelp => '退货、次品、进口单证、玩具、样品';
+
+  @override
+  String get rdnTitle => '请确认读取结果';
+
+  @override
+  String get rdnSheet => '已读取的工作表（更改后重新读取）';
+
+  @override
+  String get rdnLook => '需要确认的事项';
+
+  @override
+  String get rdnOk => '已确认';
+
+  @override
+  String oplFromInvoice(String n) {
+    return 'PL没有品号，已从同一文件的发票补上（$n 行，按顺序和数量核对）';
+  }
+
+  @override
+  String oplDiffer(String n) {
+    return '与发票数量不同的行：$n 行';
+  }
+
+  @override
+  String oplDifferRow(String pl, String inv) {
+    return 'PL $pl ／ 发票 $inv';
+  }
+
+  @override
+  String oplUnnamed(String n) {
+    return '没有品号的行：$n 行（只读取了箱和数量）';
+  }
 }

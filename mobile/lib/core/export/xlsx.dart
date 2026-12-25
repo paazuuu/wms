@@ -301,6 +301,18 @@ List<List<String>> readXlsx(Uint8List bytes) {
   return sheets.isEmpty ? const [] : sheets.first.rows;
 }
 
+/// The sheet a workbook opens on (0: the first), as it was last saved.
+int xlsxActiveSheet(Uint8List bytes) {
+  try {
+    final b = ZipDecoder().decodeBytes(bytes).findFile('xl/workbook.xml')?.readBytes();
+    if (b == null) return 0;
+    final m = RegExp(r'activeTab="(\d+)"').firstMatch(utf8.decode(b, allowMalformed: true));
+    return int.tryParse(m?.group(1) ?? '') ?? 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
 /// Which file each sheet is (name, path in the zip): workbook.xml → its
 /// relationship.
 List<(String, String)> _sheetTargets(String? Function(String) text, {bool firstOnly = false}) {

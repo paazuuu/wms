@@ -9560,4 +9560,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tqImportHelp => '返品・不良品・輸入の書類・おもちゃ・見本';
+
+  @override
+  String get rdnTitle => '読み取りの確認';
+
+  @override
+  String get rdnSheet => '読んだシート（変えると読み直します）';
+
+  @override
+  String get rdnLook => '確かめてほしいこと';
+
+  @override
+  String get rdnOk => '確認した';
+
+  @override
+  String oplFromInvoice(String n) {
+    return 'PLに品番がないので、同じファイルのインボイスから補いました（$n 行・並びと数で照合）';
+  }
+
+  @override
+  String oplDiffer(String n) {
+    return 'インボイスと数が違う行：$n 行';
+  }
+
+  @override
+  String oplDifferRow(String pl, String inv) {
+    return 'PL $pl ／ インボイス $inv';
+  }
+
+  @override
+  String oplUnnamed(String n) {
+    return '品番のない行：$n 行（箱と数だけ読みました）';
+  }
 }

@@ -173,7 +173,7 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
 
   @override
   Future<ApiResult<PkPacking>> readPacking(String fileName, Uint8List bytes) async {
-    final rows = readSheetRows(fileName, bytes);
+    final rows = readSheetRows(fileName, bytes, want: SheetWant.packing);
     final mime = documentMime(fileName);
     if (rows == null && mime == null) return const ApiFailure(message: 'unsupported file');
     final r = await _fn({

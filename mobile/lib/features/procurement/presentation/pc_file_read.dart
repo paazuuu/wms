@@ -13,6 +13,8 @@ import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/data/jan_photos.dart';
 import '../../masters/data/masters_repository.dart';
+import '../../ai_harness/domain/ai_harness.dart';
+import '../data/file_rows.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'order_fill.dart';
@@ -53,10 +55,101 @@ Future<PcPicked?> pcPickAndRead(BuildContext context, WidgetRef ref, PcStepKind 
 Future<PcPicked?> pcReadBytes(BuildContext context, WidgetRef ref, PcStepKind kind, String name, Uint8List bytes,
     {List<PcLine> expect = const []}) async {
   final repo = ref.read(procurementRepositoryProvider);
+  // The sheets of a workbook that hold a table, and the one read (0328).
+  var sheets = const <String>[];
+  String? sheet;
+  try {
+    final book = readBook(name, bytes);
+    if (book != null && book.sheets.isNotEmpty) {
+      sheets = [for (final (i, s) in book.sheets.indexed) if (i == book.pick || sheetHeads(s.rows) != null) s.name];
+      sheet = book.sheets[book.pick].name;
+    }
+  } catch (_) {
+    // No workbook it can open: the reading says so.
+  }
+  while (true) {
+    if (!context.mounted) return null;
+    final got = await _readOnce(context, repo, kind, name, bytes, expect, sheets.length > 1 ? sheet : null);
+    if (got == null) return null;
+    // A new order shows its checks on its own screen; the others here.
+    final look = kind == PcStepKind.inquiry ? const <AiProblem>[] : got.harness?.problems ?? const <AiProblem>[];
+    if (context.mounted && (sheets.length > 1 || look.isNotEmpty)) {
+      final other = await showDialog<String>(
+        context: context,
+        builder: (_) => PcReadNotes(sheets: sheets, sheet: sheet, problems: look),
+      );
+      if (other != null && other != sheet) {
+        sheet = other;
+        continue;
+      }
+    }
+    if (context.mounted && ref.read(pcRightsProvider).edit) unawaited(_keepPhotos(context, ref, name, bytes));
+    return PcPicked(name, bytes, got);
+  }
+}
+
+/// What a person should look at in a file just read: which sheet of the
+/// workbook it was (another can be chosen: its name is given back), and
+/// what the checks said.
+class PcReadNotes extends StatelessWidget {
+  const PcReadNotes({super.key, required this.sheets, required this.sheet, required this.problems});
+
+  final List<String> sheets;
+  final String? sheet;
+  final List<AiProblem> problems;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context);
+    return AlertDialog(
+      key: const ValueKey('read-notes'),
+      title: Text(l.rdnTitle),
+      content: SizedBox(
+        width: 480,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (sheets.length > 1) ...[
+              DropdownButtonFormField<String>(
+                key: const ValueKey('read-sheet'),
+                initialValue: sheet,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.rdnSheet),
+                items: [for (final s in sheets) DropdownMenuItem(value: s, child: Text(s, overflow: TextOverflow.ellipsis))],
+                onChanged: (v) {
+                  if (v != null && v != sheet) Navigator.of(context).pop(v);
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (problems.isNotEmpty) ...[
+              Text(l.rdnLook, style: t.textTheme.titleSmall),
+              for (final p in problems)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(p.severity == 'error' ? Icons.error_outline : Icons.warning_amber,
+                        size: 18, color: p.severity == 'error' ? t.colorScheme.error : Colors.amber.shade800),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(p.message)),
+                  ]),
+                ),
+            ],
+          ]),
+        ),
+      ),
+      actions: [FilledButton(key: const ValueKey('read-notes-ok'), onPressed: () => Navigator.of(context).pop(), child: Text(l.rdnOk))],
+    );
+  }
+}
+
+/// One reading of [bytes], with its window; null when cancelled or failed.
+Future<PcRead?> _readOnce(BuildContext context, ProcurementRepository repo, PcStepKind kind, String name, Uint8List bytes,
+    List<PcLine> expect, String? sheet) {
   // The reading reports each step under this id, for the work log (0256).
   final job = 'rd-${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 30)}';
-  final read = repo.read(kind, name, bytes, expect: expect, job: job);
-  final got = await showDialog<PcRead>(
+  final read = repo.read(kind, name, bytes, expect: expect, job: job, sheet: sheet);
+  return showDialog<PcRead>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _ReadingDialog(
@@ -67,9 +160,6 @@ Future<PcPicked?> pcReadBytes(BuildContext context, WidgetRef ref, PcStepKind ki
       progress: () => repo.progress(job),
     ),
   );
-  if (got == null) return null;
-  if (context.mounted && ref.read(pcRightsProvider).edit) unawaited(_keepPhotos(context, ref, name, bytes));
-  return PcPicked(name, bytes, got);
 }
 
 /// The product pictures on the rows of an Excel just read, kept for the

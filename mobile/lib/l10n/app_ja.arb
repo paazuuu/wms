@@ -8267,5 +8267,44 @@
   "tqMoney": "代金と消費税",
   "tqMoneyHelp": "消費税の還付・送金・相殺・姉妹会社への価格",
   "tqImport": "輸入と返品",
-  "tqImportHelp": "返品・不良品・輸入の書類・おもちゃ・見本"
+  "tqImportHelp": "返品・不良品・輸入の書類・おもちゃ・見本",
+  "rdnTitle": "読み取りの確認",
+  "rdnSheet": "読んだシート（変えると読み直します）",
+  "rdnLook": "確かめてほしいこと",
+  "rdnOk": "確認した",
+  "oplFromInvoice": "PLに品番がないので、同じファイルのインボイスから補いました（{n} 行・並びと数で照合）",
+  "@oplFromInvoice": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "oplDiffer": "インボイスと数が違う行：{n} 行",
+  "@oplDiffer": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "oplDifferRow": "PL {pl} ／ インボイス {inv}",
+  "@oplDifferRow": {
+    "placeholders": {
+      "pl": {
+        "type": "String"
+      },
+      "inv": {
+        "type": "String"
+      }
+    }
+  },
+  "oplUnnamed": "品番のない行：{n} 行（箱と数だけ読みました）",
+  "@oplUnnamed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

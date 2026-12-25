@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_result.dart';
-import '../../../core/export/xlsx.dart';
+import '../../../core/export/xlsx.dart' show XlsxSheetRows;
+import '../data/file_rows.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/ui/file_drop.dart';
 import '../../../l10n/app_localizations.dart';
@@ -84,7 +85,14 @@ Future<String> pcFirstWords(String name, Uint8List bytes, {PdfTextReader? reader
   try {
     switch (ext) {
       case 'xlsx' || 'xlsm':
-        return [for (final r in readXlsx(bytes).take(20)) r.join(' ')].join('\n');
+        // The sheet that holds something, not a first one left empty (0328).
+        final book = readBook(name, bytes);
+        if (book == null || book.sheets.isEmpty) return '';
+        final first = book.sheets[book.pick];
+        String of(XlsxSheetRows s) => [for (final r in s.rows.take(40)) r.join(' ')].join('\n');
+        // A PL and its INV in one book: the PL's own words told as well.
+        final two = book.sheets.length == 2 ? book.sheets.where((s) => !identical(s, first)).map(of) : const <String>[];
+        return [if (book.sheets.length > 1) first.name, of(first), ...two].join('\n');
       case 'csv' || 'tsv' || 'txt':
         final s = utf8.decode(bytes, allowMalformed: true);
         return s.length > 2000 ? s.substring(0, 2000) : s;

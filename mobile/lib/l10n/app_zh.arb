@@ -2721,5 +2721,13 @@
   "tqMoney": "货款与消费税",
   "tqMoneyHelp": "退税、汇款、抵销、对关联公司的价格",
   "tqImport": "进口与退货",
-  "tqImportHelp": "退货、次品、进口单证、玩具、样品"
+  "tqImportHelp": "退货、次品、进口单证、玩具、样品",
+  "rdnTitle": "请确认读取结果",
+  "rdnSheet": "已读取的工作表（更改后重新读取）",
+  "rdnLook": "需要确认的事项",
+  "rdnOk": "已确认",
+  "oplFromInvoice": "PL没有品号，已从同一文件的发票补上（{n} 行，按顺序和数量核对）",
+  "oplDiffer": "与发票数量不同的行：{n} 行",
+  "oplDifferRow": "PL {pl} ／ 发票 {inv}",
+  "oplUnnamed": "没有品号的行：{n} 行（只读取了箱和数量）"
 }

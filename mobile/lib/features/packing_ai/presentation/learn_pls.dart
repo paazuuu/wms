@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_result.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../goods/data/goods_repository.dart';
-import '../../procurement/data/file_rows.dart' show readSheetRows;
 import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/presentation/pc_file_read.dart' show pcPickFiles;
 import '../../procurement/presentation/pc_ui.dart';
+import '../../shipping/data/own_pl_file.dart';
 import '../../shipping/domain/own_pl.dart';
 import '../data/packing_ai_repository.dart';
 import '../domain/packing_ai.dart';
@@ -68,8 +68,7 @@ Future<void> learnPackingLists(BuildContext context, WidgetRef ref) async {
   for (final f in files) {
     PcOwnPl? pl;
     try {
-      final rows = readSheetRows(f.$1, f.$2);
-      pl = rows == null ? null : pcReadOwnPl(rows);
+      pl = pcOwnPlOfFile(f.$1, f.$2);
     } catch (_) {
       pl = null;
     }

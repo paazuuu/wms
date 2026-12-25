@@ -59,16 +59,28 @@ PcInboxKind? pcInboxKindOfName(String fileName) {
 PcInboxKind? pcInboxKindOfText(String text) {
   final t = text.replaceAll(RegExp(r'[\s　]'), '').toUpperCase();
   bool has(String re) => RegExp(re).hasMatch(t);
-  if (has('輸出許可')) return PcInboxKind.permit;
+  // Some permits print no title a program can read: the customs' own words.
+  if (has('輸出許可|<(AIR|SEA)/EXP>|申告種別区分あて先税関')) return PcInboxKind.permit;
   if (has('振込受付|振込金額|振込控|送金金額')) return PcInboxKind.transfer;
   if (has('請求書|御請求|ご請求')) return PcInboxKind.bill;
-  if (has('BILLOFLADING|AIRWAYBILL')) return PcInboxKind.bl;
+  if (has('BILLOFLADING|AIRWAYBILL|国際複合一貫輸送')) return PcInboxKind.bl;
   if (has('PACKINGLIST')) return PcInboxKind.packing;
+  // A PL with no title: cartons, and their size or weight.
+  if (has('箱番号|箱号|箱號|CTNNO|CARTONNO') && has('重量|サイズ|尺寸|长|長さ|WEIGHT|KG')) return PcInboxKind.packing;
   if (has('INVOICE')) return PcInboxKind.invoice;
   if (has('納品書|納品明細')) return PcInboxKind.delivery;
   if (has('正式発注')) return PcInboxKind.confirm;
   if (has('注文回答|提供可能|回答数')) return PcInboxKind.answer;
-  if (has('発注書|注文書|発注表|注文希望|希望数|発注数|注文数')) return PcInboxKind.order;
+  // By the columns, when nothing says what it is (0328). What went out on a
+  // day, with the supplier's own slip number: a delivery note.
+  if (has('売上日|売上NO|売上数|伝票番号|伝票NO|出荷予定|納品日|出荷日|納品数量') && !has('見積')) {
+    return has('発注数量.*納品数量') ? PcInboxKind.answer : PcInboxKind.delivery;
+  }
+  // A price asked, a day it comes, or 〇 and × against the stock: an answer.
+  if (has('CT[）)]個数|見積NO|見積単価|見積金額|見積日付|確定数|見込数|掛率|原価率|納期') || (has('在庫') && has('[〇○×✕]')) || has('小売価格.*数量')) {
+    return PcInboxKind.answer;
+  }
+  if (has('発注書|注文書|発注表|注文希望|希望数|発注数|注文数|注文CT数|注文合計')) return PcInboxKind.order;
   return null;
 }
 

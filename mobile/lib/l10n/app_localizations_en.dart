@@ -9734,4 +9734,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tqImportHelp => 'returns, defects, papers, toys, samples';
+
+  @override
+  String get rdnTitle => 'Check what was read';
+
+  @override
+  String get rdnSheet => 'Sheet read (choose another to read it instead)';
+
+  @override
+  String get rdnLook => 'Please look at';
+
+  @override
+  String get rdnOk => 'Checked';
+
+  @override
+  String oplFromInvoice(String n) {
+    return 'The PL names no items: taken from the invoice in the same file ($n rows, matched by order and count)';
+  }
+
+  @override
+  String oplDiffer(String n) {
+    return 'Rows whose count is not the invoice\'s: $n';
+  }
+
+  @override
+  String oplDifferRow(String pl, String inv) {
+    return 'PL $pl / invoice $inv';
+  }
+
+  @override
+  String oplUnnamed(String n) {
+    return 'Rows with no item number: $n (cartons and counts only)';
+  }
 }

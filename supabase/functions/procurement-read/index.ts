@@ -69,7 +69,7 @@ import {
   readChecks,
 } from "../_shared/harness.ts";
 import {
-  COLUMN_PLAN_SCHEMA, columnPlanPrompt, columnProfiles, contentChecks, ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, guardColumns,
+  COLUMN_PLAN_SCHEMA, columnPlanPrompt, columnProfiles, contentChecks, ENGLISH_SCHEMA, englishPrompt, expectSection, fillFromExpect, guardColumns, hasCount,
   headerByContent, jansFromRows, PC_KINDS, PC_SCHEMA, pcPrompt, rowsToText, sheetBillHeader, sheetRowsOf, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyEnglish,
   wishDateFromName,
 } from "../_shared/procurement_read.ts";
@@ -311,19 +311,19 @@ Deno.serve(async (req) => {
         // The AI's plan kept with its count even when it named no 品番 or JAN
         // (a 商品コード of JANs taken for a wholesaler's code): the guard below
         // finds the JAN by what the column holds (0295).
-        if (t.col.qty !== undefined) aiCol = t.col;
+        if (hasCount(t.col)) aiCol = t.col;
         for (const w of t.why) await say("info", w);
       } catch (e) {
         await say("info", `AIで列を判断できなかったので見出しで割り当てます（${String((e as Error)?.message ?? e).slice(0, 120)}）`);
       }
       const g = guardColumns(aiCol ?? heads.col, profiles);
       for (const w of g.notes) await say("info", w);
-      if ((g.col.code !== undefined || g.col.jan !== undefined) && g.col.qty !== undefined) plan = { h: heads.h, col: g.col };
+      if ((g.col.code !== undefined || g.col.jan !== undefined) && hasCount(g.col)) plan = { h: heads.h, col: g.col };
     }
     const table = rows && plan ? tableRead(rows, kind, plan) : null;
     if (rows && table) {
       const word: Record<string, string> = {
-        code: "品番", jan: "JAN", maker: "メーカー", name: "品名", cls: "識別", qty: "数量", price: "単価", amount: "金額", pack: "入数", note: "備考",
+        code: "品番", jan: "JAN", maker: "メーカー", name: "品名", cls: "識別", qty: "数量", price: "単価", amount: "金額", pack: "入数", note: "備考", cases: "箱の数",
       };
       const cols = Object.entries(table.columns).map(([k, i]) => `${word[k] ?? k}=${String.fromCharCode(65 + i)}列`).join("・");
       await say("done", `${table.header_row} 行目を見出しとして、判断した列のとおりに写しました（${cols}）`);
@@ -332,7 +332,11 @@ Deno.serve(async (req) => {
       }
       const judged = contentChecks(fillFromExpect(table.lines, expect));
       const lines = judged.lines;
-      const tChecks = readChecks(lines, kind, rows);
+      const tChecks = [
+        ...readChecks(lines, kind, rows),
+        // The sheet as a whole (0328): its own total, answers left open …
+        ...table.notes.map((message, i) => ({ id: `sheet${i}`, ok: false, severity: "warn" as const, message })),
+      ];
       await say("done", `${lines.length} 行を読み取りました（Excel ${lines[0].row_no}〜${lines[lines.length - 1].row_no} 行目）`);
       for (const c of hFailing(tChecks)) await say(c.severity === "error" ? "failed" : "info", `チェック: ${c.message}`);
       if (!hFailing(tChecks).length) await say("done", "チェック: 問題なし（明細・数量・JAN・重なり・読み漏れ）");
