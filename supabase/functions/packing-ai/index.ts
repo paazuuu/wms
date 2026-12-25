@@ -50,7 +50,7 @@ import {
 import {
   acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, hFailing, hHasError, hScore, maxPalletKg, packingChecks, pickBest, proposeEditPrompt,
 } from "../_shared/harness.ts";
-import { cartonFor, type CartonFact, packDraft, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
+import { cartonFor, type CartonFact, codesOf, mixesCodes, packDraft, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
 import { beforeDeadline, PACKING_DEADLINE_MS, PackingCancelled, packingFailCause, packingJob, packingRun } from "../_shared/packing_run.ts";
 
 const cors = {
@@ -180,7 +180,8 @@ Deno.serve(async (req) => {
       // pallet's height and weight to stay under; the fewest pallets.
       await run.step("cartons");
       await readCartons(rpc, input);
-      const spec = palletSpec(await rpc("packing_pallet_settings", {}), body.constraints ? String(body.constraints) : null);
+      const set = await rpc("packing_pallet_settings", {});
+      const spec = palletSpec(set, body.constraints ? String(body.constraints) : null), mix = mixesCodes(set);
       const plan = planPallets(input, spec);
       const lineQty = new Map(input.map((l) => [l.line_no ?? 0, l.qty ?? 0]));
       const figured = <T extends { pallets: ProposalPallet[] }>(p: T): T => {
@@ -204,7 +205,7 @@ Deno.serve(async (req) => {
       // could, or when no AI is wanted (engine 'draft'). Never "no pallets".
       await run.step("draft");
       const classOf = (pl: { lines: { line_no?: number | null }[] }) =>
-        input.find((l) => l.line_no === pl.lines[0]?.line_no)?.class_code ?? null;
+        codesOf(pl.lines.map((x) => input.find((l) => l.line_no === x.line_no)?.class_code));
       // A line the agent moved says why.
       const asProposal = (ps: { no: number; lines: { line_no?: number | null; qty?: number | null }[] }[], rationale: string, moves: AgentMove[] = []) =>
         figured(tidyProposal({
@@ -215,8 +216,9 @@ Deno.serve(async (req) => {
           rationale,
         }, input));
       const withClass = (p: Proposal) => p.pallets.map((pl) => ({ ...pl, class_code: classOf(pl) }));
-      const draft = asProposal(packDraft(input.map((l) => ({ ...l, line_no: l.line_no ?? 0 })), plan, spec),
-        "計算での振り分け（下書き）: 識別コードごとにパレットを分け、重いメーカー・重い商品から順に、高さと重さの上限まで積みました。");
+      const draft = asProposal(packDraft(input.map((l) => ({ ...l, line_no: l.line_no ?? 0 })), plan, spec, mix),
+        "計算での振り分け（下書き）: 識別コードごとに、重いメーカー・重い商品から順に、高さと重さの上限まで積みました。" +
+          (mix ? "識別コードが違っても、全部が1枚に収まるパレットはまとめています。" : "識別コードが違う商品は、別のパレットにしています。"));
       const engine = ["gemini", "claude", "draft"].includes(String(body.engine)) ? String(body.engine) : "auto";
       const claude = engine === "auto" || engine === "claude" ? await claudeKey() : null;
       const start = withClass(draft) as unknown as AgentPallet[];
@@ -228,8 +230,8 @@ Deno.serve(async (req) => {
       };
       const refineWith = async (md: string, ai: "gemini" | "claude", until: number, rounds = AGENT_ROUNDS) => {
         const got = await runAgent({
-          prompt: draftAgentPrompt({ lines: input, now: draftText(withClass(draft)), examples, rulesMd: md, lessons, constraints, pallet: { spec, plan } }),
-          start, look, rounds,
+          prompt: draftAgentPrompt({ mix, lines: input, now: draftText(withClass(draft)), examples, rulesMd: md, lessons, constraints, pallet: { spec, plan } }),
+          start, look, rounds, mix: mix && "merge",
           // A round takes some 5–40 seconds: none begun that would not end.
           until: until - 30_000,
           ask: (prompt) => beforeDeadline(
@@ -549,8 +551,7 @@ Deno.serve(async (req) => {
       })).filter((p) => Number.isSafeInteger(p.no) && p.lines.length);
       if (!put.length) return json({ message: "pallets are required" }, 400);
       for (const p of put) {
-        const cs = new Set(p.lines.map((l) => (input.find((x) => x.line_no === l.line_no)?.class_code ?? "").toUpperCase()));
-        p.class_code = [...cs].sort().join("+") || null;
+        p.class_code = codesOf(p.lines.map((l) => input.find((x) => x.line_no === l.line_no)?.class_code));
       }
       // Those a person let be higher than the limit (0325).
       const tallOk = new Set((Array.isArray(body.pallets) ? body.pallets : []).filter((p: Record<string, unknown>) => p?.tall_ok === true).map((p: Record<string, unknown>) => Number(p.no)));
@@ -574,13 +575,15 @@ Deno.serve(async (req) => {
       const talk: Talk[] = (Array.isArray(body.talk) ? body.talk : []).slice(-6).map((t: Record<string, unknown>) => ({
         role: t?.role === "agent" ? "agent" as const : "person" as const, text: String(t?.text ?? "").slice(0, 600),
       })).filter((t) => t.text);
+      const mix = mixesCodes(settings);
       const prompt = askAgentPrompt({
+        mix,
         message, talk, made: body.made ? String(body.made).slice(0, 1500) : null, lines: input, now: look(put).text,
         rulesMd: known.rules.body_md ?? "", lessons: known.lessons, examples: known.examples.slice(0, 2), constraints, pallet: { spec, plan },
       });
       const work = (ai: "gemini" | "claude", key: Awaited<ReturnType<typeof claudeKey>>, until: number) =>
         runAgent({
-          prompt, start: put, look, mix: mayMix(message), until: until - 30_000,
+          prompt, start: put, look, mix: mayMix(message) || (mix && "merge"), until: until - 30_000,
           ask: (t) => beforeDeadline(
             ai === "gemini"
               ? geminiLight([{ text: t }], AGENT_SCHEMA, "packing_ask", true)

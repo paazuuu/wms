@@ -33,6 +33,7 @@ Map<String, Object?> stackPlan({
     'deck': set.deckCm,
     'maxH': set.maxHeightCm,
     'maxKg': set.maxKg,
+    'mixOk': set.mixCodes,
     'usual': {'l': set.baseLCm, 'w': set.baseWCm, 'size': set.standard.label},
     'sizes': [for (final x in set.choices) {'l': x.lCm, 'w': x.wCm, 'size': x.label, 'name': x.name}],
     'saves': saves,

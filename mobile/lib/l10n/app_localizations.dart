@@ -15967,6 +15967,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{s}: 高さ 約{h}cmになり、上限{max}cmを超えます'**
   String pzSizeHigh(String s, String h, String max);
+
+  /// No description provided for @pzCodes.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コード（HL・BLなど）が違う商品'**
+  String get pzCodes;
+
+  /// No description provided for @pzCodesFit.
+  ///
+  /// In ja, this message translates to:
+  /// **'1枚に収まるなら混ぜる'**
+  String get pzCodesFit;
+
+  /// No description provided for @pzCodesNever.
+  ///
+  /// In ja, this message translates to:
+  /// **'必ず分ける'**
+  String get pzCodesNever;
+
+  /// No description provided for @pzCodesFitHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'2枚の荷物が全部1枚に収まるときは、いっしょに載せます。収まらないときは分けます。'**
+  String get pzCodesFitHelp;
+
+  /// No description provided for @pzCodesNeverHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'1箱だけでも、別のパレットにします。'**
+  String get pzCodesNeverHelp;
+
+  /// No description provided for @psCodes.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コードが違う商品: {s}'**
+  String psCodes(String s);
+
+  /// No description provided for @agShares.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コード {c} をいっしょに載せています（設定: 1枚に収まるなら混ぜる）'**
+  String agShares(String c);
+
+  /// No description provided for @agOnlyClass.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コード {c} の商品だけです'**
+  String agOnlyClass(String c);
 }
 
 class _AppLocalizationsDelegate

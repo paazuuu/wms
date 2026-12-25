@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { cartonFor, cartonsOn, estimateLine, packDraft, PALLET_DEFAULTS, palletFigures, palletSpec, planPallets, splitTall, tareEstimate } from "./pallet_plan.ts";
+import { cartonFor, cartonsOn, codesOf, estimateLine, mixesCodes, packDraft, PALLET_DEFAULTS, palletFigures, palletSpec, planPallets, splitTall, tareEstimate } from "./pallet_plan.ts";
 
 const spec = PALLET_DEFAULTS;
 
@@ -125,6 +125,30 @@ Deno.test("what is left of many products shares cartons: ten tenths are one cart
   const d = packDraft(lines, plan, spec);
   assertEquals([d.length, d[0].lines.length], [1, 40]);
   assertEquals(palletFigures(d[0], plan, new Map(lines.map((l) => [l.line_no, 10])), spec).cartons, 4);
+});
+
+Deno.test("different codes: apart when so set, else two pallets made one where all of both goes on it (0326)", () => {
+  const pen = { pcs: 1000, l: 40, w: 30, h: 25, kg: 18 }, big = { pcs: 10, l: 60, w: 40, h: 40, kg: 12 };
+  const few = [
+    { line_no: 1, qty: 2000, class_code: "HL", carton: pen }, { line_no: 2, qty: 900, class_code: "HL", carton: pen },
+    { line_no: 3, qty: 400, class_code: "BL", carton: pen },
+  ];
+  const plan = planPallets(few, spec);
+  assertEquals(packDraft(few, plan, spec).map((p) => p.class_code), ["BL", "HL"]);
+  const one = packDraft(few, plan, spec, true);
+  assertEquals(one.map((p) => [p.no, p.class_code, p.lines.reduce((a, l) => a + l.qty, 0)]), [[1, "BL+HL", 3300]]);
+  // Two that are full stay apart; the few go onto the one with room.
+  const lots = [
+    { line_no: 1, qty: 130, class_code: "BL", carton: big }, { line_no: 2, qty: 100, class_code: "HL", carton: big },
+    { line_no: 3, qty: 400, class_code: null, carton: pen },
+  ];
+  const all = planPallets(lots, spec), qty = new Map(lots.map((l) => [l.line_no, l.qty]));
+  const apart = packDraft(lots, all, spec), some = packDraft(lots, all, spec, true);
+  assert(some.length < apart.length && some.length >= 2, `${some.length} of ${apart.length}`);
+  for (const l of lots) assertEquals(some.flatMap((p) => p.lines).filter((x) => x.line_no === l.line_no).reduce((a, x) => a + x.qty, 0), l.qty);
+  for (const p of some) assert(palletFigures(p, all, qty, spec).height_cm <= spec.max_height_cm);
+  assertEquals([null, {}, { mix_codes: "fit" }, { mix_codes: "never" }].map(mixesCodes), [true, true, true, false]);
+  assertEquals([[null, ""], ["hl", "BL", null], ["BL+HL", "HL"], ["BL"]].map(codesOf), [null, "BL+HL+なし", "BL+HL", "BL"]);
 });
 
 Deno.test("a pallet is as high as its cartons stacked, not as their volume says", () => {

@@ -9532,4 +9532,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String pzSizeHigh(String s, String h, String max) {
     return '$s: about $h cm high, over the limit of $max cm';
   }
+
+  @override
+  String get pzCodes => 'Goods with different codes (HL, BL …)';
+
+  @override
+  String get pzCodesFit => 'Together if they fit on one pallet';
+
+  @override
+  String get pzCodesNever => 'Always apart';
+
+  @override
+  String get pzCodesFitHelp =>
+      'Two pallets are made one when all of both fits on it; otherwise they stay apart.';
+
+  @override
+  String get pzCodesNeverHelp =>
+      'Even a single carton gets a pallet of its own.';
+
+  @override
+  String psCodes(String s) {
+    return 'Goods with different codes: $s';
+  }
+
+  @override
+  String agShares(String c) {
+    return 'Codes $c are together (as set: together if they fit on one pallet)';
+  }
+
+  @override
+  String agOnlyClass(String c) {
+    return 'Only goods with code $c';
+  }
 }

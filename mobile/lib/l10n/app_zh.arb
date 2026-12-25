@@ -2667,5 +2667,13 @@
   "pzAllowYes": "已确认，允许",
   "pzOver": "比托盘大、会伸出的箱子: {n}",
   "pzSizeFits": "{s}: 放得下（高约{h}cm）",
-  "pzSizeHigh": "{s}: 高约{h}cm，超过上限{max}cm"
+  "pzSizeHigh": "{s}: 高约{h}cm，超过上限{max}cm",
+  "pzCodes": "识别码（HL、BL等）不同的商品",
+  "pzCodesFit": "能放进一个托盘就放在一起",
+  "pzCodesNever": "一定分开",
+  "pzCodesFitHelp": "两个托盘的货物能全部放进一个托盘时放在一起，放不下时分开。",
+  "pzCodesNeverHelp": "即使只有一箱，也放在另一个托盘。",
+  "psCodes": "识别码不同的商品：{s}",
+  "agShares": "识别码 {c} 放在一起（设置：能放进一个托盘就放在一起）",
+  "agOnlyClass": "只有识别码 {c} 的商品"
 }

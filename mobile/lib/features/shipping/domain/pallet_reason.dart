@@ -20,6 +20,9 @@ enum PalletWhyKind {
   /// Several ([codes]): to be looked at.
   mixed,
 
+  /// Several ([codes]), as the settings let them.
+  shares,
+
   /// Whose goods weigh most here: [makers].
   makers,
 
@@ -101,9 +104,9 @@ Map<int, List<PalletWhy>> palletReasons({
         final out = <PalletWhy>[];
         final here = on[n]!, load = loads[n], cls = classes[n]!;
         if (cls.length > 1) {
-          out.add(PalletWhy(PalletWhyKind.mixed, [(cls.map((c) => c.isEmpty ? '—' : c).toList()..sort()).join('・')]));
+          out.add(PalletWhy(set.mixCodes ? PalletWhyKind.shares : PalletWhyKind.mixed, [(cls.map((c) => c.isEmpty ? '—' : c).toList()..sort()).join('・')]));
         } else if (all.length > 1) {
-          out.add(cls.single.isEmpty ? const PalletWhy(PalletWhyKind.noClass) : PalletWhy(PalletWhyKind.oneClass, [cls.single]));
+          out.add(cls.single.isEmpty ? const PalletWhy(PalletWhyKind.noClass) : PalletWhy(PalletWhyKind.oneClass, [cls.single, if (set.mixCodes) 'fit']));
         }
         final by = <String, double>{};
         for (final e in here) {
@@ -134,10 +137,12 @@ Map<int, List<PalletWhy>> palletReasons({
             out.add(PalletWhy(PalletWhyKind.room, ['$left']));
             final o = nos.where((o) => o != n && loads[o] != null && fits(load, loads[o]!)).toList();
             // Said once, on the later of the two.
-            final same = o.where((x) => x < n && cls.length == 1 && classes[x]!.length == 1 && classes[x]!.single == cls.single).firstOrNull;
+            final same = o
+                .where((x) => x < n && (set.mixCodes || (cls.length == 1 && classes[x]!.length == 1 && classes[x]!.single == cls.single)))
+                .firstOrNull;
             if (same != null) {
               out.add(PalletWhy(PalletWhyKind.joins, ['$same', '${together(load, loads[same]!)}', (load.loadKg + loads[same]!.kg).toStringAsFixed(0)]));
-            } else {
+            } else if (!set.mixCodes) {
               final other = o.where((x) => classes[x]!.intersection(cls).isEmpty).firstOrNull;
               if (other != null) out.add(PalletWhy(PalletWhyKind.apart, ['$other']));
             }

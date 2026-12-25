@@ -35,6 +35,7 @@ class PackingSection extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(l.psNow(name(s.standard)), style: const TextStyle(fontWeight: FontWeight.w600)),
         if (s.choices.length > 1) Text(l.psOthers(s.choices.skip(1).map(name).join('・'))),
+        Text(l.psCodes(s.mixCodes ? l.pzCodesFit : l.pzCodesNever)),
         Text(l.psCartons('$n')),
         const SizedBox(height: 12),
         Wrap(spacing: 12, runSpacing: 8, children: [

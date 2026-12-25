@@ -63,6 +63,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
   late _SizeRow _usual = _sizes.first;
   final _gone = <_SizeRow>[];
   bool _bad = false;
+  late bool _mix = widget.s.mixCodes;
   late final _height = TextEditingController(text: _t(widget.s.maxHeightCm));
   late final _maxKg = TextEditingController(text: _t(widget.s.maxKg));
   late final _wrap = TextEditingController(text: _t(widget.s.wrapKg));
@@ -149,6 +150,23 @@ class _SettingsDialogState extends State<_SettingsDialog> {
             ),
             const Divider(),
             const SizedBox(height: 8),
+            Text(l.pzCodes, style: t.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SegmentedButton<bool>(
+                key: const ValueKey('cb-mix'),
+                segments: [
+                  ButtonSegment(value: true, label: Text(l.pzCodesFit)),
+                  ButtonSegment(value: false, label: Text(l.pzCodesNever)),
+                ],
+                selected: {_mix},
+                onSelectionChanged: (v) => setState(() => _mix = v.single),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(_mix ? l.pzCodesFitHelp : l.pzCodesNeverHelp, style: t.textTheme.bodySmall),
+            const SizedBox(height: 14),
             field('cb-height', _height, l.cbMaxHeight, 'cm', help: l.cbMaxHeightHelp),
             field('cb-max-kg', _maxKg, l.cbMaxKg, 'kg'),
             field('cb-wrap-kg', _wrap, l.cbWrapKg, 'kg'),
@@ -177,6 +195,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
               packingKg: _n(_packing) ?? d.packingKg,
               boardKgM2: _n(_board) ?? d.boardKgM2,
               sizes: [for (final r in rows) r.size!],
+              mixCodes: _mix,
             ));
           },
           child: Text(l.cbSave),

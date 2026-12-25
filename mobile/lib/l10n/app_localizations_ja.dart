@@ -9364,4 +9364,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String pzSizeHigh(String s, String h, String max) {
     return '$s: 高さ 約${h}cmになり、上限${max}cmを超えます';
   }
+
+  @override
+  String get pzCodes => '識別コード（HL・BLなど）が違う商品';
+
+  @override
+  String get pzCodesFit => '1枚に収まるなら混ぜる';
+
+  @override
+  String get pzCodesNever => '必ず分ける';
+
+  @override
+  String get pzCodesFitHelp => '2枚の荷物が全部1枚に収まるときは、いっしょに載せます。収まらないときは分けます。';
+
+  @override
+  String get pzCodesNeverHelp => '1箱だけでも、別のパレットにします。';
+
+  @override
+  String psCodes(String s) {
+    return '識別コードが違う商品: $s';
+  }
+
+  @override
+  String agShares(String c) {
+    return '識別コード $c をいっしょに載せています（設定: 1枚に収まるなら混ぜる）';
+  }
+
+  @override
+  String agOnlyClass(String c) {
+    return '識別コード $c の商品だけです';
+  }
 }

@@ -23,10 +23,11 @@ PcPackLine _l(int id, String code, int qty, {int pallet = 1, String? cls = 'TA',
 
 PcPalletLoad _load({required double kg, required double m3, required int cm}) => PcPalletLoad(cartons: 4, loadKg: kg, baseKg: 2, m3: m3, heightCm: cm);
 
-const _set = PcPalletSettings(maxHeightCm: 140, deckCm: 15, maxKg: 500, palletKg: 2);
+const _set = PcPalletSettings(maxHeightCm: 140, deckCm: 15, maxKg: 500, palletKg: 2, mixCodes: false);
+const _mix = PcPalletSettings(maxHeightCm: 140, deckCm: 15, maxKg: 500, palletKg: 2);
 
-Map<int, List<PalletWhy>> _why(List<PcPackLine> lines, Map<int, PcPalletLoad> loads, {PkProposal? made}) =>
-    palletReasons(lines: lines, loads: loads, kgOf: (e) => e.weightKg ?? 0, set: _set, made: made);
+Map<int, List<PalletWhy>> _why(List<PcPackLine> lines, Map<int, PcPalletLoad> loads, {PkProposal? made, PcPalletSettings set = _set}) =>
+    palletReasons(lines: lines, loads: loads, kgOf: (e) => e.weightKg ?? 0, set: set, made: made);
 
 Iterable<PalletWhyKind> _kinds(List<PalletWhy>? w) => w!.map((x) => x.kind);
 
@@ -83,6 +84,20 @@ void main() {
     expect(_kinds(w[1]), containsAll([PalletWhyKind.oneClass, PalletWhyKind.room, PalletWhyKind.apart]));
     expect(_kinds(w[1]), isNot(contains(PalletWhyKind.joins)));
     expect(w[1]!.firstWhere((x) => x.kind == PalletWhyKind.apart).args, ['2']);
+  });
+
+  test('codes that may share a pallet (0326): two that go on one are said to, and together is no fault', () {
+    final loads = {1: _load(kg: 60, m3: .4, cm: 60), 2: _load(kg: 60, m3: .4, cm: 60)};
+    final apart = _why([_l(1, 'A', 10), _l(2, 'B', 10, pallet: 2, cls: 'TB')], loads, set: _mix);
+    expect(_kinds(apart[2]), contains(PalletWhyKind.joins));
+    expect([..._kinds(apart[1]), ..._kinds(apart[2])], isNot(contains(PalletWhyKind.apart)));
+    expect(palletWhyText(AppLocalizationsJa(), apart[1]!.first), '識別コード TA の商品だけです');
+    final one = _why([_l(1, 'A', 10), _l(2, 'B', 10, cls: 'TB')], {1: loads[1]!}, set: _mix)[1]!.first;
+    expect((one.kind, one.args.single, one.look), (PalletWhyKind.shares, 'TA・TB', false));
+    expect(_why([_l(1, 'A', 10), _l(2, 'B', 10, cls: 'TB')], {1: loads[1]!})[1]!.first.look, true);
+    // Kept as set; nothing kept: together.
+    expect(PcPalletSettings.fromJson(_set.toJson()).mixCodes, false);
+    expect((PcPalletSettings.fromJson(null).mixCodes, _mix.toJson()['mix_codes']), (true, 'fit'));
   });
 
   test('two of one code that would fit on one: said on the later, with what it would come to', () {

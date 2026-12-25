@@ -274,6 +274,7 @@ class PcPalletSettings {
     this.packingKg = 0.1,
     this.boardKgM2 = 0.65,
     this.sizes = const [],
+    this.mixCodes = true,
   });
 
   factory PcPalletSettings.fromJson(Object? v) {
@@ -290,8 +291,13 @@ class PcPalletSettings {
       packingKg: _d(j['packing_kg']) ?? d.packingKg,
       boardKgM2: _d(j['board_kg_m2']) ?? d.boardKgM2,
       sizes: [for (final e in j['sizes'] is List ? j['sizes'] as List : const []) PcPalletSize.read(e)].whereType<PcPalletSize>().toList(),
+      mixCodes: j['mix_codes'] != 'never',
     );
   }
+
+  /// Goods of different 識別コード may share a pallet where all of two goes
+  /// on one (0326); if not, they never do.
+  final bool mixCodes;
 
   /// The sizes registered (0317), as kept.
   final List<PcPalletSize> sizes;
@@ -330,6 +336,7 @@ class PcPalletSettings {
         'packing_kg': packingKg,
         'board_kg_m2': boardKgM2,
         'sizes': [for (final s in choices) s.toJson()],
+        'mix_codes': mixCodes ? 'fit' : 'never',
       };
 }
 

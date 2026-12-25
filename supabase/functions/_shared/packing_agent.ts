@@ -10,7 +10,7 @@
 // a person put right or told it, each counted by how often it was seen.
 
 import { type Diff, diffText, type Example, exampleText, lineText, type PLine, palletText } from "./packing_ai.ts";
-import type { PalletSpec, Plan } from "./pallet_plan.ts";
+import { codesOf, type PalletSpec, type Plan } from "./pallet_plan.ts";
 
 export type AgentLine = PLine & { class_code?: string | null };
 export type AgentPallet = { no: number; class_code?: string | null; lines: { line_no: number; qty: number }[] };
@@ -54,12 +54,16 @@ const text = (v: unknown, max: number) => {
   return t === "" || t.toLowerCase() === "null" ? null : t.slice(0, max);
 };
 
+/** How far goods of different 識別コード may share a pallet. */
+export type Mix = boolean | "merge";
+
 /** The actions done on a copy of [pallets], each checked: the line must be
  * on [from] with as many; [to] an existing pallet or one just after the
  * last. qty 0 (or a merge): all of it. Goods of another 識別コード only
- * when [mix] (a person asked for it). The numbers stay as they are, so that
+ * when [mix]: true, a person asked for it; "merge", the settings let a whole
+ * pallet go onto one of another code. The numbers stay as they are, so that
  * the next round means the same pallets. */
-export function applyActions(pallets: AgentPallet[], raw: unknown, mix = false): { pallets: AgentPallet[]; done: AgentMove[]; skipped: string[] } {
+export function applyActions(pallets: AgentPallet[], raw: unknown, mix: Mix = false): { pallets: AgentPallet[]; done: AgentMove[]; skipped: string[] } {
   const ps = pallets.map((p) => ({ ...p, lines: p.lines.map((l) => ({ ...l })) }));
   const done: AgentMove[] = [];
   const skipped: string[] = [];
@@ -83,12 +87,15 @@ export function applyActions(pallets: AgentPallet[], raw: unknown, mix = false):
       skipped.push(`${what}: 移す先 P${to} がない`);
       continue;
     }
-    if (dst?.lines.length && (src.class_code ?? null) !== (dst.class_code ?? null) && !mix) {
+    const both = dst?.lines.length ? codesOf([src.class_code, dst.class_code]) : null;
+    const other = !!dst?.lines.length && both !== codesOf([dst.class_code]);
+    const same = (src.class_code ?? null) === (dst?.class_code ?? null);
+    if (dst?.lines.length && !same && !mix || other && mix === "merge" && !merge) {
       skipped.push(`${what}: 識別コードの違うパレットには移さない`);
       continue;
     }
     if (!dst) ps.push(dst = { no: to, class_code: src.class_code, lines: [] });
-    else if (!dst.lines.length) dst.class_code = src.class_code;
+    else dst.class_code = dst.lines.length ? both : src.class_code;
     for (const l of lines) {
       const q = merge || qty === 0 ? l.qty : qty;
       l.qty -= q;
@@ -132,7 +139,7 @@ export async function runAgent(p: {
   start: AgentPallet[];
   ask: (prompt: string) => Promise<Record<string, unknown>>;
   look: (pallets: AgentPallet[]) => Looked;
-  mix?: boolean;
+  mix?: Mix;
   rounds?: number;
   /** No new round after this (ms since the epoch). */
   until?: number;
@@ -234,6 +241,8 @@ type Told = {
   examples: Example[];
   constraints?: string | null;
   pallet: { spec: PalletSpec; plan: Plan };
+  /** The settings let two pallets of different 識別コード be made one. */
+  mix?: boolean;
 };
 
 function known(p: Told): (string | null)[] {
@@ -277,7 +286,9 @@ export function draftAgentPrompt(p: Told): string {
     ...known(p),
     "## 答え方",
     ...HOW,
-    "- 識別コードの違う商品は同じパレットに混ぜない。",
+    p.mix
+      ? "- 識別コードの違うパレットは、荷物を全部合わせて1枚に収まるときだけ merge で一緒にする（少ない箱だけのパレットを残さない）。収まらないときは分けたままにし、move で一部だけ混ぜない。もう混ざっているパレットは分け直さない。"
+      : "- 識別コードの違う商品は同じパレットに混ぜない。",
     "- reply に、全体をどう考えて分けたか（直したこと、直さなかった理由、どの「覚えたこと」を使ったか）を日本語で2〜4文。書いてあることと計算の数字だけを使い、推測は書かない。",
     "- lesson は空文字にする。",
   ].filter((l) => l !== null).join("\n");
@@ -299,7 +310,9 @@ export function askAgentPrompt(p: Told & { message: string; talk: Talk[]; made?:
     "## 答え方",
     ...HOW,
     "- 頼まれていないところは動かさない。",
-    "- 識別コードの違う商品は、担当者がはっきり「混ぜてよい」と言ったときだけ混ぜる。",
+    p.mix
+      ? "- 識別コードの違うパレットは、荷物を全部合わせて1枚に収まるなら merge で一緒にしてよい。一部だけ混ぜるのは、担当者がはっきり「混ぜてよい」と言ったときだけ。"
+      : "- 識別コードの違う商品は、担当者がはっきり「混ぜてよい」と言ったときだけ混ぜる。",
     "- reply は担当者への返事。日本語で1〜4文、何をどうしたか・なぜか。質問には数字を挙げて理由を答える。情報にないことは「分かりません」と書く。できなかったことは正直に書く。",
     "- lesson は、担当者が今後もずっと守ってほしいことを言ったとき（「いつも」「今後は」「〜は混ぜないで」など）だけ、次から使える1文にする。今回だけのこと・質問には空文字。",
   ].filter((l) => l !== null).join("\n");

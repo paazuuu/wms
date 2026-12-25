@@ -11,7 +11,8 @@ import '../domain/pallet_reason.dart';
 String palletWhyText(AppLocalizations l, PalletWhy w) {
   final a = w.args;
   return switch (w.kind) {
-    PalletWhyKind.oneClass => l.agOneClass(a[0]),
+    PalletWhyKind.oneClass => a.length > 1 ? l.agOnlyClass(a[0]) : l.agOneClass(a[0]),
+    PalletWhyKind.shares => l.agShares(a[0]),
     PalletWhyKind.noClass => l.agNoClass,
     PalletWhyKind.mixed => l.agMixed(a[0]),
     PalletWhyKind.makers => a[1] == '1' ? l.agMaker(a[0]) : l.agMakers(a[1], a[0]),

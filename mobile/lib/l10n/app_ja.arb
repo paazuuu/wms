@@ -8082,5 +8082,34 @@
         "type": "String"
       }
     }
+  },
+  "pzCodes": "識別コード（HL・BLなど）が違う商品",
+  "pzCodesFit": "1枚に収まるなら混ぜる",
+  "pzCodesNever": "必ず分ける",
+  "pzCodesFitHelp": "2枚の荷物が全部1枚に収まるときは、いっしょに載せます。収まらないときは分けます。",
+  "pzCodesNeverHelp": "1箱だけでも、別のパレットにします。",
+  "psCodes": "識別コードが違う商品: {s}",
+  "@psCodes": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "agShares": "識別コード {c} をいっしょに載せています（設定: 1枚に収まるなら混ぜる）",
+  "@agShares": {
+    "placeholders": {
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "agOnlyClass": "識別コード {c} の商品だけです",
+  "@agOnlyClass": {
+    "placeholders": {
+      "c": {
+        "type": "String"
+      }
+    }
   }
 }

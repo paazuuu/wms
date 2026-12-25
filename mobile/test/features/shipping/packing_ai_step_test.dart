@@ -358,6 +358,12 @@ void main() {
     await tapMenu(tester, 'pai-more', 'pai-settings');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('cb-height')), '120');
+    // Different codes (0326): together if they fit on one, unless set so.
+    expect(find.textContaining('2枚の荷物が全部1枚に収まるときは'), findsOneWidget);
+    await tester.ensureVisible(find.text('必ず分ける'));
+    await tester.tap(find.text('必ず分ける'));
+    await tester.pump();
+    expect(find.textContaining('1箱だけでも'), findsOneWidget);
     // 1100×1100 mm unless another is made the usual one.
     expect(find.widgetWithText(TextField, '1100'), findsNWidgets(2));
     await tester.enterText(find.byKey(const ValueKey('cb-size-kg-0')), '15');
@@ -374,6 +380,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('cb-settings-save')));
     await tester.pumpAndSettle();
     expect((repo.pallet.maxHeightCm, repo.pallet.palletKg, repo.pallet.wrapKg), (120.0, 15.0, 0.5));
+    expect(repo.pallet.mixCodes, false);
     expect(repo.pallet.standard.label, '1100×1100mm');
     expect([for (final s in repo.pallet.choices) s.toJson()], [
       {'l_cm': 110.0, 'w_cm': 110.0, 'kg': 15.0},

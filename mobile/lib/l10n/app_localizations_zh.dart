@@ -9300,4 +9300,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String pzSizeHigh(String s, String h, String max) {
     return '$s: 高约${h}cm，超过上限${max}cm';
   }
+
+  @override
+  String get pzCodes => '识别码（HL、BL等）不同的商品';
+
+  @override
+  String get pzCodesFit => '能放进一个托盘就放在一起';
+
+  @override
+  String get pzCodesNever => '一定分开';
+
+  @override
+  String get pzCodesFitHelp => '两个托盘的货物能全部放进一个托盘时放在一起，放不下时分开。';
+
+  @override
+  String get pzCodesNeverHelp => '即使只有一箱，也放在另一个托盘。';
+
+  @override
+  String psCodes(String s) {
+    return '识别码不同的商品：$s';
+  }
+
+  @override
+  String agShares(String c) {
+    return '识别码 $c 放在一起（设置：能放进一个托盘就放在一起）';
+  }
+
+  @override
+  String agOnlyClass(String c) {
+    return '只有识别码 $c 的商品';
+  }
 }

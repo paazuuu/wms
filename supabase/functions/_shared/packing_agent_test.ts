@@ -33,6 +33,9 @@ Deno.test("the agent's actions: good ones done, wrong ones left with a reason, n
   assertEquals(applyActions(start, null).pallets, start);
   // Mixed only when a person said so.
   assertEquals(applyActions(start, [act({ do: "merge", from: 3, to: 2 })], true).pallets.length, 2);
+  // The settings let a whole pallet go onto one of another code, not a part.
+  const m = applyActions(start, [act({ line_no: 3, from: 2, to: 3, qty: 10 }), act({ do: "merge", from: 3, to: 2 }), act({ line_no: 2, from: 1, to: 2, qty: 5 })], "merge");
+  assertEquals([m.skipped.length, m.pallets.map((p) => p.class_code), total(m.pallets)], [1, ["BL", "BL+HL"], 210]);
   assertEquals(["混ぜてもいいのでまとめて", "混載OK", "混ぜないで", "P5とP7をまとめて", "混ぜていい？"].map(mayMix), [true, true, false, false, true]);
 });
 
@@ -100,6 +103,8 @@ Deno.test("what the agent is told: the rules, what it has learnt, the pallets as
   };
   const d = draftAgentPrompt(base);
   for (const x of ["# 決まり", "テスト玩具は1枚にまとめる（2回）", "［BL］#1 / TN-1", "高さ120cmまで", "P1［BL］: #1×140"]) assert(d.includes(x), x);
+  assert(d.includes("同じパレットに混ぜない") && !draftAgentPrompt({ ...base, mix: true }).includes("同じパレットに混ぜない"));
+  assert(draftAgentPrompt({ ...base, mix: true }).includes("1枚に収まるときだけ merge"));
   const a = askAgentPrompt({ ...base, message: "なぜP1だけ？", talk: [{ role: "person", text: "前の話" }], made: "重い順" });
   for (const x of ["## 担当者から\nなぜP1だけ？", "担当者: 前の話", "重い順"]) assert(a.includes(x), x);
 });

@@ -11500,6 +11500,19 @@ google-research/harness2（Harness²: Recursive Agent Harnessing for an Open Wor
   （出庫の画面・3Dの画面の両方。3Dでもサイズを選べる）。サイズを書いている途中は標準のサイズで計算する。
 - 試験: `carton_stack_test.dart`、`stack3d_test.dart`、`pallet_plan_test.ts`、`tools/stack3d/*_test.mjs`。
 
+## 識別コードが違う商品を同じパレットに載せる（0326）
+
+- 前は、識別コード（HL・BL など）が違う商品は必ず別のパレットだった。1箱しかないコードがあると、その1箱だけで1枚になっていた。
+- **設定**（「パレット・梱包の設定」、`pc_settings` 'pallet' の `mix_codes`）:
+  - `fit` = 1枚に収まるなら混ぜる（既定。何も設定していないときも）。コードごとに分けたあと、2枚の荷物が**全部**1枚に収まる
+    （積んだ高さと重さの上限の中）ときは1枚にする。収まらないときは分けたまま。
+  - `never` = 必ず分ける（前と同じ）。
+- 計算: `packDraft(…, mix)` の `shareCodes`。少ないパレットから順に、いちばん詰まっていて載せられるパレットへ。
+- AI: `fit` のときは、パレットごとまとめる（merge）ことだけ違うコードへできる。商品を1つずつ混ぜるのは、人がはっきり「混ぜてよい」と頼んだときだけ。
+  AIが読む「パッキングの決まり」の「違う商品はパレットを分ける」は、「設定のとおりにする」に変えた（新しい版。人が書き直していれば触らない）。
+- 画面: `fit` のときは、混ざっていても警告にせず、一緒に載せていると伝えるだけ。まとめられる2枚があれば「理由」で知らせる。`never` のときは前と同じ赤・黄の知らせ。
+- 試験: `pallet_plan_test.ts`、`packing_agent_test.ts`、Flutter の `packing_agent_test.dart`・`packing_ai_step_test.dart`。
+
 ## Rollout discipline
 
 - One concern per migration; each reversible in intent (inactivate, not destroy).

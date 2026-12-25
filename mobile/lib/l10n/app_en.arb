@@ -2667,5 +2667,13 @@
   "pzAllowYes": "Checked: allow it",
   "pzOver": "Cartons bigger than the pallet, sticking out: {n}",
   "pzSizeFits": "{s}: they fit (about {h} cm high)",
-  "pzSizeHigh": "{s}: about {h} cm high, over the limit of {max} cm"
+  "pzSizeHigh": "{s}: about {h} cm high, over the limit of {max} cm",
+  "pzCodes": "Goods with different codes (HL, BL …)",
+  "pzCodesFit": "Together if they fit on one pallet",
+  "pzCodesNever": "Always apart",
+  "pzCodesFitHelp": "Two pallets are made one when all of both fits on it; otherwise they stay apart.",
+  "pzCodesNeverHelp": "Even a single carton gets a pallet of its own.",
+  "psCodes": "Goods with different codes: {s}",
+  "agShares": "Codes {c} are together (as set: together if they fit on one pallet)",
+  "agOnlyClass": "Only goods with code {c}"
 }

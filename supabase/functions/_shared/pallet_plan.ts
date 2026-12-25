@@ -428,15 +428,69 @@ export function splitTall<P extends SplitPallet>(
 export type DraftLine = PlanLine & { line_no: number; product_code?: string | null; maker?: string | null; class_code?: string | null };
 export type DraftPallet = { no: number; class_code: string | null; lines: { line_no: number; qty: number }[] };
 
+/** Whether goods of different 識別コード may share a pallet, as set in the
+ * pallet settings (0326): yes, where that makes one pallet of two, unless
+ * set to 'never'. */
+export const mixesCodes = (raw: unknown) => !(raw && typeof raw === "object" && (raw as Record<string, unknown>).mix_codes === "never");
+
+/** The 識別コード of what is on a pallet in a word: "BL", "BL+HL"; those with
+ * none are told ("なし") only beside others. Null: none has one. */
+export function codesOf(codes: Iterable<string | null | undefined>): string | null {
+  const all = new Set([...codes].flatMap((c) => (String(c ?? "").trim().toUpperCase() || "なし").split("+")));
+  if (all.size === 1 && all.has("なし")) return null;
+  return [...all].sort((a, b) => (a === "なし" ? 1 : b === "なし" ? -1 : a.localeCompare(b))).join("+");
+}
+
+/** Two pallets of different 識別コード made one, again and again, where all
+ * that is on both goes on one (height as stacked, and weight): the emptiest
+ * first, onto the fullest that takes it. So a few cartons do not get a
+ * pallet to themselves. */
+function shareCodes(pallets: DraftPallet[], plan: Plan, lineQty: Map<number, number>, spec: PalletSpec): DraftPallet[] {
+  const space = (spec.base_l_cm * spec.base_w_cm * Math.max(10, spec.max_height_cm - spec.deck_cm)) / 1e6;
+  const size = (p: DraftPallet) => {
+    let m3 = 0, kg = 0;
+    for (const l of p.lines) {
+      const e = plan.per.get(l.line_no), all = lineQty.get(l.line_no) ?? 0;
+      if (e && all) [m3, kg] = [m3 + (e.vol_m3 * l.qty) / all, kg + (kgOf(e) * l.qty) / all];
+    }
+    return { m3, kg };
+  };
+  let ps = pallets.map((p) => ({ p, ...size(p) }));
+  const pair = () => {
+    for (const a of [...ps].sort((x, y) => x.m3 - y.m3)) {
+      for (const b of [...ps].sort((x, y) => y.m3 - x.m3)) {
+        if (a === b || a.p.class_code === b.p.class_code) continue;
+        if (a.m3 + b.m3 > space * FILLS[0] || a.kg + b.kg > plan.cap_kg) continue;
+        const lines = [...b.p.lines.map((l) => ({ ...l }))];
+        for (const l of a.p.lines) {
+          const there = lines.find((x) => x.line_no === l.line_no);
+          if (there) there.qty += l.qty;
+          else lines.push({ ...l });
+        }
+        if (low({ lines }, plan, lineQty, spec)) return { a, b, lines };
+      }
+    }
+    return null;
+  };
+  for (let got = pair(); got; got = pair()) {
+    const { a, b, lines } = got;
+    const one = { p: { ...b.p, class_code: codesOf([a.p.class_code, b.p.class_code]), lines }, m3: a.m3 + b.m3, kg: a.kg + b.kg };
+    // Where the first of the two stood.
+    const at = Math.min(ps.indexOf(a), ps.indexOf(b));
+    ps = ps.flatMap((x, i) => (i === at ? [one] : x === a || x === b ? [] : [x]));
+  }
+  return ps.map((x) => x.p);
+}
+
 /** 計算での振り分け (the draft, no AI): every piece put, always. One
- * 識別コード to a pallet (the rules: different codes on different
- * pallets); within it the makers with the most weight first, and each
+ * 識別コード to a pallet, but where two such pallets go on one ([mix], as
+ * set); within it the makers with the most weight first, and each
  * maker's heaviest lines first (heavy at the bottom, the first pallets).
  * Pallets are filled up to the height (as stacked) and to the weight; a
  * line is cut at whole cartons only when it must be — when the room left
  * is small and the whole line fits on a pallet of its own, it starts the
  * next pallet instead (the same 品番 kept together). */
-export function packDraft(lines: DraftLine[], plan: Plan, spec: PalletSpec): DraftPallet[] {
+export function packDraft(lines: DraftLine[], plan: Plan, spec: PalletSpec, mix = false): DraftPallet[] {
   const lineQty = new Map(lines.map((l) => [l.line_no, l.qty ?? 0]));
   const classes = new Map<string, DraftLine[]>();
   for (const l of lines) {
@@ -465,5 +519,6 @@ export function packDraft(lines: DraftLine[], plan: Plan, spec: PalletSpec): Dra
       out.push({ no: 0, class_code: ck || null, lines: [...put].map(([line_no, qty]) => ({ line_no, qty })) });
     }
   }
-  return out.filter((p) => p.lines.length).map((p, i) => ({ ...p, no: i + 1 }));
+  const put = out.filter((p) => p.lines.length);
+  return (mix ? shareCodes(put, plan, lineQty, spec) : put).map((p, i) => ({ ...p, no: i + 1 }));
 }

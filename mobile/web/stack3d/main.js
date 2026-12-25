@@ -741,7 +741,7 @@ function notes() {
       if (c.high && p.tallOk) out.push(["warn", who + t("highOk", plan.maxH, h), plan.edit && [t("allowOff"), () => allow(p, false)]]);
       if (c.wide.length) out.push(["bad", who + t("wide", names(c.wide))]);
       if (c.heavy) out.push(["bad", who + t("heavy", plan.maxKg)]);
-      if (c.codes.length > 1) out.push(["bad", who + t("mixed", c.codes.map((x) => x || "—").join(", "))]);
+      if (c.codes.length > 1) out.push([plan.mixOk ? "" : "bad", who + t(plan.mixOk ? "shares" : "mixed", c.codes.map((x) => x || "—").join(", "))]);
       if (c.loose.length) out.push(["bad", who + t("loose", names(c.loose))]);
     }
   }
