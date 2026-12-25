@@ -550,11 +550,15 @@ List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, HousePl pl
   final noEnglish = {for (final x in s.lines) if ((x.nameEn ?? '').trim().isEmpty) x.lineId}.length;
   final noPrice = {for (final x in s.lines) if (s.invoicePriceOf(x) == null) x.lineId}.length;
   final below = {for (final x in s.lines) if (_belowCost(s, x)) x.lineId}.length;
+  // Only what the PL has no weight for: a carton weighed before gives it.
+  String keyOf(PcPackLine x) => pcCodeKey(x.productCode) ?? x.janCode ?? x.label;
+  final unknown = {for (final x in pl.noWeight) keyOf(x)};
+  final noWeight = {for (final x in s.lines) if (x.unitWeightG == null && unknown.contains(keyOf(x))) x.lineId}.length;
   if ((t.consigneeName ?? '').trim().isEmpty) out.add((true, l.shcNoConsignee));
   if (noEnglish > 0) out.add((true, l.shcNoEnglish(noEnglish)));
   if (noPrice > 0) out.add((true, l.shcNoPrice(noPrice)));
   if (below > 0) out.add((false, l.inpBelow('$below')));
-  if (s.unweighed > 0) out.add((false, l.shcNoWeight(s.unweighed)));
+  if (noWeight > 0) out.add((false, l.shcNoWeight(noWeight)));
   if (pl.noPcs.isNotEmpty) out.add((true, l.shcNoPcs('${pl.noPcs.length}')));
   if (pl.noSize.isNotEmpty) out.add((false, l.shcNoSize('${pl.noSize.length}')));
   final noInk = {for (final x in s.lines) if (_inkOf(inks, x).missing) x.productCode}.length;

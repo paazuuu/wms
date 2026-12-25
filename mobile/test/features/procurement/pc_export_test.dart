@@ -222,5 +222,11 @@ void main() {
       'yellow 水性・油性が未確認のペンが 1 商品あります',
       'yellow 取引条件・輸送方法・積地・揚地のどれかが空です',
     ]);
+    // Its carton weighed before: the PL has its weight, nothing to look at.
+    final known = shipmentChecks(l, s, housePl(s.lines, const {
+      'HRG10RPL5': PcCarton(pcs: 500),
+      'BAC30MFMG': PcCarton(pcs: 100, l: 40, w: 30, h: 30, kg: 5),
+    }), terms: terms).map((c) => c.$2);
+    expect(known.where((x) => x.contains('重さの分からない')), isEmpty);
   });
 }
