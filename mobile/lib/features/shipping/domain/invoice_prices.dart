@@ -4,22 +4,56 @@ import '../../procurement/domain/procurement.dart';
 
 /// One product of the shipment, over all its pallets.
 class InvoicePriceRow {
-  const InvoicePriceRow({required this.line, required this.qty});
+  const InvoicePriceRow({required this.line, required this.qty, this.listOf});
 
   final PcPackLine line;
   final int qty;
 
   int get id => line.lineId;
   double? get cost => line.unitPrice;
+
+  /// Its 定価, and the unit that is for (箱, D …) when known.
+  final ListPrice? listOf;
+  double? get list => listOf?.price;
+
+  /// The 定価 is for a box or a dozen, not for one piece (P is one).
+  bool get listByPack => list != null && RegExp(r'^(D|DZ|DOZ|ダース|ﾀﾞｰｽ|箱|ハコ|ﾊｺ|BOX|CS|CT|ケース|ｹｰｽ|PK|パック|ﾊﾟｯｸ|セット|ｾｯﾄ|SET)$', caseSensitive: false).hasMatch(_plain(listOf?.unit ?? '').trim());
   String get description => (line.nameEn ?? '').trim();
 }
 
-List<InvoicePriceRow> invoicePriceRows(PcShipment s) {
+typedef ListPrice = ({double price, String? unit});
+
+/// A product's 定価 as the paper it came on has it (0263: its other columns
+/// are kept with the line).
+ListPrice? listPriceOf(PcPackLine x) {
+  for (final head in const ['定価', '上代', '上代単価', '希望小売価格', 'メーカー希望小売価格', '標準価格', '参考上代']) {
+    final p = parsePrice([for (final e in x.extra.entries) if (e.key.trim() == head) e.value].firstOrNull ?? '');
+    if (p != null) return (price: p, unit: [for (final e in x.extra.entries) if (e.key.trim() == '単位') e.value.trim()].firstOrNull);
+  }
+  return null;
+}
+
+/// The newest 定価 of [x] among the prices kept from the suppliers' papers
+/// (0275): the same JAN; where one of the two has none, the same 品番.
+ListPrice? listPriceIn(PcPackLine x, List<PcSupplierPrice> kept) {
+  PcPricePoint? best;
+  for (final k in kept) {
+    final jan = (x.janCode ?? '').isNotEmpty && (k.jan ?? '').isNotEmpty;
+    if (jan ? x.janCode != k.jan : pcCodeKey(x.productCode) == null || pcCodeKey(x.productCode) != pcCodeKey(k.code)) continue;
+    for (final h in k.history) {
+      if ((h.listPrice ?? 0) <= 0) continue;
+      if (best == null || (h.on != null && (best.on == null || h.on!.isAfter(best.on!)))) best = h;
+    }
+  }
+  return best == null ? null : (price: best.listPrice!, unit: best.unit);
+}
+
+List<InvoicePriceRow> invoicePriceRows(PcShipment s, {Map<int, ListPrice> lists = const {}}) {
   final by = <int, (PcPackLine, int)>{};
   for (final x in s.lines) {
     by[x.lineId] = (by[x.lineId]?.$1 ?? x, (by[x.lineId]?.$2 ?? 0) + x.qty);
   }
-  return [for (final (x, q) in by.values) InvoicePriceRow(line: x, qty: q)]
+  return [for (final (x, q) in by.values) InvoicePriceRow(line: x, qty: q, listOf: listPriceOf(x) ?? lists[x.lineId])]
     ..sort((a, b) {
       final d = a.description.toLowerCase().compareTo(b.description.toLowerCase());
       return d != 0 ? d : (a.line.productCode ?? a.line.label).compareTo(b.line.productCode ?? b.line.label);
@@ -38,6 +72,12 @@ double? parsePrice(String s) {
   final v = double.tryParse(t);
   return v == null || v <= 0 || !v.isFinite ? null : v;
 }
+
+/// A % as typed: 50, 49.5%, ５０％.
+double? parsePercent(String s) => parsePrice(_plain(s).trim().replaceFirst(RegExp(r'\s*%$'), ''));
+
+/// [percent] % of [list]: 150 at 49.5 is 74.25. Nothing is rounded.
+double percentOf(double list, double percent) => exactTimes(exactTimes(list, percent), 0.01);
 
 /// A price as it is, no digit left off: 99, 99.715.
 String priceText(double v) => v == v.truncateToDouble() && v.abs() < 1e15 ? v.toStringAsFixed(0) : '$v';

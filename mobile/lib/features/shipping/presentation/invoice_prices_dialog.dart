@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/local_prefs.dart';
 import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../procurement/domain/procurement.dart';
@@ -8,20 +9,23 @@ import '../domain/invoice_prices.dart';
 
 /// インボイス単価 (0313): each product's price on the INV — empty, what it
 /// was bought at — typed one by one, or in bulk over the products shown or
-/// picked: one price, the purchase price by a rate, back to the purchase
-/// price, or pasted from Excel. Gives what changed (line id → price, null
+/// picked: one price, a % of the 定価 or the purchase price by a rate (0328),
+/// back to the purchase price, or pasted from Excel. Gives what changed (line id → price, null
 /// for the purchase price); null when cancelled.
 class InvoicePricesDialog extends StatefulWidget {
-  const InvoicePricesDialog({super.key, required this.shipment});
+  const InvoicePricesDialog({super.key, required this.shipment, this.lists = const {}});
 
   final PcShipment shipment;
+
+  /// The 定価 found for the lines whose own paper has none.
+  final Map<int, ListPrice> lists;
 
   @override
   State<InvoicePricesDialog> createState() => _InvoicePricesDialogState();
 }
 
 class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
-  late final _rows = invoicePriceRows(widget.shipment);
+  late final _rows = invoicePriceRows(widget.shipment, lists: widget.lists);
   late final _fields = {
     for (final r in _rows)
       r.id: TextEditingController(
@@ -31,6 +35,11 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
   final _bulkPrice = TextEditingController();
   final _bulkRate = TextEditingController();
   final _picked = <int>{};
+
+  /// What the bulk rate is of: a % of the 定価, else the purchase price ×.
+  /// As chosen last; at first the 定価 where any is known.
+  static const _basisPref = 'inp.basis';
+  late bool _ofList = switch (readLocalPref(_basisPref)) { 'list' => true, 'cost' => false, _ => _rows.any((r) => r.list != null) };
 
   /// The fields before each bulk change, to go back to.
   final _before = <Map<int, String>>[];
@@ -86,6 +95,17 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
         said: none == 0 ? null : l.inpNoCost('$none'));
   }
 
+  void _percent(List<InvoicePriceRow> targets, double percent) {
+    final l = AppLocalizations.of(context);
+    final known = [for (final r in targets) if (r.list != null) r];
+    final none = targets.length - known.length, packs = [for (final r in known) if (r.listByPack) '${r.line.productCode ?? r.line.label}（${r.listOf!.unit}）'];
+    _bulk({for (final r in known) r.id: priceText(percentOf(r.list!, percent))},
+        said: [
+          if (none > 0) l.inpNoList('$none'),
+          if (packs.isNotEmpty) l.inpListPacks('${packs.length}', '${packs.take(8).join('、')}${packs.length > 8 ? ' …' : ''}'),
+        ].join('\n'));
+  }
+
   Future<void> _paste() async {
     final l = AppLocalizations.of(context);
     final text = await showDialog<String>(context: context, builder: (_) => const _PasteDialog());
@@ -123,7 +143,7 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
       final k = r.description.toLowerCase();
       names[k] = (names[k]?.$1 ?? r.description, (names[k]?.$2 ?? 0) + 1);
     }
-    final price = parsePrice(_bulkPrice.text), rate = parsePrice(_bulkRate.text);
+    final price = parsePrice(_bulkPrice.text), rate = _ofList ? parsePercent(_bulkRate.text) : parsePrice(_bulkRate.text);
 
     Widget box(TextEditingController c, String label, Key key, {VoidCallback? onEnter}) => SizedBox(
           width: 110,
@@ -137,7 +157,7 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
           ),
         );
     final setPrice = price == null || targets.isEmpty ? null : () => _bulk({for (final r in targets) r.id: priceText(price)});
-    final setRate = rate == null || targets.isEmpty ? null : () => _rate(targets, rate);
+    final setRate = rate == null || targets.isEmpty ? null : () => _ofList ? _percent(targets, rate) : _rate(targets, rate);
 
     return Dialog(
       insetPadding: const EdgeInsets.all(12),
@@ -188,8 +208,17 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
                       box(_bulkPrice, l.inpPrice, const ValueKey('inp-bulk-price'), onEnter: setPrice),
                       FilledButton.tonal(key: const ValueKey('inp-set-price'), onPressed: setPrice, child: Text(l.inpSetPrice)),
                       const SizedBox(width: 8),
-                      box(_bulkRate, l.inpRate, const ValueKey('inp-bulk-rate'), onEnter: setRate),
-                      FilledButton.tonal(key: const ValueKey('inp-set-rate'), onPressed: setRate, child: Text(l.inpSetRate)),
+                      MenuButton(key: const ValueKey('inp-basis'), label: _ofList ? l.inpOfList : l.inpSetRate, actions: [
+                        for (final list in const [true, false])
+                          MenuAction(list ? l.inpOfList : l.inpSetRate, () {
+                            writeLocalPref(_basisPref, list ? 'list' : 'cost');
+                            // 50 % is no 50 times: what was typed goes.
+                            if (list != _ofList) _bulkRate.clear();
+                            setState(() => _ofList = list);
+                          }, icon: list == _ofList ? Icons.check : null, key: ValueKey(list ? 'inp-of-list' : 'inp-of-cost')),
+                      ]),
+                      box(_bulkRate, _ofList ? '％' : l.inpRate, const ValueKey('inp-bulk-rate'), onEnter: setRate),
+                      FilledButton.tonal(key: const ValueKey('inp-set-rate'), onPressed: setRate, child: Text(l.inpPasteOk)),
                       const SizedBox(width: 8),
                       TextButton.icon(
                           key: const ValueKey('inp-undo'),
@@ -209,7 +238,7 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
                             icon: Icons.restart_alt, key: const ValueKey('inp-reset')),
                       ]),
                     ]),
-                    if (_said != null)
+                    if ((_said ?? '').isNotEmpty)
                       Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(_said!, key: const ValueKey('inp-said'), style: t.textTheme.bodySmall?.copyWith(color: amber))),
@@ -253,6 +282,7 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
                               [
                                 '${l.pcColQty} ${fmtQty(r.qty)}',
                                 l.inpCost(r.cost == null ? '—' : priceText(r.cost!)),
+                                if (r.list != null) l.inpList([priceText(r.list!), if (r.listByPack) r.listOf!.unit!].join(' / ')),
                                 l.inpAmount(p == null ? '—' : fmtMoney(p * r.qty)),
                               ].join(' ・ '),
                               style: t.textTheme.bodySmall?.copyWith(color: below(r) ? amber : null),

@@ -38,6 +38,7 @@ import '../data/house_pl_xlsx.dart';
 import '../data/packing_pdf.dart';
 import '../domain/carton_place.dart';
 import '../domain/house_pl.dart';
+import '../domain/invoice_prices.dart';
 import '../domain/own_pl.dart';
 import '../domain/pallet_load.dart';
 import '../domain/pallet_reason.dart';
@@ -1546,9 +1547,30 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     // the shipment's own products.
     if (_editable && ref.read(pcRightsProvider).ship && await _save() == null) return;
     if (!mounted) return;
-    final prices = await showDialog<Map<int, double?>>(context: context, builder: (_) => InvoicePricesDialog(shipment: _current()));
-    if (prices == null || prices.isEmpty || !mounted) return;
     final repo = ref.read(procurementRepositoryProvider);
+    // As it is kept: with the columns of its papers, the 定価 among them.
+    setState(() => _busy = true);
+    final now = await pcRun(context, repo.shipment(id));
+    // What has none there: from the prices kept. Not found: left so.
+    final lists = <int, ListPrice>{};
+    final want = <int, PcPackLine>{
+      for (final x in now?.lines ?? const <PcPackLine>[])
+        if (listPriceOf(x) == null && (x.janCode ?? x.productCode ?? '').isNotEmpty) x.lineId: x,
+    }.values.take(60).toList();
+    for (var i = 0; i < want.length; i += 6) {
+      await Future.wait([
+        for (final x in want.skip(i).take(6))
+          repo.findPrices(x.janCode ?? x.productCode!).then((r) {
+            final p = r is ApiSuccess<List<PcSupplierPrice>> ? listPriceIn(x, r.data) : null;
+            if (p != null) lists[x.lineId] = p;
+          }),
+      ]);
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (now == null) return;
+    final prices = await showDialog<Map<int, double?>>(context: context, builder: (_) => InvoicePricesDialog(shipment: now, lists: lists));
+    if (prices == null || prices.isEmpty || !mounted) return;
     if (await pcRun(context, repo.setInvoicePrices(id, prices)) == null || !mounted) return;
     final s = await pcRun(context, repo.shipment(id));
     if (!mounted) return;

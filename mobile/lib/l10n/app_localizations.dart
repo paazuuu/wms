@@ -16015,6 +16015,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'識別コード {c} の商品だけです'**
   String agOnlyClass(String c);
+
+  /// No description provided for @inpOfList.
+  ///
+  /// In ja, this message translates to:
+  /// **'定価の％'**
+  String get inpOfList;
+
+  /// No description provided for @inpList.
+  ///
+  /// In ja, this message translates to:
+  /// **'定価 {p}'**
+  String inpList(String p);
+
+  /// No description provided for @inpNoList.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品は定価がわからないので、そのままです'**
+  String inpNoList(String n);
+
+  /// No description provided for @inpListPacks.
+  ///
+  /// In ja, this message translates to:
+  /// **'定価が箱・ダース・パック単位の商品が {n} 品あります。1個あたりの単価になっているか確認してください: {t}'**
+  String inpListPacks(String n, String t);
 }
 
 class _AppLocalizationsDelegate

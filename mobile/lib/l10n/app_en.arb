@@ -2675,5 +2675,9 @@
   "pzCodesNeverHelp": "Even a single carton gets a pallet of its own.",
   "psCodes": "Goods with different codes: {s}",
   "agShares": "Codes {c} are together (as set: together if they fit on one pallet)",
-  "agOnlyClass": "Only goods with code {c}"
+  "agOnlyClass": "Only goods with code {c}",
+  "inpOfList": "% of list price",
+  "inpList": "List price {p}",
+  "inpNoList": "{n} products have no known list price and stay as they are",
+  "inpListPacks": "{n} products have a list price per box, dozen or pack. Check that the price is for one piece: {t}"
 }

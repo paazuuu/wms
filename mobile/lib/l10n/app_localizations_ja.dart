@@ -9394,4 +9394,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String agOnlyClass(String c) {
     return '識別コード $c の商品だけです';
   }
+
+  @override
+  String get inpOfList => '定価の％';
+
+  @override
+  String inpList(String p) {
+    return '定価 $p';
+  }
+
+  @override
+  String inpNoList(String n) {
+    return '$n 品は定価がわからないので、そのままです';
+  }
+
+  @override
+  String inpListPacks(String n, String t) {
+    return '定価が箱・ダース・パック単位の商品が $n 品あります。1個あたりの単価になっているか確認してください: $t';
+  }
 }

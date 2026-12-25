@@ -8111,5 +8111,33 @@
         "type": "String"
       }
     }
+  },
+  "inpOfList": "定価の％",
+  "inpList": "定価 {p}",
+  "@inpList": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "inpNoList": "{n} 品は定価がわからないので、そのままです",
+  "@inpNoList": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "inpListPacks": "定価が箱・ダース・パック単位の商品が {n} 品あります。1個あたりの単価になっているか確認してください: {t}",
+  "@inpListPacks": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      }
+    }
   }
 }

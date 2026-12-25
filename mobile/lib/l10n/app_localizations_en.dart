@@ -9564,4 +9564,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String agOnlyClass(String c) {
     return 'Only goods with code $c';
   }
+
+  @override
+  String get inpOfList => '% of list price';
+
+  @override
+  String inpList(String p) {
+    return 'List price $p';
+  }
+
+  @override
+  String inpNoList(String n) {
+    return '$n products have no known list price and stay as they are';
+  }
+
+  @override
+  String inpListPacks(String n, String t) {
+    return '$n products have a list price per box, dozen or pack. Check that the price is for one piece: $t';
+  }
 }

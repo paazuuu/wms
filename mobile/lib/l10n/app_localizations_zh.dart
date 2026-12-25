@@ -9330,4 +9330,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String agOnlyClass(String c) {
     return '只有识别码 $c 的商品';
   }
+
+  @override
+  String get inpOfList => '定价的％';
+
+  @override
+  String inpList(String p) {
+    return '定价 $p';
+  }
+
+  @override
+  String inpNoList(String n) {
+    return '$n 个商品定价不明，保持不变';
+  }
+
+  @override
+  String inpListPacks(String n, String t) {
+    return '$n 个商品的定价按箱、打或包计算，请确认是否为单个价格: $t';
+  }
 }

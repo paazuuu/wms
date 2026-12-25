@@ -2675,5 +2675,9 @@
   "pzCodesNeverHelp": "即使只有一箱，也放在另一个托盘。",
   "psCodes": "识别码不同的商品：{s}",
   "agShares": "识别码 {c} 放在一起（设置：能放进一个托盘就放在一起）",
-  "agOnlyClass": "只有识别码 {c} 的商品"
+  "agOnlyClass": "只有识别码 {c} 的商品",
+  "inpOfList": "定价的％",
+  "inpList": "定价 {p}",
+  "inpNoList": "{n} 个商品定价不明，保持不变",
+  "inpListPacks": "{n} 个商品的定价按箱、打或包计算，请确认是否为单个价格: {t}"
 }

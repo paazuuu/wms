@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_mobile/core/export/xlsx.dart';
+import 'package:wms_mobile/core/ui/local_prefs.dart';
 import 'package:wms_mobile/features/procurement/data/shipment_docs.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/shipping/domain/house_pl.dart';
@@ -41,6 +42,8 @@ void main() {
     expect(exactTimes(99.715, 3), 299.145);
     expect(exactTimes(83.3, 1.85), 154.105);
     expect(exactTimes(100, 0.05), 5);
+    expect([for (final x in ['50', '49.5%', '５０％', '120 %', '%', '0', 'x']) parsePercent(x)], [50, 49.5, 50, 120, null, null, null]);
+    expect([percentOf(150, 49.5), percentOf(80, 49), percentOf(125, 33.33), percentOf(550, 100)], [74.25, 39.2, 41.6625, 550]);
     expect([priceText(99), priceText(99.715), priceText(154.105)], ['99', '99.715', '154.105']);
   });
 
@@ -124,6 +127,59 @@ void main() {
     // The 2nd was and is at the purchase price: nothing to keep.
     expect(repo.invoicePricesSet.single.$1, 7);
     expect(repo.invoicePricesSet.single.$2, {1: 95.5, 3: 300});
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a % of the 定価: also where the purchase price is not known; the choice is kept; undone', (tester) async {
+    writeLocalPref('inp.basis', '');
+    addTearDown(() => writeLocalPref('inp.basis', ''));
+    final s = PcShipment.fromJson(const {'id': 7, 'ship_no': 'SH-000007', 'status': 'shipped', 'lines': [
+      {'line_id': 1, 'qty': 10, 'product_code': 'AB-01', 'name_en': 'Pen', 'unit_price': 49, 'extra': {'定価': '150', '掛率': '0.49'}},
+      {'line_id': 2, 'qty': 4, 'product_code': 'AB-02', 'name_en': 'Pen', 'extra': {'上代': '80', '単位': 'P'}},
+      {'line_id': 3, 'qty': 2, 'product_code': 'C 3', 'name_en': 'Metal Toy', 'unit_price': 340, 'extra': {'定価': '-'}},
+      {'line_id': 4, 'qty': 1, 'product_code': 'D 4', 'name_en': 'Metal Toy', 'unit_price': 10, 'jan_code': '4909999000045'},
+    ]});
+    // The 4th's paper has none: from the prices kept, the newest of its JAN.
+    final repo = FakeProcurementRepository(shipmentList: [s])
+      ..prices = [
+        PcSupplierPrice(supplierName: 'テスト商事', jan: '4909999000045', code: 'D4', history: [
+          PcPricePoint(on: DateTime(2026, 12, 2), unitPrice: 600),
+          PcPricePoint(on: DateTime(2026, 12, 1), listPrice: 1200, unit: 'D'),
+          PcPricePoint(on: DateTime(2026, 11, 1), listPrice: 900),
+        ]),
+        PcSupplierPrice(supplierName: 'テスト文具', jan: '4909999000099', code: 'D4', history: [PcPricePoint(on: DateTime(2026, 12, 9), listPrice: 5)]),
+      ];
+    final l = AppLocalizationsJa();
+    await open(tester, repo);
+    expect(find.text(l.inpOfList), findsOneWidget);
+    expect(find.textContaining(l.inpList('150')), findsOneWidget);
+    expect(find.textContaining(l.inpList('1200 / D')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '49.5％');
+    await tester.pump();
+    await tap(tester, 'inp-set-rate');
+    expect([for (final id in [1, 2, 3, 4]) field(tester, id)], ['74.25', '39.6', '', '594']);
+    expect(find.text('${l.inpNoList('1')}\n${l.inpListPacks('1', 'D 4（D）')}'), findsOneWidget);
+    await tap(tester, 'inp-undo');
+    expect(field(tester, 1), '');
+
+    // By the purchase price instead: what was typed as a % goes.
+    await tapMenu(tester, 'inp-basis', 'inp-of-cost');
+    expect(readLocalPref('inp.basis'), 'cost');
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('inp-bulk-rate'))).controller!.text, '');
+    await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '2');
+    await tester.pump();
+    await tap(tester, 'inp-set-rate');
+    expect([for (final id in [1, 2, 3, 4]) field(tester, id)], ['98', '', '680', '20']);
+    await tap(tester, 'inp-undo');
+    await tapMenu(tester, 'inp-basis', 'inp-of-list');
+
+    // Only the picked.
+    await tap(tester, 'inp-pick-2');
+    await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '100');
+    await tester.pump();
+    await tap(tester, 'inp-set-rate');
+    await tap(tester, 'inp-save');
+    expect(repo.invoicePricesSet.single.$2, {2: 80});
     await tester.pump(const Duration(seconds: 5));
   });
 
