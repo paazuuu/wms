@@ -312,6 +312,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.askedEnglish, ['M 商品A']);
     expect(repo.namesEn, {11: 'EN M 商品A'});
+    // 輸出入のQ&A opens over the shipment: what is loaded is still there.
+    await tapMenu(tester, 'shipment-more', 'shipment-trade-qa');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('tq-q')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tq-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('tq-q')), findsNothing);
+    expect(find.text('残 0'), findsOneWidget);
   });
 
   testWidgets('the weights: carried from the stock, totalled, and the unknown looked up', (tester) async {
