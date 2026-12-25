@@ -125,14 +125,18 @@ const CORNER = 25; // a corner with nothing under it
 const TIPS = 80; // it would not stand by itself
 const WEAK = 40; // all of it on cartons much lighter than itself
 const ALONE = 30; // nothing beside it to lean on
+// And two that are only tried (steady.js): on one carton alone, so that
+// nothing is bound together; high on a narrow foot with nothing beside it.
+const USUAL = { single: 0, slim: 0, alone: ALONE };
 
 /** A pallet being filled, kept as plain rows of numbers: what is tried
  * thousands of times. */
 class Pile {
   /** [lean] false: placed without seeking its neighbours' sides, which now
    * and then leaves a layer one short; `risk` says it all the same. */
-  constructor(L, W, n, lean = true) {
+  constructor(L, W, n, lean = true, taste = {}) {
     [this.L, this.W, this.n, this.lean] = [L, W, 0, lean];
+    this.taste = { ...USUAL, ...taste };
     for (const k of ["x0", "x1", "y0", "y1", "top", "h", "kg"]) this[k] = new Float64Array(n);
     this.high = []; // its cartons, the highest top first
     this.xs = [0]; // where one may begin: at the pallet's edge, or another's end
@@ -163,6 +167,7 @@ class Pile {
    * under all of it, against the others. `risk`: what is not so there. */
   place(l0, w0, h, kg) {
     const { L, W, x0, x1, y0, y1, top, high } = this;
+    const { single, slim, alone: apart } = this.taste;
     const best = { cost: Infinity, x: 0, y: 0, z: 0, r: 0, risk: 0 };
     for (let r = 0; r < (Math.abs(l0 - w0) < EPS ? 1 : 2); r++) {
       const l = r ? w0 : l0, w = r ? l0 : w0;
@@ -184,7 +189,7 @@ class Pile {
           if (cost >= best.cost - 1e-9) continue;
           if (z >= EPS) {
             const ex = l * 0.08, ey = w * 0.08;
-            let light = 0, c00 = false, c10 = false, c01 = false, c11 = false;
+            let on = 0, light = 0, c00 = false, c10 = false, c01 = false, c11 = false;
             let area = 0, a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
             for (const i of high) {
               if (top[i] < z - EPS) break;
@@ -193,6 +198,7 @@ class Pile {
               if (u1 - u0 <= EPS || v1 - v0 <= EPS) continue;
               const a = (u1 - u0) * (v1 - v0);
               area += a;
+              on++;
               if (this.kg[i] < kg * 0.8) light += a * (1 - this.kg[i] / kg);
               const west = u0 <= x + ex, east = u1 >= x + l - ex, north = v0 <= y + ey, south = v1 >= y + w - ey;
               c00 ||= west && north;
@@ -203,6 +209,7 @@ class Pile {
             }
             const s = Math.min(1, area / (l * w)), cx = x + l / 2, cy = y + w / 2;
             if (s < 0.98) cost += (0.98 - s) * BARE;
+            if (on < 2) cost += single;
             cost += (light / (l * w)) * WEAK + (4 - c00 - c10 - c01 - c11) * CORNER;
             if (!(s >= 0.6 && a0 < cx - l * 0.15 && a1 > cx + l * 0.15 && b0 < cy - w * 0.15 && b1 > cy + w * 0.15)) cost += TIPS;
           }
@@ -215,7 +222,9 @@ class Pile {
             if (dy > EPS && (Math.abs(x1[i] - x) < 1 || Math.abs(x0[i] - x - l) < 1)) beside += dy * dz;
             if (dx > EPS && (Math.abs(y1[i] - y) < 1 || Math.abs(y0[i] - y - w) < 1)) beside += dx * dz;
           }
-          const alone = ALONE * (1 - beside / (2 * (l + w) * h));
+          const bare = 1 - beside / (2 * (l + w) * h);
+          const alone = apart * bare;
+          if (slim) cost += slim * bare * Math.max(0, (z + h) / Math.min(l, w) - 2);
           const risk = cost - low + alone;
           if (this.lean) cost += alone;
           if (cost < best.cost - 1e-9) [best.cost, best.x, best.y, best.z, best.r, best.risk] = [cost, x, y, z, r, risk];
@@ -247,7 +256,7 @@ const bigger = (a, b) => b.l - a.l || b.w - a.w || b.h - a.h || b.kg - a.kg;
  * Without [ms] the same cartons are always stacked the same way: the app
  * (carton_stack.dart, the same sums) and the AI's side (pallet_plan.ts)
  * reckon a pallet's height by it, and it is what is seen here at first. */
-export function arrange(boxes, L, W, { ms = Infinity, tries = 400, work = 300000 } = {}) {
+export function arrange(boxes, L, W, { ms = Infinity, tries = 400, work = 300000, taste } = {}) {
   if (!boxes.length) return boxes;
   const m3 = (b) => b.l * b.w * b.h;
   const orders = [
@@ -260,7 +269,7 @@ export function arrange(boxes, L, W, { ms = Infinity, tries = 400, work = 300000
   const all = boxes.reduce((a, b) => a + b.kg, 0) || 1;
   let best = null, looked = 0;
   const attempt = (order, lean) => {
-    const pile = new Pile(L, W, order.length, lean);
+    const pile = new Pile(L, W, order.length, lean, taste);
     const at = [];
     let middle = 0, risk = 0;
     for (const b of order) {

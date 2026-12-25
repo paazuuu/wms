@@ -30,3 +30,5 @@ npx esbuild rapier.entry.mjs --bundle --minify --format=esm --legal-comments=non
 ```bash
 node tools/stack3d/heights_make.mjs   # heights.json（合成の箱と、その高さ）を作り直す
 ```
+
+`steady.js`（「安定に積み直す」）は、何通りか積んで `shake.js` で揺らし、動く箱がいちばん少ないものを選ぶ。3Dの画面だけで使う。

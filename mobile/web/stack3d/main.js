@@ -10,6 +10,7 @@
 import * as T from "./three.js";
 import { arrange, check, heightOf, keepOn, lenOf, loadingOrder, placeOne, restore, restZ, settle, snap, support, widOf } from "./stack.js";
 import { trial } from "./shake.js";
+import { steadiest } from "./steady.js";
 import { texts } from "./texts.js";
 
 const $ = (id) => document.getElementById(id);
@@ -42,10 +43,11 @@ let plan = null;
 let boxes = [];
 let now = 0;
 let picked = null;
-let mode = ""; // "", "order", "test"
+let mode = ""; // "", "order", "test", "steady"
 let shown = 0; // in "order": how many cartons
 let pull = 0.3;
 let run = null; // in "test": the trial
+let steps = [0, 0]; // in "steady": pallets done, of how many
 let result = null;
 let dirty = false; // changed here and not yet in the shipment
 let kept = true; // the shipment is saved as it is shown
@@ -368,13 +370,50 @@ function allow(p, yes) {
   changed();
 }
 
-function restack() {
-  remember();
-  for (const p of plan.pallets) {
-    if (now && p.no !== now) continue;
-    arrange(on(p.no), p.l, p.w, { ms: now ? 2000 : 500, tries: Infinity, work: Infinity });
+let turnNo = 0; // which pressing of "stack anew" is at work
+
+/** Stacked anew, the steadiest way: each pallet in several ways, shaken.
+ * Nothing changes till all are done; pressed again, it stops. */
+async function restack() {
+  if (mode === "steady") return leave(), show();
+  const ps = plan.pallets.filter((p) => (!now || p.no === now) && on(p.no).length);
+  if (!ps.length) return;
+  if (mode) leave();
+  const mine = ++turnNo;
+  mode = "steady";
+  picked = null;
+  steps = [0, ps.length];
+  show();
+  const going = () => mode === "steady" && mine === turnNo;
+  const rest = async () => {
+    await new Promise((r) => setTimeout(r));
+    return going();
+  };
+  const done = [];
+  try {
+    await physics();
+    for (const p of ps) {
+      if (!(await rest())) return;
+      const best = await steadiest(RAPIER, on(p.no), { L: p.l, W: p.w, deck: plan.deck }, { maxH: p.tallOk ? Infinity : plan.maxH, rest });
+      if (!best) return;
+      done.push(best);
+      steps[0]++;
+      notes();
+    }
+  } catch (e) {
+    // The part that shakes did not come (no net): said, nothing changed.
+    console.error(e);
+    if (!going()) return;
+    leave();
+    show();
+    return toast(t("noShake"));
   }
+  if (!going()) return;
+  remember();
+  for (const { put } of done) for (const b of put) [b.of.x, b.of.y, b.of.z, b.of.r] = [b.x, b.y, b.z, b.r];
   changed();
+  const n = done.reduce((a, d) => a + d.moved, 0);
+  toast(n ? t("steadyBut", n) : t("steady"));
 }
 
 // ── By hand ──────────────────────────────────────────────────────────────
@@ -543,6 +582,13 @@ function order() {
 }
 
 let RAPIER = null;
+async function physics() {
+  if (RAPIER) return;
+  const m = await import("./rapier.js");
+  await m.default.init();
+  RAPIER = m.default;
+}
+
 async function test() {
   if (mode === "test") return leave(), show();
   const no = one();
@@ -552,11 +598,7 @@ async function test() {
   mode = "test";
   picked = null;
   show();
-  if (!RAPIER) {
-    const m = await import("./rapier.js");
-    await m.default.init();
-    RAPIER = m.default;
-  }
+  await physics();
   if (mode === "test") shake();
 }
 
@@ -661,11 +703,11 @@ function bar() {
     return b;
   }));
   if (had) $("pallets").querySelector(`[data-pallet="${had}"]`)?.focus();
-  for (const [id, key] of [["undo", "undo"], ["restack", "restack"], ["order", "order"], ["save", "save"]]) $(id).textContent = t(key);
+  for (const [id, key] of [["undo", "undo"], ["restack", mode === "steady" ? "stopSteady" : "restack"], ["order", "order"], ["save", "save"]]) $(id).textContent = t(key);
   $("test").textContent = t(mode === "test" ? "stop" : "test");
   $("order").setAttribute("aria-pressed", String(mode === "order"));
   $("undo").disabled = !past.length || !!mode;
-  $("restack").disabled = !!mode;
+  $("restack").disabled = !!mode && mode !== "steady";
   state();
 }
 
@@ -681,7 +723,8 @@ function state() {
 function notes() {
   const out = [];
   if (!plan.edit) out.push(["", t("readOnly")]);
-  if (mode === "test") {
+  if (mode === "steady") out.push(["", t("steadying", ...steps)]);
+  else if (mode === "test") {
     if (result) {
       const { moved, alone } = result;
       if (alone.length) out.push(["bad", t("fellAlone", 0, names(alone))]);
@@ -727,7 +770,7 @@ function sizes(p) {
 
 function panel() {
   const box = $("panel");
-  box.hidden = !mode && !picked && !(now && plan.edit);
+  box.hidden = mode === "steady" || (!mode && !picked && !(now && plan.edit));
   if (box.hidden) return box.replaceChildren();
   if (!mode && !picked) return box.replaceChildren(sizes(palletOf(now)));
   if (mode === "order") {
@@ -916,7 +959,7 @@ if (window.opener) {
 window.stack3d = {
   boxes: () => boxes,
   pallets: () => plan.pallets,
-  state: () => ({ dirty, kept, saving: !!saving, now, past: past.length }),
+  state: () => ({ mode, dirty, kept, saving: !!saving, now, past: past.length }),
   screenOf(id, dx = 0, dy = 0) {
     const b = boxes.find((b) => b.id === id), p = palletOf(b.pallet);
     return this.screenAt(p.ox + b.x + lenOf(b) / 2 + dx, plan.deck + b.z + b.h, p.oy + b.y + widOf(b) / 2 + dy);
