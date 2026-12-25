@@ -2,6 +2,7 @@ import { assert, assertEquals } from "jsr:@std/assert";
 import {
   columnPlanPrompt, columnProfiles, contentChecks, dateOf, gtinOk, englishPrompt, expectSection, fillFromExpect, guardColumns, headerByContent, jansFromRows, rowsToText, sheetBillHeader, sheetRowsOf, splitCode, tableHeads, tableRead, tidyAnswer, tidyColumnPlan, tidyMarks, pcPrompt as pcPromptOf, tidyEnglish, wishDateFromName, pcPrompt, priceOf, priceRead, exactShare,
 } from "./procurement_read.ts";
+import { readChecks } from "./harness.ts";
 
 Deno.test("the first wish's day from the file name", () => {
   assertEquals(wishDateFromName("20261113_4,945,930_テスト商事_請求書.pdf"), "2026-11-13");
@@ -475,4 +476,30 @@ Deno.test("a bill as a sheet: its number, day and the amount asked, by its label
   // Only a 合計: that one; no label: nothing.
   assertEquals(sheetBillHeader(box.slice(3), 0, [0]).amount, 3000);
   assertEquals(sheetBillHeader(box.slice(3, 5), 0, [0]).amount, null);
+});
+
+Deno.test("a wholesaler's list of sales as a delivery note: 売上数・売上単価・注文NO read by the headings alone", () => {
+  const rows = [
+    ["売上日", "売上NO", "メーカー名", "商品", "商品名1", "JANコード", "売上数", "上代単価", "売上単価", "売上金額", "注文NO", "明細備考1"],
+    ["2026/11/20", "1", "テスト文具", "002---ABC-1", "テストペン", "4909999000014", "1000", "120", "58.8", "58800", "20261109", "TA"],
+    ["2026/11/20", "1", "テスト文具", "002---ABC-1", "テストペン", "4909999000014", "1000", "120", "58.8", "58800", "20261116", "TB"],
+    ["2026/11/20", "2", "テスト文具", "003---ABC-2", "テスト替芯", "4909999000021", "200", "80", "39.2", "7840", "TB", ""],
+    ["2026/11/20", "2", "テスト文具", "003---ABC-3", "テスト替芯", "4909999000038", "100", "80", "39.2", "3920", "20261116", "TB"],
+    ["2026/11/20", "2", "テスト文具", "003---ABC-4", "テスト替芯", "4909999000045", "100", "80", "39.2", "3920", "20261116", "TB"],
+  ];
+  const heads = tableHeads(rows, "delivery")!;
+  const g = guardColumns(heads.col, columnProfiles(rows, heads.h));
+  const t = tableRead(rows, "delivery", { h: heads.h, col: g.col })!;
+  assertEquals(t.lines.slice(0, 3).map((l) => [l.product_code, l.name, l.delivered_qty, l.unit_price, l.order_date, l.class_code, l.price_info?.list_price]), [
+    ["ABC-1", "テストペン", 1000, 58.8, "2026-11-09", "TA", "120"],
+    ["ABC-1", "テストペン", 1000, 58.8, "2026-11-16", "TB", "120"], // the same product of two orders
+    ["ABC-2", "テスト替芯", 200, 39.2, undefined, "TB", "80"], // 注文NO holding the 識別コード
+  ]);
+  assertEquals(readChecks(t.lines, "delivery", rows).find((c) => c.id === "dup")!.ok, true);
+});
+
+Deno.test("an answer's 定価 and 原価率 kept as written, never taken for the 単価", () => {
+  const l = tidyAnswer({ lines: [{ match_no: 1, available: "yes", list_price: 80, rate: "49%" }, { match_no: 2, available: "no", available_qty: 0 }] }).lines;
+  assertEquals([l[0].price_info, l[0].unit_price], [{ list_price: "80", rate: "49%" }, null]);
+  assertEquals([l[1].available, l[1].price_info], ["no", undefined]);
 });

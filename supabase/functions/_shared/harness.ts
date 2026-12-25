@@ -14,6 +14,8 @@
  * checks look at (as procurement_read.ts gives them). */
 type PcKind = "inquiry" | "answer" | "reply" | "confirm" | "invoice" | "delivery";
 type PcLine = {
+  order_date?: string | null;
+  class_code?: string | null;
   jan_code: string | null;
   product_code: string | null;
   wished_qty: number | null;
@@ -74,8 +76,9 @@ export function readChecks(lines: PcLine[], kind: PcKind, rows?: unknown[][]): H
   });
   const badJan = lines.filter((l) => l.jan_code && l.jan_code.length === 13 && !janOk(l.jan_code)).length;
   checks.push({ id: "jan", ok: badJan === 0, severity: "warn", message: `JAN のチェック桁が合わない行が ${badJan} 行あります` });
-  const keys = lines.map((l) => `${l.jan_code ?? ""}|${(l.product_code ?? "").toUpperCase()}|${QTY[kind](l) ?? ""}`)
-    .filter((k) => k.replace(/\|/g, "") !== "");
+  const keys = lines.map((l) => `${l.jan_code ?? ""}|${(l.product_code ?? "").toUpperCase()}|${QTY[kind](l) ?? ""}|`)
+    .map((k, i) => (k.replace(/\|/g, "") === "" ? "" : `${k}${lines[i].order_date ?? ""}|${lines[i].class_code ?? ""}`)) // of two orders: not twice (0327)
+    .filter((k) => k !== "");
   const dup = keys.length - new Set(keys).size;
   checks.push({ id: "dup", ok: dup === 0, severity: "warn", message: `同じ商品・同じ数の行が ${dup} 行重なっています` });
   if (Array.isArray(rows)) {

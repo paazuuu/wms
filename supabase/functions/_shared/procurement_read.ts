@@ -128,6 +128,7 @@ export const PC_SCHEMA = {
           available_qty: nullableNum, reply_qty: nullableNum, confirmed_qty: nullableNum,
           delivered_qty: nullableNum, unit_price: nullableNum, note: nullableStr, match_no: nullableNum,
           order_date: nullableStr, amount: nullableNum, pack_qty: nullableNum,
+          list_price: nullableNum, rate: nullableStr,
         },
       },
     },
@@ -172,6 +173,8 @@ const KIND_WORDS: Record<PcKind, string> = {
   inquiry: "こちらから仕入先への問い合わせ（希望リスト）。数量の列は wished_qty（希望数・発注希望数）に入れる。",
   answer:
     "仕入先からの回答。在庫の有無を available に（○・有・あり・在庫あり→yes、×・無・なし・欠品・廃番・終売→no、△・一部→partial、わからない→unknown）。" +
+    "線で消された行（取り消し線・赤い線）は、その商品を断られたもの: 飛ばさずに読み、available を no、available_qty を 0 にする。" +
+    "「定価・上代」は list_price、「掛率・原価率・仕切率」は rate に書かれたまま（例 49%）。どちらも unit_price には入れない。" +
     "「回答数」「在庫数」「出荷可能数」「提供可能数」などは available_qty に。こちらの希望数の列もあれば wished_qty に。",
   reply: "こちらから仕入先への返答。取りたい数量は reply_qty に。",
   confirm: "正式発注（注文書・注文請書）。確定した数量は confirmed_qty に。",
@@ -208,7 +211,7 @@ export function expectSection(expect: PcExpect[]): string {
     "\n\n照合のしかた:\n" +
     "- 書類の各行が上の候補のどれと同じ商品かを、品番・JAN・品名で判断し、その No を match_no に入れる" +
     "（仕入先独自の略し方・ハイフンや空白の違い・色番号の書き方の違いもありうる）。\n" +
-    "- 候補と一致した行は match_no と数量（と備考）だけでよい。ほかの欄は null でよい。\n" +
+    "- 候補と一致した行は match_no と数量（と、書かれていれば単価・定価・掛率・備考）だけでよい。ほかの欄は null でよい。\n" +
     "- 候補にない商品（発注していない商品）は match_no を null にし、全ての欄を読む。\n" +
     "- 同じ候補に2行を当てない（同じ商品が2行に分かれているときは、数量を足して1行にしてよい）。";
 }
@@ -236,11 +239,11 @@ const HEAD: Record<string, RegExp> = {
   code: /^(品番|メーカー品番|メーカー型番|型番|型式|品番号|model|modelno|part\s*(no|number)|item\s*no)$/i,
   jan: /^(jan|janコード|ｊａｎ|jan\s*code|ジャパンコード|ジャンコード|バーコード|ean|ean\s*code|upc|gtin)$/i,
   maker: /^(メーカー|メーカー名|ブランド|ブランド名|製造元|製造者|maker|brand|brand\s*name|manufacturer)$/i,
-  name: /^(品名|商品名|製品名|名称|品目名|item\s*name|description|product\s*name|name)$/i,
+  name: /^(品名|商品名1?|製品名|名称|品目名|item\s*name|description|product\s*name|name)$/i,
   cls: /^(注番|識別|識別コード|区分|class)$/i,
-  price: /^(単価|見積単価|仕入単価|卸単価|納入単価|unit\s*price|price)$/i,
+  price: /^(単価|見積単価|仕入単価|卸単価|納入単価|売上単価|販売単価|unit\s*price|price)$/i,
   note: /^(備考|行備考|メモ|注記|note|remarks?)$/i,
-  amount: /^(金額|税抜金額|金額税抜|明細金額|amount|lineamount)$/i,
+  amount: /^(金額|税抜金額|金額税抜|明細金額|売上金額|amount|lineamount)$/i,
   pack: /^(入数|入り数|ケース入数|ct入数|casequantity|pcspercase)$/i,
 };
 /** A supplier's own number for a product (商品コード 506745 …): theirs, not
@@ -248,8 +251,8 @@ const HEAD: Record<string, RegExp> = {
 const SUPPLIER_CODE_HEAD = /^(品目コード|品目番号|商品コード|製品コード|商品番号|社内コード|自社コード|仕入先コード|取引先コード|得意先コード|item\s*(code|number)|sku)$/i;
 /** Headings of what a supplier asks (0275): kept as the line's prices. */
 const PRICE_HEAD: Record<string, RegExp> = {
-  list_price: /^(定価|上代|希望小売価格|メーカー希望小売価格|標準価格|参考上代|list\s*price|retail\s*price)$/i,
-  rate: /^(掛率|掛け率|掛|掛け|仕切率|仕切り率|rate)$/i,
+  list_price: /^(定価|上代|上代単価|希望小売価格|メーカー希望小売価格|標準価格|参考上代|list\s*price|retail\s*price)$/i,
+  rate: /^(原価率|掛率|掛け率|掛|掛け|仕切率|仕切り率|rate)$/i,
   unit: /^(単位|unit)$/i,
 };
 /** Headings of a column that is never the 識別コード, though it may hold two
@@ -263,8 +266,8 @@ const QTY_HEAD: Record<PcKind, RegExp[]> = {
   answer: [/^(回答数|在庫数|出荷可能数|提供可能数|提供可能|可能数)$/i, /^(数量|qty|quantity)$/i],
   reply: [/^(返答数|返答|最終案)$/i, /^(発注数量|発注数|注文数)$/i, /^(数量|qty|quantity)$/i],
   confirm: [/^(確定数|確定数量|正式発注)$/i, /^(発注数量|発注数|注文数|注文数量)$/i, /^(数量|qty|quantity)$/i],
-  invoice: [/^(請求数|請求数量|数量)$/i, /^(個数|納品数|出荷数|qty|quantity)$/i],
-  delivery: [/^(納品数|納品数量|出荷数|出荷数量|入荷数)$/i, /^(数量|qty|quantity)$/i],
+  invoice: [/^(請求数|請求数量|数量)$/i, /^(個数|納品数|出荷数|売上数|売上数量|qty|quantity)$/i],
+  delivery: [/^(納品数|納品数量|出荷数|出荷数量|入荷数|売上数|売上数量)$/i, /^(数量|qty|quantity)$/i],
 };
 const QTY_FIELD: Record<PcKind, keyof PcLine> = {
   inquiry: "wished_qty", answer: "available_qty", reply: "reply_qty", confirm: "confirmed_qty", invoice: "confirmed_qty",
@@ -286,6 +289,16 @@ export type TableRead = { lines: PcLine[]; header_row: number; columns: Record<s
 
 /** The heading of a 注文日 column (0293). */
 const ORDER_DATE_HEAD = /^(注文日|発注日|受注日|ご注文日|注文年月日|発注年月日|受注年月日|orderdate)$/i;
+
+/** The heading of the order's own number on a supplier's paper (注文NO). Some
+ * write the day of the order there (20261001), or the 識別コード (BL). */
+const ORDER_NO_HEAD = /^(注文no\.?|注文番号|発注no\.?|発注番号|客先注文no\.?|貴社注文no\.?)$/i;
+
+/** A day written as eight digits alone (20261001). */
+const dayOfDigits = (v: string): string | null => {
+  const m = /^(20\d{2})(\d{2})(\d{2})$/.exec(v.normalize("NFKC").trim());
+  return m ? dateOf(`${m[1]}-${m[2]}-${m[3]}`) : null;
+};
 
 /** A day written in a cell (2026/10/01, 2026-10-1, 2026年10月1日, within
  * other words too); with [serial], an Excel day number as well. */
@@ -580,6 +593,7 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
     const lines: PcLine[] = [];
     // 注文日 (0293): a column of it, else a row of a date alone over the rows.
     const dateCol = heads.findIndex((t, i) => !!t && ORDER_DATE_HEAD.test(t) && !used.has(i));
+    const orderNoCol = heads.findIndex((t, i) => !!t && ORDER_NO_HEAD.test(t) && !used.has(i));
     let dateLabel: string | null = null;
     for (let r = h + 1; r < rows.length; r++) {
       const row = Array.isArray(rows[r]) ? rows[r] : [];
@@ -599,7 +613,8 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
       if (!code && !janRaw) continue;
       if (/合計|小計|総計|total/i.test(row.map(cellText).join(" "))) continue;
       const qty = n(get("qty"));
-      const cls = get("cls").normalize("NFKC").trim();
+      const orderNo = orderNoCol >= 0 ? cellText(row[orderNoCol]).normalize("NFKC") : "";
+      const cls = get("cls").normalize("NFKC").trim() || (/^[A-Za-z]{2}$/.test(orderNo) ? orderNo : "");
       const line: PcLine = {
         jan_code: /^\d{8,14}$/.test(janRaw) ? janRaw : null,
         maker: get("maker") || null,
@@ -622,7 +637,7 @@ export function tableRead(rows: unknown[][], kind: PcKind, plan?: { h: number; c
       } else line.unit_price = n(get("price"));
       if (amount !== null) line.amount = amount;
       if (pack !== null && pack > 1) line.pack_qty = pack;
-      const orderDate = (dateCol >= 0 ? dateOf(row[dateCol], true) : null) ?? dateLabel;
+      const orderDate = (dateCol >= 0 ? dateOf(row[dateCol], true) : null) ?? dayOfDigits(orderNo) ?? dateLabel;
       if (orderDate) line.order_date = orderDate;
       const extra: Record<string, string> = {};
       for (const [head, i] of extraCols) {
@@ -729,7 +744,8 @@ const CANCEL_WORD = /キャンセル|欠品|在庫なし|在庫切れ|品切れ|
 /** A 品番 cell split into the 品番 and the words after it that are not part
  * of it (「J3J2-BK ｸﾛ」 → J3J2-BK, ｸﾛ): kana or kanji after a space. */
 export function splitCode(v: string): [string, string | null] {
-  const t = v.trim();
+  // 「002---MA53-COP」: a wholesaler's maker number before the 品番, not part of it.
+  const t = v.trim().replace(/^\d{2,4}-{2,}(?=[A-Za-z0-9])/, "");
   const m = /^([A-Za-z0-9][A-Za-z0-9\-._/]*)[\s　]+(.+)$/.exec(t);
   if (m && /[A-Za-z0-9]/.test(m[1]) && !/[A-Za-z0-9]/.test(m[2].normalize("NFKC"))) return [m[1], m[2].trim()];
   return [t, null];
@@ -892,6 +908,8 @@ export function tidyAnswer(raw: Record<string, unknown>): { header: PcHeader; li
     const pack = n(r.pack_qty);
     if (amount !== null) line.amount = amount;
     if (pack !== null && pack > 1) line.pack_qty = pack;
+    const list = n(r.list_price), rate = s(r.rate);
+    if (list !== null || rate) line.price_info = { ...(list !== null ? { list_price: String(list) } : {}), ...(rate ? { rate: rate.slice(0, 40) } : {}) };
     const p = priceRead(line.unit_price, amount, NUM_FIELDS.map((k) => line[k]).find((v) => v !== null) ?? null);
     line.unit_price = p.price;
     if (p.read !== undefined) withPriceNote(line, p.read);
