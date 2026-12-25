@@ -203,7 +203,9 @@ void main() {
       lines: [
         PcPackLine(lineId: 1, pallet: 1, qty: 1000, caseNo: 'PC-1', label: '替芯', productCode: 'HRG10RPL5', nameEn: 'Pencil lead', unitPrice: 160,
             unitWeightG: 5),
-        PcPackLine(lineId: 2, pallet: 3, qty: 100, caseNo: 'PC-1', label: 'ボールペン', productCode: 'BAC30MFMG'),
+        // On two pallets: one line to put right.
+        PcPackLine(lineId: 2, pallet: 3, qty: 60, caseNo: 'PC-1', label: 'ボールペン', productCode: 'BAC30MFMG'),
+        PcPackLine(lineId: 2, pallet: 1, qty: 40, caseNo: 'PC-1', label: 'ボールペン', productCode: 'BAC30MFMG'),
       ],
     );
     const terms = PcInvoiceTerms(consigneeName: '贝塔乐(天津)贸易有限公司\nNo.101', terms: 'FOB', mode: 'AVIATION', portLoading: 'KIX');

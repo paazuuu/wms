@@ -546,8 +546,9 @@ List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, HousePl pl
     {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) {
   final t = terms ?? s.invoice;
   final out = <(bool, String)>[];
-  final noEnglish = s.lines.where((x) => (x.nameEn ?? '').trim().isEmpty).length;
-  final noPrice = s.lines.where((x) => s.invoicePriceOf(x) == null).length;
+  // Once each, on however many pallets.
+  final noEnglish = {for (final x in s.lines) if ((x.nameEn ?? '').trim().isEmpty) x.lineId}.length;
+  final noPrice = {for (final x in s.lines) if (s.invoicePriceOf(x) == null) x.lineId}.length;
   final below = {for (final x in s.lines) if (_belowCost(s, x)) x.lineId}.length;
   if ((t.consigneeName ?? '').trim().isEmpty) out.add((true, l.shcNoConsignee));
   if (noEnglish > 0) out.add((true, l.shcNoEnglish(noEnglish)));
