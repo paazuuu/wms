@@ -1798,7 +1798,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pkaHelp =>
-      'AI参考过去的订单与装箱单案例，以及根据人工修改不断完善的规则（MD），为订单提出装箱单方案。是否采用由人查看文件后决定。';
+      '“装箱负责人（AI）”：把订单或出库的商品分到托盘上。它参考过去的事例、本公司的规定，以及从人工修改中学到的内容提出方案，是否采用由人决定。';
 
   @override
   String get pkaTabProposals => '方案';
@@ -1807,7 +1807,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pkaTabExamples => '案例（订单＋装箱）';
 
   @override
-  String get pkaTabRules => '规则（MD）';
+  String get pkaTabRules => '已学内容・规定';
 
   @override
   String get pkaSheet => 'AI装箱单方案';
@@ -1911,7 +1911,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pkaYes => '是';
 
   @override
-  String get pkaReviewing => 'AI正在分析修改之处并更新规则…';
+  String get pkaReviewing => 'AI正在分析您的修改…';
 
   @override
   String get pkaSaving => '正在保存…';
@@ -1938,7 +1938,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pkaDecideHint =>
-      '保存Excel并确认。如有修改，请通过“用修改后的文件采用”上传：AI会分析差异，写入规则（MD），用于下次方案。';
+      '请保存Excel确认，如有修改请从“用修改后的文件采用”上传。AI会分析差异，加入“已学到的内容”，用于下次方案。';
 
   @override
   String get pkaDiffTitle => '方案与采用结果的差异';
@@ -1973,7 +1973,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pkaAiReview => 'AI复盘';
 
   @override
-  String get pkaLessons => '学到的内容（追加到规则）';
+  String get pkaLessons => '学到的内容';
 
   @override
   String get pkaExamplesHelp =>
@@ -2011,7 +2011,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pkaArchiveExample => '移出案例';
 
   @override
-  String get pkaRulesHelp => 'AI提方案时遵循的规则。每次AI分析人工修改后都会生成新版本，也可以手动修改。';
+  String get pkaRulesHelp => '始终遵守的规定，由人编写，AI不会擅自改写。从修改中学到的内容会逐条加入上面的“已学到的内容”。';
 
   @override
   String get pkaEditRules => '编辑';
@@ -4762,7 +4762,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paiTitle => 'AI 的提议（未确定）';
 
   @override
-  String get paiSaveHint => '直接保存或修改后保存，都会记录为已采用。修改之处 AI 会复查，并补充到装箱规则中，用于下次提议。';
+  String get paiSaveHint => '原样或修改后保存，都会记录为采用。AI会分析修改之处，加入“已学到的内容”，用于下次方案。';
 
   @override
   String paiExamples(int n) {
@@ -8902,7 +8902,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sfStockNone => '库存（已全部装载）';
 
   @override
-  String get sfAi => 'AI分配';
+  String get sfAi => '装箱负责人（AI）';
 
   @override
   String get sfAiBusy => 'AI分配中…';
@@ -9001,5 +9001,224 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String cpKgEach(String kg) {
     return '$kg kg/箱';
+  }
+
+  @override
+  String get agTitle => '向装箱负责人（AI）提问或委托';
+
+  @override
+  String get agHelp => '可以询问当前托盘分配的理由，也可以委托移动。在您确认并按下“照此移动”之前，不会有任何改动。';
+
+  @override
+  String agMade(String why) {
+    return '最初分配时的思路：$why';
+  }
+
+  @override
+  String get agHint => '例：把P5和P7合并';
+
+  @override
+  String get agSend => '发送';
+
+  @override
+  String get agAskWhy => '为什么这样分？';
+
+  @override
+  String get agAskFewer => '能减少托盘吗？';
+
+  @override
+  String get agAskEven => '使重量均衡';
+
+  @override
+  String get agBusy => '正在思考…还会确认移动后的高度和重量，可能需要一分钟左右。';
+
+  @override
+  String agFailed(String why) {
+    return '未能收到回答：$why';
+  }
+
+  @override
+  String agOffer(String n) {
+    return '建议移动 $n 种商品（尚未移动）';
+  }
+
+  @override
+  String agLoad(String n, String kg, String cm) {
+    return '$n箱・${kg}kg・高${cm}cm';
+  }
+
+  @override
+  String get agEmpty => '空';
+
+  @override
+  String get agTake => '照此移动';
+
+  @override
+  String get agLeave => '不移动';
+
+  @override
+  String get agTaken => '已移动。请点击“保存计划”保存。';
+
+  @override
+  String get agStale => '委托之后托盘内容已有变化，此方案不能使用。请重新委托。';
+
+  @override
+  String agSkipped(String what) {
+    return '未能做到：$what';
+  }
+
+  @override
+  String agLearnAsk(String text) {
+    return '今后也遵守吗？“$text”';
+  }
+
+  @override
+  String get agLearn => '让它记住';
+
+  @override
+  String get agLearnNo => '仅此一次';
+
+  @override
+  String get agLearnt => '已记住，将从下次分配开始使用。';
+
+  @override
+  String get agWhy => '理由';
+
+  @override
+  String get agWhyAll => '这样分配的理由';
+
+  @override
+  String agOneClass(String c) {
+    return '只放识别码 $c 的商品（不同识别码分开放是规定）';
+  }
+
+  @override
+  String get agNoClass => '只集中放没有识别码的商品';
+
+  @override
+  String agMixed(String c) {
+    return '识别码混放：$c';
+  }
+
+  @override
+  String agMaker(String m) {
+    return '只有一个厂家：$m';
+  }
+
+  @override
+  String agMakers(String n, String m) {
+    return '$n 个厂家。按重量：$m';
+  }
+
+  @override
+  String agHeavy(String a, String b) {
+    return '较重是因为商品体积小而重（每m³ ${a}kg，整体 ${b}kg）';
+  }
+
+  @override
+  String agLight(String a, String b) {
+    return '较轻是因为商品体积大而轻（每m³ ${a}kg，整体 ${b}kg）';
+  }
+
+  @override
+  String agFull(String cm, String max) {
+    return '高 ${cm}cm，接近上限 ${max}cm，其余放在别的托盘';
+  }
+
+  @override
+  String agRoom(String cm) {
+    return '高度还有约 ${cm}cm 的余量';
+  }
+
+  @override
+  String agApart(String no) {
+    return '尺寸上可与 P$no 合并，但识别码不同所以分开';
+  }
+
+  @override
+  String agJoins(String no, String cm, String kg) {
+    return '计算上可与 P$no 合并为一个托盘（高约${cm}cm・${kg}kg）';
+  }
+
+  @override
+  String agShared(String n, String nos, String what) {
+    return '$n 种商品与 $nos 分开放：$what';
+  }
+
+  @override
+  String agMoved(String what, String why) {
+    return '$what 由AI移到这里：$why';
+  }
+
+  @override
+  String agAfter(String n, String what) {
+    return 'AI方案之后移来的 $n 种商品：$what';
+  }
+
+  @override
+  String get agLessons => '已学到的内容';
+
+  @override
+  String get agLessonsHelp => '从人工修改和委托中逐条增加。同样的修改出现两次，或由人设为“使用”的，将从下次分配开始使用。';
+
+  @override
+  String get agNoLessons => '暂无。修改分配并出库后会逐渐增加。';
+
+  @override
+  String get agCandidate => '候选';
+
+  @override
+  String get agActive => '使用中';
+
+  @override
+  String get agOff => '不使用';
+
+  @override
+  String get agUse => '使用';
+
+  @override
+  String get agStop => '不使用';
+
+  @override
+  String get agEdit => '修改文字';
+
+  @override
+  String get agAdd => '教给它';
+
+  @override
+  String get agAddHint => '例：同一厂家的商品放在一个托盘';
+
+  @override
+  String agSeen(String n) {
+    return '$n次';
+  }
+
+  @override
+  String agAgainst(String n) {
+    return '不同做法 $n次';
+  }
+
+  @override
+  String get agFromPerson => '由人教授';
+
+  @override
+  String get agFromChange => '来自修改';
+
+  @override
+  String agStats(String n, String p) {
+    return '最近 $n 次：AI方案的 $p% 原样采用';
+  }
+
+  @override
+  String agStatsBefore(String p) {
+    return '（之前为 $p%）';
+  }
+
+  @override
+  String get agStatsNone => '尚无采用的方案，暂无成绩';
+
+  @override
+  String agStatsHas(String a, String c, String e) {
+    return '使用中的已学内容 $a 条・候选 $c 条・事例 $e 条';
   }
 }

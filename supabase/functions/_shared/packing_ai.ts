@@ -1,9 +1,9 @@
 // パッキングのAI提案 (0248), the pure parts: a packing list read into
 // pallets and lines; what the AI is told to propose a packing list for an
 // order (the examples most like it, the rules learned so far, each
-// product's weight and size) and its answer checked against the order; the
-// differences between the proposal and what a person took; and what the AI
-// is told to weigh them and rewrite the rules.
+// product's weight and size) and its answer checked against the order; and
+// the differences between the proposal and what a person took. How it goes
+// about it, and what it learns, is packing_agent.ts (0322).
 
 import type { CartonFact, PalletSpec, Plan } from "./pallet_plan.ts";
 
@@ -134,7 +134,7 @@ export const PROPOSAL_SCHEMA = {
 
 export type Example = { id: number; title: string; note?: string | null; order_lines: PLine[]; pallets: PPallet[]; packing_lines: PLine[] };
 
-function lineText(l: PLine): string {
+export function lineText(l: PLine): string {
   return [
     l.line_no != null ? `#${l.line_no}` : null,
     l.pallet_no != null ? `P${l.pallet_no}` : null,
@@ -162,7 +162,7 @@ export function palletText(spec: PalletSpec, plan: Plan, lines: PLine[]): string
     const e = plan.per.get(l.line_no ?? -1);
     if (!e) return null;
     const how = e.basis === "carton" ? "" : e.basis === "weight" ? "（入数不明: 重さから推定）" : "（入数・重さ不明: 標準的な箱で推定）";
-    return `#${l.line_no}: 約${e.cartons}箱・${Math.round(e.vol_m3 * 100) / 100}m³${e.kg != null ? `・${e.kg}kg` : ""}${how}`;
+    return `#${l.line_no}: 約${Math.round(e.cartons * 10) / 10}箱・${Math.round(e.vol_m3 * 100) / 100}m³${e.kg != null ? `・${e.kg}kg` : ""}${how}`;
   }).filter(Boolean);
   return [
     "## パレットの大きさと高さ（必ず守る）",
@@ -267,16 +267,56 @@ export type Change = {
   proposed: Record<string, number>;
   final: Record<string, number>;
 };
-export type Diff = { changes: Change[]; same: number; pallets_proposed: number; pallets_final: number };
+export type Diff = {
+  changes: Change[];
+  same: number;
+  pallets_proposed: number;
+  pallets_final: number;
+  /** How much of the proposal was left as it was, by pieces (0–1). */
+  kept?: number;
+};
 
-function keyOf(l: PLine): string {
+/** The product a line is of. */
+export function keyOf(l: PLine): string {
   return codeKey(l.product_code) || l.jan_code || (l.name ?? "").trim() || `#${l.line_no ?? "?"}`;
+}
+
+/** The final pallets numbered as the proposal's they are most like: a
+ * pallet with another number but the same goods is the same pallet (a
+ * shipment that had pallets already puts the AI's after them). Those like
+ * none get the numbers after. */
+export function samePallets(proposed: PLine[], final: PLine[]): PLine[] {
+  const at = (ls: PLine[]) => {
+    const m = new Map<number, Map<string, number>>();
+    for (const l of ls) {
+      const by = m.get(l.pallet_no ?? 1) ?? new Map<string, number>();
+      by.set(keyOf(l), (by.get(keyOf(l)) ?? 0) + (l.qty ?? 0));
+      m.set(l.pallet_no ?? 1, by);
+    }
+    return m;
+  };
+  const a = at(proposed), b = at(final);
+  const pairs: [number, number, number][] = [];
+  for (const [f, fm] of b) {
+    for (const [p, pm] of a) {
+      let same = 0;
+      for (const [k, q] of fm) same += Math.min(q, pm.get(k) ?? 0);
+      if (same > 0) pairs.push([f, p, same]);
+    }
+  }
+  pairs.sort((x, y) => y[2] - x[2] || Number(y[0] === y[1]) - Number(x[0] === x[1]) || x[0] - y[0] || x[1] - y[1]);
+  const to = new Map<number, number>();
+  for (const [f, p] of pairs) if (!to.has(f) && ![...to.values()].includes(p)) to.set(f, p);
+  let next = Math.max(0, ...a.keys());
+  for (const f of [...b.keys()].sort((x, y) => x - y)) if (!to.has(f)) to.set(f, ++next);
+  return final.map((l) => ({ ...l, pallet_no: to.get(l.pallet_no ?? 1)! }));
 }
 
 /** The differences between what was proposed and what a person took: per
  * product, on which pallets and how many — moved, a count changed, added,
  * left out — and how many pallets each had. */
-export function diffPacking(proposed: PLine[], final: PLine[]): Diff {
+export function diffPacking(proposed: PLine[], taken: PLine[]): Diff {
+  const final = samePallets(proposed, taken);
   const side = (ls: PLine[]) => {
     const m = new Map<string, { label: string; at: Record<string, number> }>();
     for (const l of ls) {
@@ -302,7 +342,17 @@ export function diffPacking(proposed: PLine[], final: PLine[]): Diff {
   }
   for (const [k, f] of b) if (!a.has(k)) changes.push({ kind: "added", key: k, label: f.label, proposed: {}, final: f.at });
   const pallets = (ls: PLine[]) => new Set(ls.map((l) => l.pallet_no ?? 1)).size;
-  return { changes, same, pallets_proposed: pallets(proposed), pallets_final: pallets(final) };
+  let stayed = 0, all = 0;
+  for (const [k, e] of a) {
+    for (const [p, q] of Object.entries(e.at)) {
+      all += q;
+      stayed += Math.min(q, b.get(k)?.at[p] ?? 0);
+    }
+  }
+  return {
+    changes, same, pallets_proposed: pallets(proposed), pallets_final: pallets(final),
+    kept: all > 0 ? Math.round((stayed / all) * 1000) / 1000 : 0,
+  };
 }
 
 export function diffText(d: Diff): string {
@@ -315,6 +365,8 @@ export function diffText(d: Diff): string {
   ].join("\n");
 }
 
+// The rules rewritten whole: invoice-ai's (packing learns by the sentence,
+// packing_agent.ts).
 export const REVIEW_SCHEMA = {
   type: "object",
   properties: {
@@ -325,33 +377,6 @@ export const REVIEW_SCHEMA = {
   required: ["summary", "lessons", "rules_md"],
 };
 
-/** What the AI is told to weigh a person's changes and rewrite the rules. */
-export function reviewPrompt(p: { diff: Diff; rulesMd: string; rationale?: string | null; lines: PLine[]; final: PLine[] }): string {
-  return [
-    "あなたは倉庫のパッキング担当のアシスタントです。あなたが提案したパッキングリストを、人が直して採用しました。",
-    "違いを吟味し、なぜ人がそう直したのかを考え、今後の提案に生かせる決まりとして文書を書き直してください。",
-    "",
-    "## 今の決まり（Markdown）",
-    p.rulesMd.trim(),
-    "",
-    p.rationale ? `## あなたが提案したときの考え方\n${p.rationale}\n` : null,
-    "## 発注（#の番号は line_no）",
-    p.lines.map(lineText).join("\n"),
-    "",
-    "## 提案と採用の違い",
-    diffText(p.diff),
-    "",
-    "## 人が採用したパッキング",
-    p.final.map(lineText).join("\n"),
-    "",
-    "## 答え方",
-    "- summary: 人が何をどう直したか、その理由として考えられること（日本語で2〜4文）。",
-    "- lessons: 今後に生かす学び（1つ1文、具体的に。たまたまの1件に過ぎないことは「〜の場合は」と条件を付ける）。",
-    "- rules_md: 決まりの文書を丸ごと書き直したもの（Markdown）。今の内容は消さずに整理し、学びは「## 人が直した結果から学んだこと」に足す。" +
-      "前の学びと食い違うときは、新しい方を優先し、古い方は直す。",
-  ].filter((l) => l !== null).join("\n");
-}
-
 /** The rules the AI rewrote, when they can be trusted (a Markdown document
  * of a sensible length); else the old rules with the lessons added. */
 export function nextRules(oldMd: string, rewritten: unknown, lessons: string[], stamp: string): string {
@@ -360,66 +385,6 @@ export function nextRules(oldMd: string, rewritten: unknown, lessons: string[], 
   if (!lessons.length) return oldMd;
   return `${oldMd.trim()}\n\n### ${stamp}\n${lessons.map((x) => `- ${x}`).join("\n")}\n`;
 }
-
-// 0307: the AI no longer writes the whole packing list (with 190 lines it
-// answered with almost nothing, or not in time). It is given the draft the
-// pallets were figured into (packDraft: every piece put, the height and the
-// weight kept) and answers only the moves that make it better by the rules
-// and the examples — a short answer, quick, and a draft to fall back on.
-
-/** A move of the draft: [qty] of line [line_no] from pallet [from] to
- * pallet [to] (a number after the last: a new pallet). */
-export type PMove = { line_no: number; from: number; to: number; qty: number; reason: string | null };
-
-export const REFINE_SCHEMA = {
-  type: "object",
-  properties: {
-    moves: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          line_no: { type: "integer" },
-          from: { type: "integer" },
-          to: { type: "integer" },
-          qty: { type: "integer" },
-          reason: { type: "string" },
-        },
-        // Every number is asked for: with nullable fields the model once
-        // answered {"from":2,"to":1e-322} and nothing else.
-        required: ["line_no", "from", "to", "qty"],
-      },
-    },
-    rationale: { type: "string" },
-  },
-  required: ["moves"],
-};
-
-/** The same schema for Claude's structured outputs (strict JSON schema:
- * every property required, no others). */
-export const REFINE_JSON_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["moves", "rationale"],
-  properties: {
-    moves: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["line_no", "from", "to", "qty", "reason"],
-        properties: {
-          line_no: { type: "integer" },
-          from: { type: "integer" },
-          to: { type: "integer" },
-          qty: { type: "integer" },
-          reason: { type: "string" },
-        },
-      },
-    },
-    rationale: { type: "string" },
-  },
-};
 
 type DraftIn = { no: number; class_code?: string | null; lines: { line_no?: number | null; qty?: number | null }[] };
 
@@ -430,87 +395,4 @@ export function draftText(pallets: (DraftIn & { est_height_cm?: number | null; e
     `P${p.no}${p.class_code ? `［${p.class_code}］` : ""}（約${p.est_volume_m3 ?? "?"}m³・${p.est_weight_kg ?? "?"}kg・高さ${p.est_height_cm ?? "?"}cm）: ` +
     p.lines.map((l) => `#${l.line_no}×${l.qty}`).join(", ")
   ).join("\n");
-}
-
-export function refinePrompt(p: {
-  lines: (PLine & { class_code?: string | null })[];
-  draft: string;
-  examples: Example[];
-  rulesMd: string;
-  constraints?: string | null;
-  pallet: { spec: PalletSpec; plan: Plan };
-}): string {
-  return [
-    "あなたは倉庫のパッキング担当のアシスタントです。発注の商品を計算でパレットに振り分けた「下書き」があります。",
-    "当社の決まり・条件・過去の事例に照らして、下書きを良くする「移動」だけを答えてください。直す必要がなければ moves は空でかまいません。",
-    "",
-    "## 当社のパッキングの決まり（必ず守る）",
-    p.rulesMd.trim() || "（まだありません）",
-    "",
-    p.constraints?.trim() ? `## 今回の条件（いちばん優先）\n${p.constraints.trim()}\n` : null,
-    "## 参考: 過去の似た発注と、そのとき実際に作ったパッキングリスト",
-    p.examples.length ? p.examples.map((e) => exampleText(e)).join("\n\n") : "（まだ事例はありません）",
-    "",
-    "## 今回の発注（#の番号は line_no。［］は識別コード）",
-    p.lines.map((l) => (l.class_code ? `［${l.class_code}］` : "") + lineText(l)).join("\n"),
-    "",
-    palletText(p.pallet.spec, p.pallet.plan, p.lines),
-    "",
-    "## 計算での下書き（すべての数が入っていて、高さ・重さも守っています）",
-    p.draft,
-    "",
-    "## 答え方",
-    "- moves に、移動ごとに line_no、from（今のパレット番号）、to（移す先のパレット番号。新しいパレットは最後の番号の次）、qty（移す数。なるべく1箱の入数の倍数）、reason（短く）。",
-    "- 移したあとも、高さ・重さの上限を超えないこと。識別コードの違う商品を同じパレットに混ぜないこと。",
-    "- 数を増やしたり減らしたりしないこと（移すだけ）。",
-    "- rationale に、何を直したか・なぜか（直さなかったときはその理由）を日本語で短く。",
-  ].filter((l) => l !== null).join("\n");
-}
-
-/** The moves put on the draft, each checked: the line must be on [from]
- * with at least [qty]; [to] an existing pallet or a new one just after the
- * last (at most 5 new). What could not be done is said. The pallets
- * numbered again, empty ones gone. */
-export function applyMoves<P extends DraftIn>(pallets: P[], raw: unknown): { pallets: P[]; done: PMove[]; skipped: string[] } {
-  const ps = pallets.map((p) => ({ ...p, lines: p.lines.map((l) => ({ ...l })) }));
-  const done: PMove[] = [];
-  const skipped: string[] = [];
-  const last = Math.max(0, ...ps.map((p) => p.no));
-  for (const m of (Array.isArray(raw) ? raw : []).slice(0, 300) as Record<string, unknown>[]) {
-    const mv: PMove = { line_no: Number(m?.line_no), from: Number(m?.from), to: Number(m?.to), qty: Math.floor(Number(m?.qty)), reason: s(m?.reason) };
-    if (![mv.line_no, mv.from, mv.to, mv.qty].every(Number.isFinite) || mv.qty <= 0 || mv.from === mv.to) {
-      skipped.push(`#${m?.line_no}: 移動の書き方が正しくない`);
-      continue;
-    }
-    const from = ps.find((p) => p.no === mv.from);
-    const at = from?.lines.find((l) => l.line_no === mv.line_no);
-    if (!from || !at || (at.qty ?? 0) < mv.qty) {
-      skipped.push(`#${mv.line_no}: P${mv.from} にその数がない`);
-      continue;
-    }
-    let to = ps.find((p) => p.no === mv.to);
-    if (!to) {
-      if (mv.to < 1 || mv.to > last + 5) {
-        skipped.push(`#${mv.line_no}: 移す先 P${mv.to} がない`);
-        continue;
-      }
-      to = { ...from, no: mv.to, lines: [] };
-      ps.push(to);
-    }
-    if ((from.class_code ?? null) !== (to.class_code ?? null) && to.lines.length) {
-      skipped.push(`#${mv.line_no}: 識別コードの違うパレットには移さない`);
-      continue;
-    }
-    at.qty = (at.qty ?? 0) - mv.qty;
-    const there = to.lines.find((l) => l.line_no === mv.line_no);
-    if (there) there.qty = (there.qty ?? 0) + mv.qty;
-    else to.lines.push({ line_no: mv.line_no, qty: mv.qty });
-    done.push(mv);
-  }
-  const out = ps
-    .map((p) => ({ ...p, lines: p.lines.filter((l) => (l.qty ?? 0) > 0) }))
-    .filter((p) => p.lines.length)
-    .sort((a, b) => a.no - b.no)
-    .map((p, i) => ({ ...p, no: i + 1 }));
-  return { pallets: out, done, skipped };
 }

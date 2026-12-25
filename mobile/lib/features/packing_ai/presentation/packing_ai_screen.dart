@@ -19,13 +19,14 @@ import '../data/packing_ai_repository.dart';
 import '../domain/packing_ai.dart';
 import 'ai_common.dart';
 import 'learn_pls.dart';
+import 'pk_lessons.dart';
 import 'pk_runs.dart';
 
 /// パッキングAI: the AI proposes a packing list for an order from the past
 /// examples most like it and the rules learned so far; a person looks at the
 /// file and decides — taken as it is, taken as they changed it (their file),
-/// or not taken. What they changed is weighed by the AI and written into the
-/// rules (Markdown, in versions); every packing taken becomes an example.
+/// or not taken. What they changed is weighed by the AI and kept one by one
+/// as what it has learnt (0322); every packing taken becomes an example.
 class PackingAiScreen extends ConsumerWidget {
   const PackingAiScreen({super.key, this.tab});
 
@@ -107,6 +108,8 @@ class _Proposals extends ConsumerWidget {
     final rights = ref.watch(pcRightsProvider);
     final list = ref.watch(pkProposalsProvider);
     return ListView(padding: const EdgeInsets.all(16), children: [
+      const PkAgentStatsLine(),
+      const SizedBox(height: 12),
       if (rights.edit || rights.ship)
         Align(
           alignment: Alignment.centerLeft,
@@ -351,6 +354,8 @@ class PkProposalScreen extends ConsumerWidget {
         ref.invalidate(pkProposalProvider(p.id));
         ref.invalidate(pkRulesProvider);
         ref.invalidate(pkRulesHistoryProvider);
+        ref.invalidate(pkLessonsProvider);
+        ref.invalidate(pkAgentStatsProvider);
         ref.invalidate(pkExamplesProvider);
         ref.invalidate(aiHarnessRunsProvider);
         ref.invalidate(aiHarnessCurrentProvider);
@@ -733,6 +738,7 @@ class _Rules extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AiRulesTab(
+        header: const PkLessons(),
         help: AppLocalizations.of(context).pkaRulesHelp,
         current: pkRulesProvider,
         history: pkRulesHistoryProvider,

@@ -405,6 +405,100 @@ class PkPlan extends Equatable {
   List<Object?> get props => [maxHeightCm, totalM3, totalKg, minPallets, cartonKnown, unknown];
 }
 
+/// Goods the agent asks to be moved (0322).
+class PkMove extends Equatable {
+  const PkMove({required this.lineNo, required this.from, required this.to, required this.qty, this.reason});
+
+  factory PkMove.fromJson(Map<String, dynamic> j) =>
+      PkMove(lineNo: _i(j['line_no']) ?? 0, from: _i(j['from']) ?? 0, to: _i(j['to']) ?? 0, qty: _i(j['qty']) ?? 0, reason: _s(j['reason']));
+
+  final int lineNo, from, to, qty;
+  final String? reason;
+
+  @override
+  List<Object?> get props => [lineNo, from, to, qty, reason];
+}
+
+/// The packing agent's answer to a person (0322): what it says, what it
+/// would move (nothing is moved until the person takes it), what it could
+/// not do, and — when told something to keep to from now on — that.
+class PkAnswer extends Equatable {
+  const PkAnswer({required this.reply, this.moves = const [], this.skipped = const [], this.lesson});
+
+  factory PkAnswer.fromJson(Map<String, dynamic> j) => PkAnswer(
+        reply: _s(j['reply']) ?? '',
+        moves: [for (final e in _list(j['moves'])) PkMove.fromJson(e)],
+        skipped: [for (final x in (j['skipped'] is List ? j['skipped'] as List : const [])) '$x'],
+        lesson: _s(j['lesson']),
+      );
+
+  final String reply;
+  final List<PkMove> moves;
+  final List<String> skipped;
+  final String? lesson;
+
+  @override
+  List<Object?> get props => [reply, moves, skipped, lesson];
+}
+
+/// One thing the agent has learnt (覚えたこと, 0322).
+class PkLesson extends Equatable {
+  const PkLesson({required this.id, required this.text, this.status = 'candidate', this.origin = 'change', this.seen = 0, this.against = 0, this.at, this.by});
+
+  factory PkLesson.fromJson(Map<String, dynamic> j) => PkLesson(
+        id: _i(j['id']) ?? 0,
+        text: _s(j['text']) ?? '',
+        status: _s(j['status']) ?? 'candidate',
+        origin: _s(j['origin']) ?? 'change',
+        seen: _i(j['seen']) ?? 0,
+        against: _i(j['against']) ?? 0,
+        at: _at(j['created_at']),
+        by: _s(j['by']),
+      );
+
+  final int id;
+  final String text;
+
+  /// candidate (seen once), active (the agent goes by it), off.
+  final String status;
+
+  /// change (from what a person put right), person (told by one).
+  final String origin;
+
+  /// On how many proposals it was seen, and gone against.
+  final int seen, against;
+  final DateTime? at;
+  final String? by;
+
+  @override
+  List<Object?> get props => [id, text, status, origin, seen, against, at, by];
+}
+
+/// How the agent does (0322): how much of each proposal taken was left as
+/// it was (0–1; null: not known), the newest first.
+class PkAgentStats extends Equatable {
+  const PkAgentStats({this.kept = const [], this.active = 0, this.candidates = 0, this.examples = 0});
+
+  factory PkAgentStats.fromJson(Map<String, dynamic> j) => PkAgentStats(
+        kept: [for (final e in _list(j['taken'])) if (_d(e['kept']) != null) _d(e['kept'])!],
+        active: _i(j['active']) ?? 0,
+        candidates: _i(j['candidates']) ?? 0,
+        examples: _i(j['examples']) ?? 0,
+      );
+
+  final List<double> kept;
+  final int active, candidates, examples;
+
+  static double? _mean(Iterable<double> xs) => xs.isEmpty ? null : xs.fold(0.0, (a, x) => a + x) / xs.length;
+
+  /// The last five taken, and the five before them.
+  double? get now => _mean(kept.take(5));
+  double? get before => _mean(kept.skip(5).take(5));
+
+  @override
+  List<Object?> get props => [kept, active, candidates, examples];
+}
+
 /// A version of the packing rules (Markdown) the AI follows.
 class PkRules extends Equatable {
   const PkRules({required this.version, required this.bodyMd, this.note, this.at, this.by, this.proposalId});

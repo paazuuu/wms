@@ -163,6 +163,24 @@ List<PcPackLine> moveCartons(List<PcPackLine> lines, Map<CartonPlace, int> to) {
   return out;
 }
 
+/// [qty] pieces of a line, from one pallet to another.
+typedef LineMove = ({int lineId, int from, int to, int qty});
+
+/// The lines with [moves] made; none when one cannot be (as many are not
+/// there).
+List<PcPackLine>? moveLines(List<PcPackLine> lines, List<LineMove> moves) {
+  final out = [...lines];
+  for (final m in moves) {
+    final a = out.indexWhere((x) => x.lineId == m.lineId && x.pallet == m.from);
+    if (a < 0 || m.qty <= 0 || out[a].qty < m.qty) return null;
+    final x = out[a];
+    final b = out.indexWhere((y) => y.lineId == m.lineId && y.pallet == m.to);
+    b < 0 ? out.add(x.copyWith(pallet: m.to, qty: m.qty)) : out[b] = out[b].copyWith(qty: out[b].qty + m.qty);
+    m.qty == x.qty ? out.removeAt(a) : out[a] = x.copyWith(qty: x.qty - m.qty);
+  }
+  return out;
+}
+
 /// To be kept: each counted carton that stands on one pallet.
 Map<String, int> cartonPalletsOf(List<CartonPlace> places) => {
       for (final c in places)

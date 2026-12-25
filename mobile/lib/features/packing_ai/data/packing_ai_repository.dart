@@ -64,6 +64,21 @@ abstract class PackingAiRepository {
   /// they made, or not taken.
   Future<ApiResult<PkDecision>> decide(int id, {required bool adopt, PkPacking? taken, PkFile? takenFile});
 
+  /// A proposal taken before, as its shipment went out (0322): what was
+  /// moved since is learnt from.
+  Future<ApiResult<PkDecision>> learn(int id, PkPacking taken);
+
+  /// The agent asked something about the pallets as they stand ([pallets]:
+  /// number → line_no → pieces), or to move goods; nothing is moved by it.
+  Future<ApiResult<PkAnswer>> ask(String message,
+      {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, List<(bool, String)> talk = const [], String? constraints, String? made});
+
+  /// 覚えたこと, and a person's word on one: a new one ([id] null), reworded,
+  /// or taken up / put aside ([status]).
+  Future<ApiResult<List<PkLesson>>> lessons();
+  Future<ApiResult<int>> saveLesson({int? id, String? text, String? status});
+  Future<ApiResult<PkAgentStats>> agentStats();
+
   Future<ApiResult<PkRules>> rules();
   Future<ApiResult<List<PkRules>>> rulesHistory();
 
@@ -244,7 +259,10 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
       'final_file_name': takenFile?.name,
       'final_path': path,
     });
-    return switch (r) {
+    return _decision(r);
+  }
+
+  ApiResult<PkDecision> _decision(ApiResult<Map<String, dynamic>> r) => switch (r) {
       ApiSuccess(:final data) => ApiSuccess((
           diff: data['diff'] is Map ? PkDiff.fromJson((data['diff'] as Map).cast()) : null,
           review: data['review'] is Map ? PkReview.fromJson((data['review'] as Map).cast()) : null,
@@ -252,7 +270,53 @@ class PackingAiRepositoryImpl implements PackingAiRepository {
         )),
       ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
     };
+
+  @override
+  Future<ApiResult<PkDecision>> learn(int id, PkPacking taken) async => _decision(await _fn({
+        'mode': 'learn',
+        'id': id,
+        'final': {
+          'pallets': [for (final p in taken.pallets) p.toJson()],
+          'lines': [for (final l in taken.lines) l.toJson()],
+        },
+      }));
+
+  @override
+  Future<ApiResult<PkAnswer>> ask(String message,
+      {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, List<(bool, String)> talk = const [], String? constraints, String? made}) async {
+    final r = await _fn({
+      'mode': 'ask',
+      'message': message,
+      'lines': [for (final l in lines) l.toJson()],
+      'pallets': [
+        for (final p in pallets.entries)
+          {
+            'no': p.key,
+            'lines': [for (final e in p.value.entries) {'line_no': e.key, 'qty': e.value}],
+          },
+      ],
+      if (talk.isNotEmpty) 'talk': [for (final (agent, text) in talk) {'role': agent ? 'agent' : 'person', 'text': text}],
+      if ((constraints ?? '').isNotEmpty) 'constraints': constraints,
+      if ((made ?? '').isNotEmpty) 'made': made,
+    });
+    return switch (r) {
+      ApiSuccess(:final data) => ApiSuccess(PkAnswer.fromJson(data)),
+      ApiFailure(:final message, :final statusCode) => ApiFailure(message: message, statusCode: statusCode),
+    };
   }
+
+  @override
+  Future<ApiResult<List<PkLesson>>> lessons() =>
+      _rpc('packing_lessons_list', {}, (d) => [for (final e in (d is List ? d : const []).whereType<Map>()) PkLesson.fromJson(e.cast())]);
+
+  @override
+  Future<ApiResult<int>> saveLesson({int? id, String? text, String? status}) => _rpc('packing_lesson_save', {
+        'p': {if (id != null) 'id': id, if (text != null) 'text': text, if (status != null) 'status': status},
+      }, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<PkAgentStats>> agentStats() =>
+      _rpc('packing_agent_stats', {}, (d) => PkAgentStats.fromJson(d is Map ? d.cast() : const {}));
 
   @override
   Future<ApiResult<PkRules>> rules() => _rpc('packing_rules_current', {}, (d) => PkRules.fromJson((d as Map).cast()));
@@ -288,5 +352,7 @@ final pkProposalsProvider = FutureProvider.autoDispose<List<PkProposal>>((ref) a
 final pkProposalProvider =
     FutureProvider.autoDispose.family<PkProposal, int>((ref, id) async => _or(await ref.watch(packingAiRepositoryProvider).proposal(id)));
 final pkRulesProvider = FutureProvider.autoDispose<PkRules>((ref) async => _or(await ref.watch(packingAiRepositoryProvider).rules()));
+final pkLessonsProvider = FutureProvider.autoDispose<List<PkLesson>>((ref) async => _or(await ref.watch(packingAiRepositoryProvider).lessons()));
+final pkAgentStatsProvider = FutureProvider.autoDispose<PkAgentStats>((ref) async => _or(await ref.watch(packingAiRepositoryProvider).agentStats()));
 final pkRulesHistoryProvider =
     FutureProvider.autoDispose<List<PkRules>>((ref) async => _or(await ref.watch(packingAiRepositoryProvider).rulesHistory()));

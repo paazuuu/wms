@@ -18,7 +18,8 @@ Deno.test("an empty carton's weight from its size: about half a kilo for 48×27�
 Deno.test("a carton weighs the products (the knowledge) + the empty carton + its packing", () => {
   const e = estimateLine({ qty: 1000, weight_g: 20, carton: { pcs: 200, l: 48, w: 27, h: 23, tare: 0.5, packing: 0.2, kg: 99 } }, spec);
   assertEquals(e.cartons, 5);
-  assertEquals(e.kg, 20 + 5 * 0.7); // the old PL's 99 kg is not used when the piece is known
+  assertEquals(e.kg, 5 * 99); // a carton weighed before weighs that
+  assertEquals(estimateLine({ qty: 1000, weight_g: 20, carton: { pcs: 200, l: 48, w: 27, h: 23, tare: 0.5, packing: 0.2 } }, spec).kg, 20 + 5 * 0.7);
   assertEquals(e.tare_estimated, false);
   assertEquals(Math.round(e.vol_m3 * 1000) / 1000, Math.round(5 * 48 * 27 * 23 / 1e6 * 1000) / 1000);
   // No piece weight: the whole carton's (an old PL's), for reference.
@@ -85,8 +86,8 @@ Deno.test("the draft: every piece put, one 識別コード to a pallet, under th
 Deno.test("the last carton, part full, weighs only what is in it", () => {
   const pen = { qty: 400, carton: { pcs: 500, l: 35, w: 25, h: 20, kg: 12, tare: 0.5 } };
   const refill = { qty: 2500, carton: { pcs: 2000, l: 30, w: 20, h: 15, kg: 10, tare: 0.4 } };
-  assertEquals([estimateLine(pen, spec).cartons, estimateLine(pen, spec).kg], [1, 9.7]);
-  assertEquals([estimateLine(refill, spec).cartons, estimateLine(refill, spec).kg], [2, 12.8]);
+  assertEquals([estimateLine(pen, spec).cartons, estimateLine(pen, spec).kg], [0.8, 9.6]);
+  assertEquals([estimateLine(refill, spec).cartons, estimateLine(refill, spec).kg], [1.25, 12.5]);
 });
 
 Deno.test("a carton is as its supplier sends it (0319)", () => {
@@ -110,7 +111,18 @@ Deno.test("a carton whose size is not known: its volume by the like 品番s, as 
   const spec = palletSpec({}, null);
   const r3 = (v: number) => Math.round(v * 1000) / 1000;
   const a = estimateLine({ qty: 250, weight_g: 20, carton: { pcs: 100, tare: 0.4, m3_pc: 0.0005 } }, spec);
-  assertEquals([a.cartons, r3(a.vol_m3), a.kg], [3, 0.15, 6.2]);
+  assertEquals([a.cartons, r3(a.vol_m3), a.kg], [2.5, 0.125, 6]);
   const b = estimateLine({ qty: 200, carton: { m3_pc: 0.0005 } }, spec);
   assertEquals([b.cartons, r3(b.vol_m3), b.kg], [4, 0.1, null]);
+});
+
+Deno.test("what is left of many products shares cartons: ten tenths are one carton, not ten", () => {
+  const lines = Array.from({ length: 40 }, (_, i) => ({
+    line_no: i + 1, qty: 10, maker: "テスト玩具", class_code: "BL", carton: { pcs: 100, l: 50, w: 40, h: 30, kg: 10, tare: 0.6 },
+  }));
+  const plan = planPallets(lines, spec);
+  assertEquals([plan.total_m3, plan.total_kg, plan.min_pallets], [0.24, 40, 1]);
+  const d = packDraft(lines, plan, spec);
+  assertEquals([d.length, d[0].lines.length], [1, 40]);
+  assertEquals(palletFigures(d[0], plan, new Map(lines.map((l) => [l.line_no, 10])), spec).cartons, 4);
 });

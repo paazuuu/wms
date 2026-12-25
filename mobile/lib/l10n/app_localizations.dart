@@ -3367,7 +3367,7 @@ abstract class AppLocalizations {
   /// No description provided for @pkaHelp.
   ///
   /// In ja, this message translates to:
-  /// **'過去の発注とパッキングリストの事例と、人が直した結果から育つルール（MD）を見て、AIが発注からパッキングリストを提案します。採用するかは人がファイルを見て決めます。'**
+  /// **'発注や出庫の商品をパレットに分ける「パッキング担当（AI）」です。過去の事例、当社の決まり、人が直した所から覚えたことを見て提案します。採用するかは人が決めます。'**
   String get pkaHelp;
 
   /// No description provided for @pkaTabProposals.
@@ -3385,7 +3385,7 @@ abstract class AppLocalizations {
   /// No description provided for @pkaTabRules.
   ///
   /// In ja, this message translates to:
-  /// **'ルール（MD）'**
+  /// **'覚えたこと・決まり'**
   String get pkaTabRules;
 
   /// No description provided for @pkaSheet.
@@ -3577,7 +3577,7 @@ abstract class AppLocalizations {
   /// No description provided for @pkaReviewing.
   ///
   /// In ja, this message translates to:
-  /// **'直したところをAIが吟味し、ルールを更新しています…'**
+  /// **'直したところをAIが吟味し、学べることを取り出しています…'**
   String get pkaReviewing;
 
   /// No description provided for @pkaSaving.
@@ -3625,7 +3625,7 @@ abstract class AppLocalizations {
   /// No description provided for @pkaDecideHint.
   ///
   /// In ja, this message translates to:
-  /// **'Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、次の提案に活かします。'**
+  /// **'Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味して「覚えたこと」に加え、次の提案に生かします。'**
   String get pkaDecideHint;
 
   /// No description provided for @pkaDiffTitle.
@@ -3691,7 +3691,7 @@ abstract class AppLocalizations {
   /// No description provided for @pkaLessons.
   ///
   /// In ja, this message translates to:
-  /// **'学んだこと（ルールに追記）'**
+  /// **'学んだこと'**
   String get pkaLessons;
 
   /// No description provided for @pkaExamplesHelp.
@@ -3757,7 +3757,7 @@ abstract class AppLocalizations {
   /// No description provided for @pkaRulesHelp.
   ///
   /// In ja, this message translates to:
-  /// **'AIが提案のときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。'**
+  /// **'いつも守る決まりです。人が書き、AIは勝手に書き換えません。直した結果から学んだことは、上の「覚えたこと」に1つずつ入ります。'**
   String get pkaRulesHelp;
 
   /// No description provided for @pkaEditRules.
@@ -8475,7 +8475,7 @@ abstract class AppLocalizations {
   /// No description provided for @paiSaveHint.
   ///
   /// In ja, this message translates to:
-  /// **'このまま、または直して保存すると採用として記録します。直した所はAIが見直し、パッキングの決まりに足して次の提案に生かします。'**
+  /// **'このまま、または直して保存すると採用として記録します。直した所はAIが見直し、「覚えたこと」に加えて次の提案に生かします。'**
   String get paiSaveHint;
 
   /// No description provided for @paiExamples.
@@ -15359,7 +15359,7 @@ abstract class AppLocalizations {
   /// No description provided for @sfAi.
   ///
   /// In ja, this message translates to:
-  /// **'AIで振り分け'**
+  /// **'パッキング担当（AI）'**
   String get sfAi;
 
   /// No description provided for @sfAiBusy.
@@ -15511,6 +15511,348 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{kg} kg/箱'**
   String cpKgEach(String kg);
+
+  /// No description provided for @agTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'パッキング担当（AI）に聞く・頼む'**
+  String get agTitle;
+
+  /// No description provided for @agHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'今のパレットの分け方の理由を聞いたり、移すように頼んだりできます。頼んでも、内容を確かめて「この通りに移す」を押すまでは何も変わりません。'**
+  String get agHelp;
+
+  /// No description provided for @agMade.
+  ///
+  /// In ja, this message translates to:
+  /// **'最初に分けたときの考え方: {why}'**
+  String agMade(String why);
+
+  /// No description provided for @agHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: P5とP7をまとめて'**
+  String get agHint;
+
+  /// No description provided for @agSend.
+  ///
+  /// In ja, this message translates to:
+  /// **'送る'**
+  String get agSend;
+
+  /// No description provided for @agAskWhy.
+  ///
+  /// In ja, this message translates to:
+  /// **'なぜこの分け方？'**
+  String get agAskWhy;
+
+  /// No description provided for @agAskFewer.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットを減らせる？'**
+  String get agAskFewer;
+
+  /// No description provided for @agAskEven.
+  ///
+  /// In ja, this message translates to:
+  /// **'重さをそろえて'**
+  String get agAskEven;
+
+  /// No description provided for @agBusy.
+  ///
+  /// In ja, this message translates to:
+  /// **'考えています… 動かしたあとの高さと重さも確かめるので、1分ほどかかることがあります。'**
+  String get agBusy;
+
+  /// No description provided for @agFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'答えを受け取れませんでした: {why}'**
+  String agFailed(String why);
+
+  /// No description provided for @agOffer.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品目を移す案です（まだ移していません）'**
+  String agOffer(String n);
+
+  /// No description provided for @agLoad.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}箱・{kg}kg・高さ{cm}cm'**
+  String agLoad(String n, String kg, String cm);
+
+  /// No description provided for @agEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'空'**
+  String get agEmpty;
+
+  /// No description provided for @agTake.
+  ///
+  /// In ja, this message translates to:
+  /// **'この通りに移す'**
+  String get agTake;
+
+  /// No description provided for @agLeave.
+  ///
+  /// In ja, this message translates to:
+  /// **'やめる'**
+  String get agLeave;
+
+  /// No description provided for @agTaken.
+  ///
+  /// In ja, this message translates to:
+  /// **'移しました。「予定を保存」で保存されます。'**
+  String get agTaken;
+
+  /// No description provided for @agStale.
+  ///
+  /// In ja, this message translates to:
+  /// **'頼んだあとにパレットの中身が変わったため、この案は使えません。もう一度頼んでください。'**
+  String get agStale;
+
+  /// No description provided for @agSkipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'できなかったこと: {what}'**
+  String agSkipped(String what);
+
+  /// No description provided for @agLearnAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'今後も守りますか？「{text}」'**
+  String agLearnAsk(String text);
+
+  /// No description provided for @agLearn.
+  ///
+  /// In ja, this message translates to:
+  /// **'覚えさせる'**
+  String get agLearn;
+
+  /// No description provided for @agLearnNo.
+  ///
+  /// In ja, this message translates to:
+  /// **'今回だけ'**
+  String get agLearnNo;
+
+  /// No description provided for @agLearnt.
+  ///
+  /// In ja, this message translates to:
+  /// **'覚えました。次の振り分けから使います。'**
+  String get agLearnt;
+
+  /// No description provided for @agWhy.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由'**
+  String get agWhy;
+
+  /// No description provided for @agWhyAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'このパレットにした理由'**
+  String get agWhyAll;
+
+  /// No description provided for @agOneClass.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コード {c} の商品だけにしています（違うコードは別のパレットにする決まり）'**
+  String agOneClass(String c);
+
+  /// No description provided for @agNoClass.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コードのない商品だけを集めています'**
+  String get agNoClass;
+
+  /// No description provided for @agMixed.
+  ///
+  /// In ja, this message translates to:
+  /// **'識別コードが混ざっています: {c}'**
+  String agMixed(String c);
+
+  /// No description provided for @agMaker.
+  ///
+  /// In ja, this message translates to:
+  /// **'1つのメーカーだけです: {m}'**
+  String agMaker(String m);
+
+  /// No description provided for @agMakers.
+  ///
+  /// In ja, this message translates to:
+  /// **'メーカー {n} 社。重さの割合: {m}'**
+  String agMakers(String n, String m);
+
+  /// No description provided for @agHeavy.
+  ///
+  /// In ja, this message translates to:
+  /// **'重いのは、大きさのわりに重い商品が多いためです（1m³あたり {a}kg、全体は {b}kg）'**
+  String agHeavy(String a, String b);
+
+  /// No description provided for @agLight.
+  ///
+  /// In ja, this message translates to:
+  /// **'軽いのは、大きさのわりに軽い商品が多いためです（1m³あたり {a}kg、全体は {b}kg）'**
+  String agLight(String a, String b);
+
+  /// No description provided for @agFull.
+  ///
+  /// In ja, this message translates to:
+  /// **'高さ {cm}cm で上限 {max}cm に近いため、続きは別のパレットです'**
+  String agFull(String cm, String max);
+
+  /// No description provided for @agRoom.
+  ///
+  /// In ja, this message translates to:
+  /// **'高さにあと約 {cm}cm の余裕があります'**
+  String agRoom(String cm);
+
+  /// No description provided for @agApart.
+  ///
+  /// In ja, this message translates to:
+  /// **'大きさは P{no} と一緒でも収まりますが、識別コードが違うので分けています'**
+  String agApart(String no);
+
+  /// No description provided for @agJoins.
+  ///
+  /// In ja, this message translates to:
+  /// **'P{no} とまとめると1枚に収まる計算です（高さ約{cm}cm・{kg}kg）'**
+  String agJoins(String no, String cm, String kg);
+
+  /// No description provided for @agShared.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 品目は {nos} と分けて載せています: {what}'**
+  String agShared(String n, String nos, String what);
+
+  /// No description provided for @agMoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'{what} はAIがここへ移しました: {why}'**
+  String agMoved(String what, String why);
+
+  /// No description provided for @agAfter.
+  ///
+  /// In ja, this message translates to:
+  /// **'AIの案のあとに載せ替えたもの {n} 品目: {what}'**
+  String agAfter(String n, String what);
+
+  /// No description provided for @agLessons.
+  ///
+  /// In ja, this message translates to:
+  /// **'覚えたこと'**
+  String get agLessons;
+
+  /// No description provided for @agLessonsHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'人が直した所や、頼まれたことから1つずつ増えます。2回同じ直し方をしたもの、または人が「使う」にしたものを、次の振り分けから使います。'**
+  String get agLessonsHelp;
+
+  /// No description provided for @agNoLessons.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだありません。振り分けを直して出庫すると、ここに増えていきます。'**
+  String get agNoLessons;
+
+  /// No description provided for @agCandidate.
+  ///
+  /// In ja, this message translates to:
+  /// **'候補'**
+  String get agCandidate;
+
+  /// No description provided for @agActive.
+  ///
+  /// In ja, this message translates to:
+  /// **'使用中'**
+  String get agActive;
+
+  /// No description provided for @agOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'使わない'**
+  String get agOff;
+
+  /// No description provided for @agUse.
+  ///
+  /// In ja, this message translates to:
+  /// **'使う'**
+  String get agUse;
+
+  /// No description provided for @agStop.
+  ///
+  /// In ja, this message translates to:
+  /// **'使わない'**
+  String get agStop;
+
+  /// No description provided for @agEdit.
+  ///
+  /// In ja, this message translates to:
+  /// **'文を直す'**
+  String get agEdit;
+
+  /// No description provided for @agAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'覚えさせる'**
+  String get agAdd;
+
+  /// No description provided for @agAddHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'例: テスト玩具の商品は1枚にまとめる'**
+  String get agAddHint;
+
+  /// No description provided for @agSeen.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}回'**
+  String agSeen(String n);
+
+  /// No description provided for @agAgainst.
+  ///
+  /// In ja, this message translates to:
+  /// **'違う直し方 {n}回'**
+  String agAgainst(String n);
+
+  /// No description provided for @agFromPerson.
+  ///
+  /// In ja, this message translates to:
+  /// **'人が教えた'**
+  String get agFromPerson;
+
+  /// No description provided for @agFromChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'直した所から'**
+  String get agFromChange;
+
+  /// No description provided for @agStats.
+  ///
+  /// In ja, this message translates to:
+  /// **'直近 {n} 回: AIの案の {p}% がそのまま使われました'**
+  String agStats(String n, String p);
+
+  /// No description provided for @agStatsBefore.
+  ///
+  /// In ja, this message translates to:
+  /// **'（その前は {p}%）'**
+  String agStatsBefore(String p);
+
+  /// No description provided for @agStatsNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'採用した案がまだないため、成績はまだ出せません'**
+  String get agStatsNone;
+
+  /// No description provided for @agStatsHas.
+  ///
+  /// In ja, this message translates to:
+  /// **'使っている「覚えたこと」 {a} 件・候補 {c} 件・事例 {e} 件'**
+  String agStatsHas(String a, String c, String e);
 }
 
 class _AppLocalizationsDelegate

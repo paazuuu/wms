@@ -23,20 +23,32 @@
 //   POST /packing-ai {mode: "decide", id, status: "adopted" | "rejected",
 //        final?: {pallets, lines}, final_file_name?, final_path?}
 //     → {data: {diff, review, rules_version}} — what a person decided. Taken
-//        as changed: the differences weighed by the AI and the rules rewritten
-//        as a new version; taken at all: kept as an example for the next.
+//        as changed: the differences weighed by the AI and what is to be
+//        learnt kept as 覚えたこと (0322); taken at all: kept as an example.
+//   POST /packing-ai {mode: "learn", id, final: {pallets, lines}}
+//     → {data: {diff, review}} — a proposal taken before, as the shipment
+//        went out in the end (moved about since): learnt from again, and
+//        the example put right.
+//   POST /packing-ai {mode: "ask", message, lines, pallets: [{no, lines:
+//        [{line_no, qty}]}], talk?, constraints?, made?}
+//     → {data: {reply, moves, pallets, skipped, lesson, rounds}} — a
+//        person asks the agent something about the pallets on the screen,
+//        or to move goods; nothing is kept: the app shows it to be taken.
 import { callerMay, callerRpc, geminiLight, geminiSearchLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
 import { claudeJson, claudeKey } from "../_shared/claude_light.ts";
 import {
   type CartonEstimate, type CartonFound, cartonPrompt, ESTIMATE_SCHEMA, type EstimateAsk, estimatePrompt, parseCarton, parseEstimates,
 } from "../_shared/carton_find.ts";
 import {
-  applyMoves, diffPacking, draftText, type Example, nextRules, PACKING_SCHEMA, type PLine, type Proposal, proposalLines,
-  readPackingPrompt, REFINE_JSON_SCHEMA, REFINE_SCHEMA, refinePrompt, REVIEW_SCHEMA, reviewPrompt, tidyPacking, tidyProposal,
-  type ProposalPallet,
+  diffPacking, draftText, type Example, keyOf, PACKING_SCHEMA, type PLine, type Proposal, proposalLines, readPackingPrompt, tidyPacking,
+  tidyProposal, type ProposalPallet,
 } from "../_shared/packing_ai.ts";
 import {
-  acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, hFailing, hHasError, hScore, packingChecks, pickBest, proposeEditPrompt,
+  AGENT_JSON_SCHEMA, AGENT_ROUNDS, AGENT_SCHEMA, type AgentLine, type AgentMove, type AgentPallet, askAgentPrompt, draftAgentPrompt,
+  LEARN_SCHEMA, learnPrompt, type Lesson, type Looked, mayMix, renumber, runAgent, type Talk, tidyLessons,
+} from "../_shared/packing_agent.ts";
+import {
+  acceptEdit, type HCandidate, HARNESS_EDIT_SCHEMA, hFailing, hHasError, hScore, maxPalletKg, packingChecks, pickBest, proposeEditPrompt,
 } from "../_shared/harness.ts";
 import { cartonFor, type CartonFact, packDraft, palletFigures, palletSpec, planPallets, splitTall } from "../_shared/pallet_plan.ts";
 import { beforeDeadline, PACKING_DEADLINE_MS, PackingCancelled, packingFailCause, packingJob, packingRun } from "../_shared/packing_run.ts";
@@ -82,6 +94,48 @@ function lines(v: unknown): (PLine & { class_code?: string | null; supplier_id?:
   });
 }
 
+type Rpc = (name: string, body: unknown) => Promise<unknown>;
+
+/** What the knowledge knows of each product's weight and size (put on the
+ * lines), and its carton as its supplier sends it. */
+async function readFacts(rpc: Rpc, input: AgentLine[] & { supplier_id?: number | null; supplier?: string | null }[]) {
+  const facts = await rpc("knowledge_lookup", {
+    p: input.filter((l) => l.product_code || l.jan_code)
+      .map((l) => ({ key: l.line_no, code: l.product_code ?? l.jan_code, maker: l.maker, jan: l.jan_code })),
+  });
+  for (const f of (Array.isArray(facts) ? facts : []) as Record<string, unknown>[]) {
+    const l = input.find((x) => x.line_no === Number(f.key));
+    if (!l) continue;
+    l.weight_g ??= f.weight_g == null ? null : Number(f.weight_g);
+    l.size ??= (f.size_text as string) ?? null;
+    l.name ??= (f.name as string) ?? null;
+    l.jan_code ??= (f.jan as string) ?? null;
+  }
+}
+
+async function readCartons(rpc: Rpc, input: ReturnType<typeof lines>) {
+  const cartons = (await rpc("packing_carton_facts", {
+    p_codes: [...new Set(input.map((l) => l.product_code).filter((c): c is string => !!c))],
+  }) ?? {}) as Record<string, CartonFact>;
+  for (const l of input) l.carton = l.product_code ? cartonFor(cartons[l.product_code] ?? null, l.supplier_id, l.supplier) : null;
+}
+
+/** The examples most like it, the rules, and 覚えたこと. */
+async function readKnown(rpc: Rpc, input: PLine[]) {
+  const [examples, rules, lessons] = await Promise.all([
+    rpc("packing_examples_for", {
+      p: { codes: input.map((l) => l.product_code).filter(Boolean), makers: input.map((l) => l.maker).filter(Boolean), limit: 4 },
+    }),
+    rpc("packing_rules_current", {}),
+    rpc("packing_lessons_active", {}),
+  ]);
+  return {
+    examples: (examples ?? []) as Example[],
+    rules: (rules ?? {}) as { version?: number; body_md?: string },
+    lessons: (Array.isArray(lessons) ? lessons : []) as Lesson[],
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ message: "not found" }, 404);
@@ -121,26 +175,11 @@ Deno.serve(async (req) => {
       }, rpc);
       try {
       await run.step("knowledge", `${input.length} 品目`);
-      // What the knowledge knows of each product's weight and size.
-      const facts = await rpc("knowledge_lookup", {
-        p: input.filter((l) => l.product_code || l.jan_code)
-          .map((l) => ({ key: l.line_no, code: l.product_code ?? l.jan_code, maker: l.maker, jan: l.jan_code })),
-      });
-      for (const f of (Array.isArray(facts) ? facts : []) as Record<string, unknown>[]) {
-        const l = input.find((x) => x.line_no === Number(f.key));
-        if (!l) continue;
-        l.weight_g ??= f.weight_g == null ? null : Number(f.weight_g);
-        l.size ??= (f.size_text as string) ?? null;
-        l.name ??= (f.name as string) ?? null;
-        l.jan_code ??= (f.jan as string) ?? null;
-      }
+      await readFacts(rpc, input);
       // The cartons (0289): 入数, size, the empty carton and packing; the
       // pallet's height and weight to stay under; the fewest pallets.
       await run.step("cartons");
-      const cartons = (await rpc("packing_carton_facts", {
-        p_codes: [...new Set(input.map((l) => l.product_code).filter((c): c is string => !!c))],
-      }) ?? {}) as Record<string, CartonFact>;
-      for (const l of input) l.carton = l.product_code ? cartonFor(cartons[l.product_code] ?? null, l.supplier_id, l.supplier) : null;
+      await readCartons(rpc, input);
       const spec = palletSpec(await rpc("packing_pallet_settings", {}), body.constraints ? String(body.constraints) : null);
       const plan = planPallets(input, spec);
       const lineQty = new Map(input.map((l) => [l.line_no ?? 0, l.qty ?? 0]));
@@ -152,53 +191,70 @@ Deno.serve(async (req) => {
         return p;
       };
       await run.step("examples");
-      const examples = (await rpc("packing_examples_for", {
-        p: { codes: input.map((l) => l.product_code).filter(Boolean), makers: input.map((l) => l.maker).filter(Boolean), limit: 4 },
-      }) ?? []) as Example[];
-      const rules = (await rpc("packing_rules_current", {}) ?? {}) as { version?: number; body_md?: string };
+      const { examples, rules, lessons } = await readKnown(rpc, input);
       const constraints = body.constraints ? String(body.constraints).slice(0, 1000) : null;
       // The function is cut off at 150 s (HTTP 546), with nothing kept: the
       // AI given until 135 s from the start, so a run that will not finish
       // ends itself and says why (0305).
       //
       // 0307: the draft first (計算での振り分け: every piece put, the height
-      // and the weight kept), then the AI asked only for the moves that make
-      // it better — a short answer. Gemini first; Claude when Gemini could
+      // and the weight kept), then the AI — the packing agent (0322): moves
+      // it asks for are made, looked at and told back to it, round by round. Gemini first; Claude when Gemini could
       // not (or when chosen: engine 'claude'); the draft itself when neither
       // could, or when no AI is wanted (engine 'draft'). Never "no pallets".
       await run.step("draft");
       const classOf = (pl: { lines: { line_no?: number | null }[] }) =>
         input.find((l) => l.line_no === pl.lines[0]?.line_no)?.class_code ?? null;
-      const asProposal = (ps: { no: number; lines: { line_no?: number | null; qty?: number | null }[] }[], rationale: string) =>
-        figured(tidyProposal({ pallets: ps.map((p) => ({ no: p.no, lines: p.lines.map((l) => ({ line_no: l.line_no, qty: l.qty })) })), rationale }, input));
+      // A line the agent moved says why.
+      const asProposal = (ps: { no: number; lines: { line_no?: number | null; qty?: number | null }[] }[], rationale: string, moves: AgentMove[] = []) =>
+        figured(tidyProposal({
+          pallets: ps.map((p) => ({
+            no: p.no,
+            lines: p.lines.map((l) => ({ line_no: l.line_no, qty: l.qty, reason: moves.find((m) => m.line_no === l.line_no && m.reason)?.reason ?? null })),
+          })),
+          rationale,
+        }, input));
       const withClass = (p: Proposal) => p.pallets.map((pl) => ({ ...pl, class_code: classOf(pl) }));
       const draft = asProposal(packDraft(input.map((l) => ({ ...l, line_no: l.line_no ?? 0 })), plan, spec),
         "計算での振り分け（下書き）: 識別コードごとにパレットを分け、重いメーカー・重い商品から順に、高さと重さの上限まで積みました。");
       const engine = ["gemini", "claude", "draft"].includes(String(body.engine)) ? String(body.engine) : "auto";
       const claude = engine === "auto" || engine === "claude" ? await claudeKey() : null;
-      const refineWith = async (md: string, ai: "gemini" | "claude", until: number) => {
-        const prompt = refinePrompt({ lines: input, draft: draftText(withClass(draft)), examples, rulesMd: md, constraints, pallet: { spec, plan } });
-        const raw = ai === "gemini"
-          ? await beforeDeadline(geminiLight([{ text: prompt }], REFINE_SCHEMA, "packing_refine", true), until)
-          : await beforeDeadline(claudeJson(claude!, prompt, REFINE_JSON_SCHEMA, "packing_refine", until - Date.now()), until);
-        if (!Array.isArray(raw.moves)) throw new Error(`bad answer: ${ai === "gemini" ? "Gemini" : "Claude"} gave no moves`);
-        const moved = applyMoves(withClass(draft), raw.moves);
-        const why = String(raw.rationale ?? "").trim();
-        return { p: asProposal(moved.pallets, why || (moved.done.length ? "" : "下書きのままでよいと判断しました。")), done: moved.done, skipped: moved.skipped };
+      const start = withClass(draft) as unknown as AgentPallet[];
+      const look = (ps: AgentPallet[]): Looked => {
+        const p = asProposal(ps, "");
+        const cs = packingChecks(p, constraints, spec.max_height_cm);
+        const tall = p.pallets.reduce((a, x) => a + Math.max(0, (x.est_height_cm ?? 0) - spec.max_height_cm - 2), 0);
+        return { text: draftText(withClass(p)), score: hScore(cs) + tall, problems: hFailing(cs).filter((c) => c.severity === "error").map((c) => c.message) };
       };
-      type Tried = { ai: string; ok: boolean; ms: number; moves?: number; skipped?: number; error?: string };
+      const refineWith = async (md: string, ai: "gemini" | "claude", until: number, rounds = AGENT_ROUNDS) => {
+        const got = await runAgent({
+          prompt: draftAgentPrompt({ lines: input, now: draftText(withClass(draft)), examples, rulesMd: md, lessons, constraints, pallet: { spec, plan } }),
+          start, look, rounds,
+          // A round takes some 5–40 seconds: none begun that would not end.
+          until: until - 30_000,
+          ask: (prompt) => beforeDeadline(
+            ai === "gemini"
+              ? geminiLight([{ text: prompt }], AGENT_SCHEMA, "packing_agent", true)
+              : claudeJson(claude!, prompt, AGENT_JSON_SCHEMA, "packing_agent", until - Date.now()),
+            until,
+          ),
+          onRound: (n, note) => run.step("ai", `${n}回目の見直し（${note.replace(/^#+\s*/, "")}）`.slice(0, 280)),
+        });
+        return { ...got, p: asProposal(renumber(got.pallets), got.reply || "下書きのままでよいと判断しました。", got.moves), done: got.moves };
+      };
+      type Tried = { ai: string; ok: boolean; ms: number; moves?: number; skipped?: number; rounds?: number; error?: string };
       const tried: Tried[] = [];
       const attempt = async (ai: "gemini" | "claude", until: number, md: string) => {
         const t = Date.now();
         try {
           const r = await refineWith(md, ai, until);
-          if (!r.done.length && r.skipped.length) {
+          if (r.unusable) {
             // Moves, but none that could be made (a broken answer): not a
             // refinement — the next AI is tried.
             tried.push({ ai, ok: false, ms: Date.now() - t, skipped: r.skipped.length, error: `moves unusable: ${r.skipped.slice(0, 3).join(" / ")}`.slice(0, 300) });
             return null;
           }
-          tried.push({ ai, ok: true, ms: Date.now() - t, moves: r.done.length, skipped: r.skipped.length });
+          tried.push({ ai, ok: true, ms: Date.now() - t, moves: r.done.length, skipped: r.skipped.length, rounds: r.rounds });
           return r;
         } catch (e) {
           if (e instanceof PackingCancelled) throw e;
@@ -263,7 +319,7 @@ Deno.serve(async (req) => {
           rationale: typeof (r as Record<string, unknown>).rationale === "string" ? String((r as Record<string, unknown>).rationale).slice(0, 600) : null,
         }));
         const probes = await Promise.all(edits.map((e) =>
-          e.md ? refineWith(e.md, "gemini", started + PACKING_DEADLINE_MS).then((r) => r.p).catch(() => null) : Promise.resolve(null)
+          e.md ? refineWith(e.md, "gemini", started + PACKING_DEADLINE_MS, 1).then((r) => r.p).catch(() => null) : Promise.resolve(null)
         ));
         const cands: (HCandidate & { p?: typeof proposal })[] = [
           { label: "base", score: hScore(baseChecks), checks: baseChecks, p: proposal },
@@ -311,6 +367,7 @@ Deno.serve(async (req) => {
         max_height_cm: spec.max_height_cm, total_m3: plan.total_m3, total_kg: plan.total_kg, min_pallets: plan.min_pallets,
         cap_m3: plan.cap_m3, known: plan.known,
       };
+      const used = source === "draft" ? [] : lessons.map((x) => x.id);
       const harnessInfo = {
         version: rules.version ?? null, run_id: runId, chosen, tried: triedEdits, base_score: hScore(baseChecks), score: hScore(checks),
         problems: hFailing(checks).map((c) => ({ severity: c.severity, message: c.message })),
@@ -323,7 +380,7 @@ Deno.serve(async (req) => {
           input_lines: input, constraints, rationale: proposal.rationale,
           proposal: {
             pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan,
-            source, engine, tried, draft_pallets: draft.pallets.length,
+            source, engine, tried, draft_pallets: draft.pallets.length, lessons: used,
           },
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null,
         },
@@ -339,7 +396,7 @@ Deno.serve(async (req) => {
           id,
           proposal: {
             pallets: proposal.pallets, warnings: proposal.warnings, harness: harnessInfo, plan: packingPlan,
-            source, engine, tried, draft_pallets: draft.pallets.length,
+            source, engine, tried, draft_pallets: draft.pallets.length, lessons: used,
           },
           rationale: proposal.rationale,
           example_ids: examples.map((e) => e.id), rules_version: rules.version ?? null, ai_failure: lightFailure(),
@@ -407,6 +464,27 @@ Deno.serve(async (req) => {
       return json({ data: { found, estimated, asked: items.length, ai_failure: lightFailure() } });
     }
 
+    /** What a person made of proposal [got], against what was proposed: the
+     * differences weighed, and what is to be learnt kept. */
+    const learnFrom = async (got: Record<string, unknown>, final: ReturnType<typeof lines>) => {
+      const diff = diffPacking(proposalLines((got.proposal ?? {}) as { pallets?: never[] }), final);
+      if (!diff.changes.length && diff.pallets_final === diff.pallets_proposed) return { diff, review: null };
+      const [rules, known] = await Promise.all([rpc("packing_rules_current", {}), rpc("packing_lessons_active", { p_all: true })]);
+      const lessons = (Array.isArray(known) ? known : []) as Lesson[];
+      // Not weighed (no answer from the AI): what was taken is kept all the
+      // same, and learnt from when the shipment goes out.
+      const raw = await geminiLight([{
+        text: learnPrompt({
+          diff, rulesMd: (rules as { body_md?: string } | null)?.body_md ?? "", lessons, rationale: got.rationale as string | null,
+          lines: lines(got.input_lines), final,
+        }),
+      }], LEARN_SCHEMA, "packing_learn", true).catch(() => null);
+      if (!raw) return { diff, review: null };
+      const learnt = tidyLessons(raw.lessons, lessons);
+      if (learnt.length) await rpc("packing_lessons_learn", { p: { proposal_id: got.id, lessons: learnt } });
+      return { diff, review: { summary: String(raw.summary ?? "").trim(), lessons: learnt.map((x) => x.text) } };
+    };
+
     if (body.mode === "decide") {
       const id = Number(body.id);
       const status = String(body.status ?? "");
@@ -424,34 +502,105 @@ Deno.serve(async (req) => {
         return json({ data: { diff: null, review: null, rules_version: null } });
       }
       const final = lines(finalBody.lines);
-      const proposed = proposalLines((got.proposal ?? {}) as { pallets?: never[] });
-      const diff = diffPacking(proposed, final);
-      let review: { summary: string; lessons: string[] } | null = null;
-      let version: number | null = null;
-      if (diff.changes.length > 0 || diff.pallets_final !== diff.pallets_proposed) {
-        const rules = (await rpc("packing_rules_current", {}) ?? {}) as { version?: number; body_md?: string };
-        const raw = await geminiLight([{
-          text: reviewPrompt({
-            diff, rulesMd: rules.body_md ?? "", rationale: got.rationale as string | null,
-            lines: lines(got.input_lines), final,
-          }),
-        }], REVIEW_SCHEMA, "packing_review", true);
-        const lessons = (Array.isArray(raw.lessons) ? raw.lessons : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 12);
-        review = { summary: String(raw.summary ?? "").trim(), lessons };
-        const md = nextRules(rules.body_md ?? "", raw.rules_md, lessons, `提案#${id}（${got.title}）から`);
-        if (md !== (rules.body_md ?? "")) {
-          const v = await rpc("packing_rules_save", { p: { body_md: md, note: `提案#${id}「${got.title}」の見直しから`, proposal_id: id } });
-          version = typeof v === "number" ? v : null;
-        }
-      }
+      const { diff, review } = await learnFrom(got, final);
       await rpc("packing_proposal_save", {
         p: {
           id, status, final: { pallets: finalBody.pallets ?? [], lines: final },
-          final_file_name: body.final_file_name ?? null, final_path: body.final_path ?? null,
-          diff, review, new_rules_version: version,
+          final_file_name: body.final_file_name ?? null, final_path: body.final_path ?? null, diff, review,
         },
       });
-      return json({ data: { diff, review, rules_version: version, ai_failure: lightFailure() } });
+      return json({ data: { diff, review, rules_version: null, ai_failure: lightFailure() } });
+    }
+
+    // As it went out in the end (0322): what was moved since the proposal
+    // was taken is learnt from as well.
+    if (body.mode === "learn") {
+      const id = Number(body.id);
+      const finalBody = body.final && typeof body.final === "object" ? body.final as Record<string, unknown> : null;
+      const sent = lines(finalBody?.lines);
+      if (!Number.isFinite(id) || !sent.length) return json({ message: "id and final are required" }, 400);
+      const got = await rpc("packing_proposal_get", { p_id: id }) as Record<string, unknown> | null;
+      if (!got) return json({ message: "proposal not found" }, 404);
+      // Only the goods it was asked about: others were packed by a person.
+      const asked = new Set(lines(got.input_lines).map(keyOf));
+      const final = sent.filter((l) => asked.has(keyOf(l)));
+      if (!final.length) return json({ data: { diff: null, review: null, rules_version: null } });
+      if (got.status !== "adopted") return json({ message: "the proposal was not taken" }, 409);
+      const proposed = proposalLines((got.proposal ?? {}) as { pallets?: never[] });
+      const was = JSON.stringify((got.diff as { changes?: unknown } | null)?.changes ?? []);
+      const now = diffPacking(proposed, final);
+      // As it was when it was taken, and weighed then: nothing new.
+      if (JSON.stringify(now.changes) === was && (!now.changes.length || got.review)) return json({ data: { diff: now, review: null, rules_version: null } });
+      const { diff, review } = await learnFrom(got, final);
+      await rpc("packing_proposal_learnt", { p: { id, final: { pallets: finalBody?.pallets ?? [], lines: final }, diff, review } });
+      return json({ data: { diff, review, rules_version: null, ai_failure: lightFailure() } });
+    }
+
+    if (body.mode === "ask") {
+      const started = Date.now();
+      const message = String(body.message ?? "").trim().slice(0, 1000);
+      const input = lines(body.lines);
+      if (!message || !input.length) return json({ message: "message and lines are required" }, 400);
+      const nos = new Set(input.map((l) => l.line_no));
+      const put: AgentPallet[] = (Array.isArray(body.pallets) ? body.pallets : []).slice(0, 100).map((p: Record<string, unknown>) => ({
+        no: Number(p?.no),
+        lines: (Array.isArray(p?.lines) ? p.lines : []).map((l: Record<string, unknown>) => ({ line_no: Number(l?.line_no), qty: Number(l?.qty) }))
+          .filter((l: { line_no: number; qty: number }) => nos.has(l.line_no) && l.qty > 0),
+      })).filter((p) => Number.isSafeInteger(p.no) && p.lines.length);
+      if (!put.length) return json({ message: "pallets are required" }, 400);
+      for (const p of put) {
+        const cs = new Set(p.lines.map((l) => (input.find((x) => x.line_no === l.line_no)?.class_code ?? "").toUpperCase()));
+        p.class_code = [...cs].sort().join("+") || null;
+      }
+      const constraints = body.constraints ? String(body.constraints).slice(0, 1000) : null;
+      const [known, , settings] = await Promise.all([
+        readKnown(rpc, input), readFacts(rpc, input).then(() => readCartons(rpc, input)), rpc("packing_pallet_settings", {}),
+      ]);
+      const spec = palletSpec(settings, constraints);
+      const plan = planPallets(input, spec);
+      const lineQty = new Map(input.map((l) => [l.line_no ?? 0, l.qty ?? 0]));
+      const max = Math.min(maxPalletKg(constraints) ?? Infinity, plan.cap_kg);
+      const look = (ps: AgentPallet[]): Looked => {
+        const fs = ps.map((p) => ({ ...p, f: palletFigures(p, plan, lineQty, spec) }));
+        const over = fs.filter((p) => p.f.height_cm > spec.max_height_cm + 2 || p.f.kg > max + spec.pallet_kg + spec.wrap_kg);
+        return {
+          text: draftText(fs.map((p) => ({ ...p, est_height_cm: p.f.height_cm, est_weight_kg: p.f.kg, est_volume_m3: p.f.m3 }))),
+          score: over.reduce((a, p) => a + 10 + Math.max(0, p.f.height_cm - spec.max_height_cm), 0),
+          problems: over.map((p) => `P${p.no} は高さ約${p.f.height_cm}cm・${p.f.kg}kg で、上限（${spec.max_height_cm}cm・${max}kg）を超えます`),
+        };
+      };
+      const talk: Talk[] = (Array.isArray(body.talk) ? body.talk : []).slice(-6).map((t: Record<string, unknown>) => ({
+        role: t?.role === "agent" ? "agent" as const : "person" as const, text: String(t?.text ?? "").slice(0, 600),
+      })).filter((t) => t.text);
+      const prompt = askAgentPrompt({
+        message, talk, made: body.made ? String(body.made).slice(0, 1500) : null, lines: input, now: look(put).text,
+        rulesMd: known.rules.body_md ?? "", lessons: known.lessons, examples: known.examples.slice(0, 2), constraints, pallet: { spec, plan },
+      });
+      const work = (ai: "gemini" | "claude", key: Awaited<ReturnType<typeof claudeKey>>, until: number) =>
+        runAgent({
+          prompt, start: put, look, mix: mayMix(message), until: until - 30_000,
+          ask: (t) => beforeDeadline(
+            ai === "gemini"
+              ? geminiLight([{ text: t }], AGENT_SCHEMA, "packing_ask", true)
+              : claudeJson(key!, t, AGENT_JSON_SCHEMA, "packing_ask", until - Date.now()),
+            until,
+          ),
+        });
+      // Gemini first; Claude when it could not and there is a key for it.
+      let got: Awaited<ReturnType<typeof work>>;
+      try {
+        got = await work("gemini", null, started + 80_000);
+      } catch (e) {
+        const key = await claudeKey();
+        if (!key) throw e;
+        got = await work("claude", key, started + PACKING_DEADLINE_MS);
+      }
+      return json({
+        data: {
+          reply: got.reply, moves: got.moves, skipped: got.skipped, lesson: got.lesson, rounds: got.rounds,
+          pallets: got.pallets.map((p) => ({ no: p.no, lines: p.lines })),
+        },
+      });
     }
 
     return json({ message: "mode is required" }, 400);

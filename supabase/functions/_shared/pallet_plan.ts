@@ -113,7 +113,12 @@ export function tareEstimate(l: number, w: number, h: number, boardKgM2: number)
 }
 
 export type LineEst = {
+  /** What it takes in cartons: a part-full one counts as its part, since
+   * what is left of several products goes into one carton (as the app's PL
+   * does), not into one each. */
   cartons: number;
+  /** The pieces in one carton: where a line is cut. */
+  step: number;
   vol_m3: number;
   /** Goods + cartons + packing (null: not known). */
   kg: number | null;
@@ -126,68 +131,50 @@ export type LineEst = {
 
 export type PlanLine = { line_no?: number | null; qty: number | null; weight_g?: number | null; carton?: CartonFact | null };
 
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
 /** One line's cartons, volume and weight. */
 export function estimateLine(l: PlanLine, spec: PalletSpec): LineEst {
   const qty = Math.max(0, l.qty ?? 0);
   const c = l.carton ?? null;
   const pcs = c?.pcs && c.pcs > 0 ? c.pcs : null;
   const dims = c?.l && c?.w && c?.h ? [c.l, c.w, c.h] : null;
-  if (pcs && dims) {
-    const cartons = Math.ceil(qty / pcs);
-    const tareKnown = c?.tare != null;
-    const tare = tareKnown ? c!.tare! : tareEstimate(dims[0], dims[1], dims[2], spec.board_kg_m2);
-    const packing = c?.packing ?? 0;
-    let kg: number | null = null;
-    if (l.weight_g != null) kg = (qty * l.weight_g) / 1000 + cartons * (tare + packing);
-    // A whole carton's weight (an old PL's, or estimated: for reference):
-    // the last carton, part full, weighs only what is in it.
-    else if (c?.kg != null) kg = (qty / pcs) * Math.max(0, c.kg - tare - packing) + cartons * Math.min(c.kg, tare + packing);
-    return {
-      cartons,
-      vol_m3: (cartons * dims[0] * dims[1] * dims[2]) / 1e6,
-      kg: kg === null ? null : Math.round(kg * 10) / 10,
-      basis: "carton",
-      tare_kg: tare,
-      tare_estimated: !tareKnown,
-    };
-  }
-  // The size not known: the volume by the like 品番s (0320), else a typical
-  // carton's. The app reckons the same (pcLineLoad).
-  const by = c?.m3_pc ? qty * c.m3_pc : null;
   if (pcs) {
-    const cartons = Math.ceil(qty / pcs);
-    const tare = c?.tare ?? tareEstimate(40, 30, 25, spec.board_kg_m2);
+    const cartons = qty / pcs;
+    const tare = c?.tare ?? (dims ? tareEstimate(dims[0], dims[1], dims[2], spec.board_kg_m2) : tareEstimate(40, 30, 25, spec.board_kg_m2));
     const empty = tare + (c?.packing ?? 0);
-    const kg = l.weight_g != null
-      ? (qty * l.weight_g) / 1000 + cartons * empty
-      : c?.kg != null
-      ? (qty / pcs) * Math.max(0, c.kg - empty) + cartons * Math.min(c.kg, empty)
-      : null;
-    return {
-      cartons,
-      vol_m3: cartons * (c?.m3_pc ? c.m3_pc * pcs : TYPICAL_CARTON.m3),
-      kg: kg === null ? null : Math.round(kg * 10) / 10,
-      basis: "carton",
-      tare_kg: tare,
-      tare_estimated: c?.tare == null,
-    };
+    // A carton weighed before (a PL's) weighs that; what is left over, by
+    // the piece where that is known. The app's PL does the same (housePl).
+    const full = c?.kg ?? (l.weight_g != null ? (pcs * l.weight_g) / 1000 + empty : null);
+    const n = Math.floor(cartons + 1e-9);
+    const rest = qty - n * pcs;
+    const kg = full === null
+      ? null
+      : n * full + (rest * (l.weight_g != null ? l.weight_g / 1000 : Math.max(0, full - empty) / pcs)) + (rest / pcs) * empty;
+    // The size not known: the volume by the like 品番s (0320), else a
+    // typical carton's.
+    const m3 = dims ? (dims[0] * dims[1] * dims[2]) / 1e6 : c?.m3_pc ? c.m3_pc * pcs : TYPICAL_CARTON.m3;
+    return { cartons, step: pcs, vol_m3: cartons * m3, kg: kg === null ? null : r1(kg), basis: "carton", tare_kg: tare, tare_estimated: c?.tare == null };
   }
+  const by = c?.m3_pc ? qty * c.m3_pc : null;
   const likely = by === null ? null : Math.max(1, Math.ceil(by / TYPICAL_CARTON.m3));
+  const step = (cartons: number) => Math.max(1, Math.round(qty / cartons));
   if (l.weight_g != null && l.weight_g > 0) {
     const goods = (qty * l.weight_g) / 1000;
     const cartons = likely ?? Math.max(1, Math.ceil(goods / TYPICAL_CARTON.goods_kg));
     const tare = tareEstimate(40, 30, 25, spec.board_kg_m2);
     return {
       cartons,
+      step: step(cartons),
       vol_m3: by ?? cartons * TYPICAL_CARTON.m3,
-      kg: Math.round((goods + cartons * tare) * 10) / 10,
+      kg: r1(goods + cartons * tare),
       basis: "weight",
       tare_kg: tare,
       tare_estimated: true,
     };
   }
   const cartons = likely ?? Math.max(1, Math.ceil(qty / TYPICAL_CARTON.pcs));
-  return { cartons, vol_m3: by ?? cartons * TYPICAL_CARTON.m3, kg: null, basis: "typical", tare_kg: null, tare_estimated: true };
+  return { cartons, step: step(cartons), vol_m3: by ?? cartons * TYPICAL_CARTON.m3, kg: null, basis: "typical", tare_kg: null, tare_estimated: true };
 }
 
 export type Plan = {
@@ -291,11 +278,11 @@ export function splitTall<P extends SplitPallet>(
         continue;
       }
       const perPiece = { m3: e.vol_m3 / all, kg: (e.kg ?? e.cartons * TYPICAL_CARTON.goods_kg) / all };
-      const step = Math.max(1, Math.round(all / e.cartons)); // one carton's pieces
+      const step = e.step;
       while (left > 0) {
         const roomM3 = plan.cap_m3 - m3, roomKg = plan.cap_kg - kg;
         let fit = Math.floor(Math.min(roomM3 / perPiece.m3, roomKg / Math.max(perPiece.kg, 1e-9)));
-        fit = Math.floor(fit / step) * step;
+        if (fit < left) fit = Math.floor(fit / step) * step;
         if (fit <= 0) {
           if (cur.length) {
             flush();
@@ -373,7 +360,7 @@ export function packDraft(lines: DraftLine[], plan: Plan, spec: PalletSpec): Dra
         continue;
       }
       const pm3 = e.vol_m3 / all, pkg = kgOf(e) / all;
-      const step = Math.max(1, Math.round(all / e.cartons)); // one carton's pieces
+      const step = e.step;
       const roomM3 = plan.cap_m3 - m3, roomKg = plan.cap_kg - kg;
       const fitsHere = all * pm3 <= roomM3 && all * pkg <= roomKg;
       const fitsAlone = all * pm3 <= plan.cap_m3 && all * pkg <= plan.cap_kg;
@@ -381,7 +368,7 @@ export function packDraft(lines: DraftLine[], plan: Plan, spec: PalletSpec): Dra
       let left = all;
       while (left > 0) {
         let fit = Math.floor(Math.min((plan.cap_m3 - m3) / pm3, (plan.cap_kg - kg) / Math.max(pkg, 1e-9)) + 1e-9);
-        fit = Math.floor(fit / step) * step;
+        if (fit < left) fit = Math.floor(fit / step) * step;
         if (fit <= 0) {
           if (cur.lines.length) {
             open();

@@ -167,6 +167,31 @@ class _FakePacking implements PackingAiRepository {
     return const ApiSuccess((diff: diff, review: review, rulesVersion: 2));
   }
 
+  /// 覚えたこと (0322).
+  List<PkLesson> lessonList = const [];
+  PkAgentStats statsNow = const PkAgentStats();
+  final savedLessons = <(int?, String?, String?)>[];
+
+  @override
+  Future<ApiResult<List<PkLesson>>> lessons() async => ApiSuccess(lessonList);
+
+  @override
+  Future<ApiResult<int>> saveLesson({int? id, String? text, String? status}) async {
+    savedLessons.add((id, text, status));
+    return ApiSuccess(id ?? 99);
+  }
+
+  @override
+  Future<ApiResult<PkAgentStats>> agentStats() async => ApiSuccess(statsNow);
+
+  @override
+  Future<ApiResult<PkDecision>> learn(int id, PkPacking taken) async => const ApiSuccess((diff: null, review: null, rulesVersion: null));
+
+  @override
+  Future<ApiResult<PkAnswer>> ask(String message,
+          {required List<PkLine> lines, required Map<int, Map<int, int>> pallets, List<(bool, String)> talk = const [], String? constraints, String? made}) async =>
+      const ApiSuccess(PkAnswer(reply: ''));
+
   @override
   Future<ApiResult<PkRules>> rules() async => ApiSuccess(rulesNow);
 
@@ -444,5 +469,49 @@ void main() {
     expect(pk.runsAsked.last, isTrue);
     expect(find.byKey(const ValueKey('prn-run-pk-run00001')), findsNothing);
     expect(find.text('直近 3 回: 完了 0・作れなかった 3・中止 0'), findsOneWidget);
+  });
+
+  test('0322: how the agent does: the last five taken against the five before', () {
+    final s = PkAgentStats.fromJson(const {
+      'taken': [
+        {'id': 9, 'kept': 1},
+        {'id': 8, 'kept': 0.9},
+        {'id': 7, 'kept': null},
+        {'id': 6, 'kept': 0.8},
+      ],
+      'active': 2,
+      'candidates': 1,
+      'examples': 12,
+    });
+    expect(s.now, closeTo(0.9, 1e-9));
+    expect(s.before, isNull);
+    expect((s.active, s.candidates, s.examples), (2, 1, 12));
+    expect(const PkAgentStats(kept: [1, 1, 1, 1, 1, .5, .7]).before, closeTo(0.6, 1e-9));
+  });
+
+  testWidgets('0322: what the agent has learnt: a candidate taken up, one put aside, one taught', (tester) async {
+    final pk = _FakePacking()
+      ..statsNow = const PkAgentStats(kept: [0.95, 0.85], active: 1, candidates: 1, examples: 4)
+      ..lessonList = const [
+        PkLesson(id: 1, text: '重いノートは単独のパレットにする', status: 'active', seen: 2),
+        PkLesson(id: 2, text: 'テスト文具は1枚にまとめる', seen: 1),
+      ];
+    await pumpPc(tester, const PackingAiScreen(), FakeProcurementRepository(), overrides: [packingAiRepositoryProvider.overrideWithValue(pk)]);
+    expect(find.textContaining('AIの案の 90% がそのまま使われました'), findsOneWidget);
+    await tester.tap(find.text('覚えたこと・決まり'));
+    await tester.pumpAndSettle();
+    expect(find.text('重いノートは単独のパレットにする'), findsOneWidget);
+    expect(find.text('候補'), findsOneWidget);
+    await tapMenu(tester, 'agent-lesson-more-2', 'agent-lesson-use-2');
+    await tester.pumpAndSettle();
+    await tapMenu(tester, 'agent-lesson-more-1', 'agent-lesson-off-1');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('agent-lesson-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('agent-lesson-text')), '軽い箱は上の段にする');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('agent-lesson-save')));
+    await tester.pumpAndSettle();
+    expect(pk.savedLessons, [(2, null, 'active'), (1, null, 'off'), (null, '軽い箱は上の段にする', null)]);
   });
 }

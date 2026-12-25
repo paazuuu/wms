@@ -1811,7 +1811,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pkaHelp =>
-      '過去の発注とパッキングリストの事例と、人が直した結果から育つルール（MD）を見て、AIが発注からパッキングリストを提案します。採用するかは人がファイルを見て決めます。';
+      '発注や出庫の商品をパレットに分ける「パッキング担当（AI）」です。過去の事例、当社の決まり、人が直した所から覚えたことを見て提案します。採用するかは人が決めます。';
 
   @override
   String get pkaTabProposals => '提案';
@@ -1820,7 +1820,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pkaTabExamples => '事例（発注＋パッキング）';
 
   @override
-  String get pkaTabRules => 'ルール（MD）';
+  String get pkaTabRules => '覚えたこと・決まり';
 
   @override
   String get pkaSheet => 'AI提案パッキングリスト';
@@ -1924,7 +1924,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pkaYes => 'はい';
 
   @override
-  String get pkaReviewing => '直したところをAIが吟味し、ルールを更新しています…';
+  String get pkaReviewing => '直したところをAIが吟味し、学べることを取り出しています…';
 
   @override
   String get pkaSaving => '保存しています…';
@@ -1951,7 +1951,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pkaDecideHint =>
-      'Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、次の提案に活かします。';
+      'Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味して「覚えたこと」に加え、次の提案に生かします。';
 
   @override
   String get pkaDiffTitle => '提案と採用したものの違い';
@@ -1986,7 +1986,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pkaAiReview => 'AIの見直し';
 
   @override
-  String get pkaLessons => '学んだこと（ルールに追記）';
+  String get pkaLessons => '学んだこと';
 
   @override
   String get pkaExamplesHelp =>
@@ -2026,7 +2026,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pkaRulesHelp =>
-      'AIが提案のときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。';
+      'いつも守る決まりです。人が書き、AIは勝手に書き換えません。直した結果から学んだことは、上の「覚えたこと」に1つずつ入ります。';
 
   @override
   String get pkaEditRules => '編集';
@@ -4799,7 +4799,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paiSaveHint =>
-      'このまま、または直して保存すると採用として記録します。直した所はAIが見直し、パッキングの決まりに足して次の提案に生かします。';
+      'このまま、または直して保存すると採用として記録します。直した所はAIが見直し、「覚えたこと」に加えて次の提案に生かします。';
 
   @override
   String paiExamples(int n) {
@@ -8965,7 +8965,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sfStockNone => '在庫（全部積みました）';
 
   @override
-  String get sfAi => 'AIで振り分け';
+  String get sfAi => 'パッキング担当（AI）';
 
   @override
   String get sfAiBusy => 'AIが振り分け中…';
@@ -9064,5 +9064,226 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String cpKgEach(String kg) {
     return '$kg kg/箱';
+  }
+
+  @override
+  String get agTitle => 'パッキング担当（AI）に聞く・頼む';
+
+  @override
+  String get agHelp =>
+      '今のパレットの分け方の理由を聞いたり、移すように頼んだりできます。頼んでも、内容を確かめて「この通りに移す」を押すまでは何も変わりません。';
+
+  @override
+  String agMade(String why) {
+    return '最初に分けたときの考え方: $why';
+  }
+
+  @override
+  String get agHint => '例: P5とP7をまとめて';
+
+  @override
+  String get agSend => '送る';
+
+  @override
+  String get agAskWhy => 'なぜこの分け方？';
+
+  @override
+  String get agAskFewer => 'パレットを減らせる？';
+
+  @override
+  String get agAskEven => '重さをそろえて';
+
+  @override
+  String get agBusy => '考えています… 動かしたあとの高さと重さも確かめるので、1分ほどかかることがあります。';
+
+  @override
+  String agFailed(String why) {
+    return '答えを受け取れませんでした: $why';
+  }
+
+  @override
+  String agOffer(String n) {
+    return '$n 品目を移す案です（まだ移していません）';
+  }
+
+  @override
+  String agLoad(String n, String kg, String cm) {
+    return '$n箱・${kg}kg・高さ${cm}cm';
+  }
+
+  @override
+  String get agEmpty => '空';
+
+  @override
+  String get agTake => 'この通りに移す';
+
+  @override
+  String get agLeave => 'やめる';
+
+  @override
+  String get agTaken => '移しました。「予定を保存」で保存されます。';
+
+  @override
+  String get agStale => '頼んだあとにパレットの中身が変わったため、この案は使えません。もう一度頼んでください。';
+
+  @override
+  String agSkipped(String what) {
+    return 'できなかったこと: $what';
+  }
+
+  @override
+  String agLearnAsk(String text) {
+    return '今後も守りますか？「$text」';
+  }
+
+  @override
+  String get agLearn => '覚えさせる';
+
+  @override
+  String get agLearnNo => '今回だけ';
+
+  @override
+  String get agLearnt => '覚えました。次の振り分けから使います。';
+
+  @override
+  String get agWhy => '理由';
+
+  @override
+  String get agWhyAll => 'このパレットにした理由';
+
+  @override
+  String agOneClass(String c) {
+    return '識別コード $c の商品だけにしています（違うコードは別のパレットにする決まり）';
+  }
+
+  @override
+  String get agNoClass => '識別コードのない商品だけを集めています';
+
+  @override
+  String agMixed(String c) {
+    return '識別コードが混ざっています: $c';
+  }
+
+  @override
+  String agMaker(String m) {
+    return '1つのメーカーだけです: $m';
+  }
+
+  @override
+  String agMakers(String n, String m) {
+    return 'メーカー $n 社。重さの割合: $m';
+  }
+
+  @override
+  String agHeavy(String a, String b) {
+    return '重いのは、大きさのわりに重い商品が多いためです（1m³あたり ${a}kg、全体は ${b}kg）';
+  }
+
+  @override
+  String agLight(String a, String b) {
+    return '軽いのは、大きさのわりに軽い商品が多いためです（1m³あたり ${a}kg、全体は ${b}kg）';
+  }
+
+  @override
+  String agFull(String cm, String max) {
+    return '高さ ${cm}cm で上限 ${max}cm に近いため、続きは別のパレットです';
+  }
+
+  @override
+  String agRoom(String cm) {
+    return '高さにあと約 ${cm}cm の余裕があります';
+  }
+
+  @override
+  String agApart(String no) {
+    return '大きさは P$no と一緒でも収まりますが、識別コードが違うので分けています';
+  }
+
+  @override
+  String agJoins(String no, String cm, String kg) {
+    return 'P$no とまとめると1枚に収まる計算です（高さ約${cm}cm・${kg}kg）';
+  }
+
+  @override
+  String agShared(String n, String nos, String what) {
+    return '$n 品目は $nos と分けて載せています: $what';
+  }
+
+  @override
+  String agMoved(String what, String why) {
+    return '$what はAIがここへ移しました: $why';
+  }
+
+  @override
+  String agAfter(String n, String what) {
+    return 'AIの案のあとに載せ替えたもの $n 品目: $what';
+  }
+
+  @override
+  String get agLessons => '覚えたこと';
+
+  @override
+  String get agLessonsHelp =>
+      '人が直した所や、頼まれたことから1つずつ増えます。2回同じ直し方をしたもの、または人が「使う」にしたものを、次の振り分けから使います。';
+
+  @override
+  String get agNoLessons => 'まだありません。振り分けを直して出庫すると、ここに増えていきます。';
+
+  @override
+  String get agCandidate => '候補';
+
+  @override
+  String get agActive => '使用中';
+
+  @override
+  String get agOff => '使わない';
+
+  @override
+  String get agUse => '使う';
+
+  @override
+  String get agStop => '使わない';
+
+  @override
+  String get agEdit => '文を直す';
+
+  @override
+  String get agAdd => '覚えさせる';
+
+  @override
+  String get agAddHint => '例: テスト玩具の商品は1枚にまとめる';
+
+  @override
+  String agSeen(String n) {
+    return '$n回';
+  }
+
+  @override
+  String agAgainst(String n) {
+    return '違う直し方 $n回';
+  }
+
+  @override
+  String get agFromPerson => '人が教えた';
+
+  @override
+  String get agFromChange => '直した所から';
+
+  @override
+  String agStats(String n, String p) {
+    return '直近 $n 回: AIの案の $p% がそのまま使われました';
+  }
+
+  @override
+  String agStatsBefore(String p) {
+    return '（その前は $p%）';
+  }
+
+  @override
+  String get agStatsNone => '採用した案がまだないため、成績はまだ出せません';
+
+  @override
+  String agStatsHas(String a, String c, String e) {
+    return '使っている「覚えたこと」 $a 件・候補 $c 件・事例 $e 件';
   }
 }

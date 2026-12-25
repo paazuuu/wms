@@ -1136,10 +1136,10 @@
   "pkNetKg": "正味重量(kg)",
   "pkGrossKg": "総重量(kg)",
   "pkaNav": "パッキングAI",
-  "pkaHelp": "過去の発注とパッキングリストの事例と、人が直した結果から育つルール（MD）を見て、AIが発注からパッキングリストを提案します。採用するかは人がファイルを見て決めます。",
+  "pkaHelp": "発注や出庫の商品をパレットに分ける「パッキング担当（AI）」です。過去の事例、当社の決まり、人が直した所から覚えたことを見て提案します。採用するかは人が決めます。",
   "pkaTabProposals": "提案",
   "pkaTabExamples": "事例（発注＋パッキング）",
-  "pkaTabRules": "ルール（MD）",
+  "pkaTabRules": "覚えたこと・決まり",
   "pkaSheet": "AI提案パッキングリスト",
   "pkaProposalNo": "提案番号",
   "pkaTitle": "件名",
@@ -1205,7 +1205,7 @@
   "pkaAdoptAsk": "この提案をそのまま採用しますか？事例として次の提案に使われます。",
   "pkaRejectAsk": "この提案を不採用にしますか？",
   "pkaYes": "はい",
-  "pkaReviewing": "直したところをAIが吟味し、ルールを更新しています…",
+  "pkaReviewing": "直したところをAIが吟味し、学べることを取り出しています…",
   "pkaSaving": "保存しています…",
   "pkaDecided": "決定を記録しました",
   "pkaExamplesUsed": "参考にした事例 {n}件",
@@ -1220,7 +1220,7 @@
   "pkaAdopt": "そのまま採用",
   "pkaAdoptChanged": "直したファイルで採用",
   "pkaReject": "不採用",
-  "pkaDecideHint": "Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味してルール（MD）に反映し、次の提案に活かします。",
+  "pkaDecideHint": "Excelを保存して確認し、直した場合は「直したファイルで採用」からアップロードしてください。違いをAIが吟味して「覚えたこと」に加え、次の提案に生かします。",
   "pkaDiffTitle": "提案と採用したものの違い",
   "pkaDiffSummary": "パレット数 提案{p}→採用{t}・同じ{same}品・違い{n}品",
   "@pkaDiffSummary": {
@@ -1247,7 +1247,7 @@
   "pkaProposedCol": "提案",
   "pkaTakenCol": "採用",
   "pkaAiReview": "AIの見直し",
-  "pkaLessons": "学んだこと（ルールに追記）",
+  "pkaLessons": "学んだこと",
   "pkaExamplesHelp": "過去の発注ファイルとそのパッキングリストをセットで登録すると、AIが似た発注の提案で参考にします。採用された提案も自動で事例になります。",
   "pkaAddExample": "事例を追加",
   "pkaAddExampleHelp": "発注ファイル（任意）とパッキングリスト（必須）を選んでください。AIが読み取って事例として覚えます。",
@@ -1284,7 +1284,7 @@
     }
   },
   "pkaArchiveExample": "事例から外す",
-  "pkaRulesHelp": "AIが提案のときに従うルールです。人が直した結果をAIが吟味するたびに新しい版が作られます。手で直すこともできます。",
+  "pkaRulesHelp": "いつも守る決まりです。人が書き、AIは勝手に書き換えません。直した結果から学んだことは、上の「覚えたこと」に1つずつ入ります。",
   "pkaEditRules": "編集",
   "pkaSaveMd": "MDファイルを保存",
   "pkaRulesHistory": "これまでの版",
@@ -3555,7 +3555,7 @@
   "paiConditionsHint": "例: 1パレット500kgまで・高さ150cmまで・重い物は下・同じ品番はまとめる",
   "paiGo": "提案する",
   "paiTitle": "AIの提案（未確定）",
-  "paiSaveHint": "このまま、または直して保存すると採用として記録します。直した所はAIが見直し、パッキングの決まりに足して次の提案に生かします。",
+  "paiSaveHint": "このまま、または直して保存すると採用として記録します。直した所はAIが見直し、「覚えたこと」に加えて次の提案に生かします。",
   "paiExamples": "参考にした事例 {n} 件",
   "@paiExamples": {
     "placeholders": {
@@ -7575,7 +7575,7 @@
     }
   },
   "sfStockNone": "在庫（全部積みました）",
-  "sfAi": "AIで振り分け",
+  "sfAi": "パッキング担当（AI）",
   "sfAiBusy": "AIが振り分け中…",
   "sfWeight": "重さ・容積",
   "sfWeightN": "重さが不明 {n}",
@@ -7696,6 +7696,276 @@
   "@cpKgEach": {
     "placeholders": {
       "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "agTitle": "パッキング担当（AI）に聞く・頼む",
+  "agHelp": "今のパレットの分け方の理由を聞いたり、移すように頼んだりできます。頼んでも、内容を確かめて「この通りに移す」を押すまでは何も変わりません。",
+  "agMade": "最初に分けたときの考え方: {why}",
+  "@agMade": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "agHint": "例: P5とP7をまとめて",
+  "agSend": "送る",
+  "agAskWhy": "なぜこの分け方？",
+  "agAskFewer": "パレットを減らせる？",
+  "agAskEven": "重さをそろえて",
+  "agBusy": "考えています… 動かしたあとの高さと重さも確かめるので、1分ほどかかることがあります。",
+  "agFailed": "答えを受け取れませんでした: {why}",
+  "@agFailed": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "agOffer": "{n} 品目を移す案です（まだ移していません）",
+  "@agOffer": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "agLoad": "{n}箱・{kg}kg・高さ{cm}cm",
+  "@agLoad": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      },
+      "cm": {
+        "type": "String"
+      }
+    }
+  },
+  "agEmpty": "空",
+  "agTake": "この通りに移す",
+  "agLeave": "やめる",
+  "agTaken": "移しました。「予定を保存」で保存されます。",
+  "agStale": "頼んだあとにパレットの中身が変わったため、この案は使えません。もう一度頼んでください。",
+  "agSkipped": "できなかったこと: {what}",
+  "@agSkipped": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "agLearnAsk": "今後も守りますか？「{text}」",
+  "@agLearnAsk": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "agLearn": "覚えさせる",
+  "agLearnNo": "今回だけ",
+  "agLearnt": "覚えました。次の振り分けから使います。",
+  "agWhy": "理由",
+  "agWhyAll": "このパレットにした理由",
+  "agOneClass": "識別コード {c} の商品だけにしています（違うコードは別のパレットにする決まり）",
+  "@agOneClass": {
+    "placeholders": {
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "agNoClass": "識別コードのない商品だけを集めています",
+  "agMixed": "識別コードが混ざっています: {c}",
+  "@agMixed": {
+    "placeholders": {
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "agMaker": "1つのメーカーだけです: {m}",
+  "@agMaker": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "agMakers": "メーカー {n} 社。重さの割合: {m}",
+  "@agMakers": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "agHeavy": "重いのは、大きさのわりに重い商品が多いためです（1m³あたり {a}kg、全体は {b}kg）",
+  "@agHeavy": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "agLight": "軽いのは、大きさのわりに軽い商品が多いためです（1m³あたり {a}kg、全体は {b}kg）",
+  "@agLight": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "agFull": "高さ {cm}cm で上限 {max}cm に近いため、続きは別のパレットです",
+  "@agFull": {
+    "placeholders": {
+      "cm": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "agRoom": "高さにあと約 {cm}cm の余裕があります",
+  "@agRoom": {
+    "placeholders": {
+      "cm": {
+        "type": "String"
+      }
+    }
+  },
+  "agApart": "大きさは P{no} と一緒でも収まりますが、識別コードが違うので分けています",
+  "@agApart": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "agJoins": "P{no} とまとめると1枚に収まる計算です（高さ約{cm}cm・{kg}kg）",
+  "@agJoins": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      },
+      "cm": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "agShared": "{n} 品目は {nos} と分けて載せています: {what}",
+  "@agShared": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "nos": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "agMoved": "{what} はAIがここへ移しました: {why}",
+  "@agMoved": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "agAfter": "AIの案のあとに載せ替えたもの {n} 品目: {what}",
+  "@agAfter": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "agLessons": "覚えたこと",
+  "agLessonsHelp": "人が直した所や、頼まれたことから1つずつ増えます。2回同じ直し方をしたもの、または人が「使う」にしたものを、次の振り分けから使います。",
+  "agNoLessons": "まだありません。振り分けを直して出庫すると、ここに増えていきます。",
+  "agCandidate": "候補",
+  "agActive": "使用中",
+  "agOff": "使わない",
+  "agUse": "使う",
+  "agStop": "使わない",
+  "agEdit": "文を直す",
+  "agAdd": "覚えさせる",
+  "agAddHint": "例: テスト玩具の商品は1枚にまとめる",
+  "agSeen": "{n}回",
+  "@agSeen": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "agAgainst": "違う直し方 {n}回",
+  "@agAgainst": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "agFromPerson": "人が教えた",
+  "agFromChange": "直した所から",
+  "agStats": "直近 {n} 回: AIの案の {p}% がそのまま使われました",
+  "@agStats": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "agStatsBefore": "（その前は {p}%）",
+  "@agStatsBefore": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "agStatsNone": "採用した案がまだないため、成績はまだ出せません",
+  "agStatsHas": "使っている「覚えたこと」 {a} 件・候補 {c} 件・事例 {e} 件",
+  "@agStatsHas": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "c": {
+        "type": "String"
+      },
+      "e": {
         "type": "String"
       }
     }

@@ -8,6 +8,8 @@ import '../../packing_ai/domain/packing_ai.dart';
 import '../../packing_ai/presentation/pk_runs.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_ui.dart';
+import '../domain/pallet_reason.dart';
+import 'packing_agent_view.dart';
 
 /// パッキングのAI提案 at step ⑦ (0282): the stock not yet on a pallet, as
 /// the lines the AI is asked to sort (line_no: their place in the list).
@@ -224,8 +226,8 @@ class PcPackingAiNote extends StatelessWidget {
 
 
 /// One pallet as it stands (0288): its number, how many products, how
-/// many pieces, its size and weight when known.
-typedef PcPalletSum = ({int no, int products, int qty, String? size, double? kg, int? cartons, int? heightCm});
+/// many pieces, its size and weight when known, and why (0322).
+typedef PcPalletSum = ({int no, int products, int qty, String? size, double? kg, int? cartons, int? heightCm, List<PalletWhy> why});
 
 /// AIで振り分け, at the top of the shipment (0288): what there is to sort and
 /// the button; while the AI works, how long it has been (150 products take
@@ -360,7 +362,7 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
             Padding(
               key: ValueKey('pai-pallet-${x.no}'),
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [
                 Icon(Icons.pallet, size: 18, color: t.colorScheme.primary),
                 const SizedBox(width: 6),
                 Text(l.pcPalletNo(x.no), style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -381,6 +383,8 @@ class _PcPackingAiPanelState extends State<PcPackingAiPanel> {
                             : null),
                   ),
                 ),
+              ]),
+                if (x.why.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(24, 2, 0, 6), child: PalletWhyList(why: x.why)),
               ]),
             ),
         ],

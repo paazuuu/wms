@@ -42,7 +42,11 @@ class AiRulesTab extends ConsumerWidget {
     required this.refresh,
     required this.fileStem,
     this.keyPrefix = 'pka',
+    this.header,
   });
+
+  /// Said before the rules (what the agent has learnt by itself).
+  final Widget? header;
 
   final String help;
   final ProviderListenable<AsyncValue<PkRules>> current;
@@ -60,6 +64,7 @@ class AiRulesTab extends ConsumerWidget {
     final cur = ref.watch(current);
     final hist = ref.watch(history).valueOrNull ?? const <PkRules>[];
     return ListView(padding: const EdgeInsets.all(16), children: [
+      if (header != null) ...[header!, const SizedBox(height: 16)],
       Text(help, style: t.textTheme.bodySmall),
       const SizedBox(height: 8),
       cur.when(

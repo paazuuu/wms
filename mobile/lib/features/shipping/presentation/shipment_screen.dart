@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,10 +39,12 @@ import '../domain/carton_place.dart';
 import '../domain/house_pl.dart';
 import '../domain/own_pl.dart';
 import '../domain/pallet_load.dart';
+import '../domain/pallet_reason.dart';
 import 'carton_dialogs.dart';
 import 'carton_place_view.dart';
 import 'ink_dialog.dart';
 import 'invoice_prices_dialog.dart';
+import 'packing_agent_view.dart';
 import 'packing_ai_step.dart';
 import 'shipments_screen.dart';
 
@@ -220,6 +223,169 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     pcToast(context, AppLocalizations.of(context).cpMoved('${chosen.fold(0, (a, c) => a + c.box.count)}', '$no'));
   }
 
+  /// パッキング担当 (0322): the proposal the shipment was packed by (saved
+  /// before), what was said with the agent, and the pallets whose reasons
+  /// are open.
+  PkProposal? _made;
+  final _talk = AgentTalk();
+  final _whyOpen = <int>{};
+
+  Future<void> _readMade(int id) async {
+    final r = await ref.read(packingAiRepositoryProvider).proposal(id);
+    if (mounted && r is ApiSuccess<PkProposal>) setState(() => _made = r.data);
+  }
+
+  /// Why each pallet is as it is ([places], [loads]: as drawn).
+  Map<int, List<PalletWhy>> _reasons(List<CartonPlace> places) => palletReasons(
+        lines: _lines,
+        loads: {
+          for (final p in _pallets)
+            if (_lines.any((e) => e.pallet == p.no)) p.no: _loadOf(p, places)
+        },
+        kgOf: (e) => pcLineLoad(e.qty, weightG: e.unitWeightG, carton: _cartonOf(e), set: _palletSet).kg,
+        set: _palletSet,
+        made: _ai ?? _made,
+      );
+
+  /// Asked of the agent: an answer, or goods it would move — shown with
+  /// what the pallets come to, and moved only when taken (_takeOffer).
+  Future<void> _askAgent(String message) async {
+    final l = AppLocalizations.of(context);
+    final was = [..._lines];
+    // One line to a product line, whichever pallets it is on.
+    final ids = {for (final e in was) e.lineId}.toList();
+    final no = {for (final (i, id) in ids.indexed) id: i + 1};
+    final pallets = <int, Map<int, int>>{};
+    for (final e in was) {
+      final p = pallets[e.pallet] ??= {};
+      p[no[e.lineId]!] = (p[no[e.lineId]!] ?? 0) + e.qty;
+    }
+    final before = [..._talk.said];
+    setState(() {
+      _talk
+        ..busy = true
+        ..error = null
+        ..offer = null
+        ..lesson = null
+        ..skipped = const []
+        ..said.add((false, message));
+    });
+    final r = await ref.read(packingAiRepositoryProvider).ask(message,
+        lines: [
+          for (final id in ids)
+            switch (was.firstWhere((e) => e.lineId == id)) {
+              final e => PkLine(
+                  lineNo: no[id],
+                  code: e.productCode,
+                  jan: e.janCode,
+                  name: e.label,
+                  maker: e.maker,
+                  qty: was.where((x) => x.lineId == id).fold<int>(0, (a, x) => a + x.qty).toDouble(),
+                  weightG: e.unitWeightG,
+                  classCode: e.classCode,
+                  supplierId: e.supplierId,
+                  supplier: e.supplierName,
+                ),
+            },
+        ],
+        pallets: pallets,
+        talk: before.length > 6 ? before.sublist(before.length - 6) : before,
+        constraints: (_ai ?? _made)?.constraints ?? _aiConditions,
+        made: (_ai ?? _made)?.rationale);
+    if (!mounted) return;
+    setState(() {
+      _talk.busy = false;
+      switch (r) {
+        case ApiFailure(:final message):
+          _talk.error = message;
+        case ApiSuccess(:final data):
+          _talk
+            ..said.add((true, data.reply.isEmpty ? '—' : data.reply))
+            ..skipped = data.skipped
+            ..lesson = data.lesson;
+          if (data.moves.isEmpty) break;
+          final after = _afterMoves(was, [
+            for (final m in data.moves)
+              if (m.lineNo >= 1 && m.lineNo <= ids.length) (lineId: ids[m.lineNo - 1], from: m.from, to: m.to, qty: m.qty)
+          ]);
+          if (after == null) {
+            _talk.error = l.agStale;
+            break;
+          }
+          final a = _loadsOf(was), b = _loadsOf(after);
+          String on(List<PcPackLine> ls, int p) => ([for (final e in ls) if (e.pallet == p) '${e.lineId}x${e.qty}']..sort()).join(',');
+          _talk.offer = AgentOffer(
+            answer: data,
+            was: was,
+            lines: after,
+            products: {for (final m in data.moves) m.lineNo}.length,
+            pallets: [
+              for (final p in {...a.keys, ...b.keys}.toList()..sort())
+                if (on(was, p) != on(after, p)) (no: p, before: a[p], after: b[p])
+            ],
+          );
+      }
+    });
+  }
+
+  /// [lines] with [moves] made, and each carton the moves cut in two put
+  /// whole on the pallet with most of it; null when they cannot be made.
+  List<PcPackLine>? _afterMoves(List<PcPackLine> lines, List<LineMove> moves) {
+    List<CartonPlace> places(List<PcPackLine> x) => placeCartons(housePl(x, _facts, boardKgM2: _palletSet.boardKgM2), _cartonAt);
+    final moved = moveLines(lines, moves);
+    if (moved == null) return null;
+    final cut = {for (final c in places(lines)) if (c.split) c.key};
+    return moveCartons(moved, {for (final c in places(moved)) if (c.split && !cut.contains(c.key)) c: c.pallet});
+  }
+
+  Map<int, PcPalletLoad> _loadsOf(List<PcPackLine> lines) {
+    final places = placeCartons(housePl(lines, _facts, boardKgM2: _palletSet.boardKgM2), _cartonAt);
+    return {
+      for (final no in {for (final e in lines) e.pallet})
+        no: switch (_pallets.where((p) => p.no == no).firstOrNull?.size ?? _palletSet.standard.label) {
+          final size => palletLoadOf(places, no, size, _palletSet, pcPalletLoad(lines.where((e) => e.pallet == no), size, _facts, _palletSet)),
+        }
+    };
+  }
+
+  /// What the agent would move, moved: the pallets it empties go, a new one
+  /// comes. Kept with the shipment when that is saved.
+  void _takeOffer() {
+    final o = _talk.offer;
+    if (o == null || !listEquals(o.was, _lines)) return;
+    setState(() {
+      final used = {for (final e in o.lines) e.pallet}, before = {for (final e in o.was) e.pallet};
+      final have = {for (final p in _pallets) p.no};
+      _lines = [...o.lines];
+      _pallets = [
+        for (final p in _pallets) if (used.contains(p.no) || !before.contains(p.no)) p,
+        for (final no in used.toList()..sort()) if (!have.contains(no)) _newPallet(no),
+      ]..sort((a, b) => a.no.compareTo(b.no));
+      if (!_pallets.any((p) => p.no == _pallet)) _pallet = _pallets.first.no;
+      _picked.clear();
+      _pickedBoxes.clear();
+      _talk.offer = null;
+    });
+    pcToast(context, AppLocalizations.of(context).agTaken);
+  }
+
+  Future<void> _learnLesson(bool yes) async {
+    final text = _talk.lesson;
+    setState(() => _talk.lesson = null);
+    if (!yes || text == null) return;
+    final id = await pcRun(context, ref.read(packingAiRepositoryProvider).saveLesson(text: text));
+    if (id != null && mounted) pcToast(context, AppLocalizations.of(context).agLearnt);
+  }
+
+  /// Shipped: what was moved since the AI's proposal was taken is learnt
+  /// from as well.
+  Future<void> _learnShipped(int proposal, PkPacking taken) async {
+    final l = AppLocalizations.of(context);
+    final r = await ref.read(packingAiRepositoryProvider).learn(proposal, taken);
+    if (!mounted) return;
+    if (r case ApiSuccess(:final data) when data.review != null) pcToast(context, l.paiLearned(data.diff?.changes.length ?? 0));
+  }
+
   /// The lines chosen to be moved together: (line, pallet).
   final _picked = <(int, int)>{};
 
@@ -317,6 +483,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _pallet = _pallets.first.no;
           _terms = s.invoice;
           _cartonAt = s.cartonPallets;
+          if (s.packingProposalId != null && s.planned) _readMade(s.packingProposalId!);
         },
         failure: (f) => _error = f.message,
       );
@@ -505,6 +672,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final l = AppLocalizations.of(context);
     final taken = pcPackingTaken(_weighed, _lines, _aiLineNo);
     setState(() {
+      _made = p;
       _ai = null;
       _beforeAi = null;
       _aiLineNo = const {};
@@ -676,10 +844,15 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
       ),
     );
     if (ok != true || !mounted) return;
+    // Taken before now: moved about since, perhaps (taken with this save, it
+    // is learnt from there).
+    final made = _ai == null ? _made?.id ?? _loaded?.packingProposalId : null;
     final id = await _save();
     if (id == null || !mounted) return;
+    final taken = pcPackingTaken(_weighed, _lines, {for (final e in _lines) e.lineId: e.lineId});
     final done = await pcRun(context, ref.read(procurementRepositoryProvider).ship(id, day: _day));
     if (done != null && mounted) {
+      if (made != null) unawaited(_learnShipped(made, taken));
       _refreshLists();
       pcToast(context, l.pcShippedToast);
       context.go(AppRoutes.shipment(id));
@@ -1315,6 +1488,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
               ),
             ),
           ]);
+    final why = can && _lines.isNotEmpty && (_whyOpen.isNotEmpty || _panel == 'ai') ? _reasons(places) : const <int, List<PalletWhy>>{};
     Widget? aiFold;
     if (can) {
       final sums = <int, ({Set<int> ids, int qty})>{};
@@ -1322,7 +1496,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         final x = sums[e.pallet] ?? (ids: <int>{}, qty: 0);
         sums[e.pallet] = (ids: {...x.ids, e.lineId}, qty: x.qty + e.qty);
       }
-      aiFold = PcPackingAiPanel(
+      final panel = PcPackingAiPanel(
         products: left.length,
         qty: left.fold(0, (a, x) => a + x.$2),
         busy: _aiBusy,
@@ -1338,6 +1512,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 kg: p.weightKg,
                 cartons: _editable ? _loadOf(p, places).cartons : null,
                 heightCm: _editable ? _loadOf(p, places).heightCm : null,
+                why: why[p.no] ?? const [],
               ),
         ],
         disabled: _busy,
@@ -1371,6 +1546,24 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         onExcel: () => _checkPacking(),
         onOffice: rights.edit ? () => _checkPacking(office: true) : null,
       );
+      // Sorted already: asking about it comes first; the goods still to be
+      // sorted, when there are any.
+      aiFold = _lines.isEmpty || _aiBusy
+          ? panel
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              PackingAgentBox(
+                talk: _talk,
+                made: _ai == null ? _made?.rationale : null,
+                onAsk: _askAgent,
+                onTake: _takeOffer,
+                onLeave: () => setState(() => _talk.offer = null),
+                onLearn: _learnLesson,
+                fresh: _talk.offer == null || listEquals(_talk.offer!.was, _lines),
+                disabled: _busy,
+              ),
+              const SizedBox(height: 12),
+              panel,
+            ]);
     }
     // The steps from packing to shipped, those done ticked.
     final docs = _loaded?.docs ?? const <PcDoc>[];
@@ -1587,7 +1780,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 }),
                 onNos: can ? (nos) => setState(() => _pickedBoxes.addAll([for (final c in places) if (nos.contains(c.box.no)) c.key])) : null,
                 onAlign: can ? () => _putBoxes(places, {for (final c in places) if (c.split) c: c.pallet}) : null,
-                onSheet: () => saveBytes('${now.shipNo == '—' ? l.pcNewShipment : now.shipNo}_${l.cpSheetName}.xlsx', buildCartonPalletXlsx(l, now, places)),
+                onSheet: () => saveBytes('${now.shipNo == '—' ? l.pcNewShipment : now.shipNo}_${l.cpSheetName}.xlsx', buildCartonPalletXlsx(l, now, places, why: can ? {for (final e in _reasons(places).entries) e.key: [for (final w in e.value) palletWhyText(l, w)]} : const {})),
               ),
             for (final p in now.pallets)
               _PalletCard(
@@ -1602,6 +1795,8 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 pallets: _pallets.map((e) => e.no).toList(),
                 sizes: _palletSet.choices,
                 load: can ? _loadOf(p, places) : null,
+                why: _whyOpen.contains(p.no) ? why[p.no] : null,
+                onWhy: can ? () => setState(() => _whyOpen.contains(p.no) ? _whyOpen.remove(p.no) : _whyOpen.add(p.no)) : null,
                 lineLoad: (e) => pcLineLoad(e.qty, weightG: e.unitWeightG, carton: _cartonOf(e), set: _palletSet),
                 cartonBy: (e) => _facts[(e.productCode ?? '').trim()]?.by ?? const [],
                 onRegister: ref.watch(pcRightsProvider).edit ? _palletSettings : null,
@@ -1920,7 +2115,13 @@ class _PalletCard extends StatelessWidget {
     this.boxes,
     this.pickedBoxes = const {},
     this.onPickBoxes,
+    this.why,
+    this.onWhy,
   });
+
+  /// Why the pallet is as it is, when that is open (0322).
+  final List<PalletWhy>? why;
+  final VoidCallback? onWhy;
 
   /// By carton: those standing on it (null: by product), and choosing them.
   final List<CartonPlace>? boxes;
@@ -2026,9 +2227,23 @@ class _PalletCard extends StatelessWidget {
                 Text(off ? l.pzTyped(_g(x.kg)) : split!,
                     key: ValueKey('pallet-parts-${pallet.no}'),
                     style: t.textTheme.bodySmall?.copyWith(color: off ? Colors.amber.shade800 : null)),
+              if (lines.isNotEmpty && onWhy != null)
+                TextButton.icon(
+                  key: ValueKey('pallet-why-${pallet.no}'),
+                  onPressed: onWhy,
+                  icon: Icon(why == null ? Icons.help_outline : Icons.expand_less, size: 16),
+                  label: Text(l.agWhy),
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                ),
             ]),
           ),
         ),
+        if (why != null)
+          Padding(
+            key: ValueKey('pallet-why-list-${pallet.no}'),
+            padding: const EdgeInsets.fromLTRB(16, 0, 12, 10),
+            child: PalletWhyList(why: why!),
+          ),
         if (boxes != null)
           CartonRows(places: boxes!, picked: pickedBoxes, onPick: editable ? onPickBoxes : null)
         else if (lines.isEmpty)

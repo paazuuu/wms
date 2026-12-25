@@ -1857,7 +1857,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pkaHelp =>
-      'The AI proposes a packing list for an order from past order + packing examples and from rules (Markdown) that grow from what people changed. A person looks at the file and decides.';
+      'The packing agent (AI): it sorts the goods of an order or a shipment onto pallets, going by past examples, our rules and what it has learnt from what people put right. A person decides.';
 
   @override
   String get pkaTabProposals => 'Proposals';
@@ -1866,7 +1866,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pkaTabExamples => 'Examples (order + packing)';
 
   @override
-  String get pkaTabRules => 'Rules (MD)';
+  String get pkaTabRules => 'Learnt & rules';
 
   @override
   String get pkaSheet => 'AI packing list proposal';
@@ -1974,8 +1974,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pkaYes => 'Yes';
 
   @override
-  String get pkaReviewing =>
-      'The AI is weighing your changes and updating the rules…';
+  String get pkaReviewing => 'The AI is weighing what you changed…';
 
   @override
   String get pkaSaving => 'Saving…';
@@ -2002,7 +2001,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pkaDecideHint =>
-      'Save the Excel and check it. If you change it, upload it with \"Adopt my changed file\": the AI weighs the differences, writes them into the rules (MD) and uses them next time.';
+      'Save the Excel file and check it; if you changed it, upload it with “Adopt my changed file”. The AI weighs the differences, adds to what it has learnt, and uses it next time.';
 
   @override
   String get pkaDiffTitle => 'Proposal vs. what was adopted';
@@ -2037,7 +2036,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pkaAiReview => 'AI review';
 
   @override
-  String get pkaLessons => 'Lessons (added to the rules)';
+  String get pkaLessons => 'What was learnt';
 
   @override
   String get pkaExamplesHelp =>
@@ -2077,7 +2076,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pkaRulesHelp =>
-      'The rules the AI follows when proposing. Each time the AI weighs what a person changed, a new version is made. You can edit it by hand too.';
+      'The rules always kept to. People write them; the AI does not rewrite them. What it learns goes one by one into “What it has learnt” above.';
 
   @override
   String get pkaEditRules => 'Edit';
@@ -4894,7 +4893,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paiSaveHint =>
-      'Saved as it is or changed, it is kept as taken. What you changed the AI weighs and adds to the packing rules for next time.';
+      'Saved as it is or changed, it is recorded as taken. The AI weighs what you changed, adds it to what it has learnt, and uses it next time.';
 
   @override
   String paiExamples(int n) {
@@ -9128,7 +9127,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sfStockNone => 'Stock (all packed)';
 
   @override
-  String get sfAi => 'Sort by AI';
+  String get sfAi => 'Packing agent (AI)';
 
   @override
   String get sfAiBusy => 'The AI is sorting…';
@@ -9228,5 +9227,229 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String cpKgEach(String kg) {
     return '$kg kg each';
+  }
+
+  @override
+  String get agTitle => 'Ask the packing agent (AI)';
+
+  @override
+  String get agHelp =>
+      'Ask why the pallets are as they are, or ask for goods to be moved. Nothing changes until you look at it and press “Move them so”.';
+
+  @override
+  String agMade(String why) {
+    return 'How they were first sorted: $why';
+  }
+
+  @override
+  String get agHint => 'e.g. Put P5 and P7 together';
+
+  @override
+  String get agSend => 'Send';
+
+  @override
+  String get agAskWhy => 'Why sorted like this?';
+
+  @override
+  String get agAskFewer => 'Can there be fewer pallets?';
+
+  @override
+  String get agAskEven => 'Even out the weights';
+
+  @override
+  String get agBusy =>
+      'Thinking… It also checks the heights and weights after moving, so it may take about a minute.';
+
+  @override
+  String agFailed(String why) {
+    return 'No answer came: $why';
+  }
+
+  @override
+  String agOffer(String n) {
+    return 'It would move $n products (not moved yet)';
+  }
+
+  @override
+  String agLoad(String n, String kg, String cm) {
+    return '$n cartons, $kg kg, $cm cm high';
+  }
+
+  @override
+  String get agEmpty => 'empty';
+
+  @override
+  String get agTake => 'Move them so';
+
+  @override
+  String get agLeave => 'Leave as is';
+
+  @override
+  String get agTaken => 'Moved. Save the plan to keep it.';
+
+  @override
+  String get agStale =>
+      'The pallets have changed since you asked, so this can no longer be used. Please ask again.';
+
+  @override
+  String agSkipped(String what) {
+    return 'Not possible: $what';
+  }
+
+  @override
+  String agLearnAsk(String text) {
+    return 'Keep to this from now on? “$text”';
+  }
+
+  @override
+  String get agLearn => 'Have it remember';
+
+  @override
+  String get agLearnNo => 'Only this time';
+
+  @override
+  String get agLearnt => 'Remembered. It is used from the next sorting.';
+
+  @override
+  String get agWhy => 'Why';
+
+  @override
+  String get agWhyAll => 'Why this pallet';
+
+  @override
+  String agOneClass(String c) {
+    return 'Only goods of code $c (different codes go on different pallets)';
+  }
+
+  @override
+  String get agNoClass => 'Only goods without a code';
+
+  @override
+  String agMixed(String c) {
+    return 'Codes are mixed: $c';
+  }
+
+  @override
+  String agMaker(String m) {
+    return 'One maker only: $m';
+  }
+
+  @override
+  String agMakers(String n, String m) {
+    return '$n makers. By weight: $m';
+  }
+
+  @override
+  String agHeavy(String a, String b) {
+    return 'It is heavy because its goods are heavy for their size ($a kg per m³; $b kg over all)';
+  }
+
+  @override
+  String agLight(String a, String b) {
+    return 'It is light because its goods are light for their size ($a kg per m³; $b kg over all)';
+  }
+
+  @override
+  String agFull(String cm, String max) {
+    return '$cm cm high, near the limit of $max cm, so the rest is on another pallet';
+  }
+
+  @override
+  String agRoom(String cm) {
+    return 'About $cm cm of height is left';
+  }
+
+  @override
+  String agApart(String no) {
+    return 'It would fit on one with P$no, but the codes are different';
+  }
+
+  @override
+  String agJoins(String no, String cm, String kg) {
+    return 'With P$no it would fit on one pallet (about $cm cm high, $kg kg)';
+  }
+
+  @override
+  String agShared(String n, String nos, String what) {
+    return '$n products are also on $nos: $what';
+  }
+
+  @override
+  String agMoved(String what, String why) {
+    return 'The AI moved $what here: $why';
+  }
+
+  @override
+  String agAfter(String n, String what) {
+    return '$n products put here after the AI\'s proposal: $what';
+  }
+
+  @override
+  String get agLessons => 'What it has learnt';
+
+  @override
+  String get agLessonsHelp =>
+      'Each comes from what a person put right or asked for. Those seen twice, or taken up by a person, are used from the next sorting.';
+
+  @override
+  String get agNoLessons =>
+      'None yet. They come as you change the sorting and ship.';
+
+  @override
+  String get agCandidate => 'Candidate';
+
+  @override
+  String get agActive => 'In use';
+
+  @override
+  String get agOff => 'Not used';
+
+  @override
+  String get agUse => 'Use it';
+
+  @override
+  String get agStop => 'Do not use';
+
+  @override
+  String get agEdit => 'Reword';
+
+  @override
+  String get agAdd => 'Teach it';
+
+  @override
+  String get agAddHint => 'e.g. Keep one maker\'s goods on one pallet';
+
+  @override
+  String agSeen(String n) {
+    return '$n×';
+  }
+
+  @override
+  String agAgainst(String n) {
+    return 'done otherwise $n×';
+  }
+
+  @override
+  String get agFromPerson => 'Told by a person';
+
+  @override
+  String get agFromChange => 'From what was put right';
+
+  @override
+  String agStats(String n, String p) {
+    return 'Last $n: $p% of the AI\'s proposals was used as it was';
+  }
+
+  @override
+  String agStatsBefore(String p) {
+    return '($p% before that)';
+  }
+
+  @override
+  String get agStatsNone => 'No proposal taken yet, so nothing to show';
+
+  @override
+  String agStatsHas(String a, String c, String e) {
+    return 'Learnt and in use: $a · candidates: $c · examples: $e';
   }
 }

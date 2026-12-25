@@ -9,8 +9,9 @@ import '../domain/carton_place.dart';
 String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
 /// For our own use: pallet by pallet, the cartons on it. The PL and the INV
-/// never have the pallets, so this is a file of its own.
-Uint8List buildCartonPalletXlsx(AppLocalizations l, PcShipment s, List<CartonPlace> places) {
+/// never have the pallets, so this is a file of its own. [why]: the reasons
+/// each pallet is as it is (0322), under its line.
+Uint8List buildCartonPalletXlsx(AppLocalizations l, PcShipment s, List<CartonPlace> places, {Map<int, List<String>> why = const {}}) {
   final rows = <List<XC?>>[
     [XC('${s.shipNo}  ${l.cpOnlyUs}', XStyle.text, 8), for (var i = 0; i < 7; i++) null],
     [
@@ -30,6 +31,9 @@ Uint8List buildCartonPalletXlsx(AppLocalizations l, PcShipment s, List<CartonPla
       ].join('   '), XStyle.totalLabel, 8),
       for (var i = 0; i < 7; i++) null,
     ]);
+    for (final w in why[p] ?? const <String>[]) {
+      rows.add([XC('${l.agWhy}: $w', XStyle.text, 8), for (var i = 0; i < 7; i++) null]);
+    }
     for (final g in cartonGroups(on)) {
       final b = g.first.box;
       final count = b.no == null ? b.count : g.length;
