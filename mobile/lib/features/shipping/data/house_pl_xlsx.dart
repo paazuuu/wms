@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../procurement/data/shipment_docs.dart';
 import '../../procurement/domain/carton.dart' show PcPenInk;
 import '../../procurement/domain/procurement.dart';
+import '../../procurement/domain/units.dart';
 import '../domain/house_pl.dart';
 
 String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
@@ -21,12 +22,13 @@ String _flag(AppLocalizations l, HousePlFlag f) => switch (f) {
 
 /// 箱ごと: the columns as our packing lists have them (水性 and 油性 when
 /// there are pens), then ours to check with (name, note). No pallets.
-XStyledSheet housePlSheet(AppLocalizations l, HousePl pl, {Map<String, PcPenInk> inks = const {}}) {
+XStyledSheet housePlSheet(AppLocalizations l, HousePl pl, {Map<String, PcPenInk> inks = const {}, String? unit}) {
+  final units = qtyByUnit([for (final b in pl.boxes) for (final i in b.items) (i.line, i.qty)], unit);
   PcPenInk inkOf(PcPackLine x) => inks[(x.productCode ?? '').trim()] ?? const PcPenInk();
   final ink = pl.boxes.any((b) => b.items.any((x) => inkOf(x.line).applies));
   final rows = <List<XC?>>[
     [
-      for (final h in [l.hplBox, l.hplBoxes, l.hplName, l.pcColProductCode, l.pcColQty, 'サイズ', l.hplVolume, l.hplWeight,
+      for (final h in [l.hplBox, l.hplBoxes, l.hplName, l.pcColProductCode, l.pcColQty, l.prColUnit, 'サイズ', l.hplVolume, l.hplWeight,
         if (ink) ...[l.inkWater, l.inkOil], l.hplNameJa, l.hplNote])
         XC(h, XStyle.head),
     ],
@@ -41,6 +43,7 @@ XStyledSheet housePlSheet(AppLocalizations l, HousePl pl, {Map<String, PcPenInk>
         XC(en.isEmpty ? null : en, XStyle.text, 1, 1, en.isEmpty),
         XC(x.line.productCode ?? x.line.janCode ?? '', XStyle.text),
         XC(x.qty, XStyle.int0),
+        XC(lineUnit(x.line, unit), XStyle.center, 1, 1, !unitKnown(lineUnit(x.line, unit))),
         XC(first && b.size != null ? '${_n(b.size!.$1)}*${_n(b.size!.$2)}*${_n(b.size!.$3)}' : null, XStyle.center, 1, 1,
             first && b.size == null),
         XC(first ? (b.m3 * 100000).roundToDouble() / 100000 : null, XStyle.price, 1, 1, first && b.size == null),
@@ -60,16 +63,17 @@ XStyledSheet housePlSheet(AppLocalizations l, HousePl pl, {Map<String, PcPenInk>
     sum('B', pl.cartons, XStyle.totalInt0),
     const XC(null, XStyle.totalLabel),
     const XC(null, XStyle.totalLabel),
-    sum('E', pl.qty, XStyle.totalInt0),
+    if (units.length > 1) const XC(null, XStyle.totalLabel) else sum('E', pl.qty, XStyle.totalInt0),
+    XC(units.length > 1 ? null : units.keys.firstOrNull, XStyle.totalLabel),
     const XC(null, XStyle.totalLabel),
-    sum('G', pl.m3, XStyle.totalNum3),
-    sum('H', pl.boxes.fold<double>(0, (a, b) => a + (b.kg ?? 0)), XStyle.totalNum2),
+    sum('H', pl.m3, XStyle.totalNum3),
+    sum('I', pl.boxes.fold<double>(0, (a, b) => a + (b.kg ?? 0)), XStyle.totalNum2),
     if (ink) ...[const XC(null, XStyle.totalLabel), const XC(null, XStyle.totalLabel)],
     const XC(null, XStyle.totalLabel),
     const XC(null, XStyle.totalLabel),
   ]);
   return XStyledSheet(
-      name: l.hplSheet, widths: [9, 7, 24, 20, 9, 16, 11, 11, if (ink) ...[7, 7], 44, 34], rows: rows, landscape: true, freezeRows: 1);
+      name: l.hplSheet, widths: [9, 7, 24, 20, 9, 7, 16, 11, 11, if (ink) ...[7, 7], 44, 34], rows: rows, landscape: true, freezeRows: 1);
 }
 
 /// What is still to be put right, and how.
@@ -102,6 +106,6 @@ Uint8List buildPackingCheckXlsx(AppLocalizations l, PcShipment s, HousePl pl,
         {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) =>
     buildStyledXlsx([
       packingListSheet(l, s, pl, terms: terms, inks: inks),
-      housePlSheet(l, pl, inks: inks),
+      housePlSheet(l, pl, inks: inks, unit: (terms ?? s.invoice).unit),
       housePlTodoSheet(l, pl, inks: inks),
     ]);

@@ -6,6 +6,7 @@ import 'package:wms_mobile/core/export/xlsx.dart';
 import 'package:wms_mobile/features/procurement/data/pc_export.dart';
 import 'package:wms_mobile/features/procurement/domain/carton.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
+import 'package:wms_mobile/features/procurement/domain/units.dart';
 import 'package:wms_mobile/features/shipping/domain/house_pl.dart';
 import 'package:wms_mobile/features/shipping/domain/own_pl.dart';
 import 'package:wms_mobile/l10n/app_localizations_ja.dart';
@@ -90,12 +91,12 @@ void main() {
     final head = rows.indexWhere((r) => r.isNotEmpty && r.first == 'C/No.');
     expect(rows[head].sublist(1, 3), ['No. of\nCartons', 'Description of Goods']);
     // Two cartons of 30, whichever pallet they are on: 7.5 kg + the carton.
-    expect(rows[head + 1], ['1', '1', 'Ballpoint Pen', 'BP-1', '30', '7.5', '8', '56×38×33.5', '0.07129', 'Oil-based']);
+    expect(rows[head + 1], ['1', '1', 'Ballpoint Pen', 'BP-1', '30', 'PCS', '7.5', '8', '56×38×33.5', '0.07129', 'Oil-based']);
     expect(rows[head + 2].first, '2');
-    expect(rows[head + 3].sublist(0, 6), ['?', '', '商品B', 'ZZ-1', '10', '']); // not counted, no English name: yellow
+    expect(rows[head + 3].sublist(0, 7), ['?', '', '商品B', 'ZZ-1', '10', 'PCS', '']); // not counted, no English name: yellow
     // Its size not known: the volume by the like 品番s, yellow.
-    expect(rows[head + 4].sublist(0, 9), ['3', '1', 'Ballpoint Pen', 'MK-1', '20', '0.2', '0.71', '', '0.02']);
-    expect(rows[head + 5].sublist(0, 9), ['TOTAL', '3', '', '', '90', '15.2', '16.71', '', '0.193']);
+    expect(rows[head + 4].sublist(0, 10), ['3', '1', 'Ballpoint Pen', 'MK-1', '20', 'PCS', '0.2', '0.71', '', '0.02']);
+    expect(rows[head + 5].sublist(0, 10), ['TOTAL', '3', '', '', '90', 'PCS', '15.2', '16.71', '', '0.193']);
     // Summed by description, the pens by their ink.
     final sum = rows.indexWhere((r) => r.length > 2 && r[2] == 'SUMMARY BY DESCRIPTION');
     expect([for (final r in rows.sublist(sum + 2, sum + 6)) (r[2], r[4])], [('Ballpoint Pen (Oil-based)', '60'), ('商品B', '10'), ('Ballpoint Pen', '20'), ('TOTAL', '90')]);
@@ -110,6 +111,35 @@ void main() {
     // A line on two pallets is one row.
     expect(check[2].rows.where((r) => r.contains('商品A')).single, contains('60'));
     expect([for (final x in check) for (final r in x.rows) ...r].where((c) => c.contains('パレット')), isEmpty);
+  });
+
+  test('units: one English short form each; pieces and dozens never added together, on the PL and the INV', () {
+    expect([for (final u in ['ﾎﾝ', '本', 'P', 'ｺ', 'ｻﾂ', 'ﾏｲ', 'ﾀﾞｲ', 'pcs', 'D', 'ダース', 'セット', 'ｸﾐ', '箱', 'box', 'パック', 'グロス', '足', 'ケース', 'ＰＣＳ', '束']) unitWord(u)],
+        ['PCS', 'PCS', 'PCS', 'PCS', 'PCS', 'PCS', 'PCS', 'PCS', 'DOZ', 'DOZ', 'SET', 'SET', 'BOX', 'BOX', 'PK', 'GRS', 'PRS', 'CTN', 'PCS', '束']);
+    const s = PcShipment(id: 1, shipNo: 'SH-000004', status: 'planned', pallets: [PcPallet(no: 1)], lines: [
+      PcPackLine(lineId: 1, pallet: 1, qty: 30, label: '商品A', nameEn: 'Pencil', productCode: 'BP-1', unitWeightG: 70, unitPrice: 300, extra: {'単位': 'D'}),
+      PcPackLine(lineId: 2, pallet: 1, qty: 30, label: '商品B', nameEn: 'Ballpoint Pen', productCode: 'BP-2', unitWeightG: 10, unitPrice: 49, extra: {'単位': 'ﾎﾝ'}),
+      PcPackLine(lineId: 3, pallet: 1, qty: 10, label: '商品C', nameEn: 'Ballpoint Pen', productCode: 'BP-3', unitWeightG: 10, unitPrice: 49, extra: {'単位': 'P'}),
+      PcPackLine(lineId: 4, pallet: 1, qty: 5, label: '商品D', nameEn: 'Pencil', productCode: 'BP-4', unitWeightG: 5, unitPrice: 30),
+    ]);
+    final pl = housePl(s.lines, {for (final (i, _) in s.lines.indexed) 'BP-${i + 1}': const PcCarton(pcs: 10, l: 40, w: 30, h: 20)});
+    final rows = readXlsx(buildPackingListXlsx(l, s, pl, terms: terms));
+    final head = rows.indexWhere((r) => r.isNotEmpty && r.first == 'C/No.');
+    expect(rows[head].sublist(4, 6), ["Q'TY", 'Unit']);
+    final total = rows.indexWhere((r) => r.isNotEmpty && r.first == 'TOTAL');
+    expect({for (final r in rows.sublist(head + 1, total)) (r[3], r[5])}, {('BP-1', 'DOZ'), ('BP-2', 'PCS'), ('BP-3', 'PCS'), ('BP-4', 'PCS')});
+    expect(rows[total].sublist(4, 6), ['', '']);
+    final sum = rows.indexWhere((r) => r.length > 2 && r[2] == 'SUMMARY BY DESCRIPTION');
+    expect([for (final r in rows.sublist(sum + 2, sum + 7)) (r[2], r[4], r[5])],
+        [('Pencil', '30', 'DOZ'), ('Ballpoint Pen', '40', 'PCS'), ('Pencil', '5', 'PCS'), ('TOTAL', '45', 'PCS'), ('', '30', 'DOZ')]);
+    expect(pcReadOwnPl(rows)!.qty, 75); // read back as it was
+
+    final inv = readXlsx(buildShipmentInvoiceXlsx(l, s, pl, terms: terms));
+    final at = inv.indexWhere((r) => r.isNotEmpty && r.first == 'No.');
+    expect([for (final r in inv.sublist(at + 1, at + 4)) (r[1], r[3], r[4], r[6])], [('Pencil', '30', 'DOZ', '9000'), ('Ballpoint Pen', '40', 'PCS', '1960'), ('Pencil', '5', 'PCS', '150')]);
+    expect(inv[at + 4].sublist(3, 7), ['', '', '', '11110']);
+    expect(inv.any((r) => r.contains('45 PCS + 30 DOZ')), isTrue);
+    expect(shipmentChecks(l, s, pl, terms: terms).map((c) => c.$2), contains(l.shcUnitOdd('1', 'DOZ')));
   });
 
   test('a size is read in cm, or in mm when it is marked or large', () {

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../procurement/domain/units.dart';
 
 import '../../packing_ai/domain/packing_ai.dart' show PkReview;
 
@@ -89,7 +90,7 @@ class IvLine extends Equatable {
         hsCode: _s(j['hs_code']),
         origin: _s(j['origin']),
         qty: _d(j['qty']),
-        unit: _s(j['unit']),
+        unit: _s(j['unit']) == null ? null : unitWord(_s(j['unit'])!),
         unitPrice: _d(j['unit_price']),
         amount: _d(j['amount']),
         weightG: _d(j['weight_g']),

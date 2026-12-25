@@ -9605,4 +9605,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String inpPiecesLeft(String n, String t) {
     return '$n products were left as they were: the price does not divide evenly, or the count per pack is not known (prices are not rounded): $t';
   }
+
+  @override
+  String shcUnitOdd(String n, String t) {
+    return '$n products are counted in dozens or boxes, not pieces ($t). Check that quantity and price are for the same unit';
+  }
+
+  @override
+  String shcUnitUnknown(String t) {
+    return 'Units not known in English: $t';
+  }
 }

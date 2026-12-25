@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../shipping/domain/house_pl.dart';
 import '../domain/carton.dart' show PcPenInk;
 import '../domain/procurement.dart';
+import '../domain/units.dart';
 import 'doc_name.dart';
 
 // The invoice and the packing list of a shipment, in the form they go out
@@ -43,26 +44,6 @@ String? _pick(Map<String, String> extra, List<String> keys) {
 }
 
 const _originKeys = ['原産国', '原産地', 'CO', 'C/O', 'Origin', 'Country of Origin', 'Made in'];
-const _unitKeys = ['単位', 'Unit', 'UOM'];
-
-/// A counting unit as an INV in English writes it: the suppliers' papers have
-/// ﾎﾝ, ｺ, ｻﾂ, P … for one piece and D for a dozen. One not known stays.
-String unitWord(String unit) {
-  final u = unit.trim().toUpperCase().replaceAll('.', '');
-  const words = {
-    'PCS': ['PCS', 'PC', 'PIECE', 'PIECES', 'P', 'EA', 'NO', '本', 'ﾎﾝ', 'ホン', '個', 'ｺ', 'コ', '冊', 'ｻﾂ', 'サツ', '枚', 'ﾏｲ', 'マイ', '台', 'ﾀﾞｲ', 'ダイ'],
-    'DOZ': ['D', 'DZ', 'DOZ', 'DOZEN', 'ダース', 'ﾀﾞｰｽ'],
-    'SET': ['SET', 'SETS', 'セット', 'ｾｯﾄ', '組', 'ｸﾐ', 'クミ'],
-    'BOX': ['BOX', 'BOXES', '箱', 'ﾊｺ', 'ハコ'],
-    'PACK': ['PACK', 'PACKS', 'PK', 'パック', 'ﾊﾟｯｸ'],
-    'GROSS': ['GS', 'GR', 'GROSS', 'グロス', 'ｸﾞﾛｽ'],
-  };
-  for (final e in words.entries) {
-    if (e.value.contains(u)) return e.key;
-  }
-  return unit.trim();
-}
-
 String _plain(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 
 /// A carton's or pallet's size in cm (length, width, height) from how it was
@@ -167,7 +148,11 @@ List<XC?> _labelValue(String label, Object? value, {XStyle style = XStyle.value,
       if (unit != null) XC(unit, XStyle.bold),
     ];
 
-String _extraText(Map<String, String> extra) => [for (final e in extra.entries) '${e.key}: ${e.value}'].join(' / ');
+String _extraText(Map<String, String> extra) =>
+    [for (final e in extra.entries) '${e.key}: ${unitKeys.contains(e.key.trim()) ? unitWord(e.value) : e.value}'].join(' / ');
+
+/// 49,000 PCS + 2,620 DOZ.
+String _unitsText(Map<String, int> by) => [for (final e in by.entries) '${_groups(e.value.toDouble())} ${e.key}'].join(' + ');
 
 class _Group {
   _Group(this.description, this.japanese, this.origin, this.unit);
@@ -224,7 +209,7 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, HousePl pl,
     // Oil-based ballpoint pens apart: customs count them apart (0320).
     final desc = (x.nameEn ?? '').trim().isEmpty ? '' : _inkOf(inks, x).over(x.nameEn!.trim());
     final origin = _pick(x.extra, _originKeys) ?? t.origin ?? 'JAPAN';
-    final unit = unitWord(_pick(x.extra, _unitKeys) ?? t.unit ?? 'PCS');
+    final unit = lineUnit(x, t.unit);
     final price = s.invoicePriceOf(x);
     // A price set by hand is printed as it was set: lines of the same
     // description at another price are a row of their own.
@@ -261,7 +246,7 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, HousePl pl,
       XC(g.description, XStyle.text, 1, 1, g.japanese),
       XC(g.origin, XStyle.center),
       XC(g.qty, XStyle.int0),
-      XC(g.unit, XStyle.center),
+      XC(g.unit, XStyle.center, 1, 1, !unitKnown(g.unit)),
       XC(price, XStyle.price, 1, 1, price == null),
       XC(price == null ? null : XlsxFormula('D$r*F$r', cached: line), XStyle.num2, 1, 1, price == null),
     ]);
@@ -272,7 +257,8 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, HousePl pl,
     const XC('TOTAL', XStyle.totalLabel, 3),
     null,
     null,
-    XC(XlsxFormula('SUM(D$first:D$last)', cached: qty), XStyle.totalInt0),
+    // Pieces and dozens are no one number: each unit's own below.
+    XC(units.length > 1 ? null : XlsxFormula('SUM(D$first:D$last)', cached: qty), XStyle.totalInt0),
     XC(units.length == 1 ? units.first : '', XStyle.totalLabel),
     const XC.blank(XStyle.totalLabel),
     XC(XlsxFormula('SUM(G$first:G$last)', cached: _r(amount, 2)), XStyle.totalNum2, 1, 1, missing),
@@ -281,6 +267,9 @@ Uint8List buildShipmentInvoiceXlsx(AppLocalizations l, PcShipment s, HousePl pl,
   rows.add([]);
 
   // The same cartons, weights and volume as the packing list says.
+  if (units.length > 1) {
+    rows.add(_labelValue('Total Quantity', _unitsText(qtyByUnit([for (final x in s.lines) (x, x.qty)], t.unit)), valueSpan: 5));
+  }
   rows
     ..add(_labelValue('Total Packages', cartonsText(pl), flag: !pl.counted))
     ..add(_labelValue('Net Weight (N.W.)', '${pl.nw.toStringAsFixed(2)} KG', flag: pl.noWeight.isNotEmpty))
@@ -359,7 +348,8 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, HousePl pl,
     {PcInvoiceTerms? terms, Map<String, PcPenInk> inks = const {}}) {
   final t = terms ?? s.invoice;
   final ink = s.lines.any((x) => _inkOf(inks, x).need);
-  final cols = ink ? 10 : 9;
+  final cols = ink ? 11 : 10;
+  final units = qtyByUnit([for (final b in pl.boxes) for (final i in b.items) (i.line, i.qty)], t.unit);
   final heights = <int, double>{0: 32};
   final rows = <List<XC?>>[
     [XC('PACKING LIST', XStyle.title, cols)],
@@ -386,7 +376,7 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, HousePl pl,
 
   heights[rows.length] = 30;
   rows.add([
-    for (final h in ['C/No.', 'No. of\nCartons', 'Description of Goods', 'Item No.', "Q'TY\n(PCS)", 'N.W.\n(kg)', 'G.W.\n(kg)',
+    for (final h in ['C/No.', 'No. of\nCartons', 'Description of Goods', 'Item No.', "Q'TY", 'Unit', 'N.W.\n(kg)', 'G.W.\n(kg)',
       'Size (cm)\nL×W×H', 'M3', if (ink) 'Ink'])
       XC(h, XStyle.head),
   ]);
@@ -401,6 +391,7 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, HousePl pl,
         XC(_descriptionOf(x.line), XStyle.text, 1, 1, (x.line.nameEn ?? '').trim().isEmpty),
         XC(x.line.productCode ?? x.line.janCode ?? '', XStyle.text),
         XC(x.qty, XStyle.int0),
+        XC(lineUnit(x.line, t.unit), XStyle.center, 1, 1, !unitKnown(lineUnit(x.line, t.unit))),
         XC(x.nw, XStyle.num3, 1, 1, x.nw == null),
         if (i == 0) ...[
           XC(b.kg, XStyle.num2, 1, n, b.kg == null),
@@ -423,49 +414,56 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, HousePl pl,
     sum('B', pl.cartons, XStyle.totalInt0),
     const XC.blank(XStyle.totalLabel),
     const XC.blank(XStyle.totalLabel),
-    sum('E', pl.qty, XStyle.totalInt0),
-    sum('F', nw, XStyle.totalNum3),
-    sum('G', gw, XStyle.totalNum2),
+    // Pieces and dozens are no one number: each unit's own below.
+    if (units.length > 1) const XC.blank(XStyle.totalLabel) else sum('E', pl.qty, XStyle.totalInt0),
+    XC(units.length > 1 ? null : units.keys.firstOrNull, XStyle.totalLabel),
+    sum('G', nw, XStyle.totalNum3),
+    sum('H', gw, XStyle.totalNum2),
     const XC.blank(XStyle.totalLabel),
-    sum('I', m3, XStyle.totalNum3),
+    sum('J', m3, XStyle.totalNum3),
     if (ink) const XC.blank(XStyle.totalLabel),
   ]);
   rows
     ..add([])
     ..add([null, null, const XC('SUMMARY BY DESCRIPTION', XStyle.subtitle, 2)])
-    ..add([null, null, const XC('Description of Goods', XStyle.head, 2), null, const XC("Q'TY", XStyle.head), const XC('N.W. (kg)', XStyle.head)]);
+    ..add([null, null, const XC('Description of Goods', XStyle.head, 2), null, const XC("Q'TY", XStyle.head), const XC('Unit', XStyle.head), const XC('N.W. (kg)', XStyle.head)]);
   // Pens of oil and of water ink apart, as the INV has them.
-  final kinds = <String, (String, String?, int, double)>{};
+  final kinds = <(String, String), (String, String?, int, double)>{};
   for (final b in pl.boxes) {
     for (final x in b.items) {
       final d = _descriptionOf(x.line), k = _inkOf(inks, x.line);
       final label = k.over(d);
-      final had = kinds[label];
-      kinds[label] = (d, label == d ? null : k.label, (had?.$3 ?? 0) + x.qty, (had?.$4 ?? 0) + (x.nw ?? 0));
+      final key = (label, lineUnit(x.line, t.unit));
+      final had = kinds[key];
+      kinds[key] = (d, label == d ? null : k.label, (had?.$3 ?? 0) + x.qty, (had?.$4 ?? 0) + (x.nw ?? 0));
     }
   }
   final split = {for (final k in kinds.values) if (k.$2 != null) k.$1};
   final s1 = rows.length + 1;
   for (final e in kinds.entries) {
     final (d, i, qty, kg) = e.value;
+    final unit = e.key.$2;
     String of(String col) {
-      final by = '\$C\$$first:\$C\$$last,"${d.replaceAll('"', '""')}"';
-      if (!split.contains(d)) return 'SUMIF($by,\$$col\$$first:\$$col\$$last)';
-      String only(String ink) => 'SUMIFS(\$$col\$$first:\$$col\$$last,$by,\$J\$$first:\$J\$$last,"$ink")';
+      final by = '\$C\$$first:\$C\$$last,"${d.replaceAll('"', '""')}",\$F\$$first:\$F\$$last,"${unit.replaceAll('"', '""')}"';
+      final all = 'SUMIFS(\$$col\$$first:\$$col\$$last,$by)';
+      if (!split.contains(d)) return all;
+      String only(String ink) => 'SUMIFS(\$$col\$$first:\$$col\$$last,$by,\$K\$$first:\$K\$$last,"$ink")';
       // The rest of that description: neither of the two.
-      return i != null ? only(i) : 'SUMIF($by,\$$col\$$first:\$$col\$$last)-${only('Water-based')}-${only('Oil-based')}';
+      return i != null ? only(i) : '$all-${only('Water-based')}-${only('Oil-based')}';
     }
 
     rows.add([
       null,
       null,
-      XC(e.key, XStyle.text, 2),
+      XC(e.key.$1, XStyle.text, 2),
       null,
       XC(XlsxFormula(of('E'), cached: qty), XStyle.int0),
-      XC(XlsxFormula(of('F'), cached: _r(kg, 3)), XStyle.num3),
+      XC(unit, XStyle.center, 1, 1, !unitKnown(unit)),
+      XC(XlsxFormula(of('G'), cached: _r(kg, 3)), XStyle.num3),
     ]);
   }
   final s2 = rows.length;
+  final u1 = units.isEmpty ? ('PCS', 0) : (units.keys.first, units.values.first);
   List<XC?> tell(String label, Object? value, String unit, {XStyle style = XStyle.value, bool flag = false}) =>
       [null, null, XC(label, XStyle.label, 2), null, XC(value, style, 2, 1, flag), null, XC(unit, XStyle.bold)];
   rows
@@ -474,20 +472,33 @@ XStyledSheet packingListSheet(AppLocalizations l, PcShipment s, HousePl pl,
       null,
       const XC('TOTAL', XStyle.totalLabel, 2),
       null,
-      XC(XlsxFormula('SUM(E$s1:E$s2)', cached: pl.qty), XStyle.totalInt0),
-      XC(XlsxFormula('SUM(F$s1:F$s2)', cached: nw), XStyle.totalNum3),
+      XC(XlsxFormula('SUMIF(F$s1:F$s2,"${u1.$1}",E$s1:E$s2)', cached: u1.$2), XStyle.totalInt0),
+      XC(u1.$1, XStyle.totalLabel),
+      XC(XlsxFormula('SUM(G$s1:G$s2)', cached: nw), XStyle.totalNum3),
+    ])
+    ..addAll([
+      for (final u in units.entries.skip(1))
+        [
+          null,
+          null,
+          const XC(null, XStyle.totalLabel, 2),
+          null,
+          XC(XlsxFormula('SUMIF(F$s1:F$s2,"${u.key}",E$s1:E$s2)', cached: u.value), XStyle.totalInt0),
+          XC(u.key, XStyle.totalLabel),
+          const XC(null, XStyle.totalLabel),
+        ],
     ])
     ..add([])
     ..add(tell('Total Packages', XlsxFormula('B$total', cached: pl.cartons), 'CTNS', style: XStyle.int0, flag: !pl.counted))
-    ..add(tell('Net Weight (N.W.)', XlsxFormula('F$total', cached: nw), 'KG', style: XStyle.num3, flag: pl.noWeight.isNotEmpty))
-    ..add(tell('Gross Weight (G.W.)', XlsxFormula('G$total', cached: gw), 'KG', style: XStyle.num2, flag: !pl.weighed))
-    ..add(tell('Measurement', XlsxFormula('I$total', cached: m3), 'M3', style: XStyle.num3, flag: !pl.sized))
+    ..add(tell('Net Weight (N.W.)', XlsxFormula('G$total', cached: nw), 'KG', style: XStyle.num3, flag: pl.noWeight.isNotEmpty))
+    ..add(tell('Gross Weight (G.W.)', XlsxFormula('H$total', cached: gw), 'KG', style: XStyle.num2, flag: !pl.weighed))
+    ..add(tell('Measurement', XlsxFormula('J$total', cached: m3), 'M3', style: XStyle.num3, flag: !pl.sized))
     ..add([]);
   rows.addAll(_signature(t, cols - 4, 4, heights, rows.length));
 
   return XStyledSheet(
       name: 'Packing List',
-      widths: [7, 9, 30, 20, 10, 11, 11, 15, 10, if (ink) 13],
+      widths: [7, 9, 30, 20, 10, 7, 11, 11, 15, 10, if (ink) 13],
       rows: rows,
       heights: heights,
       landscape: true);
@@ -577,6 +588,11 @@ List<(bool, String)> shipmentChecks(AppLocalizations l, PcShipment s, HousePl pl
   if (noPrice > 0) out.add((true, l.shcNoPrice(noPrice)));
   if (below > 0) out.add((false, l.inpBelow('$below')));
   if (noWeight > 0) out.add((false, l.shcNoWeight(noWeight)));
+  // Dozens and boxes: the 数量 is theirs, not pieces.
+  final odd = {for (final x in s.lines) if (lineUnit(x, t.unit) != 'PCS') x.lineId: lineUnit(x, t.unit)};
+  final unread = {for (final u in odd.values) if (!unitKnown(u)) u};
+  if (unread.isNotEmpty) out.add((true, l.shcUnitUnknown(unread.join('・'))));
+  if (odd.length > unread.length) out.add((false, l.shcUnitOdd('${odd.length}', {...odd.values}.join('・'))));
   if (pl.noPcs.isNotEmpty) out.add((true, l.shcNoPcs('${pl.noPcs.length}')));
   if (pl.noSize.isNotEmpty) out.add((false, l.shcNoSize('${pl.noSize.length}')));
   final noInk = {for (final x in s.lines) if (_inkOf(inks, x).missing) x.productCode}.length;

@@ -2685,5 +2685,7 @@
   "inpPackWhen": "Per box or dozen (the quantity counts boxes or dozens)",
   "inpPieceWhen": "Per piece (the quantity counts pieces)",
   "inpPiecesDone": "{n} products were priced per piece. If the quantity counts dozens or boxes, the amount is far too low. Check the quantity: {t}",
-  "inpPiecesLeft": "{n} products were left as they were: the price does not divide evenly, or the count per pack is not known (prices are not rounded): {t}"
+  "inpPiecesLeft": "{n} products were left as they were: the price does not divide evenly, or the count per pack is not known (prices are not rounded): {t}",
+  "shcUnitOdd": "{n} products are counted in dozens or boxes, not pieces ({t}). Check that quantity and price are for the same unit",
+  "shcUnitUnknown": "Units not known in English: {t}"
 }

@@ -66,7 +66,8 @@ class PcOwnPl {
 
 enum _Col { box, boxes, pallet, jan, code, name, qty, size, weight }
 
-String _norm(String s) => s.replaceAll(RegExp(r'[\s　]'), '').toLowerCase();
+/// Q'TY and QTY are one.
+String _norm(String s) => s.replaceAll(RegExp(r"[\s　'’`]"), '').toLowerCase();
 
 _Col? _colOf(String header) {
   final h = _norm(header);

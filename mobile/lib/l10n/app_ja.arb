@@ -8165,5 +8165,24 @@
         "type": "String"
       }
     }
+  },
+  "shcUnitOdd": "1つずつではなく、ダースや箱で数えている商品が {n} 品あります（{t}）。数量と単価が同じ単位か確認してください",
+  "@shcUnitOdd": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "shcUnitUnknown": "英語に直せない単位があります: {t}",
+  "@shcUnitUnknown": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
   }
 }

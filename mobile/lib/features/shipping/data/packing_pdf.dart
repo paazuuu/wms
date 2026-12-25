@@ -8,6 +8,7 @@ import '../../procurement/data/shipment_docs.dart' show cartonSizeText, cartonsT
 import '../../procurement/domain/carton.dart' show PcPenInk;
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/pc_ui.dart' show fmtQty;
+import '../../procurement/domain/units.dart';
 import '../domain/house_pl.dart';
 
 /// The packing list as an A4 PDF to print: the same as the Excel one —
@@ -24,7 +25,8 @@ Future<Uint8List> buildPackingListPdf(PcShipment s, HousePl pl, {PcInvoiceTerms?
         padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
         child: pw.Text(v, textAlign: right ? pw.TextAlign.right : pw.TextAlign.left, style: const pw.TextStyle(fontSize: 8.5)),
       );
-  const right = {1, 4, 5, 6, 8};
+  const right = {1, 4, 6, 7, 9};
+  final units = qtyByUnit([for (final b in pl.boxes) for (final i in b.items) (i.line, i.qty)], t.unit);
   pw.TableRow row(List<String> v, {bool grey = false}) =>
       pw.TableRow(children: [for (final (i, x) in v.indexed) cell(x, right: right.contains(i), grey: grey)]);
   String kg(double? v) => v == null ? '?' : v.toStringAsFixed(2);
@@ -74,11 +76,11 @@ Future<Uint8List> buildPackingListPdf(PcShipment s, HousePl pl, {PcInvoiceTerms?
       pw.Table(
         border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
         columnWidths: {
-          for (final (i, w) in [1.1, 0.9, 3.3, 2.5, 1.2, 1.3, 1.3, 1.9, 1.3, if (ink) 2.0].indexed) i: pw.FlexColumnWidth(w),
+          for (final (i, w) in [1.1, 0.9, 3.1, 2.5, 1.2, 0.8, 1.3, 1.3, 1.9, 1.3, if (ink) 2.0].indexed) i: pw.FlexColumnWidth(w),
         },
         children: [
           pw.TableRow(repeat: true, children: [
-            for (final (i, h) in ['C/No.', 'Ctns', 'Description of Goods', 'Item No.', "Q'TY", 'N.W. kg', 'G.W. kg', 'Size cm', 'M3', if (ink) 'Ink'].indexed)
+            for (final (i, h) in ['C/No.', 'Ctns', 'Description of Goods', 'Item No.', "Q'TY", 'Unit', 'N.W. kg', 'G.W. kg', 'Size cm', 'M3', if (ink) 'Ink'].indexed)
               cell(h, right: right.contains(i), grey: true),
           ]),
           for (final b in pl.boxes)
@@ -89,6 +91,7 @@ Future<Uint8List> buildPackingListPdf(PcShipment s, HousePl pl, {PcInvoiceTerms?
                 (x.line.nameEn ?? '').trim().isEmpty ? x.line.label : x.line.nameEn!.trim(),
                 x.line.productCode ?? x.line.janCode ?? '',
                 fmtQty(x.qty),
+                lineUnit(x.line, t.unit),
                 kg(x.nw),
                 i > 0 ? '' : kg(b.kg),
                 i > 0 ? '' : (b.size == null ? '?' : cartonSizeText(b.size!)),
@@ -96,7 +99,7 @@ Future<Uint8List> buildPackingListPdf(PcShipment s, HousePl pl, {PcInvoiceTerms?
                 if (ink) inkOf(x.line).need ? inkOf(x.line).label ?? '?' : '',
               ]),
           row([
-            'TOTAL', '${pl.cartons}', '', '', fmtQty(pl.qty), pl.nw.toStringAsFixed(2), gw.toStringAsFixed(2), '', pl.m3.toStringAsFixed(3),
+            'TOTAL', '${pl.cartons}', '', '', units.values.map(fmtQty).join('\n'), units.keys.join('\n'), pl.nw.toStringAsFixed(2), gw.toStringAsFixed(2), '', pl.m3.toStringAsFixed(3),
             if (ink) '',
           ], grey: true),
         ],

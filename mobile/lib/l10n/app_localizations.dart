@@ -16075,6 +16075,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{n} 品は1本あたりに割り切れないか、入数がわからないので、そのままです（単価は丸めません）: {t}'**
   String inpPiecesLeft(String n, String t);
+
+  /// No description provided for @shcUnitOdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'1つずつではなく、ダースや箱で数えている商品が {n} 品あります（{t}）。数量と単価が同じ単位か確認してください'**
+  String shcUnitOdd(String n, String t);
+
+  /// No description provided for @shcUnitUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'英語に直せない単位があります: {t}'**
+  String shcUnitUnknown(String t);
 }
 
 class _AppLocalizationsDelegate

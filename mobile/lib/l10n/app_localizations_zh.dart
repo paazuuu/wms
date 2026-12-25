@@ -9370,4 +9370,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String inpPiecesLeft(String n, String t) {
     return '$n 个商品除不尽或入数不明，保持不变（单价不四舍五入）: $t';
   }
+
+  @override
+  String shcUnitOdd(String n, String t) {
+    return '有 $n 个商品按打或箱计数（$t），请确认数量与单价的单位一致';
+  }
+
+  @override
+  String shcUnitUnknown(String t) {
+    return '有无法转换成英文的单位: $t';
+  }
 }

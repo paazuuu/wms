@@ -9434,4 +9434,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String inpPiecesLeft(String n, String t) {
     return '$n 品は1本あたりに割り切れないか、入数がわからないので、そのままです（単価は丸めません）: $t';
   }
+
+  @override
+  String shcUnitOdd(String n, String t) {
+    return '1つずつではなく、ダースや箱で数えている商品が $n 品あります（$t）。数量と単価が同じ単位か確認してください';
+  }
+
+  @override
+  String shcUnitUnknown(String t) {
+    return '英語に直せない単位があります: $t';
+  }
 }

@@ -4,6 +4,7 @@ import '../../../core/ui/local_prefs.dart';
 import '../../../core/ui/menu_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../procurement/domain/procurement.dart';
+import '../../procurement/domain/units.dart';
 import '../../procurement/presentation/pc_ui.dart';
 import '../domain/invoice_prices.dart';
 
@@ -106,7 +107,7 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
     final packs = <String>[], pieces = <String>[], left = <String>[];
     for (final r in known) {
       final v = percentOf(r.list!, percent), n = r.pieces;
-      final name = '${r.line.productCode ?? r.line.label}（${r.listOf!.unit}${n == null ? '' : '=$n'}）';
+      final name = '${r.line.productCode ?? r.line.label}（${unitWord(r.listOf!.unit ?? '')}${n == null ? '' : '=$n'}）';
       if (!r.listByPack || !_perPiece) {
         texts[r.id] = priceText(v);
         if (r.listByPack) packs.add(name);
@@ -308,7 +309,7 @@ class _InvoicePricesDialogState extends State<InvoicePricesDialog> {
                               [
                                 '${l.pcColQty} ${fmtQty(r.qty)}',
                                 l.inpCost(r.cost == null ? '—' : priceText(r.cost!)),
-                                if (r.list != null) l.inpList([priceText(r.list!), if (r.listByPack) '${r.listOf!.unit!}${r.pieces == null ? '' : '（${r.pieces}）'}'].join(' / ')),
+                                if (r.list != null) l.inpList([priceText(r.list!), if (r.listByPack) '${unitWord(r.listOf!.unit!)}${r.pieces == null ? '' : '（${r.pieces}）'}'].join(' / ')),
                                 l.inpAmount(p == null ? '—' : fmtMoney(p * r.qty)),
                               ].join(' ・ '),
                               style: t.textTheme.bodySmall?.copyWith(color: below(r) ? amber : null),

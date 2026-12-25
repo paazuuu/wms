@@ -49,7 +49,6 @@ void main() {
     expect([
       for (final (u, n) in const [('D', '鉛筆'), ('ﾀﾞｰｽ', '鉛筆'), ('箱', 'カートリッジ 10本入り'), ('箱', 'カートリッシ 10ﾎﾝｲﾘ'), ('箱', '鉛筆 0.5'), ('P', '替芯 3本入り'), ('ﾎﾝ', 'ペン')]) row(u, n).pieces,
     ], [12, 12, 10, 10, null, null, null]);
-    expect([for (final u in ['ﾎﾝ', '本', 'P', 'ｺ', 'ｻﾂ', 'pcs', 'D', 'セット', 'ｸﾐ', '箱', 'KG']) unitWord(u)], ['PCS', 'PCS', 'PCS', 'PCS', 'PCS', 'PCS', 'DOZ', 'SET', 'SET', 'BOX', 'KG']);
     expect([priceText(99), priceText(99.715), priceText(154.105)], ['99', '99.715', '154.105']);
   });
 
@@ -159,12 +158,12 @@ void main() {
     await open(tester, repo);
     expect(find.text(l.inpOfList), findsOneWidget);
     expect(find.textContaining(l.inpList('150')), findsOneWidget);
-    expect(find.textContaining(l.inpList('1200 / D（12）')), findsOneWidget);
+    expect(find.textContaining(l.inpList('1200 / DOZ（12）')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '49.5％');
     await tester.pump();
     await tap(tester, 'inp-set-rate');
     expect([for (final id in [1, 2, 3, 4]) field(tester, id)], ['74.25', '39.6', '', '594']);
-    expect(find.text('${l.inpNoList('1')}\n${l.inpListPacks('1', 'D 4（D=12）')}'), findsOneWidget);
+    expect(find.text('${l.inpNoList('1')}\n${l.inpListPacks('1', 'D 4（DOZ=12）')}'), findsOneWidget);
     await tap(tester, 'inp-undo');
     expect(field(tester, 1), '');
 
@@ -172,7 +171,7 @@ void main() {
     await tapMenu(tester, 'inp-packs', 'inp-per-piece');
     await tap(tester, 'inp-set-rate');
     expect([field(tester, 1), field(tester, 4)], ['74.25', '49.5']);
-    expect(find.textContaining(l.inpPiecesDone('1', 'D 4（D=12）')), findsOneWidget);
+    expect(find.textContaining(l.inpPiecesDone('1', 'D 4（DOZ=12）')), findsOneWidget);
     await tap(tester, 'inp-undo');
     await tester.enterText(find.byKey(const ValueKey('inp-bulk-rate')), '33.33');
     await tester.pump();
@@ -213,7 +212,7 @@ void main() {
     await tester.pump();
     await tap(tester, 'inp-set-rate');
     expect([field(tester, 1), field(tester, 2)], ['', '']);
-    expect(find.text(AppLocalizationsJa().inpPiecesLeft('2', 'AB-01（D=12）、AB-02（箱）')), findsOneWidget);
+    expect(find.text(AppLocalizationsJa().inpPiecesLeft('2', 'AB-01（DOZ=12）、AB-02（BOX）')), findsOneWidget);
   });
 
   testWidgets('pasted from Excel, on a phone', (tester) async {
