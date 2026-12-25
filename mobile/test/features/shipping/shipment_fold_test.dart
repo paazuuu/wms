@@ -53,7 +53,8 @@ void main() {
     await pumpPc(tester, const ShipmentScreen(id: 5), FakeProcurementRepository(stockLines: _stock, shipmentList: [_ship('planned')]), size: small);
     expect(find.byWidgetPredicate((w) => w.key.toString().contains('panel-body-')), findsNothing);
     // Under the one line that says by product or by carton.
-    expect(top(tester, 'pallet-1'), lessThan(300));
+    // One small line of it says where the pallets' weight is set (0323).
+    expect(top(tester, 'pallet-1'), lessThan(320));
     expect(top(tester, 'pick-5-1'), lessThan(small.height));
     expect(top(tester, 'freight-kg'), lessThan(200));
     // One part at a time.

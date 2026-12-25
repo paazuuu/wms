@@ -273,7 +273,7 @@ class _ProposeDialogState extends ConsumerState<_ProposeDialog> {
           'destination': data.destination,
           'class_code': data.classCode,
           'pallet_count': {...data.pallets.map((p) => p.no), ...data.lines.map((e) => e.pallet)}.length,
-          if (data.palletsKg > 0) 'gross_kg': (data.palletsKg * 100).roundToDouble() / 100,
+          if (data.totalKg > 0) 'gross_kg': (data.totalKg * 100).roundToDouble() / 100,
         };
         if (_title.text.trim().isEmpty) _title.text = data.shipNo;
       }

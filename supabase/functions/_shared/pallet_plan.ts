@@ -76,7 +76,7 @@ export const PALLET_DEFAULTS: PalletSpec = {
   base_w_cm: 110,
   deck_cm: 15,
   max_kg: 800,
-  pallet_kg: 20,
+  pallet_kg: 2,
   wrap_kg: 0.5,
   packing_kg: 0.1,
   board_kg_m2: 0.65,

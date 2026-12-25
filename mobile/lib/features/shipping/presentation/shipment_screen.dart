@@ -483,6 +483,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _pallet = _pallets.first.no;
           _terms = s.invoice;
           _cartonAt = s.cartonPallets;
+          _withPallets = s.withPallets;
           if (s.packingProposalId != null && s.planned) _readMade(s.packingProposalId!);
         },
         failure: (f) => _error = f.message,
@@ -768,12 +769,16 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         supplierName: s.supplierName,
       );
 
+  /// The total weight with the pallets (0323), as chosen for this shipment.
+  bool _withPallets = false;
+
   Map<String, dynamic> _payload() {
     // Which carton is where; not counted yet: what was kept stays.
     final places = _places();
     return {
         if (places.any((c) => c.box.no != null)) 'carton_pallets': cartonPalletsOf(places),
         if (widget.id != null) 'id': widget.id,
+        'weight_with_pallets': _withPallets,
         'warehouse_id': _warehouseId,
         'shipped_on': '${_day.year}-${_day.month.toString().padLeft(2, '0')}-${_day.day.toString().padLeft(2, '0')}',
         'destination': _dest.text.trim().isEmpty ? null : _dest.text.trim(),
@@ -825,9 +830,9 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(l.pcShipConfirmBody(fmtDay(_day), fmtQty(_lines.fold<int>(0, (a, e) => a + e.qty)))),
           const SizedBox(height: 12),
-          Text('${l.frTitle}: ${_current().freightKg.toStringAsFixed(1)} kg',
+          Text('${_withPallets ? l.frTitleWith : l.frTitle}: ${_current().totalKg.toStringAsFixed(1)} kg',
               key: const ValueKey('ship-freight'), style: const TextStyle(fontWeight: FontWeight.w700)),
-          Text(l.frGross(_current().palletsKg.toStringAsFixed(1))),
+          Text(_withPallets ? l.frNet(_current().freightKg.toStringAsFixed(1)) : l.frGross(_current().palletsKg.toStringAsFixed(1))),
           if (none > 0) ...[
             const SizedBox(height: 12),
             Row(key: const ValueKey('ship-no-english'), crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1096,6 +1101,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         totalQty: _lines.fold(0, (a, e) => a + e.qty),
         invoice: _terms,
         invoicePrices: _loaded?.invoicePrices ?? const {},
+        withPallets: _withPallets,
       );
 
   /// The invoice's details asked for (filled from this shipment's own, then
@@ -1695,7 +1701,15 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
         // What is paid for (0318), seen without opening anything.
         note: _lines.isEmpty
             ? Text(l.plNeedLines, key: const ValueKey('ship-steps-empty'), style: Theme.of(context).textTheme.bodySmall)
-            : _FreightTotal(shipment: now, house: house, loads: loads),
+            : _FreightTotal(
+                shipment: now,
+                house: house,
+                loads: loads,
+                withPallets: _withPallets,
+                onWithPallets: can ? (v) => setState(() => _withPallets = v) : null,
+                set: can ? _palletSet : null,
+                onSettings: _palletSettings,
+              ),
         share: _lines.isEmpty ? 0.75 : 0.42,
         open: _panel,
         onOpen: (v) => setState(() => _panel = v),
@@ -2315,10 +2329,19 @@ class _PalletCard extends StatelessWidget {
   }
 }
 
-/// The shipment's weight for freight (0318), on one line: without the
-/// pallets and their wrap; with them, and the volume, beside it.
+/// The shipment's total weight (0318), on one line: without the pallets and
+/// their wrap or with them, as chosen; the other, and the volume, beside it.
 class _FreightTotal extends StatelessWidget {
-  const _FreightTotal({required this.shipment, required this.loads, this.house});
+  const _FreightTotal(
+      {required this.shipment, required this.loads, this.house, required this.withPallets, this.onWithPallets, this.set, this.onSettings});
+
+  /// Which of the two is the total (0323), chosen here (while planned).
+  final bool withPallets;
+  final ValueChanged<bool>? onWithPallets;
+
+  /// What a pallet is reckoned at, and where that is changed (null: shipped).
+  final PcPalletSettings? set;
+  final VoidCallback? onSettings;
 
   /// The goods in cartons, as the PL has them (null: shipped, as it was).
   final HousePl? house;
@@ -2338,15 +2361,31 @@ class _FreightTotal extends StatelessWidget {
     final kg = h?.kg ?? shipment.freightKg;
     final gross = h == null ? shipment.palletsKg : h.kg + loads.fold<double>(0, (a, x) => a + x.baseKg);
     return Wrap(key: const ValueKey('freight-total'), spacing: 16, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      Text(l.frTitle),
-      Text('${kg.toStringAsFixed(1)} kg',
+      Text(withPallets ? l.frTitleWith : l.frTitle),
+      Text('${(withPallets ? gross : kg).toStringAsFixed(1)} kg',
           key: const ValueKey('freight-kg'), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       if (house != null)
         Text(l.frCartons('${house!.counted ? '' : l.frAbout}${house!.allCartons}'),
             key: const ValueKey('freight-cartons'), style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-      Text(l.frGross(gross.toStringAsFixed(1)), style: t.textTheme.bodySmall),
+      if (onWithPallets case final choose?)
+        InkWell(
+          key: const ValueKey('freight-with-pallets'),
+          onTap: () => choose(!withPallets),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox.square(dimension: 24, child: Checkbox(value: withPallets, onChanged: (v) => choose(v ?? false))),
+            const SizedBox(width: 4),
+            Flexible(child: Text(l.frWith)),
+          ]),
+        ),
+      Text(withPallets ? l.frNet(kg.toStringAsFixed(1)) : l.frGross(gross.toStringAsFixed(1)), style: t.textTheme.bodySmall),
       if (m3 > 0)
         Text(l.frVol(m3.toStringAsFixed(2), (m3 * 200).toStringAsFixed(0), (m3 * 1000).toStringAsFixed(0)), style: t.textTheme.bodySmall),
+      if (set case final x?)
+        InkWell(
+          key: const ValueKey('freight-pallet-where'),
+          onTap: onSettings,
+          child: Text(l.frWhere(_g(x.palletKg), _g(x.wrapKg)), style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+        ),
     ]);
   }
 }

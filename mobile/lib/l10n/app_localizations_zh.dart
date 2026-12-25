@@ -2011,7 +2011,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pkaArchiveExample => '移出案例';
 
   @override
-  String get pkaRulesHelp => '始终遵守的规定，由人编写，AI不会擅自改写。从修改中学到的内容会逐条加入上面的“已学到的内容”。';
+  String get pkaRulesHelp =>
+      '始终遵守的规定。只有在人修改时，或人采用了按AI提出的修改所做的方案时，才会产生新版本。从人工修改中学到的内容会逐条加入上面的“已学到的内容”。';
 
   @override
   String get pkaEditRules => '编辑';
@@ -8728,7 +8729,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get psPallet => '托盘设置';
 
   @override
-  String get frTitle => '计费重量（不含托盘）';
+  String get frTitle => '总重量（不含托盘）';
 
   @override
   String frGross(String kg) {
@@ -8752,7 +8753,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String frList(String kg) {
-    return '计费重量 $kg kg';
+    return '总重量 $kg kg';
   }
 
   @override
@@ -9220,5 +9221,26 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String agStatsHas(String a, String c, String e) {
     return '使用中的已学内容 $a 条・候选 $c 条・事例 $e 条';
+  }
+
+  @override
+  String get frTitleWith => '总重量（含托盘）';
+
+  @override
+  String frNet(String kg) {
+    return '不含托盘 $kg kg';
+  }
+
+  @override
+  String get frWith => '包含托盘重量';
+
+  @override
+  String frListWith(String kg) {
+    return '总重量 $kg kg（含托盘）';
+  }
+
+  @override
+  String frWhere(String p, String w) {
+    return '每托盘 $p kg ＋ 缠绕膜 $w kg（点此修改，或在系统设置 → 托盘与纸箱）';
   }
 }

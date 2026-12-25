@@ -2076,7 +2076,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pkaRulesHelp =>
-      'The rules always kept to. People write them; the AI does not rewrite them. What it learns goes one by one into “What it has learnt” above.';
+      'The rules always kept to. A new version comes only when a person rewrites them, or takes a proposal made with a change the AI thought of. What it learns from what people put right goes one by one into “What it has learnt” above.';
 
   @override
   String get pkaEditRules => 'Edit';
@@ -8951,7 +8951,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get psPallet => 'Pallet settings';
 
   @override
-  String get frTitle => 'Weight freight is paid for (without pallets)';
+  String get frTitle => 'Total weight (without pallets)';
 
   @override
   String frGross(String kg) {
@@ -8975,7 +8975,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String frList(String kg) {
-    return 'freight weight $kg kg';
+    return 'total weight $kg kg';
   }
 
   @override
@@ -9451,5 +9451,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String agStatsHas(String a, String c, String e) {
     return 'Learnt and in use: $a · candidates: $c · examples: $e';
+  }
+
+  @override
+  String get frTitleWith => 'Total weight (with pallets)';
+
+  @override
+  String frNet(String kg) {
+    return 'Without pallets $kg kg';
+  }
+
+  @override
+  String get frWith => 'Include the pallets\' weight';
+
+  @override
+  String frListWith(String kg) {
+    return 'total weight $kg kg (with pallets)';
+  }
+
+  @override
+  String frWhere(String p, String w) {
+    return '$p kg a pallet + $w kg wrap (change it here, or in System settings → Pallets and cartons)';
   }
 }

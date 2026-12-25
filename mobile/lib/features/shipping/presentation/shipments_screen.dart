@@ -130,7 +130,7 @@ class _Tile extends StatelessWidget {
         if (s.warehouseName != null) s.warehouseName!,
         l.pcPalletCountN(pallets),
         '${l.pcColQty} ${fmtQty(s.totalQty)}',
-        if (s.freightKg > 0) l.frList(s.freightKg.toStringAsFixed(1)),
+        if (s.totalKg > 0) (s.withPallets ? l.frListWith : l.frList)(s.totalKg.toStringAsFixed(1)),
       ].join(' · ')),
       trailing: const Icon(Icons.chevron_right),
     );

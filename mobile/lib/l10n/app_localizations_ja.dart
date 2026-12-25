@@ -2026,7 +2026,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pkaRulesHelp =>
-      'いつも守る決まりです。人が書き、AIは勝手に書き換えません。直した結果から学んだことは、上の「覚えたこと」に1つずつ入ります。';
+      'いつも守る決まりです。新しい版になるのは、人が書き直したときと、AIが考えた直しで作った案を人が採用したときだけです。人が直した所から学んだことは、上の「覚えたこと」に1つずつ入ります。';
 
   @override
   String get pkaEditRules => '編集';
@@ -8790,7 +8790,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get psPallet => 'パレットの設定';
 
   @override
-  String get frTitle => '運賃の対象になる重さ（パレットを除く）';
+  String get frTitle => '総重量（パレットを除く）';
 
   @override
   String frGross(String kg) {
@@ -8814,7 +8814,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String frList(String kg) {
-    return '運賃の重さ $kg kg';
+    return '総重量 $kg kg';
   }
 
   @override
@@ -9285,5 +9285,26 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String agStatsHas(String a, String c, String e) {
     return '使っている「覚えたこと」 $a 件・候補 $c 件・事例 $e 件';
+  }
+
+  @override
+  String get frTitleWith => '総重量（パレット込み）';
+
+  @override
+  String frNet(String kg) {
+    return 'パレットを除くと $kg kg';
+  }
+
+  @override
+  String get frWith => 'パレットの重さを含める';
+
+  @override
+  String frListWith(String kg) {
+    return '総重量 $kg kg（パレット込み）';
+  }
+
+  @override
+  String frWhere(String p, String w) {
+    return 'パレット1枚 $p kg ＋ ラップ $w kg（変更はここ、またはシステム設定 → パレット・段ボール）';
   }
 }

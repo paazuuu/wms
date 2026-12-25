@@ -68,6 +68,16 @@ void main() {
     expect((_kg(tester, 1), _kg(tester, 2)), ('15.5', '12.1'));
     expect(_freight(tester), '22.6 kg');
     expect(find.text('パレット込み 27.6 kg'), findsOneWidget);
+    // The total with the pallets, when chosen (0323), and back.
+    expect(find.textContaining('パレット1枚 2 kg ＋ ラップ 0.5 kg'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('freight-with-pallets')));
+    await tester.pumpAndSettle();
+    expect(_freight(tester), '27.6 kg');
+    expect(find.text('総重量（パレット込み）'), findsOneWidget);
+    expect(find.text('パレットを除くと 22.6 kg'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('freight-with-pallets')));
+    await tester.pumpAndSettle();
+    expect(_freight(tester), '22.6 kg');
 
     // Put in by hand: kept, the reckoned one said, and gone back to.
     await tester.enterText(find.byKey(const ValueKey('pallet-kg-2')), '20');
@@ -136,7 +146,15 @@ void main() {
         PcPackLine(lineId: 2, pallet: 2, qty: 10, label: '替芯', nameEn: 'Refill'),
       ],
     );
-    expect((s.palletsKg, s.freightKg), (33.5, 31.0));
+    expect((s.palletsKg, s.freightKg, s.totalKg), (33.5, 31.0, 31.0));
+    final w = PcShipment.fromJson(const {
+      'id': 9,
+      'weight_with_pallets': true,
+      'pallets': [
+        {'pallet_no': 1, 'weight_kg': 25.5, 'tare_kg': 2.5},
+      ],
+    });
+    expect((w.withPallets, w.totalKg), (true, 25.5));
   });
 
   testWidgets('システム設定: the usual pallet, and the kinds of carton kept, added and no longer used', (tester) async {

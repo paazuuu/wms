@@ -269,7 +269,7 @@ class PcPalletSettings {
     this.baseWCm = 110,
     this.deckCm = 15,
     this.maxKg = 800,
-    this.palletKg = 20,
+    this.palletKg = 2,
     this.wrapKg = 0.5,
     this.packingKg = 0.1,
     this.boardKgM2 = 0.65,

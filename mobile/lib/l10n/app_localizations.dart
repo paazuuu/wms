@@ -3757,7 +3757,7 @@ abstract class AppLocalizations {
   /// No description provided for @pkaRulesHelp.
   ///
   /// In ja, this message translates to:
-  /// **'いつも守る決まりです。人が書き、AIは勝手に書き換えません。直した結果から学んだことは、上の「覚えたこと」に1つずつ入ります。'**
+  /// **'いつも守る決まりです。新しい版になるのは、人が書き直したときと、AIが考えた直しで作った案を人が採用したときだけです。人が直した所から学んだことは、上の「覚えたこと」に1つずつ入ります。'**
   String get pkaRulesHelp;
 
   /// No description provided for @pkaEditRules.
@@ -15083,7 +15083,7 @@ abstract class AppLocalizations {
   /// No description provided for @frTitle.
   ///
   /// In ja, this message translates to:
-  /// **'運賃の対象になる重さ（パレットを除く）'**
+  /// **'総重量（パレットを除く）'**
   String get frTitle;
 
   /// No description provided for @frGross.
@@ -15113,7 +15113,7 @@ abstract class AppLocalizations {
   /// No description provided for @frList.
   ///
   /// In ja, this message translates to:
-  /// **'運賃の重さ {kg} kg'**
+  /// **'総重量 {kg} kg'**
   String frList(String kg);
 
   /// No description provided for @pzTyped.
@@ -15853,6 +15853,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'使っている「覚えたこと」 {a} 件・候補 {c} 件・事例 {e} 件'**
   String agStatsHas(String a, String c, String e);
+
+  /// No description provided for @frTitleWith.
+  ///
+  /// In ja, this message translates to:
+  /// **'総重量（パレット込み）'**
+  String get frTitleWith;
+
+  /// No description provided for @frNet.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットを除くと {kg} kg'**
+  String frNet(String kg);
+
+  /// No description provided for @frWith.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレットの重さを含める'**
+  String get frWith;
+
+  /// No description provided for @frListWith.
+  ///
+  /// In ja, this message translates to:
+  /// **'総重量 {kg} kg（パレット込み）'**
+  String frListWith(String kg);
+
+  /// No description provided for @frWhere.
+  ///
+  /// In ja, this message translates to:
+  /// **'パレット1枚 {p} kg ＋ ラップ {w} kg（変更はここ、またはシステム設定 → パレット・段ボール）'**
+  String frWhere(String p, String w);
 }
 
 class _AppLocalizationsDelegate

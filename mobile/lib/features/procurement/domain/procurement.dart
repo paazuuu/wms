@@ -1078,7 +1078,11 @@ class PcShipment extends Equatable {
     this.invoicePrices = const {},
     this.cartonPallets = const {},
     this.packingProposalId,
+    this.withPallets = false,
   });
+
+  /// Its total weight is with the pallets and their wrap (0323), as chosen.
+  final bool withPallets;
 
   /// The AI's proposal it was packed by (0282).
   final int? packingProposalId;
@@ -1141,6 +1145,9 @@ class PcShipment extends Equatable {
     final nos = {...pallets.map((p) => p.no), ...lines.map((e) => e.pallet)};
     return nos.fold(0.0, (a, no) => a + (pallets.where((p) => p.no == no).firstOrNull?.loadKg ?? palletGoodsKg(no)));
   }
+
+  /// The total weight, with the pallets or without, as chosen (0323).
+  double get totalKg => withPallets ? palletsKg : freightKg;
   final int totalQty;
 
   bool get planned => status == 'planned';
@@ -1171,6 +1178,7 @@ class PcShipment extends Equatable {
             if (_i(e.value) != null) '${e.key}': _i(e.value)!,
         },
         packingProposalId: _i(j['packing_proposal_id']),
+        withPallets: j['weight_with_pallets'] == true,
         totalQty: _i(j['total_qty']) ?? 0,
         orders: [
           for (final e in (j['orders'] is List ? j['orders'] as List : const []).whereType<Map>())
@@ -1190,7 +1198,7 @@ class PcShipment extends Equatable {
 
   @override
   List<Object?> get props => [id, shipNo, status, warehouseId, warehouseName, shippedOn, destination, classCode, note,
-        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt, invoice, invoicePrices, packingProposalId, cartonPallets];
+        pallets, lines, totalQty, orders, docs, orderQty, createdAt, shippedAt, invoice, invoicePrices, packingProposalId, withPallets, cartonPallets];
 }
 
 /// An invoice's terms (0263): who sends and who receives, how it goes, on
