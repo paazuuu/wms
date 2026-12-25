@@ -9307,4 +9307,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String frWhere(String p, String w) {
     return 'パレット1枚 $p kg ＋ ラップ $w kg（変更はここ、またはシステム設定 → パレット・段ボール）';
   }
+
+  @override
+  String get s3Open => '3Dで動かす';
+
+  @override
+  String get s3NoTab => '3Dの画面を開けませんでした。ブラウザ版で、ポップアップを許可してください。';
+
+  @override
+  String get s3Back => '3Dの置き方を入れました。「予定を保存」で保存されます。';
 }

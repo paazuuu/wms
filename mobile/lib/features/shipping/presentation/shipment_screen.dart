@@ -40,6 +40,7 @@ import '../domain/house_pl.dart';
 import '../domain/own_pl.dart';
 import '../domain/pallet_load.dart';
 import '../domain/pallet_reason.dart';
+import '../domain/stack3d.dart';
 import 'carton_dialogs.dart';
 import 'carton_place_view.dart';
 import 'ink_dialog.dart';
@@ -200,6 +201,50 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   bool _byBox = false;
   Map<String, int> _cartonAt = const {};
   final _pickedBoxes = <String>{};
+
+  /// 3Dの積み付け (0324): where each carton was put on its pallet, and the
+  /// tab it is done in.
+  Map<String, List<num>> _stackAt = const {};
+  PageLink? _stackTab;
+
+  void _openStack(int? pallet) {
+    final l = AppLocalizations.of(context);
+    _stackTab?.close();
+    final link = _stackTab = ref.read(pageOpenerProvider)('stack3d/index.html', (m) => _fromStack(m, pallet));
+    if (link == null) pcToast(context, l.s3NoTab);
+  }
+
+  void _fromStack(Map<String, Object?> m, int? pallet) {
+    final link = _stackTab;
+    if (!mounted || link == null) return;
+    final places = _places();
+    if (m['type'] == 'stack3d-ready') {
+      link.send(stackPlan(
+        places: places,
+        pallets: _pallets,
+        at: _stackAt,
+        set: _palletSet,
+        name: _loaded?.shipNo ?? AppLocalizations.of(context).pcNewShipment,
+        lang: Localizations.localeOf(context).languageCode,
+        dark: Theme.of(context).brightness == Brightness.dark,
+        edit: _editable,
+        pallet: pallet,
+      ));
+    }
+    if (m['type'] == 'stack3d-put') {
+      final got = _editable && !_busy ? stackBack(m, places) : null;
+      link.send({'type': 'stack3d-taken', 'ok': got != null});
+      if (got == null) return;
+      _pallets = [
+        ..._pallets,
+        for (final no in {for (final e in got.at.values) e.first.toInt()})
+          if (!_pallets.any((p) => p.no == no)) _newPallet(no),
+      ]..sort((a, b) => a.no.compareTo(b.no));
+      _putBoxes(places, got.to);
+      setState(() => _stackAt = got.at);
+      pcToast(context, AppLocalizations.of(context).s3Back);
+    }
+  }
 
   List<CartonPlace> _places() => placeCartons(_house(), _cartonAt);
 
@@ -451,6 +496,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
   @override
   void dispose() {
     _aiPoll?.cancel();
+    _stackTab?.close();
     for (final c in [_dest, _cls, _note, _stockQ]) {
       c.dispose();
     }
@@ -483,6 +529,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
           _pallet = _pallets.first.no;
           _terms = s.invoice;
           _cartonAt = s.cartonPallets;
+          _stackAt = s.cartonStack;
           _withPallets = s.withPallets;
           if (s.packingProposalId != null && s.planned) _readMade(s.packingProposalId!);
         },
@@ -777,6 +824,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
     final places = _places();
     return {
         if (places.any((c) => c.box.no != null)) 'carton_pallets': cartonPalletsOf(places),
+        if (_stackAt.isNotEmpty) 'carton_stack': stackKept(_stackAt, places),
         if (widget.id != null) 'id': widget.id,
         'weight_with_pallets': _withPallets,
         'warehouse_id': _warehouseId,
@@ -1794,6 +1842,7 @@ class _ShipmentScreenState extends ConsumerState<ShipmentScreen> {
                 }),
                 onNos: can ? (nos) => setState(() => _pickedBoxes.addAll([for (final c in places) if (nos.contains(c.box.no)) c.key])) : null,
                 onAlign: can ? () => _putBoxes(places, {for (final c in places) if (c.split) c: c.pallet}) : null,
+                on3d: () => _openStack(null),
                 onSheet: () => saveBytes('${now.shipNo == '—' ? l.pcNewShipment : now.shipNo}_${l.cpSheetName}.xlsx', buildCartonPalletXlsx(l, now, places, why: can ? {for (final e in _reasons(places).entries) e.key: [for (final w in e.value) palletWhyText(l, w)]} : const {})),
               ),
             for (final p in now.pallets)
@@ -2306,18 +2355,10 @@ class _PalletCard extends StatelessWidget {
                       ),
                     SizedBox(
                       width: 72,
-                      child: TextFormField(
+                      child: _PackQtyField(
                         key: ValueKey('pack-qty-${e.lineId}-${e.pallet}'),
-                        initialValue: '${e.qty}',
-                        textAlign: TextAlign.end,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: const InputDecoration(isDense: true),
-                        onFieldSubmitted: (v) => onLine(e, e.copyWith(qty: int.tryParse(v) ?? e.qty)),
-                        onChanged: (v) {
-                          final n = int.tryParse(v);
-                          if (n != null && n > 0) onLine(e, e.copyWith(qty: n));
-                        },
+                        qty: e.qty,
+                        onQty: (n) => onLine(e, e.copyWith(qty: n)),
                       ),
                     ),
                     IconButton(tooltip: l.pcRemoveRow, onPressed: () => onLine(e, null), icon: const Icon(Icons.close, size: 18)),
@@ -2411,6 +2452,49 @@ class _FreightNotes extends StatelessWidget {
 }
 
 String _kg1(double v) => _g((v * 10).roundToDouble() / 10);
+
+/// The pieces of a line on a pallet: typed in, and as they are when cartons
+/// were moved from elsewhere (the list of cartons, the 3D, the agent).
+class _PackQtyField extends StatefulWidget {
+  const _PackQtyField({super.key, required this.qty, required this.onQty});
+
+  final int qty;
+  final ValueChanged<int> onQty;
+
+  @override
+  State<_PackQtyField> createState() => _PackQtyFieldState();
+}
+
+class _PackQtyFieldState extends State<_PackQtyField> {
+  late final _c = TextEditingController(text: '${widget.qty}');
+
+  @override
+  void didUpdateWidget(_PackQtyField old) {
+    super.didUpdateWidget(old);
+    // Emptied to type another: left as it is.
+    if (old.qty != widget.qty && int.tryParse(_c.text) != widget.qty) _c.text = '${widget.qty}';
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+        controller: _c,
+        textAlign: TextAlign.end,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: const InputDecoration(isDense: true),
+        onFieldSubmitted: (v) => widget.onQty(int.tryParse(v) ?? widget.qty),
+        onChanged: (v) {
+          final n = int.tryParse(v);
+          if (n != null && n > 0) widget.onQty(n);
+        },
+      );
+}
 
 /// A pallet's weight: reckoned as goods are put on it, or put in by hand
 /// (then left as it is, with a way back to the reckoned one).

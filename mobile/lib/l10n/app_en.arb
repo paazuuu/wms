@@ -2653,5 +2653,8 @@
   "frNet": "Without pallets {kg} kg",
   "frWith": "Include the pallets' weight",
   "frListWith": "total weight {kg} kg (with pallets)",
-  "frWhere": "{p} kg a pallet + {w} kg wrap (change it here, or in System settings → Pallets and cartons)"
+  "frWhere": "{p} kg a pallet + {w} kg wrap (change it here, or in System settings → Pallets and cartons)",
+  "s3Open": "Move in 3D",
+  "s3NoTab": "The 3D page could not be opened. Use the browser version and allow pop-ups.",
+  "s3Back": "The 3D stacking is in. “Save plan” keeps it."
 }

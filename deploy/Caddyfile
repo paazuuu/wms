@@ -15,7 +15,7 @@
 
 	# 起動ファイルは毎回最新を確認させる。更新を公開した直後でも
 	# 古い画面が残らないようにするため（他のファイルはハッシュ付きで入れ替わる）。
-	@entry path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /version.json /manifest.json
+	@entry path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /version.json /manifest.json /stack3d/*
 	header @entry Cache-Control "no-cache"
 
 	try_files {path} /index.html

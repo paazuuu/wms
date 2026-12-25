@@ -9473,4 +9473,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String frWhere(String p, String w) {
     return '$p kg a pallet + $w kg wrap (change it here, or in System settings → Pallets and cartons)';
   }
+
+  @override
+  String get s3Open => 'Move in 3D';
+
+  @override
+  String get s3NoTab =>
+      'The 3D page could not be opened. Use the browser version and allow pop-ups.';
+
+  @override
+  String get s3Back => 'The 3D stacking is in. “Save plan” keeps it.';
 }

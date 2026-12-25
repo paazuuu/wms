@@ -18,6 +18,7 @@ class CartonBar extends StatefulWidget {
     this.onNos,
     this.onAlign,
     this.onSheet,
+    this.on3d,
   });
 
   final bool byBox;
@@ -26,7 +27,7 @@ class CartonBar extends StatefulWidget {
 
   /// The cartons of these numbers chosen (null: not to be changed).
   final ValueChanged<Set<int>>? onNos;
-  final VoidCallback? onAlign, onSheet;
+  final VoidCallback? onAlign, onSheet, on3d;
 
   @override
   State<CartonBar> createState() => _CartonBarState();
@@ -67,12 +68,21 @@ class _CartonBarState extends State<CartonBar> {
             showSelectedIcon: false,
             style: const ButtonStyle(visualDensity: VisualDensity.compact),
             segments: [
-              ButtonSegment(value: false, label: Text(l.cpGoods), icon: const Icon(Icons.list, size: 18)),
-              ButtonSegment(value: true, label: Text(l.cpBoxes('$n')), icon: const Icon(Icons.inventory_2_outlined, size: 18)),
+              ButtonSegment(value: false, label: Text(l.cpGoods, softWrap: false), icon: const Icon(Icons.list, size: 18)),
+              ButtonSegment(value: true, label: Text(l.cpBoxes('$n'), softWrap: false), icon: const Icon(Icons.inventory_2_outlined, size: 18)),
             ],
             selected: {widget.byBox},
             onSelectionChanged: (v) => widget.onView(v.single),
           ),
+          if (widget.on3d != null)
+            OutlinedButton.icon(
+              key: const ValueKey('carton-3d'),
+              onPressed: widget.on3d,
+              // As high as the choice beside it: the pallets start no lower.
+              style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              icon: const Icon(Icons.view_in_ar, size: 18),
+              label: Text(l.s3Open),
+            ),
           if (widget.byBox && widget.onNos != null)
             SizedBox(
               width: 290,

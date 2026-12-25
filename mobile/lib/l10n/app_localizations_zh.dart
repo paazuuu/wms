@@ -9243,4 +9243,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String frWhere(String p, String w) {
     return '每托盘 $p kg ＋ 缠绕膜 $w kg（点此修改，或在系统设置 → 托盘与纸箱）';
   }
+
+  @override
+  String get s3Open => '用3D移动';
+
+  @override
+  String get s3NoTab => '无法打开3D画面。请使用浏览器版并允许弹出窗口。';
+
+  @override
+  String get s3Back => '已填入3D的码放方式。点击“保存计划”后保存。';
 }

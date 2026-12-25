@@ -15883,6 +15883,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'パレット1枚 {p} kg ＋ ラップ {w} kg（変更はここ、またはシステム設定 → パレット・段ボール）'**
   String frWhere(String p, String w);
+
+  /// No description provided for @s3Open.
+  ///
+  /// In ja, this message translates to:
+  /// **'3Dで動かす'**
+  String get s3Open;
+
+  /// No description provided for @s3NoTab.
+  ///
+  /// In ja, this message translates to:
+  /// **'3Dの画面を開けませんでした。ブラウザ版で、ポップアップを許可してください。'**
+  String get s3NoTab;
+
+  /// No description provided for @s3Back.
+  ///
+  /// In ja, this message translates to:
+  /// **'3Dの置き方を入れました。「予定を保存」で保存されます。'**
+  String get s3Back;
 }
 
 class _AppLocalizationsDelegate

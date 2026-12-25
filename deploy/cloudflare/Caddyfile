@@ -10,7 +10,7 @@
 	}
 
 	# 起動ファイルは毎回最新を確認させる（更新直後に古い画面が残らないように）。
-	@entry path / /index.html /office.html /flutter_bootstrap.js /flutter_service_worker.js /version.json /manifest.json
+	@entry path / /index.html /office.html /flutter_bootstrap.js /flutter_service_worker.js /version.json /manifest.json /stack3d/*
 	header @entry Cache-Control "no-cache"
 
 	try_files {path} /index.html

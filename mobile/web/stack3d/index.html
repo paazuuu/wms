@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chongko · 3D</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="stack3d.css">
+</head>
+<body>
+  <!-- 箱を3Dで積む画面。出庫の画面から別のタブで開き、箱は postMessage で受け取る
+       （サーバーには何も送らない。計算も描画もこのブラウザの中だけ）。 -->
+  <header id="bar" hidden>
+    <strong id="name"></strong>
+    <nav id="pallets"></nav>
+    <span class="grow"></span>
+    <button id="undo" class="quiet"></button>
+    <button id="restack" class="quiet"></button>
+    <button id="order" class="quiet" aria-pressed="false"></button>
+    <button id="test"></button>
+    <button id="send" class="main"></button>
+  </header>
+  <main id="stage">
+    <div id="view" tabindex="0"></div>
+    <div id="notes" aria-live="polite"></div>
+    <section id="panel" hidden></section>
+    <div id="toast" role="status" hidden></div>
+  </main>
+  <footer id="help" hidden></footer>
+  <p id="msg" role="status"></p>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
