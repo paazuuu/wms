@@ -73,9 +73,6 @@ class _TradeQaViewState extends ConsumerState<TradeQaView> {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final all = ref.watch(tradeQaProvider).valueOrNull;
-    // Asking the AI is tried out by the system administrator, as it is for
-    // orders (0286).
-    final ai = ref.watch(pcRightsProvider).systemAdmin;
     final typed = _q.text.trim();
     final small = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
     return Align(
@@ -94,7 +91,7 @@ class _TradeQaViewState extends ConsumerState<TradeQaView> {
                 controller: _q,
                 textInputAction: TextInputAction.search,
                 onChanged: (_) => setState(() {}),
-                onSubmitted: ai ? (_) => _ask() : null,
+                onSubmitted: (_) => _ask(),
                 decoration: InputDecoration(
                   hintText: l.tqAskHint,
                   prefixIcon: const Icon(Icons.search),
@@ -111,17 +108,15 @@ class _TradeQaViewState extends ConsumerState<TradeQaView> {
                 ),
               ),
             ),
-            if (ai) ...[
-              const SizedBox(width: 8),
-              FilledButton.icon(
-                key: const ValueKey('tq-ask'),
-                onPressed: typed.isEmpty || _busy ? null : _ask,
-                icon: _busy
-                    ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.auto_awesome, size: 18),
-                label: Text(l.tqAsk),
-              ),
-            ],
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              key: const ValueKey('tq-ask'),
+              onPressed: typed.isEmpty || _busy ? null : _ask,
+              icon: _busy
+                  ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.auto_awesome, size: 18),
+              label: Text(l.tqAsk),
+            ),
           ]),
           const SizedBox(height: 12),
           if (all == null)

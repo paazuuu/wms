@@ -6,8 +6,9 @@
 //
 // Nothing of ours (orders, prices, names) is read or sent: the question and
 // the public points only. Gemini first (AI設定's key), then Claude when a key
-// is registered. For the system administrator, as asking about orders is
-// (0286); the list itself is in the app, for everyone.
+// is registered. For everyone with a role here: can_view_product_images is
+// the check every role passes, and an account without a role (anyone may sign
+// up) does not.
 import { callerMay, geminiLight, lightBegin, lightFailure } from "../_shared/ai_light.ts";
 import { claudeJson, claudeKey } from "../_shared/claude_light.ts";
 import { tidyAnswer, TRADE_JSON_SCHEMA, TRADE_SCHEMA, tradePrompt, type TradeQa } from "../_shared/trade_qa.ts";
@@ -25,8 +26,8 @@ function json(body: unknown, status = 200): Response {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ message: "not found" }, 404);
-  if (!(await callerMay(req, "is_system_admin"))) {
-    return json({ message: "not permitted: asking the AI is for the system administrator (trial)" }, 403);
+  if (!(await callerMay(req, "can_view_product_images"))) {
+    return json({ message: "not permitted: asking the AI needs a role in this system" }, 403);
   }
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
   const question = String(body.question ?? "").trim().slice(0, 500);

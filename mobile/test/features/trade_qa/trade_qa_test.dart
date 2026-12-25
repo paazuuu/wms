@@ -43,7 +43,6 @@ void main() {
   testWidgets('the headings open to the questions, a question to its points, how we do it and its page', (tester) async {
     await pumpPc(tester, const TradeQaScreen(), FakeProcurementRepository(), overrides: overrides, rights: const PcRights());
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('tq-ask')), findsNothing); // the AI: the system administrator's, for now
     expect(find.byKey(const ValueKey('tq-pl')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('tq-group-papers')));
     await tester.pumpAndSettle();
@@ -70,7 +69,7 @@ void main() {
       (text: 'INVとPLも入ります。', ids: ['docs', 'keep']),
     ], missing: '箱の写真のことは書かれていません。');
     final sent = <(String, String)>[];
-    await pumpPc(tester, const TradeQaScreen(), FakeProcurementRepository(), rights: const PcRights(systemAdmin: true), overrides: [
+    await pumpPc(tester, const TradeQaScreen(), FakeProcurementRepository(), rights: const PcRights(), overrides: [
       ...overrides,
       tradeAskProvider.overrideWithValue((q, lang) async {
         sent.add((q, lang));
