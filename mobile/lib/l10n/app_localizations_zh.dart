@@ -9591,4 +9591,187 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get agnAdded => '已合计';
+
+  @override
+  String get irTitle => '计划外・待确认';
+
+  @override
+  String get irWasNone => '原缺货但已到货';
+
+  @override
+  String get irOverPromise => '多于答复数';
+
+  @override
+  String get irClosed => '已完成订单又到货';
+
+  @override
+  String get irCancelled => '取消后到货';
+
+  @override
+  String get irEarly => '答复前到货';
+
+  @override
+  String get irNoOrder => '订单中没有';
+
+  @override
+  String get irExtra => '多于订单数';
+
+  @override
+  String get irSameSlip => '同一单据已登记';
+
+  @override
+  String get irJan => 'JAN与订单不同';
+
+  @override
+  String get irCode => '货号与订单不同';
+
+  @override
+  String get irAmount => '金额≠数量×单价';
+
+  @override
+  String get irPrice => '单价与订单不同';
+
+  @override
+  String get irFree => '免费（0元）';
+
+  @override
+  String get irZero => '数量0（仅理由）';
+
+  @override
+  String get irEdited => '数量由人修改';
+
+  @override
+  String get irReturn => '退货';
+
+  @override
+  String irShowAll(String n) {
+    return '全部行（$n）';
+  }
+
+  @override
+  String irShowLook(String n) {
+    return '待确认（$n）';
+  }
+
+  @override
+  String irShowFlag(String what, String n) {
+    return '$what（$n）';
+  }
+
+  @override
+  String irSame(String no) {
+    return '同一单据已在 $no 登记：仅保留记录，不计入到货数';
+  }
+
+  @override
+  String get irLeftOut => '同一单据已在之前登记，未计入到货数';
+
+  @override
+  String get irCount => '作为另一次到货计入';
+
+  @override
+  String get irSeen => '标为已确认';
+
+  @override
+  String irSeenAll(String n) {
+    return '全部标为已确认（$n行）';
+  }
+
+  @override
+  String get irSeenNote => '备注（可选）';
+
+  @override
+  String irSeenBy(String who) {
+    return '已确认 $who';
+  }
+
+  @override
+  String irLook(String n) {
+    return '待确认 $n行';
+  }
+
+  @override
+  String get irOnlyLook => '仅显示待确认单据';
+
+  @override
+  String irSlip(String no) {
+    return '单据 $no';
+  }
+
+  @override
+  String irThen(String n) {
+    return '到货时预定 $n';
+  }
+
+  @override
+  String get irAddTitle => '作为新行加入订单';
+
+  @override
+  String get irAddHelp => '把订单中没有的商品加到所选订单，订购数不变。';
+
+  @override
+  String irLineState(String promised, String came) {
+    return '预定 $promised・已到 $came';
+  }
+
+  @override
+  String get irStateNone => '缺货';
+
+  @override
+  String get irStateClosed => '已完成';
+
+  @override
+  String get irCheck => '数据核对';
+
+  @override
+  String get irCheckHelp => '根据原始记录重新计算到货、入库、出库数并比较。仅查看，不做更改。';
+
+  @override
+  String irCheckOk(String n) {
+    return '$n 行全部一致';
+  }
+
+  @override
+  String irCheckBad(String n) {
+    return '$n 件不一致';
+  }
+
+  @override
+  String irBadRow(String what, String have, String want) {
+    return '$what：当前 $have／记录 $want';
+  }
+
+  @override
+  String get irBadDelivered => '到货数';
+
+  @override
+  String get irBadReceived => '单据合计多于到货数';
+
+  @override
+  String get irBadShipped => '出库数';
+
+  @override
+  String get irBadStock => '出库多于到货';
+
+  @override
+  String get irBadPaper => '分配多于单据';
+
+  @override
+  String get irBadPlace => '分配的案件';
+
+  @override
+  String get irTile => '计划外到货';
+
+  @override
+  String irTilePapers(String n) {
+    return '单据 $n张';
+  }
+
+  @override
+  String get irCame => '缺货→到货';
+
+  @override
+  String irCameMore(String n) {
+    return '比预定多 $n';
+  }
 }

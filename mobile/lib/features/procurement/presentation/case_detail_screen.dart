@@ -12,6 +12,7 @@ import '../data/pc_export.dart';
 import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import 'delivery_diff.dart';
+import 'irregular.dart';
 import 'pc_ui.dart';
 import 'lines_editor.dart';
 import '../domain/order.dart';
@@ -396,7 +397,7 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
                         ? DataCell(Text('${fmtQty(x.delivered)}（${l.rvUnsureShort(x.unsure)}）',
                             key: ValueKey('line-unsure-${x.id}'),
                             style: TextStyle(color: Colors.amber.shade800, fontWeight: FontWeight.w600)))
-                        : q(x.delivered),
+                        : DataCell(PcCameText(key: ValueKey('line-came-${x.id}'), promised: x.confirmed ?? x.reply, delivered: x.delivered)),
                     DataCell(GapText(x.deliveryGap)),
                     q(x.shipped),
                     DataCell(Text(fmtQty(x.stock), style: x.stock > 0 ? bold : null)),

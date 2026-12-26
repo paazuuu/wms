@@ -515,6 +515,26 @@ class FakeProcurementRepository implements ProcurementRepository {
     return const ApiSuccess(true);
   }
 
+  PcReceiptTargets targets = const PcReceiptTargets();
+  final receiptSeens = <Map<String, dynamic>>[];
+  PcIrregular irregularNow = const PcIrregular();
+  PcIntegrity integrityNow = const PcIntegrity();
+
+  @override
+  Future<ApiResult<PcReceiptTargets>> receiptTargets(int lineId) async => ApiSuccess(targets);
+
+  @override
+  Future<ApiResult<int>> receiptSeen(Map<String, dynamic> p) async {
+    receiptSeens.add(p);
+    return const ApiSuccess(1);
+  }
+
+  @override
+  Future<ApiResult<PcIrregular>> irregular() async => ApiSuccess(irregularNow);
+
+  @override
+  Future<ApiResult<PcIntegrity>> integrity() async => ApiSuccess(integrityNow);
+
   @override
   Future<ApiResult<List<PcReceipt>>> receipts({int? supplierId}) async => ApiSuccess(receiptRows);
 

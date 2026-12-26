@@ -9657,4 +9657,188 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get agnAdded => '合計に加算';
+
+  @override
+  String get irTitle => '予定外・要確認';
+
+  @override
+  String get irWasNone => '欠品だったが入荷';
+
+  @override
+  String get irOverPromise => '回答より多い';
+
+  @override
+  String get irClosed => '完了した注文に入荷';
+
+  @override
+  String get irCancelled => 'キャンセル後に入荷';
+
+  @override
+  String get irEarly => '回答前に入荷';
+
+  @override
+  String get irNoOrder => '注文にない商品';
+
+  @override
+  String get irExtra => '注文より多い';
+
+  @override
+  String get irSameSlip => '同じ伝票が登録済み';
+
+  @override
+  String get irJan => 'JANが注文と違う';
+
+  @override
+  String get irCode => '品番が注文と違う';
+
+  @override
+  String get irAmount => '金額が数量×単価と合わない';
+
+  @override
+  String get irPrice => '単価が注文と違う';
+
+  @override
+  String get irFree => '無償（0円）';
+
+  @override
+  String get irZero => '数量0（理由のみ）';
+
+  @override
+  String get irEdited => '読み取りから数を直した';
+
+  @override
+  String get irReturn => '返品';
+
+  @override
+  String irShowAll(String n) {
+    return 'すべての行（$n）';
+  }
+
+  @override
+  String irShowLook(String n) {
+    return '要確認（$n）';
+  }
+
+  @override
+  String irShowFlag(String what, String n) {
+    return '$what（$n）';
+  }
+
+  @override
+  String irSame(String no) {
+    return '同じ伝票が $no に登録済みです。記録だけ残し、納品数には入れません';
+  }
+
+  @override
+  String get irLeftOut => '同じ伝票が前の入荷にあるため、納品数には入れていません';
+
+  @override
+  String get irCount => '別の納品として数える';
+
+  @override
+  String get irSeen => '確認済みにする';
+
+  @override
+  String irSeenAll(String n) {
+    return 'まとめて確認済みにする（$n行）';
+  }
+
+  @override
+  String get irSeenNote => 'メモ（任意）';
+
+  @override
+  String irSeenBy(String who) {
+    return '確認済み $who';
+  }
+
+  @override
+  String irLook(String n) {
+    return '要確認 $n行';
+  }
+
+  @override
+  String get irOnlyLook => '要確認のある納品書だけ';
+
+  @override
+  String irSlip(String no) {
+    return '伝票 $no';
+  }
+
+  @override
+  String irThen(String n) {
+    return '入荷時の予定 $n';
+  }
+
+  @override
+  String get irAddTitle => '注文に新しい行として足す';
+
+  @override
+  String get irAddHelp => 'どの注文にもない商品を、下の注文に加えます。注文書の数は変わりません。';
+
+  @override
+  String irLineState(String promised, String came) {
+    return '予定 $promised・届いた分 $came';
+  }
+
+  @override
+  String get irStateNone => '欠品';
+
+  @override
+  String get irStateClosed => '完了';
+
+  @override
+  String get irCheck => 'データの照合';
+
+  @override
+  String get irCheckHelp =>
+      '納品数・入荷・出庫の数を、もとの記録（手順の履歴・直した履歴・納品書・出庫）から計算し直して比べます。見るだけで、何も変えません。';
+
+  @override
+  String irCheckOk(String n) {
+    return '$n 行すべて合っています';
+  }
+
+  @override
+  String irCheckBad(String n) {
+    return '$n 件合いません';
+  }
+
+  @override
+  String irBadRow(String what, String have, String want) {
+    return '$what：今の数 $have／記録から $want';
+  }
+
+  @override
+  String get irBadDelivered => '納品数';
+
+  @override
+  String get irBadReceived => '納品書の合計が納品数より多い';
+
+  @override
+  String get irBadShipped => '出庫数';
+
+  @override
+  String get irBadStock => '納品数より多く出庫';
+
+  @override
+  String get irBadPaper => '納品書の行より多く割り当て';
+
+  @override
+  String get irBadPlace => '割り当て先の案件';
+
+  @override
+  String get irTile => '予定外の入荷';
+
+  @override
+  String irTilePapers(String n) {
+    return '納品書 $n枚';
+  }
+
+  @override
+  String get irCame => '欠品→入荷';
+
+  @override
+  String irCameMore(String n) {
+    return '予定より +$n';
+  }
 }

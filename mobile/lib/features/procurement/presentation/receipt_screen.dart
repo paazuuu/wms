@@ -13,6 +13,7 @@ import '../data/procurement_repository.dart';
 import '../domain/procurement.dart';
 import '../domain/receipt.dart';
 import 'undelivered_screen.dart';
+import 'irregular.dart';
 import 'pc_file_read.dart';
 import 'line_others.dart';
 import 'pc_ui.dart';
@@ -49,6 +50,11 @@ String pcAllocBasisLabel(AppLocalizations l, PcAllocBasis b) => switch (b) {
 String pcAllocLabel(AppLocalizations l, PcAlloc a) => switch ((a.detail, a.basis)) {
       ('order_code', _) => l.rvBasisOrderCode,
       ('near_date', _) => l.rvBasisNearDate,
+      // 予定外 (0330): why there was nothing waiting for it.
+      ('late_closed', _) => l.irClosed,
+      ('late_early', _) => l.irEarly,
+      ('late_cancelled', _) => l.irCancelled,
+      ('late_short', _) => (a.promised ?? a.confirmed ?? 0) == 0 ? l.irWasNone : l.irOverPromise,
       (_, PcAllocBasis.onlyOne) when a.back => l.rtnBasisOnly,
       (_, PcAllocBasis.exactQty) when a.back => l.rtnBasisExact,
       (_, PcAllocBasis.fifo) when a.back => l.rtnBasisLatest,
@@ -134,11 +140,19 @@ Widget pcReturnHelp(BuildContext context) => Padding(
     );
 
 /// 入荷: the papers that came in, newest first.
-class ReceiptsScreen extends ConsumerWidget {
+class ReceiptsScreen extends ConsumerStatefulWidget {
   const ReceiptsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReceiptsScreen> createState() => _ReceiptsScreenState();
+}
+
+class _ReceiptsScreenState extends ConsumerState<ReceiptsScreen> {
+  /// Only the papers with rows no one has looked at yet (0330).
+  bool _look = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final all = ref.watch(pcReceiptsProvider);
@@ -146,7 +160,12 @@ class ReceiptsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.rvTitle),
-        actions: [IconButton(onPressed: () => ref.invalidate(pcReceiptsProvider), icon: const Icon(Icons.refresh))],
+        actions: [
+          IconButton(onPressed: () => ref.invalidate(pcReceiptsProvider), icon: const Icon(Icons.refresh)),
+          MenuButton(key: const ValueKey('rv-list-more'), tooltip: l.mnMore, actions: [
+            MenuAction(l.irCheck, () => pcShowIntegrity(context, ref), icon: Icons.fact_check_outlined, key: const ValueKey('rv-check')),
+          ]),
+        ],
       ),
       body: all.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -166,7 +185,18 @@ class ReceiptsScreen extends ConsumerWidget {
             ),
           const SizedBox(height: 12),
           if (rows.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(l.rvNone)),
+          if (_look || rows.any((r) => r.look > 0))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilterChip(
+                key: const ValueKey('rv-only-look'),
+                label: Text(l.irOnlyLook),
+                selected: _look,
+                onSelected: (v) => setState(() => _look = v),
+              ),
+            ),
           for (final r in rows)
+            if (!_look || r.look > 0)
             Card(
               key: ValueKey('rv-row-${r.id}'),
               child: ListTile(
@@ -177,6 +207,7 @@ class ReceiptsScreen extends ConsumerWidget {
                   Text(l.rvCases(r.cases)),
                   if (r.unsure > 0)
                     Text(l.rvUnsureShort(r.unsure), style: TextStyle(color: Colors.amber.shade800, fontWeight: FontWeight.w600)),
+                  if (r.look > 0) PcTag(l.irLook('${r.look}'), key: ValueKey('rv-look-${r.id}'), color: Colors.amber.shade800),
                   if (r.back > 0) PcReturnTag(key: ValueKey('rv-back-${r.id}'), qty: r.back),
                   if (r.over > 0)
                     Text(l.rvExtra(r.over), style: TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w600)),
@@ -201,6 +232,12 @@ class _Row {
   final TextEditingController date;
   PcReceiptPlan? plan;
 
+  /// The slip was recorded before, and a person says to count it all the same.
+  bool sameOk = false;
+
+  List<PcFlag> get flags => plan?.flags ?? const [];
+  bool get look => flags.any((f) => f.look);
+
   /// Below nothing: goods sent back (返品).
   int get count => int.tryParse(qty.text.trim()) ?? 0;
 
@@ -220,6 +257,10 @@ class _Row {
         'order_date': orderDate,
         'class_code': line.classCode,
         'order_code': line.orderCode,
+        'unit_price': line.unitPrice,
+        'extra': line.paperOthers,
+        'raw': line.toRawJson(),
+        if (sameOk) 'same_ok': true,
       };
 
   Map<String, dynamic> toSave() => {
@@ -235,6 +276,7 @@ class _Row {
         'unit_price': line.unitPrice,
         'note': line.note,
         'extra': line.paperOthers,
+        'raw': line.toRawJson(),
         'allocs': [for (final a in plan?.allocs ?? const <PcAlloc>[]) a.toJson()],
       };
 }
@@ -259,6 +301,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
   PcPicked? _file;
   List<_Row> _rows = [];
   bool _busy = false;
+  PcRowShow _show = const PcShowAll();
 
   @override
   void initState() {
@@ -292,6 +335,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
   Future<void> _take(PcPicked got) async {
     setState(() {
       _file = got;
+      _show = const PcShowAll();
       _rows = [
         for (final (i, x) in got.read.lines.indexed) _Row(x, rowNo: got.read.rowOf(i), orderDate: got.read.orderDateOf(i)),
       ];
@@ -335,6 +379,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
     ref.invalidate(pcReceiptsProvider);
     ref.invalidate(pcDeliverySearchProvider);
     ref.invalidate(pcOrdersProvider);
+    ref.invalidate(pcIrregularProvider);
     pcToast(context, l.rvSaved('RC-${id.toString().padLeft(6, '0')}'));
     if (widget.start != null) return Navigator.of(context).pop(AppRoutes.receipt(id));
     context.go(AppRoutes.receipt(id));
@@ -399,7 +444,20 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
         if (_busy) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
         const SizedBox(height: 16),
         if (_rows.any((r) => r.count < 0)) pcReturnHelp(context),
-        for (final (i, r) in _rows.indexed) _line(context, i, r),
+        if (_rows.any((r) => r.flags.isNotEmpty))
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: PcRowShowMenu(
+                rows: [for (final r in _rows) (flags: r.flags, look: r.look)],
+                value: _show,
+                onChanged: (v) => setState(() => _show = v),
+              ),
+            ),
+          ),
+        for (final (i, r) in _rows.indexed)
+          if (_show.takes(r.flags, r.look)) _line(context, i, r),
         if (_rows.isNotEmpty) ...[
           const SizedBox(height: 12),
           Wrap(spacing: 12, children: [
@@ -470,7 +528,23 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
             ),
           PcRowNote(r.line.note, key: ValueKey('rv-note-$i')),
           PcOthersFold(key: ValueKey('rv-others-$i'), values: r.line.paperOthers),
+          PcFlagTags(r.flags, key: ValueKey('rv-flags-$i'), hide: _saidBy(p?.over ?? 0)),
           const SizedBox(height: 6),
+          if (p != null && p.state == PcReceiptState.same)
+            Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(l.irSame(p.sameAs ?? '—'),
+                  key: ValueKey('rv-same-$i'), style: TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w600, fontSize: 12)),
+              TextButton(
+                key: ValueKey('rv-same-ok-$i'),
+                onPressed: _busy
+                    ? null
+                    : () {
+                        r.sameOk = true;
+                        _plan();
+                      },
+                child: Text(l.irCount),
+              ),
+            ]),
           if (p != null)
             Wrap(spacing: 8, runSpacing: 6, children: [
               for (final (k, a) in p.allocs.indexed) PcAllocChip(key: ValueKey('rv-alloc-$i-$k'), a: a),
@@ -484,15 +558,26 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
   }
 }
 
+/// Flags the row already says in other words (過剰・注文外・返品).
+Set<PcFlag> _saidBy(int over) => {PcFlag.returned, if (over > 0) ...{PcFlag.extra, PcFlag.noOrder}};
+
 /// A paper kept: each line, where it went, and for each order its numbers
 /// side by side — 要望・返信・最終案・届いた分・残り; a guess set right here.
-class ReceiptScreen extends ConsumerWidget {
+class ReceiptScreen extends ConsumerStatefulWidget {
   const ReceiptScreen({super.key, required this.id});
 
   final int id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReceiptScreen> createState() => _ReceiptScreenState();
+}
+
+class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
+  PcRowShow _show = const PcShowAll();
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.id;
     final l = AppLocalizations.of(context);
     final t = Theme.of(context);
     final got = ref.watch(pcReceiptProvider(id));
@@ -503,6 +588,15 @@ class ReceiptScreen extends ConsumerWidget {
       ref.invalidate(pcReceiptProvider(id));
       ref.invalidate(pcReceiptsProvider);
       ref.invalidate(pcDeliverySearchProvider);
+      ref.invalidate(pcIrregularProvider);
+    }
+
+    // Looked at, with a note or none: one row, or all that wait.
+    Future<void> seen(String title, Map<String, dynamic> which) async {
+      final note = await pcAskSeen(context, title);
+      if (note == null || !context.mounted) return;
+      final n = await pcRun(context, ref.read(procurementRepositoryProvider).receiptSeen({...which, 'note': note}));
+      after(n != null);
     }
 
     return Scaffold(
@@ -516,6 +610,7 @@ class ReceiptScreen extends ConsumerWidget {
         error: (e, _) => ErrorStateView(message: '$e', onRetry: () => ref.invalidate(pcReceiptProvider(id))),
         data: (r) {
           final over = r.lines.fold<int>(0, (a, x) => a + x.over);
+          final look = r.lines.where((x) => x.look).length;
           final unsure = [for (final x in r.lines) for (final a in x.allocs) if (!a.sure) a.qty].fold<int>(0, (a, b) => a + b);
           return ListView(padding: const EdgeInsets.all(16), children: [
             Wrap(spacing: 16, runSpacing: 4, children: [
@@ -526,7 +621,26 @@ class ReceiptScreen extends ConsumerWidget {
             ]),
             const SizedBox(height: 12),
             if (r.lines.any((x) => x.back)) pcReturnHelp(context),
+            if (r.lines.any((x) => x.flags.isNotEmpty))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  PcRowShowMenu(
+                    rows: [for (final x in r.lines) (flags: x.flags, look: x.look)],
+                    value: _show,
+                    onChanged: (v) => setState(() => _show = v),
+                  ),
+                  if (look > 0 && may)
+                    OutlinedButton.icon(
+                      key: const ValueKey('rv-seen-all'),
+                      onPressed: () => seen(l.irSeenAll('$look'), {'receipt_id': r.id}),
+                      icon: const Icon(Icons.done_all, size: 18),
+                      label: Text(l.irSeenAll('$look')),
+                    ),
+                ]),
+              ),
             for (final x in r.lines)
+              if (_show.takes(x.flags, x.look))
               Card(
                 key: ValueKey('rv-rline-${x.id}'),
                 child: Padding(
@@ -538,9 +652,28 @@ class ReceiptScreen extends ConsumerWidget {
                       if (x.orderDate != null) Text('${l.rvColOrderDate} ${fmtDay(x.orderDate)}'),
                       if (x.classCode != null) Text(x.classCode!),
                       if (x.orderCode != null) Text(l.rvOrderCode(x.orderCode!)),
+                      if (x.slipNo != null) Text(l.irSlip(x.slipNo!)),
                     ]),
                     PcRowNote(x.note, key: ValueKey('rv-rnote-${x.id}')),
                     PcOthersFold(key: ValueKey('rv-rothers-${x.id}'), values: x.extra),
+                    Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      PcFlagTags(x.flags, key: ValueKey('rv-rflags-${x.id}'), hide: _saidBy(x.over)),
+                      if (x.look && may)
+                        TextButton.icon(
+                          key: ValueKey('rv-seen-${x.id}'),
+                          onPressed: () => seen(l.irSeen, {'receipt_line_id': x.id}),
+                          icon: const Icon(Icons.done, size: 18),
+                          label: Text(l.irSeen),
+                        ),
+                    ]),
+                    if (x.flags.contains(PcFlag.edited) && x.readQty != null)
+                      Text('${fmtQty(x.readQty)} → ${fmtQty(x.signed)}', style: t.textTheme.bodySmall),
+                    if (x.seenAt != null && x.flags.isNotEmpty)
+                      Text(
+                        [l.irSeenBy([fmtDay(x.seenAt), if (x.seenName != null) x.seenName!].join(' ')), if (x.seenNote != null) x.seenNote!].join('：'),
+                        key: ValueKey('rv-seenby-${x.id}'),
+                        style: TextStyle(color: t.colorScheme.primary, fontSize: 12),
+                      ),
                     for (final a in x.allocs)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
@@ -560,6 +693,9 @@ class ReceiptScreen extends ConsumerWidget {
                             key: ValueKey('rv-compare-${a.id}'),
                             style: t.textTheme.bodySmall,
                           ),
+                          // Set right since: what it was to bring back then.
+                          if (a.promised != null && a.promised != (a.confirmed ?? a.reply))
+                            Text(l.irThen(fmtQty(a.promised)), style: TextStyle(color: Colors.amber.shade800, fontSize: 12)),
                           if (!a.sure && may) ...[
                             TextButton(
                               key: ValueKey('rv-sure-${a.id}'),
@@ -574,26 +710,31 @@ class ReceiptScreen extends ConsumerWidget {
                                 final to = await _pickOrderLine(context, ref, x, r, a.qty, except: a.lineId);
                                 if (to == null || !context.mounted) return;
                                 after(await pcRun(context,
-                                    ref.read(procurementRepositoryProvider).receiptMove({'alloc_id': a.id, 'to_line_id': to.$1, 'qty': to.$2})));
+                                    ref.read(procurementRepositoryProvider).receiptMove({'alloc_id': a.id, ...to})));
                               }, icon: Icons.swap_horiz, key: ValueKey('rv-move-${a.id}')),
                             ]),
                         ]),
                       ),
-                    if (x.over > 0)
+                    if (x.over > 0 || x.leftOut)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                          pcOverText(context, x.over, unknown: x.allocs.isEmpty, back: x.back),
+                          if (x.leftOut)
+                            Text(l.irLeftOut,
+                                key: ValueKey('rv-left-${x.id}'),
+                                style: TextStyle(color: t.colorScheme.error, fontWeight: FontWeight.w600, fontSize: 12))
+                          else
+                            pcOverText(context, x.over, unknown: x.allocs.isEmpty, back: x.back),
                           if (may)
                             TextButton(
                               key: ValueKey('rv-assign-${x.id}'),
                               onPressed: () async {
-                                final to = await _pickOrderLine(context, ref, x, r, x.over);
+                                final to = await _pickOrderLine(context, ref, x, r, x.leftOut ? x.qty : x.over);
                                 if (to == null || !context.mounted) return;
                                 after(await pcRun(context,
-                                    ref.read(procurementRepositoryProvider).receiptMove({'receipt_line_id': x.id, 'to_line_id': to.$1, 'qty': to.$2})));
+                                    ref.read(procurementRepositoryProvider).receiptMove({'receipt_line_id': x.id, ...to})));
                               },
-                              child: Text(l.rvAssign),
+                              child: Text(x.leftOut ? l.irCount : l.rvAssign),
                             ),
                         ]),
                       ),
@@ -607,12 +748,12 @@ class ReceiptScreen extends ConsumerWidget {
   }
 }
 
-/// The order line a paper's line is for, chosen among those still waiting
-/// for the product (the supplier's) — for a return, among those it came
-/// for — and how many: (line id, qty).
-Future<(int, int)?> _pickOrderLine(BuildContext context, WidgetRef ref, PcReceiptLine x, PcReceipt r, int max,
+/// The order line a paper's line is for, chosen among the supplier's lines
+/// of the product — waiting for it or not (欠品・完了, 0330) — or an order to
+/// add it to; for a return, among those it came for. As pc_receipt_move
+/// takes it: {to_line_id | to_case_id, qty}.
+Future<Map<String, dynamic>?> _pickOrderLine(BuildContext context, WidgetRef ref, PcReceiptLine x, PcReceipt r, int max,
     {int? except}) async {
-  final supplier = r.supplierName;
   if (x.back) {
     // Asked for more than there can be: every line goods can come off.
     final got = await ref.read(procurementRepositoryProvider).receiptPlan(r.supplierId, [
@@ -621,7 +762,7 @@ Future<(int, int)?> _pickOrderLine(BuildContext context, WidgetRef ref, PcReceip
     if (!context.mounted) return null;
     final plan = got is ApiSuccess<List<PcReceiptPlan>> ? got.data.firstOrNull : null;
     final l = AppLocalizations.of(context);
-    return showDialog<(int, int)>(
+    return showDialog<Map<String, dynamic>>(
       context: context,
       builder: (_) => _PickOrderLine(none: l.rtnPickNone, max: max, options: [
         for (final a in plan?.allocs ?? const <PcAlloc>[])
@@ -634,30 +775,41 @@ Future<(int, int)?> _pickOrderLine(BuildContext context, WidgetRef ref, PcReceip
       ]),
     );
   }
-  final got = await ref.read(procurementRepositoryProvider).undelivered();
-  if (!context.mounted) return null;
-  final key = pcCodeKey(x.productCode);
-  final all = got is ApiSuccess<List<PcUndeliveredLine>> ? got.data : const <PcUndeliveredLine>[];
+  final got = await pcRun(context, ref.read(procurementRepositoryProvider).receiptTargets(x.id ?? 0));
+  if (got == null || !context.mounted) return null;
   final l = AppLocalizations.of(context);
-  final options = [
-    for (final u in all)
-      if (u.line.id != null && u.line.id != except &&
-          (supplier == null || u.supplierName == null || u.supplierName == supplier) &&
-          ((key != null && pcCodeKey(u.line.productCode) == key) || (x.janCode != null && u.line.janCode == x.janCode)))
-        (
-          id: u.line.id!,
-          title: l.rvOrderChip(u.orderNo ?? u.caseNo, fmtDay(u.madeOn)),
-          detail: [if (u.classCode != null) u.classCode!, l.rvOwedLeft(u.rest)].join(' · '),
-        ),
-  ];
-  return showDialog<(int, int)>(context: context, builder: (_) => _PickOrderLine(options: options, max: max, none: l.rvMoveNone));
+  String title(PcAlloc a) => l.rvOrderChip(a.orderNo ?? a.caseNo ?? '#${a.caseId}', fmtDay(a.orderedOn));
+  return showDialog<Map<String, dynamic>>(
+    context: context,
+    builder: (_) => _PickOrderLine(max: max, none: l.rvMoveNone, options: [
+      for (final (:at, :closed) in got.lines)
+        if (at.lineId != except)
+          (
+            id: at.lineId,
+            title: title(at),
+            detail: [
+              if (at.classCode != null) at.classCode!,
+              l.irLineState(fmtQty(at.confirmed), fmtQty(at.delivered)),
+              if (at.confirmed == 0) l.irStateNone,
+              if (closed) l.irStateClosed,
+            ].join(' · '),
+          ),
+    ], cases: [
+      if (except == null)
+        for (final (:at, :closed) in got.cases)
+          (id: at.caseId, title: title(at), detail: [if (at.classCode != null) at.classCode!, if (closed) l.irStateClosed].join(' · ')),
+    ]),
+  );
 }
 
 class _PickOrderLine extends StatefulWidget {
-  const _PickOrderLine({required this.options, required this.max, required this.none});
+  const _PickOrderLine({required this.options, required this.max, required this.none, this.cases = const []});
 
   final String none;
   final List<({int id, String title, String detail})> options;
+
+  /// The orders it can be added to as a new line.
+  final List<({int id, String title, String detail})> cases;
   final int max;
 
   @override
@@ -665,7 +817,7 @@ class _PickOrderLine extends StatefulWidget {
 }
 
 class _PickOrderLineState extends State<_PickOrderLine> {
-  int? _line;
+  int? _line, _case;
   late final _qty = TextEditingController(text: '${widget.max}');
 
   @override
@@ -677,21 +829,41 @@ class _PickOrderLineState extends State<_PickOrderLine> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    Widget option(String key, ({int id, String title, String detail}) u, bool on, VoidCallback tap) => ListTile(
+          key: ValueKey('$key-${u.id}'),
+          dense: true,
+          selected: on,
+          leading: Icon(on ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+          title: Text(u.title),
+          subtitle: u.detail.isEmpty ? null : Text(u.detail),
+          onTap: () => setState(tap),
+        );
     return AlertDialog(
       title: Text(l.rvMoveTitle),
       content: SizedBox(
         width: 520,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (widget.options.isEmpty) Text(widget.none),
           for (final u in widget.options)
-            ListTile(
-              key: ValueKey('rv-pick-${u.id}'),
-              dense: true,
-              selected: _line == u.id,
-              leading: Icon(_line == u.id ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-              title: Text(u.title),
-              subtitle: Text(u.detail),
-              onTap: () => setState(() => _line = u.id),
+            option('rv-pick', u, _line == u.id, () {
+              _line = u.id;
+              _case = null;
+            }),
+          if (widget.cases.isNotEmpty)
+            ExpansionTile(
+              key: const ValueKey('rv-pick-add'),
+              tilePadding: EdgeInsets.zero,
+              initiallyExpanded: widget.options.isEmpty,
+              title: Text(l.irAddTitle, style: Theme.of(context).textTheme.titleSmall),
+              children: [
+                Text(l.irAddHelp, style: Theme.of(context).textTheme.bodySmall),
+                for (final u in widget.cases)
+                  option('rv-pick-case', u, _case == u.id, () {
+                    _case = u.id;
+                    _line = null;
+                  }),
+              ],
             ),
           const SizedBox(height: 8),
           TextField(
@@ -702,16 +874,17 @@ class _PickOrderLineState extends State<_PickOrderLine> {
             decoration: InputDecoration(labelText: l.rvColQty, border: const OutlineInputBorder()),
           ),
         ]),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.pcCancel)),
         FilledButton(
           key: const ValueKey('rv-pick-ok'),
-          onPressed: _line == null
+          onPressed: _line == null && _case == null
               ? null
               : () {
                   final q = (int.tryParse(_qty.text.trim()) ?? 0).clamp(0, widget.max);
-                  if (q > 0) Navigator.of(context).pop((_line!, q));
+                  if (q > 0) Navigator.of(context).pop({if (_line != null) 'to_line_id': _line else 'to_case_id': _case, 'qty': q});
                 },
           child: Text(MaterialLocalizations.of(context).okButtonLabel),
         ),

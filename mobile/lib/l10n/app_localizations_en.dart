@@ -9833,4 +9833,189 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agnAdded => 'Added';
+
+  @override
+  String get irTitle => 'Off plan, to check';
+
+  @override
+  String get irWasNone => 'Was out of stock, came';
+
+  @override
+  String get irOverPromise => 'More than promised';
+
+  @override
+  String get irClosed => 'Came for a closed order';
+
+  @override
+  String get irCancelled => 'Came after cancelling';
+
+  @override
+  String get irEarly => 'Came before any answer';
+
+  @override
+  String get irNoOrder => 'Not on any order';
+
+  @override
+  String get irExtra => 'More than ordered';
+
+  @override
+  String get irSameSlip => 'Slip already recorded';
+
+  @override
+  String get irJan => 'JAN differs from order';
+
+  @override
+  String get irCode => 'Code differs from order';
+
+  @override
+  String get irAmount => 'Amount is not qty × price';
+
+  @override
+  String get irPrice => 'Price differs from order';
+
+  @override
+  String get irFree => 'Free (0)';
+
+  @override
+  String get irZero => 'Count 0 (reason only)';
+
+  @override
+  String get irEdited => 'Count changed from the file';
+
+  @override
+  String get irReturn => 'Return';
+
+  @override
+  String irShowAll(String n) {
+    return 'All rows ($n)';
+  }
+
+  @override
+  String irShowLook(String n) {
+    return 'To check ($n)';
+  }
+
+  @override
+  String irShowFlag(String what, String n) {
+    return '$what ($n)';
+  }
+
+  @override
+  String irSame(String no) {
+    return 'This slip is already in $no: kept, not counted';
+  }
+
+  @override
+  String get irLeftOut => 'The slip came on an earlier paper: not counted';
+
+  @override
+  String get irCount => 'Count it as another delivery';
+
+  @override
+  String get irSeen => 'Mark as checked';
+
+  @override
+  String irSeenAll(String n) {
+    return 'Mark all as checked ($n rows)';
+  }
+
+  @override
+  String get irSeenNote => 'Note (optional)';
+
+  @override
+  String irSeenBy(String who) {
+    return 'Checked $who';
+  }
+
+  @override
+  String irLook(String n) {
+    return '$n to check';
+  }
+
+  @override
+  String get irOnlyLook => 'Only papers to check';
+
+  @override
+  String irSlip(String no) {
+    return 'Slip $no';
+  }
+
+  @override
+  String irThen(String n) {
+    return 'Promised then $n';
+  }
+
+  @override
+  String get irAddTitle => 'Add to an order as a new line';
+
+  @override
+  String get irAddHelp =>
+      'The goods no order asked for are added to the order chosen. What was ordered does not change.';
+
+  @override
+  String irLineState(String promised, String came) {
+    return 'Promised $promised, came $came';
+  }
+
+  @override
+  String get irStateNone => 'Out of stock';
+
+  @override
+  String get irStateClosed => 'Closed';
+
+  @override
+  String get irCheck => 'Check the counts';
+
+  @override
+  String get irCheckHelp =>
+      'The delivered, received and shipped counts are worked out again from the records they come from and compared. Nothing is changed.';
+
+  @override
+  String irCheckOk(String n) {
+    return 'All $n lines agree';
+  }
+
+  @override
+  String irCheckBad(String n) {
+    return '$n do not agree';
+  }
+
+  @override
+  String irBadRow(String what, String have, String want) {
+    return '$what: now $have, from records $want';
+  }
+
+  @override
+  String get irBadDelivered => 'Delivered';
+
+  @override
+  String get irBadReceived => 'Papers say more than delivered';
+
+  @override
+  String get irBadShipped => 'Shipped';
+
+  @override
+  String get irBadStock => 'Shipped more than came';
+
+  @override
+  String get irBadPaper => 'More allotted than the paper';
+
+  @override
+  String get irBadPlace => 'Case of the allotment';
+
+  @override
+  String get irTile => 'Off-plan arrivals';
+
+  @override
+  String irTilePapers(String n) {
+    return '$n papers';
+  }
+
+  @override
+  String get irCame => 'Was out, came';
+
+  @override
+  String irCameMore(String n) {
+    return '+$n over plan';
+  }
 }

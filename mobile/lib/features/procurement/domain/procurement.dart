@@ -240,6 +240,15 @@ class PcLine extends Equatable {
         if (packQty != null) 'pack_qty': packQty,
       };
 
+  /// The row as it was read from a file, to be kept beside what a person
+  /// made of it (0330).
+  Map<String, dynamic> toRawJson() => {
+        ...toWipJson(),
+        'delivered_qty': delivered,
+        'confirmed_qty': confirmed,
+        'order_code': orderCode,
+      }..removeWhere((_, v) => v == null);
+
   /// As a step sends it: what identifies it, and the count of [kind].
   Map<String, dynamic> toStepJson(PcStepKind kind) => {
         if (id != null) 'line_id': id,

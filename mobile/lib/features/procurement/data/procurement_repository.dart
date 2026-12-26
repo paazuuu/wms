@@ -272,6 +272,14 @@ abstract class ProcurementRepository {
   /// ({receipt_line_id, to_line_id, qty}).
   Future<ApiResult<bool>> receiptMove(Map<String, dynamic> p);
 
+  /// 予定外の入荷 (0330): where a paper's line can go; a line (or a whole
+  /// paper) looked at ({receipt_line_id | receipt_id, note, undo}); what waits
+  /// for a person; and each count set against the records it comes from.
+  Future<ApiResult<PcReceiptTargets>> receiptTargets(int lineId);
+  Future<ApiResult<int>> receiptSeen(Map<String, dynamic> p);
+  Future<ApiResult<PcIrregular>> irregular();
+  Future<ApiResult<PcIntegrity>> integrity();
+
   /// The papers that came in, newest first.
   Future<ApiResult<List<PcReceipt>>> receipts({int? supplierId});
   Future<ApiResult<PcReceipt>> receipt(int id);
@@ -740,6 +748,19 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
 
   @override
   Future<ApiResult<bool>> receiptMove(Map<String, dynamic> p) => _rpc('pc_receipt_move', {'p': p}, (d) => d == true);
+
+  @override
+  Future<ApiResult<PcReceiptTargets>> receiptTargets(int lineId) =>
+      _rpc('pc_receipt_targets', {'p_receipt_line': lineId}, (d) => PcReceiptTargets.fromJson((d as Map).cast()));
+
+  @override
+  Future<ApiResult<int>> receiptSeen(Map<String, dynamic> p) => _rpc('pc_receipt_seen', {'p': p}, (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<PcIrregular>> irregular() => _rpc('pc_irregular', const {}, (d) => PcIrregular.fromJson((d as Map).cast()));
+
+  @override
+  Future<ApiResult<PcIntegrity>> integrity() => _rpc('pc_integrity', const {}, (d) => PcIntegrity.fromJson((d as Map).cast()));
 
   @override
   Future<ApiResult<List<PcReceipt>>> receipts({int? supplierId}) =>
@@ -1471,6 +1492,10 @@ T _or<T>(ApiResult<T> r) => r.when(success: (d) => d, failure: (f) => throw Exce
 
 final pcDashboardProvider =
     FutureProvider.autoDispose<PcDashboard>((ref) async => _or(await ref.watch(procurementRepositoryProvider).dashboard()));
+
+/// 予定外の入荷 waiting for a person, and counts that do not agree (0330).
+final pcIrregularProvider =
+    FutureProvider.autoDispose<PcIrregular>((ref) async => _or(await ref.watch(procurementRepositoryProvider).irregular()));
 
 final pcAlertsProvider =
     FutureProvider.autoDispose<List<PcAlert>>((ref) async => _or(await ref.watch(procurementRepositoryProvider).alerts()));

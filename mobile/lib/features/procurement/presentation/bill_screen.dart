@@ -19,6 +19,7 @@ import '../domain/procurement.dart';
 import '../domain/receipt.dart';
 import 'pc_file_read.dart';
 import 'pay_reports.dart';
+import 'irregular.dart';
 import 'line_others.dart';
 import 'pc_ui.dart';
 import 'receipt_screen.dart';
@@ -235,6 +236,9 @@ class _BillRow {
         'order_date': orderDate,
         'class_code': line.classCode,
         'order_code': line.orderCode,
+        'unit_price': planPrice,
+        'extra': line.paperOthers,
+        'raw': line.toRawJson(),
       };
 
   Map<String, dynamic> toSave({List<PcAlloc>? allocs}) => {
@@ -250,6 +254,7 @@ class _BillRow {
         'unit_price': planPrice,
         'note': [if (cases && canCases) '入数 $pack・ケースで数えた（$count 個）', if ((line.note ?? '').trim().isNotEmpty) line.note!.trim()].join(' / '),
         'extra': line.paperOthers,
+        'raw': line.toRawJson(),
         'allocs': [for (final a in allocs ?? plan?.allocs ?? const <PcAlloc>[]) a.toJson()],
       };
 
@@ -258,6 +263,9 @@ class _BillRow {
       plan != null &&
       (plan!.over > 0 || plan!.allocs.any((a) => pcBillAllocCheck(a, planPrice).overOrdered));
 }
+
+/// Flags a bill's row already says in other words.
+const _billSays = {PcFlag.returned, PcFlag.extra, PcFlag.noOrder, PcFlag.price, PcFlag.free, PcFlag.zero, PcFlag.edited};
 
 /// What came from the supplier and is not billed yet: to see what a bill
 /// leaves out.
@@ -721,6 +729,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
             ),
           PcRowNote(r.line.note, key: ValueKey('bl-note-$i')),
           PcOthersFold(key: ValueKey('bl-others-$i'), values: r.line.paperOthers),
+          PcFlagTags(r.plan?.flags ?? const [], key: ValueKey('bl-flags-$i'), hide: _billSays),
           if (r.autoCases && r.cases)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -904,6 +913,7 @@ class BillScreen extends ConsumerWidget {
                     ]),
                     PcRowNote(x.note, key: ValueKey('bl-rnote-${x.id}')),
                     PcOthersFold(key: ValueKey('bl-rothers-${x.id}'), values: x.extra),
+                    PcFlagTags(x.flags, key: ValueKey('bl-rflags-${x.id}'), hide: _billSays),
                     for (final a in x.allocs)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),

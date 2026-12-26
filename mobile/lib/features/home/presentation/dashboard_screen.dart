@@ -9,6 +9,8 @@ import '../../procurement/data/procurement_repository.dart';
 import '../../procurement/domain/procurement.dart';
 import '../../procurement/presentation/alert_panel.dart';
 import '../../procurement/presentation/flow_guide.dart';
+import '../../procurement/domain/receipt.dart' show PcIrregular;
+import '../../procurement/presentation/irregular.dart' show pcShowIntegrity;
 import '../../procurement/presentation/order_ask_card.dart';
 import '../../procurement/presentation/pay_reports.dart';
 import '../../procurement/presentation/undelivered_screen.dart' show pcDeliverySearchProvider;
@@ -31,6 +33,7 @@ class DashboardScreen extends ConsumerWidget {
       ref.invalidate(pcAlertsProvider);
       ref.invalidate(pcDeliverySearchProvider);
       ref.invalidate(pcPayReportsProvider);
+      ref.invalidate(pcIrregularProvider);
       await ref.read(pcAlertsProvider.future);
     }
 
@@ -47,7 +50,8 @@ class DashboardScreen extends ConsumerWidget {
           dash.when(
             loading: () => const SizedBox(height: 96, child: Center(child: CircularProgressIndicator())),
             error: (e, _) => Text('$e'),
-            data: (d) => _Tiles(d, owed: ref.watch(pcOwedCasesProvider).valueOrNull),
+            data: (d) => _Tiles(d, owed: ref.watch(pcOwedCasesProvider).valueOrNull,
+                odd: ref.watch(pcIrregularProvider).valueOrNull, onCheck: () => pcShowIntegrity(context, ref)),
           ),
           const SizedBox(height: 16),
           // 未納の案件: whose goods have not all come, the late first.
@@ -85,12 +89,17 @@ class DashboardScreen extends ConsumerWidget {
 }
 
 class _Tiles extends StatelessWidget {
-  const _Tiles(this.d, {this.owed});
+  const _Tiles(this.d, {this.owed, this.odd, required this.onCheck});
 
   final PcDashboard d;
 
   /// 未納の案件 (null: not read yet).
   final List<OwedCase>? owed;
+
+  /// 予定外の入荷 no one looked at yet, and counts that do not agree (0330):
+  /// shown only when there are any.
+  final PcIrregular? odd;
+  final VoidCallback onCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +144,15 @@ class _Tiles extends StatelessWidget {
             color: o.isEmpty ? null : (o.any((x) => x.past) ? s.error : Colors.amber.shade800),
             note: o.isEmpty ? null : l.fdItemsOnly('${o.fold<int>(0, (a, x) => a + x.lines.length)}'),
             onTap: () => context.go(AppRoutes.undelivered)),
+      if (odd case final x? when x.rows > 0)
+        tile(l.irTile, x.rows, Icons.rule,
+            key: const ValueKey('tile-irregular'),
+            color: Colors.amber.shade800,
+            note: l.irTilePapers('${x.papers}'),
+            onTap: () => context.go(AppRoutes.receipts)),
+      if (odd case final x? when x.bad > 0)
+        tile(l.irCheck, x.bad, Icons.error_outline,
+            key: const ValueKey('tile-integrity'), color: s.error, onTap: onCheck),
       tile(l.pcOpenOrders, d.openOrders, Icons.request_quote_outlined, onTap: () => context.go(AppRoutes.orders)),
       for (final st in [PcStatus.inquiry, PcStatus.answered, PcStatus.replied, PcStatus.confirmed, PcStatus.delivered])
         tile(pcStatusLabel(l, st), d.byStatus[st] ?? 0, Icons.circle_outlined),

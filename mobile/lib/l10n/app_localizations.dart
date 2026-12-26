@@ -16441,6 +16441,312 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'合計に加算'**
   String get agnAdded;
+
+  /// No description provided for @irTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定外・要確認'**
+  String get irTitle;
+
+  /// No description provided for @irWasNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'欠品だったが入荷'**
+  String get irWasNone;
+
+  /// No description provided for @irOverPromise.
+  ///
+  /// In ja, this message translates to:
+  /// **'回答より多い'**
+  String get irOverPromise;
+
+  /// No description provided for @irClosed.
+  ///
+  /// In ja, this message translates to:
+  /// **'完了した注文に入荷'**
+  String get irClosed;
+
+  /// No description provided for @irCancelled.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル後に入荷'**
+  String get irCancelled;
+
+  /// No description provided for @irEarly.
+  ///
+  /// In ja, this message translates to:
+  /// **'回答前に入荷'**
+  String get irEarly;
+
+  /// No description provided for @irNoOrder.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文にない商品'**
+  String get irNoOrder;
+
+  /// No description provided for @irExtra.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文より多い'**
+  String get irExtra;
+
+  /// No description provided for @irSameSlip.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ伝票が登録済み'**
+  String get irSameSlip;
+
+  /// No description provided for @irJan.
+  ///
+  /// In ja, this message translates to:
+  /// **'JANが注文と違う'**
+  String get irJan;
+
+  /// No description provided for @irCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'品番が注文と違う'**
+  String get irCode;
+
+  /// No description provided for @irAmount.
+  ///
+  /// In ja, this message translates to:
+  /// **'金額が数量×単価と合わない'**
+  String get irAmount;
+
+  /// No description provided for @irPrice.
+  ///
+  /// In ja, this message translates to:
+  /// **'単価が注文と違う'**
+  String get irPrice;
+
+  /// No description provided for @irFree.
+  ///
+  /// In ja, this message translates to:
+  /// **'無償（0円）'**
+  String get irFree;
+
+  /// No description provided for @irZero.
+  ///
+  /// In ja, this message translates to:
+  /// **'数量0（理由のみ）'**
+  String get irZero;
+
+  /// No description provided for @irEdited.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み取りから数を直した'**
+  String get irEdited;
+
+  /// No description provided for @irReturn.
+  ///
+  /// In ja, this message translates to:
+  /// **'返品'**
+  String get irReturn;
+
+  /// No description provided for @irShowAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての行（{n}）'**
+  String irShowAll(String n);
+
+  /// No description provided for @irShowLook.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認（{n}）'**
+  String irShowLook(String n);
+
+  /// No description provided for @irShowFlag.
+  ///
+  /// In ja, this message translates to:
+  /// **'{what}（{n}）'**
+  String irShowFlag(String what, String n);
+
+  /// No description provided for @irSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ伝票が {no} に登録済みです。記録だけ残し、納品数には入れません'**
+  String irSame(String no);
+
+  /// No description provided for @irLeftOut.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ伝票が前の入荷にあるため、納品数には入れていません'**
+  String get irLeftOut;
+
+  /// No description provided for @irCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'別の納品として数える'**
+  String get irCount;
+
+  /// No description provided for @irSeen.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認済みにする'**
+  String get irSeen;
+
+  /// No description provided for @irSeenAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめて確認済みにする（{n}行）'**
+  String irSeenAll(String n);
+
+  /// No description provided for @irSeenNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ（任意）'**
+  String get irSeenNote;
+
+  /// No description provided for @irSeenBy.
+  ///
+  /// In ja, this message translates to:
+  /// **'確認済み {who}'**
+  String irSeenBy(String who);
+
+  /// No description provided for @irLook.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認 {n}行'**
+  String irLook(String n);
+
+  /// No description provided for @irOnlyLook.
+  ///
+  /// In ja, this message translates to:
+  /// **'要確認のある納品書だけ'**
+  String get irOnlyLook;
+
+  /// No description provided for @irSlip.
+  ///
+  /// In ja, this message translates to:
+  /// **'伝票 {no}'**
+  String irSlip(String no);
+
+  /// No description provided for @irThen.
+  ///
+  /// In ja, this message translates to:
+  /// **'入荷時の予定 {n}'**
+  String irThen(String n);
+
+  /// No description provided for @irAddTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文に新しい行として足す'**
+  String get irAddTitle;
+
+  /// No description provided for @irAddHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'どの注文にもない商品を、下の注文に加えます。注文書の数は変わりません。'**
+  String get irAddHelp;
+
+  /// No description provided for @irLineState.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定 {promised}・届いた分 {came}'**
+  String irLineState(String promised, String came);
+
+  /// No description provided for @irStateNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'欠品'**
+  String get irStateNone;
+
+  /// No description provided for @irStateClosed.
+  ///
+  /// In ja, this message translates to:
+  /// **'完了'**
+  String get irStateClosed;
+
+  /// No description provided for @irCheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'データの照合'**
+  String get irCheck;
+
+  /// No description provided for @irCheckHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品数・入荷・出庫の数を、もとの記録（手順の履歴・直した履歴・納品書・出庫）から計算し直して比べます。見るだけで、何も変えません。'**
+  String get irCheckHelp;
+
+  /// No description provided for @irCheckOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 行すべて合っています'**
+  String irCheckOk(String n);
+
+  /// No description provided for @irCheckBad.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 件合いません'**
+  String irCheckBad(String n);
+
+  /// No description provided for @irBadRow.
+  ///
+  /// In ja, this message translates to:
+  /// **'{what}：今の数 {have}／記録から {want}'**
+  String irBadRow(String what, String have, String want);
+
+  /// No description provided for @irBadDelivered.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品数'**
+  String get irBadDelivered;
+
+  /// No description provided for @irBadReceived.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書の合計が納品数より多い'**
+  String get irBadReceived;
+
+  /// No description provided for @irBadShipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'出庫数'**
+  String get irBadShipped;
+
+  /// No description provided for @irBadStock.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品数より多く出庫'**
+  String get irBadStock;
+
+  /// No description provided for @irBadPaper.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書の行より多く割り当て'**
+  String get irBadPaper;
+
+  /// No description provided for @irBadPlace.
+  ///
+  /// In ja, this message translates to:
+  /// **'割り当て先の案件'**
+  String get irBadPlace;
+
+  /// No description provided for @irTile.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定外の入荷'**
+  String get irTile;
+
+  /// No description provided for @irTilePapers.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品書 {n}枚'**
+  String irTilePapers(String n);
+
+  /// No description provided for @irCame.
+  ///
+  /// In ja, this message translates to:
+  /// **'欠品→入荷'**
+  String get irCame;
+
+  /// No description provided for @irCameMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定より +{n}'**
+  String irCameMore(String n);
 }
 
 class _AppLocalizationsDelegate

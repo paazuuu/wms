@@ -24,6 +24,7 @@ import 'order_prep.dart';
 import 'lines_editor.dart';
 import '../domain/line_others.dart';
 import 'line_others.dart';
+import 'irregular.dart';
 import 'pc_ui.dart';
 import 'undelivered_screen.dart' show pcDeliverySearchProvider;
 
@@ -559,7 +560,7 @@ class _ProductsState extends State<_Products> {
                 DataCell(GapText(x.offerGap)),
                 DataCell(Text(fmtQty(x.confirmed))),
                 DataCell(GapText(x.orderGap)),
-                DataCell(Text(fmtQty(x.delivered))),
+                DataCell(PcCameText(key: ValueKey('oline-came-${x.id}'), promised: x.confirmed, delivered: x.delivered)),
                 DataCell(Text(fmtQty(x.shipped))),
                 DataCell(Text(fmtQty(x.stock), style: x.stock > 0 ? const TextStyle(fontWeight: FontWeight.w700) : null)),
               ]),

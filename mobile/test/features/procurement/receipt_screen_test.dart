@@ -203,14 +203,12 @@ void main() {
         ]),
         const PcReceiptLine(id: 22, productCode: 'ABC-1', qty: 2, over: 2, allocs: []),
       ])
-      ..undeliveredLines = [
-        PcUndeliveredLine(
-            line: const PcLine(id: 15, productCode: 'ABC-1', confirmed: 10, delivered: 0),
-            caseId: 5, caseNo: 'PC-000005', supplierName: 'テスト通商', orderNo: 'OD-000003', classCode: 'HL',
-            madeOn: DateTime(2026, 10, 20)),
-        const PcUndeliveredLine(
-            line: PcLine(id: 16, productCode: 'XYZ-1', confirmed: 3), caseId: 6, caseNo: 'PC-000006', supplierName: 'テスト通商'),
-      ];
+      ..targets = PcReceiptTargets.fromJson(const {
+        'lines': [
+          {'line_id': 11, 'case_id': 1, 'order_no': 'OD-000001', 'ordered_on': '2026-10-10', 'confirmed': 6, 'delivered': 6},
+          {'line_id': 15, 'case_id': 5, 'order_no': 'OD-000003', 'ordered_on': '2026-10-20', 'class_code': 'HL', 'confirmed': 10, 'delivered': 0},
+        ],
+      });
     await pumpPc(tester, const ReceiptScreen(id: 7), repo, size: const Size(1400, 1200));
     await tester.pumpAndSettle();
     expect(find.text('要望 10・返信 8・最終案 6・届いた分 6・残り 0'), findsOneWidget);
@@ -220,12 +218,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.receiptMoves.last, {'alloc_id': 31});
 
-    // Moved: only the orders waiting for the same product are offered.
+    // Moved: the other lines of the same product are offered, not its own.
     await tapMenu(tester, 'rv-more-31', 'rv-move-31');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('rv-pick-15')), findsOneWidget);
-    expect(find.byKey(const ValueKey('rv-pick-16')), findsNothing);
-    expect(find.text('HL · 残り 10'), findsOneWidget);
+    expect(find.byKey(const ValueKey('rv-pick-11')), findsNothing);
+    expect(find.text('HL · 予定 10・届いた分 0'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('rv-pick-15')));
     await tester.enterText(find.byKey(const ValueKey('rv-pick-qty')), '2');
     await tester.tap(find.byKey(const ValueKey('rv-pick-ok')));
