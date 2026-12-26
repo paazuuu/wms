@@ -27,6 +27,7 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/procurement/presentation/stock_screen.dart';
 import '../../features/procurement/presentation/inbox_screen.dart';
 import '../../features/procurement/presentation/money_screen.dart';
+import '../../features/procurement/presentation/needs_screen.dart';
 import '../../features/procurement/presentation/orders_screen.dart';
 import '../../features/shipping/presentation/shipment_screen.dart';
 import '../../features/shipping/presentation/shipments_screen.dart';
@@ -59,6 +60,9 @@ class AppRoutes {
   /// 試験版 (0314): any papers put in at one place; the money's one table.
   static const inbox = '/inbox';
   static const money = '/money';
+
+  /// 不足の書類 (0331).
+  static const needs = '/needs';
   static const suppliers = '/suppliers';
   static const billNew = '/bills/new';
   static String bill(int id) => '/bills/$id';
@@ -136,6 +140,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: AppRoutes.inbox, builder: (_, __) => const InboxScreen()),
           GoRoute(path: AppRoutes.money, builder: (_, __) => const MoneyScreen()),
+          GoRoute(path: AppRoutes.needs, builder: (_, __) => const NeedsScreen()),
           GoRoute(path: AppRoutes.bills, builder: (_, __) => const BillsScreen()),
           GoRoute(path: AppRoutes.suppliers, builder: (_, __) => const SuppliersScreen()),
           GoRoute(path: AppRoutes.billNew, builder: (_, __) => const BillNewScreen()),

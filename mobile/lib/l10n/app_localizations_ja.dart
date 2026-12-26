@@ -9841,4 +9841,203 @@ class AppLocalizationsJa extends AppLocalizations {
   String irCameMore(String n) {
     return '予定より +$n';
   }
+
+  @override
+  String get ndNav => '不足の書類';
+
+  @override
+  String get ndNavHelp => '記録はあるのに書類がないものと、その依頼';
+
+  @override
+  String get ndHelp => '記録はあるのに、裏付けの書類がないものです。書類を入れると自動で消えます。';
+
+  @override
+  String get ndNone => '不足している書類はありません';
+
+  @override
+  String ndCount(String n) {
+    return '$n 件';
+  }
+
+  @override
+  String ndDoneCount(String n) {
+    return '資料なしで了承したもの（$n）';
+  }
+
+  @override
+  String get ndExport => '輸出の書類（通関・運送会社）';
+
+  @override
+  String get ndSlip => '納品明細';
+
+  @override
+  String get ndBill => '請求書';
+
+  @override
+  String get ndPay => '振込控え';
+
+  @override
+  String get ndPermit => '輸出許可書';
+
+  @override
+  String get ndBl => 'B/L・AWB';
+
+  @override
+  String ndWhySlip(String total, String qty) {
+    return '納品 $total のうち $qty は明細がない';
+  }
+
+  @override
+  String ndWhyBill(String qty) {
+    return '届いた $qty が、まだ請求書にない';
+  }
+
+  @override
+  String get ndWhyFile => '記録だけで、ファイルがない';
+
+  @override
+  String get ndWhyPay => '支払い済みで、控えがない';
+
+  @override
+  String get ndWhyShip => '出荷済みで、ファイルがない';
+
+  @override
+  String get ndOpen => '未依頼';
+
+  @override
+  String ndAsked(String day) {
+    return '依頼中（$day まで）';
+  }
+
+  @override
+  String ndLate(String day) {
+    return '期日 $day を過ぎた';
+  }
+
+  @override
+  String get ndAccepted => '資料なしで了承';
+
+  @override
+  String ndOrdered(String day) {
+    return '注文日 $day';
+  }
+
+  @override
+  String ndSince(String day) {
+    return '$day から';
+  }
+
+  @override
+  String ndTimes(String n) {
+    return '依頼 $n 回';
+  }
+
+  @override
+  String get ndAsk => '依頼文を作る';
+
+  @override
+  String get ndPut => '書類を入れる';
+
+  @override
+  String get ndPutDone => '書類を入れました';
+
+  @override
+  String get ndOpenRecord => '記録を開く';
+
+  @override
+  String get ndAccept => '資料なしで了承';
+
+  @override
+  String get ndAcceptAll => 'まとめて資料なしで了承';
+
+  @override
+  String ndAcceptTitle(String n) {
+    return '$n 件を資料なしで了承';
+  }
+
+  @override
+  String get ndAcceptHelp =>
+      '一覧から外します。数は変わりません。あとで書類が届けば入れられ、数が増えたときはまた表示されます。';
+
+  @override
+  String get ndReason => '理由（任意）';
+
+  @override
+  String get ndReasonHint => '例：過去の案件で資料が残っていない';
+
+  @override
+  String get ndReopen => '未依頼に戻す';
+
+  @override
+  String ndAskTitle(String who) {
+    return '$who への依頼文';
+  }
+
+  @override
+  String ndUntil(String day) {
+    return '返事がほしい日 $day';
+  }
+
+  @override
+  String get ndExcel => '商品一覧のExcel';
+
+  @override
+  String get ndAskHelp =>
+      '文は自由に直せます。メールなどに貼り付けて送ってください（自動では送りません）。返事がほしい日を過ぎると赤で知らせます。';
+
+  @override
+  String get ndCopy => '文をコピーして依頼中にする';
+
+  @override
+  String get ndCopied => 'コピーしました。依頼中にしました';
+
+  @override
+  String ndHomeTitle(String n) {
+    return '不足の書類　$n 件';
+  }
+
+  @override
+  String ndHomeLate(String n) {
+    return '期日を過ぎた $n 件';
+  }
+
+  @override
+  String get ndHomeAll => 'すべて見る';
+
+  @override
+  String ndNotice(String n, String late) {
+    return '書類が足りない記録が $n 件（期日を過ぎた $late 件）';
+  }
+
+  @override
+  String get ndNoPaper => '記録しました。納品明細がないので「不足の書類」に入れました';
+
+  @override
+  String get ndProof => '入力済みの分の明細。数は増えない';
+
+  @override
+  String get ndCountAs => 'この明細の数え方';
+
+  @override
+  String get ndCountAuto => '自動（伝票の日付で判断）';
+
+  @override
+  String get ndCountAllNew => 'すべて新しい納品として数える';
+
+  @override
+  String get ndCountAllProof => 'すべて入力済みの分（数は増やさない）';
+
+  @override
+  String ndCountSum(String proof, String fresh) {
+    return '入力済みの分 $proof ／ 新しい納品 $fresh';
+  }
+
+  @override
+  String get ndToNew => '新しい納品として数える';
+
+  @override
+  String get ndToProof => '入力済みの分にする（数を戻す）';
+
+  @override
+  String get ndErrRoom => '明細のない納品数より多いため、入力済みの分にはできません';
 }

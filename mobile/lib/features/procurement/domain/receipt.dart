@@ -65,6 +65,7 @@ class PcAlloc extends Equatable {
     this.back = false,
     this.promised,
     this.before,
+    this.proof = false,
   });
 
   factory PcAlloc.fromJson(Map<String, dynamic> j, {bool back = false}) => PcAlloc(
@@ -92,6 +93,7 @@ class PcAlloc extends Equatable {
         back: back || j['back'] == true,
         promised: _i(j['promised']),
         before: _i(j['before']),
+        proof: j['proof'] == true,
       );
 
   /// Kept (0293): null while only planned.
@@ -130,6 +132,9 @@ class PcAlloc extends Equatable {
   /// this was recorded; later corrections do not touch them.
   final int? promised, before;
 
+  /// For goods already counted (0331): proves them, adds nothing.
+  final bool proof;
+
   /// What it adds to the order line: below nothing for a return.
   int get signed => back ? -qty : qty;
 
@@ -137,13 +142,13 @@ class PcAlloc extends Equatable {
       id: id, lineId: lineId, caseId: caseId, caseNo: caseNo, orderId: orderId, orderNo: orderNo, orderedOn: orderedOn,
       classCode: classCode, owed: owed, qty: q, basis: basis, sure: sure, wished: wished, available: available, reply: reply,
       confirmed: confirmed, delivered: delivered, cancelled: cancelled, billed: billed, linePrice: linePrice, detail: detail, back: back,
-      promised: promised, before: before);
+      promised: promised, before: before, proof: proof);
 
   Map<String, dynamic> toJson() =>
-      {'line_id': lineId, 'qty': qty, 'basis': pcAllocBasisName(basis), 'sure': sure, if (detail != null) 'detail': detail};
+      {'line_id': lineId, 'qty': qty, 'basis': pcAllocBasisName(basis), 'sure': sure, if (detail != null) 'detail': detail, if (proof) 'proof': true};
 
   @override
-  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered, billed, linePrice, detail, back, promised, before];
+  List<Object?> get props => [id, lineId, caseId, orderNo, orderedOn, classCode, owed, qty, basis, sure, delivered, billed, linePrice, detail, back, promised, before, proof];
 }
 
 /// ok: all of it went to orders; extra (過剰): more than was owed;

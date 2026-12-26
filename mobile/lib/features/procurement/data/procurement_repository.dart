@@ -10,6 +10,7 @@ import '../../../core/api/clients.dart';
 import 'export_tax.dart' show PcTaxPurchase;
 import '../domain/carton.dart';
 import '../domain/money_flow.dart';
+import '../domain/needs.dart';
 import '../domain/receipt.dart';
 import '../domain/order.dart';
 import '../domain/order_ask.dart';
@@ -261,7 +262,23 @@ abstract class ProcurementRepository {
   /// 入荷は仕入先ごと (0293): for the lines of a supplier's delivery note
   /// ({key, product_code, jan_code, qty, order_date, class_code}), the order
   /// lines each fills — sure, or a guess (目星) — and what is left over.
-  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines, {String kind = 'delivery'});
+  /// [docDate]: the paper's own day; [count] (0331): 'auto' — goods already
+  /// counted with no paper are proved by it, not counted again — or, said by
+  /// a person, all 'new' or all 'proof'.
+  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines,
+      {String kind = 'delivery', DateTime? docDate, String count = 'auto'});
+
+  /// 不足の書類 (0331): every paper missing; the products of some; what a
+  /// person did about them (ask, accept, reopen): how many.
+  Future<ApiResult<List<PcNeed>>> needs();
+  Future<ApiResult<List<PcNeedLine>>> needLines(List<String> needs);
+  Future<ApiResult<int>> needAct(List<String> needs, String action, {DateTime? until, String? note});
+
+  /// The file of a paper kept without one.
+  Future<ApiResult<bool>> receiptFile(int receiptId, String fileName, Uint8List bytes);
+
+  /// A part taken as new goods was counted before ([proof]), or the reverse.
+  Future<ApiResult<bool>> receiptProof(int allocId, bool proof);
 
   /// The paper kept, its lines put on the orders as decided (each order's
   /// 納品 recorded); the file kept with it. Its id.
@@ -646,9 +663,36 @@ class ProcurementRepositoryImpl implements ProcurementRepository {
       _rpc('pc_settings_set', {'p': {'due_days': dueDays, 'due_warn_days': warnDays}}, (d) => d == true);
 
   @override
-  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines, {String kind = 'delivery'}) =>
-      _rpc('pc_receipt_plan', {'p': {'kind': kind, 'supplier_id': supplierId, 'lines': lines}},
+  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines,
+          {String kind = 'delivery', DateTime? docDate, String count = 'auto'}) =>
+      _rpc(
+          'pc_receipt_plan',
+          {'p': {'kind': kind, 'supplier_id': supplierId, 'lines': lines, 'doc_date': docDate?.toIso8601String().substring(0, 10), 'count': count}},
           (d) => [for (final e in _list(d)) PcReceiptPlan.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcNeed>>> needs() => _rpc('pc_needs', const {}, (d) => [for (final e in _list(d)) PcNeed.fromJson(e)]);
+
+  @override
+  Future<ApiResult<List<PcNeedLine>>> needLines(List<String> needs) =>
+      _rpc('pc_need_lines', {'p_needs': needs}, (d) => [for (final e in _list(d)) PcNeedLine.fromJson(e)]);
+
+  @override
+  Future<ApiResult<int>> needAct(List<String> needs, String action, {DateTime? until, String? note}) => _rpc(
+      'pc_need_act',
+      {'p': {'needs': needs, 'action': action, 'until': until?.toIso8601String().substring(0, 10), 'note': note}},
+      (d) => (d as num).toInt());
+
+  @override
+  Future<ApiResult<bool>> receiptFile(int receiptId, String fileName, Uint8List bytes) async {
+    final path = await _keepPaper('receipt', fileName, bytes);
+    if (path == null) return const ApiFailure(message: 'pc_file_path');
+    return _rpc('pc_receipt_file', {'p_id': receiptId, 'p_path': path, 'p_name': fileName}, (d) => d == true);
+  }
+
+  @override
+  Future<ApiResult<bool>> receiptProof(int allocId, bool proof) =>
+      _rpc('pc_receipt_proof', {'p_alloc': allocId, 'p_proof': proof}, (d) => d == true);
 
   /// A paper's file put in a workspace folder; its path (null when it could not be).
   Future<String?> _keepPaper(String prefix, String? fileName, Uint8List? bytes) async {
@@ -1494,6 +1538,10 @@ final pcDashboardProvider =
     FutureProvider.autoDispose<PcDashboard>((ref) async => _or(await ref.watch(procurementRepositoryProvider).dashboard()));
 
 /// 予定外の入荷 waiting for a person, and counts that do not agree (0330).
+/// 不足の書類 (0331).
+final pcNeedsProvider =
+    FutureProvider.autoDispose<List<PcNeed>>((ref) async => _or(await ref.watch(procurementRepositoryProvider).needs()));
+
 final pcIrregularProvider =
     FutureProvider.autoDispose<PcIrregular>((ref) async => _or(await ref.watch(procurementRepositoryProvider).irregular()));
 

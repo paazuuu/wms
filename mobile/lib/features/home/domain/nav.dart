@@ -65,6 +65,7 @@ final List<NavGroup> navGroups = [
   ]),
   NavGroup('library', (l) => l.navGroupLibrary, [
     NavEntry('documents', '/documents', Icons.folder_copy_outlined, (l) => l.navDocuments, help: (l) => l.navDocumentsHelp),
+    NavEntry('needs', '/needs', Icons.find_in_page_outlined, (l) => l.ndNav, help: (l) => l.ndNavHelp),
     NavEntry('knowledge', '/knowledge', Icons.lightbulb_outline, (l) => l.knNav, help: (l) => l.knNavHelp),
     NavEntry('trade_qa', '/trade-qa', Icons.help_outline, (l) => l.tqNav, help: (l) => l.tqNavHelp),
     NavEntry('goods', '/goods', Icons.account_tree_outlined, (l) => l.gdsNav, help: (l) => l.gdsNavHelp),
@@ -97,6 +98,8 @@ final List<NavGroup> navGroups = [
     id = 'receipts';
   } else if (p.startsWith('/inbox')) {
     id = 'inbox';
+  } else if (p.startsWith('/needs')) {
+    id = 'needs';
   } else if (p.startsWith('/money')) {
     id = 'money';
   } else if (p.startsWith('/bills')) {

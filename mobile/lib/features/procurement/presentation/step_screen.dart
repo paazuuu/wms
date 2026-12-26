@@ -238,7 +238,13 @@ class _StepScreenState extends ConsumerState<StepScreen> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
-    if (id != null) Navigator.of(context).pop(true);
+    if (id == null) return;
+    // Goods counted with no paper (0331): said, and kept on 不足の書類.
+    if (widget.kind == PcStepKind.delivery && lines.any((x) => (x.delivered ?? 0) > 0)) {
+      ref.invalidate(pcNeedsProvider);
+      if (_file == null) pcToast(context, l.ndNoPaper);
+    }
+    Navigator.of(context).pop(true);
   }
 
   @override

@@ -9774,4 +9774,201 @@ class AppLocalizationsZh extends AppLocalizations {
   String irCameMore(String n) {
     return '比预定多 $n';
   }
+
+  @override
+  String get ndNav => '缺少的文件';
+
+  @override
+  String get ndNavHelp => '有记录但缺少文件的项目，以及索取';
+
+  @override
+  String get ndHelp => '有记录但没有凭证文件的项目。放入文件后会自动消失。';
+
+  @override
+  String get ndNone => '没有缺少的文件';
+
+  @override
+  String ndCount(String n) {
+    return '$n 件';
+  }
+
+  @override
+  String ndDoneCount(String n) {
+    return '已同意无资料（$n）';
+  }
+
+  @override
+  String get ndExport => '出口文件（报关・货运公司）';
+
+  @override
+  String get ndSlip => '交货明细';
+
+  @override
+  String get ndBill => '请款单';
+
+  @override
+  String get ndPay => '汇款凭证';
+
+  @override
+  String get ndPermit => '出口许可书';
+
+  @override
+  String get ndBl => '提单・空运单';
+
+  @override
+  String ndWhySlip(String total, String qty) {
+    return '到货 $total 中有 $qty 没有明细';
+  }
+
+  @override
+  String ndWhyBill(String qty) {
+    return '已到货的 $qty 还没有请款单';
+  }
+
+  @override
+  String get ndWhyFile => '只有记录，没有文件';
+
+  @override
+  String get ndWhyPay => '已付款，但没有凭证';
+
+  @override
+  String get ndWhyShip => '已出货，但没有文件';
+
+  @override
+  String get ndOpen => '未索取';
+
+  @override
+  String ndAsked(String day) {
+    return '索取中（$day 前）';
+  }
+
+  @override
+  String ndLate(String day) {
+    return '已过 $day';
+  }
+
+  @override
+  String get ndAccepted => '同意无资料';
+
+  @override
+  String ndOrdered(String day) {
+    return '订货日 $day';
+  }
+
+  @override
+  String ndSince(String day) {
+    return '自 $day';
+  }
+
+  @override
+  String ndTimes(String n) {
+    return '索取 $n 次';
+  }
+
+  @override
+  String get ndAsk => '制作索取函';
+
+  @override
+  String get ndPut => '放入文件';
+
+  @override
+  String get ndPutDone => '已放入文件';
+
+  @override
+  String get ndOpenRecord => '打开记录';
+
+  @override
+  String get ndAccept => '同意无资料';
+
+  @override
+  String get ndAcceptAll => '全部同意无资料';
+
+  @override
+  String ndAcceptTitle(String n) {
+    return '同意 $n 件无资料';
+  }
+
+  @override
+  String get ndAcceptHelp => '从列表中移除，数量不变。之后仍可放入文件；如数量增加会再次显示。';
+
+  @override
+  String get ndReason => '理由（可选）';
+
+  @override
+  String get ndReasonHint => '例：过去的案件，没有保存资料';
+
+  @override
+  String get ndReopen => '恢复为未索取';
+
+  @override
+  String ndAskTitle(String who) {
+    return '致 $who 的索取函';
+  }
+
+  @override
+  String ndUntil(String day) {
+    return '希望回复日 $day';
+  }
+
+  @override
+  String get ndExcel => '商品一览Excel';
+
+  @override
+  String get ndAskHelp => '文字可自由修改，请粘贴到邮件等发送（不会自动发送）。过了希望日会以红色提醒。';
+
+  @override
+  String get ndCopy => '复制并标记为索取中';
+
+  @override
+  String get ndCopied => '已复制，并标记为索取中';
+
+  @override
+  String ndHomeTitle(String n) {
+    return '缺少的文件　$n 件';
+  }
+
+  @override
+  String ndHomeLate(String n) {
+    return '已过期 $n 件';
+  }
+
+  @override
+  String get ndHomeAll => '查看全部';
+
+  @override
+  String ndNotice(String n, String late) {
+    return '$n 条记录缺少文件（已过期 $late 件）';
+  }
+
+  @override
+  String get ndNoPaper => '已记录。因没有交货明细，已列入「缺少的文件」';
+
+  @override
+  String get ndProof => '已录入部分的明细，数量不增加';
+
+  @override
+  String get ndCountAs => '此明细的计数方式';
+
+  @override
+  String get ndCountAuto => '自动（按单据日期判断）';
+
+  @override
+  String get ndCountAllNew => '全部作为新到货';
+
+  @override
+  String get ndCountAllProof => '全部为已录入部分（不增加）';
+
+  @override
+  String ndCountSum(String proof, String fresh) {
+    return '已录入 $proof ／ 新到货 $fresh';
+  }
+
+  @override
+  String get ndToNew => '作为新到货计数';
+
+  @override
+  String get ndToProof => '改为已录入部分（数量退回）';
+
+  @override
+  String get ndErrRoom => '超过没有明细的到货数，不能作为已录入部分';
 }

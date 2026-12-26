@@ -393,7 +393,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
 
   Future<List<PcReceiptPlan>?> _ask(String kind) => pcRun(
       context,
-      ref.read(procurementRepositoryProvider).receiptPlan(_supplier?.id, [for (final (i, x) in _rows.indexed) x.toPlan(i)], kind: kind));
+      ref.read(procurementRepositoryProvider).receiptPlan(_supplier?.id, [for (final (i, x) in _rows.indexed) x.toPlan(i)], kind: kind, docDate: _docDate));
 
   void _take(List<PcReceiptPlan>? r) {
     for (final p in r ?? const <PcReceiptPlan>[]) {
@@ -479,6 +479,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
           'supplier_name': _supplier?.name,
           'received_on': _iso(DateTime.now()),
           'doc_no': _docNo.text.trim(),
+          'doc_date': _iso(_docDate),
           'lines': [
             for (final (i, r) in _rows.indexed)
               if (r.keep) r.toSave(allocs: byKey[i] ?? const []),
@@ -492,6 +493,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
     }
     setState(() => _busy = false);
     ref.invalidate(pcBillsProvider);
+    ref.invalidate(pcNeedsProvider);
     ref.invalidate(pcOrdersProvider);
     pcToast(context, [l.blSaved('RC-${id.toString().padLeft(6, '0')}'), if (receiptNo != null) l.blAlsoReceiptSaved(receiptNo)].join(' '));
     // The bill checked as it comes in (0303): what it raises shown at once,

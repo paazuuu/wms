@@ -10018,4 +10018,206 @@ class AppLocalizationsEn extends AppLocalizations {
   String irCameMore(String n) {
     return '+$n over plan';
   }
+
+  @override
+  String get ndNav => 'Missing papers';
+
+  @override
+  String get ndNavHelp => 'Records with no paper, and asking for it';
+
+  @override
+  String get ndHelp =>
+      'Records with no paper to show for them. They go by themselves once the paper is in.';
+
+  @override
+  String get ndNone => 'No papers are missing';
+
+  @override
+  String ndCount(String n) {
+    return '$n';
+  }
+
+  @override
+  String ndDoneCount(String n) {
+    return 'Agreed without a paper ($n)';
+  }
+
+  @override
+  String get ndExport => 'Export papers (forwarder)';
+
+  @override
+  String get ndSlip => 'Delivery note';
+
+  @override
+  String get ndBill => 'Bill';
+
+  @override
+  String get ndPay => 'Transfer slip';
+
+  @override
+  String get ndPermit => 'Export permit';
+
+  @override
+  String get ndBl => 'B/L or AWB';
+
+  @override
+  String ndWhySlip(String total, String qty) {
+    return '$qty of the $total that came are on no note';
+  }
+
+  @override
+  String ndWhyBill(String qty) {
+    return '$qty that came are on no bill yet';
+  }
+
+  @override
+  String get ndWhyFile => 'Recorded, but no file';
+
+  @override
+  String get ndWhyPay => 'Paid, but no slip kept';
+
+  @override
+  String get ndWhyShip => 'Shipped, but no file';
+
+  @override
+  String get ndOpen => 'Not asked';
+
+  @override
+  String ndAsked(String day) {
+    return 'Asked (by $day)';
+  }
+
+  @override
+  String ndLate(String day) {
+    return 'Past $day';
+  }
+
+  @override
+  String get ndAccepted => 'Agreed without';
+
+  @override
+  String ndOrdered(String day) {
+    return 'Ordered $day';
+  }
+
+  @override
+  String ndSince(String day) {
+    return 'Since $day';
+  }
+
+  @override
+  String ndTimes(String n) {
+    return 'Asked $n times';
+  }
+
+  @override
+  String get ndAsk => 'Write a request';
+
+  @override
+  String get ndPut => 'Put the paper in';
+
+  @override
+  String get ndPutDone => 'The paper is in';
+
+  @override
+  String get ndOpenRecord => 'Open the record';
+
+  @override
+  String get ndAccept => 'Go without it';
+
+  @override
+  String get ndAcceptAll => 'Go without all of them';
+
+  @override
+  String ndAcceptTitle(String n) {
+    return 'Go without $n';
+  }
+
+  @override
+  String get ndAcceptHelp =>
+      'They leave the list; no count changes. A paper can still be put in later, and they show again if more comes without one.';
+
+  @override
+  String get ndReason => 'Reason (optional)';
+
+  @override
+  String get ndReasonHint => 'e.g. an old case, nothing kept';
+
+  @override
+  String get ndReopen => 'Back to not asked';
+
+  @override
+  String ndAskTitle(String who) {
+    return 'Request to $who';
+  }
+
+  @override
+  String ndUntil(String day) {
+    return 'Answer wanted by $day';
+  }
+
+  @override
+  String get ndExcel => 'Products in Excel';
+
+  @override
+  String get ndAskHelp =>
+      'Change the words as you like, then paste them into your mail (nothing is sent by itself). Past the day, it turns red.';
+
+  @override
+  String get ndCopy => 'Copy and mark as asked';
+
+  @override
+  String get ndCopied => 'Copied, and marked as asked';
+
+  @override
+  String ndHomeTitle(String n) {
+    return 'Missing papers: $n';
+  }
+
+  @override
+  String ndHomeLate(String n) {
+    return '$n past the day';
+  }
+
+  @override
+  String get ndHomeAll => 'See all';
+
+  @override
+  String ndNotice(String n, String late) {
+    return '$n records lack a paper ($late past the day)';
+  }
+
+  @override
+  String get ndNoPaper =>
+      'Recorded. With no delivery note, it is now on Missing papers';
+
+  @override
+  String get ndProof => 'note for goods already counted; adds nothing';
+
+  @override
+  String get ndCountAs => 'How to count this note';
+
+  @override
+  String get ndCountAuto => 'Automatic (by the slip\'s day)';
+
+  @override
+  String get ndCountAllNew => 'All newly arrived';
+
+  @override
+  String get ndCountAllProof => 'All already counted (adds nothing)';
+
+  @override
+  String ndCountSum(String proof, String fresh) {
+    return 'Already counted $proof / newly arrived $fresh';
+  }
+
+  @override
+  String get ndToNew => 'Count as newly arrived';
+
+  @override
+  String get ndToProof => 'It was already counted (take it back)';
+
+  @override
+  String get ndErrRoom =>
+      'More than the goods that have no note; it cannot be put on goods already counted';
 }

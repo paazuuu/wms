@@ -10,6 +10,7 @@ import 'package:wms_mobile/features/procurement/domain/order_ask.dart';
 import 'package:wms_mobile/features/procurement/domain/procurement.dart';
 import 'package:wms_mobile/features/procurement/domain/supplier_admin.dart';
 import 'package:wms_mobile/features/procurement/domain/money_flow.dart';
+import 'package:wms_mobile/features/procurement/domain/needs.dart';
 import 'package:wms_mobile/features/procurement/domain/receipt.dart';
 
 /// 仕入れ案件 in memory: what is given back, and what was asked.
@@ -486,13 +487,48 @@ class FakeProcurementRepository implements ProcurementRepository {
   PcReceiptPlan? Function(Map<String, dynamic> line, String kind)? planBy;
   final plannedReceipts = <(int?, List<Map<String, dynamic>>)>[];
   final plannedKinds = <String>[];
+
+  /// 不足の書類 (0331): what is missing; what was asked, agreed, put in.
+  final plannedCounts = <(DateTime?, String)>[];
+  List<PcNeed> needRows = [];
+  List<PcNeedLine> needLineRows = [];
+  final needActs = <(List<String>, String, DateTime?, String?)>[];
+  final receiptFiles = <(int, String)>[];
+  final receiptProofs = <(int, bool)>[];
+
+  @override
+  Future<ApiResult<List<PcNeed>>> needs() async => ApiSuccess(needRows);
+
+  @override
+  Future<ApiResult<List<PcNeedLine>>> needLines(List<String> needs) async =>
+      ApiSuccess([for (final x in needLineRows) if (needs.contains(x.need)) x]);
+
+  @override
+  Future<ApiResult<int>> needAct(List<String> needs, String action, {DateTime? until, String? note}) async {
+    needActs.add((needs, action, until, note));
+    return ApiSuccess(needs.length);
+  }
+
+  @override
+  Future<ApiResult<bool>> receiptFile(int receiptId, String fileName, Uint8List bytes) async {
+    receiptFiles.add((receiptId, fileName));
+    return const ApiSuccess(true);
+  }
+
+  @override
+  Future<ApiResult<bool>> receiptProof(int allocId, bool proof) async {
+    receiptProofs.add((allocId, proof));
+    return const ApiSuccess(true);
+  }
   final savedReceipts = <Map<String, dynamic>>[];
   final receiptMoves = <Map<String, dynamic>>[];
   List<PcReceipt> receiptRows = [];
   PcReceipt? receiptDetail;
 
   @override
-  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines, {String kind = 'delivery'}) async {
+  Future<ApiResult<List<PcReceiptPlan>>> receiptPlan(int? supplierId, List<Map<String, dynamic>> lines,
+      {String kind = 'delivery', DateTime? docDate, String count = 'auto'}) async {
+    plannedCounts.add((docDate, count));
     plannedReceipts.add((supplierId, lines));
     plannedKinds.add(kind);
     return ApiSuccess([

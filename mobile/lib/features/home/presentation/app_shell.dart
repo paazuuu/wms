@@ -551,7 +551,9 @@ class _AlertBell extends ConsumerWidget {
             child: ListTile(
               dense: true,
               leading: Icon(Icons.campaign_outlined, color: Theme.of(context).colorScheme.error),
-              title: Text(l.ntOverdue(n.p('count'), n.p('cases'), n.p('oldest_days'))),
+              title: Text(n.kind == 'needs'
+                  ? l.ndNotice('${n.p('count')}', '${n.p('late')}')
+                  : l.ntOverdue(n.p('count'), n.p('cases'), n.p('oldest_days'))),
               subtitle: Text(l.ntSeen),
             ),
           ),
@@ -572,7 +574,8 @@ class _AlertBell extends ConsumerWidget {
         if (v.startsWith('notice:')) {
           await ref.read(procurementRepositoryProvider).noticeRead(int.parse(v.substring(7)));
           ref.invalidate(pcNoticesProvider);
-          onGo(AppRoutes.dashboard);
+          final n = notices.where((x) => 'notice:${x.id}' == v).firstOrNull;
+          onGo(n?.kind == 'needs' ? AppRoutes.needs : AppRoutes.dashboard);
           return;
         }
         onGo(v);

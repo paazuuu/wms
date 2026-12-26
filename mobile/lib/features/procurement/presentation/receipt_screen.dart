@@ -10,6 +10,8 @@ import '../../../core/ui/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../masters/data/masters_repository.dart';
 import '../data/procurement_repository.dart';
+import '../data/doc_name.dart';
+import '../domain/needs.dart';
 import '../domain/procurement.dart';
 import '../domain/receipt.dart';
 import 'undelivered_screen.dart';
@@ -50,6 +52,7 @@ String pcAllocBasisLabel(AppLocalizations l, PcAllocBasis b) => switch (b) {
 String pcAllocLabel(AppLocalizations l, PcAlloc a) => switch ((a.detail, a.basis)) {
       ('order_code', _) => l.rvBasisOrderCode,
       ('near_date', _) => l.rvBasisNearDate,
+      _ when a.proof => l.ndProof,
       // 予定外 (0330): why there was nothing waiting for it.
       ('late_closed', _) => l.irClosed,
       ('late_early', _) => l.irEarly,
@@ -303,6 +306,12 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
   bool _busy = false;
   PcRowShow _show = const PcShowAll();
 
+  /// Whether the goods are new or were counted before (0331).
+  String _count = 'auto';
+
+  /// The paper's own day: as read, else as its name says.
+  DateTime? get _docDate => _file?.read.docDate ?? (_file == null ? null : parseDocName(_file!.name).dates.firstOrNull);
+
   @override
   void initState() {
     super.initState();
@@ -347,7 +356,8 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
     if (_rows.isEmpty) return;
     setState(() => _busy = true);
     final r = await pcRun(
-        context, ref.read(procurementRepositoryProvider).receiptPlan(_supplier?.id, [for (final (i, x) in _rows.indexed) x.toPlan(i)]));
+        context, ref.read(procurementRepositoryProvider).receiptPlan(
+            _supplier?.id, [for (final (i, x) in _rows.indexed) x.toPlan(i)], docDate: _docDate, count: _count));
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -370,6 +380,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
         'supplier_name': _supplier?.name,
         'received_on': _iso(_on),
         'doc_no': _docNo.text.trim(),
+        'doc_date': _docDate == null ? null : _iso(_docDate!),
         'lines': [for (final r in _rows) if (r.keep) r.toSave()],
       }, fileName: _file?.name, bytes: _file?.bytes),
     );
@@ -380,6 +391,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
     ref.invalidate(pcDeliverySearchProvider);
     ref.invalidate(pcOrdersProvider);
     ref.invalidate(pcIrregularProvider);
+    ref.invalidate(pcNeedsProvider);
     pcToast(context, l.rvSaved('RC-${id.toString().padLeft(6, '0')}'));
     if (widget.start != null) return Navigator.of(context).pop(AppRoutes.receipt(id));
     context.go(AppRoutes.receipt(id));
@@ -391,6 +403,11 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
     final t = Theme.of(context);
     final suppliers = ref.watch(suppliersProvider).valueOrNull ?? const <Named>[];
     final planned = _rows.isNotEmpty && _rows.every((r) => r.plan != null);
+    final parts = [for (final r in _rows) ...?r.plan?.allocs];
+    final proofs = [for (final a in parts) if (a.proof) a.qty].fold(0, (a, b) => a + b);
+    final fresh = [for (final a in parts) if (!a.proof && !a.back) a.qty].fold(0, (a, b) => a + b);
+    final missing = (ref.watch(pcNeedsProvider).valueOrNull ?? const <PcNeed>[])
+        .any((n) => n.kind == PcNeedKind.slip && n.supplierId != null && n.supplierId == _supplier?.id);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -444,6 +461,35 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
         if (_busy) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
         const SizedBox(height: 16),
         if (_rows.any((r) => r.count < 0)) pcReturnHelp(context),
+        if (_rows.isNotEmpty && (_count != 'auto' || proofs > 0 || missing))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              SizedBox(
+                width: 340,
+                child: DropdownButtonFormField<String>(
+                  key: const ValueKey('rv-count'),
+                  initialValue: _count,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l.ndCountAs, isDense: true, border: const OutlineInputBorder()),
+                  items: [
+                    DropdownMenuItem(value: 'auto', child: Text(l.ndCountAuto)),
+                    DropdownMenuItem(value: 'new', child: Text(l.ndCountAllNew)),
+                    DropdownMenuItem(value: 'proof', child: Text(l.ndCountAllProof)),
+                  ],
+                  onChanged: _busy
+                      ? null
+                      : (v) {
+                          setState(() => _count = v ?? 'auto');
+                          _plan();
+                        },
+                ),
+              ),
+              if (planned)
+                Text(l.ndCountSum(fmtQty(proofs), fmtQty(fresh)),
+                    key: const ValueKey('rv-count-sum'), style: TextStyle(color: t.colorScheme.primary, fontWeight: FontWeight.w600)),
+            ]),
+          ),
         if (_rows.any((r) => r.flags.isNotEmpty))
           Align(
             alignment: Alignment.centerLeft,
@@ -589,6 +635,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       ref.invalidate(pcReceiptsProvider);
       ref.invalidate(pcDeliverySearchProvider);
       ref.invalidate(pcIrregularProvider);
+      ref.invalidate(pcNeedsProvider);
     }
 
     // Looked at, with a note or none: one row, or all that wait.
@@ -712,6 +759,11 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                                 after(await pcRun(context,
                                     ref.read(procurementRepositoryProvider).receiptMove({'alloc_id': a.id, ...to})));
                               }, icon: Icons.swap_horiz, key: ValueKey('rv-move-${a.id}')),
+                              // Counted twice, or taken for goods counted before (0331).
+                              if (!x.back && a.id != null)
+                                MenuAction(a.proof ? l.ndToNew : l.ndToProof,
+                                    () async => after(await pcRun(context, ref.read(procurementRepositoryProvider).receiptProof(a.id!, !a.proof))),
+                                    icon: a.proof ? Icons.add : Icons.fact_check_outlined, key: ValueKey('rv-proof-${a.id}')),
                             ]),
                         ]),
                       ),

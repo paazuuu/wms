@@ -16747,6 +16747,336 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'予定より +{n}'**
   String irCameMore(String n);
+
+  /// No description provided for @ndNav.
+  ///
+  /// In ja, this message translates to:
+  /// **'不足の書類'**
+  String get ndNav;
+
+  /// No description provided for @ndNavHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録はあるのに書類がないものと、その依頼'**
+  String get ndNavHelp;
+
+  /// No description provided for @ndHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録はあるのに、裏付けの書類がないものです。書類を入れると自動で消えます。'**
+  String get ndHelp;
+
+  /// No description provided for @ndNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'不足している書類はありません'**
+  String get ndNone;
+
+  /// No description provided for @ndCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 件'**
+  String ndCount(String n);
+
+  /// No description provided for @ndDoneCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'資料なしで了承したもの（{n}）'**
+  String ndDoneCount(String n);
+
+  /// No description provided for @ndExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出の書類（通関・運送会社）'**
+  String get ndExport;
+
+  /// No description provided for @ndSlip.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品明細'**
+  String get ndSlip;
+
+  /// No description provided for @ndBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'請求書'**
+  String get ndBill;
+
+  /// No description provided for @ndPay.
+  ///
+  /// In ja, this message translates to:
+  /// **'振込控え'**
+  String get ndPay;
+
+  /// No description provided for @ndPermit.
+  ///
+  /// In ja, this message translates to:
+  /// **'輸出許可書'**
+  String get ndPermit;
+
+  /// No description provided for @ndBl.
+  ///
+  /// In ja, this message translates to:
+  /// **'B/L・AWB'**
+  String get ndBl;
+
+  /// No description provided for @ndWhySlip.
+  ///
+  /// In ja, this message translates to:
+  /// **'納品 {total} のうち {qty} は明細がない'**
+  String ndWhySlip(String total, String qty);
+
+  /// No description provided for @ndWhyBill.
+  ///
+  /// In ja, this message translates to:
+  /// **'届いた {qty} が、まだ請求書にない'**
+  String ndWhyBill(String qty);
+
+  /// No description provided for @ndWhyFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録だけで、ファイルがない'**
+  String get ndWhyFile;
+
+  /// No description provided for @ndWhyPay.
+  ///
+  /// In ja, this message translates to:
+  /// **'支払い済みで、控えがない'**
+  String get ndWhyPay;
+
+  /// No description provided for @ndWhyShip.
+  ///
+  /// In ja, this message translates to:
+  /// **'出荷済みで、ファイルがない'**
+  String get ndWhyShip;
+
+  /// No description provided for @ndOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'未依頼'**
+  String get ndOpen;
+
+  /// No description provided for @ndAsked.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼中（{day} まで）'**
+  String ndAsked(String day);
+
+  /// No description provided for @ndLate.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日 {day} を過ぎた'**
+  String ndLate(String day);
+
+  /// No description provided for @ndAccepted.
+  ///
+  /// In ja, this message translates to:
+  /// **'資料なしで了承'**
+  String get ndAccepted;
+
+  /// No description provided for @ndOrdered.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文日 {day}'**
+  String ndOrdered(String day);
+
+  /// No description provided for @ndSince.
+  ///
+  /// In ja, this message translates to:
+  /// **'{day} から'**
+  String ndSince(String day);
+
+  /// No description provided for @ndTimes.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼 {n} 回'**
+  String ndTimes(String n);
+
+  /// No description provided for @ndAsk.
+  ///
+  /// In ja, this message translates to:
+  /// **'依頼文を作る'**
+  String get ndAsk;
+
+  /// No description provided for @ndPut.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類を入れる'**
+  String get ndPut;
+
+  /// No description provided for @ndPutDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類を入れました'**
+  String get ndPutDone;
+
+  /// No description provided for @ndOpenRecord.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録を開く'**
+  String get ndOpenRecord;
+
+  /// No description provided for @ndAccept.
+  ///
+  /// In ja, this message translates to:
+  /// **'資料なしで了承'**
+  String get ndAccept;
+
+  /// No description provided for @ndAcceptAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめて資料なしで了承'**
+  String get ndAcceptAll;
+
+  /// No description provided for @ndAcceptTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n} 件を資料なしで了承'**
+  String ndAcceptTitle(String n);
+
+  /// No description provided for @ndAcceptHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'一覧から外します。数は変わりません。あとで書類が届けば入れられ、数が増えたときはまた表示されます。'**
+  String get ndAcceptHelp;
+
+  /// No description provided for @ndReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'理由（任意）'**
+  String get ndReason;
+
+  /// No description provided for @ndReasonHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'例：過去の案件で資料が残っていない'**
+  String get ndReasonHint;
+
+  /// No description provided for @ndReopen.
+  ///
+  /// In ja, this message translates to:
+  /// **'未依頼に戻す'**
+  String get ndReopen;
+
+  /// No description provided for @ndAskTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{who} への依頼文'**
+  String ndAskTitle(String who);
+
+  /// No description provided for @ndUntil.
+  ///
+  /// In ja, this message translates to:
+  /// **'返事がほしい日 {day}'**
+  String ndUntil(String day);
+
+  /// No description provided for @ndExcel.
+  ///
+  /// In ja, this message translates to:
+  /// **'商品一覧のExcel'**
+  String get ndExcel;
+
+  /// No description provided for @ndAskHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'文は自由に直せます。メールなどに貼り付けて送ってください（自動では送りません）。返事がほしい日を過ぎると赤で知らせます。'**
+  String get ndAskHelp;
+
+  /// No description provided for @ndCopy.
+  ///
+  /// In ja, this message translates to:
+  /// **'文をコピーして依頼中にする'**
+  String get ndCopy;
+
+  /// No description provided for @ndCopied.
+  ///
+  /// In ja, this message translates to:
+  /// **'コピーしました。依頼中にしました'**
+  String get ndCopied;
+
+  /// No description provided for @ndHomeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'不足の書類　{n} 件'**
+  String ndHomeTitle(String n);
+
+  /// No description provided for @ndHomeLate.
+  ///
+  /// In ja, this message translates to:
+  /// **'期日を過ぎた {n} 件'**
+  String ndHomeLate(String n);
+
+  /// No description provided for @ndHomeAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて見る'**
+  String get ndHomeAll;
+
+  /// No description provided for @ndNotice.
+  ///
+  /// In ja, this message translates to:
+  /// **'書類が足りない記録が {n} 件（期日を過ぎた {late} 件）'**
+  String ndNotice(String n, String late);
+
+  /// No description provided for @ndNoPaper.
+  ///
+  /// In ja, this message translates to:
+  /// **'記録しました。納品明細がないので「不足の書類」に入れました'**
+  String get ndNoPaper;
+
+  /// No description provided for @ndProof.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力済みの分の明細。数は増えない'**
+  String get ndProof;
+
+  /// No description provided for @ndCountAs.
+  ///
+  /// In ja, this message translates to:
+  /// **'この明細の数え方'**
+  String get ndCountAs;
+
+  /// No description provided for @ndCountAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動（伝票の日付で判断）'**
+  String get ndCountAuto;
+
+  /// No description provided for @ndCountAllNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて新しい納品として数える'**
+  String get ndCountAllNew;
+
+  /// No description provided for @ndCountAllProof.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて入力済みの分（数は増やさない）'**
+  String get ndCountAllProof;
+
+  /// No description provided for @ndCountSum.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力済みの分 {proof} ／ 新しい納品 {fresh}'**
+  String ndCountSum(String proof, String fresh);
+
+  /// No description provided for @ndToNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい納品として数える'**
+  String get ndToNew;
+
+  /// No description provided for @ndToProof.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力済みの分にする（数を戻す）'**
+  String get ndToProof;
+
+  /// No description provided for @ndErrRoom.
+  ///
+  /// In ja, this message translates to:
+  /// **'明細のない納品数より多いため、入力済みの分にはできません'**
+  String get ndErrRoom;
 }
 
 class _AppLocalizationsDelegate

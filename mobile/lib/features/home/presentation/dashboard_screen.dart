@@ -15,6 +15,7 @@ import '../../procurement/presentation/order_ask_card.dart';
 import '../../procurement/presentation/pay_reports.dart';
 import '../../procurement/presentation/undelivered_screen.dart' show pcDeliverySearchProvider;
 import '../../procurement/presentation/pc_ui.dart';
+import '../../procurement/presentation/needs_screen.dart' show NeedsSection;
 import 'owed_section.dart';
 
 /// Where things stand: the cases at each step, what waits to be shipped,
@@ -34,6 +35,7 @@ class DashboardScreen extends ConsumerWidget {
       ref.invalidate(pcDeliverySearchProvider);
       ref.invalidate(pcPayReportsProvider);
       ref.invalidate(pcIrregularProvider);
+      ref.invalidate(pcNeedsProvider);
       await ref.read(pcAlertsProvider.future);
     }
 
@@ -57,6 +59,8 @@ class DashboardScreen extends ConsumerWidget {
           // 未納の案件: whose goods have not all come, the late first.
           const OwedSection(),
           const SizedBox(height: 16),
+          // 不足の書類 (0331): shown only when there are any.
+          const NeedsSection(),
           // 二重払いの資料, made in the background (0304).
           const PcPayReportsSection(),
           // 注文AI: a loose question about orders, answered from them.

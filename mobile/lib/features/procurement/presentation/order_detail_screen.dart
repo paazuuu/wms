@@ -18,6 +18,7 @@ import 'flow_stepper.dart';
 import 'next_work.dart';
 import 'ledger_screen.dart';
 import 'order_complete.dart';
+import 'needs_screen.dart';
 import 'order_edit.dart';
 import 'pc_timeline.dart';
 import 'order_prep.dart';
@@ -121,6 +122,7 @@ class OrderDetailScreen extends ConsumerWidget {
           PcRemovedBanner(o, onChanged: () => _refreshOrder(ref, o.id)),
           const SizedBox(height: 16),
         ],
+        PcOrderNeeds(o.id),
         if (o.draft && !o.closed) ...[
           MaterialBanner(
             key: const ValueKey('order-draft-banner'),
