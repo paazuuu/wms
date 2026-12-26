@@ -18,6 +18,8 @@ import '../domain/order.dart';
 import 'flow_stepper.dart';
 import 'next_work.dart';
 import 'pc_timeline.dart';
+import '../domain/line_others.dart';
+import 'line_others.dart';
 import 'undelivered_screen.dart' show pcDeliverySearchProvider;
 
 /// One case: who and what, each step on a line of time (with the file it
@@ -361,6 +363,7 @@ class _LinesTableState extends ConsumerState<_LinesTable> {
                           padding: const EdgeInsets.only(left: 4),
                           child: Tooltip(message: l.pcCorrected, child: Icon(Icons.edit_note, size: 16, color: t.colorScheme.primary)),
                         ),
+                      PcOthersMark(key: ValueKey('case-others-${x.id}'), all: pcOthersOf(c, x), title: x.label),
                     ])),
                     DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(x.janCode ?? '',

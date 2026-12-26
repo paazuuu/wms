@@ -19,6 +19,7 @@ import '../domain/procurement.dart';
 import '../domain/receipt.dart';
 import 'pc_file_read.dart';
 import 'pay_reports.dart';
+import 'line_others.dart';
 import 'pc_ui.dart';
 import 'receipt_screen.dart';
 import 'transfer_dialog.dart';
@@ -206,6 +207,9 @@ class _BillRow {
   int get count => int.tryParse(qty.text.trim()) ?? 0;
   double? get unitPrice => _money(price.text);
 
+  /// Goods are billed, or the paper says something of the row.
+  bool get keep => count != 0 || (line.note ?? '').trim().isNotEmpty;
+
   bool get canCases => (pack ?? 0) > 1 && count != 0 && count % pack! == 0;
 
   /// The count and price the order is set against: in cases when so chosen.
@@ -244,7 +248,8 @@ class _BillRow {
         'class_code': line.classCode,
         'order_code': line.orderCode,
         'unit_price': planPrice,
-        'note': cases && canCases ? '入数 $pack・ケースで数えた（$count 個）' : line.note,
+        'note': [if (cases && canCases) '入数 $pack・ケースで数えた（$count 個）', if ((line.note ?? '').trim().isNotEmpty) line.note!.trim()].join(' / '),
+        'extra': line.paperOthers,
         'allocs': [for (final a in allocs ?? plan?.allocs ?? const <PcAlloc>[]) a.toJson()],
       };
 
@@ -447,7 +452,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
         'received': _received,
         'marks': [for (final m in _marks) m.toJson()],
         'due_on': _dueOn == null ? null : _iso(_dueOn!),
-        'lines': [for (final r in _rows) if (r.count != 0) r.toSave()],
+        'lines': [for (final r in _rows) if (r.keep) r.toSave()],
       }, fileName: _file?.name, bytes: _file?.bytes),
     );
     if (!mounted) return;
@@ -468,7 +473,7 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
           'doc_no': _docNo.text.trim(),
           'lines': [
             for (final (i, r) in _rows.indexed)
-              if (r.count != 0) r.toSave(allocs: byKey[i] ?? const []),
+              if (r.keep) r.toSave(allocs: byKey[i] ?? const []),
           ],
         }, fileName: _file?.name, bytes: _file?.bytes),
       );
@@ -714,6 +719,8 @@ class _BillNewScreenState extends ConsumerState<BillNewScreen> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(n, key: ValueKey('bl-content-$i-$k'), style: TextStyle(color: Colors.amber.shade800, fontSize: 12)),
             ),
+          PcRowNote(r.line.note, key: ValueKey('bl-note-$i')),
+          PcOthersFold(key: ValueKey('bl-others-$i'), values: r.line.paperOthers),
           if (r.autoCases && r.cases)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -895,6 +902,8 @@ class BillScreen extends ConsumerWidget {
                       if (x.classCode != null) Text(x.classCode!),
                       if (x.orderCode != null) Text(l.rvOrderCode(x.orderCode!)),
                     ]),
+                    PcRowNote(x.note, key: ValueKey('bl-rnote-${x.id}')),
+                    PcOthersFold(key: ValueKey('bl-rothers-${x.id}'), values: x.extra),
                     for (final a in x.allocs)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),

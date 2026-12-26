@@ -9561,4 +9561,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rtnTooMany => '退货数量多于现有到货数（不含已出货）。请重新分配';
+
+  @override
+  String othTitle(String n) {
+    return '其他项目 $n';
+  }
+
+  @override
+  String get othBefore => '以前读取的项目（没有步骤记录）';
+
+  @override
+  String get othClose => '关闭';
 }

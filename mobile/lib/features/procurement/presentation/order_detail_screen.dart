@@ -22,6 +22,8 @@ import 'order_edit.dart';
 import 'pc_timeline.dart';
 import 'order_prep.dart';
 import 'lines_editor.dart';
+import '../domain/line_others.dart';
+import 'line_others.dart';
 import 'pc_ui.dart';
 import 'undelivered_screen.dart' show pcDeliverySearchProvider;
 
@@ -537,6 +539,7 @@ class _ProductsState extends State<_Products> {
                     const SizedBox(width: 6),
                     _UncheckedTag(o, x),
                   ],
+                  PcOthersMark(key: ValueKey('order-others-${x.id}'), all: pcOrderOthersOf(o, x), title: x.label),
                 ])),
                 DataCell(Text(x.productCode ?? '')),
                 DataCell(Row(mainAxisSize: MainAxisSize.min, children: [

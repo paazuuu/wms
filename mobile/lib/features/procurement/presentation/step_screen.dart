@@ -174,6 +174,11 @@ class _StepScreenState extends ConsumerState<StepScreen> {
           r.toLine(widget.kind),
     ];
     if (lines.isEmpty && widget.kind != PcStepKind.note) return pcToast(context, l.pcErrNoLines);
+    // No count, but the delivery note says something of it (欠品 …): kept
+    // with the step (0329).
+    if (widget.kind == PcStepKind.delivery) {
+      lines.addAll([for (final r in _rows) if (r.fixed && r.count == null && (r.read?.note ?? '').isNotEmpty) r.toLine(widget.kind)]);
+    }
     setState(() => _saving = true);
     final repo = ref.read(procurementRepositoryProvider);
     final id = await pcRun(

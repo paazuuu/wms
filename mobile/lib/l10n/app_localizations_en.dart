@@ -9802,4 +9802,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rtnTooMany =>
       'More is returned than is here (without what was shipped). Allot it again.';
+
+  @override
+  String othTitle(String n) {
+    return 'Other items $n';
+  }
+
+  @override
+  String get othBefore => 'Read before (which step is not recorded)';
+
+  @override
+  String get othClose => 'Close';
 }

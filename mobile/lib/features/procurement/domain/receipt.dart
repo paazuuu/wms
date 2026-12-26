@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'double_pay.dart';
+import 'procurement.dart' show pcExtra;
 
 // 入荷は仕入先ごと (0293): a supplier's delivery note (later its bill) for
 // the goods of many orders at once — each of its lines allotted to the
@@ -181,6 +182,8 @@ class PcReceiptLine extends Equatable {
     this.allocs = const [],
     this.over = 0,
     this.back = false,
+    this.note,
+    this.extra = const {},
   });
 
   factory PcReceiptLine.fromJson(Map<String, dynamic> j) => PcReceiptLine(
@@ -198,6 +201,8 @@ class PcReceiptLine extends Equatable {
         allocs: [for (final a in _list(j['allocs'])) PcAlloc.fromJson(a, back: j['back'] == true)],
         over: _i(j['over']) ?? 0,
         back: j['back'] == true,
+        note: _s(j['note']),
+        extra: pcExtra(j['extra']),
       );
 
   final int? id;
@@ -221,10 +226,14 @@ class PcReceiptLine extends Equatable {
   final bool back;
   int get signed => back ? -qty : qty;
 
+  /// Its 備考, and the paper's other columns by heading (0329).
+  final String? note;
+  final Map<String, String> extra;
+
   String get label => [productCode ?? janCode ?? '—', if ((name ?? '').isNotEmpty) name!].join('  ');
 
   @override
-  List<Object?> get props => [id, rowNo, productCode, janCode, name, qty, orderDate, classCode, unitPrice, allocs, over, back];
+  List<Object?> get props => [id, rowNo, productCode, janCode, name, qty, orderDate, classCode, unitPrice, allocs, over, back, note, extra];
 }
 
 /// A paper that came in: from whom, when, and how it was allotted.

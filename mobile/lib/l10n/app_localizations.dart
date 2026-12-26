@@ -16393,6 +16393,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'返品の数が、手元にある納品数（出荷した分を除く）より多くなっています。割り当て直してください'**
   String get rtnTooMany;
+
+  /// No description provided for @othTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'その他の項目 {n}'**
+  String othTitle(String n);
+
+  /// No description provided for @othBefore.
+  ///
+  /// In ja, this message translates to:
+  /// **'以前に読み取った項目（どのステップかの記録なし）'**
+  String get othBefore;
+
+  /// No description provided for @othClose.
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get othClose;
 }
 
 class _AppLocalizationsDelegate

@@ -9626,4 +9626,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rtnTooMany => '返品の数が、手元にある納品数（出荷した分を除く）より多くなっています。割り当て直してください';
+
+  @override
+  String othTitle(String n) {
+    return 'その他の項目 $n';
+  }
+
+  @override
+  String get othBefore => '以前に読み取った項目（どのステップかの記録なし）';
+
+  @override
+  String get othClose => '閉じる';
 }

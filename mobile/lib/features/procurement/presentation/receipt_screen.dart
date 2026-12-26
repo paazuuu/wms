@@ -14,6 +14,7 @@ import '../domain/procurement.dart';
 import '../domain/receipt.dart';
 import 'undelivered_screen.dart';
 import 'pc_file_read.dart';
+import 'line_others.dart';
 import 'pc_ui.dart';
 
 // 入荷は仕入先ごと (0293): a supplier's delivery note for the goods of many
@@ -203,6 +204,9 @@ class _Row {
   /// Below nothing: goods sent back (返品).
   int get count => int.tryParse(qty.text.trim()) ?? 0;
 
+  /// Goods came (or went back), or the paper says why none did (欠品 …).
+  bool get keep => count != 0 || (line.note ?? '').trim().isNotEmpty;
+
   String? get orderDate {
     final d = DateTime.tryParse(date.text.trim().replaceAll('/', '-'));
     return d == null ? null : _iso(d);
@@ -229,6 +233,8 @@ class _Row {
         'class_code': line.classCode,
         'order_code': line.orderCode,
         'unit_price': line.unitPrice,
+        'note': line.note,
+        'extra': line.paperOthers,
         'allocs': [for (final a in plan?.allocs ?? const <PcAlloc>[]) a.toJson()],
       };
 }
@@ -320,7 +326,7 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
         'supplier_name': _supplier?.name,
         'received_on': _iso(_on),
         'doc_no': _docNo.text.trim(),
-        'lines': [for (final r in _rows) if (r.count != 0) r.toSave()],
+        'lines': [for (final r in _rows) if (r.keep) r.toSave()],
       }, fileName: _file?.name, bytes: _file?.bytes),
     );
     if (!mounted) return;
@@ -456,6 +462,14 @@ class _ReceiptNewScreenState extends ConsumerState<ReceiptNewScreen> {
             if (r.line.orderCode != null)
               Chip(label: Text(l.rvOrderCode(r.line.orderCode!)), visualDensity: VisualDensity.compact, key: ValueKey('rv-ocode-$i')),
           ]),
+          // What reading found on the line, its 備考, and its other columns.
+          for (final (k, n) in r.line.contentNotes.indexed)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(n, key: ValueKey('rv-content-$i-$k'), style: TextStyle(color: Colors.amber.shade800, fontSize: 12)),
+            ),
+          PcRowNote(r.line.note, key: ValueKey('rv-note-$i')),
+          PcOthersFold(key: ValueKey('rv-others-$i'), values: r.line.paperOthers),
           const SizedBox(height: 6),
           if (p != null)
             Wrap(spacing: 8, runSpacing: 6, children: [
@@ -525,6 +539,8 @@ class ReceiptScreen extends ConsumerWidget {
                       if (x.classCode != null) Text(x.classCode!),
                       if (x.orderCode != null) Text(l.rvOrderCode(x.orderCode!)),
                     ]),
+                    PcRowNote(x.note, key: ValueKey('rv-rnote-${x.id}')),
+                    PcOthersFold(key: ValueKey('rv-rothers-${x.id}'), values: x.extra),
                     for (final a in x.allocs)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),

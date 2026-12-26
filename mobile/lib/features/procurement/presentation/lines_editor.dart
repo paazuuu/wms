@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../domain/procurement.dart';
+import 'line_others.dart';
 import 'pc_ui.dart';
 
 /// One row being edited: a line of the case ([base] with an id, its name
@@ -240,7 +241,10 @@ class PcEditRow {
       codeFound: foundCode?.code,
       codeFoundSource: foundCode?.code == null ? null : foundCode?.source,
       codeFoundUrl: foundCode?.code == null ? null : foundCode?.url,
-      extra: {...base.extra, ...?read?.extra},
+      // A wish keeps all its file said on the line; a step after, with the
+      // step (0329).
+      extra: {...base.extra, ...?(kind == PcStepKind.inquiry ? read?.paperOthers : read?.extra)},
+      fileExtra: kind == PcStepKind.inquiry ? const {} : read?.others ?? const {},
       fix: fix ?? base.fix,
       // Saved before a person put it right: 未処理 (0276), shown red on the order.
       checkState: needsCheck ? 'unconfirmed' : base.checkState,
@@ -260,7 +264,7 @@ class PcEditRow {
     return PcLine(
       id: l.id, lineNo: l.lineNo, janCode: l.janCode, maker: l.maker, productCode: l.productCode, name: l.name,
       nameEn: l.nameEn, janFound: l.janFound, janFoundSource: l.janFoundSource, janFoundUrl: l.janFoundUrl,
-      codeFound: l.codeFound, codeFoundSource: l.codeFoundSource, codeFoundUrl: l.codeFoundUrl, extra: l.extra, fix: l.fix, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
+      codeFound: l.codeFound, codeFoundSource: l.codeFoundSource, codeFoundUrl: l.codeFoundUrl, extra: l.extra, fileExtra: l.fileExtra, fix: l.fix, classCode: l.classCode, wished: l.wished, available: available, availableQty: available == 'no' ? 0 : l.availableQty,
       reply: l.reply, confirmed: l.confirmed, delivered: l.delivered, unitPrice: l.unitPrice, note: l.note,
     );
   }
@@ -624,7 +628,9 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
         : (widget.rows.any((r) => r.found?.jan != null) ? 152.0 : 100.0);
     final wCodeFound = widget.rows.any((r) => r.foundCode?.code != null) ? 160.0 : 100.0;
     final wFix = widget.rows.any((r) => r.fix != null) ? 116.0 : 60.0;
-    const wNo = 56.0, wJan = 150.0, wMaker = 110.0, wCode = 130.0, wCls = 90.0, wRef = 76.0,
+    // Room for the mark of a row's other columns (0329) when a file gave any.
+    final wNo = widget.rows.any((r) => r.read?.others.isNotEmpty ?? false) ? 78.0 : 56.0;
+    const wJan = 150.0, wMaker = 110.0, wCode = 130.0, wCls = 90.0, wRef = 76.0,
         wAvail = 110.0, wQty = 96.0, wGap = 112.0, wDel = 44.0;
     // Columns with nothing in any row take no room (all the rows are the
     // order's, and nothing was looked up): the count typed stays in sight.
@@ -715,6 +721,12 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
                 Icon(Icons.block, size: 15, color: t.colorScheme.error, key: ValueKey('row-zero-$i')),
               if (unanswered(r) && trend != PcTrend.notOrdered)
                 Icon(Icons.help_outline, size: 15, color: amber, key: ValueKey('row-unanswered-$i')),
+              if (r.read != null)
+                PcOthersMark(
+                  key: ValueKey('row-others-$i'),
+                  all: [(kind: widget.kind, at: null, who: null, values: r.read!.others)],
+                  title: r.read!.label,
+                ),
             ]),
           ),
         ),

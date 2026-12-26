@@ -62,7 +62,38 @@ class PcLine extends Equatable {
     this.checkState,
     this.contentNotes = const [],
     this.unsure = 0,
+    this.amount,
+    this.packQty,
+    this.orderDay,
+    this.fileExtra = const {},
   });
+
+  /// As a file's row has them (read only): its 金額, the pieces a case holds
+  /// (入数), and the 注文日 it is of.
+  final double? amount;
+  final int? packQty;
+  final DateTime? orderDay;
+
+  /// What the step's own file said of it ([others], 0329): sent with the
+  /// step, and kept there.
+  final Map<String, String> fileExtra;
+
+  /// その他の項目 (0329): everything a file's row has beside what a step
+  /// needs, by heading.
+  Map<String, String> get others => {
+        ...paperOthers,
+        if (orderDay != null && !extra.keys.any((k) => k.contains('注文日')))
+          '注文日': '${orderDay!.year}-${'${orderDay!.month}'.padLeft(2, '0')}-${'${orderDay!.day}'.padLeft(2, '0')}',
+        if ((note ?? '').trim().isNotEmpty) '備考': note!.trim(),
+      };
+
+  /// The same for a delivery note's or bill's line, which has its 注文日 and
+  /// 備考 on it.
+  Map<String, String> get paperOthers => {
+        ...extra,
+        if (amount != null && !extra.containsKey('金額')) '金額': amount! == amount!.roundToDouble() ? amount!.toStringAsFixed(0) : '$amount',
+        if (packQty != null && !extra.containsKey('入数')) '入数': '$packQty',
+      };
 
   /// Of what came, how much counts for this order only as a guess (目星,
   /// 0293): a delivery note with no 注文日 put on the oldest order first.
@@ -191,6 +222,9 @@ class PcLine extends Equatable {
         checkState: _s(j['check_state']),
         contentNotes: [for (final v in (j['content'] is List ? j['content'] as List : const [])) if ('$v'.trim().isNotEmpty) '$v'],
         unsure: _i(j['unsure_qty']) ?? 0,
+        amount: _d(j['amount']),
+        packQty: _i(j['pack_qty']),
+        orderDay: _day(j['order_date']),
       );
 
   /// As the new-order table keeps it (一時保存, 0276): what identifies it, its
@@ -202,6 +236,8 @@ class PcLine extends Equatable {
         if (extra.isNotEmpty) 'extra': extra,
         if (priceInfo.isNotEmpty) 'price_info': priceInfo,
         if (contentNotes.isNotEmpty) 'content': contentNotes,
+        if (amount != null) 'amount': amount,
+        if (packQty != null) 'pack_qty': packQty,
       };
 
   /// As a step sends it: what identifies it, and the count of [kind].
@@ -215,6 +251,7 @@ class PcLine extends Equatable {
         if (janFound != null) ...{'jan_found': janFound, 'jan_found_source': janFoundSource, 'jan_found_url': janFoundUrl},
         if (codeFound != null) ...{'code_found': codeFound, 'code_found_source': codeFoundSource, 'code_found_url': codeFoundUrl},
         if (extra.isNotEmpty) 'extra': extra,
+        if (fileExtra.isNotEmpty) 'file_extra': fileExtra,
         if (fix != null) 'fix': fix!.toJson(),
         if (checkState != null) 'check': checkState,
         'class_code': classCode,
@@ -264,7 +301,7 @@ class PcLine extends Equatable {
       unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, janFound: janFound, janFoundSource: janFoundSource,
       janFoundUrl: janFoundUrl, codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl,
       unitWeightG: unitWeightG, weightSource: weightSource, extra: {...extra, '注番': m.group(2)!.toUpperCase()}, fix: fix,
-      priceInfo: priceInfo, checkState: checkState, contentNotes: contentNotes,
+      priceInfo: priceInfo, checkState: checkState, contentNotes: contentNotes, amount: amount, packQty: packQty, orderDay: orderDay,
     );
   }
 
@@ -273,7 +310,7 @@ class PcLine extends Equatable {
         nameEn: nameEn, classCode: classCode, unitPrice: unitPrice, addedAtStep: addedAtStep, note: note, shipped: shipped,
         planned: planned, janFound: janFound, janFoundSource: janFoundSource, janFoundUrl: janFoundUrl,
         codeFound: codeFound, codeFoundSource: codeFoundSource, codeFoundUrl: codeFoundUrl, extra: extra, fix: fix,
-        checkState: checkState,
+        checkState: checkState, fileExtra: fileExtra,
         wished: kind == PcStepKind.inquiry ? v : wished,
         availableQty: kind == PcStepKind.answer ? v : availableQty,
         available: kind == PcStepKind.answer && v != null
@@ -287,7 +324,7 @@ class PcLine extends Equatable {
   @override
   List<Object?> get props => [id, lineNo, janCode, maker, productCode, name, nameEn, classCode, wished, available, cancelled, unsure,
         availableQty, reply, confirmed, delivered, shipped, planned, unitPrice, addedAtStep, note, janFound, janFoundSource,
-        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra, fix, contentNotes];
+        janFoundUrl, codeFound, codeFoundSource, codeFoundUrl, unitWeightG, weightSource, extra, fix, contentNotes, amount, packQty, orderDay, fileExtra];
 }
 
 /// What one supplier asks for one product (0275): the newest first, then
@@ -407,7 +444,11 @@ Map<String, String> pcExtra(Object? v) => {
 class PcStep extends Equatable {
   const PcStep(
       {required this.id, required this.kind, required this.at, this.fileName, this.storagePath, this.note, this.by, this.lines = 0,
-      this.skipped = false});
+      this.skipped = false, this.extras = const {}});
+
+  /// その他の項目 (0329): for each line, what this step's file said of it
+  /// beside the step's own columns (more than one when it was in parts).
+  final Map<int, List<Map<String, String>>> extras;
 
   final int id;
   final PcStepKind kind;
@@ -433,10 +474,21 @@ class PcStep extends Equatable {
         by: _s(j['by']),
         lines: (j['snapshot'] is List) ? (j['snapshot'] as List).length : 0,
         skipped: j['skipped'] == true,
+        extras: _extrasOf(j['snapshot']),
       );
 
+  static Map<int, List<Map<String, String>>> _extrasOf(Object? snapshot) {
+    final out = <int, List<Map<String, String>>>{};
+    for (final e in (snapshot is List ? snapshot : const []).whereType<Map>()) {
+      final id = _i(e['line_id']);
+      final x = pcExtra(e['extra']);
+      if (id != null && x.isNotEmpty) (out[id] ??= []).add(x);
+    }
+    return out;
+  }
+
   @override
-  List<Object?> get props => [id, kind, at, fileName, storagePath, note, by, lines, skipped];
+  List<Object?> get props => [id, kind, at, fileName, storagePath, note, by, lines, skipped, extras];
 }
 
 /// A 仕入れ案件: to whom, for where, under which 識別コード, since when.

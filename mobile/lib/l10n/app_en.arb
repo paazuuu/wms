@@ -2738,5 +2738,8 @@
   "rtnHelp": "Returned goods (a count below zero) are taken off what came for the order. The order is then owed them again: if no replacement is to come, cancel them on the order.",
   "rtnLeft": "can take off {n}",
   "rtnPickNone": "No order has these goods (what was shipped cannot be taken off)",
-  "rtnTooMany": "More is returned than is here (without what was shipped). Allot it again."
+  "rtnTooMany": "More is returned than is here (without what was shipped). Allot it again.",
+  "othTitle": "Other items {n}",
+  "othBefore": "Read before (which step is not recorded)",
+  "othClose": "Close"
 }
