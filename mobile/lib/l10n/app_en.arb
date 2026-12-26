@@ -2741,5 +2741,10 @@
   "rtnTooMany": "More is returned than is here (without what was shipped). Allot it again.",
   "othTitle": "Other items {n}",
   "othBefore": "Read before (which step is not recorded)",
-  "othClose": "Close"
+  "othClose": "Close",
+  "agnHeldTitle": "{n} more row(s) of the same product (not put in)",
+  "agnAddedTitle": "{n} row(s) of the same product added up",
+  "agnHelp": "The file has more rows than the order, and adding them would pass what was asked. See if they are of another order; if not, set the count by hand.",
+  "agnHeld": "Not put in",
+  "agnAdded": "Added"
 }

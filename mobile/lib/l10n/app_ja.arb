@@ -8346,5 +8346,24 @@
     }
   },
   "othBefore": "以前に読み取った項目（どのステップかの記録なし）",
-  "othClose": "閉じる"
+  "othClose": "閉じる",
+  "agnHeldTitle": "同じ商品の行が余っています {n} 行（入れていません）",
+  "@agnHeldTitle": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "agnAddedTitle": "同じ商品の行を合計しました {n} 行",
+  "@agnAddedTitle": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "agnHelp": "注文にある行より多く、足すと頼んだ数を超えるため入れていません。別の注文の分でないか確かめ、必要なら数を直してください。",
+  "agnHeld": "未入力",
+  "agnAdded": "合計に加算"
 }

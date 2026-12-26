@@ -1581,6 +1581,100 @@ PcMatch? pcMatch(List<PcLine> lines, PcLine read) {
   return null;
 }
 
+/// Where a file's row goes among a case's lines ([pcPlaceRows]).
+enum PcPlaceHow {
+  /// The line's own row.
+  own,
+
+  /// One more row of the same product, fitting in what is asked: added to it.
+  added,
+
+  /// One more row of the same product, and too many with it: not put in, to
+  /// be looked at (another order's, often).
+  held,
+}
+
+typedef PcPlace = ({int lineId, PcPlaceHow how});
+
+/// Every row of a file on its line of the case. A product ordered on two
+/// lines (two 識別コード, or ordered again) has two rows in the answer: each
+/// goes to its own line — by 識別コード, by the count asked, else in the
+/// file's order — so none is written over another. Null: not in the case.
+///
+/// [counts]: each row's count; [asked]: what a line waits for; [known]: the
+/// line a row was said to be (the AI), taken while it is free.
+List<PcPlace?> pcPlaceRows(List<PcLine> lines, List<PcLine> rows,
+    {required List<int?> counts, required int? Function(PcLine line) asked, List<int?> known = const []}) {
+  final out = List<PcPlace?>.filled(rows.length, null);
+  final used = <int>{};
+  final filled = <int, int>{};
+  String? cls(PcLine x) => (x.classCode ?? '').trim().isEmpty ? null : x.classCode!.trim().toUpperCase();
+  void put(int i, PcLine l) {
+    out[i] = (lineId: l.id!, how: PcPlaceHow.own);
+    used.add(l.id!);
+    filled[l.id!] = counts[i] ?? 0;
+  }
+
+  final groups = <int, List<int>>{}, candidates = <int, List<PcLine>>{};
+  for (var i = 0; i < rows.length; i++) {
+    final k = i < known.length ? known[i] : null;
+    final hit = lines.where((l) => k != null && l.id == k).firstOrNull ?? pcMatch(lines, rows[i])?.line;
+    if (hit?.id == null) continue;
+    // The lines of the same product as the one found.
+    final key = pcCodeKey(hit!.productCode), jan = hit.janCode;
+    final same = [
+      for (final l in lines)
+        if (l.id != null &&
+            (l.id == hit.id ||
+                (key != null && pcCodeKey(l.productCode) == key && (l.maker == null || hit.maker == null || l.maker == hit.maker)) ||
+                (key == null && jan != null && l.janCode == jan)))
+          l,
+    ];
+    final g = same.first.id!;
+    (groups[g] ??= []).add(i);
+    candidates[g] = same;
+    if (k == hit.id && !used.contains(k)) put(i, hit);
+  }
+  for (final e in groups.entries) {
+    final same = candidates[e.key]!;
+    List<int> open() => [for (final i in e.value) if (out[i] == null) i];
+    List<PcLine> free() => [for (final l in same) if (!used.contains(l.id)) l];
+    bool sameCls(int i, PcLine l) => cls(rows[i]) != null && cls(rows[i]) == cls(l);
+    bool clash(int i, PcLine l) => cls(rows[i]) != null && cls(l) != null && cls(rows[i]) != cls(l);
+    bool exact(int i, PcLine l) => counts[i] != null && counts[i] == asked(l);
+    // As many rows as lines, each fitting its line in the file's order.
+    final o = open(), f = free();
+    if (o.length == f.length &&
+        [for (var n = 0; n < o.length; n++) n]
+            .every((n) => !clash(o[n], f[n]) && (counts[o[n]] == null || asked(f[n]) == null || counts[o[n]]! <= asked(f[n])!))) {
+      for (var n = 0; n < o.length; n++) {
+        put(o[n], f[n]);
+      }
+      continue;
+    }
+    for (final fits in <bool Function(int, PcLine)>[
+      (i, l) => sameCls(i, l) && exact(i, l),
+      (i, l) => !clash(i, l) && exact(i, l),
+      sameCls,
+      (i, l) => !clash(i, l),
+      (i, l) => true,
+    ]) {
+      for (final i in open()) {
+        final l = free().where((l) => fits(i, l)).firstOrNull;
+        if (l != null) put(i, l);
+      }
+    }
+    // More rows than lines.
+    for (final i in open()) {
+      final n = counts[i] ?? 0;
+      final on = same.where((l) => !clash(i, l) && asked(l) != null && filled[l.id]! + n <= asked(l)!).firstOrNull;
+      out[i] = (lineId: (on ?? same.first).id!, how: on == null ? PcPlaceHow.held : PcPlaceHow.added);
+      if (on != null) filled[on.id!] = filled[on.id]! + n;
+    }
+  }
+  return out;
+}
+
 PcLine? pcMatchLine(List<PcLine> lines, PcLine read) => pcMatch(lines, read)?.line;
 
 /// 請求書・支払: the supplier's invoice and our payment, each with its day

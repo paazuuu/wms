@@ -9813,4 +9813,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get othClose => 'Close';
+
+  @override
+  String agnHeldTitle(String n) {
+    return '$n more row(s) of the same product (not put in)';
+  }
+
+  @override
+  String agnAddedTitle(String n) {
+    return '$n row(s) of the same product added up';
+  }
+
+  @override
+  String get agnHelp =>
+      'The file has more rows than the order, and adding them would pass what was asked. See if they are of another order; if not, set the count by hand.';
+
+  @override
+  String get agnHeld => 'Not put in';
+
+  @override
+  String get agnAdded => 'Added';
 }

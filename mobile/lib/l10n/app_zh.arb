@@ -2741,5 +2741,10 @@
   "rtnTooMany": "退货数量多于现有到货数（不含已出货）。请重新分配",
   "othTitle": "其他项目 {n}",
   "othBefore": "以前读取的项目（没有步骤记录）",
-  "othClose": "关闭"
+  "othClose": "关闭",
+  "agnHeldTitle": "同一商品多出 {n} 行（未录入）",
+  "agnAddedTitle": "同一商品 {n} 行已合计",
+  "agnHelp": "文件中的行数多于订单，相加会超过订购数量，因此未录入。请确认是否属于其他订单，必要时手动修改数量。",
+  "agnHeld": "未录入",
+  "agnAdded": "已合计"
 }

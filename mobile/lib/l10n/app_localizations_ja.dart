@@ -9637,4 +9637,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get othClose => '閉じる';
+
+  @override
+  String agnHeldTitle(String n) {
+    return '同じ商品の行が余っています $n 行（入れていません）';
+  }
+
+  @override
+  String agnAddedTitle(String n) {
+    return '同じ商品の行を合計しました $n 行';
+  }
+
+  @override
+  String get agnHelp =>
+      '注文にある行より多く、足すと頼んだ数を超えるため入れていません。別の注文の分でないか確かめ、必要なら数を直してください。';
+
+  @override
+  String get agnHeld => '未入力';
+
+  @override
+  String get agnAdded => '合計に加算';
 }

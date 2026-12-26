@@ -36,6 +36,10 @@ class StepScreen extends ConsumerStatefulWidget {
 }
 
 class _StepScreenState extends ConsumerState<StepScreen> {
+  /// Rows of the file past the order's own lines of their product: added to
+  /// one, or [held] back.
+  List<({PcLine x, int? count, int? rowNo, bool held})> _again = const [];
+
   late final List<PcEditRow> _rows = [for (final x in widget.pcCase.lines) PcEditRow(x)];
   final _note = TextEditingController();
   DateTime _at = DateTime.now();
@@ -116,18 +120,42 @@ class _StepScreenState extends ConsumerState<StepScreen> {
             : await pcPickAndRead(context, ref, widget.kind, expect: open);
     if (got == null || !mounted) return;
     var matched = 0, added = 0;
+    // A mail (③, 0293) gives the counts as the order's last word.
+    int? countIn(PcLine x) => got.read.mail != null ? x.confirmed ?? x.countOf(widget.kind) : x.countOf(widget.kind);
+    final places = pcPlaceRows(
+      open,
+      got.read.lines,
+      counts: [for (final x in got.read.lines) countIn(x)],
+      asked: (c) => switch (widget.kind) {
+        PcStepKind.answer => c.wished,
+        PcStepKind.reply => c.availableQty ?? c.wished,
+        PcStepKind.confirm => c.confirmed ?? c.reply ?? c.availableQty ?? c.wished,
+        _ => (c.confirmed ?? c.reply) == null ? null : (c.confirmed ?? c.reply)! - (c.delivered ?? 0),
+      },
+      known: [
+        for (var i = 0; i < got.read.lines.length; i++)
+          got.read.matchOf(i) == null ? null : open.where((c) => c.lineNo == got.read.matchOf(i)).firstOrNull?.id,
+      ],
+    );
     setState(() {
       _file = got;
+      _again = [
+        for (final (i, x) in got.read.lines.indexed)
+          if (places[i] != null && places[i]!.how != PcPlaceHow.own)
+            (x: x, count: countIn(x), rowNo: got.read.rowOf(i), held: places[i]!.how == PcPlaceHow.held),
+      ];
       for (final (i, x) in got.read.lines.indexed) {
-        // A mail (③, 0293) gives the counts as the order's last word.
-        final count = got.read.mail != null ? x.confirmed ?? x.countOf(widget.kind) : x.countOf(widget.kind);
-        final no = got.read.matchOf(i);
-        final byAi = no == null ? null : open.where((c) => c.lineNo == no).firstOrNull;
-        final lineId = byAi?.id ?? pcMatch(widget.pcCase.lines, x)?.line.id;
-        final row = lineId == null ? null : _rows.where((r) => r.base.id == lineId).firstOrNull;
+        final count = countIn(x);
+        final place = places[i];
+        final row = place == null ? null : _rows.where((r) => r.base.id == place.lineId).firstOrNull;
+        if (row != null && place!.how != PcPlaceHow.own) {
+          // The same product once more (its own row is read already, or below).
+          continue;
+        }
         if (row != null) {
           matched++;
           row.read = x;
+          row.more = const [];
           if (count != null) row.qty.text = '$count';
           row.mailNote = got.read.mail == null ? null : x.note;
           // 有無: what the file said of none (キャンセル・欠品 …) kept; else from
@@ -145,6 +173,15 @@ class _StepScreenState extends ConsumerState<StepScreen> {
           added++;
           _rows.add(PcEditRow(x, count: count, available: x.available, fromFile: true, read: x)..rowNo = got.read.rowOf(i));
         }
+      }
+      for (final (i, x) in got.read.lines.indexed) {
+        if (places[i]?.how != PcPlaceHow.added) continue;
+        final row = _rows.where((r) => r.base.id == places[i]!.lineId).firstOrNull;
+        if (row == null) continue;
+        matched++;
+        row.more = [...row.more, x];
+        if (countIn(x) != null) row.qty.text = '${(row.count ?? 0) + countIn(x)!}';
+        if (widget.kind == PcStepKind.answer && row.available != 'no') row.availableFromCount();
       }
     });
     final l = AppLocalizations.of(context);
@@ -318,6 +355,21 @@ class _StepScreenState extends ConsumerState<StepScreen> {
       if (_proposed) FoldItem('proposal', l.fdProposal, Icons.auto_awesome, PcReplyProposalCard(widget.pcCase), color: pcFixColor),
       if (toCheck > 0)
         FoldItem('check', l.fdCheck('$toCheck'), Icons.error_outline, PcUnfinishedCard(rows: _rows, unread: unread, onShow: show), color: red),
+      // The same product on more rows than the order has lines for it.
+      if (_again.isNotEmpty)
+        FoldItem(
+            'again',
+            _again.any((a) => a.held) ? l.agnHeldTitle('${_again.where((a) => a.held).length}') : l.agnAddedTitle('${_again.length}'),
+            Icons.copy_all_outlined,
+            Column(key: const ValueKey('step-again'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (_again.any((a) => a.held)) Text(l.agnHelp, style: small),
+              for (final a in _again)
+                Text(
+                    '${a.held ? l.agnHeld : l.agnAdded}  ${a.x.productCode ?? a.x.label}  ${fmtQty(a.count)}'
+                    '${a.rowNo == null ? '' : '  ${l.pcExcelRow(a.rowNo!)}'}',
+                    style: a.held ? TextStyle(color: red) : null),
+            ]),
+            color: _again.any((a) => a.held) ? red : amber),
       // 発注との見比べ: the file's 品番 and JAN against the order's.
       if (file != null)
         FoldItem(

@@ -28,6 +28,21 @@ class PcEditRow {
   /// What the file said of this row (to check its 品番 against its JAN).
   PcLine? read;
 
+  /// More rows of the file added to this one (the same product again).
+  List<PcLine> more = const [];
+
+  /// その他の項目 of the row, and of those added to it (0329).
+  Map<String, String> get others {
+    final out = {...?read?.others};
+    for (final x in more) {
+      for (final e in x.others.entries) {
+        final v = out[e.key];
+        out[e.key] = v == null || v == e.value ? e.value : '$v / ${e.value}';
+      }
+    }
+    return out;
+  }
+
   /// What a mail said of this row, kept in its note.
   String? mailNote;
 
@@ -244,7 +259,7 @@ class PcEditRow {
       // A wish keeps all its file said on the line; a step after, with the
       // step (0329).
       extra: {...base.extra, ...?(kind == PcStepKind.inquiry ? read?.paperOthers : read?.extra)},
-      fileExtra: kind == PcStepKind.inquiry ? const {} : read?.others ?? const {},
+      fileExtra: kind == PcStepKind.inquiry ? const {} : others,
       fix: fix ?? base.fix,
       // Saved before a person put it right: 未処理 (0276), shown red on the order.
       checkState: needsCheck ? 'unconfirmed' : base.checkState,
@@ -629,7 +644,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
     final wCodeFound = widget.rows.any((r) => r.foundCode?.code != null) ? 160.0 : 100.0;
     final wFix = widget.rows.any((r) => r.fix != null) ? 116.0 : 60.0;
     // Room for the mark of a row's other columns (0329) when a file gave any.
-    final wNo = widget.rows.any((r) => r.read?.others.isNotEmpty ?? false) ? 78.0 : 56.0;
+    final wNo = widget.rows.any((r) => r.others.isNotEmpty) ? 78.0 : 56.0;
     const wJan = 150.0, wMaker = 110.0, wCode = 130.0, wCls = 90.0, wRef = 76.0,
         wAvail = 110.0, wQty = 96.0, wGap = 112.0, wDel = 44.0;
     // Columns with nothing in any row take no room (all the rows are the
@@ -724,7 +739,7 @@ class _PcLinesEditorState extends State<PcLinesEditor> {
               if (r.read != null)
                 PcOthersMark(
                   key: ValueKey('row-others-$i'),
-                  all: [(kind: widget.kind, at: null, who: null, values: r.read!.others)],
+                  all: [(kind: widget.kind, at: null, who: null, values: r.others)],
                   title: r.read!.label,
                 ),
             ]),

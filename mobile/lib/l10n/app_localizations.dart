@@ -16411,6 +16411,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'閉じる'**
   String get othClose;
+
+  /// No description provided for @agnHeldTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ商品の行が余っています {n} 行（入れていません）'**
+  String agnHeldTitle(String n);
+
+  /// No description provided for @agnAddedTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'同じ商品の行を合計しました {n} 行'**
+  String agnAddedTitle(String n);
+
+  /// No description provided for @agnHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'注文にある行より多く、足すと頼んだ数を超えるため入れていません。別の注文の分でないか確かめ、必要なら数を直してください。'**
+  String get agnHelp;
+
+  /// No description provided for @agnHeld.
+  ///
+  /// In ja, this message translates to:
+  /// **'未入力'**
+  String get agnHeld;
+
+  /// No description provided for @agnAdded.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計に加算'**
+  String get agnAdded;
 }
 
 class _AppLocalizationsDelegate

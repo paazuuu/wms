@@ -9572,4 +9572,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get othClose => '关闭';
+
+  @override
+  String agnHeldTitle(String n) {
+    return '同一商品多出 $n 行（未录入）';
+  }
+
+  @override
+  String agnAddedTitle(String n) {
+    return '同一商品 $n 行已合计';
+  }
+
+  @override
+  String get agnHelp => '文件中的行数多于订单，相加会超过订购数量，因此未录入。请确认是否属于其他订单，必要时手动修改数量。';
+
+  @override
+  String get agnHeld => '未录入';
+
+  @override
+  String get agnAdded => '已合计';
 }

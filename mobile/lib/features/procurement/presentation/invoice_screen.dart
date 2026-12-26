@@ -126,9 +126,12 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
         _carryOver = got.read.carryOver;
       }
       final priced = <int>{};
-      for (final x in got.read.lines) {
-        final id = pcMatch(widget.pcCase.lines, x)?.line.id;
-        final q = x.confirmed ?? x.delivered ?? x.wished;
+      int? countIn(PcLine x) => x.confirmed ?? x.delivered ?? x.wished;
+      final places = pcPlaceRows(widget.pcCase.lines, got.read.lines,
+          counts: [for (final x in got.read.lines) countIn(x)], asked: (c) => c.delivered ?? c.confirmed);
+      for (final (i, x) in got.read.lines.indexed) {
+        final id = places[i]?.lineId;
+        final q = countIn(x);
         if (id == null) {
           _stray.add(PcBilled(qty: q, price: x.unitPrice, code: x.productCode, jan: x.janCode, name: x.name));
           continue;
